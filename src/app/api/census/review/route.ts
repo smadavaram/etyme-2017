@@ -142,10 +142,14 @@ export async function GET(request: NextRequest) {
   // ── The queue ──────────────────────────────────────────────────────
   if (!id && !fileId) {
     const rows = await prisma.censusRequest.findMany({
+      // Decision 138: a list across tenants is metadata only. No contact
+      // name, no work email, no name of who accepted the agreement — a
+      // client's person is read only by the one staff member assigned
+      // to its census, on the single view below, logged first.
       select: {
-        id: true, companyName: true, contactName: true, workEmail: true, desk: true,
+        id: true, companyName: true,
         option: true, status: true, queuePosition: true, assignedStaffEmail: true,
-        agreementAcceptedBy: true, agreementAcceptedAt: true, agreementVersion: true,
+        agreementAcceptedAt: true, agreementVersion: true,
         filesReceivedAt: true, receivedFileCount: true, receivedBytes: true,
         sandboxCompanyId: true, deliveredAt: true, deleteBy: true, deletedAt: true,
         deletionCancelledBecause: true, createdAt: true,
@@ -191,12 +195,46 @@ export async function GET(request: NextRequest) {
   }
 
   if (!fileId) {
+    // Decision 138, census not exempt: the client's own data (its
+    // contact, who accepted, the gaps note, the file list) is read only
+    // by the staff member assigned (`mayOpenFile`), and that read is on
+    // the census's trail before it is sent. Anybody else reads the
+    // metadata and a sentence naming who holds it.
+    const { contactName, workEmail, agreementAcceptedBy, gapsNote, files, desk, ...metadata } = census
+    const opens = mayOpenFile(reader, {
+      assignedStaffEmail: census.assignedStaffEmail,
+      status: census.status as CensusStatus,
+    })
+    const common = {
+      yours: (census.assignedStaffEmail ?? '').toLowerCase() === reader.email.toLowerCase(),
+      assignedSays: assignmentSays(census.assignedStaffEmail),
+      deletionSays: deletionSentence(census.deleteBy),
+    }
+    if (!opens.ok) {
+      return NextResponse.json({
+        data: {
+          ...metadata,
+          ...common,
+          fileCount: files.length,
+          clientDetailsSays:
+            "The client's contact and its file list are read only by the person this census is assigned to. " +
+            opens.says,
+        },
+      })
+    }
+    await recordCensusRead({
+      requestId: census.id,
+      readerEmail: reader.email,
+      actorPersonId: realPersonId(caller) ?? null,
+      action: 'OPENED',
+      allowed: true,
+      reason: `${reader.email} read the contact and file list on ${possessive(census.companyName)} census`,
+    })
     return NextResponse.json({
       data: {
-        ...census,
-        yours: (census.assignedStaffEmail ?? '').toLowerCase() === reader.email.toLowerCase(),
-        assignedSays: assignmentSays(census.assignedStaffEmail),
-        deletionSays: deletionSentence(census.deleteBy),
+        ...metadata,
+        contactName, workEmail, agreementAcceptedBy, gapsNote, files, desk,
+        ...common,
       },
     })
   }

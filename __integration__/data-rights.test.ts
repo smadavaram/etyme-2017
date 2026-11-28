@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs'
+import { join } from 'path'
 import { describe, it, expect, beforeAll } from 'vitest'
 import { as, req, json, prisma, freshWorld } from './harness'
 
@@ -534,6 +536,48 @@ describe('a breach opens a clock, or says that nobody has decided one', () => {
       breachId, close: true, because: 'The report was fixed, the authority was told, and nothing left the building.',
     })))
     expect(closed.status).toBe(200)
+  })
+
+  it('the staff read of the breach register is logged', async () => {
+    as(STAFF)
+    const staffPerson = await prisma.person.findFirstOrThrow({ where: { primaryEmail: STAFF } })
+    const before = await prisma.accessLog.count({ where: { action: 'PROGRAM_READ', actorPersonId: staffPerson.id, reason: { contains: 'Breach register read by Etyme staff' } } })
+    const listed = await json(await breachList(req('GET', '/api/breaches')))
+    expect(listed.status).toBe(200)
+    const after = await prisma.accessLog.count({ where: { action: 'PROGRAM_READ', actorPersonId: staffPerson.id, reason: { contains: 'Breach register read by Etyme staff' } } })
+    expect(after).toBe(before + 1)
+  })
+
+  it('a staff reader never sees how or to whom a firm was told', async () => {
+    as(STAFF)
+    const line = await prisma.breachCompany.findFirstOrThrow({ where: { breachId, companyId: co.northbend } })
+    const told = await json(await breachAct(req('POST', '/api/breaches', {
+      breachId, told: line.id, how: 'Emailed to the compliance inbox at Northbend.',
+    })))
+    expect(told.status).toBe(200)
+
+    const staffView = await json(await breachList(req('GET', '/api/breaches')))
+    const row = staffView.body.data.breaches.find((b: { id: string }) => b.id === breachId)
+    const company = row.companies.find((c: { id: string }) => c.id === line.id)
+    expect(company.notifiedTo).toBeNull()
+    expect(company.noticeSent).toBe(true)
+    expect(company.notifiedAt).toBeTruthy()
+    expect(JSON.stringify(staffView.body)).not.toContain('compliance inbox at Northbend')
+
+    as(NORTHBEND_COMPLIANCE)
+    const own = await json(await breachList(req('GET', '/api/breaches')))
+    const ownRow = own.body.data.breaches.find((b: { id: string }) => b.id === breachId)
+    expect(ownRow.companies[0].notifiedTo).toContain('compliance inbox at Northbend')
+  })
+
+  it('the form tells the writer not to type a person’s name or address', async () => {
+    as(STAFF)
+    const listed = await json(await breachList(req('GET', '/api/breaches')))
+    expect(listed.body.data.writingSays).toBe(
+      'Do not type a person’s name, email or phone here. Describe the people affected by group.'
+    )
+    const page = readFileSync(join(process.cwd(), 'src/app/dashboard/privacy/page.tsx'), 'utf8')
+    expect(page).toContain('NO_PERSON_IN_THE_TEXT')
   })
 
   it('a company none of whose records were in it is told there is nothing here, not that it is forbidden', async () => {

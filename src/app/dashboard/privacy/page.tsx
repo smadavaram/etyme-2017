@@ -6,6 +6,7 @@ import { privacyView, type Read } from './says'
 import { usePageSection } from '@/components/page-section'
 import { ListSurface, type Column } from '@/components/list-surface'
 import { LoadingState, PageHead, RefusedState } from '@/components/ui'
+import { NO_PERSON_IN_THE_TEXT } from '@/lib/breach'
 
 /**
  * One read, one envelope.
@@ -87,7 +88,8 @@ interface Breach_ {
   says: string
   nobodyHasDecided: boolean
   clocks: Clock[]
-  companies: { id: string; name: string; notifyBy: string | null; notifiedAt: string | null }[]
+  closedBecause: string | null
+  companies: { id: string; name: string; notifyBy: string | null; notifiedAt: string | null; notifiedTo: string | null }[]
 }
 
 function day(iso: string | null): string {
@@ -365,6 +367,7 @@ export default function PrivacyPage() {
           Where personal data went somewhere it should not have. A clock with no date on it means
           nobody has decided whether a notice is owed, which is not the same as nothing being owed.
         </p>
+        <p className="text-sm text-etyme-attention mb-3 max-w-2xl">{NO_PERSON_IN_THE_TEXT}</p>
         {view.incidents.show === 'refused' ? (
           <RefusedState says={view.incidents.says} />
         ) : (
@@ -386,7 +389,15 @@ export default function PrivacyPage() {
                 {b.clocks.map((c, i) => (
                   <li key={i} className="text-xs text-etyme-muted">{c.says}</li>
                 ))}
+                {b.companies.map((c) => (
+                  <li key={c.id} className="text-xs text-etyme-muted">
+                    {c.notifiedAt
+                      ? `${c.name} was told on ${day(c.notifiedAt)}${c.notifiedTo ? `: ${c.notifiedTo}` : '.'}`
+                      : `${c.name} has not been told yet.`}
+                  </li>
+                ))}
               </ul>
+              {b.closedBecause && <p className="text-xs text-etyme-muted mt-2">Closed because: {b.closedBecause}</p>}
             </div>
           )}
           searchFilter={(b, q) => b.summary.toLowerCase().includes(q) || b.reference.toLowerCase().includes(q)}

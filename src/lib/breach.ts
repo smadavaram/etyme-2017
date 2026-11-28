@@ -222,3 +222,11 @@ export function mayClose(clocks: ClockState[], now: Date): MayWork {
   }
   return { ok: true, says: 'Every notice this owed has gone, so it can be closed.' }
 }
+
+/**
+ * The line on every form that opens, records or closes an incident.
+ * A breach names populations and categories, never people, so the text a
+ * writer types must not become the place a person's details land.
+ */
+export const NO_PERSON_IN_THE_TEXT =
+  'Do not type a person’s name, email or phone here. Describe the people affected by group.'

@@ -289,6 +289,43 @@ describe('A client asks for a contractor census, and the file goes on the day we
     expect(northbend.deletionSays).toContain(quotedDeletionDate)
   })
 
+  it('the census queue across firms names no person', async () => {
+    as(STAFF)
+    const res = await json(await readReview(req('GET', '/api/census/review')))
+    expect(res.status).toBe(200)
+    const text = JSON.stringify(res.body.data.censuses)
+    expect(text).not.toContain('Dana Whitlock')
+    expect(text).not.toContain('dana.whitlock@northbend.test')
+    expect(text).not.toContain('Marcus Vine')
+    for (const c of res.body.data.censuses) {
+      expect(c).not.toHaveProperty('contactName')
+      expect(c).not.toHaveProperty('workEmail')
+      expect(c).not.toHaveProperty('agreementAcceptedBy')
+      expect(c.companyName).toBeTruthy()
+    }
+  })
+
+  it('only the assigned staff member reads a client’s contact and file list', async () => {
+    as(OTHER_STAFF)
+    const other = await json(await readReview(req('GET', `/api/census/review?id=${northbendId}`)))
+    expect(other.status).toBe(200)
+    expect(other.body.data).not.toHaveProperty('contactName')
+    expect(other.body.data).not.toHaveProperty('workEmail')
+    expect(other.body.data).not.toHaveProperty('files')
+    expect(other.body.data).not.toHaveProperty('gapsNote')
+    expect(other.body.data.clientDetailsSays).toContain(STAFF)
+
+    const before = await prisma.censusRead.count({ where: { requestId: northbendId, action: 'OPENED' } })
+    as(STAFF)
+    const mine = await json(await readReview(req('GET', `/api/census/review?id=${northbendId}`)))
+    expect(mine.status).toBe(200)
+    expect(mine.body.data.contactName).toBe('Dana Whitlock')
+    expect(mine.body.data.workEmail).toBe('dana.whitlock@northbend.test')
+    expect(Array.isArray(mine.body.data.files)).toBe(true)
+    const after = await prisma.censusRead.count({ where: { requestId: northbendId, action: 'OPENED' } })
+    expect(after).toBe(before + 1)
+  })
+
   it('the rows are loaded into a private company of the client’s own, and only then are there people to record a read against', async () => {
     as(STAFF)
     const res = await json(await importCensus(req('POST', '/api/census/import', { requestId: northbendId })))

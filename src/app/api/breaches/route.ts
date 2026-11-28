@@ -3,9 +3,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { hasPermission } from '@/lib/permissions'
-import { readBreach, mayWorkBreach, mayClose, type ClockState } from '@/lib/breach'
+import { readBreach, mayWorkBreach, mayClose, NO_PERSON_IN_THE_TEXT, type ClockState } from '@/lib/breach'
 import { referenceOfBreach, privacyDesk, seatTrail } from '@/lib/data-request'
-import { logAccess } from '@/lib/access-log'
+import { logAccess, recordAccess } from '@/lib/access-log'
 import { tellStaff } from '@/lib/alerts'
 import { breachStaffAlert } from '@/lib/notify/breach'
 import { POPULATIONS } from '@/lib/legal'
@@ -148,6 +148,25 @@ export async function GET(request: NextRequest) {
     })
   }
 
+  // A staff read is on the record too (decision 138), and it is waited
+  // for: the register is the most sensitive list in the product, and a
+  // read across every firm that is not on the record does not go out.
+  if (staff && !seat) {
+    try {
+      await recordAccess([caller.person.id], {
+        actorPersonId: caller.person.id,
+        actorCompanyId: caller.company?.id,
+        action: 'PROGRAM_READ', // no staff-read action exists in lib/access-log; the reason says it was staff
+        reason: `Breach register read by Etyme staff (${caller.person.primaryEmail}) — ${rows.length} incidents`,
+      })
+    } catch {
+      return NextResponse.json(
+        { error: 'The read of the breach register could not be recorded, so it is not being shown. Try again.' },
+        { status: 500 }
+      )
+    }
+  }
+
   const now = new Date()
   // `{ data: ... }`, as above. A refusal stays `{ error: <sentence> }`
   // at the top level, because the sentence is the product and the page
@@ -173,7 +192,11 @@ export async function GET(request: NextRequest) {
           nobodyHasDecided: reading.nobodyHasDecided,
           clocks: reading.clocks,
           companies: b.companies.map((c) => ({
-            id: c.id, name: c.company.name, notifyBy: c.notifyBy, notifiedAt: c.notifiedAt, notifiedTo: c.notifiedTo,
+            id: c.id, name: c.company.name, notifyBy: c.notifyBy, notifiedAt: c.notifiedAt,
+            // How and to whom a firm was told is that firm's own line.
+            // Staff read that a notice went and when, never its free text.
+            notifiedTo: staff ? null : c.notifiedTo,
+            noticeSent: !!c.notifiedAt,
           })),
         }
       }),
@@ -186,6 +209,7 @@ export async function GET(request: NextRequest) {
       // with its empty list and this sentence, never refused.
       says: !staff && rows.length === 0 ? mayRead.says : null,
       populations: POPULATIONS.map((p) => ({ id: p.id, name: p.name })),
+      writingSays: NO_PERSON_IN_THE_TEXT,
     },
   })
 }
