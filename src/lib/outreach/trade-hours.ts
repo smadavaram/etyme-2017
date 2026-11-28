@@ -10,6 +10,7 @@
  * No column holds the setting yet, so every firm reads as unset. The
  * architect adds the column; until then this reader is the one door.
  */
+import { clockFor } from '@/lib/when'
 
 export interface TradeHours { start: string; end: string; timeZone: string }
 
@@ -25,13 +26,12 @@ const minutes = (hhmm: string): number | null => {
   return h < 24 && mm < 60 ? h * 60 + mm : null
 }
 
-/** The clock time in a zone, in minutes after midnight. */
+/** The clock time in a zone, in minutes after midnight, read through the one clock (lib/when). */
 function clockIn(timeZone: string, now: Date): number | null {
-  try {
-    const parts = new Intl.DateTimeFormat('en-US', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now)
-    const h = Number(parts.find((p) => p.type === 'hour')?.value); const m = Number(parts.find((p) => p.type === 'minute')?.value)
-    return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null
-  } catch { return null }
+  const m = clockFor(now, timeZone)?.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i)
+  if (!m) return null
+  const h = (Number(m[1]) % 12) + (m[3].toUpperCase() === 'PM' ? 12 : 0)
+  return h * 60 + Number(m[2])
 }
 
 /** Whether a campaign may send now: never while unset, never inside trade hours, never on a setting that does not read. */
