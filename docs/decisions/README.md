@@ -156,3 +156,4 @@ built, every release check, every walk and every deploy.
 | 138 | Staff screens are metadata only — 2026-11-28 | 374 | [138-staff-screens-are-metadata-only-2026-11-28.md](138-staff-screens-are-metadata-only-2026-11-28.md) |
 | 139 | The pen name, trade hours and the Deploy tile — 2026-11-28 | 175 | [139-pen-name-trade-hours-and-the-deploy-tile-2026-11-28.md](139-pen-name-trade-hours-and-the-deploy-tile-2026-11-28.md) |
 | 140 | Affiliate money, old /start links, and the AI routes workstream — 2026-11-28 | 320 | [140-affiliate-money-old-start-links-and-ai-routes-2026-11-28.md](140-affiliate-money-old-start-links-and-ai-routes-2026-11-28.md) |
+| 141 | The gateway routes models by tier — 2026-11-28 | 284 | [141-gateway-routes-by-tier-2026-11-28.md](141-gateway-routes-by-tier-2026-11-28.md) |
