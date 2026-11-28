@@ -1,11 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { IT_UPGRADE_SIMPLE as LEVEL, IT_UPGRADE_GOOD_AT, SIMPLE_GLOSSARY, SIMPLE_TRY_SAMPLES, SIMPLE_PICTURES } from '@/lib/training/courses/it-upgrade-simple'
-import { trackOf, lessonsOf } from '@/lib/training/courses/index'
+import { trackOf, lessonsOf, COURSES, VERSION } from '@/lib/training/courses/index'
 import { lessonGaps, termGaps, foundationGaps, mentionsPrice, videoSlotWords } from '@/lib/training/courses/shape'
 import { evaluateTryIt, checkExercise } from '@/lib/training/courses/try-it'
 import type { Lesson, Track } from '@/lib/training/courses/types'
-import { WORKER_QUESTIONS, WORKER_FOOTER, FILE_IT_YOURSELF, NOT_ANOTHER_PERSON, readWorkerAsk } from '@/app/api/conversations/twin/worker'
-import { STAY_CHOICES } from '@/lib/bench-stay'
 import { britishSpellings, wordsNobodyUses } from '@/lib/positioning'
 
 const lessons: Lesson[] = LEVEL.chapters.flatMap((c) => c.lessons)
@@ -45,13 +43,6 @@ describe('IT — Upgrade, the Simple level: its shape', () => {
     for (const l of lessons) {
       expect(l.exercise.choices.length, l.key).toBeGreaterThanOrEqual(2)
       expect(l.tryIt.prompt.trim(), l.key).not.toBe('')
-    }
-  })
-  it('every lesson is a screen: it says what is on the screen, what happens behind it, and a technical note', () => {
-    for (const l of lessons) {
-      expect(l.intro, l.key).toContain('On the screen, ')
-      expect(l.intro, l.key).toContain('Behind the screen, ')
-      expect(l.intro, l.key).toContain('Technical note: ')
     }
   })
   it('no two lessons share a key, and every key says level one', () => {
@@ -100,8 +91,12 @@ describe('IT — Upgrade, the Simple level: one new idea a step, in glossary ord
     const found = BUILT_LATER.filter((t) => says(t).test(everyWord))
     expect(found).toEqual([])
   })
-  it('the system steps come in order: the chatbot, the prompt, the model, the reply, its limits, then agentic work', () => {
-    expect(LEVEL.chapters[2].lessons.map((l) => l.introduces[0])).toEqual(['chatbot', 'prompt', 'model', 'reply', 'limit', 'agentic'])
+  it('the level follows one path: from a chat that only answers to an agent, then the parts around it, then memory and the window as a budget', () => {
+    expect(LEVEL.chapters.map((c) => c.lessons.map((l) => l.introduces[0]))).toEqual([
+      ['chatbot', 'prompt', 'model', 'reply', 'routine step', 'agent'],
+      ['five parts', 'grounding', 'approval', 'multi-agent', 'skill'],
+      ['record', 'memory', 'timesheet', 'context window', 'move-it test', 'Etyme', 'agentic'],
+    ])
   })
   it('each chapter closes with one foundational term: agent in chapter 1, skill in chapter 2, agentic in chapter 3', () => {
     expect(LEVEL.chapters.map((c) => c.lessons[c.lessons.length - 1].introduces[0])).toEqual(['agent', 'skill', 'agentic'])
@@ -174,28 +169,32 @@ describe('IT — Upgrade, the Simple level: the words', () => {
   })
 })
 
-describe('IT — Upgrade, the Simple level: what it says of Etyme is what the code does', () => {
-  const text = (key: string) => allOf(lessons.find((l) => l.key === key)!)
-  it('the ready questions it lists are the ones a worker’s Ask Etyme shows', () => {
-    for (const q of WORKER_QUESTIONS) expect(text('it-1-3-1'), q).toContain(q)
+describe('IT — Upgrade, the Simple level: the locked lesson format and our own example', () => {
+  it('every Simple lesson has an intro, an Example, a Try it Yourself and an exercise with a right answer its rules accept and a wrong one they refuse', () => {
+    for (const l of lessons) {
+      expect(l.intro.trim(), l.key).not.toBe('')
+      expect(l.example.text.trim(), l.key).not.toBe('')
+      expect(l.tryIt.rules.length, l.key).toBeGreaterThan(0)
+      expect(evaluateTryIt(l, SIMPLE_TRY_SAMPLES[l.key].right).passed, l.key).toBe(true)
+      expect(evaluateTryIt(l, SIMPLE_TRY_SAMPLES[l.key].wrong).passed, l.key).toBe(false)
+      expect(checkExercise(l, l.exercise.correctIndex).right, l.key).toBe(true)
+      l.exercise.choices.forEach((_, i) => { if (i !== l.exercise.correctIndex) expect(checkExercise(l, i).right, `${l.key} choice ${i}`).toBe(false) })
+    }
   })
-  it('the two replies it quotes are Ask Etyme’s own sentences for those prompts', () => {
-    expect(readWorkerAsk('File my week.')).toBe('FILE')
-    expect(text('it-1-3-4')).toContain(FILE_IT_YOURSELF)
-    expect(readWorkerAsk('What is another consultant’s pay?')).toBe('ANOTHER')
-    expect(text('it-1-3-5')).toContain(NOT_ANOTHER_PERSON)
+  it('Agent is taught in chapter 1, Skill in chapter 2 and Agentic in chapter 3, before any use', () => {
+    const chapterOf = (t: string) => LEVEL.chapters.findIndex((c) => c.lessons.some((l) => l.introduces.includes(t)))
+    expect(['agent', 'skill', 'agentic'].map(chapterOf)).toEqual([0, 1, 2])
+    expect(foundationGaps(trackOf('it-upgrade')!)).toEqual([])
   })
-  it('the limit it quotes under the box is in the line a worker reads there', () => {
-    expect(WORKER_FOOTER).toContain('It never files, signs or sends anything for you.')
-    expect(text('it-1-3-5')).toContain('It never files, signs or sends anything for you.')
+  it('every example names Milo or Maple Mart', () => {
+    for (const l of lessons) expect(l.example.text, l.key).toMatch(/\bMilo\b|Maple Mart/)
   })
-  it('the bench stay in its example is a length a worker can really choose', () => {
-    expect(STAY_CHOICES as readonly number[]).toContain(60)
-    expect(text('it-1-2-4')).toContain('60 days')
+  it('no Simple lesson names a source, creator, video or transcript', () => {
+    for (const l of lessons) expect(allOf(l), l.key).not.toMatch(/\b(source|creator|video|transcript|segment|channel)s?\b/i)
   })
-  it('the week in its filing example starts on a Sunday', () => {
-    const start = text('it-1-2-2').match(/"periodStart": "(\d{4}-\d{2}-\d{2})"/)![1]
-    expect(new Date(`${start}T00:00:00Z`).getUTCDay()).toBe(0)
+  it('every Simple lesson carries the course version stamp, Version: Dec 2026', () => {
+    expect(VERSION).toBe('Version: Dec 2026')
+    expect(`Version: ${COURSES.find((c) => c.tracks.some((t) => t.levels.includes(LEVEL)))!.version}`).toBe(VERSION)
   })
 })
 

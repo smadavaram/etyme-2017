@@ -1,31 +1,26 @@
-import type { Level } from './types'
+import type { Lesson, Level } from './types'
 
 /**
- * IT — Upgrade, level 1: Simple (chapters 1 to 3). Who Tapin is and how a
- * consultant's work is changing; the record, a week of hours and the bench
- * as a worker sees them on Etyme; then a first chatbot: the prompt, the
- * model, the reply and its limits.
+ * IT — Upgrade, level 1: Simple (chapters 1 to 3). From answering to doing:
+ * what makes a helper an agent, the five parts around it, one agent or
+ * several, why it forgets, and the context window as a budget. Every example
+ * is our own: Milo, who owns Maple Mart, a small grocery.
  *
  * Each chapter closes with one of the three foundational terms, in order
  * (record 133): agent in chapter 1, skill in chapter 2, agentic in chapter
  * 3. None of the three words is said before the lesson that builds it;
  * `foundationGaps` in `./shape` holds every track to that.
  *
- * Every screen described here is read from the code as it stands:
- * `app/site/[slug]` (a firm's public page), `app/dashboard/my-work/page.tsx`
- * (Your work, "File your hours", the stages of a week), `app/api/me/work`
- * (the filing route and its refusals), `app/dashboard/my-benches/page.tsx`
- * (Who has you), `lib/bench-stay` (how long a yes lasts) and
- * `app/api/conversations/twin/worker.ts` (a worker's Ask Etyme: its ready
- * questions, its sentences, and that nothing she types leaves to a model).
- * A lesson that claims more than those files do is a bug.
+ * The level also builds the plain terms the Medium and Complex levels use
+ * (chatbot, prompt, model, reply, routine step, record, timesheet, approval,
+ * Etyme), each as a Maple Mart moment.
  */
 
 /** The order this level builds its terms in: one new idea a lesson. */
 export const SIMPLE_GLOSSARY: readonly string[] = [
-  'staffing firm', 'Etyme', 'routine step', 'agent',
-  'record', 'timesheet', 'approval', 'bench', 'skill',
-  'chatbot', 'prompt', 'model', 'reply', 'limit', 'agentic',
+  'chatbot', 'prompt', 'model', 'reply', 'routine step', 'agent',
+  'five parts', 'grounding', 'approval', 'multi-agent', 'skill',
+  'record', 'memory', 'timesheet', 'context window', 'move-it test', 'Etyme', 'agentic',
 ]
 
 /** "What you will be good at": plain verbs. Opens the track and is recapped at its end. */
@@ -37,114 +32,182 @@ export const IT_UPGRADE_GOOD_AT: string[] = [
   'Say what software may do alone and what needs a person’s yes',
 ]
 
+/** A lesson with no video yet: its slot reads Video coming. */
+const lesson = (l: Lesson): Lesson => ({ ...l, video: null })
+
 export const IT_UPGRADE_SIMPLE: Level = {
   key: 'simple',
   title: 'Simple',
   chapters: [
     {
-      key: 'it-ch1-tapin-and-your-work',
-      title: 'Tapin and how your work is changing',
+      key: 'it-ch1-from-answering-to-doing',
+      title: 'From answering to doing',
       lessons: [
-        {
+        lesson({
           key: 'it-1-1-1',
-          title: 'Three parties, one job',
+          title: 'A chat that only answers',
           intro:
-            'Tapin is a staffing firm: it connects consultants with clients who need their work. ' +
-            'A consultant is a person who works on contract. A client is the company that needs the work. ' +
-            'On the screen, Tapin’s public page shows the firm’s name, a short line about it, and what its people can do. ' +
-            'Behind the screen, the opening words are saved once, and the facts below them are read fresh on every visit. ' +
-            'No person’s name and no pay rate is printed there. ' +
-            'Technical note: your browser sends one HTTPS GET, and a firm with no page answers “not found”.',
-          introduces: ['staffing firm'],
+            'Milo owns Maple Mart, a small grocery. One morning the milk shelf is half empty. ' +
+            'He types into a chat on his laptop: “Milk is short today. What now?” ' +
+            'A chatbot is a program that answers typed questions in a chat. ' +
+            'It writes one answer, and then it stops. Calling the dairy is still Milo’s job.',
+          introduces: ['chatbot'],
           uses: [],
           example: {
             mono: true,
             text:
-              'A client needs a data engineer for six months.\n' +
-              'A consultant knows that work and is free next month.\n' +
-              'A staffing firm knows both, and introduces them.',
+              'Milo at Maple Mart types\n' +
+              '  Milk is short today. What now?\n\n' +
+              'The chatbot answers\n' +
+              '  Call the dairy and ask for an early delivery.\n\n' +
+              'Then it stops. Milo makes the call.',
           },
           tryIt: {
-            prompt: 'In one sentence, say what a staffing firm does. Use the words consultant and client.',
-            starter: 'A staffing firm ',
+            prompt: 'Type one question Milo could ask a chatbot about his shop. Use at least five words.',
+            starter: '',
             rules: [
-              { kind: 'contains', value: 'consultant', says: 'It names the consultant.' },
-              { kind: 'contains', value: 'client', says: 'It names the client.' },
-              { kind: 'minWords', value: 7, says: 'It is a whole sentence.' },
+              { kind: 'contains', value: '?', says: 'It is a question.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
-            expected: 'Yes. The firm stands between the person who can do the work and the company with the job.',
+            expected: 'Yes. A chatbot reads a question like that and writes one answer.',
           },
           exercise: {
-            question: 'A hospital needs a database expert for three months. Which party is the hospital?',
-            choices: ['The consultant', 'The client', 'The staffing firm'],
+            question: 'Milo asks a chatbot about the short milk. What does the chatbot do?',
+            choices: ['It calls the dairy and orders milk', 'It writes one answer and stops', 'It fills the shelf'],
             correctIndex: 1,
-            reason: 'The client is the company that needs the work done.',
+            reason: 'A chatbot only answers, so the doing is still left to Milo.',
           },
-          video: null,
-        },
-        {
+        }),
+        lesson({
           key: 'it-1-1-2',
-          title: 'Etyme: the system under the firm',
+          title: 'The prompt: what Milo sends',
           intro:
-            'Tapin runs its daily work on Etyme. Etyme is the system that keeps the facts of contract work in one place. ' +
-            'On the screen, a new consultant opens Your work and reads “There is no work here yet.” ' +
-            'A box lists what will appear later, such as where you work and what you are owed. ' +
-            'Behind the screen, Etyme looks for your jobs, finds none, and says so in words. ' +
-            'Technical note: the page calls GET /api/me/work over HTTPS and reads JSON. Without a sign-in, the call is refused.',
-          introduces: ['Etyme'],
-          uses: ['staffing firm'],
+            'The text you send to a chatbot is a prompt. A clear prompt asks one thing and names what it is about. ' +
+            '“Help with the shop” gets a vague answer. ' +
+            '“Which three items run out first on Saturdays?” gets a useful one.',
+          introduces: ['prompt'],
+          uses: ['chatbot'],
           example: {
             mono: true,
             text:
-              'Your work, on day one\n' +
-              '  There is no work here yet.\n\n' +
-              'Your work, with a job\n' +
-              '  Where you work\n' +
-              '  Hours this month\n' +
-              '  What you are owed',
+              'A vague prompt\n' +
+              '  Help with the shop.\n\n' +
+              'A clear prompt from Milo\n' +
+              '  Which three items at Maple Mart run out first on Saturdays?',
           },
           tryIt: {
-            prompt: 'A friend asks why your page is empty on day one. Answer in one sentence.',
-            starter: 'My page is empty because ',
+            prompt: 'Rewrite “Tell me about stock” so it asks one thing about the bread at Maple Mart.',
+            starter: '',
             rules: [
-              { kind: 'containsAny', values: ['no work', 'no job', 'no placement', 'not placed', 'yet'], says: 'It says there is no job yet.' },
-              { kind: 'minWords', value: 8, says: 'It is a whole sentence.' },
+              { kind: 'contains', value: 'bread', says: 'It says what it is about: the bread.' },
+              { kind: 'contains', value: '?', says: 'It asks a question.' },
+              { kind: 'maxWords', value: 14, says: 'It asks one thing.' },
             ],
-            expected: 'Yes. The page fills from real work, so it stays empty until a job exists.',
+            expected: 'A clear prompt: one question, about one thing.',
           },
           exercise: {
-            question: 'A new consultant opens Your work and it is empty. Why?',
-            choices: ['Etyme lost her data', 'No firm has put her on a job yet', 'She typed the wrong password'],
+            question: 'Which is the clearer prompt?',
+            choices: ['Stuff about eggs?', 'How many eggs did Maple Mart sell last week?'],
             correctIndex: 1,
-            reason: 'The page fills from real work, and she has none yet.',
+            reason: 'It asks one thing and says which week.',
           },
-          video: null,
-        },
-        {
+        }),
+        lesson({
           key: 'it-1-1-3',
-          title: 'What software does now, and what stays yours',
+          title: 'The model: where the words come from',
           intro:
-            'A consultant’s day used to hold many small chores: add up hours, count days, chase a date. ' +
-            'A routine step is a task done the same way every time. Software now does those. ' +
-            'On the screen, Your work shows “Hours this month” and “Ending within 60 days” without you counting anything. ' +
-            'Behind the screen, Etyme adds up your hours and counts the days to each contract’s end. ' +
-            'Technical note: the totals come from your saved weeks, so a wrong week gives a wrong total. ' +
-            'What stays yours is judgment: which job to take, whether your hours are right, when to say yes.',
-          introduces: ['routine step'],
-          uses: ['Etyme'],
+            'Behind most chatbots sits a model. ' +
+            'A model is a program that learned the patterns of language from a great deal of text. ' +
+            'It writes an answer by choosing likely next words, one after another. ' +
+            'It has never seen the shelves at Maple Mart. ' +
+            'It knows only what it learned and what the prompt tells it.',
+          introduces: ['model'],
+          uses: ['chatbot', 'prompt'],
           example: {
             mono: true,
             text:
-              'Software does\n' +
-              '  add up the hours in a week\n' +
-              '  count the days to a contract’s end\n\n' +
-              'You do\n' +
-              '  check that the hours are right\n' +
-              '  choose which job to take',
+              'Milo’s prompt\n' +
+              '  → the model chooses likely words, one by one\n' +
+              '  → an answer about milk in general\n\n' +
+              'The model has not seen the Maple Mart stock sheet.\n' +
+              'It knows the sheet only if Milo puts it in the prompt.',
           },
           tryIt: {
-            prompt: 'Type one routine step from your own job today. Say how often you do it.',
-            starter: 'Every week I ',
+            prompt: 'Finish the sentence: say what a model learned from.',
+            starter: 'A model learned from ',
+            rules: [
+              { kind: 'containsAny', values: ['text', 'writing', 'words', 'language'], says: 'It names what the model learned from.' },
+              { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
+            ],
+            expected: 'Yes. A model learned from text, not from Milo’s shop.',
+          },
+          exercise: {
+            question: 'Does the model know how much milk Maple Mart has today?',
+            choices: ['Yes, it knows every shop', 'No, unless Milo puts it in the prompt', 'Only on Tuesdays'],
+            correctIndex: 1,
+            reason: 'A model knows its learning text and the prompt, and nothing else.',
+          },
+        }),
+        lesson({
+          key: 'it-1-1-4',
+          title: 'The reply: an answer, or a request to run something',
+          intro:
+            'The text that comes back from the model is a reply. A reply can be plain words for Milo. ' +
+            'It can also be a request, such as “look up today’s milk count.” ' +
+            'The model cannot run that request itself. ' +
+            'Ordinary software at Maple Mart runs it and sends the result back. ' +
+            'Then the model writes its next reply with that result in front of it. ' +
+            'The model asks, the software does the work, and the result comes back.',
+          introduces: ['reply'],
+          uses: ['model'],
+          example: {
+            mono: true,
+            text:
+              'Milo asks       How much milk is left?\n' +
+              'Reply 1         a request: look up the milk count\n' +
+              'The software    runs it at Maple Mart: 14 cartons\n' +
+              'Reply 2         There are 14 cartons, about half a day.',
+          },
+          tryIt: {
+            prompt: 'Who runs the request inside a reply? Type one word: model or software.',
+            starter: '',
+            rules: [
+              { kind: 'equals', value: 'software', says: 'The model only asks. Ordinary software runs the request.' },
+            ],
+            expected: 'Software. The model only asks, and ordinary software does the work and sends the result back.',
+          },
+          exercise: {
+            question: 'A reply asks to send an order to the dairy. Who actually sends it?',
+            choices: ['The model, by itself', 'The software at Maple Mart, which runs the request', 'Nobody can send it'],
+            correctIndex: 1,
+            reason: 'The model only asks, and ordinary software runs the request and sends back the result.',
+          },
+        }),
+        lesson({
+          key: 'it-1-1-5',
+          title: 'Steps written in advance: a routine step',
+          intro:
+            'A routine step is a task done the same way every time. ' +
+            'Every Monday, the software at Maple Mart counts the shelves and prints a list of what to order. ' +
+            'Somebody wrote those steps in advance, and they never change. That is one end of a line. ' +
+            'At the other end, the software picks its own next step while it works. ' +
+            'Most useful helpers sit somewhere between the two ends.',
+          introduces: ['routine step'],
+          uses: [],
+          example: {
+            mono: true,
+            text:
+              'Written in advance: routine\n' +
+              '  Monday 7:00   count the shelves at Maple Mart\n' +
+              '  Monday 7:05   print the list of what to order\n' +
+              '  the same steps every week\n\n' +
+              'Chosen while it works\n' +
+              '  milk is low and the dairy is late\n' +
+              '  so Milo’s helper asks a second dairy',
+          },
+          tryIt: {
+            prompt: 'Type one routine step from a shop like Maple Mart. Say how often it happens.',
+            starter: 'Every ',
             rules: [
               { kind: 'containsAny', values: ['every', 'each', 'always', 'daily', 'weekly'], says: 'It says how often: the same way each time.' },
               { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
@@ -152,36 +215,35 @@ export const IT_UPGRADE_SIMPLE: Level = {
             expected: 'Yes. A task done the same way each time is a routine step.',
           },
           exercise: {
-            question: 'Which of these is a routine step?',
-            choices: ['Choosing between two job offers', 'Adding up the hours in a week', 'Explaining a design to a client'],
+            question: 'Which of these is a routine step at Maple Mart?',
+            choices: ['Choosing a new supplier', 'Printing the Monday order list', 'Calming an upset customer'],
             correctIndex: 1,
-            reason: 'It is done the same way every time, so software can do it.',
+            reason: 'It is done the same way every week, so software can do it.',
           },
-          video: null,
-        },
-        {
-          key: 'it-1-1-4',
+        }),
+        lesson({
+          key: 'it-1-1-6',
           title: 'An agent: a helper that does the steps',
           intro:
-            'Some software only answers a question. An agent is a helper that does not just answer: it does steps for you. ' +
+            'A chatbot only answers. An agent is a helper that does not just answer: it does steps for you. ' +
             'It looks things up, uses tools, and finishes a small job. ' +
-            'A reminder about late hours is a routine step, so an agent can do it. ' +
-            'On the screen, you may meet one as a short letter: your hours for last week are missing. ' +
-            'Behind the screen, an agent at your firm looked up who had not filed hours and wrote that letter. ' +
-            'A person at the firm said yes before it was sent. ' +
-            'Technical note: every agent starts switched off, and only the firm’s Owner switches one on.',
+            'It decides a step, the software runs it, it reads the result, and it decides again. ' +
+            'Agents are kept on a short leash: a cap on the number of steps, and a person’s yes before anything risky. ' +
+            'Three questions tell you if something is an agent. Does it really act? ' +
+            'Does it pick its own steps while it works? Does a result change what it does next?',
           introduces: ['agent'],
-          uses: ['routine step', 'staffing firm'],
+          uses: ['chatbot', 'reply', 'routine step'],
           example: {
             mono: true,
             text:
-              'Software that only answers\n' +
-              '  You ask who has not filed hours.\n' +
-              '  It tells you three names. You do the rest.\n\n' +
-              'An agent\n' +
-              '  looks up who has not filed hours\n' +
-              '  uses a tool to write each reminder\n' +
-              '  waits for a person’s yes, then sends\n' +
+              'The same message: Milk is short today.\n\n' +
+              'A chatbot\n' +
+              '  writes one note for Milo, then stops\n\n' +
+              'An agent at Maple Mart\n' +
+              '  looks up the milk count: 14 cartons\n' +
+              '  checks the dates: 6 go off tomorrow\n' +
+              '  orders 40 from the dairy, after Milo says yes\n' +
+              '  tells the baker the milk is coming\n' +
               '  the small job is finished',
           },
           tryIt: {
@@ -194,174 +256,173 @@ export const IT_UPGRADE_SIMPLE: Level = {
             expected: 'Yes. An agent does the steps and finishes a small job for you.',
           },
           exercise: {
-            question: 'Which of these is an agent?',
-            choices: ['A page that shows your hours', 'A helper that looks up who is late and writes each reminder', 'A search box that answers one question'],
+            question: 'Use the three questions. Which of these is an agent?',
+            choices: ['A screen that shows the milk count', 'A helper that checks the milk, orders more and tells the baker', 'A chat that writes one answer'],
             correctIndex: 1,
-            reason: 'An agent does the steps of a small job, and does not only answer.',
+            reason: 'It acts, picks its own steps and changes course on a result, so all three answers are yes.',
           },
-          video: null,
-        },
+        }),
       ],
     },
     {
-      key: 'it-ch2-record-week-bench',
-      title: 'The record, your week and the bench',
+      key: 'it-ch2-what-sits-around-an-agent',
+      title: 'What sits around an agent',
       lessons: [
-        {
+        lesson({
           key: 'it-1-2-1',
-          title: 'One record, read by each party',
+          title: 'Five parts around an agent',
           intro:
-            'Etyme keeps one record of each job. The record is the shared set of facts: who works where, which weeks, which papers. ' +
-            'On the screen, “Where you work” names your site and every firm between you and the client. ' +
-            'You see your own pay rate, and no other firm’s rate. ' +
-            'Behind the screen, each party reads the same record, and the server sends each reader only its own part. ' +
-            'Technical note: every read of another person’s facts is written to a log, and so is every refused read.',
-          introduces: ['record'],
-          uses: ['Etyme', 'staffing firm'],
+            'An agent needs five parts around it to be useful. ' +
+            'Reading: it takes in what is in front of it. Deciding: it works out what to do next. ' +
+            'Acting: it does the step through software. Learning: it keeps notes on what worked. ' +
+            'Passing on: it hands the work or the news to the next person. ' +
+            'Diagrams often draw them as the model, its tools, saved notes, a loop that runs it, and what it is allowed to do.',
+          introduces: ['five parts'],
+          uses: ['agent', 'model'],
           example: {
             mono: true,
             text:
-              'One week on the record: 40 hours\n\n' +
-              'You read\n  your hours, your pay\n' +
-              'Your firm reads\n  your hours, your pay, its bill\n' +
-              'The client reads\n  your hours, what it pays',
+              'Milo’s agent and the Monday order at Maple Mart\n' +
+              '  reading      the stock sheet\n' +
+              '  deciding     what to order\n' +
+              '  acting       places the order\n' +
+              '  learning     notes that eggs ran out early\n' +
+              '  passing on   tells Milo what it ordered',
           },
           tryIt: {
-            prompt: 'A firm you never worked with asks to read your pay. Write what happens.',
-            starter: 'The read is ',
+            prompt: 'Name the five parts around an agent, in any order, with commas between them.',
+            starter: '',
             rules: [
-              { kind: 'containsAny', values: ['refus', 'denied', 'cannot', 'not allowed', 'may not'], says: 'It says the read is refused.' },
-              { kind: 'containsAny', values: ['log', 'written down', 'recorded'], says: 'It says the refusal is logged.' },
+              { kind: 'contains', value: 'reading', says: 'It names reading.' },
+              { kind: 'contains', value: 'deciding', says: 'It names deciding.' },
+              { kind: 'contains', value: 'acting', says: 'It names acting.' },
+              { kind: 'contains', value: 'learning', says: 'It names learning.' },
+              { kind: 'contains', value: 'passing', says: 'It names passing on.' },
             ],
-            expected: 'Yes. The read is refused, and the refusal itself is logged.',
+            expected: 'Yes: reading, deciding, acting, learning and passing on.',
           },
           exercise: {
-            question: 'Three parties work on your week. How many copies of it does Etyme keep?',
-            choices: ['Three, one for each party', 'One, and each party reads its own part', 'None'],
+            question: 'Milo’s agent orders the same bread twice, because it kept no note of the first order. Which part is weak?',
+            choices: ['Reading', 'Learning', 'Passing on'],
             correctIndex: 1,
-            reason: 'One record means one set of facts, so the parties cannot disagree.',
+            reason: 'Learning keeps notes of what it did, so it does not repeat a step.',
           },
-          video: null,
-        },
-        {
+        }),
+        lesson({
           key: 'it-1-2-2',
-          title: 'A week of hours',
+          title: 'Reading, and tying an answer to a number',
           intro:
-            'You report your hours on a timesheet. A timesheet is one week of hours, from Sunday to Saturday. ' +
-            'On the screen, “File your hours” shows a week picker, one box for each day, and a running total. ' +
-            'The line above it reads “Only you can file your hours.” ' +
-            'Behind the screen, the screen sends the week’s first day and the hours for each day, and the record keeps them. ' +
-            'Technical note: a week that is already filed is refused in a sentence, so nothing is saved twice.',
-          introduces: ['timesheet'],
-          uses: ['record'],
+            'Reading is taking in what is there. Grounding is tying an answer to a fact the agent looked up. ' +
+            '“Eggs are low” is a guess. “Eggs are low: the stock sheet says 6 boxes left” is grounded. ' +
+            'Deciding includes planning the steps. ' +
+            'It can also send an easy step to a small, fast model and a hard step to a larger one.',
+          introduces: ['grounding'],
+          uses: ['agent', 'model'],
           example: {
             mono: true,
             text:
-              'POST /api/me/work\n' +
-              '{\n' +
-              '  "contractId": "…",\n' +
-              '  "periodStart": "2026-12-06",\n' +
-              '  "hours": { "2026-12-07": 8, "2026-12-08": 8, "2026-12-09": 8 }\n' +
-              '}',
+              'Guessed\n' +
+              '  Eggs are probably low.\n\n' +
+              'Grounded\n' +
+              '  Eggs are low: the Maple Mart stock sheet says 6 boxes left.',
           },
           tryIt: {
-            prompt: 'You worked 8 hours on each day from Monday to Friday. Type the total for the week.',
+            prompt: 'Write one answer about the apples at Maple Mart that says where its number came from.',
             starter: '',
             rules: [
-              { kind: 'contains', value: '40', says: 'Five days of eight hours make 40.' },
-              { kind: 'maxWords', value: 3, says: 'It is just the total.' },
+              { kind: 'containsAny', values: ['sheet', 'count', 'says', 'list'], says: 'It says where the number came from.' },
+              { kind: 'containsAny', values: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], says: 'It gives the number.' },
             ],
-            expected: '40 hours. The screen keeps the same running total as you type.',
+            expected: 'Grounded: the answer names its number and where it came from.',
           },
           exercise: {
-            question: 'Who may file your timesheet?',
-            choices: ['Your recruiter', 'Only you', 'The client'],
+            question: 'Which answer is grounded?',
+            choices: ['Bread will sell out, I think', 'Bread is low: today’s count says 4 loaves left'],
             correctIndex: 1,
-            reason: 'They are your hours, so the screen takes them only from you.',
+            reason: 'It ties the answer to a number somebody can check.',
           },
-          video: null,
-        },
-        {
+        }),
+        lesson({
           key: 'it-1-2-3',
-          title: 'Approval: who says the week is right',
+          title: 'Acting safely: steps that wait for a yes',
           intro:
-            'A filed week is only a claim until somebody confirms it. Approval is the client’s yes that the hours are right. ' +
-            'On the screen, one button reads “Send for approval”. The week then reads “Waiting for” and the client’s name. ' +
-            'Later it reads “Owed to you”, and at last “Paid”. ' +
-            'Behind the screen, the client approves the week, and the firm that pays you accepts it. ' +
-            'Only after both does the record call the money owed. ' +
-            'Technical note: a week holds one status at a time, and the screen reads that status from the record.',
+            'The acting part checks every request before it runs. Does it have the right shape, with an item and an amount? ' +
+            'If a step fails, the error goes back to the agent as news to act on. ' +
+            'A step nobody can undo, like paying a supplier, waits for an approval. ' +
+            'An approval is a person’s yes before the step runs. At Maple Mart, Milo gives it.',
           introduces: ['approval'],
-          uses: ['timesheet', 'record'],
+          uses: ['agent'],
           example: {
             mono: true,
             text:
-              'The usual path of one week\n\n' +
-              'You file the week\n' +
-              '  ↓\n' +
-              'Waiting for the client      (the client approves)\n' +
-              '  ↓\n' +
-              'Waiting for your employer   (your employer accepts)\n' +
-              '  ↓\n' +
-              'Owed to you\n' +
-              '  ↓\n' +
-              'Paid',
+              'Milo’s agent at Maple Mart\n' +
+              '  check the stock        runs alone\n' +
+              '  write the order        runs alone\n' +
+              '  pay the dairy          waits for approval: Milo says yes\n' +
+              '  the dairy is closed    the error goes back: try tomorrow',
           },
           tryIt: {
-            prompt: 'The client approved your week. Your employer has not accepted it yet. Type the missing word: the money is not yet ____.',
+            prompt: 'Write the line Milo’s agent shows him before it pays the dairy.',
             starter: '',
             rules: [
-              { kind: 'contains', value: 'owed', says: 'The word is “owed”.' },
-              { kind: 'maxWords', value: 3, says: 'It is just the one word.' },
+              { kind: 'containsAny', values: ['yes', 'approve', 'approval'], says: 'It asks for Milo’s yes.' },
+              { kind: 'containsAny', values: ['pay', 'paying'], says: 'It says what waits: the payment.' },
             ],
-            expected: 'Owed. The money is owed to you once your employer accepts the week.',
+            expected: 'Yes. The payment waits until Milo says yes.',
           },
           exercise: {
-            question: 'The client approved your week this morning. Is the money owed to you now?',
-            choices: ['Yes, at once', 'Not until the firm that pays you accepts the week', 'Only after a month'],
+            question: 'Which step at Maple Mart waits for Milo’s approval?',
+            choices: ['Counting the eggs', 'Paying the produce supplier', 'Reading the stock sheet'],
             correctIndex: 1,
-            reason: 'Owed means your employer accepted the week, not only the client.',
+            reason: 'A payment cannot be undone, so it waits for a person’s yes.',
           },
-          video: null,
-        },
-        {
+        }),
+        lesson({
           key: 'it-1-2-4',
-          title: 'The bench, and your own yes',
+          title: 'One agent or several',
           intro:
-            'Between jobs, a firm can offer you to new jobs. The bench is a firm’s list of people it may put forward. ' +
-            'On the screen, “Who has you” lists every firm that holds your yes, and how long you chose to stay. ' +
-            'A firm that asks to market you waits there for your yes or your no. ' +
-            'Behind the screen, a firm that does not employ you cannot put you forward without that yes on the record. ' +
-            'Each firm sees only its own listing, and you can take a yes back at any time. ' +
-            'Technical note: a stay can have an end date. After it, nobody can put you forward through that firm.',
-          introduces: ['bench'],
-          uses: ['staffing firm', 'record'],
+            'One decision loop running the job is a single agent, however many models it calls. ' +
+            'A multi-agent setup splits one job across several agents. ' +
+            'Take Milo’s weekly supplier summary: the contract, the delivery dates and last month’s complaints. ' +
+            'One agent fills up with mixed material, and one bad early fact spoils the rest. ' +
+            'Several agents can read the parts at the same time. ' +
+            'A writer drafts, and a checker reviews, though a checker can be wrong too. ' +
+            'One manager may send out all the work, which is easy to follow but slow. ' +
+            'Or the agents pass work directly, which is harder to predict. ' +
+            'Each split adds calls, loses some facts at each handoff, and makes a fault harder to find. ' +
+            'Start with one agent. Split only for parts that run at once, a job too big for one, or a separate check.',
+          introduces: ['multi-agent'],
+          uses: ['agent', 'model'],
           example: {
             mono: true,
             text:
-              'A firm asks to market you.\n' +
-              'You say yes, for 60 days.\n' +
-              'The firm may now put you forward to jobs.\n' +
-              'After 60 days the yes ends by itself, unless you renew it.',
+              'Milo’s weekly supplier summary at Maple Mart\n\n' +
+              'One agent\n' +
+              '  reads everything, one piece after another\n\n' +
+              'Multi-agent\n' +
+              '  agent 1   reads the contract        } at the same time\n' +
+              '  agent 2   reads the delivery dates  }\n' +
+              '  agent 3   reads the complaints      }\n' +
+              '  writer    drafts the summary\n' +
+              '  checker   reviews it, and can still miss a fault',
           },
           tryIt: {
-            prompt: 'A firm asks to market you. Type your yes and how long it lasts: a number of days, or “until I cancel”.',
-            starter: 'Yes, ',
+            prompt: 'Give one good reason to split a job across several agents.',
+            starter: '',
             rules: [
-              { kind: 'contains', value: 'yes', says: 'It says yes.' },
-              { kind: 'containsAny', values: ['days', 'until i cancel'], says: 'It says how long the yes lasts.' },
+              { kind: 'containsAny', values: ['same time', 'at once', 'too big', 'check', 'parallel'], says: 'It names a real reason: parts at once, a job too big, or a separate check.' },
+              { kind: 'minWords', value: 4, says: 'It is a whole sentence.' },
             ],
-            expected: 'Recorded as your own choice. The firm may put you forward for that long, and no longer.',
+            expected: 'Yes. Split only for parts that run at once, a job too big for one, or a separate check.',
           },
           exercise: {
-            question: 'Who decides that you are on a firm’s bench?',
-            choices: ['The firm', 'The client', 'You'],
-            correctIndex: 2,
-            reason: 'A firm that does not employ you needs your own yes first.',
+            question: 'When should Milo split one job across several agents?',
+            choices: ['Always, because more is better', 'When parts can run at the same time, or a separate check is needed', 'Never'],
+            correctIndex: 1,
+            reason: 'Start with one agent, and split only for parts at once, a job too big, or a check.',
           },
-          video: null,
-        },
-        {
+        }),
+        lesson({
           key: 'it-1-2-5',
           title: 'A skill: one job, written down as steps',
           intro:
@@ -369,24 +430,22 @@ export const IT_UPGRADE_SIMPLE: Level = {
             'A skill is one job the agent knows how to do well, written down as steps. ' +
             'Think of a recipe card: one card, one dish, the same steps each time. ' +
             'More skills mean more jobs the agent can do. ' +
-            'On the screen, the reminder about a late timesheet is the result of one skill. ' +
-            'Behind the screen, the firm’s agent for late weeks has three skills: propose a reminder, send the letter, and close the job. ' +
-            'Technical note: a skill is saved as data, with a name and a list of what it may do. ' +
-            'An agent with no skill for a job cannot do that job.',
+            'This is what learning means here: the agent keeps notes and saved steps while it works. ' +
+            'The model itself is not changed or trained again.',
           introduces: ['skill'],
-          uses: ['agent', 'timesheet', 'staffing firm'],
+          uses: ['agent', 'model'],
           example: {
             mono: true,
             text:
               'A recipe card\n' +
               '  Dish: tomato soup\n' +
               '  1 chop   2 cook   3 taste   4 serve\n\n' +
-              'A skill\n' +
-              '  Job: remind a person about a late week\n' +
-              '  1 find the week that is missing\n' +
-              '  2 write the reminder\n' +
-              '  3 wait for a yes, then send\n' +
-              '  4 stop when the week is filed',
+              'A skill at Maple Mart\n' +
+              '  Job: Milo’s weekly milk order\n' +
+              '  1 count the cartons on the shelf\n' +
+              '  2 check the dates on each one\n' +
+              '  3 write the order, and wait for Milo’s yes\n' +
+              '  4 stop when the dairy confirms',
           },
           tryIt: {
             prompt: 'Write a skill as a recipe card: name one job, then give three numbered steps. Use 1, 2 and 3.',
@@ -400,273 +459,309 @@ export const IT_UPGRADE_SIMPLE: Level = {
             expected: 'One job, written down as steps: that is a skill.',
           },
           exercise: {
-            question: 'An agent has two skills. Its firm writes a third one for it. What changes?',
+            question: 'Milo’s agent has two skills. He writes a third one for it. What changes?',
             choices: ['It does the first two jobs faster', 'It can do one more job', 'Nothing changes'],
             correctIndex: 1,
             reason: 'Each skill is one job, so more skills mean more jobs it can do.',
           },
-          video: null,
-        },
+        }),
       ],
     },
     {
-      key: 'it-ch3-a-first-chatbot',
-      title: 'A first chatbot',
+      key: 'it-ch3-memory-and-the-budget',
+      title: 'Memory, the budget, and working toward a goal',
       lessons: [
-        {
+        lesson({
           key: 'it-1-3-1',
-          title: 'A chat that answers',
+          title: 'Why an agent forgets',
           intro:
-            'A chatbot is a program that answers typed questions in a chat. Etyme has one, named Ask Etyme. ' +
-            'On the screen, you see a greeting about your own work, a text box, and a few ready questions. ' +
-            'One ready question is “Is my week signed?” ' +
-            'Behind the screen, the chatbot reads your question and answers from your own record. ' +
-            'Technical note: each conversation is kept for the person who had it, and nobody else may open it.',
-          introduces: ['chatbot'],
-          uses: ['Etyme', 'record'],
+            'A model carries nothing from one request to the next. ' +
+            'Each request starts empty, unless the software sends the facts again. ' +
+            'The record is the set of facts the software keeps, outside the model. ' +
+            'On Monday, Milo’s agent ordered 40 cartons. On Tuesday it ordered 40 more, because nobody sent Monday’s order back. ' +
+            'A long job needs the record sent back at each step.',
+          introduces: ['record'],
+          uses: ['model', 'agent'],
           example: {
             mono: true,
             text:
-              'Ready questions in a worker’s chat\n' +
-              '  What needs me today?\n' +
-              '  Is my week signed?\n' +
-              '  What am I owed?\n' +
-              '  What papers are due?\n' +
-              '  Who has my consent?',
+              'Maple Mart, Monday\n' +
+              '  the agent orders 40 cartons of milk\n' +
+              '  the record: Monday, 40 cartons, ordered\n\n' +
+              'Tuesday, nothing sent back\n' +
+              '  the agent orders 40 more\n\n' +
+              'Tuesday, the record sent back\n' +
+              '  the agent sees Monday’s order and waits',
           },
           tryIt: {
-            prompt: 'Pick one thing about your own work you would ask a chatbot. Type it as a question.',
+            prompt: 'Write what the software must send back on Tuesday, so Milo’s agent does not order twice.',
             starter: '',
             rules: [
-              { kind: 'contains', value: '?', says: 'It is a question.' },
-              { kind: 'containsAny', values: ['my ', ' i ', ' me'], says: 'It is about your own work.' },
-              { kind: 'maxWords', value: 12, says: 'It asks one thing, in a few words.' },
-            ],
-            expected: 'A good question: short, and about your own work.',
-          },
-          exercise: {
-            question: 'What is a chatbot?',
-            choices: ['A person who answers by phone', 'A program that answers typed questions in a chat', 'A page of settings'],
-            correctIndex: 1,
-            reason: 'It is software, and you talk to it by typing.',
-          },
-          video: null,
-        },
-        {
-          key: 'it-1-3-2',
-          title: 'The prompt: what you send',
-          intro:
-            'The text you send to a chatbot is a prompt. A clear prompt asks one thing and says what it is about. ' +
-            'On the screen, you type in the box and press Send. Your prompt appears in the chat. ' +
-            'Behind the screen, the prompt travels to the server as plain text. The server keeps it in your conversation. ' +
-            'Technical note: it is one HTTPS POST with a small JSON body, and one answer comes back for it.',
-          introduces: ['prompt'],
-          uses: ['chatbot'],
-          example: {
-            mono: true,
-            text: 'POST /api/conversations/twin\n{ "text": "Is my week signed?" }',
-          },
-          tryIt: {
-            prompt: 'This prompt is vague: “Tell me about stuff.” Rewrite it to ask one thing about your week.',
-            starter: '',
-            rules: [
-              { kind: 'contains', value: 'week', says: 'It says what it is about: your week.' },
-              { kind: 'contains', value: '?', says: 'It asks a question.' },
-              { kind: 'maxWords', value: 12, says: 'It asks one thing.' },
-            ],
-            expected: 'A clear prompt: one question, about one week.',
-          },
-          exercise: {
-            question: 'Which is the clearer prompt?',
-            choices: ['Stuff about pay?', 'What am I owed for last week?'],
-            correctIndex: 1,
-            reason: 'It asks one thing and says which week.',
-          },
-          video: null,
-        },
-        {
-          key: 'it-1-3-3',
-          title: 'The model: where many chatbots get their words',
-          intro:
-            'Many chatbots pass your prompt to a model. ' +
-            'A model is a program that learned the patterns of language from a great deal of text. ' +
-            'It writes an answer by choosing likely next words, one after another. ' +
-            'On the screen, you cannot tell: a model’s answer and a coded answer look the same. ' +
-            'Behind the screen, the difference is large. A model has not read your record unless someone puts it in the prompt. ' +
-            'Technical note: in a worker’s Ask Etyme, nothing you type is sent to a model. Its answers come from code.',
-          introduces: ['model'],
-          uses: ['chatbot', 'prompt', 'record'],
-          example: {
-            mono: true,
-            text:
-              'A chatbot with a model\n' +
-              '  prompt → model → words chosen one by one\n\n' +
-              'A worker’s Ask Etyme\n' +
-              '  prompt → code reads your record → a sentence built from facts',
-          },
-          tryIt: {
-            prompt: 'Finish the sentence: say what a model learned from.',
-            starter: 'A model learned from ',
-            rules: [
-              { kind: 'containsAny', values: ['text', 'writing', 'words', 'language'], says: 'It names what the model learned from.' },
+              { kind: 'contains', value: 'monday', says: 'It names Monday’s order.' },
               { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
             ],
-            expected: 'Yes. A model learned from text, not from your own files.',
+            expected: 'Yes. The agent knows Monday’s order only if the record is sent back.',
           },
           exercise: {
-            question: 'Has a model read your timesheets?',
-            choices: ['Yes, it reads everything', 'No, unless someone puts them in the prompt', 'Only on weekdays'],
+            question: 'Why did Milo’s agent order the milk twice?',
+            choices: ['The model was broken', 'Monday’s order was not sent back with Tuesday’s request', 'The dairy asked for it'],
             correctIndex: 1,
-            reason: 'A model knows its learning text and the prompt, nothing else.',
+            reason: 'A model keeps nothing between requests unless the software sends it back.',
           },
-          video: null,
-        },
-        {
+        }),
+        lesson({
+          key: 'it-1-3-2',
+          title: 'Four kinds of memory',
+          intro:
+            'Memory is what the software stores for an agent to use later. ' +
+            'Working memory is the scratch space for the step in hand. ' +
+            'A log keeps what happened, and its failures teach the most. ' +
+            'Facts are things that stay true, like the day the dairy delivers. ' +
+            'How-to steps are mostly written by a person, and a saved change gets a person’s review. ' +
+            'Memory is what is stored. The model sees only the part picked for one request.',
+          introduces: ['memory'],
+          uses: ['agent', 'model'],
+          example: {
+            mono: true,
+            text:
+              'Memory at Maple Mart\n' +
+              '  working   the order Milo’s agent is writing now\n' +
+              '  log       last week the bread came late\n' +
+              '  facts     Milo prefers a call to an email\n' +
+              '            the dairy delivers on Tuesdays\n' +
+              '  how-to    the steps of the Monday order',
+          },
+          tryIt: {
+            prompt: 'Which kind of memory holds “Milo prefers a call to an email”? Type one word: working, log, facts or how-to.',
+            starter: '',
+            rules: [
+              { kind: 'equals', value: 'facts', says: 'It stays true from one week to the next, so it is a fact.' },
+            ],
+            expected: 'Facts. It stays true from one week to the next.',
+          },
+          exercise: {
+            question: 'The bread came late last week, and the agent saved a note. Which kind of memory is that?',
+            choices: ['Facts', 'A log of what happened', 'How-to steps'],
+            correctIndex: 1,
+            reason: 'A log keeps what happened, and a failure is the most useful thing in it.',
+          },
+        }),
+        lesson({
+          key: 'it-1-3-3',
+          title: 'When a fact goes missing: three checks',
+          intro:
+            'A timesheet is one week of a person’s work hours. ' +
+            'Sam works at Maple Mart, and his timesheet says he worked on Saturday. ' +
+            'Milo’s agent says Sam had Saturday off. ' +
+            'When an agent forgets a fact, ask three things in order. ' +
+            'Was it saved? Was it found when it was needed? Did it fit in what was sent?',
+          introduces: ['timesheet'],
+          uses: ['agent', 'record'],
+          example: {
+            mono: true,
+            text:
+              'Sam’s timesheet at Maple Mart: Saturday, 6 hours\n\n' +
+              '1 Was it saved?   yes, in the record\n' +
+              '2 Was it found?   no: the search read last week\n' +
+              '3 Did it fit?     never reached\n\n' +
+              'The fault is check 2.',
+          },
+          tryIt: {
+            prompt: 'Sam’s timesheet was saved and found, but the request was so full that it was cut off. Which check failed? Type: saved, found or fit.',
+            starter: '',
+            rules: [
+              { kind: 'equals', value: 'fit', says: 'It was saved and found, so the last check is the one that failed.' },
+            ],
+            expected: 'Fit. It was there and it was found, but it did not fit in what was sent.',
+          },
+          exercise: {
+            question: 'Milo’s agent never wrote Sam’s Saturday down. Which check failed?',
+            choices: ['Was it saved?', 'Was it found?', 'Did it fit?'],
+            correctIndex: 0,
+            reason: 'Nothing can be found or fit if it was never saved.',
+          },
+        }),
+        lesson({
           key: 'it-1-3-4',
-          title: 'The reply: what comes back',
+          title: 'The context window is a budget',
           intro:
-            'The text a chatbot sends back is a reply. One prompt gets one reply. ' +
-            'On the screen, the reply appears under your prompt, and some replies carry a link to the right page. ' +
-            'Behind the screen, a model’s reply can change from one try to the next, because it chooses likely words. ' +
-            'A reply built by code from your record is the same every time the facts are the same. ' +
-            'Technical note: the reply returns in the same HTTPS response, as JSON holding the sentence and any links.',
-          introduces: ['reply'],
-          uses: ['prompt', 'model', 'chatbot', 'record'],
+            'The context window is everything the model reads for one request. ' +
+            'It holds the instructions, the chat so far, any documents, earlier results, and room for the answer. ' +
+            'It is measured in tokens, which are small pieces of words. ' +
+            'A key fact in the middle of a long pile is missed more often than one at the start or end. ' +
+            'A bigger window does not remove that. More to read also takes more time and more money.',
+          introduces: ['context window'],
+          uses: ['model'],
           example: {
             mono: true,
             text:
-              'Prompt   File my week.\n' +
-              'Reply    Etyme never files your week; you file it on Your work.',
+              'Milo sends 40 supplier sheets from Maple Mart in one request.\n\n' +
+              '  sheet 1        read well\n' +
+              '  sheets 2–39    the middle: easy to miss\n' +
+              '  sheet 40       read well\n\n' +
+              'The sheet about the late dairy sits at number 20.',
           },
           tryIt: {
-            prompt: 'You send the same prompt twice to a chatbot that uses a model. Are the two replies always the same? Type yes or no.',
+            prompt: 'Milo has one key sheet among 40. Where should it go? Type start, middle or end.',
             starter: '',
             rules: [
-              { kind: 'contains', value: 'no', says: 'A model chooses likely words, so its replies can differ.' },
-              { kind: 'maxWords', value: 2, says: 'It is one word: yes or no.' },
+              { kind: 'containsAny', values: ['start', 'end', 'first', 'last'], says: 'The start or the end is read best.' },
+              { kind: 'maxWords', value: 3, says: 'It is one place.' },
             ],
-            expected: 'No. Ask twice and you may read two different replies.',
+            expected: 'Yes. The start or the end is read best, and the middle is easy to miss.',
           },
           exercise: {
-            question: 'You ask a coded chatbot the same question twice, and your record has not changed. What comes back?',
-            choices: ['Two different replies', 'The same reply', 'Nothing'],
+            question: 'Will a bigger context window stop the middle from being missed?',
+            choices: ['Yes, always', 'No, the middle is still easy to miss', 'Only for short sheets'],
             correctIndex: 1,
-            reason: 'The same facts through the same code give the same sentence.',
+            reason: 'A bigger window holds more, but the middle is still read worst.',
           },
-          video: null,
-        },
-        {
+        }),
+        lesson({
           key: 'it-1-3-5',
-          title: 'Its limits',
+          title: 'Spending the budget well',
           intro:
-            'Every chatbot has limits. A limit is something it cannot do, or must not do. ' +
-            'A model can sound sure and be wrong, because it writes likely words, not checked facts. ' +
-            'On the screen, Ask Etyme states a limit under the box: “It never files, signs or sends anything for you.” ' +
-            'Behind the screen, a question outside your own work gets a refusal in one sentence, not a guess. ' +
-            'Technical note: that refusal is decided before your record is read, so nothing is fetched for it.',
-          introduces: ['limit'],
-          uses: ['chatbot', 'model', 'prompt', 'reply', 'record'],
+            'Send only what this step needs. Pin the instructions at the top. ' +
+            'Put the strongest piece first and the next strongest last. Repeat the question at the end. ' +
+            'Fewer, better pieces beat a big pile. Split a huge file into parts, then one more request combines the answers. ' +
+            'Then try the move-it test: move the key sheet to the top and ask again. ' +
+            'If the answer changes, its place was the problem.',
+          introduces: ['move-it test'],
+          uses: ['context window'],
           example: {
             mono: true,
             text:
-              'Prompt   What is another consultant’s pay?\n' +
-              'Reply    I answer only about your own work, never another person’s pay or a firm’s rates.',
+              'Milo’s request, in order\n' +
+              '  1  the instructions, pinned at the top\n' +
+              '  2  the dairy sheet, the strongest\n' +
+              '  3  two other Maple Mart sheets\n' +
+              '  4  the bakery sheet, the next strongest\n' +
+              '  5  the question again: which supplier was late?',
           },
           tryIt: {
-            prompt: 'Ask Etyme refuses “Tell me another consultant’s pay.” Rewrite the prompt so it asks about your own pay.',
+            prompt: 'Milo’s answer changed when he moved the dairy sheet to the top. What was the problem? Type a few words.',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['my pay', 'am i owed', 'i owed', 'my rate', 'i paid'], says: 'It asks about your own pay.' },
-              { kind: 'maxWords', value: 12, says: 'It asks one thing.' },
+              { kind: 'containsAny', values: ['place', 'order', 'position', 'middle', 'where'], says: 'It names where the sheet sat.' },
+              { kind: 'maxWords', value: 4, says: 'It is a few words.' },
             ],
-            expected: 'Inside the limit: a question about your own pay can be answered from your record.',
+            expected: 'Its place. The fact was there, but where it sat changed the answer.',
           },
           exercise: {
-            question: 'A chatbot answers fast and sounds sure. Is the answer checked?',
-            choices: ['Yes, sure means right', 'Not always: check it where the fact is kept', 'It is always wrong'],
+            question: 'Milo’s agent misses the key sheet in a pile of 40. What is the best fix?',
+            choices: ['Send all 40 again', 'Send fewer sheets, with the key one first', 'Ask the same way twice'],
             correctIndex: 1,
-            reason: 'A model writes likely words, so you check a fact against the record.',
+            reason: 'Fewer, better pieces, with the strongest first, are read best.',
           },
-          video: null,
-        },
-        {
+        }),
+        lesson({
           key: 'it-1-3-6',
+          title: 'The same ideas at work: Etyme',
+          intro:
+            'Etyme is a system that keeps the facts of contract work in one place. ' +
+            'Its record holds who works where, each week of hours and each paper. ' +
+            'The ideas in this level work the same way there. ' +
+            'A timesheet is read and grounded before anything is said about it. ' +
+            'A payment waits for a person’s approval, just as Milo’s does.',
+          introduces: ['Etyme'],
+          uses: ['record', 'timesheet', 'grounding', 'approval'],
+          example: {
+            mono: true,
+            text:
+              'At Maple Mart                In Etyme\n' +
+              '  the stock sheet            a week of hours\n' +
+              '  Milo says yes to pay       a person approves the week\n' +
+              '  the record of orders       the record of each job',
+          },
+          tryIt: {
+            prompt: 'In one sentence, say what Etyme keeps. Use the word record or the word facts.',
+            starter: '',
+            rules: [
+              { kind: 'containsAny', values: ['record', 'facts'], says: 'It names the record or the facts.' },
+              { kind: 'minWords', value: 6, says: 'It is a whole sentence.' },
+            ],
+            expected: 'Yes. Etyme keeps one record of the work, as Maple Mart keeps one of its stock.',
+          },
+          exercise: {
+            question: 'In Etyme, what waits for a person’s yes, as Milo’s payment does?',
+            choices: ['Reading a timesheet', 'Approving a week of hours', 'Adding up the hours'],
+            correctIndex: 1,
+            reason: 'A step with money behind it waits for a person’s approval.',
+          },
+        }),
+        lesson({
+          key: 'it-1-3-7',
           title: 'Agentic: step by step toward a goal',
           intro:
             'A chatbot gives one reply to one prompt, and then it stops. ' +
             'Agentic means working step by step toward a goal, and checking as you go. ' +
             'It is how an agent works when it does a whole task, not just one answer. ' +
-            'On the screen, you see only the result: a reminder arrives, and no more come once your week is filed. ' +
-            'Behind the screen, the agent takes a step, looks at the record, and then chooses the next step. ' +
-            'Technical note: each step is one skill, and the record is read again before the next step. ' +
-            'The next level starts smaller: one limit is removed, and a chatbot reads documents before it replies.',
+            'Each step uses a skill, the record and a context window built for that step. ' +
+            'It stops when the goal is met, or when a person must say yes.',
           introduces: ['agentic'],
-          uses: ['chatbot', 'prompt', 'reply', 'limit', 'agent', 'skill', 'record'],
+          uses: ['chatbot', 'prompt', 'reply', 'agent', 'skill', 'record', 'context window'],
           example: {
             mono: true,
             text:
-              'One answer\n' +
-              '  prompt → reply → stop\n\n' +
-              'Agentic work\n' +
-              '  goal     every hour of last week is filed\n' +
-              '  step 1   find the weeks that are missing      check: three are missing\n' +
-              '  step 2   send a reminder for each             check: two are filed now\n' +
-              '  step 3   remind the last person once more     check: all are filed\n' +
+              'Goal: every shelf at Maple Mart has stock by Friday\n' +
+              '  step 1   count the shelves     check: 3 items are low\n' +
+              '  step 2   order the 3 items     check: 2 have arrived\n' +
+              '  step 3   chase the last one    check: every shelf is full\n' +
               '  goal met, so stop',
           },
           tryIt: {
-            prompt: 'An agent sent three reminders. It checks the record, and two of those weeks are now filed. How many people does it remind again? Type the number.',
+            prompt: 'Milo’s agent ordered three items. It checks, and two have arrived. How many does it chase? Type the number.',
             starter: '',
             rules: [
-              { kind: 'equals', value: '1', says: 'Three reminders, less two filed weeks, leaves one.' },
+              { kind: 'equals', value: '1', says: 'Three items, less two that arrived, leaves one.' },
             ],
-            expected: 'One. It checked after the step, so it reminds only the person whose week is still missing.',
+            expected: 'One. It checked after the step, so it chases only the item still missing.',
           },
           exercise: {
             question: 'Which of these is agentic work?',
-            choices: ['Giving one reply to one prompt', 'Taking a step, checking the result, then choosing the next step until the goal is met', 'Showing a page of settings'],
+            choices: ['Giving one reply to one prompt', 'Taking a step, checking the result, then choosing the next step until the goal is met', 'Printing the same list every Monday'],
             correctIndex: 1,
             reason: 'Agentic work moves step by step toward a goal and checks as it goes.',
           },
-          video: null,
-        },
+        }),
       ],
     },
   ],
   project: {
     key: 'it-simple-project',
-    title: 'Follow one week from your hours to a reply',
+    title: 'Plan one weekly job at Maple Mart',
     checklist: [
-      'Drew the three parties of one job and named each',
-      'Wrote a sample week of hours, Sunday to Saturday, with its total',
-      'Marked who approves the week and who accepts it',
-      'Named one routine step software would do for that week',
-      'Wrote three prompts about the week, each asking one thing',
-      'Wrote the reply you expect for each prompt, using only facts from your sample week',
-      'Wrote one prompt a chatbot must refuse, and the one sentence it should say',
-      'Named one limit of a chatbot that uses a model',
-      'Wrote one small job an agent could finish for that week, as a skill in three steps',
+      'Described one weekly job at Maple Mart in one sentence',
+      'Named its steps, and marked which are routine',
+      'Drew the five parts around the agent that would do it',
+      'Wrote one skill card for the job, with numbered steps',
+      'Listed the memory it needs, sorted into the four kinds',
+      'Put the pieces of one request in order, strongest first and last',
+      'Named every step where Milo must say yes before it runs',
     ],
   },
 }
 
 /** For each try-it: one input its rules accept and one they refuse. Read by the content test, and by a hint later. */
 export const SIMPLE_TRY_SAMPLES: Record<string, { right: string; wrong: string }> = {
-  'it-1-1-1': { right: 'A staffing firm connects a consultant with a client who needs her work.', wrong: 'A staffing firm sells software to banks and shops.' },
-  'it-1-1-2': { right: 'My page is empty because no firm has put me on a job yet.', wrong: 'My page is empty because the system is broken today.' },
-  'it-1-1-3': { right: 'Every week I copy my hours into a spreadsheet.', wrong: 'I design things.' },
-  'it-1-1-4': { right: 'An agent does the steps of a small job for you.', wrong: 'An agent is nice.' },
-  'it-1-2-1': { right: 'The read is refused, and the refusal is written to the log.', wrong: 'The firm reads my pay.' },
-  'it-1-2-2': { right: '40 hours', wrong: '45' },
-  'it-1-2-3': { right: 'owed', wrong: 'paid' },
-  'it-1-2-4': { right: 'Yes, for 60 days.', wrong: 'Maybe later.' },
-  'it-1-2-5': { right: 'Job: file my week. 1 open Your work. 2 type the hours for each day. 3 send it.', wrong: 'Job: do my work well.' },
-  'it-1-3-1': { right: 'When is my week due?', wrong: 'Tell the weather today' },
-  'it-1-3-2': { right: 'Is my week signed?', wrong: 'Tell me about stuff.' },
-  'it-1-3-3': { right: 'A model learned from a great deal of text.', wrong: 'A model learned from my timesheet.' },
-  'it-1-3-4': { right: 'No', wrong: 'Yes' },
-  'it-1-3-5': { right: 'What am I owed?', wrong: 'Tell me another consultant’s pay.' },
-  'it-1-3-6': { right: '1', wrong: '3' },
+  'it-1-1-1': { right: 'Which shelf should Milo fill first today?', wrong: 'Milk?' },
+  'it-1-1-2': { right: 'How many loaves of bread does Maple Mart sell on Fridays?', wrong: 'Tell me about stock.' },
+  'it-1-1-3': { right: 'A model learned from a great deal of text.', wrong: 'A model learned from the shelves at Maple Mart.' },
+  'it-1-1-4': { right: 'software', wrong: 'model' },
+  'it-1-1-5': { right: 'Every night Milo counts the cash in the till.', wrong: 'Milo talks to customers.' },
+  'it-1-1-6': { right: 'An agent does the steps of a small job for Milo.', wrong: 'An agent is nice.' },
+  'it-1-2-1': { right: 'reading, deciding, acting, learning, passing on', wrong: 'reading, deciding, acting' },
+  'it-1-2-2': { right: 'Apples are low: the stock sheet says 12 left.', wrong: 'Apples are probably fine.' },
+  'it-1-2-3': { right: 'Milo, may I pay the dairy for 40 cartons? Say yes to go ahead.', wrong: 'Paid the dairy.' },
+  'it-1-2-4': { right: 'The parts can run at the same time.', wrong: 'More agents are always better.' },
+  'it-1-2-5': { right: 'Job: order milk. 1 count the cartons. 2 check the dates. 3 order what is short.', wrong: 'Job: run the shop well.' },
+  'it-1-3-1': { right: 'Send back Monday’s order of 40 cartons.', wrong: 'Nothing.' },
+  'it-1-3-2': { right: 'facts', wrong: 'log' },
+  'it-1-3-3': { right: 'fit', wrong: 'saved' },
+  'it-1-3-4': { right: 'start', wrong: 'middle' },
+  'it-1-3-5': { right: 'its place', wrong: 'the model' },
+  'it-1-3-6': { right: 'Etyme keeps the record of each job in one place.', wrong: 'Etyme sells groceries.' },
+  'it-1-3-7': { right: '1', wrong: '3' },
 }
 
 const TEXT = 'font-family="Inter, sans-serif" font-size="13" fill="#1F1E1D"'
@@ -682,27 +777,20 @@ const row = (labels: string[], marked: number) =>
 /**
  * Original pictures for three lessons, drawn in the brand kit's tokens. The
  * lesson page has no picture slot yet; they are keyed by lesson so the page
- * can mount them when it has one. No motion, so nothing to switch off.
+ * can mount them when it has one. No motion, so nothing to switch off. The
+ * look is not settled: it waits on the visual pass.
  */
 export const SIMPLE_PICTURES: Record<string, { alt: string; svg: string }> = {
-  'it-1-2-1': {
-    alt: 'A client, a staffing firm and a consultant each read their own part of one shared record.',
-    svg:
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 170" role="img">` +
-      ['The client', 'The staffing firm', 'You'].map((t, i) =>
-        `<rect x="${40 + i * 200}" y="8" width="160" height="44" rx="10" fill="#FBFAF7" stroke="#E3DFD5"/>` +
-        `<text x="${120 + i * 200}" y="35" text-anchor="middle" ${TEXT}>${t}</text>` +
-        `<path d="M${120 + i * 200} 54v40m-5-6 5 6 5-6" ${ARROW}/>`).join('') +
-      `<rect x="40" y="100" width="560" height="56" rx="12" fill="#E6F2E6" stroke="#4F6F52"/>` +
-      `<text x="320" y="133" text-anchor="middle" ${TEXT} font-weight="600">One record. Each reader gets its own part.</text>` +
-      `</svg>`,
+  'it-1-1-4': {
+    alt: 'Milo asks, the model asks for a count, the software runs it, and the result comes back.',
+    svg: row(['Milo asks', 'Model asks', 'Software runs', 'Result back'], 2),
   },
   'it-1-2-3': {
-    alt: 'A week moves in four steps: you file it, the client approves it, your employer accepts it, and you are paid.',
-    svg: row(['You file', 'Client approves', 'Employer accepts', 'Paid'], 1),
+    alt: 'The agent checks the stock, writes the order, waits for Milo’s yes, and then pays.',
+    svg: row(['Check stock', 'Write order', 'Milo says yes', 'Pay'], 2),
   },
   'it-1-3-4': {
-    alt: 'A prompt goes in, the chatbot works on it, and one reply comes back.',
-    svg: row(['Your prompt', 'The chatbot', 'One reply'], 2),
+    alt: 'A long pile is read well at the start and the end, and the middle is easy to miss.',
+    svg: row(['Start: read well', 'Middle: missed', 'End: read well'], 1),
   },
 }
