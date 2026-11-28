@@ -64,18 +64,28 @@ export async function POST(request: NextRequest) {
   if (typeof body.confirmed !== 'boolean') return bad('confirmed', 'Say whether the provider confirmed the person is who they say.')
 
   const company = await prisma.company.findUnique({ where: { slug: companyWord }, select: { id: true, name: true, kind: true, ownerProofRequiredAt: true, ownerVerifiedAt: true } })
-  if (!company) return bad('company', `No company is at ${companyWord}.etyme.com.`)
+  // Decision 138: each of the three non-success replies is logged, and the
+  // write waited for, before the reply is sent.
+  const refusedHere = (subject: AccessSubject, why: string) =>
+    recordRefusal([subject], { ...accessActor(caller), action: RECORD_PROOF, reason: `Refused recording an identity check on the Superadmin screen: ${why}` })
+  if (!company) {
+    await refusedHere(staffId, `no company is at ${companyWord}.etyme.com.`)
+    return bad('company', `No company is at ${companyWord}.etyme.com.`)
+  }
   const seat = await prisma.context.findFirst({
     where: { companyId: company.id, revokedAt: null, person: { primaryEmail: email } },
     select: { id: true, personId: true, person: { select: { name: true } }, role: { select: { name: true } } },
   })
-  if (!seat) return bad('email', `${email} holds no seat at ${company.name}.`)
+  if (!seat) {
+    await refusedHere({ companyId: company.id }, `the email typed holds no seat at ${company.name}.`)
+    return bad('email', `${email} holds no seat at ${company.name}.`)
+  }
 
   // A second press of Record writes nothing: the same provider's result,
   // reference, date and words for the same person is already on the
   // record (screen walk on df3074094). Read inside a serializable
   // transaction, so two presses at once cannot both write.
-  const already = alreadyRecordedSays({ provider, reference, checkedOn, personName: seat.person.name, companyName: company.name })
+  const already = alreadyRecordedSays({ provider, reference, checkedOn, personName: 'the person', companyName: company.name })
   const same = { companyId: company.id, personId: seat.personId, kind: 'PERSON' as const, source: provider, reference, checkedOn, result, confirmed: body.confirmed as boolean }
   let repeated = false
   try {
@@ -107,6 +117,7 @@ export async function POST(request: NextRequest) {
     if (e?.code !== 'P2034') throw e
     repeated = true
   }
+  if (repeated) await refusedHere(seat.personId, 'this result is already recorded; nothing was recorded twice.')
   if (repeated) return NextResponse.json({ error: { code: 'ALREADY_RECORDED', message: already } }, { status: 409 })
 
   // A one-person firm's own person is its Owner on the person proof alone.
@@ -131,8 +142,8 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({
     data: {
       message: seated
-        ? `Recorded. ${seat.person.name} is now the Owner of ${company.name}.`
-        : `Recorded for ${seat.person.name} at ${company.name}.`,
+        ? `Recorded. The person is now the Owner of ${company.name}.`
+        : `Recorded for the person at ${company.name}.`,
     },
   }, { status: 201 })
 }
