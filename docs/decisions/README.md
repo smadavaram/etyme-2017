@@ -155,3 +155,4 @@ built, every release check, every walk and every deploy.
 | 137 | Plugin sites and training live on subdomains — 2026-11-28 | 151 | [137-plugin-sites-live-on-subdomains-2026-11-28.md](137-plugin-sites-live-on-subdomains-2026-11-28.md) |
 | 138 | Staff screens are metadata only — 2026-11-28 | 374 | [138-staff-screens-are-metadata-only-2026-11-28.md](138-staff-screens-are-metadata-only-2026-11-28.md) |
 | 139 | The pen name, trade hours and the Deploy tile — 2026-11-28 | 175 | [139-pen-name-trade-hours-and-the-deploy-tile-2026-11-28.md](139-pen-name-trade-hours-and-the-deploy-tile-2026-11-28.md) |
+| 140 | Affiliate money, old /start links, and the AI routes workstream — 2026-11-28 | 320 | [140-affiliate-money-old-start-links-and-ai-routes-2026-11-28.md](140-affiliate-money-old-start-links-and-ai-routes-2026-11-28.md) |

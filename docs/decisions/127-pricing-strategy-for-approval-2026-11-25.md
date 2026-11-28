@@ -163,3 +163,12 @@ An affiliate earns:
 Subscription revenue is the charges per contractor plus the platform fee.
 Usage metered per agent action is not subscription revenue. Neither is
 consulting at $200 an hour. The rate card may now state these terms.
+
+## Amendment, 2026-11-28 (record 140)
+
+The 12 months at 40% are counted from the referred tenant's first paid
+month: a full 12 paid months at 40%, then 20% for as long as it pays. The
+pricing page may state the terms as "40% for the first billing year, 20%
+for life". The mechanics (rounding down to the cent before tax, refunds
+carried against later payouts, a yearly fee spread month by month,
+forward-only corrections, a $50 payout minimum) are in record 140.
