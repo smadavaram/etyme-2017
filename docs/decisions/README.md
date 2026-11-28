@@ -154,3 +154,4 @@ built, every release check, every walk and every deploy.
 | 136 | Free training is a five-stage funnel — 2026-11-28 | 233 | [136-free-training-is-a-five-stage-funnel-2026-11-28.md](136-free-training-is-a-five-stage-funnel-2026-11-28.md) |
 | 137 | Plugin sites and training live on subdomains — 2026-11-28 | 151 | [137-plugin-sites-live-on-subdomains-2026-11-28.md](137-plugin-sites-live-on-subdomains-2026-11-28.md) |
 | 138 | Staff screens are metadata only — 2026-11-28 | 374 | [138-staff-screens-are-metadata-only-2026-11-28.md](138-staff-screens-are-metadata-only-2026-11-28.md) |
+| 139 | The pen name, trade hours and the Deploy tile — 2026-11-28 | 175 | [139-pen-name-trade-hours-and-the-deploy-tile-2026-11-28.md](139-pen-name-trade-hours-and-the-deploy-tile-2026-11-28.md) |
