@@ -208,4 +208,41 @@ describe('IT — Upgrade, the Simple level: the pictures', () => {
       expect(p.svg, key).not.toMatch(/href=|<image|<script|<animate|url\(/)
     }
   })
+  const byKey = (k: string): Lesson => lessons.find((l) => l.key === k)!
+  it('the one-or-several lesson’s example is a Maple Mart job of its own: getting ready for a holiday weekend', () => {
+    const l = byKey('it-1-2-4')
+    expect(l.example.text).toMatch(/holiday weekend/)
+    expect(l.example.text).toMatch(/stock/)
+    expect(l.example.text).toMatch(/shifts/)
+    expect(l.example.text).toMatch(/weather/)
+    expect(allOf(l)).not.toMatch(/supplier summary|contract|complaints/i)
+  })
+  it('the one-or-several lesson says one agent suits a summary or a single request, and keeps its intro to about five sentences', () => {
+    const l = byKey('it-1-2-4')
+    expect(l.intro).toMatch(/One agent suits a summary or a single request/)
+    expect(sentences(l.intro).length).toBeLessThanOrEqual(6)
+    expect(l.example.text).toMatch(/one manager/)
+    expect(l.example.text).toMatch(/handoff/)
+  })
+  it('the context-window lessons use a month of till notes with one changed delivery day in week 2, not a pile of forty sheets', () => {
+    for (const k of ['it-1-3-4', 'it-1-3-5']) {
+      expect(allOf(byKey(k)), k).toMatch(/till note/)
+      expect(allOf(byKey(k)), k).not.toMatch(/\b40\b|sheet/)
+    }
+    expect(byKey('it-1-3-4').example.text).toMatch(/week 2/)
+    expect(byKey('it-1-3-5').intro).toMatch(/move-it test/)
+  })
+  it('the memory lesson says a vector database and a knowledge graph are tools for storing memory, not the memory itself', () => {
+    expect(byKey('it-1-3-2').intro).toMatch(/vector database/)
+    expect(byKey('it-1-3-2').intro).toMatch(/knowledge graph/)
+    expect(byKey('it-1-3-2').intro).toMatch(/not the memory itself/)
+  })
+  it('the bigger-window answer says newer models do better, but the middle is still riskier', () => {
+    expect(byKey('it-1-3-4').exercise.reason).toBe('Newer models do better, but the middle is still riskier.')
+  })
+  it('what you will be good at promises what the track teaches, never a staffing firm or filing a week of hours', () => {
+    const all = IT_UPGRADE_GOOD_AT.join('\n')
+    expect(all).not.toMatch(/staffing firm|week of hours/)
+    expect(all).toMatch(/chatbot/)
+  })
 })

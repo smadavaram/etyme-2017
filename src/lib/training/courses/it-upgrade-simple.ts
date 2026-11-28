@@ -25,8 +25,8 @@ export const SIMPLE_GLOSSARY: readonly string[] = [
 
 /** "What you will be good at": plain verbs. Opens the track and is recapped at its end. */
 export const IT_UPGRADE_GOOD_AT: string[] = [
-  'Explain how a client, a staffing firm and a consultant work on one job',
-  'File a week of hours and follow it to pay day',
+  'Explain how a helper that finishes a job differs from a chatbot that only answers',
+  'Say what software remembers, and what fits in one request',
   'Write a clear request to a chatbot and check what comes back',
   'Find the answer to a question in your firm’s own documents',
   'Say what software may do alone and what needs a person’s yes',
@@ -381,30 +381,31 @@ export const IT_UPGRADE_SIMPLE: Level = {
           key: 'it-1-2-4',
           title: 'One agent or several',
           intro:
-            'One decision loop running the job is a single agent, however many models it calls. ' +
+            'One decision loop that runs a job is a single agent, however many models it calls. ' +
             'A multi-agent setup splits one job across several agents. ' +
-            'Take Milo’s weekly supplier summary: the contract, the delivery dates and last month’s complaints. ' +
-            'One agent fills up with mixed material, and one bad early fact spoils the rest. ' +
-            'Several agents can read the parts at the same time. ' +
-            'A writer drafts, and a checker reviews, though a checker can be wrong too. ' +
-            'One manager may send out all the work, which is easy to follow but slow. ' +
-            'Or the agents pass work directly, which is harder to predict. ' +
-            'Each split adds calls, loses some facts at each handoff, and makes a fault harder to find. ' +
-            'Start with one agent. Split only for parts that run at once, a job too big for one, or a separate check.',
+            'One agent suits a summary or a single request, and it is easy to follow. ' +
+            'Start with one agent. ' +
+            'Split only for parts that run at once, a job too big for one, or a separate check.',
           introduces: ['multi-agent'],
           uses: ['agent', 'model'],
           example: {
             mono: true,
             text:
-              'Milo’s weekly supplier summary at Maple Mart\n\n' +
+              'Maple Mart gets ready for a holiday weekend\n\n' +
               'One agent\n' +
-              '  reads everything, one piece after another\n\n' +
+              '  stock, then shifts, then weather, one after another\n\n' +
               'Multi-agent\n' +
-              '  agent 1   reads the contract        } at the same time\n' +
-              '  agent 2   reads the delivery dates  }\n' +
-              '  agent 3   reads the complaints      }\n' +
-              '  writer    drafts the summary\n' +
-              '  checker   reviews it, and can still miss a fault',
+              '  agent 1   checks the stock        } at the same time\n' +
+              '  agent 2   checks the staff shifts }\n' +
+              '  agent 3   checks the weather      }\n' +
+              '  writer    drafts Milo’s plan\n' +
+              '  checker   reviews it, and can be wrong too\n\n' +
+              'Two ways to organize them\n' +
+              '  one manager sends out the work: easy to follow, but slow\n' +
+              '  agents pass work to each other: harder to predict\n\n' +
+              'What each split adds\n' +
+              '  more calls, some facts lost at each handoff,\n' +
+              '  and a fault that is harder to find',
           },
           tryIt: {
             prompt: 'Give one good reason to split a job across several agents.',
@@ -518,6 +519,8 @@ export const IT_UPGRADE_SIMPLE: Level = {
             'A log keeps what happened, and its failures teach the most. ' +
             'Facts are things that stay true, like the day the dairy delivers. ' +
             'How-to steps are mostly written by a person, and a saved change gets a person’s review. ' +
+            'Some tools store memory and search it, such as a vector database or a knowledge graph. ' +
+            'Those are filing cabinets for memory, not the memory itself. ' +
             'Memory is what is stored. The model sees only the part picked for one request.',
           introduces: ['memory'],
           uses: ['agent', 'model'],
@@ -527,12 +530,12 @@ export const IT_UPGRADE_SIMPLE: Level = {
               'Memory at Maple Mart\n' +
               '  working   the order Milo’s agent is writing now\n' +
               '  log       last week the bread came late\n' +
-              '  facts     Milo prefers a call to an email\n' +
+              '  facts     the bakery is shut on Sundays\n' +
               '            the dairy delivers on Tuesdays\n' +
               '  how-to    the steps of the Monday order',
           },
           tryIt: {
-            prompt: 'Which kind of memory holds “Milo prefers a call to an email”? Type one word: working, log, facts or how-to.',
+            prompt: 'Which kind of memory holds “the bakery is shut on Sundays”? Type one word: working, log, facts or how-to.',
             starter: '',
             rules: [
               { kind: 'equals', value: 'facts', says: 'It stays true from one week to the next, so it is a fact.' },
@@ -595,14 +598,15 @@ export const IT_UPGRADE_SIMPLE: Level = {
           example: {
             mono: true,
             text:
-              'Milo sends 40 supplier sheets from Maple Mart in one request.\n\n' +
-              '  sheet 1        read well\n' +
-              '  sheets 2–39    the middle: easy to miss\n' +
-              '  sheet 40       read well\n\n' +
-              'The sheet about the late dairy sits at number 20.',
+              'Milo sends a month of till notes in one request.\n' +
+              'A till note is the cash register’s note for one day.\n\n' +
+              '  week 1         read well\n' +
+              '  weeks 2 and 3  the middle: easy to miss\n' +
+              '  week 4         read well\n\n' +
+              'The note that egg deliveries moved to Friday sits in week 2.',
           },
           tryIt: {
-            prompt: 'Milo has one key sheet among 40. Where should it go? Type start, middle or end.',
+            prompt: 'Milo has one key till note in a month of them. Where should it go? Type start, middle or end.',
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['start', 'end', 'first', 'last'], says: 'The start or the end is read best.' },
@@ -612,9 +616,9 @@ export const IT_UPGRADE_SIMPLE: Level = {
           },
           exercise: {
             question: 'Will a bigger context window stop the middle from being missed?',
-            choices: ['Yes, always', 'No, the middle is still easy to miss', 'Only for short sheets'],
+            choices: ['Yes, always', 'No, the middle is still easy to miss', 'Only for short notes'],
             correctIndex: 1,
-            reason: 'A bigger window holds more, but the middle is still read worst.',
+            reason: 'Newer models do better, but the middle is still riskier.',
           },
         }),
         lesson({
@@ -624,7 +628,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
             'Send only what this step needs. Pin the instructions at the top. ' +
             'Put the strongest piece first and the next strongest last. Repeat the question at the end. ' +
             'Fewer, better pieces beat a big pile. Split a huge file into parts, then one more request combines the answers. ' +
-            'Then try the move-it test: move the key sheet to the top and ask again. ' +
+            'Then try the move-it test: move the key note to the top and ask again. ' +
             'If the answer changes, its place was the problem.',
           introduces: ['move-it test'],
           uses: ['context window'],
@@ -633,23 +637,23 @@ export const IT_UPGRADE_SIMPLE: Level = {
             text:
               'Milo’s request, in order\n' +
               '  1  the instructions, pinned at the top\n' +
-              '  2  the dairy sheet, the strongest\n' +
-              '  3  two other Maple Mart sheets\n' +
-              '  4  the bakery sheet, the next strongest\n' +
-              '  5  the question again: which supplier was late?',
+              '  2  the week 2 egg delivery note, the strongest\n' +
+              '  3  two other weeks of till notes\n' +
+              '  4  the last week’s note, the next strongest\n' +
+              '  5  the question again: when do eggs arrive now?',
           },
           tryIt: {
-            prompt: 'Milo’s answer changed when he moved the dairy sheet to the top. What was the problem? Type a few words.',
+            prompt: 'Milo’s answer changed when he moved the egg delivery note to the top. What was the problem? Type a few words.',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['place', 'order', 'position', 'middle', 'where'], says: 'It names where the sheet sat.' },
+              { kind: 'containsAny', values: ['place', 'order', 'position', 'middle', 'where'], says: 'It names where the note sat.' },
               { kind: 'maxWords', value: 4, says: 'It is a few words.' },
             ],
             expected: 'Its place. The fact was there, but where it sat changed the answer.',
           },
           exercise: {
-            question: 'Milo’s agent misses the key sheet in a pile of 40. What is the best fix?',
-            choices: ['Send all 40 again', 'Send fewer sheets, with the key one first', 'Ask the same way twice'],
+            question: 'Milo’s agent misses the key note in a month of till notes. What is the best fix?',
+            choices: ['Send the whole month again', 'Send fewer notes, with the key one first', 'Ask the same way twice'],
             correctIndex: 1,
             reason: 'Fewer, better pieces, with the strongest first, are read best.',
           },
