@@ -358,3 +358,22 @@ describe('a recorded company can be corrected', () => {
     expect(sent).toEqual([])
   })
 })
+
+describe('a staff caller with no seat reads real tenants only (decision 138)', () => {
+  it('a staff caller with no seat lists real tenants only, never a firm’s private unclaimed record', async () => {
+    as(OWNER)
+    delete process.env.ETYME_STAFF_EMAILS
+    const typed = await record('Quietfield Private Record', { domain: 'quietfield-private.example' })
+    expect(typed.status, JSON.stringify(typed.body)).toBeLessThan(300)
+    const privateId = typed.body.data.company.id as string
+    const STAFF = 'nobody-seated-staff@etyme.example'
+    await prisma.person.upsert({ where: { primaryEmail: STAFF }, update: {}, create: { name: 'Staff, no seat', primaryEmail: STAFF } })
+    process.env.ETYME_STAFF_EMAILS = STAFF
+    as(STAFF)
+    const ids = (await listed()).map((c) => c.id)
+    expect(ids).not.toContain(privateId)
+    expect(ids).toContain(brightmoor)
+    const real = await prisma.company.count({ where: { OR: [{ claimedAt: { not: null } }, { contexts: { some: {} } }] } })
+    expect(ids.length).toBe(real)
+  })
+})

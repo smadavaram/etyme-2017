@@ -545,7 +545,16 @@ export async function GET(request: NextRequest) {
   // whatever Kind it has been given since, because a Kind is no position.
   const sides = verdict.reach === 'ALL' ? null : await companiesOnList(caller, verdict.includesOwn, withRecords)
   const ids = sides ? sides.ids : null
-  const visible = ids ? { id: { in: [...ids] } } : undefined
+  // Decision 138 (Pax, 2026-11-28): a staff surface is metadata only. A
+  // staff caller with no seat lists real tenants only: a company somebody
+  // claimed, or one with at least one seat. A row a firm typed into its
+  // own register and nobody claimed is that firm's private record, and
+  // never reaches staff.
+  const visible = ids
+    ? { id: { in: [...ids] } }
+    : reader.as === 'STAFF'
+      ? { OR: [{ claimedAt: { not: null } }, { contexts: { some: {} } }] }
+      : undefined
 
   const companies = await prisma.company.findMany({
     // Demo and real are separate universes.

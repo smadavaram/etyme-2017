@@ -82,7 +82,7 @@ export function directoryScope(reader: Reader): Verdict {
       return {
         reach: 'ALL',
         includesOwn: true,
-        says: 'Etyme staff see every company on this deployment.',
+        says: 'Etyme staff see every firm on Etyme that somebody claimed or holds a seat at, never a firm’s own private records.',
       }
 
     case 'CONSULTANT':
