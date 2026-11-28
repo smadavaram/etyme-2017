@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext, realPersonId } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
-import { logBulkAccess } from '@/lib/access-log'
+import { logBulkAccess, recordRefusal } from '@/lib/access-log'
+import { mayOpenFile, type CensusStatus } from '@/lib/census'
 import { censusPage } from '@/lib/census-page'
 
 /**
@@ -23,6 +24,51 @@ import { censusPage } from '@/lib/census-page'
  * role may grant itself that.
  */
 const CENSUS_READ = 'CONTRACT_VIEW' as const
+
+/**
+ * Decision 138, census not exempt: being Etyme staff is not enough. Only
+ * the staff member assigned to this census reads it (`mayOpenFile`, the
+ * verdict the review route uses). A refusal is written to the census's
+ * own trail and the access log before it is sent; an allowed read is
+ * written to the trail before the reply.
+ */
+async function assignedOnly(
+  caller: { person: { primaryEmail: string } } & Parameters<typeof realPersonId>[0],
+  census: { id: string; companyName: string; assignedStaffEmail: string | null; status: string; sandboxCompanyId: string | null },
+  what: string,
+): Promise<NextResponse | null> {
+  const reader = { staff: true, email: caller.person.primaryEmail }
+  const open = mayOpenFile(reader, { assignedStaffEmail: census.assignedStaffEmail, status: census.status as CensusStatus })
+  const actorPersonId = realPersonId(caller) ?? null
+  if (!open.ok) {
+    await prisma.censusRead.create({
+      data: {
+        requestId: census.id, readerEmail: reader.email, actorPersonId,
+        action: 'REFUSED', allowed: false,
+        reason: `${reader.email} was refused the ${what} for ${census.companyName}: ${open.says}`,
+      },
+    })
+    const people = census.sandboxCompanyId
+      ? await prisma.sellContract.findMany({
+          where: { clientCompanyId: census.sandboxCompanyId }, select: { personId: true }, distinct: ['personId'],
+        })
+      : []
+    await recordRefusal(people.map((p) => p.personId), {
+      actorPersonId: actorPersonId ?? undefined,
+      action: CENSUS_READ,
+      reason: `Refused the ${what} for ${census.companyName}: ${open.says}`,
+    })
+    return refuse(403, 'NOT_YOURS', open.says)
+  }
+  await prisma.censusRead.create({
+    data: {
+      requestId: census.id, readerEmail: reader.email, actorPersonId,
+      action: 'OPENED', allowed: true,
+      reason: `${reader.email} read the ${what} for ${census.companyName}`,
+    },
+  })
+  return null
+}
 
 function refuse(status: number, code: string, says: string) {
   return NextResponse.json({ error: { code, message: says } }, { status })
@@ -46,9 +92,12 @@ export async function GET(request: NextRequest) {
 
   const census = await prisma.censusRequest.findUnique({
     where: { id },
-    select: { id: true, companyName: true, sandboxCompanyId: true },
+    select: { id: true, companyName: true, sandboxCompanyId: true, assignedStaffEmail: true, status: true },
   })
   if (!census) return refuse(404, 'NO_CENSUS', `There is no census request ${id}.`)
+
+  const notYours = await assignedOnly(caller, census, 'census page')
+  if (notYours) return notYours
 
   if (!census.sandboxCompanyId) {
     return refuse(409, 'NOT_IMPORTED',

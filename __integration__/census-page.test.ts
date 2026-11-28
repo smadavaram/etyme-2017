@@ -28,6 +28,7 @@ import { censusPage } from '@/lib/census-page'
 const STAFF = 'census.runner@etyme.invalid'
 const CLIENT_SEAT = 'dana.whitlock@census-client.invalid'
 const OUTSIDER = 'someone.else@outsider.invalid'
+const OTHER_STAFF = 'not.assigned@etyme.invalid'
 
 /** Twelve contractors across Veritan Talent, Auralis Software and Maren MSP. */
 const ROWS = [
@@ -56,11 +57,12 @@ let sandboxId = ''
 describe('A client sends twelve contractors and gets one page back', () => {
   beforeAll(async () => {
     await resetDatabase()
-    process.env.ETYME_STAFF_EMAILS = STAFF
+    process.env.ETYME_STAFF_EMAILS = `${STAFF},${OTHER_STAFF}`
 
     // The named person at Etyme. A staff seat is an address, never a
     // role at a company — they hold no context anywhere.
     await prisma.person.create({ data: { name: 'Ruth Calder', primaryEmail: STAFF } })
+    await prisma.person.create({ data: { name: 'Owen Marsh', primaryEmail: OTHER_STAFF } })
 
     // Somebody at another company entirely, with a real seat, to prove
     // a customer cannot open another firm's census.
@@ -123,6 +125,17 @@ describe('A client sends twelve contractors and gets one page back', () => {
     const res = await json(await importCensus(req('POST', '/api/census/import', { requestId })))
     expect(res.status).toBe(403)
     expect(res.body.error.message).toContain('named person at Etyme')
+  })
+
+  it('a staff member not assigned to a census cannot import into it, and the refusal is logged before it is sent', async () => {
+    as(OTHER_STAFF)
+    const res = await json(await importCensus(req('POST', '/api/census/import', { requestId })))
+    expect(res.status).toBe(403)
+    expect(res.body.error.message).toContain(STAFF)
+    const trail = await prisma.censusRead.findMany({ where: { requestId, readerEmail: OTHER_STAFF, action: 'REFUSED' } })
+    expect(trail).toHaveLength(1)
+    const census = await prisma.censusRequest.findUniqueOrThrow({ where: { id: requestId } })
+    expect(census.sandboxCompanyId).toBeNull()
   })
 
   it('the named person at Etyme can open it, holding no seat at any company', async () => {
@@ -351,6 +364,24 @@ describe('A client sends twelve contractors and gets one page back', () => {
     expect(res.body.data.html).toContain('<!doctype html>')
     expect(Array.isArray(res.body.data.gaps)).toBe(true)
     expect(res.body.data.numbers.contractorsToday.total).toBe(12)
+  })
+
+  it('a staff member not assigned to a census cannot read its page, and the refusal is logged before it is sent', async () => {
+    as(OTHER_STAFF)
+    const res = await json(await censusPageRoute(req('GET', `/api/census/page?id=${requestId}`)))
+    expect(res.status).toBe(403)
+    expect(res.body.error.message).toContain(STAFF)
+    const other = await prisma.person.findUniqueOrThrow({ where: { primaryEmail: OTHER_STAFF } })
+    const logged = await prisma.accessLog.findMany({ where: { actorPersonId: other.id, allowed: false } })
+    expect(logged.length).toBe(12)
+    const trail = await prisma.censusRead.findMany({ where: { requestId, readerEmail: OTHER_STAFF, action: 'REFUSED' } })
+    expect(trail).toHaveLength(2)
+  })
+
+  it('the assigned staff member reads the import and the page, and each read is on the census trail', async () => {
+    const trail = await prisma.censusRead.findMany({ where: { requestId, readerEmail: STAFF, action: 'OPENED', allowed: true } })
+    expect(trail.some((r) => r.reason.includes('census import'))).toBe(true)
+    expect(trail.some((r) => r.reason.includes('census page'))).toBe(true)
   })
 
   it('a census with no file imported has no page, and says so rather than showing an empty one', async () => {
