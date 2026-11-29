@@ -1,6 +1,7 @@
 import type { CourseContent, Lesson, Track, TrackKey } from './types'
 import { IT_UPGRADE } from './it-upgrade'
 import { ENTRY_LEVEL } from './entry-level'
+import { NON_IT } from './non-it'
 
 /** One stamp, read by the opening screen, every track sidebar and the footer. */
 export const VERSION = 'Version: Dec 2026'
@@ -8,7 +9,7 @@ export const VERSION = 'Version: Dec 2026'
 export const COURSE_SLUG = 'working-in-the-ai-era'
 
 export const COURSES: CourseContent[] = [
-  { key: COURSE_SLUG, title: 'Working in the AI era — Tapin onboarding', version: 'Dec 2026', tracks: [IT_UPGRADE, ENTRY_LEVEL] },
+  { key: COURSE_SLUG, title: 'Working in the AI era — Tapin onboarding', version: 'Dec 2026', tracks: [IT_UPGRADE, ENTRY_LEVEL, NON_IT] },
 ]
 
 export const course = (): CourseContent => COURSES[0]

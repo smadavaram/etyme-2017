@@ -22,7 +22,7 @@ import { learnTenant, videoFor, readCredential } from '@/lib/training/learn-read
  * and taken out again; nothing shipped is changed and no content is written.
  */
 const PLACEHOLDER: Track = {
-  key: 'non-it', title: 'Placeholder track', goodAt: ['Check the plumbing'], placeholder: true,
+  key: 'kids', title: 'Placeholder track', goodAt: ['Check the plumbing'], placeholder: true,
   levels: [{
     key: 'simple', title: 'Placeholder level',
     project: { key: 'p', title: 'Placeholder project', checklist: ['One item'] },
@@ -37,7 +37,7 @@ const PLACEHOLDER: Track = {
     }],
   }],
 }
-const TRACK = 'non-it'
+const TRACK = 'kids'
 const LESSON = 'placeholder-lesson'
 const D = '@demo.etyme.local'
 const MAKER = `world-brightmoor${D}`
