@@ -228,7 +228,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
             'A chatbot only answers. An agent is a helper that does not just answer: it does steps for you. ' +
             'It looks things up, uses tools, and finishes a small job. ' +
             'It decides a step, the software runs it, it reads the result, and it decides again. ' +
-            'Agents are kept on a short leash: a cap on the number of steps, and a person’s yes before anything risky. ' +
+            'Agents have limits: a cap on the number of steps, and a person’s yes before anything risky. ' +
             'Three questions tell you if something is an agent. Does it really act? ' +
             'Does it pick its own steps while it works? Does a result change what it does next?',
           introduces: ['agent'],
