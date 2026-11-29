@@ -112,7 +112,10 @@ describe('1 · the hiring manager posts a requirement', () => {
 
   it('a role over the plan and over the line waits on HR\'s read of the role, then the money — and the manager who raised it cannot wave it through', async () => {
     const routed = await prisma.requirement.findFirstOrThrow({
-      where: { companyId: co['world-northbend'], approvalState: 'PENDING_APPROVAL' },
+      // Northbend holds two roles waiting: this one, over the plan, and one HR
+      // already read that waits on the VP alone. "The first row" picked
+      // either at random, so the role is named by what it waits on.
+      where: { companyId: co['world-northbend'], approvalState: 'PENDING_APPROVAL', approvals: { some: { stage: 'ROLE', outcome: 'PENDING' } } },
       include: { approvals: true },
     })
     // Three stages on the row: HR asked, Procurement cleared by rule, the money at the end.
