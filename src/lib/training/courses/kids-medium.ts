@@ -407,7 +407,7 @@ export const KIDS_MEDIUM: Level = {
           intro:
             'Each skill opens with a top line naming it and its moment, and agents read those first. ' +
             'It opens the full steps just for the job it is doing now. ' +
-            'Keeping steps shut until they matter is progressive disclosure. ' +
+            'Progressive disclosure means keeping steps shut until they matter. ' +
             'Reaching a new system takes a tool, and a chore Ayla repeats every week takes a skill. ' +
             'A tiny agent with one simple job does not need either one.',
           introduces: ['progressive disclosure'],
