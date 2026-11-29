@@ -21,6 +21,7 @@ import { needsVerifiedOwnerAt } from '@/lib/owner-proof'
 import { OWNER_ROLE } from '@/lib/owner-rules'
 import { spendCheck } from '@/lib/identity/second-check'
 import { etymeTenantId } from './etyme-tenant'
+import { PAYOUTS_AWAIT_OWNER_RULING, PAYOUT_HOLD_SAYS } from './payout-hold'
 import { AFFILIATE_PAYOUT_ACT, approvePayout, closeStatement, confirmPayout, draftPayout, issuePayoutFile } from './affiliate-payout'
 
 export const PAYOUT_STEPS = ['close', 'draft', 'approve', 'issue', 'confirm'] as const
@@ -84,6 +85,8 @@ export async function takePayoutStep(body: Record<string, unknown>, c: PayoutCal
   const batchId = str(body.batchId)
   if (!batchId) return { status: 422, code: 'VALIDATION', says: 'Say which payout.' }
   if (step === 'approve') {
+    // Record 140: held until the owner rules. Drafting and statements still work.
+    if (PAYOUTS_AWAIT_OWNER_RULING) return { status: 409, code: 'HELD', says: PAYOUT_HOLD_SAYS }
     const gate = await needsVerifiedOwnerAt(etymeId!, 'PAY_AFFILIATES', db)
     if (!gate.ok) return { status: 403, code: 'OWNERSHIP', says: gate.says, extra: { href: gate.href } }
     if (!body.proof) return { status: 403, code: 'SECOND_CHECK', says: 'Check it is you first: a payout is approved only after a fresh second check.', extra: { act: AFFILIATE_PAYOUT_ACT, subjectId: batchId } }
