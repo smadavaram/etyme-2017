@@ -93,18 +93,18 @@ describe('Kids / student, the Medium level: one new idea a step', () => {
     expect(LEVEL.chapters[2].lessons.map((l) => l.introduces[0])).toContain('AI gateway')
     expect(lessons[lessons.length - 1].introduces).toEqual(['token'])
   })
-  it('the level teaches the second module’s ideas: three parts of a label, three checks, a same-key retry, a skill opened when needed, a fixed rule wins, set boxes, and five places to look', () => {
+  it('the level teaches the second module’s ideas: three parts of a label, three checks, a same-ticket retry, a skill opened when needed, a fixed rule comes first, set boxes, and five places to look', () => {
     const intro = (t: string) => lessons.find((x) => x.introduces[0] === t)!
-    expect(intro('tool description').intro).toMatch(/a name, a line on its job and when to use it, and its blanks/)
+    expect(intro('tool description').intro).toMatch(/the tool’s name, its job, the right time for it, and its blanks/)
     expect(intro('rule').intro).toMatch(/right shape.*allowed.*sensible/)
-    expect(intro('retry key').intro).toMatch(/same retry key/)
-    expect(intro('retry key').intro).toMatch(/After three tries.*a person takes over/)
-    expect(intro('permission').intro).toMatch(/does not say what an agent may do/)
-    expect(intro('progressive disclosure').intro).toMatch(/may need neither/)
-    expect(intro('must-not list').intro).toMatch(/fixed rule wins any clash/)
-    expect(intro('system map').intro).toMatch(/not by people’s job titles/)
-    expect(intro('handoff').intro).toMatch(/never guessed/)
-    expect(intro('token').exercise.choices[1]).toMatch(/model’s pick, the three checks, the server, the maker’s system or the AI gateway/)
+    expect(intro('retry key').intro).toMatch(/keeps the same ticket number/)
+    expect(intro('retry key').intro).toMatch(/after three sends, a person takes over/)
+    expect(intro('permission').intro).toMatch(/Reaching a server is one thing, and being allowed to use its tools is another/)
+    expect(intro('progressive disclosure').intro).toMatch(/can do without both/)
+    expect(intro('must-not list').intro).toMatch(/the fixed rule comes first/)
+    expect(intro('system map').intro).toMatch(/not by what grown-ups are called/)
+    expect(intro('handoff').intro).toMatch(/the form goes back, and nobody makes something up/)
+    expect(intro('token').exercise.choices[1]).toMatch(/What the model chose, any of the checks, a connection server, the maker, or the AI gateway/)
   })
   it('the level never says a term a later level builds', () => {
     expect(BUILT_LATER.filter((t) => says(t).test(everyWord))).toEqual([])
@@ -210,7 +210,7 @@ describe('Kids / student, the Medium level: the agreed limits', () => {
       expect(text, l.key).not.toMatch(/stock agent[^.\n]*\b(orders|places|buys)\b/)
     }
     const byTerm = (t: string) => lessons.find((l) => l.introduces[0] === t)!
-    expect(byTerm('permission').example.text).toMatch(/order agent +count_boxes, order_supplies/)
+    expect(byTerm('permission').example.text).toMatch(/order agent +order_supplies\n/)
     expect(byTerm('permission').example.text).toMatch(/stock agent +count_boxes\n/)
     expect(byTerm('system map').example.text).toMatch(/order agent +the only agent that places orders/)
     expect(byTerm('system map').example.text).toMatch(/stock agent +counts the boxes, and only counts/)
