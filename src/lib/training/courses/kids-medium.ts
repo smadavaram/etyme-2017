@@ -87,25 +87,25 @@ export const KIDS_MEDIUM: Level = {
             'The model never sees a tool itself. ' +
             'It reads only a short note about it, called a tool description. ' +
             'A good note gives the tool’s name, its job, the right time for it, and its blanks. ' +
-            'A vague note leaves the model guessing. ' +
+            'An unclear note leaves the model guessing. ' +
             'Fewer tools, each with a clear note, means fewer wrong picks.',
           introduces: ['tool description'],
           uses: ['model'],
           example: {
             mono: true,
             text:
-              'Maple Mart, one vague note and one clear note\n' +
-              '  vague   make_sign: does sign stuff\n' +
+              'Maple Mart, one unclear note and one clear note\n' +
+              '  unclear make_sign: does sign stuff\n' +
               '  clear   make_sign: prints a shelf sign; pick it when a new item arrives; blanks: words, size\n\n' +
-              'With the vague note, the model may print a sign when Ayla wanted a count.',
+              'With the unclear note, the model may print a sign when Ayla wanted a count.',
           },
           tryIt: {
-            prompt: 'This note is vague: sharpen_tool: helps with pencils. Write a clear one.',
+            prompt: 'This note is unclear: sharpen_tool: helps with pencils. Write a clear one.',
             starter: '',
             rules: [
               { kind: 'contains', value: 'sharpen', says: 'It keeps the tool’s name.' },
               { kind: 'contains', value: 'pick it', says: 'It says the moment to pick it.' },
-              { kind: 'minWords', value: 8, says: 'It says enough to choose by.' },
+              { kind: 'minWords', value: 8, says: 'The note tells the model what this tool is for.' },
             ],
             expected: 'Clear. The model can now tell the job of this tool and when it fits.',
           },
@@ -118,7 +118,7 @@ export const KIDS_MEDIUM: Level = {
         }),
         lesson({
           key: 'kids-2-4-3',
-          title: 'Three gates for every call',
+          title: 'Three checks for every call',
           intro:
             'A program checks every tool call three ways: right shape, allowed for this agent, and sensible numbers. ' +
             'Each check is a rule written into the program. ' +
@@ -249,7 +249,7 @@ export const KIDS_MEDIUM: Level = {
           },
           exercise: {
             question: 'Why did the checks pass the narrow notebooks?',
-            choices: ['Narrow is a real choice, so nothing looked broken', 'The checks were asleep', 'Ayla asked for narrow'],
+            choices: ['Narrow is a real choice, so nothing looked broken', 'The checks were turned off', 'Ayla asked for narrow'],
             correctIndex: 0,
             reason: 'Checks catch a wrong shape or number, not a real choice that is the wrong one.',
           },
@@ -372,8 +372,8 @@ export const KIDS_MEDIUM: Level = {
             'Every tool note an agent loads sits in its context window, even the unused ones. ' +
             'Think of a cubby stuffed with old worksheets, where today’s page gets lost. ' +
             'With too many notes, the agent slows down and picks wrong more often. ' +
-            'People name this slow slide context rot. ' +
-            'The cure is loading only what today’s job uses.',
+            'People call this context rot. ' +
+            'The fix is to load only the notes today’s job uses.',
           introduces: ['context rot'],
           uses: ['context window', 'agent'],
           example: {
@@ -406,7 +406,7 @@ export const KIDS_MEDIUM: Level = {
           title: 'Read the top line, open the rest later',
           intro:
             'Each skill opens with a top line naming it and its moment, and agents read those first. ' +
-            'It opens the full steps just for the job it is doing now. ' +
+            'Only when a job matches does it read the whole page of steps. ' +
             'Progressive disclosure means keeping steps shut until they matter. ' +
             'Reaching a new system takes a tool, and a chore Ayla repeats every week takes a skill. ' +
             'A tiny agent with one simple job does not need either one.',
@@ -425,7 +425,7 @@ export const KIDS_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'lost', says: 'Its name says lost-and-found.' },
-              { kind: 'contains', value: 'use it when', says: 'It says when to use it.' },
+              { kind: 'contains', value: 'use it when', says: 'The line names the moment to pick this skill.' },
             ],
             expected: 'Nice. The agent reads that line first, and opens the steps only when needed.',
           },
@@ -467,7 +467,7 @@ export const KIDS_MEDIUM: Level = {
             starter: 'must not ',
             rules: [
               { kind: 'containsAny', values: ['count', 'supplies', 'box', 'move', 'color', 'shelf'], says: 'It names a thing the sign agent stays away from.' },
-              { kind: 'minWords', value: 4, says: 'It is a whole line.' },
+              { kind: 'minWords', value: 4, says: 'Write at least four words.' },
             ],
             expected: 'Good. A clear must-not line leaves no gap for a guess.',
           },
@@ -587,27 +587,28 @@ export const KIDS_MEDIUM: Level = {
           key: 'kids-2-6-5',
           title: 'Small asks and big asks',
           intro:
-            'Asks are not all the same size. ' +
-            'Reading one short word is small, and reading a whole class list is big. ' +
             'Models read text in small pieces called tokens. ' +
-            'The AI gateway adds up the tokens each agent uses. ' +
-            'An agent that hits its limit stops, and Milo hears which one it was.',
+            'Each Maple Mart agent gets a token limit for the day. ' +
+            'The AI gateway counts the tokens as they are used. ' +
+            'When the count reaches the limit, that agent waits until tomorrow. ' +
+            'Milo gets a note naming the agent that is waiting.',
           introduces: ['token'],
           uses: ['model', 'agent', 'AI gateway', 'tool call', 'trace', 'connection server'],
           example: {
             mono: true,
             text:
-              'Maple Mart, Monday to Friday\n' +
-              '  sign agent    40 tiny asks    about 2,000 tokens\n' +
-              '  stock agent   2 long reads    about 8,000 tokens',
+              'Maple Mart, Tuesday, limit 3,000 tokens each\n' +
+              '  sign agent    used 1,200 of 3,000\n' +
+              '  stock agent   used 2,900 of 3,000\n' +
+              '  order agent   used 3,000 of 3,000',
           },
           tryIt: {
-            prompt: 'The sign agent made the most asks. Did it use the most tokens? Type yes or no.',
+            prompt: 'Is the stock agent waiting for tomorrow? Type yes or no.',
             starter: '',
             rules: [
-              { kind: 'equals', value: 'no', says: 'Look at the tokens, not the number of asks.' },
+              { kind: 'equals', value: 'no', says: 'Compare what it used with its limit.' },
             ],
-            expected: 'No. The stock agent used more tokens with just two long reads.',
+            expected: 'No. The stock agent is close, but only the order agent reached its limit.',
           },
           exercise: {
             question: 'The sign request never arrived. Which places could Ayla and Milo check?',
@@ -632,7 +633,7 @@ export const KIDS_MEDIUM: Level = {
       'Listed the requests that need Milo first, and what he is shown',
       'Gave one request a ticket number that stays the same on every send',
       'Read a trace and found the step with the wrong blank',
-      'Chose what needs a tool, what needs a skill, and what needs neither',
+      'Sorted each Maple Mart job into tool, skill, or plain work',
       'Wrote a job and a must-not list for two agents',
       'Wrote one map line so only the order agent can order',
       'Named three jobs of the AI gateway for one ask',
@@ -656,6 +657,6 @@ export const KIDS_MEDIUM_TRY_SAMPLES: Record<string, { right: string; wrong: str
   'kids-2-6-1': { right: 'must not move a box to a new shelf', wrong: 'must not' },
   'kids-2-6-2': { right: 'order agent', wrong: 'sign agent' },
   'kids-2-6-3': { right: 'left', wrong: 'item' },
-  'kids-2-6-4': { right: 'it checks who is asking', wrong: 'sends it' },
+  'kids-2-6-4': { right: 'it hides the class names', wrong: 'sends it' },
   'kids-2-6-5': { right: 'no', wrong: 'yes' },
 }

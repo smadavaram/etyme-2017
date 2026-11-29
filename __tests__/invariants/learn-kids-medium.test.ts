@@ -40,7 +40,7 @@ describe('Kids / student, the Medium level: its shape', () => {
   it('the level closes with one hands-on project, ticked as a checklist', () => {
     expect(LEVEL.project.checklist.length).toBeGreaterThanOrEqual(6)
     expect(new Set(LEVEL.project.checklist).size).toBe(LEVEL.project.checklist.length)
-    expect(LEVEL.project.checklist.join('\n')).toMatch(/needs neither/)
+    expect(LEVEL.project.checklist.join('\n')).toMatch(/tool, skill, or plain work/)
   })
   it('every lesson works without a video, and its slot reads Video coming', () => {
     for (const l of lessons) expect(videoSlotWords(l.video), l.key).toBe('Video coming')
