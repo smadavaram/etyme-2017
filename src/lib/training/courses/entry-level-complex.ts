@@ -500,7 +500,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
               '  call 3   a retry, no answer          900 tokens\n' +
               '  call 4   write the order             700 tokens\n\n' +
               'Spend per task: 3,700 tokens.\n' +
-              'After prompt caching: 2,100 tokens.',
+              'With prompt caching, the same start is not read fresh each time, so it costs less.',
           },
           tryIt: {
             prompt: 'A task used three calls: 500, 800 and 700 tokens. What is its spend per task? Type the number.',
