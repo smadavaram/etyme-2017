@@ -98,28 +98,28 @@ export const KIDS_COMPLEX: Level = {
             'All the how-to cards together are too long for one prompt. ' +
             'So Ayla splits the text into small parts, and each part is a chunk. ' +
             'For each question, the lookup returns the few chunks nearest to it in meaning. ' +
-            'An exception is the one case where a rule changes. ' +
-            'A cut between a rule and its exception gives a wrong reply.',
+            'A word like “it” points back to a name said just before. ' +
+            'If the cut lands between the name and “it”, the chunk loses its meaning.',
           introduces: ['chunk'],
           uses: ['lookup', 'prompt', 'rule'],
           example: {
             mono: true,
             text:
               'Maple Mart how-to cards, cut into chunks\n' +
-              '  chunk 14   Clay packs sit on shelf 2.\n' +
-              '  chunk 15   An opened clay pack goes in the sealed tub.\n\n' +
-              'A helper asks: where does an opened clay pack go?\n' +
-              'The lookup brings back chunk 14 only. The answer says: shelf 2.\n' +
-              'Fix: cut the card so both clay lines sit in one chunk.',
+              '  chunk 14   We keep the glitter glue in the back room.\n' +
+              '  chunk 15   It sits in the blue bin, on the top row.\n\n' +
+              'A helper asks: which bin holds the glitter glue?\n' +
+              'The lookup brings back chunk 15 alone. Nobody can tell what “it” is.\n' +
+              'Fix: move the cut so the glue and “it” share one chunk.',
           },
           tryIt: {
-            prompt: 'The answer sent the opened clay pack to shelf 2. In one sentence, what went wrong?',
+            prompt: 'The answer could not say which bin holds the glue. In one sentence, what went wrong?',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['split', 'apart', 'separate', 'different chunk', 'two chunks'], says: 'It says the rule and its exception were split up.' },
+              { kind: 'containsAny', values: ['split', 'apart', 'separate', 'different chunk', 'two chunks'], says: 'It says the name and the word “it” landed in different chunks.' },
               { kind: 'minWords', value: 4, says: 'It is a sentence.' },
             ],
-            expected: 'The clay rule and the opened-pack case ended up in two chunks.',
+            expected: 'The glue was named in one chunk and “it” was in the next.',
           },
           exercise: {
             question: 'The answer matched its chunk, yet it was still wrong. What should Ayla check first?',
@@ -441,7 +441,7 @@ export const KIDS_COMPLEX: Level = {
               '  score B   days with no empty shelf,         plan B: 25 kits, 3 left after the fair\n' +
               '            kits left after the fair,\n' +
               '            boxes kept inside the limit\n\n' +
-              'Rule in code, not part of any score: more than 8 boxes still waits for Milo’s yes.',
+              'Held in code, so no score can move it: more than 8 boxes needs Milo to say yes.',
           },
           tryIt: {
             prompt: 'Score A counts only days with no empty shelf. What will the order agent learn to plan?',
@@ -681,39 +681,37 @@ export const KIDS_COMPLEX: Level = {
         }),
         lesson({
           key: 'kids-3-9-4',
-          title: 'One word, one meaning',
+          title: 'Two names for the same glue',
           intro:
-            'At Maple Mart, “sold out” means none on the shelf. ' +
-            'On the maker’s list, it means none left to send. ' +
-            'The help agent mixed up these two meanings, and its answer was wrong. ' +
-            'A word list gives each word one written meaning and a named owner. ' +
-            'A better model alone would not fix this.',
+            'Shoppers ask for “paste”. The how-to cards only say “glue stick”. ' +
+            'Both words name the very same item. ' +
+            'The lookup found no card for “paste”, so the help agent said the shop had none. ' +
+            'A word list joins the names and says who keeps the list correct.',
           introduces: ['word list'],
-          uses: ['agent', 'model'],
+          uses: ['agent', 'lookup'],
           example: {
             mono: true,
             text:
-              'Maple Mart, the words “sold out”\n' +
-              '  shelf list   none on the shelf\n' +
-              '  maker list   none left to send\n\n' +
-              'Word list, owner Milo\n' +
-              '  sold out       none on the shelf\n' +
-              '  none to send   its own words, on the maker list',
+              'Question from a shopper   Do you sell paste?\n' +
+              'Card the lookup needed     Glue sticks: aisle 3\n' +
+              'Reply before the fix       Sorry, we have no paste.\n\n' +
+              'Maple Mart word list (kept by Ayla)\n' +
+              '  glue stick  =  paste  =  glue pen',
           },
           tryIt: {
-            prompt: 'Give “low” one meaning for the Maple Mart word list, plus the person who owns it.',
+            prompt: 'Shoppers say “tape roll” and the cards say “sticky tape”. Write the word list line, and who keeps it.',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['owner'], says: 'It names an owner.' },
-              { kind: 'minWords', value: 6, says: 'It says what the word means.' },
+              { kind: 'containsAny', values: ['keep', 'kept', 'owner', 'ayla', 'milo'], says: 'It says who keeps the list.' },
+              { kind: 'containsAny', values: ['tape'], says: 'It joins the two tape words.' },
             ],
-            expected: 'Good. “Low” now has one meaning, and somebody keeps it right.',
+            expected: 'Good. Both tape words now lead to one card, and a person checks it.',
           },
           exercise: {
-            question: '“Sold out” means two things on two lists. What stops the wrong answers?',
-            choices: ['A bigger model', 'A word list with one meaning and an owner', 'More questions'],
+            question: 'Why did the help agent say the shop had no paste?',
+            choices: ['The shelf was empty', 'No card used the word “paste”', 'The model was too small'],
             correctIndex: 1,
-            reason: 'Only one written meaning fixes a word that means two things.',
+            reason: 'The lookup searched for “paste”, and the cards only said “glue stick”.',
           },
         }),
         lesson({
@@ -761,7 +759,7 @@ export const KIDS_COMPLEX: Level = {
             'Making every part from the start would bring back every old mistake. ' +
             'With a shared setup, the two shops use one set of parts. ' +
             'Both shops use one AI gateway, one card box and one answer sheet. ' +
-            'Milo makes the shared setup the simplest choice, so every helper picks it.',
+            'Each new helper gets the shared setup on the first day.',
           introduces: ['shared setup'],
           uses: ['agent', 'AI gateway', 'connection server', 'trace', 'answer sheet', 'token', 'job number'],
           example: {
@@ -781,13 +779,13 @@ export const KIDS_COMPLEX: Level = {
               { kind: 'containsAny', values: ['trace', 'answer sheet', 'gateway', 'limit', 'owner', 'check', 'job number'], says: 'It names a shared part.' },
               { kind: 'minWords', value: 3, says: 'It is a short sentence.' },
             ],
-            expected: 'Right. Outside the shared setup, nobody can see its traces or checks.',
+            expected: 'Right. That agent has no token limit and no job numbers, so mistakes go unseen.',
           },
           exercise: {
-            question: 'What makes helpers at the new shop pick the shared setup?',
-            choices: ['He bans every other way', 'Starting with it is quicker than any other way', 'A sign on the wall'],
+            question: 'A helper across town needs a new agent by lunch. What should she build it on?',
+            choices: ['Brand new parts she makes today', 'The shared setup, which already has a gateway and traces', 'A copy of the old shop’s agent with the limits removed'],
             correctIndex: 1,
-            reason: 'Helpers pick the quick way, so Milo makes the safe way the quick one.',
+            reason: 'The shared setup already carries the limits, traces and checks both shops need.',
           },
         }),
         lesson({
@@ -880,7 +878,7 @@ export const KIDS_RECAP: { goodAt: string; youDid: string }[] = [
 /** For each try-it: one input its rules accept and one they refuse. */
 export const KIDS_COMPLEX_TRY_SAMPLES: Record<string, { right: string; wrong: string }> = {
   'kids-3-7-1': { right: 'the poster board card', wrong: 'magnets' },
-  'kids-3-7-2': { right: 'The rule and the exception were cut apart.', wrong: 'The model is bad.' },
+  'kids-3-7-2': { right: 'The glue name and the word it were split apart.', wrong: 'The model is bad.' },
   'kids-3-7-3': { right: 'Citation: string card, chunk 9', wrong: 'string' },
   'kids-3-7-4': { right: 'magnets --made by--> toy maker', wrong: 'magnets from the toy maker' },
   'kids-3-7-5': { right: 'a connection server', wrong: 'a new model' },
@@ -896,8 +894,8 @@ export const KIDS_COMPLEX_TRY_SAMPLES: Record<string, { right: string; wrong: st
   'kids-3-9-1': { right: 'Yes', wrong: 'No' },
   'kids-3-9-2': { right: 'by the job number', wrong: 'by the time' },
   'kids-3-9-3': { right: 'Where do magnets go? - the blue tray', wrong: 'magnets' },
-  'kids-3-9-4': { right: 'Low means 3 boxes or fewer; owner Milo.', wrong: 'Low is low.' },
+  'kids-3-9-4': { right: 'Tape roll means sticky tape, kept by Ayla.', wrong: 'Paste is paste.' },
   'kids-3-9-5': { right: 'sort', wrong: 'obey' },
-  'kids-3-9-6': { right: 'Nobody sees its traces.', wrong: 'Nothing.' },
+  'kids-3-9-6': { right: 'It has no job numbers.', wrong: 'Nothing.' },
   'kids-3-9-7': { right: 'see it, find it, fix it, keep it fixed', wrong: 'fix it, see it, find it, keep it fixed' },
 }

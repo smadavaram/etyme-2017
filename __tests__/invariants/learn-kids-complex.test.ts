@@ -103,7 +103,7 @@ describe('Kids / student, the Complex level: one new idea a step', () => {
   })
   it('a hard limit stays in code wherever a lesson teaches the model to look things up, to learn or to resist a trick', () => {
     expect(byTerm('search limit').intro).toMatch(/search limit in code/)
-    expect(byTerm('score trick').example.text).toMatch(/Rule in code/)
+    expect(byTerm('score trick').example.text).toMatch(/Held in code/)
     expect(byTerm('prompt injection').intro).toMatch(/the model may only suggest, and code tests each suggested act/)
     expect(byTerm('fine-tuning').intro).toMatch(/never in fine-tuning/)
   })
@@ -287,7 +287,7 @@ describe('Kids / student: Milo’s roles and Maple Mart’s facts hold in every 
     expect(byTerm('prompt injection').example.text).toMatch(/the help agent may not change the hours +refused/)
   })
   it('Milo owns the shop and says yes past the 8-box limit, in every Complex lesson that buys', () => {
-    expect(byTerm('score trick').example.text).toMatch(/more than 8 boxes still waits for Milo’s yes/i)
+    expect(byTerm('score trick').example.text).toMatch(/more than 8 boxes needs Milo to say yes/i)
     expect(byTerm('production-ready').example.text).toMatch(/Milo updates the card/)
     expect(byTerm('shared setup').intro).toMatch(/Milo starts a second Maple Mart/)
     expect(everyWord).not.toMatch(/\bagent (approves|says yes)\b/i)
