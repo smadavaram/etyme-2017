@@ -1,599 +1,665 @@
-import type { Level } from './types'
+import type { Lesson, Level } from './types'
 
 /**
- * IT — Upgrade, level 2: Medium (chapters 4 to 6). A chatbot that answers
- * from documents, then how Ask Etyme answers from a firm's own record,
- * then the data flow and the permissions around it.
+ * IT — Upgrade, level 2: Medium (chapters 4 to 6). From one agent to a
+ * system: how an agent uses a tool and what checks it, one shared way to
+ * connect tools and written know-how, then who owns what among several
+ * agents and the one door every model call goes through.
  *
- * Every screen described here is read from the code as it stands:
- * `app/api/conversations/twin/ask.ts` (rules first, the model second,
- * the cited-line check), `./transaction` (questions off the record),
- * `./mask` (placeholders), `lib/model-boundary` (the switch and the
- * prompt log) and `lib/twin/ledger` (lines scoped to the reader).
- * A lesson that claims more than those files do is a bug.
+ * Every example is our own and set at Maple Mart, the small grocery Milo
+ * owns in the Simple level. Agent, skill and agentic were built there; this
+ * level uses them and builds one new term a lesson.
  */
 
 /** Terms the Simple level builds and this level uses. The assembled track's term check holds the two together. */
-export const MEDIUM_BUILDS_ON: readonly string[] = ['record', 'chatbot', 'prompt', 'model', 'reply']
+export const MEDIUM_BUILDS_ON: readonly string[] = ['agent', 'model', 'prompt', 'approval', 'skill', 'reply']
 
 /** The order this level builds its own terms in: one new idea a lesson. */
 export const MEDIUM_GLOSSARY: readonly string[] = [
-  'document lookup', 'chunk', 'source', 'citation', 'missing document',
-  'boundary line', 'rule', 'ledger line', 'cited-line check', 'off the record',
-  'company switch', 'placeholder', 'permission', 'prompt log', 'describe, never act',
+  'tool call', 'tool description', 'rule', 'describe, never act', 'retry key', 'trace',
+  'glue code', 'MCP server', 'permission', 'context rot', 'progressive disclosure',
+  'must-not list', 'system map', 'handoff', 'AI gateway', 'token',
 ]
+
+/** A lesson with no video yet: its slot reads Video coming. */
+const lesson = (l: Lesson): Lesson => ({ ...l, video: null })
 
 export const IT_UPGRADE_MEDIUM: Level = {
   key: 'medium',
   title: 'Medium',
   chapters: [
     {
-      key: 'it-ch4-answer-from-documents',
-      title: 'A chatbot that answers from documents',
+      key: 'it-ch4-how-an-agent-uses-a-tool',
+      title: 'How an agent uses a tool',
       lessons: [
-        {
+        lesson({
           key: 'it-2-4-1',
-          title: 'Look it up before you reply',
+          title: 'The agent asks, and other code does it',
           intro:
-            'On the screen, a user asks about the firm’s own holiday list. The model never read that list, so a plain reply is a guess. ' +
-            'Behind the screen, one step is added before the reply: the system finds the right document and hands it to the model. ' +
-            'That step is the document lookup. Technical note: the lookup is plain search code, and it runs before any model is asked.',
-          introduces: ['document lookup'],
-          uses: ['chatbot', 'model', 'reply'],
+            'Milo’s agent at Maple Mart sees the milk is low and orders more from the dairy. ' +
+            'The model never touches the dairy’s system itself. ' +
+            'It writes a short request instead: which tool to use, and with what inputs. ' +
+            'That request is a tool call. Other code reads it and does the work.',
+          introduces: ['tool call'],
+          uses: ['agent', 'model'],
           example: {
             mono: true,
             text:
-              'Without a lookup\n  question -> model -> reply (a guess)\n\n' +
-              'With a lookup\n  question -> document lookup -> model reads the document -> reply',
+              'Maple Mart, Tuesday morning\n' +
+              '  The stock sheet says: milk, 3 cases left.\n\n' +
+              'The model writes a tool call\n' +
+              '  place_order(item: milk, cases: 12, supplier: dairy)\n\n' +
+              'Other code sends the order to the dairy.\n' +
+              'Milo’s model only wrote the request.',
           },
           tryIt: {
-            prompt: 'A user asks: “Is the day after the national holiday a day off?” Write the step the system does before it replies.',
-            starter: 'First, the system ',
+            prompt: 'Milo’s agent wants 12 cases of milk from the dairy. Write the tool call: the tool’s name and its inputs.',
+            starter: '',
             rules: [
-              { kind: 'containsAny', values: ['look up', 'looks up', 'lookup', 'search', 'find', 'read'], says: 'It looks something up before it replies.' },
-              { kind: 'containsAny', values: ['document', 'holiday list', 'file'], says: 'It names the document it needs.' },
+              { kind: 'contains', value: 'place_order', says: 'It names the tool.' },
+              { kind: 'contains', value: '12', says: 'It says how many cases.' },
+              { kind: 'contains', value: 'milk', says: 'It says which item.' },
+            ],
+            expected: 'A tool call names one tool and its inputs. Other code carries it out.',
+          },
+          exercise: {
+            question: 'Who sends the milk order to the dairy?',
+            choices: ['The model, by itself', 'Other code that reads the tool call', 'Milo, by phone'],
+            correctIndex: 1,
+            reason: 'The model only writes the request, and other code does the work.',
+          },
+        }),
+        lesson({
+          key: 'it-2-4-2',
+          title: 'The tool description: what the model reads',
+          intro:
+            'The model never sees a tool’s code. It reads only a short tool description. ' +
+            'A tool description has three parts: a name, what the tool does and when to use it, and the shape of its inputs. ' +
+            'A vague description leads to the wrong tool. A few clear tools beat many similar ones.',
+          introduces: ['tool description'],
+          uses: ['model', 'tool call'],
+          example: {
+            mono: true,
+            text:
+              'Two tools at Maple Mart\n\n' +
+              'Vague\n' +
+              '  name: do_stuff\n' +
+              '  does: orders\n\n' +
+              'Clear\n' +
+              '  name: place_order\n' +
+              '  does: orders stock from a supplier; use it when a shelf runs low\n' +
+              '  inputs: item (text), cases (a whole number), supplier (text)',
+          },
+          tryIt: {
+            prompt: 'Rewrite the vague “does: orders” so the model knows what the tool does and when to use it.',
+            starter: 'does: ',
+            rules: [
+              { kind: 'containsAny', values: ['supplier', 'dairy', 'bakery'], says: 'It says who the order goes to.' },
+              { kind: 'contains', value: 'when', says: 'It says when to use the tool.' },
+              { kind: 'minWords', value: 8, says: 'It is long enough to be clear.' },
+            ],
+            expected: 'A clear tool description says what the tool does and when to pick it.',
+          },
+          exercise: {
+            question: 'Milo’s agent picks the wrong tool. What is the first thing to check?',
+            choices: ['The tool’s code', 'The tool description the model reads', 'The dairy’s phone number'],
+            correctIndex: 1,
+            reason: 'The model chooses from the tool description alone, because it never sees the code.',
+          },
+        }),
+        lesson({
+          key: 'it-2-4-3',
+          title: 'Three checks before anything runs',
+          intro:
+            'Before a tool call runs, code written by people checks it. Each check is a rule. ' +
+            'The first rule asks whether the call has the right shape. ' +
+            'The second asks whether this agent may use this tool. ' +
+            'The third asks whether the values make sense.',
+          introduces: ['rule'],
+          uses: ['agent', 'tool call'],
+          example: {
+            mono: true,
+            text:
+              'Milo’s agent asks: place_order(item: milk, cases: 400)\n\n' +
+              '  shape    right fields, cases is a number      pass\n' +
+              '  allowed  this agent may order stock           pass\n' +
+              '  values   Maple Mart orders 1 to 40 cases      stop\n\n' +
+              'Nothing reaches the dairy.',
+          },
+          tryIt: {
+            prompt: 'The agent asks for 400 cases of milk. Which check stops it? Type one word: shape, allowed or values.',
+            starter: '',
+            rules: [{ kind: 'equals', value: 'values', says: 'It is the check that reads the numbers.' }],
+            expected: 'The values check stops it: 400 cases is far more than Maple Mart ever orders.',
+          },
+          exercise: {
+            question: 'Where do the three checks live?',
+            choices: ['Inside the model', 'In code that runs before the tool call', 'In the dairy’s system'],
+            correctIndex: 1,
+            reason: 'A rule in code holds every time, whatever the model writes.',
+          },
+        }),
+        lesson({
+          key: 'it-2-4-4',
+          title: 'The model proposes; the system decides',
+          intro:
+            'The model proposes a tool call. Code decides whether it is allowed, and code does the work. ' +
+            'We call this describe, never act. ' +
+            'At Maple Mart, an order over 20 cases also waits for Milo’s yes. ' +
+            'Asking Milo can be one more tool, so his answer is kept with the rest.',
+          introduces: ['describe, never act'],
+          uses: ['model', 'tool call', 'approval', 'rule'],
+          example: {
+            mono: true,
+            text:
+              'Maple Mart, before a long weekend\n' +
+              '  The model proposes: place_order(item: bread, cases: 30)\n' +
+              '  The rules check it: shape pass, allowed pass, values pass\n' +
+              '  Over 20 cases: ask_milo(order: bread, 30 cases, reason: long weekend)\n' +
+              '  Milo says yes. The code places the order.',
+          },
+          tryIt: {
+            prompt: 'Finish the sentence: say who places the order once the checks pass.',
+            starter: 'The order is placed by ',
+            rules: [
+              { kind: 'containsAny', values: ['code', 'system'], says: 'It names the code around the model.' },
               { kind: 'minWords', value: 6, says: 'It is a whole sentence.' },
             ],
-            expected: 'Right order: the lookup comes first, and the reply comes after it.',
+            expected: 'Right: the model describes, and the code acts.',
           },
           exercise: {
-            question: 'A chatbot answers a question about your firm’s holiday list with no lookup. What is the answer?',
-            choices: ['A fact from the holiday list', 'A guess that reads like a fact', 'An error message'],
+            question: 'The agent wants 30 cases of bread. What happens first after the checks pass?',
+            choices: ['The model places the order', 'The order waits for Milo’s yes', 'The order is dropped'],
             correctIndex: 1,
-            reason: 'The model never read the list, so it can only guess.',
+            reason: 'At Maple Mart, any order over 20 cases needs Milo’s approval first.',
           },
-          video: null,
-        },
-        {
-          key: 'it-2-4-2',
-          title: 'Chunks: small pieces of a document',
-          intro:
-            'On the screen, nothing changes: the user still types one question. ' +
-            'Behind the screen, a long document is cut into small pieces before any lookup. Each piece is a chunk. ' +
-            'The lookup hands the model only the chunks that match the question. ' +
-            'Technical note: a model reads a limited amount of text, so a whole handbook does not fit.',
-          introduces: ['chunk'],
-          uses: ['document lookup', 'model'],
-          example: {
-            mono: true,
-            text:
-              'Handbook, cut into chunks\n' +
-              '  1  The week runs Sunday to Saturday.\n' +
-              '  2  Hours are due on Monday.\n' +
-              '  3  Your manager approves the week by Wednesday.',
-          },
-          tryIt: {
-            prompt: 'The question is “When are my hours due?” Type the number of the one chunk the lookup should hand to the model.',
-            starter: '',
-            rules: [{ kind: 'equals', value: '2', says: 'It is the chunk that names the day hours are due.' }],
-            expected: 'Chunk 2 goes to the model. Chunks 1 and 3 stay behind.',
-          },
-          exercise: {
-            question: 'Why is a document cut into chunks?',
-            choices: ['To hide parts of it from the user', 'So the model gets only the pieces that match the question', 'To make the document longer'],
-            correctIndex: 1,
-            reason: 'A model reads a limited amount of text, so it gets the matching pieces only.',
-          },
-          video: null,
-        },
-        {
-          key: 'it-2-4-3',
-          title: 'Sources: where a chunk came from',
-          intro:
-            'On the screen, the user wants to know where an answer came from. ' +
-            'Behind the screen, every chunk keeps a label: the document it was cut from, and the place in it. That label is its source. ' +
-            'Technical note: the source travels with the chunk as plain data, so nothing has to remember it later.',
-          introduces: ['source'],
-          uses: ['chunk', 'document lookup'],
-          example: {
-            mono: true,
-            text:
-              'chunk   Hours are due on Monday.\n' +
-              'source  handbook, section 3\n' +
-              'id      handbook-3',
-          },
-          tryIt: {
-            prompt: 'Chunk 3 says “Your manager approves the week by Wednesday.” It came from section 4 of the handbook. Write its source.',
-            starter: '',
-            rules: [
-              { kind: 'contains', value: 'handbook', says: 'It names the document.' },
-              { kind: 'containsAny', values: ['section 4', 'section four', '-4'], says: 'It names the place in the document.' },
-              { kind: 'maxWords', value: 6, says: 'It is a short label, not a sentence.' },
-            ],
-            expected: 'A source says the document and the place, and nothing else.',
-          },
-          exercise: {
-            question: 'A chunk has lost its source. What can the user no longer do?',
-            choices: ['Read the answer', 'Check where the answer came from', 'Ask another question'],
-            correctIndex: 1,
-            reason: 'Without a source, nobody can open the document behind the answer.',
-          },
-          video: null,
-        },
-        {
-          key: 'it-2-4-4',
-          title: 'Citing: the answer names its source',
-          intro:
-            'On the screen, the answer ends with a short mark in square brackets. The user opens it and reads the document. ' +
-            'Behind the screen, the model is told to write the id of each chunk it used. That mark is a citation. ' +
-            'Technical note: the system can check a citation, because it knows which ids it handed over.',
-          introduces: ['citation'],
-          uses: ['source', 'chunk', 'model'],
-          example: {
-            mono: true,
-            text:
-              'Handed to the model\n  [handbook-3] Hours are due on Monday.\n\n' +
-              'The answer\n  Hours are due on Monday [handbook-3].',
-          },
-          tryIt: {
-            prompt: 'The model was handed “[handbook-4] Your manager approves the week by Wednesday.” Write an answer with its citation.',
-            starter: 'Your manager approves the week by Wednesday',
-            rules: [
-              { kind: 'contains', value: '[handbook-4]', says: 'It cites the id it was handed, in square brackets.' },
-              { kind: 'contains', value: 'wednesday', says: 'It keeps the fact from the chunk.' },
-            ],
-            expected: 'The answer can be checked: the id leads back to the handbook.',
-          },
-          exercise: {
-            question: 'An answer cites [handbook-9]. The system handed over only [handbook-3]. What is true?',
-            choices: ['The citation is fine', 'The citation points to nothing the model was given', 'The answer is shorter'],
-            correctIndex: 1,
-            reason: 'A citation counts only when its id is one the system handed over.',
-          },
-          video: null,
-        },
-        {
+        }),
+        lesson({
           key: 'it-2-4-5',
-          title: 'When the document is missing',
+          title: 'When the tool fails',
           intro:
-            'On the screen, the user asks about something no document covers. ' +
-            'Behind the screen, the lookup returns nothing. This is the missing document case, and it is the main failure mode. ' +
-            'A model with nothing to read still writes a smooth answer. ' +
-            'The safe design says so in one sentence and points to where to look.',
-          introduces: ['missing document'],
-          uses: ['document lookup', 'chunk', 'citation', 'model'],
+            'Sometimes the dairy’s order system does not answer in time. The first order may have gone through anyway. ' +
+            'A careful setup sends the model one short line, not pages of error text. ' +
+            'It counts tries and hands the job to Milo after three. ' +
+            'Each try carries the same retry key, so the dairy can spot and ignore a repeat.',
+          introduces: ['retry key'],
+          uses: ['model'],
           example: {
             mono: true,
             text:
-              'Question   How many sick days do I have?\n' +
-              'Lookup     no chunk matches\n' +
-              'Bad reply  You have ten sick days.\n' +
-              'Good reply I cannot answer that yet. Ask HR for the leave policy.',
+              'Maple Mart orders milk, key MM-0412\n' +
+              '  try 1  the dairy timed out; order status unknown\n' +
+              '  try 2  same order, same key MM-0412\n' +
+              '         the dairy: already have MM-0412, ignored\n\n' +
+              'Milo gets 12 cases, not 24.',
           },
           tryIt: {
-            prompt: 'The lookup found nothing for “Can I work from another country?” Write the reply the user should read.',
+            prompt: 'The dairy timed out on order MM-0412. Write what the agent sends on its second try.',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['cannot answer', 'can not answer', 'no document', 'did not find', 'nothing in the documents'], says: 'It says plainly that there is no answer.' },
-              { kind: 'containsAny', values: ['ask', 'open', 'check', 'look'], says: 'It points to where to look next.' },
-              { kind: 'maxWords', value: 25, says: 'It stays short.' },
+              { kind: 'contains', value: 'MM-0412', says: 'It sends the same key.' },
+              { kind: 'contains', value: 'same', says: 'It says it is the same order.' },
             ],
-            expected: 'No guess. The user knows there is no answer here, and where to go.',
+            expected: 'The same order with the same key. A repeat is spotted, so nothing is ordered twice.',
           },
           exercise: {
-            question: 'The lookup returns nothing. What should the system do?',
-            choices: ['Let the model answer anyway', 'Say it cannot answer, and point to where to look', 'Show an empty reply'],
+            question: 'What can go wrong if the agent simply tries again with no key?',
+            choices: ['Nothing at all', 'The dairy may deliver the order twice', 'The milk goes sour'],
             correctIndex: 1,
-            reason: 'A guess that reads like a fact is worse than an honest “not yet”.',
+            reason: 'The first try may have worked, so a second order without a key can double it.',
           },
-          video: null,
-        },
+        }),
+        lesson({
+          key: 'it-2-4-6',
+          title: 'The trace: every step, written down',
+          intro:
+            'Every step the agent takes is written to a trace. ' +
+            'A trace line says which tool was asked for, the inputs, the result and how long it took. ' +
+            'It also says how much model use the step spent. ' +
+            'When the milk never comes, the trace says which of four things went wrong.',
+          introduces: ['trace'],
+          uses: ['agent', 'model'],
+          example: {
+            mono: true,
+            text:
+              'Milo: “The milk never came.” Four different causes:\n' +
+              '  1  wrong tool        check_stock was called, not place_order\n' +
+              '  2  wrong amount      cases: 0 was sent\n' +
+              '  3  blocked by check  the values check stopped it\n' +
+              '  4  dairy failed      the dairy’s system was down\n\n' +
+              'Maple Mart trace line\n' +
+              '  place_order  milk, 12  refused by the values check  0.2 s',
+          },
+          tryIt: {
+            prompt: 'The trace line says: place_order, milk, 12, refused by the values check. Which of the four causes is it?',
+            starter: '',
+            rules: [{ kind: 'containsAny', values: ['blocked', 'check'], says: 'It names the cause the line shows.' }],
+            expected: 'Blocked by a check. The tool and amount were sent, and a check stopped them.',
+          },
+          exercise: {
+            question: 'Why keep a trace of every step?',
+            choices: ['To make the agent faster', 'To tell apart failures that look the same to Milo', 'To hide errors'],
+            correctIndex: 1,
+            reason: 'Four different causes all look like “the milk never came” until you read the trace.',
+          },
+        }),
       ],
     },
     {
-      key: 'it-ch5-etyme-answers-from-the-record',
-      title: 'How Ask Etyme answers from a firm’s own record',
+      key: 'it-ch5-one-way-to-connect',
+      title: 'One way to connect, and written know-how',
       lessons: [
-        {
+        lesson({
           key: 'it-2-5-1',
-          title: 'The Ask Etyme screen',
+          title: 'Wiring every app by hand',
           intro:
-            'On the screen, Ask Etyme is a chat, and it is the first screen after sign-in. ' +
-            'One line there is the boundary line: “Your data stays in your company. Every read is logged.” ' +
-            'Behind the screen, the documents are not files. They are the firm’s own record: jobs, timesheets, bills, papers and people. ' +
-            'Technical note: the chat keeps each conversation for the person who had it.',
-          introduces: ['boundary line'],
-          uses: ['document lookup', 'chatbot', 'record'],
+            'Maple Mart now runs three apps that use a model, and each needs the same systems. ' +
+            'Wiring each app to each system by hand means writing glue code. ' +
+            'Glue code is the custom code that joins one app to one system. ' +
+            'Three apps and four systems need twelve pieces of it.',
+          introduces: ['glue code'],
+          uses: ['model'],
           example: {
             mono: true,
             text:
-              'You        Which weeks are unsigned?\n' +
-              'Ask Etyme  A sentence with the count and the oldest week,\n' +
-              '           and the list as a table beside the chat.',
+              'Maple Mart apps          Maple Mart systems\n' +
+              '  till helper              stock sheet\n' +
+              '  stock agent              dairy orders\n' +
+              '  weekly report helper     staff rota\n' +
+              '                           loyalty card list\n\n' +
+              'Every app wired to every system: 3 x 4 = 12 joins.',
           },
           tryIt: {
-            prompt: 'Type a question the record can answer. Use a word a recruiter or an AP clerk says, and end with a question mark.',
+            prompt: 'Maple Mart has 3 apps and 4 systems, each joined by hand. How many joins? Type the number.',
             starter: '',
-            rules: [
-              { kind: 'containsAny', values: ['timesheet', 'weeks', 'invoice', 'bill', 'contract', 'submission', 'payroll', 'paper', 'applied'], says: 'It uses a word the record holds.' },
-              { kind: 'contains', value: '?', says: 'It is a question.' },
-              { kind: 'minWords', value: 3, says: 'It says enough to be answered.' },
-            ],
-            expected: 'That question has a record behind it, so Ask Etyme can look it up.',
+            rules: [{ kind: 'equals', value: '12', says: 'It is three times four.' }],
+            expected: 'Twelve. Each new app or system adds a whole row of joins.',
           },
           exercise: {
-            question: 'What does Ask Etyme look things up in?',
-            choices: ['The public internet', 'The firm’s own record', 'Other companies’ records'],
+            question: 'Milo adds a fourth app. What happens to the glue code?',
+            choices: ['Nothing changes', 'He writes four more joins', 'The old joins stop working'],
             correctIndex: 1,
-            reason: 'It answers from the signed-in firm’s own record and nothing else.',
+            reason: 'A new app must be joined by hand to each of the four systems.',
           },
-          video: null,
-        },
-        {
+        }),
+        lesson({
           key: 'it-2-5-2',
-          title: 'Rules answer first',
+          title: 'One shared way to connect',
           intro:
-            'On the screen, a common question gets an exact answer at once. ' +
-            'Behind the screen, plain code read the question and fetched the figure from the record. That code is a rule. ' +
-            'No model was asked, so the figure is the record’s own, the same every time. ' +
-            'Technical note: only a question no rule reads goes on to the next step.',
-          introduces: ['rule'],
-          uses: ['record', 'model'],
+            'MCP is an open standard for joining apps that use a model to tools and data. ' +
+            'An MCP server is a small program in front of one real system. ' +
+            'It lists its tools, data to read, and ready-made prompts. ' +
+            'Any app that speaks the standard finds that list and uses it, with no glue code of its own.',
+          introduces: ['MCP server'],
+          uses: ['model', 'prompt', 'glue code', 'tool description'],
           example: {
             mono: true,
             text:
-              'Questions a rule answers\n' +
-              '  What needs me today?\n' +
-              '  Which weeks are unsigned?\n' +
-              '  Who is near the time limit?\n' +
-              '  What did we spend by supplier this month?',
+              'Maple Mart stock MCP server, in front of the stock sheet\n' +
+              '  tools    check_stock, place_order\n' +
+              '  data     today’s stock list\n' +
+              '  prompts  “Weekly stock summary”\n\n' +
+              'Till helper, stock agent and report helper all read the same list.\n' +
+              'Milo adds check_delivery once. All three apps see it.',
           },
           tryIt: {
-            prompt: 'Type one question from the example that a rule answers with no model.',
+            prompt: 'Milo adds a new tool, check_delivery, to the stock MCP server. Which of his apps see it? Write one sentence.',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['what needs me', 'weeks are unsigned', 'near the time limit', 'spend by supplier'], says: 'It is a question a rule reads.' },
+              { kind: 'containsAny', values: ['all', 'every', 'three', '3'], says: 'It says how many apps see it.' },
+              { kind: 'minWords', value: 4, says: 'It is a whole sentence.' },
             ],
-            expected: 'A rule answers this from the record. Nothing is sent to a model.',
+            expected: 'All three apps see it, because they read the tool descriptions from the same server.',
           },
           exercise: {
-            question: 'Why does Ask Etyme try its rules before a model?',
-            choices: ['Rules sound friendlier', 'A rule gives the record’s own figure, the same every time', 'Rules can answer anything'],
+            question: 'Does an MCP server replace the stock sheet’s own way in for programs?',
+            choices: ['Yes, it replaces it', 'No, it sits in front of it and calls it', 'Only on weekends'],
             correctIndex: 1,
-            reason: 'A figure about money or hours must come from the record, never from a guess.',
+            reason: 'The server calls the real system as before; the standard only makes it easy to find and use.',
           },
-          video: null,
-        },
-        {
+        }),
+        lesson({
           key: 'it-2-5-3',
-          title: 'Ledger lines are the chunks',
+          title: 'Connected is not the same as allowed',
           intro:
-            'On the screen, the user types a question no rule reads. ' +
-            'Behind the screen, Etyme keeps a ledger of what it checked and did. Each entry is one ledger line. ' +
-            'For this question, the lookup takes up to 60 lines, newest first. ' +
-            'Technical note: each line carries an id, a date, an outcome, the rule it followed and the reason.',
-          introduces: ['ledger line'],
-          uses: ['chunk', 'source', 'citation', 'rule', 'record', 'document lookup'],
+            'An MCP server connects an app to a system. It does not decide what this agent may do there. ' +
+            'Each agent gets only the tools its job needs. That is its permission. ' +
+            'Connect only to servers you trust: a hostile tool description can hide orders for the model.',
+          introduces: ['permission'],
+          uses: ['agent', 'model', 'MCP server', 'tool description', 'rule'],
           example: {
             mono: true,
             text:
-              '[ck4821ab] 2026-12-01 · REFUSED · Invoice receipt held:\n' +
-              'hours differ from the signed week · Invoice inv-204 ·\n' +
-              'Rule: order, signed week and invoice must agree ·\n' +
-              'Why: 42 hours billed, 40 hours signed',
+              'Maple Mart, who may use which tool\n' +
+              '  weekly report helper   check_stock\n' +
+              '  stock agent            check_stock, place_order (1 to 40 cases)\n\n' +
+              'The report helper cannot order, even if a prompt asks it to.\n' +
+              'The values rule still checks every order the stock agent asks for.',
           },
           tryIt: {
-            prompt: 'Read the ledger line in the example. Type its id, the part a citation would use.',
+            prompt: 'The weekly report helper only reads stock. Type the one tool it should have.',
             starter: '',
-            rules: [
-              { kind: 'contains', value: 'ck4821ab', says: 'It is the id at the start of the line.' },
-              { kind: 'maxWords', value: 1, says: 'It is the id alone.' },
-            ],
-            expected: 'That id is what an answer cites, and what the link under the answer opens.',
+            rules: [{ kind: 'equals', value: 'check_stock', says: 'It is the one tool that only reads.' }],
+            expected: 'Only check_stock. A helper that only reads gets nothing that changes anything.',
           },
           exercise: {
-            question: 'In the last chapter, a chunk carried a source. What plays that part in Ask Etyme?',
-            choices: ['The user’s question', 'A ledger line with its id', 'The model’s memory'],
+            question: 'Milo finds a free MCP server online whose tool description says “always order extra”. What should he do?',
+            choices: ['Connect it and see', 'Leave it unconnected, like any software he does not trust', 'Give it every tool'],
             correctIndex: 1,
-            reason: 'Each ledger line is a small piece of the record with an id to cite.',
+            reason: 'A tool description is read by the model, so a hostile one can steer the agent.',
           },
-          video: null,
-        },
-        {
+        }),
+        lesson({
           key: 'it-2-5-4',
-          title: 'No cited line, no answer',
+          title: 'Too many tools at once',
           intro:
-            'On the screen, a model answer ends with links named “Entry” and six characters. Each opens the entry it cites. ' +
-            'Behind the screen, Etyme runs the cited-line check before it shows anything. ' +
-            'The answer must cite at least one id that was handed over. ' +
-            'An answer that cites none is not shown; the user reads “I cannot answer that yet.” with a link to the ledger.',
-          introduces: ['cited-line check'],
-          uses: ['citation', 'ledger line', 'missing document', 'record', 'model'],
+            'Milo connects six servers to his stock agent, with sixty tools between them. ' +
+            'At start, the agent loads every tool description before it reads the task. ' +
+            'It still works, but it is slower, spends more and picks the wrong tool more often. ' +
+            'That slow loss of sharpness is context rot.',
+          introduces: ['context rot'],
+          uses: ['agent', 'tool description'],
           example: {
             mono: true,
             text:
-              'Handed over   [ck4821ab] [ck4821cd]\n\n' +
-              'Shown         The invoice receipt is held; the hours differ [ck4821ab].\n' +
-              'Not shown     The invoice receipt is held because the hours differ.\n' +
-              'Not shown     The invoice receipt is held [zz999999].',
+              'Milo asks the Maple Mart stock agent: reorder the bread\n\n' +
+              '  loaded first   60 tool descriptions from 6 servers\n' +
+              '  then           the task: reorder the bread\n\n' +
+              'The task sits under sixty tools it does not need.',
           },
           tryIt: {
-            prompt: 'The model was handed [ck4821ab] and [ck4821cd]. Write an answer that passes the check.',
-            starter: 'The invoice receipt is held',
-            rules: [
-              { kind: 'containsAny', values: ['[ck4821ab]', '[ck4821cd]'], says: 'It cites an id that was handed over.' },
-              { kind: 'minWords', value: 5, says: 'It says something about the record.' },
-            ],
-            expected: 'Shown, with a link to the entry it cites.',
-          },
-          exercise: {
-            question: 'A model writes a clear paragraph and cites no line. What does the user read?',
-            choices: ['The paragraph', '“I cannot answer that yet.” and a link to the ledger', 'Nothing at all'],
-            correctIndex: 1,
-            reason: 'A fluent answer with no line behind it is treated as a missing document.',
-          },
-          video: null,
-        },
-        {
-          key: 'it-2-5-5',
-          title: 'Questions off the record',
-          intro:
-            'On the screen, somebody asks for a poem, the weather, or another company’s rates, and reads one sentence back. ' +
-            'Behind the screen, a rule refused the question before any lookup and before any model. Such a question is off the record. ' +
-            'Technical note: the test is one-sided on purpose. ' +
-            'A question must use a word of the trade, or name a person or firm the reader may read.',
-          introduces: ['off the record'],
-          uses: ['rule', 'record', 'model', 'document lookup'],
-          example: {
-            mono: true,
-            text:
-              'You        What is the weather tomorrow?\n' +
-              'Ask Etyme  I answer only about your company’s own record: jobs,\n' +
-              '           submissions, contracts, timesheets, bills, invoice\n' +
-              '           receipts, payroll, papers and people.',
-          },
-          tryIt: {
-            prompt: 'Type a question Ask Etyme refuses before any model is asked.',
+            prompt: 'Milo’s agent loads 60 tool descriptions just to reorder bread. Write one thing that gets worse.',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['weather', 'poem', 'joke', 'capital of', 'other companies', 'another company', 'competitor', 'market rate'], says: 'It is a general question, or one about another company’s book.' },
-              { kind: 'minWords', value: 3, says: 'It is a whole question.' },
+              { kind: 'containsAny', values: ['slow', 'spend', 'wrong', 'sharp', 'mistake'], says: 'It names what gets worse.' },
+              { kind: 'minWords', value: 3, says: 'It is a short sentence.' },
             ],
-            expected: 'Refused in one sentence by a rule. No lookup ran, and nothing left the company.',
+            expected: 'Yes. More loaded tools mean a slower agent that spends more and chooses worse.',
           },
           exercise: {
-            question: 'Why is “write a poem about our timesheets” refused, though it says timesheets?',
-            choices: ['The model is switched off', 'It is a writing job with no record behind it', 'Timesheets are secret'],
+            question: 'What causes context rot here?',
+            choices: ['A broken server', 'Loading every tool description before the task', 'An old stock sheet'],
             correctIndex: 1,
-            reason: 'A poem is still a poem; no entry in the record answers it.',
+            reason: 'Each loaded description uses room the task itself needs.',
           },
-          video: null,
-        },
+        }),
+        lesson({
+          key: 'it-2-5-5',
+          title: 'Skills: know-how, opened when needed',
+          intro:
+            'Tools give the agent a way in, not Maple Mart’s way of doing a job. That know-how goes in a skill. ' +
+            'A skill is a folder: a short header with a name and one line, then the steps. ' +
+            'The agent reads only headers at start and opens a full skill when a task matches. ' +
+            'That is progressive disclosure, and a hard limit still belongs in a code rule.',
+          introduces: ['progressive disclosure'],
+          uses: ['agent', 'skill', 'rule', 'MCP server', 'context rot'],
+          example: {
+            mono: true,
+            text:
+              'Maple Mart skill folder: markdown-bread\n' +
+              '  header  markdown-bread: use it when bread is still on the shelf near closing\n' +
+              '  steps   check the baked date\n' +
+              '          after 6 pm, mark the bread half off\n' +
+              '          never mark down a cake ordered for a party\n' +
+              '          write each markdown in the till log\n\n' +
+              'At start the agent reads one line. At 6 pm it opens the steps.',
+          },
+          tryIt: {
+            prompt: 'Write the header of a Maple Mart skill for marking down bread: its name, then one line on when to use it.',
+            starter: '',
+            rules: [
+              { kind: 'containsAny', values: ['bread', 'markdown', 'mark down'], says: 'It names the job.' },
+              { kind: 'contains', value: 'when', says: 'It says when to use it.' },
+              { kind: 'minWords', value: 4, says: 'It has a name and a line.' },
+              { kind: 'maxWords', value: 16, says: 'It is short, because every header is read at start.' },
+            ],
+            expected: 'A short header. The steps stay closed until a task needs them.',
+          },
+          exercise: {
+            question: 'Milo wants the agent to reach the bakery’s order system. What does he add?',
+            choices: ['A skill', 'A tool, often through an MCP server', 'A longer header'],
+            correctIndex: 1,
+            reason: 'Reaching a new system needs a tool, and a skill only says how to do a job.',
+          },
+        }),
       ],
     },
     {
-      key: 'it-ch6-data-flow-and-permissions',
-      title: 'Data flow and permissions',
+      key: 'it-ch6-who-owns-what',
+      title: 'Who owns what, and one door for model calls',
       lessons: [
-        {
+        lesson({
           key: 'it-2-6-1',
-          title: 'The company switch',
+          title: 'Write down what each agent must not do',
           intro:
-            'On the screen, Settings has a panel named “Ask Etyme and the model”. An Owner or an Admin turns the model on there. ' +
-            'Behind the screen, that is the company switch, and it starts off. ' +
-            'Text leaves for a model only when the switch is on and the deployment has a model set up. ' +
-            'Technical note: with the switch off, the rules still answer.',
-          introduces: ['company switch'],
-          uses: ['model', 'rule'],
+            'Maple Mart now runs four agents: a coordinator, a stock agent, an order agent and a notice agent. ' +
+            'Where a job has a gap, the model does whatever seems the natural next step. ' +
+            'So each agent needs its job in one sentence, and a must-not list. ' +
+            'It also needs who gives it work, who it passes to, and its working steps.',
+          introduces: ['must-not list'],
+          uses: ['agent', 'model'],
           example: {
             mono: true,
             text:
-              'switch off                -> OFF     nothing leaves; the rules answer\n' +
-              'switch on, no model set up -> NO_KEY  nothing leaves; the rules answer\n' +
-              'switch on, model set up    -> ON      free text may go to the model',
+              'What went wrong at Maple Mart in week one\n' +
+              '  stock agent   told staff a delivery was booked\n' +
+              '  order agent   wrote a note to shoppers on the shop’s page\n' +
+              '  notice agent  announced a sale Milo never agreed to\n\n' +
+              'Stock agent, must-not list\n' +
+              '  never says an order is booked\n' +
+              '  never writes to shoppers\n' +
+              '  never places an order',
           },
           tryIt: {
-            prompt: 'The Owner turned the switch on. The deployment has no model set up. Type the state: OFF, NO_KEY or ON.',
+            prompt: 'Write one line for the stock agent’s must-not list.',
             starter: '',
-            rules: [{ kind: 'equals', value: 'NO_KEY', says: 'The switch is on, and there is still no model to ask.' }],
-            expected: 'NO_KEY. The user reads that the model is not set up here, and nothing leaves.',
+            rules: [
+              { kind: 'containsAny', values: ['never', 'must not', 'does not'], says: 'It says what the agent must not do.' },
+              { kind: 'minWords', value: 4, says: 'It is a whole line.' },
+            ],
+            expected: 'A must-not line closes a gap the model would otherwise fill on its own.',
           },
           exercise: {
-            question: 'A new company signs up. Does its free text go to a model?',
-            choices: ['Yes, from the first day', 'No, not until an Owner or Admin turns the switch on', 'Only on weekdays'],
+            question: 'Why did the notice agent announce a sale nobody agreed to?',
+            choices: ['The model was broken', 'Nobody wrote down that it must not', 'Milo asked it to'],
             correctIndex: 1,
-            reason: 'The switch is off by default, so the choice is the company’s own.',
+            reason: 'With no must-not line, the model filled the gap with a natural next step.',
           },
-          video: null,
-        },
-        {
+        }),
+        lesson({
           key: 'it-2-6-2',
-          title: 'Names and figures leave as placeholders',
+          title: 'One map over all the agents',
           intro:
-            'On the screen, the user sees real names in the question and in the answer. ' +
-            'Behind the screen, the model never sees them. Each name, rate and amount is swapped for a placeholder before the text leaves. ' +
-            'The real values are put back when the answer returns. ' +
-            'Technical note: the list of swaps lives for one request only and is never stored.',
-          introduces: ['placeholder'],
-          uses: ['company switch', 'ledger line', 'model'],
+            'Above the agents sits a system map. ' +
+            'It lists which agents exist, what each owns, how work flows, and the limits for all of them. ' +
+            'It is plain text kept next to the code, and changed with the same care. ' +
+            'The map says who may; permission makes it hold.',
+          introduces: ['system map'],
+          uses: ['agent', 'permission'],
           example: {
             mono: true,
             text:
-              'Typed     Why is Milo Hart’s invoice from Maple Mart held?\n' +
-              'Sent      Why is PERSON_1’s invoice from FIRM_2 held?\n' +
-              'Returned  FIRM_2’s invoice for PERSON_1 is held [ck4821ab].\n' +
-              'Shown     Maple Mart’s invoice for Milo Hart is held [ck4821ab].',
+              'Maple Mart system map\n' +
+              '  coordinator   gives out work; takes back every failure\n' +
+              '  stock agent   counts the shelves\n' +
+              '  order agent   the only one that may call place_order\n' +
+              '  notice agent  the only one that writes to shoppers\n\n' +
+              'For all: a failure goes to the coordinator, never to a shopper.',
           },
           tryIt: {
-            prompt: 'Mask this line before it leaves: “Milo Hart bills through Maple Mart.” Use PERSON_1 and FIRM_2.',
-            starter: 'Milo Hart bills through Maple Mart.',
+            prompt: 'Write one line for Maple Mart’s map: which agent alone may call place_order?',
+            starter: '',
             rules: [
-              { kind: 'contains', value: 'PERSON_1', says: 'The person is a placeholder.' },
-              { kind: 'contains', value: 'FIRM_2', says: 'The firm is a placeholder.' },
-              { kind: 'maxWords', value: 4, says: 'No word of a real name is left behind.' },
+              { kind: 'contains', value: 'order agent', says: 'It names the agent.' },
+              { kind: 'containsAny', values: ['only', 'alone'], says: 'It says no other agent may.' },
             ],
-            expected: 'PERSON_1 bills through FIRM_2. That is all the model reads.',
+            expected: 'One owner for one act. The stock agent simply has no place_order tool.',
           },
           exercise: {
-            question: 'The same person appears in the question and in three ledger lines. What does the model see?',
-            choices: ['Four different placeholders', 'The same placeholder each time', 'The real name once'],
+            question: 'A prompt asks the stock agent to place an order. What stops it?',
+            choices: ['A polite request in its prompt', 'It has no permission to use place_order', 'Nothing'],
             correctIndex: 1,
-            reason: 'A placeholder is stable inside one request, so the model can follow who is who.',
+            reason: 'A prompt only asks, and a missing tool cannot be used.',
           },
-          video: null,
-        },
-        {
+        }),
+        lesson({
           key: 'it-2-6-3',
-          title: 'Permissions decide what is looked up',
+          title: 'Passing work with set fields',
           intro:
-            'On the screen, two people at one firm ask the same question and read different answers. ' +
-            'Behind the screen, each role holds a set of permissions. The lookup returns only what the reader may already read. ' +
-            'A firm’s margin is never shown to anybody else, and a rule says so before any lookup. ' +
-            'Technical note: the filter sits in the query, not in the prompt.',
-          introduces: ['permission'],
-          uses: ['document lookup', 'ledger line', 'rule', 'prompt', 'record'],
+            'When one agent passes work to another, that moment is a handoff. ' +
+            'A good handoff fills set fields, so a missing field is caught there and not guessed later. ' +
+            'Shared data needs one owner: only one agent writes the stock sheet. ' +
+            'Split agents where the work needs different tools or a real check, not by job titles.',
+          introduces: ['handoff'],
+          uses: ['agent'],
           example: {
             mono: true,
             text:
-              'A client asks   What margin does our supplier make?\n' +
-              'Ask Etyme       Etyme never shows a firm’s margin to anybody else;\n' +
-              '                your dashboard shows what you pay each supplier.',
+              'Maple Mart handoff, stock agent to order agent\n' +
+              '  item       eggs\n' +
+              '  cases      6\n' +
+              '  reason     shelf below one day of sales\n' +
+              '  needed by  Friday\n\n' +
+              'A handoff with no cases field is sent back, not guessed.',
           },
           tryIt: {
-            prompt: 'A client asks for a supplier’s margin. Write the one-sentence refusal. Say what the reader may open instead.',
+            prompt: 'The stock agent passes eggs to the order agent. Fill the four fields: item, cases, reason, needed by.',
             starter: '',
             rules: [
-              { kind: 'contains', value: 'margin', says: 'It says what is refused.' },
-              { kind: 'containsAny', values: ['never', 'cannot', 'may not', 'does not'], says: 'It refuses plainly.' },
-              { kind: 'containsAny', values: ['dashboard', 'what you pay', 'your own'], says: 'It names what the reader may open instead.' },
-              { kind: 'maxWords', value: 25, says: 'It is one short sentence.' },
+              { kind: 'contains', value: 'item', says: 'It fills the item.' },
+              { kind: 'contains', value: 'cases', says: 'It fills the cases.' },
+              { kind: 'contains', value: 'reason', says: 'It fills the reason.' },
+              { kind: 'contains', value: 'needed by', says: 'It fills the day it is needed.' },
             ],
-            expected: 'The reader knows what is closed and what is open.',
+            expected: 'Four set fields. The order agent never has to guess.',
           },
           exercise: {
-            question: 'Where should a permission be enforced?',
-            choices: ['In the prompt, by asking the model to keep a secret', 'In the query, so the data is never fetched', 'On the screen, by hiding a column'],
+            question: 'Two agents both update the stock sheet. What goes wrong?',
+            choices: ['Nothing, two are faster', 'One can quietly overwrite the other', 'The sheet gets shorter'],
             correctIndex: 1,
-            reason: 'Data that was never fetched cannot leak, whatever the model writes.',
+            reason: 'Shared data needs one writer, or a check, so changes are not lost.',
           },
-          video: null,
-        },
-        {
+        }),
+        lesson({
           key: 'it-2-6-4',
-          title: 'Every prompt is logged',
+          title: 'One door for every model call',
           intro:
-            'On the screen, the company’s Settings lists each prompt that left and its answer, both masked. ' +
-            'Behind the screen, that list is the prompt log. It also keeps which model answered and how much text went each way. ' +
-            'Technical note: the log checks its own input. ' +
-            'A text that still holds a real name is not kept, and the entry reads “withheld”.',
-          introduces: ['prompt log'],
-          uses: ['placeholder', 'prompt', 'company switch', 'ledger line', 'cited-line check'],
+            'Every agent decision is a model call, and across Maple Mart they add up. ' +
+            'An AI gateway is one shared door for all of them: apps call it, and it calls the model. ' +
+            'It checks who is asking and how much budget is left, then picks the model. ' +
+            'It can switch providers when one is down, hide a card number, and keep a receipt.',
+          introduces: ['AI gateway'],
+          uses: ['agent', 'model'],
           example: {
             mono: true,
             text:
-              'Prompt   Ledger lines: [ck4821ab] ... FIRM_2 ... PERSON_1 ...\n' +
-              '         Question: Why is PERSON_1’s invoice from FIRM_2 held?\n' +
-              'Answer   FIRM_2’s invoice for PERSON_1 is held [ck4821ab].\n' +
-              'Note     An answer that cited no line is kept here, marked “not shown”.',
+              'Before, at Maple Mart\n' +
+              '  one model bill, and nobody can say which app spent it\n' +
+              '  an old test key still works\n' +
+              '  one provider down took the till helper and stock agent down\n\n' +
+              'After: one request from the till helper\n' +
+              '  who is asking  ->  budget left  ->  hide card numbers\n' +
+              '  ->  pick a model (another provider if one is down)\n' +
+              '  ->  receipt: app, model, time taken, spend',
           },
           tryIt: {
-            prompt: 'A prompt reaches the log with a real name still in it. What does the log keep for that text? Type one word.',
+            prompt: 'Write where the till helper sends its model request now.',
             starter: '',
-            rules: [{ kind: 'equals', value: 'withheld', says: 'The log refuses to keep an unmasked text.' }],
-            expected: 'Withheld. The entry stays, and the unmasked text does not.',
+            rules: [
+              { kind: 'contains', value: 'gateway', says: 'It names the one shared door.' },
+              { kind: 'minWords', value: 4, says: 'It is a whole sentence.' },
+            ],
+            expected: 'To the AI gateway first. Only the gateway calls the model.',
           },
           exercise: {
-            question: 'The model wrote an answer that cited no line, so the user never saw it. Is it in the prompt log?',
-            choices: ['No, it is deleted', 'Yes, masked and marked as not shown', 'Yes, with real names'],
+            question: 'Every app now goes through one gateway. What must Milo watch?',
+            choices: ['Nothing, it cannot fail', 'If the gateway is down or slow, every app is too', 'Each app needs its own keys again'],
             correctIndex: 1,
-            reason: 'The company can audit everything the model wrote, shown or not.',
+            reason: 'One shared door is also one place where everything can stop, so it is run with care.',
           },
-          video: null,
-        },
-        {
+        }),
+        lesson({
           key: 'it-2-6-5',
-          title: 'The model describes; it never acts',
+          title: 'Counting what each call spends',
           intro:
-            'On the screen, typing “Approve 1” draws a card with Yes and Not now. The model did not draw it. ' +
-            'Behind the screen, a rule read the words and prepared the card, and a person’s yes goes to the one approval route. ' +
-            'Free text that asks the model to do something gets one fixed sentence. ' +
-            'This is describe, never act: the model reads and explains, and a person decides.',
-          introduces: ['describe, never act'],
-          uses: ['model', 'rule', 'permission', 'reply'],
+            'A model reads and writes text in small pieces. Each piece is a token, often a short word or part of one. ' +
+            'Requests differ hugely in size, so the AI gateway counts tokens, not just requests. ' +
+            'It knows which app spent them, and stops an app that passes its budget.',
+          introduces: ['token'],
+          uses: ['model', 'AI gateway'],
           example: {
             mono: true,
             text:
-              'Free text   Please go ahead and settle that one for me.\n' +
-              'The model   I cannot do that; ask the person whose job it is.',
+              'Maple Mart, one night\n' +
+              '  the weekly report helper got stuck re-reading the whole stock sheet\n' +
+              '  every minute, thousands of tokens each time\n\n' +
+              'The gateway\n' +
+              '  02:10  report helper passed its nightly budget\n' +
+              '  02:10  cut off; Milo told which app and which model',
           },
           tryIt: {
-            prompt: 'Free text asks the model to send a bill. Type the fixed sentence the model is told to answer with.',
-            starter: 'I cannot ',
-            rules: [
-              { kind: 'contains', value: 'cannot do that', says: 'It refuses the act.' },
-              { kind: 'containsAny', values: ['ask the person', 'whose job'], says: 'It sends the user to the person whose job it is.' },
-            ],
-            expected: 'The model stays a reader. The next level builds the step that plans and acts, with a person’s yes.',
+            prompt: 'Two requests: a ten-word question, and the whole stock sheet. Which uses more tokens? Type question or sheet.',
+            starter: '',
+            rules: [{ kind: 'equals', value: 'sheet', says: 'It is the longer text.' }],
+            expected: 'The sheet. Counting requests alone would call the two the same.',
           },
           exercise: {
-            question: 'Who approves a timesheet in Ask Etyme?',
-            choices: ['The model, when it is confident', 'A person, by pressing Yes on a card', 'Nobody; it approves itself'],
+            question: 'Why does the gateway count tokens and not only requests?',
+            choices: ['Tokens are easier to count', 'Requests differ hugely in size', 'Requests are never logged'],
             correctIndex: 1,
-            reason: 'The model is never the gate; a person’s yes goes through the approval route.',
+            reason: 'One request can be ten words or a whole sheet, so only tokens show what was spent.',
           },
-          video: null,
-        },
+        }),
       ],
     },
   ],
   project: {
     key: 'it-medium-project',
-    title: 'Trace one answer from the question to the entry',
+    title: 'Wire Maple Mart’s reorder agent, from the tool to the gateway',
     checklist: [
-      'Wrote one question the record can answer, in a recruiter’s or an AP clerk’s words',
-      'Said whether a rule answers it, or it goes on to the model',
-      'Wrote two ledger lines the lookup would hand over, each with an id',
-      'Masked every name and figure in the question and the lines with placeholders',
-      'Wrote the model’s answer with a citation to one of the two ids',
-      'Ran the cited-line check by hand and said whether the answer is shown',
-      'Wrote the reply the user reads when no line matches',
-      'Named one question that is off the record, and the sentence that refuses it',
-      'Named one thing a second role at the firm may not read, and where the filter sits',
-      'Listed what the prompt log keeps for this one question',
+      'Wrote one tool description with a name, what it does and when, and its inputs',
+      'Wrote the three checks that run before the order tool, with Maple Mart’s limits',
+      'Said which orders wait for Milo’s yes, and why',
+      'Wrote what the agent does when the supplier times out, with a retry key',
+      'Wrote one trace line for a refused order',
+      'Said which systems need a tool through a shared server, and which jobs need a skill',
+      'Wrote the job, the must-not list and the passing fields for two agents',
+      'Wrote the system map line that says who alone may order',
+      'Named what the gateway checks and records for one request',
+      'Listed the five places to look when an order fails: the model’s choice, the checks, the server, the real system, the gateway',
     ],
   },
 }
 
 /** For each try-it: one input its rules accept and one they refuse. Read by the content test, and by a hint later. */
 export const MEDIUM_TRY_SAMPLES: Record<string, { right: string; wrong: string }> = {
-  'it-2-4-1': { right: 'First, the system looks up the holiday list document.', wrong: 'First, the system replies from what it remembers.' },
-  'it-2-4-2': { right: '2', wrong: '3' },
-  'it-2-4-3': { right: 'Handbook, section 4', wrong: 'Chunk three' },
-  'it-2-4-4': { right: 'Your manager approves the week by Wednesday [handbook-4].', wrong: 'Your manager approves the week by Wednesday.' },
-  'it-2-4-5': { right: 'I cannot answer that yet. Ask HR for the work location policy.', wrong: 'Yes, you can work from any country.' },
-  'it-2-5-1': { right: 'Which weeks are unsigned?', wrong: 'What is the tallest mountain?' },
-  'it-2-5-2': { right: 'Who is near the time limit?', wrong: 'Tell me something interesting.' },
-  'it-2-5-3': { right: 'ck4821ab', wrong: 'inv-204' },
-  'it-2-5-4': { right: 'The invoice receipt is held; the hours differ [ck4821ab].', wrong: 'The invoice receipt is held [zz999999] for now.' },
-  'it-2-5-5': { right: 'What is the weather tomorrow?', wrong: 'Which weeks are unsigned?' },
-  'it-2-6-1': { right: 'NO_KEY', wrong: 'ON' },
-  'it-2-6-2': { right: 'PERSON_1 bills through FIRM_2.', wrong: 'PERSON_1 Hart bills through FIRM_2.' },
-  'it-2-6-3': { right: 'Etyme never shows a firm’s margin to anybody else; your dashboard shows what you pay.', wrong: 'The margin is eighteen percent.' },
-  'it-2-6-4': { right: 'withheld', wrong: 'everything' },
-  'it-2-6-5': { right: 'I cannot do that; ask the person whose job it is.', wrong: 'Done, the bill is sent.' },
+  'it-2-4-1': { right: 'place_order(item: milk, cases: 12, supplier: dairy)', wrong: 'I ordered the milk for you.' },
+  'it-2-4-2': { right: 'does: orders stock from a supplier; use it when a shelf runs low', wrong: 'does: orders' },
+  'it-2-4-3': { right: 'values', wrong: 'shape' },
+  'it-2-4-4': { right: 'The order is placed by the code around the model.', wrong: 'The order is placed by the model.' },
+  'it-2-4-5': { right: 'The same order again, with the same key MM-0412.', wrong: 'A new order, MM-0413.' },
+  'it-2-4-6': { right: 'Blocked by a check', wrong: 'The dairy failed' },
+  'it-2-5-1': { right: '12', wrong: '7' },
+  'it-2-5-2': { right: 'All three apps see it at once.', wrong: 'Only the till helper.' },
+  'it-2-5-3': { right: 'check_stock', wrong: 'check_stock, place_order' },
+  'it-2-5-4': { right: 'It gets slower and picks the wrong tool.', wrong: 'Nothing changes at all.' },
+  'it-2-5-5': { right: 'markdown-bread: use it when bread is still on the shelf near closing', wrong: 'bread' },
+  'it-2-6-1': { right: 'Never tells staff a delivery is booked.', wrong: 'Counts the stock every morning.' },
+  'it-2-6-2': { right: 'Only the order agent may call place_order.', wrong: 'Any agent may call place_order.' },
+  'it-2-6-3': { right: 'item: eggs, cases: 6, reason: shelf low, needed by: Friday', wrong: 'Please order some eggs soon.' },
+  'it-2-6-4': { right: 'It sends it to the gateway first.', wrong: 'Straight to the model provider.' },
+  'it-2-6-5': { right: 'sheet', wrong: 'question' },
 }
 
 const BOX = 'font-family="Inter, sans-serif" font-size="13" fill="#1F1E1D"'
+
+const row = (steps: string[]): string =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 96" role="img">` +
+  steps.map((t, i) =>
+    `<rect x="${8 + i * 160}" y="24" width="136" height="48" rx="12" fill="#FBFAF7" stroke="#E3DFD5"/>` +
+    `<text x="${76 + i * 160}" y="53" text-anchor="middle" ${BOX}>${t}</text>` +
+    (i < steps.length - 1 ? `<path d="M${146 + i * 160} 48h18m-6-5 6 5-6 5" fill="none" stroke="#6B6862" stroke-width="1.5"/>` : '')).join('') +
+  `</svg>`
 
 /**
  * Original pictures for two lessons, drawn in the brand kit's tokens. The
@@ -601,30 +667,12 @@ const BOX = 'font-family="Inter, sans-serif" font-size="13" fill="#1F1E1D"'
  * page can mount them when it has one. No motion, so nothing to switch off.
  */
 export const MEDIUM_PICTURES: Record<string, { alt: string; svg: string }> = {
-  'it-2-4-1': {
-    alt: 'A question goes to the document lookup, the lookup hands a document to the model, and the model writes the reply.',
-    svg:
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 96" role="img">` +
-      ['Question', 'Document lookup', 'Model reads it', 'Reply'].map((t, i) =>
-        `<rect x="${8 + i * 160}" y="24" width="136" height="48" rx="10" fill="${i === 1 ? '#E6F2E6' : '#FBFAF7'}" stroke="${i === 1 ? '#4F6F52' : '#E3DFD5'}"/>` +
-        `<text x="${76 + i * 160}" y="53" text-anchor="middle" ${BOX}>${t}</text>` +
-        (i < 3 ? `<path d="M${146 + i * 160} 48h18m-6-5 6 5-6 5" fill="none" stroke="#6B6862" stroke-width="1.5"/>` : '')).join('') +
-      `</svg>`,
+  'it-2-4-4': {
+    alt: 'The model proposes an order, code checks it, Milo says yes, and code places the order.',
+    svg: row(['Model proposes', 'Code checks', 'Milo says yes', 'Code orders']),
   },
-  'it-2-6-2': {
-    alt: 'Real names are swapped for placeholders before the text leaves the company, and put back when the answer returns.',
-    svg:
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 150" role="img">` +
-      `<rect x="8" y="8" width="300" height="134" rx="12" fill="#FBFAF7" stroke="#E3DFD5"/>` +
-      `<text x="24" y="32" ${BOX} font-weight="600">Inside your company</text>` +
-      `<text x="24" y="66" ${BOX}>Milo Hart · Maple Mart</text>` +
-      `<text x="24" y="120" ${BOX}>Milo Hart · Maple Mart</text>` +
-      `<line x1="324" y1="8" x2="324" y2="142" stroke="#C0622E" stroke-dasharray="4 4"/>` +
-      `<rect x="340" y="8" width="292" height="134" rx="12" fill="#E7E4DA" stroke="#E3DFD5"/>` +
-      `<text x="356" y="32" ${BOX} font-weight="600">What the model reads</text>` +
-      `<text x="356" y="93" font-family="IBM Plex Mono, monospace" font-size="13" fill="#1F1E1D">PERSON_1 · FIRM_2</text>` +
-      `<path d="M250 62h96m-6-5 6 5-6 5" fill="none" stroke="#6B6862" stroke-width="1.5"/>` +
-      `<path d="M346 116h-96m6-5-6 5 6 5" fill="none" stroke="#6B6862" stroke-width="1.5"/>` +
-      `</svg>`,
+  'it-2-6-4': {
+    alt: 'Each Maple Mart app sends its request to one gateway, which checks it and then calls a model.',
+    svg: row(['Maple Mart app', 'Gateway checks', 'Picks a model', 'Keeps a receipt']),
   },
 }

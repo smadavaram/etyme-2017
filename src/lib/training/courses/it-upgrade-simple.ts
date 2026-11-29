@@ -28,7 +28,7 @@ export const IT_UPGRADE_GOOD_AT: string[] = [
   'Explain how a helper that finishes a job differs from a chatbot that only answers',
   'Say what software remembers, and what fits in one request',
   'Write a clear request to a chatbot and check what comes back',
-  'Find the answer to a question in your firm’s own documents',
+  'Say which tools software may use, and who owns each step',
   'Say what software may do alone and what needs a person’s yes',
 ]
 

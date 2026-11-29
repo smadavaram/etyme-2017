@@ -630,8 +630,8 @@ export const IT_UPGRADE_RECAP: { goodAt: string; youDid: string }[] = [
     youDid: 'You wrote prompts that name the task and the reader. You checked each reply before you trusted it.',
   },
   {
-    goodAt: 'Find the answer to a question in your firm’s own documents',
-    youDid: 'You traced one answer from the question, through the document lookup, to the line it cites.',
+    goodAt: 'Say which tools software may use, and who owns each step',
+    youDid: 'You wired Milo’s reorder agent from its tool to the gateway, and wrote who alone may order.',
   },
   {
     goodAt: 'Say what software may do alone and what needs a person’s yes',

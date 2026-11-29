@@ -4,8 +4,8 @@ import { IT_UPGRADE_MEDIUM } from './it-upgrade-medium'
 import { IT_UPGRADE_COMPLEX, IT_UPGRADE_RECAP } from './it-upgrade-complex'
 
 /**
- * IT — Upgrade: a product walkthrough in three levels (a chatbot, then
- * answering from documents, then an agent), nine chapters in order. Each
+ * IT — Upgrade in three levels (from answering to doing, then from one
+ * agent to a system, then an agent at work), nine chapters in order. Each
  * level is its own file; the recap that closes the track is in the last.
  */
 export const IT_UPGRADE: Track = {

@@ -96,7 +96,7 @@ describe('IT — Upgrade, the Complex level: one new idea a step, in glossary or
   it('the system steps come in order: the agent’s switch first, then its task, its plan, its act and its check', () => {
     expect(COMPLEX_BUILDS_ON).toContain('describe, never act')
     expect(COMPLEX_GLOSSARY.slice(0, 5)).toEqual(['agent switch', 'task', 'plan', 'act', 'check'])
-    expect(MEDIUM_GLOSSARY).toContain('document lookup')
+    expect(MEDIUM_GLOSSARY).toContain('tool call')
     expect(SIMPLE_GLOSSARY).toContain('reply')
   })
   it('this level goes deeper into agents and skills and does not build them: the Simple level already did', () => {
