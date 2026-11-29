@@ -48,7 +48,7 @@ describe('Entry Level, the Simple level: its shape', () => {
     for (const g of ENTRY_LEVEL_GOOD_AT) expect(g, g).toMatch(/^(Explain|File|Write|Find|Say|Check|Read|Plan) /)
     expect(trackOf('entry')!.goodAt).toEqual(ENTRY_LEVEL_GOOD_AT)
   })
-  it('the Entry Level card routes to this track, its first lesson opens first, and the card still reads Not live yet until all three levels are written', () => {
+  it('the Entry Level card routes to this track, its first lesson opens first, and the card still reads Not live yet until the architect marks it live', () => {
     expect(routeFor('tapin', 'entry')).toBe('/learn/tapin/entry')
     const track = trackOf('entry')!
     expect(track.levels[0]).toBe(LEVEL)
