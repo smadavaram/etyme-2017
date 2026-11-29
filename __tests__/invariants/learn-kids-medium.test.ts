@@ -100,10 +100,10 @@ describe('Kids / student, the Medium level: one new idea a step', () => {
     expect(intro('retry key').intro).toMatch(/keeps the same ticket number/)
     expect(intro('retry key').intro).toMatch(/after three sends, a person takes over/)
     expect(intro('permission').intro).toMatch(/Reaching a server is one thing, and being allowed to use its tools is another/)
-    expect(intro('progressive disclosure').intro).toMatch(/can do without both/)
+    expect(intro('progressive disclosure').intro).toMatch(/does not need either one/)
     expect(intro('must-not list').intro).toMatch(/the fixed rule comes first/)
-    expect(intro('system map').intro).toMatch(/not by what grown-ups are called/)
-    expect(intro('handoff').intro).toMatch(/the form goes back, and nobody makes something up/)
+    expect(intro('system map').intro).toMatch(/not by people’s job names/)
+    expect(intro('handoff').intro).toMatch(/sends the form back, so nobody makes something up/)
     expect(intro('token').exercise.choices[1]).toMatch(/What the model chose, any of the checks, a connection server, the maker, or the AI gateway/)
   })
   it('the level never says a term a later level builds', () => {

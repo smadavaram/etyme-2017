@@ -45,223 +45,213 @@ export const KIDS_MEDIUM: Level = {
       lessons: [
         lesson({
           key: 'kids-2-4-1',
-          title: 'The model asks, and a program does it',
+          title: 'The model writes it down, and a program carries it',
           intro:
-            'It is back-to-school week at Maple Mart, and the crayon shelf is nearly empty. ' +
-            'Ayla asks the order agent to get more crayons. ' +
-            'Its model cannot reach the crayon maker by itself. ' +
-            'What it can do is write a tool call: a tool’s name, with its blanks filled in. ' +
-            'A program at Maple Mart reads the tool call and sends it.',
+            'Ayla’s class needs glue sticks for a poster project. ' +
+            'She asks the order agent at Maple Mart to get some. ' +
+            'The model inside it cannot reach a supply maker. ' +
+            'So it writes down a tool call, which names one tool and fills in its blanks. ' +
+            'Then a program carries that call to the maker.',
           introduces: ['tool call'],
           uses: ['agent', 'model'],
           example: {
             mono: true,
             text:
-              'Maple Mart, back-to-school week\n' +
-              '  Ayla: the crayon shelf needs more boxes\n\n' +
-              'What the model writes down\n' +
-              '  order_supplies(item: crayons, boxes: 4, maker: rainbow crayon works)\n\n' +
-              'A program reads it and sends it to the maker.\n' +
-              'All the model did was choose and fill in.',
+              'Maple Mart, poster project day\n' +
+              '  Ayla says       our class needs glue sticks, six boxes\n' +
+              '  model writes    order_supplies(item: glue sticks, boxes: 6)\n' +
+              '  program         carries the call to the glue maker\n\n' +
+              'The model picked the tool and filled the blanks. It sent nothing.',
           },
           tryIt: {
-            prompt: 'Ayla wants 3 boxes of markers. Type the tool call for it.',
-            starter: '',
+            prompt: 'Ayla now needs 2 boxes of paint brushes. Finish the call.',
+            starter: 'order_supplies(item: ',
             rules: [
-              { kind: 'contains', value: 'order_supplies', says: 'It names the tool for getting supplies.' },
-              { kind: 'contains', value: 'marker', says: 'It names what Ayla wants.' },
-              { kind: 'contains', value: '3', says: 'It says how many boxes.' },
+              { kind: 'contains', value: 'brush', says: 'The item blank says paint brushes.' },
+              { kind: 'contains', value: 'boxes', says: 'The call has a boxes blank.' },
+              { kind: 'contains', value: '2', says: 'The boxes blank says 2.' },
             ],
-            expected: 'Yes. The model writes the tool and the blanks, and a program sends it.',
+            expected: 'Good. Every blank is filled, so a program can carry it.',
           },
           exercise: {
-            question: 'The crayons are on their way. Which part sent the request?',
-            choices: ['The model, all by itself', 'The program that read the tool call', 'The crayon maker, guessing'],
+            question: 'Which one of these is a tool call?',
+            choices: ['“Please get glue, thanks!”', 'order_supplies(item: glue sticks, boxes: 6)', 'A drawing of a glue stick'],
             correctIndex: 1,
-            reason: 'The model wrote the request down, and the program is the part that sent it.',
+            reason: 'A tool call names the tool and fills each blank, so a program can carry it.',
           },
         }),
         lesson({
           key: 'kids-2-4-2',
-          title: 'A tool description is like a label on a jar',
+          title: 'The short note the model reads about a tool',
           intro:
-            'Every jar in the craft corner has a label, and tools have labels too, called tool descriptions. ' +
-            'A model picks a tool by reading these labels. ' +
-            'A label gives the tool’s name, its job, the right time for it, and its blanks. ' +
-            'Two labels that look almost the same get mixed up. ' +
-            'So keep tools few, and make each label clear.',
+            'The model never sees a tool itself. ' +
+            'It reads only a short note about it, called a tool description. ' +
+            'A good note gives the tool’s name, its job, the right time for it, and its blanks. ' +
+            'A vague note leaves the model guessing. ' +
+            'Fewer tools, each with a clear note, means fewer wrong picks.',
           introduces: ['tool description'],
           uses: ['model'],
           example: {
             mono: true,
             text:
-              'Two labels at Maple Mart that look too alike\n' +
-              '  get_crayons     gets crayons\n' +
-              '  grab_crayons    grabs crayons\n' +
-              'One counts the shelf. One buys more. The model cannot tell which.\n\n' +
-              'The same two, with clear labels\n' +
-              '  count_boxes      counts boxes on the school shelf; pick it before buying; blanks: item\n' +
-              '  order_supplies   buys from a maker; pick it once the count is low; blanks: item, boxes',
+              'Maple Mart, one vague note and one clear note\n' +
+              '  vague   make_sign: does sign stuff\n' +
+              '  clear   make_sign: prints a shelf sign; pick it when a new item arrives; blanks: words, size\n\n' +
+              'With the vague note, the model may print a sign when Ayla wanted a count.',
           },
           tryIt: {
-            prompt: 'Finish the label for count_boxes: its job, and the time to pick it.',
-            starter: 'does: ',
+            prompt: 'This note is vague: sharpen_tool: helps with pencils. Write a clear one.',
+            starter: '',
             rules: [
-              { kind: 'containsAny', values: ['count', 'box'], says: 'Your line names the job: counting.' },
-              { kind: 'contains', value: 'when', says: 'Your line tells the moment to pick it.' },
-              { kind: 'minWords', value: 6, says: 'Your line is long enough to pick by.' },
+              { kind: 'contains', value: 'sharpen', says: 'It keeps the tool’s name.' },
+              { kind: 'contains', value: 'pick it', says: 'It says the moment to pick it.' },
+              { kind: 'minWords', value: 8, says: 'It says enough to choose by.' },
             ],
-            expected: 'Nice. Now the model knows to count first, before any other tool runs.',
+            expected: 'Clear. The model can now tell the job of this tool and when it fits.',
           },
           exercise: {
-            question: 'Ayla asked for more crayons, but the agent only counted them. Why?',
-            choices: ['The shelf was too high', 'Two tool labels looked almost the same', 'Ayla typed too fast'],
+            question: 'Which part of a note tells the model the moment to use a tool?',
+            choices: ['Its name', 'The right time for it', 'Its blanks'],
             correctIndex: 1,
-            reason: 'Labels are all the model reads, so two near twins are easy to mix up.',
+            reason: 'A name says what a tool is, and only the right time says when to pick it.',
           },
         }),
         lesson({
           key: 'kids-2-4-3',
-          title: 'Three checks on every tool call',
+          title: 'Three gates for every call',
           intro:
-            'Before sending, the program checks three things: right shape, allowed for this agent, and sensible numbers. ' +
-            'The program holds each check as a rule. ' +
-            'A kind request in the prompt is not enough. ' +
-            'One failed rule, and nothing leaves the shop.',
+            'A program checks every tool call three ways: right shape, allowed for this agent, and sensible numbers. ' +
+            'Each check is a rule written into the program. ' +
+            'A wish typed into the prompt can be missed, and a rule cannot. ' +
+            'If any rule says no, the call never leaves.',
           introduces: ['rule'],
           uses: ['tool call', 'agent', 'prompt'],
           example: {
             mono: true,
             text:
-              'Ayla watches the Maple Mart order agent try this\n' +
-              '  order_supplies(item: notebooks, boxes: “lots”)\n\n' +
-              '  shape     boxes must be a number, and “lots” is not one   stop\n' +
-              '  allowed   not checked yet\n' +
-              '  numbers   not checked yet\n\n' +
-              'Nothing is sent. Ayla reads: boxes was not a number.',
+              'Maple Mart, Tuesday afternoon\n' +
+              '  sign agent writes   order_supplies(item: tape, boxes: 2)\n' +
+              '  shape check         fine\n' +
+              '  allowed check       the sign agent holds no such tool, so stop\n\n' +
+              'No tape is sent for. Ayla sees which check said no.',
           },
           tryIt: {
-            prompt: 'The notebook request said “lots” of boxes. Name the check that caught it, in one word.',
+            prompt: 'Which check stopped the tape? Type one word.',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['shape'], says: 'It names the shape check.' },
-              { kind: 'maxWords', value: 2, says: 'It is one word.' },
+              { kind: 'equals', value: 'allowed', says: 'The word is the name of the check that said no.' },
             ],
-            expected: 'The shape check. How many boxes has to be a number first.',
+            expected: 'Yes, the allowed check. The sign agent makes signs and holds no supplies tool.',
           },
           exercise: {
-            question: 'Milo never wants more than 20 boxes at once. Where is that limit kept best?',
-            choices: ['In the prompt, asked nicely', 'In a rule inside the program', 'On a note taped to the shelf'],
+            question: 'Ayla typed “please keep it under 9 boxes” into the prompt. Is that enough?',
+            choices: ['Yes, the model always listens', 'No, the limit belongs in a program rule', 'Yes, if she types it twice'],
             correctIndex: 1,
-            reason: 'The program runs its rule on every request, and words in a prompt may be missed.',
+            reason: 'A rule in the program runs on every call, and a wish in the prompt can be missed.',
           },
         }),
         lesson({
           key: 'kids-2-4-4',
-          title: 'Suggest first, then a yes or a no',
+          title: 'One proposes, one decides, one sends',
           intro:
-            'With propose and decide, three helpers each do one part of an order. ' +
-            'The model suggests, the rules give a yes or a no, and then the program sends. ' +
-            'A small order goes through by itself. ' +
-            'Any order past Milo’s limit waits for his yes, and he sees what, how many, and why.',
+            'With propose and decide, one choice is shared by three parts. ' +
+            'First the model suggests, next the rules say yes or no, and last the program sends. ' +
+            'Small asks go straight through. ' +
+            'Anything past Milo’s limit waits for his yes, and he is shown the reason.',
           introduces: ['propose and decide'],
           uses: ['model', 'rule', 'approval'],
           example: {
             mono: true,
             text:
-              'Maple Mart, the week before school starts\n' +
-              '  suggested  sketchbooks, 14 boxes\n' +
-              '  rule       more than 8 boxes waits for Milo’s yes\n' +
-              '  Milo sees  sketchbooks, 14 boxes, the art class asked for them\n' +
-              '  Milo       yes to 10 boxes, not 14\n' +
-              '  program    sends the order for 10',
+              'Maple Mart, art week\n' +
+              '  model proposes   paint sets, 12 boxes, for the art club\n' +
+              '  rule             more than 8 boxes waits for Milo’s yes\n' +
+              '  Milo reads       12 paint sets, art club, mural on Friday\n' +
+              '  Milo             yes, all 12\n' +
+              '  program          sends it',
           },
           tryIt: {
-            prompt: 'Milo said yes to 10 boxes. Complete this line about who sends it.',
-            starter: 'The sketchbook order is sent by ',
+            prompt: 'Put the three parts in order, first to last: program, model, rules. Use commas.',
+            starter: '',
             rules: [
-              { kind: 'contains', value: 'program', says: 'The sender is the program. The model only suggested.' },
-              { kind: 'minWords', value: 8, says: 'You finished the sentence.' },
+              { kind: 'equals', value: 'model, rules, program', says: 'The model goes first and the program goes last.' },
             ],
-            expected: 'Yes. The model said 14, Milo chose 10, and the program sent it.',
+            expected: 'Right. Suggest, then check, then send, always in that order.',
           },
           exercise: {
-            question: 'The order agent suggests 14 boxes of sketchbooks. What happens next?',
-            choices: ['The boxes are bought right away', 'The order waits for Milo, because it is over 8 boxes', 'Ayla counts the boxes by hand'],
+            question: 'Now the order agent wants just 5 boxes of erasers. What happens?',
+            choices: ['It waits for Milo', 'It goes straight through, since 5 is not more than 8', 'Ayla must type it again'],
             correctIndex: 1,
-            reason: 'An order over the limit waits for Milo’s yes, and then the program sends it.',
+            reason: 'Only an ask over 8 boxes waits for Milo’s yes, so 5 boxes go straight through.',
           },
         }),
         lesson({
           key: 'kids-2-4-5',
-          title: 'When the maker does not answer',
+          title: 'Sending again without getting two',
           intro:
-            'Think of a ticket at the school lunch line: show it twice, and you still get one tray. ' +
-            'A retry key is a ticket number put on a request. ' +
-            'If the request is sent again, it keeps the same ticket number. ' +
-            'The maker sees the number it already made, and skips it. ' +
+            'When a maker is slow to answer, the program may send the same request again. ' +
+            'A retry key is a ticket number put on that request. ' +
+            'Every new send keeps the same ticket number. ' +
+            'The maker sees a number it has done before, and skips it. ' +
             'If the maker stays silent after three sends, a person takes over.',
           introduces: ['retry key'],
           uses: ['model'],
           example: {
             mono: true,
             text:
-              'What the name tag maker sees, from Maple Mart\n' +
-              '  ticket T-25   25 name tags for Ayla’s class   new, so make them\n' +
-              '  ticket T-25   25 name tags for Ayla’s class   made already, skip\n\n' +
-              'The shop’s line was slow, so the agent sent it again.\n' +
-              'Same ticket, so the class gets 25 tags, not 50.',
+              'Maple Mart: name tags for Ayla’s class, from the order agent\n' +
+              '  first send    ticket T-25   maker makes 25 tags\n' +
+              '  second send   ticket T-25   maker: done before, skip\n\n' +
+              'No answer came, so the program sent the order agent’s request again.\n' +
+              'One ticket, so 25 tags arrive, not 50.',
           },
           tryIt: {
-            prompt: 'The maker saw ticket T-25 two times. How many sets of name tags did it make? Type the ticket and the number.',
+            prompt: 'The program sends a third time. Which ticket number goes on it?',
             starter: '',
             rules: [
-              { kind: 'contains', value: 'T-25', says: 'You found the ticket number, T-25.' },
-              { kind: 'containsAny', values: ['one', '1', 'single', 'once'], says: 'You saw that the maker made just one set.' },
+              { kind: 'equals', value: 'T-25', says: 'The ticket number never changes.' },
             ],
-            expected: 'T-25, one set. The second send had a ticket the maker knew, so it skipped it.',
+            expected: 'T-25. The number stays the same, so the maker skips the repeat.',
           },
           exercise: {
-            question: 'The agent sends the name tag request again. Which ticket should it carry?',
-            choices: ['A brand new ticket number', 'The same ticket, T-25', 'No ticket at all'],
+            question: 'The maker has not answered after three sends. What now?',
+            choices: ['The program keeps sending all night', 'A person takes over', 'The program picks a new maker by itself'],
             correctIndex: 1,
-            reason: 'A new ticket would look like a new request, and the class would get 50 tags.',
+            reason: 'After three sends with no answer, a person steps in to decide.',
           },
         }),
         lesson({
           key: 'kids-2-4-6',
-          title: 'Reading back each step',
+          title: 'A list of every step',
           intro:
-            'A trace is a step-by-step diary: each tool, what went in, what came out, and the time. ' +
-            'Without it, Ayla can only say “something is off.” ' +
-            'She asked for blue markers, and red ones came. ' +
-            'The trace lets her read each step and find the bad one.',
+            'A trace lists every step an agent took: what went in, what came out, and when. ' +
+            'Without one, Ayla could only say “something went wrong.” ' +
+            'Her class asked for wide-ruled notebooks, and narrow ones came. ' +
+            'With the trace, she reads each step and finds the wrong one.',
           introduces: ['trace'],
-          uses: ['tool call', 'rule'],
+          uses: ['tool call', 'rule', 'agent'],
           example: {
             mono: true,
             text:
-              'Maple Mart trace, Friday: blue markers asked for, red came\n' +
-              '  09:02  Ayla types       blue markers, 2 boxes\n' +
-              '  09:03  order_supplies   item: markers, color: red, boxes: 2\n' +
-              '  09:04  checks           shape fine, allowed, numbers fine\n' +
-              '  09:05  maker            2 boxes of red markers on the way\n\n' +
-              'The checks and the maker did what they were told.',
+              'Maple Mart trace, Thursday\n' +
+              '  10:15  Ayla types       wide-ruled notebooks, 3 boxes\n' +
+              '  10:16  order_supplies   item: notebooks, lines: narrow, boxes: 3\n' +
+              '  10:17  three checks     all passed\n' +
+              '  10:18  maker            3 boxes of narrow notebooks sent',
           },
           tryIt: {
-            prompt: 'Which line of the trace went wrong, and what was wrong in it? Keep it short.',
+            prompt: 'Type the time of the step that went wrong.',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['color', 'red', '09:03'], says: 'You spotted the color blank at 09:03.' },
-              { kind: 'maxWords', value: 8, says: 'Short and clear.' },
+              { kind: 'equals', value: '10:16', says: 'It is the time of the call with the wrong blank.' },
             ],
-            expected: 'The 09:03 tool call. Ayla said blue, and the color blank said red.',
+            expected: 'Yes, 10:16. Ayla asked for wide lines, and the call said narrow.',
           },
           exercise: {
-            question: 'Why did the checks let the red markers through?',
-            choices: ['The checks were turned off', 'Red is a real color, so the request looked fine', 'The maker changed it'],
-            correctIndex: 1,
-            reason: 'Checks catch a bad shape or number, and a wrong but real color still passes.',
+            question: 'Why did the checks pass the narrow notebooks?',
+            choices: ['Narrow is a real choice, so nothing looked broken', 'The checks were asleep', 'Ayla asked for narrow'],
+            correctIndex: 0,
+            reason: 'Checks catch a wrong shape or number, not a real choice that is the wrong one.',
           },
         }),
       ],
@@ -272,188 +262,178 @@ export const KIDS_MEDIUM: Level = {
       lessons: [
         lesson({
           key: 'kids-2-5-1',
-          title: 'Too many joins to keep',
+          title: 'A link for every agent and every system',
           intro:
-            'Picture a classroom where every tablet has its own cord to every outlet. ' +
-            'Maple Mart’s agents were linked to its systems like that, one cord each. ' +
-            'A link built by hand for one agent and one system is called glue code. ' +
-            'Maple Mart has 3 agents and 6 systems, so 18 links need looking after. ' +
-            'Add a seventh system, and Ayla has three more links to build.',
+            'At first, each Maple Mart agent was joined to each system by its own hand-made link. ' +
+            'That kind of hand-made link is called glue code. ' +
+            'With 3 agents and 5 systems, Ayla counts 15 links to look after. ' +
+            'One new agent would need 5 more right away.',
           introduces: ['glue code'],
           uses: ['agent'],
           example: {
             mono: true,
             text:
-              'Ayla’s drawing of the Maple Mart cords\n' +
-              '  agents:   order agent, stock agent, sign agent\n' +
-              '  systems:  shelf list, maker list, school list, front counter, sign printer, calendar\n' +
-              '  links:    3 × 6 = 18, each one hand-made\n\n' +
-              'A lost-and-found system would make it 21.',
+              'Ayla’s chart of links at Maple Mart\n' +
+              '  order agent   5 links: shelf, makers, calendar, counter, sign printer\n' +
+              '  stock agent   5 links, to the same five\n' +
+              '  sign agent    5 links, to the same five\n' +
+              '  in all        15 hand-made links',
           },
           tryIt: {
-            prompt: 'Say Maple Mart had 2 agents and 7 systems. How many hand-made links? Type the number.',
+            prompt: 'A fourth agent joins, and it needs all five systems. How many links now?',
             starter: '',
             rules: [
-              { kind: 'contains', value: '14', says: 'Two agents times seven systems.' },
-              { kind: 'maxWords', value: 2, says: 'Only the number.' },
+              { kind: 'equals', value: '20', says: 'Four agents, five links each.' },
             ],
-            expected: 'Fourteen. Each agent needs its own link to all seven.',
+            expected: 'Twenty. Four agents, each with five links.',
           },
           exercise: {
-            question: 'Why does glue code get harder as Maple Mart grows?',
-            choices: ['Each new system needs a link for every agent', 'Glue code gets tired', 'The cords are too short'],
-            correctIndex: 0,
-            reason: 'Every agent and every system adds links, so the count grows fast.',
+            question: 'Which change adds the most new glue code?',
+            choices: ['Fixing a spelling slip on a sign', 'Adding a new system that all three agents use', 'Counting the erasers'],
+            correctIndex: 1,
+            reason: 'A new system needs one fresh link for each agent that uses it.',
           },
         }),
         lesson({
           key: 'kids-2-5-2',
-          title: 'Like one battery size for every toy',
+          title: 'One helper in front of each system',
           intro:
-            'In Ayla’s classroom, every toy in the science box takes the same battery size. ' +
-            'A connection server is the battery size for a shop system. ' +
-            'It is a small program beside one system, showing its tools in a shape all agents know. ' +
-            'Every agent may ask it which tools it has. ' +
-            'Nothing inside the system changes, and one server is enough for all.',
+            'Each system can get its own connection server, a small program placed in front of it. ' +
+            'It tells any agent which tools that system has, in one shape every agent reads. ' +
+            'It works like the school office window, where every class asks the same window. ' +
+            'The system behind it does not change. ' +
+            'Build one for each system, and every agent shares it.',
           introduces: ['connection server'],
           uses: ['agent'],
           example: {
             mono: true,
             text:
-              'Maple Mart, with connection servers\n' +
-              '  shelf list     → one server\n' +
-              '  maker list     → one server\n' +
-              '  school list    → one server\n' +
-              '  front counter  → one server\n' +
-              '  sign printer   → one server\n' +
-              '  calendar       → one server\n\n' +
-              'Each agent asks a server, “Which tools do you have?”\n' +
-              'Six servers, each made one time, and no more cords: not 18.',
+              'Maple Mart, after Ayla’s change\n' +
+              '  5 systems, 5 connection servers\n' +
+              '  order agent asks the makers server what it can do\n' +
+              '  makers server answers: order_supplies, check_arrival\n\n' +
+              'Before, 15 hand-made links. Now, 5 servers, each built once.',
           },
           tryIt: {
-            prompt: 'Maple Mart adds a lost-and-found system with a connection server. What happens to the system itself?',
+            prompt: 'Maple Mart adds a lost-and-found system. How many new servers are built? Type the number.',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['same', 'stays', 'unchanged', 'no change'], says: 'It says the system is not changed.' },
+              { kind: 'equals', value: '1', says: 'One system gets one server.' },
             ],
-            expected: 'Right. The system stays as it is, and one server sits before it.',
+            expected: 'One. Every agent shares the new server.',
           },
           exercise: {
-            question: 'How many times is a connection server built for one system?',
-            choices: ['Once for each agent', 'Once, for every agent to share', 'Every morning'],
+            question: 'What happens inside the shelf system when its server is added?',
+            choices: ['It is built all over again', 'Nothing, it stays the same', 'It gets a new name'],
             correctIndex: 1,
-            reason: 'One server is built once, and every agent can use it.',
+            reason: 'Only the server is new, and the shelf system is left untouched.',
           },
         }),
         lesson({
           key: 'kids-2-5-3',
-          title: 'Joining is not the same as being allowed',
+          title: 'Reaching a tool is not holding it',
           intro:
             'Reaching a server is one thing, and being allowed to use its tools is another. ' +
-            'A permission names which tools one agent is allowed to use. ' +
-            'At Maple Mart, only some staff hold the stockroom key. ' +
-            'In the same way, each agent gets just the tools its own job calls for. ' +
-            'Join a server only if you trust it, since a bad label can hide sneaky instructions.',
+            'A permission is the list of tools one agent may use. ' +
+            'Every student may enter the art room, but only the teacher opens the paint cabinet. ' +
+            'Each agent is handed just what its own work calls for. ' +
+            'Link to a server only when you trust it, since a tricky note can hide instructions.',
           introduces: ['permission'],
           uses: ['agent', 'connection server'],
           example: {
             mono: true,
             text:
-              'Who holds which tool at Maple Mart\n' +
+              'Who may use what at Maple Mart\n' +
               '  order agent   order_supplies\n' +
               '  stock agent   count_boxes\n' +
               '  sign agent    make_sign\n\n' +
-              'The stock agent can reach the maker list.\n' +
-              'It still holds no tool for buying, so it cannot buy.',
+              'The sign agent can reach the makers server.\n' +
+              'Without order_supplies, it can get nothing sent.',
           },
           tryIt: {
-            prompt: 'Which tools should the stock agent hold? Type only the tool names.',
+            prompt: 'The sign agent holds make_sign, count_boxes and order_supplies. Which one should it keep? Type it.',
             starter: '',
             rules: [
-              { kind: 'equals', value: 'count_boxes', says: 'It names only the counting tool.' },
+              { kind: 'equals', value: 'make_sign', says: 'It keeps only the tool for its own job.' },
             ],
-            expected: 'Yes. The stock agent only counts, so it holds only count_boxes.',
+            expected: 'Yes. The sign agent makes signs, so make_sign is all it keeps.',
           },
           exercise: {
-            question: 'The sign agent has ten tools but makes only signs. What should change?',
-            choices: ['Give it more tools', 'Give it only the tool its job uses', 'Join it to every server'],
+            question: 'The stock agent can reach the makers server. Can it get new supplies?',
+            choices: ['Yes, reaching is enough', 'No, it holds no tool for that', 'Only on Saturdays'],
             correctIndex: 1,
-            reason: 'An agent should hold only the tools its own job needs.',
+            reason: 'Reaching a server gives no tools, and the stock agent holds only count_boxes.',
           },
         }),
         lesson({
           key: 'kids-2-5-4',
-          title: 'A backpack packed too full',
+          title: 'A cubby stuffed with old worksheets',
           intro:
-            'A backpack stuffed too full makes it hard to find your pencil. ' +
-            'Too many tool labels crowd the context window before the agent even starts its job. ' +
-            'With dozens of labels, the agent gets slower and makes more mistakes. ' +
-            'This slow drop in how well it works is called context rot. ' +
-            'The fix: give the agent just the labels for today’s job.',
+            'Every tool note an agent loads sits in its context window, even the unused ones. ' +
+            'Think of a cubby stuffed with old worksheets, where today’s page gets lost. ' +
+            'With too many notes, the agent slows down and picks wrong more often. ' +
+            'People name this slow slide context rot. ' +
+            'The cure is loading only what today’s job uses.',
           introduces: ['context rot'],
           uses: ['context window', 'agent'],
           example: {
             mono: true,
             text:
-              'Maple Mart, the first Monday of school\n' +
-              '  the stock agent starts with 40 tool labels loaded\n' +
-              '  it needs 2 of them to count the notebooks\n\n' +
-              'Ayla’s fix\n' +
-              '  load count_boxes and read_shelf_list, and nothing else\n' +
-              '  the count comes back faster, and right',
+              'Maple Mart, stock count on Monday\n' +
+              '  loaded   35 tool notes\n' +
+              '  used     count_boxes and read_shelf\n' +
+              '  result   slow, and it counted markers as crayons\n\n' +
+              'After Ayla trims it to 2 notes\n' +
+              '  result   quick, and every count right',
           },
           tryIt: {
-            prompt: 'The stock agent has 40 tool labels loaded and needs 2. What should Ayla do? Write one sentence.',
+            prompt: 'How many tool notes should the stock agent load for Monday’s count? Type the number.',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['only', 'just', 'fewer', '2', 'two'], says: 'It loads fewer tools.' },
-              { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
+              { kind: 'equals', value: '2', says: 'Only the notes the count uses.' },
             ],
-            expected: 'Good. Load only what the job uses, and the window stays clear.',
+            expected: 'Two. Only the notes the count uses, so its window stays clear.',
           },
           exercise: {
-            question: 'What is context rot?',
-            choices: ['A slow drop in how well an agent works when its window is too full', 'A broken tablet', 'A fruit going bad'],
+            question: 'Which sign shows context rot?',
+            choices: ['The agent gets slower and makes more mistakes as notes pile up', 'The screen turns brown', 'The agent asks for a snack'],
             correctIndex: 0,
-            reason: 'Too much in the context window slows an agent down and causes more mistakes.',
+            reason: 'Context rot is the drop in how well an agent works when its window is crowded.',
           },
         }),
         lesson({
           key: 'kids-2-5-5',
-          title: 'Opening a skill only when it is needed',
+          title: 'Read the top line, open the rest later',
           intro:
-            'A skill holds the steps for one job that Ayla does again and again. ' +
-            'An agent starts by reading just the first line of every skill: its name and its use. ' +
-            'The full steps open later, for the job in hand, and that is called progressive disclosure. ' +
-            'To reach a new system, add a tool, and for a job Ayla repeats, add a skill. ' +
-            'A very small agent with one easy job can do without both.',
+            'Each skill opens with a top line naming it and its moment, and agents read those first. ' +
+            'It opens the full steps just for the job it is doing now. ' +
+            'Keeping steps shut until they matter is progressive disclosure. ' +
+            'Reaching a new system takes a tool, and a chore Ayla repeats every week takes a skill. ' +
+            'A tiny agent with one simple job does not need either one.',
           introduces: ['progressive disclosure'],
           uses: ['skill', 'agent'],
           example: {
             mono: true,
             text:
-              'Maple Mart skills, top lines only\n' +
-              '  face-the-shelf   turn every box label forward; use it after a busy day\n' +
-              '  fill-the-gaps    move stock up from the back; use it when a row is empty\n\n' +
-              'Job today: the notebook row is empty\n' +
-              '  fill-the-gaps opens in full\n' +
-              '  face-the-shelf stays closed',
+              'Maple Mart skills, top lines\n' +
+              '  restock-art-corner   fill paint and brushes; use it when the art bin runs low\n' +
+              '  label-new-row        print row signs; use it when a new item comes in\n\n' +
+              'Today the art bin is low, so only restock-art-corner opens.',
           },
           tryIt: {
-            prompt: 'Write the top line for a skill that tidies the sticker bin. Give a name, then say when to use it.',
+            prompt: 'Write the top line for a skill that sorts the lost-and-found. Name it, then say when to use it.',
             starter: '',
             rules: [
-              { kind: 'contains', value: ':', says: 'It has a name, then a colon.' },
-              { kind: 'contains', value: 'when', says: 'It says when to use it.' },
-              { kind: 'minWords', value: 6, says: 'It says enough to choose by.' },
+              { kind: 'contains', value: 'lost', says: 'Its name says lost-and-found.' },
+              { kind: 'contains', value: 'use it when', says: 'It says when to use it.' },
             ],
             expected: 'Nice. The agent reads that line first, and opens the steps only when needed.',
           },
           exercise: {
-            question: 'Maple Mart adds a new lost-and-found system. What does an agent need to reach it?',
-            choices: ['A tool', 'A skill', 'Neither'],
-            correctIndex: 0,
-            reason: 'A new system is reached through a tool, and a skill is for a repeated job.',
+            question: 'Ayla wants the lost-and-found sorted the same way every week. What should she add?',
+            choices: ['A tool', 'A skill', 'Nothing'],
+            correctIndex: 1,
+            reason: 'A chore that repeats each week is written down one time as a skill.',
           },
         }),
       ],
@@ -464,180 +444,170 @@ export const KIDS_MEDIUM: Level = {
       lessons: [
         lesson({
           key: 'kids-2-6-1',
-          title: 'What each agent must never do',
+          title: 'Each agent’s page of dos and don’ts',
           intro:
-            'Maple Mart has four agents: a leader, the order agent, the stock agent and the sign agent. ' +
+            'Four agents work at Maple Mart now: a leader, a sign agent, the stock agent, and the order agent. ' +
             'The order agent is the only agent that places orders, and the stock agent only counts. ' +
-            'A gap in an agent’s job gets filled with a guess. ' +
-            'So each agent gets a short job, a must-not list, and its steps. ' +
-            'When a step and a fixed rule disagree, the fixed rule comes first.',
+            'Where a job leaves a gap, an agent fills it with a guess. ' +
+            'So each agent’s page lists its job, its must-not list, and its steps. ' +
+            'If a step and a fixed rule ever clash, the fixed rule comes first.',
           introduces: ['must-not list'],
           uses: ['agent', 'rule'],
           example: {
             mono: true,
             text:
-              'Maple Mart, the stock agent’s page\n' +
-              '  job         count the boxes on the school shelf\n' +
-              '  must not    buy anything, change a sign, or move a box\n' +
-              '  work from   the leader\n' +
-              '  work to     the order agent, when a count is low\n' +
-              '  fixed rule  Milo picks the sign colors, nobody else',
+              'Maple Mart, the sign agent’s page\n' +
+              '  job          print shelf signs\n' +
+              '  must not     change a count, ask for supplies, or pick colors\n' +
+              '  gets work    from the leader\n' +
+              '  fixed rule   Milo picks every sign color',
           },
           tryIt: {
-            prompt: 'Write one more thing the stock agent is never allowed to do.',
-            starter: '',
+            prompt: 'Add one more line to the sign agent’s must-not list.',
+            starter: 'must not ',
             rules: [
-              { kind: 'containsAny', values: ['never', 'not', 'no '], says: 'It says what must not happen.' },
-              { kind: 'containsAny', values: ['buy', 'sign', 'move', 'change'], says: 'It names something the stock agent must not do.' },
+              { kind: 'containsAny', values: ['count', 'supplies', 'box', 'move', 'color', 'shelf'], says: 'It names a thing the sign agent stays away from.' },
+              { kind: 'minWords', value: 4, says: 'It is a whole line.' },
             ],
             expected: 'Good. A clear must-not line leaves no gap for a guess.',
           },
           exercise: {
-            question: 'The sign agent’s steps say “make it bright,” and a fixed rule says “Milo picks the colors.” Which comes first?',
-            choices: ['The step', 'The fixed rule', 'Whichever came last'],
+            question: 'The sign agent’s steps say “use bright green,” but Milo picks colors. What does it do?',
+            choices: ['Uses bright green', 'Follows the fixed rule and asks Milo', 'Makes up a new color'],
             correctIndex: 1,
-            reason: 'A fixed rule always comes before a step.',
+            reason: 'When a step and a fixed rule clash, the fixed rule comes first.',
           },
         }),
         lesson({
           key: 'kids-2-6-2',
-          title: 'One page that shows every agent',
+          title: 'All four agents on one page',
           intro:
-            'A system map is one page that shows all four agents together. ' +
-            'For each agent it shows what it looks after, and who gets its work next. ' +
-            'Some lines on the map hold for every agent at Maple Mart. ' +
-            'Split the agents by where the work travels, not by what grown-ups are called. ' +
-            'Keep it in plain words, and check each change two times.',
+            'A system map is one page showing all four agents at once. ' +
+            'Each line says what an agent looks after and who gets its work next. ' +
+            'A few lines on it are true for all four agents. ' +
+            'Group the agents by the path the work takes, not by people’s job names. ' +
+            'Use plain words on it, and look over every change two times.',
           introduces: ['system map'],
           uses: ['agent'],
           example: {
             mono: true,
             text:
-              'The system map at Maple Mart\n' +
-              '  leader        hands out each job, and never buys\n' +
+              'The Maple Mart system map\n' +
+              '  leader        hands out jobs, and never buys\n' +
               '  order agent   the only agent that places orders\n' +
               '  stock agent   counts the boxes, and only counts\n' +
-              '  sign agent    makes shelf signs, after Milo says yes\n\n' +
+              '  sign agent    prints shelf signs once Milo says yes\n\n' +
               'For every agent: spending past Milo’s limit waits for his yes.',
           },
           tryIt: {
-            prompt: 'Write a map line that holds for all four agents. Start with “For every agent:”',
-            starter: 'For every agent: ',
+            prompt: 'On the map, which agent gets a low count from the stock agent? Type it.',
+            starter: '',
             rules: [
-              { kind: 'contains', value: 'for every agent', says: 'It starts with For every agent.' },
-              { kind: 'minWords', value: 7, says: 'It says the whole line.' },
+              { kind: 'equals', value: 'order agent', says: 'It is the agent that gets supplies.' },
             ],
-            expected: 'Good. A line on the map holds for all four agents.',
+            expected: 'Yes, the order agent. It is the only one that gets supplies.',
           },
           exercise: {
-            question: 'How should Maple Mart split its agents?',
-            choices: ['By how the work flows', 'By people’s job titles', 'By the color of their icons'],
+            question: 'Ayla could group the agents three ways. Which is best?',
+            choices: ['By the path the work takes', 'By how long their names are', 'By the color of their icons'],
             correctIndex: 0,
-            reason: 'Agents split by the path of the work pass jobs cleanly to each other.',
+            reason: 'Following the path of the work lets each step pass cleanly to the next.',
           },
         }),
         lesson({
           key: 'kids-2-6-3',
-          title: 'A note with boxes to fill in',
+          title: 'Passing work on a form',
           intro:
-            'When Ayla leaves a job for the next helper, a messy note wastes time. ' +
-            'A handoff is work moving from one agent to the next on a form with set boxes. ' +
-            'If a box is blank, the form goes back, and nobody makes something up. ' +
-            'Only one agent may change a shared fact. The shelf count is the stock agent’s, and the order agent just reads it.',
+            'A handoff is work passed from one agent to the next on a form with set boxes. ' +
+            'A blank box sends the form back, so nobody makes something up. ' +
+            'A fact two agents share belongs to just one of them. ' +
+            'The shelf count belongs to the stock agent, and the order agent only reads it.',
           introduces: ['handoff'],
           uses: ['agent'],
           example: {
             mono: true,
             text:
               'Maple Mart, from the stock agent, for the order agent\n' +
-              '  item        water bottles\n' +
-              '  count       2 left\n' +
-              '  needed by   Wednesday\n' +
-              '  how many    ___   missing, sent back to fill in\n\n' +
-              'Nothing moves on until every box is filled.',
+              '  item        pencils\n' +
+              '  left        ___\n' +
+              '  needed by   Monday\n\n' +
+              'No count was written, so the form returns to whoever counts.',
           },
           tryIt: {
-            prompt: 'Glue sticks, 3 boxes, by Friday. Fill the form with item, how many and needed by.',
+            prompt: 'Which box on the pencil form was blank? Type its name.',
             starter: '',
             rules: [
-              { kind: 'contains', value: 'item', says: 'It fills the item box.' },
-              { kind: 'contains', value: 'how many', says: 'It fills the how many box.' },
-              { kind: 'contains', value: 'needed by', says: 'It fills the needed by box.' },
+              { kind: 'equals', value: 'left', says: 'It is the box for the count.' },
             ],
-            expected: 'Yes. Every box is filled, so nothing is guessed.',
+            expected: 'Yes, the left box. Only the stock agent may fill in a count.',
           },
           exercise: {
-            question: 'A handoff arrives with “needed by” left empty. What happens?',
-            choices: ['The agent guesses a day', 'It is sent back to be filled in', 'It is thrown away'],
+            question: 'The order agent sees the blank count. What should it do?',
+            choices: ['Guess a number', 'Send the form back to the stock agent', 'Count the pencils itself'],
             correctIndex: 1,
-            reason: 'A blank box sends the form back, so nobody fills it with a made-up answer.',
+            reason: 'The count belongs to the stock agent, so the form goes back to it.',
           },
         }),
         lesson({
           key: 'kids-2-6-4',
-          title: 'Every ask goes through one door',
+          title: 'One door to every model',
           intro:
-            'An agent asks a model every time it has a choice to make. ' +
-            'An AI gateway is the one door all those asks go through. ' +
-            'First it checks the caller and the budget still left today. ' +
-            'It covers up private details, chooses a model, and saves a receipt. ' +
-            'If one model is down, it switches to another.',
+            'Each time an agent needs a model, it asks through one door called an AI gateway. ' +
+            'Before anything else, it looks at the caller and at how much of today’s budget remains. ' +
+            'It covers private details, chooses a model that works, and saves a receipt. ' +
+            'If a model does not answer, the gateway tries another one.',
           introduces: ['AI gateway'],
           uses: ['agent', 'model'],
           example: {
             mono: true,
             text:
-              'Maple Mart, one ask from the sign agent\n' +
-              '  sign agent → AI gateway\n' +
-              '  checks      who is asking: the sign agent\n' +
-              '  checks      budget left today: plenty\n' +
-              '  hides       the names on the class list\n' +
-              '  sends to    a model that is working\n' +
-              '  keeps       a receipt of the ask',
+              'Maple Mart, the stock agent asks a model to read the shelf list\n' +
+              '  AI gateway    the caller is the stock agent, and budget is left\n' +
+              '  hides         the class names on the list\n' +
+              '  first model   not answering\n' +
+              '  next model    answers, and a receipt is kept',
           },
           tryIt: {
-            prompt: 'The stock agent wants to ask a model. Where does the ask go first?',
+            prompt: 'Name one thing the AI gateway does before an ask reaches a model.',
             starter: '',
             rules: [
-              { kind: 'contains', value: 'gateway', says: 'It names the AI gateway.' },
+              { kind: 'containsAny', values: ['check', 'hide', 'budget', 'who', 'private'], says: 'It names a job the gateway does first.' },
+              { kind: 'minWords', value: 3, says: 'It is a short phrase.' },
             ],
-            expected: 'Right. Every ask goes through the AI gateway first.',
+            expected: 'Right. The gateway checks and hides before any model sees the ask.',
           },
           exercise: {
-            question: 'One model is not answering today. What does the AI gateway do?',
-            choices: ['Stops every agent', 'Sends the ask to another model', 'Waits until next week'],
+            question: 'Where does every agent’s ask go before it reaches a model?',
+            choices: ['Straight to any model', 'Through the AI gateway', 'To Milo by hand'],
             correctIndex: 1,
-            reason: 'The gateway moves the ask to a model that is working.',
+            reason: 'Every ask passes through the one gateway first.',
           },
         }),
         lesson({
           key: 'kids-2-6-5',
-          title: 'Counting the pieces of words',
+          title: 'Small asks and big asks',
           intro:
-            'A quick question about pencils is short, but reading the whole school list is long. ' +
-            'So counting questions tells Milo the wrong thing. ' +
-            'Models read text as little bits of words, called tokens. ' +
-            'The AI gateway keeps a running token total for each agent. ' +
-            'Once an agent reaches its limit, it stops, and Milo gets its name.',
+            'Asks are not all the same size. ' +
+            'Reading one short word is small, and reading a whole class list is big. ' +
+            'Models read text in small pieces called tokens. ' +
+            'The AI gateway adds up the tokens each agent uses. ' +
+            'An agent that hits its limit stops, and Milo hears which one it was.',
           introduces: ['token'],
           uses: ['model', 'agent', 'AI gateway', 'tool call', 'trace', 'connection server'],
           example: {
             mono: true,
             text:
-              'Maple Mart, one week of asks\n' +
-              '  order agent   30 short asks    about 3,000 tokens\n' +
-              '  stock agent   1 long read      about 9,000 tokens\n\n' +
-              'The stock agent asked once and used the most.\n' +
-              'Counting asks would have named the wrong agent.',
+              'Maple Mart, Monday to Friday\n' +
+              '  sign agent    40 tiny asks    about 2,000 tokens\n' +
+              '  stock agent   2 long reads    about 8,000 tokens',
           },
           tryIt: {
-            prompt: 'Which agent used the most tokens this week? Type its name.',
+            prompt: 'The sign agent made the most asks. Did it use the most tokens? Type yes or no.',
             starter: '',
             rules: [
-              { kind: 'contains', value: 'stock', says: 'It names the agent that used the most.' },
-              { kind: 'maxWords', value: 3, says: 'It is the name only.' },
+              { kind: 'equals', value: 'no', says: 'Look at the tokens, not the number of asks.' },
             ],
-            expected: 'The stock agent. Its single long read beat thirty quick asks.',
+            expected: 'No. The stock agent used more tokens with just two long reads.',
           },
           exercise: {
             question: 'The sign request never arrived. Which places could Ayla and Milo check?',
@@ -657,7 +627,7 @@ export const KIDS_MEDIUM: Level = {
     key: 'kids-medium-project',
     title: 'Plan the agents for the first school week at Maple Mart',
     checklist: [
-      'Wrote clear labels for two tools, so counting and buying never mix',
+      'Wrote clear notes for two tools, so counting and buying never mix',
       'Set the three checks for a school supplies request',
       'Listed the requests that need Milo first, and what he is shown',
       'Gave one request a ticket number that stays the same on every send',
@@ -672,20 +642,20 @@ export const KIDS_MEDIUM: Level = {
 
 /** For each try-it: one input its rules accept and one they refuse. */
 export const KIDS_MEDIUM_TRY_SAMPLES: Record<string, { right: string; wrong: string }> = {
-  'kids-2-4-1': { right: 'order_supplies(item: markers, boxes: 3)', wrong: 'Markers please.' },
-  'kids-2-4-2': { right: 'does: counts boxes on the shelf, use it when you need a number', wrong: 'does: stuff' },
-  'kids-2-4-3': { right: 'shape', wrong: 'numbers' },
-  'kids-2-4-4': { right: 'The sketchbook order is sent by the program.', wrong: 'The sketchbook order goes out from the model.' },
-  'kids-2-4-5': { right: 'T-25, one set', wrong: 'T-26, two sets' },
-  'kids-2-4-6': { right: '09:03, the color was red', wrong: 'the maker was slow' },
-  'kids-2-5-1': { right: '14', wrong: '9' },
-  'kids-2-5-2': { right: 'It stays the same.', wrong: 'It gets rebuilt.' },
-  'kids-2-5-3': { right: 'count_boxes', wrong: 'count_boxes, make_sign' },
-  'kids-2-5-4': { right: 'Load only the two tools it needs.', wrong: 'Add more.' },
-  'kids-2-5-5': { right: 'tidy-stickers: use it when the sticker bin is messy', wrong: 'stickers' },
-  'kids-2-6-1': { right: 'It must not move a box to a new shelf.', wrong: 'Counting is its job.' },
-  'kids-2-6-2': { right: 'For every agent: only Milo picks the sign colors.', wrong: 'Be nice.' },
-  'kids-2-6-3': { right: 'item: glue sticks, how many: 3, needed by: Friday', wrong: 'glue sticks soon' },
-  'kids-2-6-4': { right: 'To the AI gateway.', wrong: 'Straight to a model.' },
-  'kids-2-6-5': { right: 'stock agent', wrong: 'order agent' },
+  'kids-2-4-1': { right: 'order_supplies(item: paint brushes, boxes: 2)', wrong: 'order_supplies(item: glue sticks, boxes: 6)' },
+  'kids-2-4-2': { right: 'sharpen_tool: sharpens class pencils; pick it when the pencil cup is dull', wrong: 'sharpen_tool: pencils' },
+  'kids-2-4-3': { right: 'allowed', wrong: 'shape' },
+  'kids-2-4-4': { right: 'model, rules, program', wrong: 'program, model, rules' },
+  'kids-2-4-5': { right: 'T-25', wrong: 'T-26' },
+  'kids-2-4-6': { right: '10:16', wrong: '10:18' },
+  'kids-2-5-1': { right: '20', wrong: '16' },
+  'kids-2-5-2': { right: '1', wrong: '3' },
+  'kids-2-5-3': { right: 'make_sign', wrong: 'make_sign, count_boxes' },
+  'kids-2-5-4': { right: '2', wrong: '35' },
+  'kids-2-5-5': { right: 'sort-lost-and-found: use it when the lost box is full', wrong: 'stickers' },
+  'kids-2-6-1': { right: 'must not move a box to a new shelf', wrong: 'must not' },
+  'kids-2-6-2': { right: 'order agent', wrong: 'sign agent' },
+  'kids-2-6-3': { right: 'left', wrong: 'item' },
+  'kids-2-6-4': { right: 'it checks who is asking', wrong: 'sends it' },
+  'kids-2-6-5': { right: 'no', wrong: 'yes' },
 }
