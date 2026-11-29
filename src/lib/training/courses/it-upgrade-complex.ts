@@ -23,7 +23,7 @@ import type { Lesson, Level } from './types'
 
 /** Terms the Simple and Medium levels build and this level uses. */
 export const COMPLEX_BUILDS_ON: readonly string[] = [
-  'agent', 'model', 'prompt', 'skill', 'rule', 'tool description', 'trace', 'connection server', 'token',
+  'agent', 'model', 'prompt', 'skill', 'rule', 'tool description', 'trace', 'connection server', 'token', 'handoff',
 ]
 
 /** The order this level builds its own terms in: one new idea a lesson. */
@@ -623,20 +623,18 @@ export const IT_UPGRADE_COMPLEX: Level = {
             'In the Medium level, a trace showed one agent’s steps. ' +
             'A busy system has many parts, so each request gets one request ID at the start. ' +
             'Every step writes that ID: what the model saw, what was found, which tools ran, tokens and time. ' +
-            'Then one ID pulls the whole story of one request. ' +
-            'Hide card numbers in the trace, and limit who may read it.',
+            'Then one ID pulls the whole story of one request, across every agent.',
           introduces: ['request ID'],
-          uses: ['trace', 'agent', 'model', 'token'],
+          uses: ['trace', 'agent', 'model', 'token', 'handoff'],
           example: {
             mono: true,
             text:
               'Maple Mart, request MM-R-2291\n' +
-              '  till    Milo asks: why only 6 cases of milk?\n' +
-              '  lookup  dairy page v2 found       <- replaced in March\n' +
-              '  model   wrote 6 cases from v2\n' +
-              '  checks  shape, allowed, values pass\n' +
-              '  order   placed, 6 cases\n\n' +
-              'One ID. The model was fine; the lookup read an old page.',
+              '  till    Milo asks: why 24 cases of milk, not 2?\n' +
+              '  stock   counted 24 cartons, sent as 24, unit: cartons\n' +
+              '  handoff passed 24, the unit field left out\n' +
+              '  order   read 24 as cases, placed 24 cases\n\n' +
+              'One ID. The handoff dropped the unit, so cartons became cases.',
           },
           tryIt: {
             prompt: 'Write the one thing Milo needs to pull every step of that order.',
@@ -645,10 +643,10 @@ export const IT_UPGRADE_COMPLEX: Level = {
             expected: 'The request ID. Every step wrote it, so one search finds them all.',
           },
           exercise: {
-            question: 'The trace shows the lookup read version 2 of a page. What is wrong?',
-            choices: ['The model', 'The handbook: an old page was not marked replaced', 'The till'],
+            question: 'The stock agent sent the unit, and the order agent never got it. What is wrong?',
+            choices: ['The model', 'The handoff between the two agents dropped a field', 'The till'],
             correctIndex: 1,
-            reason: 'The trace points to the lookup, so the model is not the part to fix.',
+            reason: 'The trace shows the field leaving one agent and never arriving, so the handoff is the part to fix.',
           },
         }),
         lesson({
@@ -816,12 +814,11 @@ export const IT_UPGRADE_COMPLEX: Level = {
               '  lookup  bakery page v4, current     fine\n' +
               '  checks  shape, allowed, values      fine\n' +
               '  model   a new one, moved to that week   wrote 10 cases, not 30\n\n' +
-              'The fix, in five places\n' +
-              '  1  run the golden set on every model change\n' +
-              '  2  add this long weekend to the golden set\n' +
-              '  3  alert when an order falls far below last year’s\n' +
-              '  4  keep the old model until the new one passes\n' +
-              '  5  Milo calls the bakery for the missing bread',
+              'Today:      Milo calls the bakery for the missing bread\n' +
+              'This week:  the old model comes back until the new one passes;\n' +
+              '            this long weekend joins the golden set\n' +
+              'From now:   every model change runs the golden set first;\n' +
+              '            an alert fires when an order falls far below last year’s',
           },
           tryIt: {
             prompt: 'Finish the line on what production-ready means: “See it, …”',

@@ -245,3 +245,24 @@ describe('IT — Upgrade: the recap that closes the track', () => {
     for (const r of IT_UPGRADE_RECAP) expect(r.goodAt).toMatch(/^(Explain|File|Write|Find|Say)\b/)
   })
 })
+
+describe('the Complex level tells its own stories, not the source’s', () => {
+  const find = (k: string) => lessons.find((l) => l.key === k)!
+  it('the request-ID lesson’s cause is a Maple Mart fault of its own, not an old page', () => {
+    const text = allOf(find('it-3-9-2'))
+    expect(text).toMatch(/Maple Mart/)
+    expect(text).toMatch(/handoff dropped/)
+    expect(text).not.toMatch(/replaced|old page|card number/i)
+  })
+  it('no Complex lesson repeats the old-page diagnosis', () => {
+    for (const l of lessons) {
+      expect(allOf(l), l.key).not.toMatch(/old page was not marked|lookup read an old page|not a model problem/i)
+    }
+  })
+  it('the capstone fix is our own shape', () => {
+    const text = find('it-3-9-7').example.text
+    expect(text).not.toMatch(/in five places|^\s*[1-5]\s{2}/m)
+    expect(text).toMatch(/Today:/)
+    expect(text).toMatch(/From now:/)
+  })
+})
