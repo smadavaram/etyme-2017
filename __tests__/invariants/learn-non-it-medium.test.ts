@@ -177,6 +177,27 @@ describe('Non-IT, the Medium level: the words and our own examples', () => {
     // Never the scenarios the course was drawn from.
     expect(everyWord).not.toMatch(/\b(refunds?|warranty|support tickets?|supplier briefing|shipping container|train station|runbook)\b/i)
   })
+  it('no sentence or example line of 40 characters or more is copied word for word from the IT or Entry Level Medium levels', () => {
+    // Definition sentences every track teaches alike may be shared; nothing else.
+    const SHARED_DEFINITIONS = [
+      'a tool description has three parts: a name, what the tool does and when to use it, and what to put in it.',
+      'count the tries, and after three, pass it to a person.',
+      'a model reads and writes in small pieces of words, and each piece is a token.',
+      'at the model’s choice, the checks, the connection server, the supplier’s system and the ai gateway',
+    ]
+    const piecesOf = (l: Lesson): string[] => [
+      l.title, ...sentences(l.intro), ...l.example.text.split('\n'), l.tryIt.prompt, ...sentences(l.tryIt.expected),
+      ...l.tryIt.rules.map((r) => r.says), l.exercise.question, ...l.exercise.choices, l.exercise.reason,
+    ]
+    const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ')
+    const mine = [LEVEL.project.title, ...LEVEL.project.checklist, ...LEVEL.chapters.map((c) => c.title), ...lessons.flatMap(piecesOf)]
+      .map(norm).filter((s) => s.length >= 40 && !SHARED_DEFINITIONS.includes(s))
+    for (const other of [IT_UPGRADE_MEDIUM, ENTRY_LEVEL_MEDIUM]) {
+      const theirs = norm([other.project.title, ...other.project.checklist, ...other.chapters.map((c) => c.title),
+        ...other.chapters.flatMap((c) => c.lessons).flatMap(piecesOf)].join('\n'))
+      expect(mine.filter((s) => theirs.includes(s))).toEqual([])
+    }
+  })
   it('the level carries the course version stamp, Version: Dec 2026', () => {
     expect(VERSION).toBe('Version: Dec 2026')
     expect(`Version: ${COURSES.find((c) => c.tracks.some((t) => t.levels.includes(LEVEL)))!.version}`).toBe(VERSION)
