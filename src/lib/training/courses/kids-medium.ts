@@ -84,8 +84,8 @@ export const KIDS_MEDIUM: Level = {
           key: 'kids-2-4-2',
           title: 'The short note the model reads about a tool',
           intro:
-            'The model never sees a tool itself. ' +
-            'It reads only a short note about it, called a tool description. ' +
+            'An agent picks a tool by reading a short note. ' +
+            'That note is called a tool description. ' +
             'A good note gives the tool’s name, its job, the right time for it, and its blanks. ' +
             'An unclear note leaves the model guessing. ' +
             'Fewer tools, each with a clear note, means fewer wrong picks.',
@@ -121,6 +121,7 @@ export const KIDS_MEDIUM: Level = {
           title: 'Three checks for every call',
           intro:
             'A program checks every tool call three ways: right shape, allowed for this agent, and sensible numbers. ' +
+            'Sensible numbers are numbers that make sense. ' +
             'Each check is a rule written into the program. ' +
             'A wish typed into the prompt can be missed, and a rule cannot. ' +
             'If any rule says no, the call never leaves.',
@@ -155,7 +156,7 @@ export const KIDS_MEDIUM: Level = {
           title: 'One proposes, one decides, one sends',
           intro:
             'With propose and decide, one choice is shared by three parts. ' +
-            'First the model suggests, next the rules say yes or no, and last the program sends. ' +
+            'First the model suggests, next the rules allow it or stop it, and last the program sends. ' +
             'Small asks go straight through. ' +
             'Anything past Milo’s limit waits for his yes, and he is shown the reason.',
           introduces: ['propose and decide'],
@@ -166,7 +167,7 @@ export const KIDS_MEDIUM: Level = {
               'Maple Mart, art week\n' +
               '  model proposes   paint sets, 12 boxes, for the art club\n' +
               '  rule             more than 8 boxes waits for Milo’s yes\n' +
-              '  Milo reads       12 paint sets, art club, mural on Friday\n' +
+              '  Milo reads       12 paint sets, art club, wall painting on Friday\n' +
               '  Milo             yes, all 12\n' +
               '  program          sends it',
           },
@@ -298,9 +299,9 @@ export const KIDS_MEDIUM: Level = {
           key: 'kids-2-5-2',
           title: 'One helper in front of each system',
           intro:
-            'Each system can get its own connection server, a small program placed in front of it. ' +
+            'Each system can get its own connection server, a small program that speaks for it. ' +
             'It tells any agent which tools that system has, in one shape every agent reads. ' +
-            'It works like the school office window, where every class asks the same window. ' +
+            'Every agent asks the server in the same way. ' +
             'The system behind it does not change. ' +
             'Build one for each system, and every agent shares it.',
           introduces: ['connection server'],
@@ -335,9 +336,9 @@ export const KIDS_MEDIUM: Level = {
           intro:
             'Reaching a server is one thing, and being allowed to use its tools is another. ' +
             'A permission is the list of tools one agent may use. ' +
-            'Every student may enter the art room, but only the teacher opens the paint cabinet. ' +
+            'The sign agent can reach the makers server, but it may not use order_supplies. ' +
             'Each agent is handed just what its own work calls for. ' +
-            'Link to a server only when you trust it, since a tricky note can hide instructions.',
+            'Link to a server only when you trust it, since its notes may have hidden instructions, steps to follow.',
           introduces: ['permission'],
           uses: ['agent', 'connection server'],
           example: {
@@ -367,10 +368,10 @@ export const KIDS_MEDIUM: Level = {
         }),
         lesson({
           key: 'kids-2-5-4',
-          title: 'A cubby stuffed with old worksheets',
+          title: 'Too many tool notes at once',
           intro:
             'Every tool note an agent loads sits in its context window, even the unused ones. ' +
-            'Think of a cubby stuffed with old worksheets, where today’s page gets lost. ' +
+            'When an agent loads too many notes, it is harder to find the one it needs. ' +
             'With too many notes, the agent slows down and picks wrong more often. ' +
             'People call this context rot. ' +
             'The fix is to load only the notes today’s job uses.',
@@ -408,7 +409,7 @@ export const KIDS_MEDIUM: Level = {
             'Each skill opens with a top line naming it and its moment, and agents read those first. ' +
             'Only when a job matches does it read the whole page of steps. ' +
             'Progressive disclosure means keeping steps shut until they matter. ' +
-            'Reaching a new system takes a tool, and a chore Ayla repeats every week takes a skill. ' +
+            'A new system takes a tool, and a chore, a small job, Ayla repeats weekly takes a skill. ' +
             'A tiny agent with one simple job does not need either one.',
           introduces: ['progressive disclosure'],
           uses: ['skill', 'agent'],
@@ -519,7 +520,7 @@ export const KIDS_MEDIUM: Level = {
           title: 'Passing work on a form',
           intro:
             'A handoff is work passed from one agent to the next on a form with set boxes. ' +
-            'A blank box sends the form back, so nobody makes something up. ' +
+            'A form with a blank box is sent back, so nobody makes something up. ' +
             'A fact two agents share belongs to just one of them. ' +
             'The shelf count belongs to the stock agent, and the order agent only reads it.',
           introduces: ['handoff'],
@@ -550,11 +551,11 @@ export const KIDS_MEDIUM: Level = {
         }),
         lesson({
           key: 'kids-2-6-4',
-          title: 'One door to every model',
+          title: 'Every ask goes through the AI gateway',
           intro:
-            'Each time an agent needs a model, it asks through one door called an AI gateway. ' +
-            'Before anything else, it looks at the caller and at how much of today’s budget remains. ' +
-            'It covers private details, chooses a model that works, and saves a receipt. ' +
+            'Each time an agent needs a model, it sends its ask to one program called an AI gateway. ' +
+            'First it checks the caller and today’s budget, the amount it may still use. ' +
+            'It hides private details, chooses a model that works, and saves a receipt, a record of the ask. ' +
             'If a model does not answer, the gateway tries another one.',
           introduces: ['AI gateway'],
           uses: ['agent', 'model'],
@@ -611,7 +612,7 @@ export const KIDS_MEDIUM: Level = {
             expected: 'No. The stock agent is close, but only the order agent reached its limit.',
           },
           exercise: {
-            question: 'The sign request never arrived. Which places could Ayla and Milo check?',
+            question: 'The paint order from the order agent never arrived. Which places could Ayla and Milo check?',
             choices: [
               'Only at the maker',
               'What the model chose, any of the checks, a connection server, the maker, or the AI gateway',
