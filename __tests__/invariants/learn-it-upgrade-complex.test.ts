@@ -1,6 +1,4 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import {
   IT_UPGRADE_COMPLEX as LEVEL, COMPLEX_BUILDS_ON, COMPLEX_GLOSSARY, COMPLEX_TRY_SAMPLES, COMPLEX_PICTURES, IT_UPGRADE_RECAP,
 } from '@/lib/training/courses/it-upgrade-complex'
@@ -9,6 +7,7 @@ import { IT_UPGRADE_MEDIUM, MEDIUM_GLOSSARY } from '@/lib/training/courses/it-up
 import { lessonGaps, termGaps, shapeGaps, mentionsPrice, videoSlotWords } from '@/lib/training/courses/shape'
 import { evaluateTryIt, checkExercise } from '@/lib/training/courses/try-it'
 import type { Lesson, Track } from '@/lib/training/courses/types'
+import { COURSES, VERSION } from '@/lib/training/courses/index'
 
 const lessons: Lesson[] = LEVEL.chapters.flatMap((c) => c.lessons)
 const asTrack: Track = { key: 'it-upgrade', title: 'IT — Upgrade', goodAt: [], levels: [LEVEL] }
@@ -21,8 +20,6 @@ const proseOf = (l: Lesson): string[] => [
 const allOf = (l: Lesson): string => [...proseOf(l), l.example.text, l.tryIt.starter].join('\n')
 const sentences = (text: string): string[] => text.split(/(?<=[.?!])\s+/).map((s) => s.trim()).filter(Boolean)
 const says = (term: string) => new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`, 'i')
-const flat = (s: string) => s.replace(/\s+/g, ' ')
-const everything = flat(lessons.map(allOf).join('\n'))
 
 describe('IT — Upgrade, the Complex level: its shape', () => {
   it('has three chapters, numbered seven to nine, each with lessons', () => {
@@ -93,11 +90,11 @@ describe('IT — Upgrade, the Complex level: one new idea a step, in glossary or
     })
     expect(gaps).toEqual([])
   })
-  it('the system steps come in order: the agent’s switch first, then its task, its plan, its act and its check', () => {
-    expect(COMPLEX_BUILDS_ON).toContain('describe, never act')
-    expect(COMPLEX_GLOSSARY.slice(0, 5)).toEqual(['agent switch', 'task', 'plan', 'act', 'check'])
-    expect(MEDIUM_GLOSSARY).toContain('tool call')
-    expect(SIMPLE_GLOSSARY).toContain('reply')
+  it('the level maps the remaining arc onto three chapters: what an agent stands on, where behavior comes from and what it takes to run, then how you know it works', () => {
+    const built = LEVEL.chapters.map((c) => c.lessons.map((l) => l.introduces[0]))
+    expect(built[0]).toEqual(['retrieval', 'chunk', 'hybrid search', 'knowledge graph', 'MCP', 'search cap', 'effective date'])
+    expect(built[1]).toEqual(['dataset version', 'fine-tuning', 'adapter', 'student model', 'reward hacking', 'GPU', 'prompt caching', 'spend per order'])
+    expect(built[2]).toEqual(['drift', 'request ID', 'golden set', 'shared definition', 'prompt injection', 'paved road', 'production-ready'])
   })
   it('this level goes deeper into agents and skills and does not build them: the Simple level already did', () => {
     for (const t of ['agent', 'skill', 'agentic']) {
@@ -152,13 +149,6 @@ describe('IT — Upgrade, the Complex level: the words', () => {
     expect(all).not.toMatch(/\b(desk|program office)\b/i)
     expect(all).not.toMatch(/\b(programme|authoris|colour|centre|organis|recognis|licence)\w*/i)
   })
-  it('each lesson walks one screen: what is on the screen, then what happens behind it, then a technical note', () => {
-    for (const l of lessons) {
-      expect(l.intro, l.key).toMatch(/^On the screen, /)
-      expect(l.intro, l.key).toMatch(/Behind the screen, /)
-      expect(l.intro, l.key).toMatch(/Technical note: /)
-    }
-  })
   it('a picture is original inline SVG with a sentence for a reader who cannot see it, and belongs to a lesson', () => {
     expect(Object.keys(COMPLEX_PICTURES).length).toBeGreaterThanOrEqual(2)
     for (const [key, p] of Object.entries(COMPLEX_PICTURES)) {
@@ -170,108 +160,76 @@ describe('IT — Upgrade, the Complex level: the words', () => {
   })
 })
 
-describe('IT — Upgrade, the Complex level: what it says about Etyme is what Etyme does', () => {
-  const page = (p: string) => readFileSync(join(process.cwd(), 'src/app/dashboard', p), 'utf8')
+describe('IT — Upgrade, the Complex level: the locked lesson format and our own example', () => {
+  it('every Complex lesson has an intro, an Example, a Try it Yourself and an exercise with a right answer its rules accept and a wrong one they refuse', () => {
+    for (const l of lessons) {
+      expect(l.intro.trim(), l.key).not.toBe('')
+      expect(l.example.text.trim(), l.key).not.toBe('')
+      expect(l.tryIt.rules.length, l.key).toBeGreaterThan(0)
+      expect(evaluateTryIt(l, COMPLEX_TRY_SAMPLES[l.key].right).passed, l.key).toBe(true)
+      expect(evaluateTryIt(l, COMPLEX_TRY_SAMPLES[l.key].wrong).passed, l.key).toBe(false)
+      expect(checkExercise(l, l.exercise.correctIndex).right, l.key).toBe(true)
+    }
+  })
+  it('every example names Milo or Maple Mart', () => {
+    for (const l of lessons) expect(l.example.text, l.key).toMatch(/\bMilo\b|Maple Mart/)
+  })
+  it('no Complex lesson names a source, creator, video or transcript', () => {
+    for (const l of lessons) expect(allOf(l), l.key).not.toMatch(/\b(source|creator|video|transcript|segment|channel)s?\b/i)
+  })
+  it('no Complex lesson names a real company or product', () => {
+    const all = [...lessons.map(allOf), ...LEVEL.project.checklist].join('\n')
+    expect(all.match(/\b(?:Inc|LLC|Ltd|Corp)\b/g) ?? []).toEqual([])
+    expect(all).not.toMatch(/\b(CUDA|Nvidia|Google|OpenAI|LoRA|TPU)\b/i)
+  })
+  it('every Complex lesson carries the course version stamp, Version: Dec 2026', () => {
+    expect(VERSION).toBe('Version: Dec 2026')
+    expect(`Version: ${COURSES.find((c) => c.tracks.some((t) => t.levels.includes(LEVEL)))!.version}`).toBe(VERSION)
+  })
+  it('only the order agent places orders, and the stock agent only counts, as in the Simple and Medium levels', () => {
+    for (const l of lessons) {
+      const text = allOf(l)
+      expect(text, l.key).not.toMatch(/stock agent[^.\n]*(orders|place_order)/)
+      expect(text, l.key).not.toMatch(/\b(staff helper|till helper|report helper)\b[^.\n]*\b(places?|placed) /)
+    }
+    for (const k of ['it-3-7-6', 'it-3-9-7']) expect(allOf(lessons.find((l) => l.key === k)!)).toMatch(/order agent/)
+  })
+  it('a hard limit stays in code wherever a lesson teaches the model to learn or to look things up', () => {
+    expect(lessons.find((l) => l.key === 'it-3-8-5')!.example.text).toMatch(/Never more than 40 cases: still a rule in code/)
+    expect(lessons.find((l) => l.key === 'it-3-7-6')!.intro).toMatch(/code sets a search cap/)
+    expect(lessons.find((l) => l.key === 'it-3-9-5')!.intro).toMatch(/the model only proposes, and code checks every act/)
+  })
+})
 
-  it('the agent switch reads Off, Drafts only and On, and the table has the columns the lesson shows', async () => {
-    const { SWITCH_WORDS, FIRM_AGENTS, agentRows } = await import('@/lib/decision-queue')
-    expect(Object.values(SWITCH_WORDS)).toEqual(['Off', 'Drafts only', 'On'])
-    for (const name of ['Timesheet chase', 'Match ranker', 'Payroll draft']) {
-      expect(FIRM_AGENTS.map((a) => a.name)).toContain(name)
-      expect(everything).toContain(name)
+describe('IT — Upgrade: MCP is named only at its Complex step', () => {
+  const mcp = /\bMCP\b/
+  const track: Track = { key: 'it-upgrade', title: 'IT — Upgrade', goodAt: IT_UPGRADE_GOOD_AT, levels: [IT_UPGRADE_SIMPLE, IT_UPGRADE_MEDIUM, LEVEL] }
+  it('no lesson before its Complex step names MCP', () => {
+    const early: string[] = []
+    if (mcp.test(track.goodAt.join('\n'))) early.push('What you will be good at')
+    for (const lv of track.levels) {
+      if (lv.key !== 'complex' && mcp.test([lv.project.title, ...lv.project.checklist].join('\n'))) early.push(lv.project.key)
+      for (const ch of lv.chapters) {
+        if (lv.key !== 'complex' && mcp.test(ch.title)) early.push(ch.key)
+        for (const l of ch.lessons) {
+          if (l.introduces.includes('MCP')) { expect(early).toEqual([]); return }
+          if (mcp.test(allOf(l)) || l.uses.includes('MCP')) early.push(l.key)
+        }
+      }
     }
-    const agents = page('decisions/agents/page.tsx')
-    for (const head of ['Agent control', '>Agent<', '>Switch<', '>Actions today<', '>Meter<', '>Cap<', 'title="Tasks"']) expect(agents).toContain(head)
-    expect(agents).toContain('Each asks for one yes. One yes releases the whole task; a new task asks again.')
-    expect(everything).toContain('Each asks for one yes. One yes releases the whole task; a new task asks again.')
-    // A new firm has no switch rows: every agent reads Off.
-    for (const r of agentRows([])) expect(r.switchState).toBe('OFF')
-    const row = agentRows([{ agentKey: 'timesheet-chase', count: 3 }], [{ agentKey: 'timesheet-chase', state: 'ON', dailyCap: 10 }]).find((r) => r.key === 'timesheet-chase')!
-    expect(row.cap).toBe('3 of 10 today')
-    expect(everything).toContain('3 of 10 today')
-    expect(agentRows([{ agentKey: 'match-ranker', count: 2 }]).find((r) => r.key === 'match-ranker')!.cap).toBe('2 today · no cap')
-    expect(everything).toContain('2 today · no cap')
+    throw new Error('no lesson builds MCP')
   })
-  it('the plan a learner reads is the plan a task shows, word for word', async () => {
-    const { planWords } = await import('@/lib/agents/tasks')
-    const { PROPOSED_CHASE_PLAN } = await import('@/lib/agents/timesheet-chase-rules')
-    expect(everything).toContain(planWords(PROPOSED_CHASE_PLAN))
-    expect(PROPOSED_CHASE_PLAN.retries).toBe(2)
+  it('the Complex step says the idea in plain words first, then gives the name', () => {
+    const l = lessons.find((x) => x.introduces.includes('MCP'))!
+    expect(l.key.startsWith('it-3-')).toBe(true)
+    expect(l.intro).toMatch(/its name is MCP/)
+    expect(l.intro.indexOf('shared connection standard')).toBeGreaterThanOrEqual(0)
+    expect(l.intro.indexOf('shared connection standard')).toBeLessThan(l.intro.indexOf('MCP'))
   })
-  it('the lesson says the reminder numbers are defaults, not settled: the plan it quotes opens with "By default"', () => {
-    expect(everything).toMatch(/By default, a plan reads:\s*If you say yes, the agent sends/)
-  })
-  it('the cap and the off switch say what the lessons quote', async () => {
-    const { capReachedSays, offSays, mayChangeSwitch } = await import('@/lib/agents/switch')
-    expect(everything).toContain(capReachedSays('timesheet-chase', 10))
-    expect(offSays('timesheet-chase')).toContain('is off, so it did nothing')
-    expect(mayChangeSwitch('Admin')).not.toBeNull()
-  })
-  it('the tools the lesson lists are the tools the agent has, and no tool moves money, signs or decides about a person', async () => {
-    const { skillOf, SKILLS, FORBIDDEN_ACTS, paperMayReachModel } = await import('@/lib/skills/registry')
-    expect(skillOf('chase.propose')!.acts).toEqual(['READ', 'WRITE_ROW', 'OPEN_CARD'])
-    expect(skillOf('chase.send')!.acts).toEqual(['READ', 'SEND'])
-    expect(skillOf('chase.close')!.acts).toEqual(['READ', 'WRITE_ROW'])
-    for (const k of ['chase.propose', 'chase.send', 'chase.close']) expect(skillOf(k)!.usedBy).toContain('timesheet-chase')
-    for (const s of SKILLS) for (const a of s.acts) expect(FORBIDDEN_ACTS, s.key).not.toContain(a)
-    expect(FORBIDDEN_ACTS).toEqual(['MOVE_MONEY', 'SIGN', 'AWARD', 'EXTEND', 'END_PLACEMENT', 'DECIDE_ABOUT_PERSON', 'PUBLISH_COMPLIANCE_COPY'])
-    // The model tier lesson: counting is rules, ranking starts low and may move once, and a W-9 or a voided check reaches no model.
-    expect(skillOf('census.classify')!.tier).toBe('RULES')
-    expect(skillOf('match.rank')).toMatchObject({ tier: 'LOW', mayEscalate: true })
-    expect(paperMayReachModel('W9')).toBe(false)
-    expect(paperMayReachModel('VOIDED_CHECK')).toBe(false)
-  })
-  it('the three columns of the role contract read as the page reads them', () => {
-    const contract = page('twin/contract/page.tsx')
-    expect(contract).toContain('What the twin may do')
-    for (const line of [
-      'Reversible or tell-only, inside the company, within a rule.',
-      'Money, anything that leaves the company, anything that cannot be put back.',
-      'Stays with a person. Some acts are here whatever the contract says.',
-    ]) {
-      expect(contract).toContain(line)
-      expect(everything).toContain(line)
-    }
-  })
-  it('the acts the lesson calls the floor are floor acts, sending a bill needs approval, and the refusals are the product’s own', async () => {
-    const { TWIN_ACTS } = await import('@/lib/autonomy')
-    const { checkContract, defaultContractFor, tierIn } = await import('@/lib/twin/role-contract')
-    const { twinRefusal } = await import('@/lib/refusal-words')
-    for (const act of ['payroll.release', 'agreement.sign', 'placement.award', 'submission.reject', 'placement.end', 'placement.extend', 'other_company.read']) {
-      expect(TWIN_ACTS[act].floor, act).toBe(true)
-      expect(everything).toContain(TWIN_ACTS[act].says)
-    }
-    const supplier = defaultContractFor('SUPPLIER')
-    expect(tierIn(supplier, 'bill.send')).toBe('NEEDS_APPROVAL')
-    expect(tierIn(supplier, 'bill.draft')).toBe('ACTS_ALONE')
-    expect(tierIn(supplier, 'reminder.send')).toBe('ACTS_ALONE')
-    // A saved contract that tries to loosen the floor is refused, and one that tries to loosen money too.
-    const loosened = { ...supplier, actsAlone: [...supplier.actsAlone, 'payroll.release'], neverTouches: supplier.neverTouches.filter((a) => a !== 'payroll.release') }
-    expect(checkContract(loosened, 'SUPPLIER')).toContain('Release a payroll run stays with a person, whatever the contract says.')
-    expect(everything).toContain('Release a payroll run stays with a person, whatever the contract says.')
-    expect(tierIn({ ...loosened, version: 2 }, 'payroll.release')).toBe('NEVER')
-    const paysAlone = { ...supplier, actsAlone: [...supplier.actsAlone, 'invoice_receipt.pay'], needsApproval: supplier.needsApproval.filter((a) => a !== 'invoice_receipt.pay') }
-    expect(checkContract(paysAlone, 'SUPPLIER').join(' ')).toContain('moves money, so a person approves it.')
-    expect(everything).toContain(twinRefusal({ why: 'NEVER', doing: TWIN_ACTS['payroll.release'].says, twin: 'SUPPLIER' }))
-    expect(everything).toContain(twinRefusal({ why: 'OWN_DRAFT', doing: TWIN_ACTS['bill.send'].says, twin: 'SUPPLIER' }))
-  })
-  it('the ledger’s words, the card’s words and the model gateway’s words are quoted as they are written', async () => {
-    const { outcomeWord, tierWord } = await import('@/lib/twin/feed-words')
-    for (const o of ['PERFORMED', 'AWAITING_APPROVAL', 'REFUSED', 'REJECTED', 'OVERTAKEN']) expect(everything).toContain(outcomeWord(o))
-    expect(everything).toContain(tierWord('ACTS_ALONE'))
-    const twin = page('twin/page.tsx')
-    for (const head of ['What the twin did', "label: 'Outcome'", "label: 'Authority'", "label: 'Tier'", "label: 'Rule'", "label: 'Reason'"]) expect(twin).toContain(head)
-    const ledger = readFileSync(join(process.cwd(), 'src/lib/twin/ledger.ts'), 'utf8')
-    expect(ledger).toContain("'Somebody has already answered this.'")
-    expect(everything).toContain('Somebody has already answered this.')
-    const card = page('conversations/one-card.tsx')
-    expect(card).toContain('Kept waiting. Nothing changed.')
-    expect(card).toContain('>Not now<')
-    expect(everything).toContain('Kept waiting. Nothing changed.')
-    const { NOT_CONFIGURED_SAYS } = await import('@/lib/model-gateway/call')
-    expect(everything).toContain(NOT_CONFIGURED_SAYS)
-    const { COLUMNS, COUNT_LABELS, MISSING } = await import('@/lib/skills/performance-words')
-    for (const w of [COLUMNS.planned, COLUMNS.actual, MISSING.notGraded, COUNT_LABELS.rules, COUNT_LABELS.low, COUNT_LABELS.high, COUNT_LABELS.fallback, COUNT_LABELS.escalated]) expect(everything).toContain(w)
+  it('the Medium level keeps the idea in plain words: one shared connection standard, and a connection server', () => {
+    const medium = IT_UPGRADE_MEDIUM.chapters.flatMap((c) => c.lessons)
+    expect(medium.map((l) => l.introduces[0])).toContain('connection server')
+    expect(medium.map(allOf).join('\n')).toMatch(/shared connection standard/)
   })
 })
 

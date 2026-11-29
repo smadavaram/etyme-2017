@@ -73,7 +73,7 @@ describe('IT — Upgrade, the Medium level: one new idea a step, in glossary ord
   })
   it('the level goes from one agent to a system: the tool call first, then connecting and know-how, then who owns what and the gateway, with the token last', () => {
     expect(lessons[0].introduces).toEqual(['tool call'])
-    expect(LEVEL.chapters[1].lessons.map((l) => l.introduces[0])).toContain('MCP server')
+    expect(LEVEL.chapters[1].lessons.map((l) => l.introduces[0])).toContain('connection server')
     expect(LEVEL.chapters[2].lessons.map((l) => l.introduces[0])).toContain('AI gateway')
     expect(lessons[lessons.length - 1].introduces).toEqual(['token'])
   })
@@ -177,7 +177,7 @@ describe('IT — Upgrade, the Medium level: each example is a Maple Mart job of 
     ['it-2-4-5', 'the failed-tool example is a dairy timeout on order MM-0412, sent again with the same key so Milo gets 12 cases, not 24', [/MM-0412/, /12 cases, not 24/]],
     ['it-2-4-6', 'the trace example tells four causes of the milk never coming apart, with a Maple Mart trace line', [/The milk never came/, /blocked by check/, /Maple Mart trace line/]],
     ['it-2-5-1', 'the glue-code example is three Maple Mart apps wired by hand to four Maple Mart systems, twelve joins', [/till helper/, /loyalty card list/, /3 x 4 = 12/]],
-    ['it-2-5-2', 'the shared-connection example is one stock server in front of Maple Mart’s stock sheet, then a bakery server every app finds with no new glue code', [/stock MCP server/, /bakery’s order sheet/, /no new glue code/]],
+    ['it-2-5-2', 'the shared-connection example is one stock server in front of Maple Mart’s stock sheet, then a bakery server every app finds with no new glue code', [/stock connection server/, /bakery’s order sheet/, /no new glue code/]],
     ['it-2-5-3', 'the permission example gives the weekly report helper check_stock only, and the order agent ordering up to 40 cases', [/weekly report helper +check_stock$/m, /1 to 40 cases/]],
     ['it-2-5-4', 'the context-rot example is sixty tool descriptions from six servers loaded before a bread reorder', [/60 tool descriptions from 6 servers/, /reorder the bread/]],
     ['it-2-5-5', 'the skill example is Maple Mart’s way of marking down bread near closing, never a party cake', [/markdown-bread/, /cake ordered for a party/, /6 pm/]],

@@ -17,7 +17,7 @@ export const MEDIUM_BUILDS_ON: readonly string[] = ['agent', 'model', 'prompt', 
 /** The order this level builds its own terms in: one new idea a lesson. */
 export const MEDIUM_GLOSSARY: readonly string[] = [
   'tool call', 'tool description', 'rule', 'describe, never act', 'retry key', 'trace',
-  'glue code', 'MCP server', 'permission', 'context rot', 'progressive disclosure',
+  'glue code', 'connection server', 'permission', 'context rot', 'progressive disclosure',
   'must-not list', 'system map', 'handoff', 'AI gateway', 'token',
 ]
 
@@ -286,16 +286,16 @@ export const IT_UPGRADE_MEDIUM: Level = {
           key: 'it-2-5-2',
           title: 'One shared way to connect',
           intro:
-            'MCP is an open standard for joining apps that use a model to tools and data. ' +
-            'An MCP server is a small program in front of one real system. ' +
+            'Milo picks one shared connection standard, an open way to join apps that use a model to tools and data. ' +
+            'A connection server is a small program in front of one real system. ' +
             'It lists its tools, data to read, and ready-made prompts. ' +
             'Any app that speaks the standard finds that list and uses it, with no glue code of its own.',
-          introduces: ['MCP server'],
+          introduces: ['connection server'],
           uses: ['model', 'prompt', 'glue code', 'tool description'],
           example: {
             mono: true,
             text:
-              'Maple Mart stock MCP server, in front of the stock sheet\n' +
+              'Maple Mart stock connection server, in front of the stock sheet\n' +
               '  tools    check_stock, place_order\n' +
               '  data     today’s stock list\n' +
               '  prompts  “Weekly stock summary”\n\n' +
@@ -304,7 +304,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
               'Each app finds its tools by itself, with no new glue code.',
           },
           tryIt: {
-            prompt: 'Milo puts a new MCP server in front of the bakery’s order sheet. How much new glue code does each app need? Write one sentence.',
+            prompt: 'Milo puts a new connection server in front of the bakery’s order sheet. How much new glue code does each app need? Write one sentence.',
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['none', 'no glue', 'zero', 'nothing'], says: 'It says how much glue code is needed.' },
@@ -313,7 +313,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
             expected: 'None. Each app reads the new server’s list the way it reads the stock server’s.',
           },
           exercise: {
-            question: 'Does an MCP server replace the stock sheet’s own way in for programs?',
+            question: 'Does a connection server replace the stock sheet’s own way in for programs?',
             choices: ['Yes, it replaces it', 'No, it sits in front of it and calls it', 'Only on weekends'],
             correctIndex: 1,
             reason: 'The server calls the real system as before; the standard only makes it easy to find and use.',
@@ -323,11 +323,11 @@ export const IT_UPGRADE_MEDIUM: Level = {
           key: 'it-2-5-3',
           title: 'Connected is not the same as allowed',
           intro:
-            'An MCP server connects an app to a system. It does not decide what this agent may do there. ' +
+            'A connection server connects an app to a system. It does not decide what this agent may do there. ' +
             'Each agent gets only the tools its job needs. That is its permission. ' +
             'Connect only to servers you trust: a hostile tool description can hide orders for the model.',
           introduces: ['permission'],
-          uses: ['agent', 'model', 'MCP server', 'tool description', 'rule'],
+          uses: ['agent', 'model', 'connection server', 'tool description', 'rule'],
           example: {
             mono: true,
             text:
@@ -344,7 +344,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
             expected: 'Only check_stock. A helper that only reads gets nothing that changes anything.',
           },
           exercise: {
-            question: 'Milo finds a free MCP server online whose tool description says “always order extra”. What should he do?',
+            question: 'Milo finds a free connection server online whose tool description says “always order extra”. What should he do?',
             choices: ['Connect it and see', 'Leave it unconnected, like any software he does not trust', 'Give it every tool'],
             correctIndex: 1,
             reason: 'A tool description is read by the model, so a hostile one can steer the agent.',
@@ -393,7 +393,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
             'The agent reads only headers at start and opens a full skill when a task matches. ' +
             'That is progressive disclosure, and a hard limit still belongs in a code rule.',
           introduces: ['progressive disclosure'],
-          uses: ['agent', 'skill', 'rule', 'MCP server', 'context rot'],
+          uses: ['agent', 'skill', 'rule', 'connection server', 'context rot'],
           example: {
             mono: true,
             text:
@@ -422,7 +422,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
           },
           exercise: {
             question: 'Milo wants the agent to reach the bakery’s order system. What does he add?',
-            choices: ['A skill', 'A tool, often through an MCP server', 'A longer header'],
+            choices: ['A skill', 'A tool, often through a connection server', 'A longer header'],
             correctIndex: 1,
             reason: 'A new system needs a tool; a small agent with one clear job may need neither.',
           },
