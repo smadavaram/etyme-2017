@@ -227,7 +227,7 @@ export const NON_IT_SIMPLE: Level = {
             'A chatbot only answers. An agent is a helper that does not just answer: it does steps for you. ' +
             'It looks things up, uses tools, and finishes a small job. ' +
             'It picks a step, the software does it, it reads what happened, and it picks again. ' +
-            'Agents are kept on a short leash: a limit on steps, and a person’s yes before anything risky. ' +
+            'Agents have limits: a limit on steps, and a person’s yes before anything risky. ' +
             'Three questions tell you if something is an agent. Does it really act? ' +
             'Does it pick its own steps? Does what happened change what it does next? ' +
             'In a shop, an office or a care home, the test is the same.',
@@ -243,7 +243,7 @@ export const NON_IT_SIMPLE: Level = {
               '  reads the back freezer: 9 degrees, too warm\n' +
               '  sees it read minus 18 an hour ago\n' +
               '  asks Ana to move the frozen peas, after Milo says yes\n' +
-              '  books the repair visit for this afternoon\n' +
+              '  asks Milo to book the repair, and Milo says yes\n' +
               '  done: nothing frozen is left in the warm freezer',
           },
           tryIt: {
@@ -398,14 +398,14 @@ export const NON_IT_SIMPLE: Level = {
               '  a second agent    plans longer summer hours for the team\n' +
               '  a third agent     writes the new shelf labels\n' +
               '  the order agent   the only agent that places orders\n' +
-              '  the manager joins the work, and Grace checks it\n\n' +
+              '  the manager agent joins the work, and Grace checks it\n\n' +
               'A detail can drop out at every handoff.',
           },
           tryIt: {
             prompt: 'In one sentence, say when several agents help more than one.',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['same time', 'at once', 'separate', 'together'], says: 'It says the parts are separate or run at the same time.' },
+              { kind: 'containsAny', values: ['same time', 'at once', 'separate'], says: 'It says the parts are separate or run at the same time.' },
               { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
             ],
             expected: 'Yes. Several agents help when the parts are separate and can run at the same time.',
@@ -689,7 +689,7 @@ export const NON_IT_SIMPLE: Level = {
             text:
               'Goal: every shelf in the Maple Mart fruit aisle has its new label by Saturday\n' +
               '  step 1   read the shelf list        check: 12 labels are missing\n' +
-              '  step 2   print the labels Grace wrote   check: 9 are up\n' +
+              '  step 2   print the labels, and the team puts them up   check: 9 are up\n' +
               '  step 3   ask Grace about the last 3     check: all are up\n' +
               '  every shelf has its label, so it stops',
           },
@@ -702,7 +702,7 @@ export const NON_IT_SIMPLE: Level = {
             expected: 'Three. It checked after the step, so it works only on the labels still missing.',
           },
           exercise: {
-            question: 'Which of these labels jobs is done in an agentic way?',
+            question: 'Which of these is done in an agentic way?',
             choices: ['Giving one reply to one prompt', 'Taking a step, checking, then choosing the next step until the goal is met', 'Printing the van’s crate list every morning'],
             correctIndex: 1,
             reason: 'Agentic work moves step by step toward a goal and checks as it goes.',
