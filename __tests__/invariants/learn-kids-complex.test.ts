@@ -104,7 +104,7 @@ describe('Kids / student, the Complex level: one new idea a step', () => {
   it('a hard limit stays in code wherever a lesson teaches the model to look things up, to learn or to resist a trick', () => {
     expect(byTerm('search limit').intro).toMatch(/search limit in code/)
     expect(byTerm('score trick').example.text).toMatch(/Held in code/)
-    expect(byTerm('prompt injection').intro).toMatch(/the model may only suggest, and code tests each suggested act/)
+    expect(byTerm('prompt injection').intro).toMatch(/a rule written in code makes sure of it/)
     expect(byTerm('fine-tuning').intro).toMatch(/never in fine-tuning/)
   })
 })
@@ -144,6 +144,15 @@ describe('Kids / student: MCP appears only at its introducing step, after the pl
 })
 
 describe('Kids / student, the Complex level: try it and the exercise', () => {
+  it('no exercise gives itself away: the choices all start the same way, never only the wrong ones with a stray word', () => {
+    for (const l of lessons) {
+      const firsts = l.exercise.choices.map((c) => c.split(' ')[0].toLowerCase())
+      const right = firsts[l.exercise.correctIndex]
+      const wrongs = firsts.filter((_, i) => i !== l.exercise.correctIndex)
+      const shared = wrongs.every((w) => w === wrongs[0]) && wrongs[0] !== right && ['at', 'in', 'on', 'to', 'by'].includes(wrongs[0])
+      expect(shared, l.key).toBe(false)
+    }
+  })
   it('every try-it has a sample its checks accept and a sample they refuse', () => {
     expect(Object.keys(KIDS_COMPLEX_TRY_SAMPLES).sort()).toEqual(lessons.map((l) => l.key).sort())
     for (const l of lessons) {
