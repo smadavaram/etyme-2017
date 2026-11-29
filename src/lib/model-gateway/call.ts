@@ -28,6 +28,8 @@ import { sdkAdapter } from './adapters/sdk'
 import { inlineKeyFor } from '@/lib/skills/inline-keys'
 import { orderWithTenant, type RouteRow } from './tenant-routes'
 import { readTenantRoutes } from './tenant-routes-db'
+import { etymeTenantId } from '@/lib/money/etyme-tenant'
+import { prisma } from '@/lib/db'
 import { parsePolicy, tierFor, ROUTING_POLICY_ENV, type Audience } from './routing-policy'
 
 type Env = Record<string, string | undefined>
@@ -38,9 +40,10 @@ export interface ModelAdapter {
 }
 
 export interface ModelRequest {
-  companyId: string
-  /** The person on whose authority the call is made; the prompt log hangs on her. */
-  personId: string
+  /** Null only for audience SIGNED_OUT with no company behind it: the row is written against tenant #0 (record 141). */
+  companyId: string | null
+  /** The person on whose authority the call is made; the prompt log hangs on her. Null only when signed out. */
+  personId: string | null
   skillKey: string
   /** Why it was sent, for the prompt log. */
   purpose: string
@@ -74,6 +77,8 @@ export interface ModelDeps {
   logPrompt?: typeof recordModelPrompt
   timeoutMs?: number
   /** Opens a card for a person when an answer fails its key twice. The caller's agent supplies it. */
+  /** Tenant #0's id, for a signed-out call; else read by its reserved slug. Never makes it. */
+  etymeTenant?: () => Promise<string | null>
   openCard?: (c: { companyId: string; skillKey: string; question: string; proof: string; record: { recordType: RecordType; recordId: string } }) => Promise<void>
 }
 
@@ -108,7 +113,48 @@ const withTimeout = <T,>(p: Promise<T>, ms: number): Promise<T> =>
     p.then((v) => { clearTimeout(t); resolve(v) }, (e) => { clearTimeout(t); reject(e) })
   })
 
+/**
+ * A signed-out call (record 141, Pax 2026-11-29): no company and no person.
+ * Its ledger row is written against tenant #0, Etyme's own tenant. It stays
+ * public-only and Lane C is refused as for anybody. The prompt log
+ * (ModelPrompt) requires a person, so until the schema lets a prompt be
+ * logged with none, a signed-out call is refused before anything is sent,
+ * on a ledger row that says why: every prompt is logged, or none is sent.
+ */
+async function signedOut(req: ModelRequest, deps: ModelDeps, recordRun: typeof record, started: number): Promise<ModelResult> {
+  const skill = skillOf(req.skillKey)
+  if (!skill) return { ok: false, status: 'REFUSED', says: `${req.skillKey} is not a registered skill, so no model was asked.` }
+  const tenant = await (deps.etymeTenant ?? (() => etymeTenantId(prisma)))().catch(() => null)
+  if (!tenant) return { ok: false, status: 'NOT_CONFIGURED', says: 'Etyme’s own record is not set up yet, so a signed-out question has nowhere to be ledgered and nothing was sent.' }
+  const row = (failReason: string) => recordRun({
+    companyId: tenant, agent: skill.key, skillKey: skill.key, agentKey: req.agentKey ?? null,
+    recordType: req.record.recordType, recordId: req.record.recordId, ms: Date.now() - started,
+    verdict: 'ERROR', tier: 'LOW', failReason,
+  })
+  if (skill.dataClass !== 'NON_SENSITIVE' && req.publicInput !== true) {
+    const says = `${skill.name} reads a firm's own records, and a signed-out call may carry only public content, so nothing was sent.`
+    await row(`Signed out · not sent. ${says}`)
+    return { ok: false, status: 'REFUSED', says }
+  }
+  const refusal = laneCRefusal({ documentType: req.documentType, texts: [req.prompt, req.system ?? ''] })
+  if (refusal.refused) {
+    await row(`Lane C · not sent. ${refusal.says}`)
+    return { ok: false, status: 'LANE_C', says: refusal.says }
+  }
+  const says = 'A signed-out question cannot be sent yet: the prompt log needs a person, and every prompt is logged or none is sent.'
+  await row(`Signed out · not sent. ${says}`)
+  return { ok: false, status: 'NOT_CONFIGURED', says }
+}
+
 export async function callModel(req: ModelRequest, deps: ModelDeps = {}): Promise<ModelResult> {
+  if (req.companyId === null || req.personId === null) {
+    if (req.audience !== 'SIGNED_OUT') return { ok: false, status: 'REFUSED', says: 'A call with no company or no person is allowed only signed out, so nothing was sent.' }
+    return signedOut(req, deps, deps.recordRun ?? record, Date.now())
+  }
+  return signedIn({ ...req, companyId: req.companyId, personId: req.personId }, deps)
+}
+
+async function signedIn(req: ModelRequest & { companyId: string; personId: string }, deps: ModelDeps): Promise<ModelResult> {
   const env = deps.env ?? process.env
   const recordRun = deps.recordRun ?? record
   const adapters = deps.adapters ?? { sdk: sdkAdapter() }

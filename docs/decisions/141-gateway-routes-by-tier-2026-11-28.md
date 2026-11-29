@@ -38,3 +38,12 @@ is unchanged.
 Pax: a signed-out gateway call records its ledger row against tenant #0,
 Etyme's own tenant, the home for platform-level activity, as the
 affiliate records already are. A signed-out visitor has no company.
+
+Built on the branch (etyme-architect, 2026-11-29): `callModel` accepts a
+call with no company and no person only as audience SIGNED_OUT. Its
+ledger row (AgentRun) is written against tenant #0 with no person; it
+stays public-only and Lane C is refused. The prompt log (ModelPrompt)
+requires a person, so until the schema allows a prompt row with none, a
+signed-out call is refused before anything is sent, on a ledger row that
+says why. No door is wired. Only the files named in
+`model-gateway-signed-out.test.ts` may pass `publicInput` (today none).
