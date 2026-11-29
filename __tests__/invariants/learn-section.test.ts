@@ -16,7 +16,7 @@ const CSS = 'src/lib/public-site/learn-section.module.css'
 describe('the Learn section: the ten tiles and their lessons', () => {
   it('there are ten tiles, in the order of the path', () => {
     expect(LEARN_TILES.map((t) => t.name)).toEqual([
-      'LLMs', 'Agents', 'MCP', 'RAG + Data', 'Training', 'Compute', 'Cloud', 'Cost', 'Performance', 'Deploy',
+      'LLMs', 'Agents', 'Tools', 'RAG + Data', 'Training', 'Compute', 'Cloud', 'Cost', 'Performance', 'Deploy',
     ])
     expect(LEARN_TILES.map((t) => t.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
   })
@@ -42,6 +42,16 @@ describe('the Learn section: the ten tiles and their lessons', () => {
     const all = LEARN_TILES.map((t) => t.name + ' ' + t.line).join(' ')
     expect(all).not.toMatch(/Docker|Kubernetes/)
     expect(read(SECTION)).not.toMatch(/Docker|Kubernetes/)
+  })
+
+  it('no public tile names MCP, because the course teaches that name only at its Complex step', () => {
+    for (const t of LEARN_TILES) expect(t.name + ' ' + t.line, t.name).not.toMatch(/MCP/)
+    expect(read(SECTION)).not.toMatch(/MCP/)
+  })
+
+  it('the Tools tile is reached by the lessons on calling tools, connecting them, and skills', () => {
+    expect(LEARN_TILES[2].name).toBe('Tools')
+    expect(LEARN_TILES[2].lessons).toEqual([6, 7, 8])
   })
 
   it('every tile has its own icon and its own line', () => {

@@ -34,7 +34,7 @@ export const LESSON_COUNT = 33
 export const LEARN_TILES: LearnTile[] = [
   { n: 1, key: 'llm', name: 'LLMs', line: 'How the models actually work, in plain words.', lessons: [5, 17, 24] },
   { n: 2, key: 'agents', name: 'Agents', line: 'Helpers that do steps, not just answers.', lessons: [1, 2, 3, 4, 9, 14] },
-  { n: 3, key: 'mcp', name: 'MCP', line: 'One plug for every tool, with no glue code per app.', lessons: [6, 7, 8] },
+  { n: 3, key: 'mcp', name: 'Tools', line: 'One plug for every tool, with no glue code per app.', lessons: [6, 7, 8] },
   { n: 4, key: 'rag', name: 'RAG + Data', line: 'Answers from your documents, with sources.', lessons: [11, 12, 13, 14, 15, 16] },
   { n: 5, key: 'training', name: 'Training', line: 'How models learn, and how they go wrong.', lessons: [16, 17, 18, 19, 20, 21] },
   { n: 6, key: 'compute', name: 'Compute', line: 'The machines underneath, and why they matter.', lessons: [22, 23, 24] },
