@@ -38,11 +38,22 @@ Agent-readable doors; Ask Etyme answering from the record on every door;
 a consent-gated MCP connector door; etyme.com first. Lane C is never
 exposed, and every agent action is ledgered and metered.
 
-## Three builder choices, escalated to the owner (Pax, 2026-11-29)
+## The three builder choices, answered by Pax (2026-11-29)
 
-Pax did not rule these; they touch money and go to Sharath. The builder's
-choices stand as built, and payouts stay gated until he rules:
-1. A refunded receipt still counts toward the 12 paid months.
-2. A receipt covering several months spreads its whole amount evenly.
-3. The rule that an affiliate never earns on its own firm is checked once,
-   when the receipt is paid.
+Pax: these are mechanics inside his Nov 28 rulings, so they are his to
+answer, not escalations. Payouts are not gated on anything further from
+the owner.
+
+1. **Refunded receipts and the 12 months:** "the 40% window is calendar
+   time from the first paid month — it keeps counting. A refund reduces
+   commission through the negative balance (ruling 3); it does not pause
+   or extend the window." OPEN POINT, raised back to Pax the same day:
+   the engine as built counts PAID months (a month nobody paid for does
+   not use up the 40%), from ruling 1 ("a full 12 paid months at 40%").
+   Calendar time from the first paid month would count an unpaid month
+   too. Which one stands is waiting on Pax; the engine is unchanged.
+2. **Multi-month receipts:** spread evenly across the months the payment
+   covers, the same principle as the platform-fee ruling. As built.
+3. **Self-firm check:** once, at payment. Commission exists only at
+   payment, and attribution stays immutable as recorded at activation.
+   As built.
