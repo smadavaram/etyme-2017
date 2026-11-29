@@ -18,8 +18,9 @@ import { learnTenant, videoFor, readCredential } from '@/lib/training/learn-read
 
 /**
  * Phase 1 of the training plugin, proved with a placeholder course that lives
- * in this file only. It is added to the course list for the length of the run
- * and taken out again; nothing shipped is changed and no content is written.
+ * in this file only. Every track key is now built, so the placeholder takes the
+ * Kids / student slot for the length of the run and the real track is put
+ * back afterwards; nothing shipped is changed and no content is written.
  */
 const PLACEHOLDER: Track = {
   key: 'kids', title: 'Placeholder track', goodAt: ['Check the plumbing'], placeholder: true,
@@ -38,6 +39,8 @@ const PLACEHOLDER: Track = {
   }],
 }
 const TRACK = 'kids'
+let REAL = -1
+let REAL_TRACK: Track | null = null
 const LESSON = 'placeholder-lesson'
 const D = '@demo.etyme.local'
 const MAKER = `world-brightmoor${D}`
@@ -52,7 +55,8 @@ const plain = async (fn: any, method: string, url: string, body?: unknown) => js
 
 describe('Phase 1 dummy run: door, routing, generated path, placeholder lesson, record', () => {
   beforeAll(async () => {
-    COURSES[0].tracks.push(PLACEHOLDER)
+    REAL = COURSES[0].tracks.findIndex((t) => t.key === TRACK)
+    if (REAL >= 0) REAL_TRACK = COURSES[0].tracks.splice(REAL, 1, PLACEHOLDER)[0]; else COURSES[0].tracks.push(PLACEHOLDER)
     await freshWorld()
     s.maker = await prisma.company.findUniqueOrThrow({ where: { slug: 'world-brightmoor' }, select: { id: true, slug: true } })
     s.adopter = await prisma.company.findUniqueOrThrow({ where: { slug: 'world-halcyon' }, select: { id: true, slug: true } })
@@ -71,7 +75,7 @@ describe('Phase 1 dummy run: door, routing, generated path, placeholder lesson, 
 
   afterAll(() => {
     const i = COURSES[0].tracks.indexOf(PLACEHOLDER)
-    if (i >= 0) COURSES[0].tracks.splice(i, 1)
+    if (i >= 0) { if (REAL_TRACK) COURSES[0].tracks.splice(i, 1, REAL_TRACK); else COURSES[0].tracks.splice(i, 1) }
   })
 
   it('a visitor goes through the door, picks a track, gets a generated path, finishes the placeholder lesson and the completion lands on her record', async () => {
