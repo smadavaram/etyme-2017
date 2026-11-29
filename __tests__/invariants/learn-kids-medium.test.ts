@@ -100,12 +100,12 @@ describe('Kids / student, the Medium level: one new idea a step', () => {
     expect(intro('retry key').intro).toMatch(/keeps the same ticket number/)
     expect(intro('retry key').intro).toMatch(/after three sends, a person takes over/)
     expect(intro('permission').intro).toMatch(/Reaching a server is one thing, and being allowed to use its tools is another/)
-    expect(intro('progressive disclosure').intro).toMatch(/does not need either one/)
+    expect(intro('progressive disclosure').intro).toMatch(/lost box every Friday, so those steps become a skill/)
     expect(intro('must-not list').intro).toMatch(/the fixed rule comes first/)
     expect(intro('system map').intro).toMatch(/not by people’s job names/)
     expect(intro('handoff').intro).toMatch(/is sent back, so nobody makes something up/)
     expect(intro('token').exercise.question).toMatch(/the model’s pick, the checks, the server and the maker/)
-    expect(intro('token').exercise.choices[1]).toMatch(/The AI gateway, the fifth place on the trace/)
+    expect(intro('token').exercise.choices[1]).toMatch(/The AI gateway, which every ask passes through/)
   })
   it('the level never says a term a later level builds', () => {
     expect(BUILT_LATER.filter((t) => says(t).test(everyWord))).toEqual([])
@@ -192,6 +192,18 @@ describe('Kids / student, the Medium level: the words and our own examples', () 
       }
     }
     expect(copied).toEqual([])
+  })
+  it('no Kids Medium intro sentence opens with the same six words as a sentence in another track', () => {
+    const open6 = (x: string) => x.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).slice(0, 6).join(' ')
+    const theirs = new Set(others.flatMap((t) => t.levels.flatMap((lv) => lv.chapters.flatMap((c) => c.lessons.flatMap((l) => sentences(l.intro))))).map(open6))
+    const shared = lessons.flatMap((l) => sentences(l.intro).filter((x) => x.split(/\s+/).length >= 6 && theirs.has(open6(x))).map((x) => `${l.key}: ${x}`))
+    expect(shared).toEqual([])
+  })
+  it('the system map says who gets each agent\u2019s work next, and no exercise counts places on a trace the learner never saw', () => {
+    const map = lessons.find((l) => l.key === 'kids-2-6-2')!.example.text
+    expect(map).toMatch(/stock agent[^\n]*order agent/)
+    expect(everyWord).not.toMatch(/\b(fifth|sixth) place\b/i)
+    expect(everyWord).not.toMatch(/\b(tally|stays silent|shut until)\b/i)
   })
   it('the level carries the course version stamp, Version: Dec 2026', () => {
     expect(VERSION).toBe('Version: Dec 2026')

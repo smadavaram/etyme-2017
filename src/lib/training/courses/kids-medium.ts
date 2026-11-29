@@ -122,7 +122,7 @@ export const KIDS_MEDIUM: Level = {
           intro:
             'A program checks every tool call three ways: right shape, allowed for this agent, and sensible numbers. ' +
             'Sensible numbers are numbers that make sense. ' +
-            'Each check is a rule written into the program. ' +
+            'The program itself holds each check as a fixed rule. ' +
             'A wish typed into the prompt can be missed, and a rule cannot. ' +
             'If any rule says no, the call never leaves.',
           introduces: ['rule'],
@@ -194,7 +194,7 @@ export const KIDS_MEDIUM: Level = {
             'A retry key is a ticket number put on that request. ' +
             'Every new send keeps the same ticket number. ' +
             'The maker sees a number it has done before, and skips it. ' +
-            'If the maker stays silent after three sends, a person takes over.',
+            'If the maker does not answer after three sends, a person takes over.',
           introduces: ['retry key'],
           uses: ['model'],
           example: {
@@ -337,8 +337,8 @@ export const KIDS_MEDIUM: Level = {
             'Reaching a server is one thing, and being allowed to use its tools is another. ' +
             'A permission is the list of tools one agent may use. ' +
             'The sign agent can reach the makers server, but it may not use order_supplies. ' +
-            'Each agent is handed just what its own work calls for. ' +
-            'Link to a server only when you trust it, since its notes may have hidden instructions, steps to follow.',
+                        'Only link to a server you trust. ' +
+            'Its notes may hide steps the agent should not follow.',
           introduces: ['permission'],
           uses: ['agent', 'connection server'],
           example: {
@@ -408,9 +408,9 @@ export const KIDS_MEDIUM: Level = {
           intro:
             'Each skill opens with a top line naming it and its moment, and agents read those first. ' +
             'Only when a job matches does it read the whole page of steps. ' +
-            'Progressive disclosure means keeping steps shut until they matter. ' +
-            'A new system needs a tool, and a small job Ayla does every week needs a skill. ' +
-            'A tiny agent with one simple job does not need either one.',
+            'Progressive disclosure means the full steps are read only when the job needs them. ' +
+            'Ayla sorts the lost box every Friday, so those steps become a skill. ' +
+            'The new lost-and-found list gets a tool, and the noon bell agent gets no extra.',
           introduces: ['progressive disclosure'],
           uses: ['skill', 'agent'],
           example: {
@@ -494,10 +494,10 @@ export const KIDS_MEDIUM: Level = {
             mono: true,
             text:
               'The Maple Mart system map\n' +
-              '  leader        hands out jobs, and never buys\n' +
-              '  order agent   the only agent that places orders\n' +
-              '  stock agent   counts the boxes, and only counts\n' +
-              '  sign agent    prints shelf signs once Milo says yes\n\n' +
+              '  leader        hands out jobs, and never buys; sends jobs to each agent\n' +
+              '  order agent   the only agent that places orders; sends receipts to Milo\n' +
+              '  stock agent   counts the boxes, and only counts; sends low counts to the order agent\n' +
+              '  sign agent    prints shelf signs once Milo says yes; sends signs to Milo\n\n' +
               'For every agent: spending past Milo’s limit waits for his yes.',
           },
           tryIt: {
@@ -590,9 +590,9 @@ export const KIDS_MEDIUM: Level = {
           intro:
             'Models read text in small pieces called tokens. ' +
             'Each Maple Mart agent gets a token limit for the day. ' +
-            'The gateway keeps a tally of the tokens each agent uses. ' +
+            'The gateway counts the tokens each agent uses. ' +
             'When the count reaches the limit, that agent waits until tomorrow. ' +
-            'Milo is told which agent stopped for the day.',
+            'A note on the shop board shows Milo the agent that is resting until tomorrow.',
           introduces: ['token'],
           uses: ['model', 'agent', 'AI gateway', 'tool call', 'trace', 'connection server'],
           example: {
@@ -615,7 +615,7 @@ export const KIDS_MEDIUM: Level = {
             question: 'No paint came. Ayla checked the model’s pick, the checks, the server and the maker. What is left?',
             choices: [
               'Nothing, so she gives up',
-              'The AI gateway, the fifth place on the trace',
+              'The AI gateway, which every ask passes through',
               'The sign agent’s posters',
             ],
             correctIndex: 1,
