@@ -1023,10 +1023,19 @@ describe('a requisition over the line is walked to published from the demo’s o
   it('HR reads the role, the approver signs the money, and the account owner’s yes is the one that publishes it', async () => {
     const program = CLIENT_PROGRAMS[1]
     const client = await prisma.company.findFirstOrThrow({ where: { slug: program.slug } })
-    const routed = await prisma.requirement.findFirstOrThrow({
-      where: { companyId: client.id, approvalState: 'PENDING_APPROVAL' },
+    // More than one requisition waits at this client (one already has
+    // HR's yes and waits only on the approver), so pick by the step, not
+    // by the first row: the one whose role step is HR's and still open.
+    const hrEmail = await seatedAt(program.slug, 'hr')
+    const waiting = await prisma.requirement.findMany({
+      where: {
+        companyId: client.id, approvalState: 'PENDING_APPROVAL',
+        approvals: { some: { stage: 'ROLE', outcome: 'PENDING', approver: { primaryEmail: hrEmail } } },
+      },
       select: { id: true, title: true },
     })
+    expect(waiting.length, 'exactly one requisition waits on HR reading the role').toBe(1)
+    const routed = waiting[0]
 
     const say = async (email: string) => {
       as(email)
@@ -1039,7 +1048,7 @@ describe('a requisition over the line is walked to published from the demo’s o
       return body.data
     }
 
-    const hr = await say(await seatedAt(program.slug, 'hr'))
+    const hr = await say(hrEmail)
     expect(hr.fullyApproved, 'HR reading the role published it on its own').toBe(false)
 
     const vp = await say(await seatedAt(program.slug, 'vp'))
