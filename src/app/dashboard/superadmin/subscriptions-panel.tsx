@@ -43,7 +43,7 @@ export function SubscriptionsPanel() {
       return
     }
     const firm = rows?.find((r) => r.companyId === form.tenantCompanyId)?.firm ?? 'The firm'
-    setSaid({ tone: 'ok', text: `Recorded. ${firm} is paid through ${form.periodEnd}.` })
+    setSaid({ tone: 'ok', text: `Recorded. ${firm} is paid through ${typeof body.data?.paidThrough === 'string' ? body.data.paidThrough : form.periodEnd}.` })
     setForm(EMPTY_PAYMENT)
     await load()
   }
@@ -81,6 +81,7 @@ export function SubscriptionsPanel() {
           <Field key={f.key} label={f.label} error={said?.tone === 'error' && said.field === f.key ? said.text : undefined}>
             {f.key === 'tenantCompanyId' ? (
               <select
+                aria-label={f.label}
                 value={form.tenantCompanyId}
                 onChange={(e) => setForm({ ...form, tenantCompanyId: e.target.value })}
                 className="w-full rounded border border-etyme-rule bg-white px-3 py-2 text-[14px] text-etyme-ink"

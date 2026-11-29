@@ -5,6 +5,8 @@
  * lib/money (statement, receipt door); this only says it.
  */
 
+import { paidThroughDay } from '@/lib/money/paid-through-day'
+
 /** One firm on the staff list: metadata only (record 138). */
 export interface SubscriptionRow {
   companyId: string
@@ -19,7 +21,7 @@ export function subscriptionRow(f: { id: string; name: string; paidThrough: Date
   return {
     companyId: f.id,
     firm: f.name,
-    paidThrough: f.paidThrough ? f.paidThrough.toISOString().slice(0, 10) : null,
+    paidThrough: paidThroughDay(f.paidThrough),
     dueMonthlyCents,
   }
 }

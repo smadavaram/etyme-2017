@@ -11,7 +11,7 @@ describe('the plan screens for subscriptions (records 126, 127, 138)', () => {
   it('the Superadmin subscriptions list shows firm name, paid-through date and amount due only', () => {
     const row = subscriptionRow({ id: 'c1', name: 'Corvane Packaging', paidThrough: new Date('2027-03-31T00:00:00Z'), ...({ domain: 'x.example' } as object) } as any, 2000)
     expect(Object.keys(row).sort()).toEqual(['companyId', 'dueMonthlyCents', 'firm', 'paidThrough'])
-    expect(row).toEqual({ companyId: 'c1', firm: 'Corvane Packaging', paidThrough: '2027-03-31', dueMonthlyCents: 2000 })
+    expect(row).toEqual({ companyId: 'c1', firm: 'Corvane Packaging', paidThrough: '2027-03-30', dueMonthlyCents: 2000 })
     const route = read('src/app/api/superadmin/subscriptions/route.ts')
     expect(route).toContain("select: { id: true, name: true, paidThrough: true }")
     expect(route).toMatch(/recordRefusal/)
@@ -60,5 +60,21 @@ describe('the plan screens for subscriptions (records 126, 127, 138)', () => {
     const route = read('src/app/api/settings/plan/route.ts')
     expect(route).toContain('mayReadStatement')
     expect(route).toContain('staff: false')
+  })
+})
+
+describe('the paid-through day on the two plan screens', () => {
+  it('the Superadmin list shows the last paid day, not the day after', () => {
+    const row = subscriptionRow({ id: 'c1', name: 'Firm', paidThrough: new Date('2026-12-01T00:00:00.000Z') }, 100)
+    expect(row.paidThrough).toBe('2026-11-30')
+    expect(subscriptionRow({ id: 'c1', name: 'Firm', paidThrough: null }, null).paidThrough).toBeNull()
+  })
+  it("the Owner's plan shows the last paid day", () => {
+    const src = read('src/app/api/settings/plan/route.ts')
+    expect(src).toContain('paidThroughDay(company.paidThrough)')
+    expect(src).not.toContain('toISOString().slice(0, 10)')
+  })
+  it('the Firm choice on the payment form has a label', () => {
+    expect(read('src/app/dashboard/superadmin/subscriptions-panel.tsx')).toMatch(/<select\s+aria-label=\{f\.label\}/)
   })
 })

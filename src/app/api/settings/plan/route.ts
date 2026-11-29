@@ -3,6 +3,7 @@ import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { readOwnStatement } from '@/lib/money/tenant-statement'
 import { mayReadStatement } from '@/lib/money/subscription-door'
+import { paidThroughDay } from '@/lib/money/paid-through-day'
 import { statementHref, type OwnPlan } from '@/components/settings/plan-words'
 
 /**
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
   ])
   if (!company || !s) return NextResponse.json({ data: null })
   const plan: OwnPlan = {
-    paidThrough: company.paidThrough ? company.paidThrough.toISOString().slice(0, 10) : null,
+    paidThrough: paidThroughDay(company.paidThrough),
     dueMonthlyCents: s.dueMonthlyCents,
     says: s.says,
     statementHref: statementHref(companyId),
