@@ -35,8 +35,15 @@ async function withAccount(key: string, name: string, email: string, otherFirmId
 const listingOf = (consultantId: string) =>
   prisma.benchListing.findUniqueOrThrow({ where: { consultantId_companyId: { consultantId, companyId: nwId } } })
 
-/** Every figure in an answer, so two answers can be compared for anything that moves with her floor. */
-const figures = (body: unknown) => JSON.stringify(body).match(/\d+/g) ?? []
+/**
+ * Every figure a reader sees in an answer. Record ids and timestamps are
+ * machine values, random or dated, and may hold any run of digits by
+ * chance, so they are left out; every other field, message and rate
+ * included, is scanned.
+ */
+const MACHINE_KEY = /^(id|.*Id|.*At)$/
+const figures = (body: unknown) =>
+  JSON.stringify(body, (key, value) => (MACHINE_KEY.test(key) ? undefined : value)).match(/\d+/g) ?? []
 
 beforeAll(async () => {
   await resetDatabase()
