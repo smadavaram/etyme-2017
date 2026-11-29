@@ -1,4 +1,5 @@
 import type { Lesson, Level } from './types'
+import { KIDS_GOOD_AT } from './kids-simple'
 
 /**
  * Kids / student, level 3: Complex (chapters 7 to 9). The same ideas as the
@@ -58,7 +59,7 @@ export const KIDS_COMPLEX: Level = {
           title: 'Finding the how-to card first',
           intro:
             'During science fair week, a helper asks the help agent where the magnets go. ' +
-            'The model inside it has never seen the shop’s how-to cards. ' +
+            'The model inside it was never given the shop’s how-to cards. ' +
             'Each card tells how one item is kept and shelved. ' +
             'Before answering, the help agent searches the cards and puts the right one into the prompt. ' +
             'Searching first in this way is called a lookup.',
@@ -75,7 +76,7 @@ export const KIDS_COMPLEX: Level = {
               'The answer uses the card’s own words.',
           },
           tryIt: {
-            prompt: 'A helper asks how the poster boards are stacked. Which card should the lookup find? Type its name.',
+            prompt: 'A helper asks how the poster boards are stacked. Which card must the lookup bring back? Type the card’s name.',
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['poster board'], says: 'It names the poster board card.' },
@@ -85,7 +86,7 @@ export const KIDS_COMPLEX: Level = {
           },
           exercise: {
             question: 'Why does the help agent do a lookup first?',
-            choices: ['To make the answer longer', 'The model has never seen the how-to cards', 'To keep the helper waiting'],
+            choices: ['To make the answer longer', 'The cards were never part of what the model learned', 'To keep the helper waiting'],
             correctIndex: 1,
             reason: 'The model can use a card only after the lookup puts it in the prompt.',
           },
@@ -96,9 +97,9 @@ export const KIDS_COMPLEX: Level = {
           intro:
             'All the how-to cards together are too long for one prompt. ' +
             'So Ayla splits the text into small parts, and each part is a chunk. ' +
-            'The lookup brings back the chunks closest to the question. ' +
+            'For each question, the lookup returns the few chunks nearest to it in meaning. ' +
             'An exception is the one case where a rule changes. ' +
-            'If a cut puts a rule and its exception apart, the answer goes wrong.',
+            'A cut between a rule and its exception gives a wrong reply.',
           introduces: ['chunk'],
           uses: ['lookup', 'prompt', 'rule'],
           example: {
@@ -109,7 +110,7 @@ export const KIDS_COMPLEX: Level = {
               '  chunk 15   An opened clay pack goes in the sealed tub.\n\n' +
               'A helper asks: where does an opened clay pack go?\n' +
               'The lookup brings back chunk 14 only. The answer says: shelf 2.\n' +
-              'Fix: keep a rule and its exception in one chunk.',
+              'Fix: cut the card so both clay lines sit in one chunk.',
           },
           tryIt: {
             prompt: 'The answer sent the opened clay pack to shelf 2. In one sentence, what went wrong?',
@@ -118,11 +119,11 @@ export const KIDS_COMPLEX: Level = {
               { kind: 'containsAny', values: ['split', 'apart', 'separate', 'different chunk', 'two chunks'], says: 'It says the rule and its exception were split up.' },
               { kind: 'minWords', value: 4, says: 'It is a sentence.' },
             ],
-            expected: 'The rule and its exception landed in two different chunks.',
+            expected: 'The clay rule and the opened-pack case ended up in two chunks.',
           },
           exercise: {
-            question: 'The model read its chunk well, but the answer is wrong. Where should Ayla look first?',
-            choices: ['At a new model', 'At where the cards were cut, and which chunks came back', 'At the helper who asked'],
+            question: 'The answer matched its chunk, yet it was still wrong. What should Ayla check first?',
+            choices: ['At a new model', 'Where the card was cut, and what the lookup returned', 'At the helper who asked'],
             correctIndex: 1,
             reason: 'When a chunk is read well, the mistake usually began at the cut or the lookup.',
           },
@@ -133,9 +134,9 @@ export const KIDS_COMPLEX: Level = {
           intro:
             'Ayla wants every answer to show where it came from. ' +
             'A citation is a short note naming the chunk an answer used. ' +
-            'With it, anybody can check the answer against the card. ' +
-            'An answer with no citation is held back. ' +
-            'So is an answer that does not match its chunk.',
+            'With it, anybody can open that chunk and compare. ' +
+            'Without a citation, an answer is held back. ' +
+            'So is one whose chunk says something else.',
           introduces: ['citation'],
           uses: ['chunk'],
           example: {
@@ -147,7 +148,7 @@ export const KIDS_COMPLEX: Level = {
               'Chunk 22 says the same thing, so the answer is sent.',
           },
           tryIt: {
-            prompt: 'Write a citation for an answer from the string card, chunk 9.',
+            prompt: 'An answer came from the string card, chunk 9. Write its citation.',
             starter: '',
             rules: [
               { kind: 'contains', value: 'string', says: 'It names the card.' },
@@ -177,7 +178,7 @@ export const KIDS_COMPLEX: Level = {
           example: {
             mono: true,
             text:
-              'Maple Mart, the fact map for science fair week\n' +
+              'Maple Mart fact map, science fair week\n' +
               '  plant kits     --made by-->      the garden maker\n' +
               '  garden maker   --delivers on-->  Mondays\n' +
               '  science fair   --is on-->        Friday\n\n' +
@@ -185,7 +186,7 @@ export const KIDS_COMPLEX: Level = {
               'The answer: yes, if they are ordered by Monday.',
           },
           tryIt: {
-            prompt: 'Write one link: magnets are made by the toy maker. Use the shape item --made by--> maker.',
+            prompt: 'Write one link: magnets are made by the toy maker. Write it as item --made by--> maker.',
             starter: '',
             rules: [
               { kind: 'contains', value: '--made by-->', says: 'It uses the link shape.' },
@@ -196,7 +197,7 @@ export const KIDS_COMPLEX: Level = {
           },
           exercise: {
             question: 'What does a fact map keep?',
-            choices: ['The final answer', 'Facts and the links between them', 'The shop’s receipts'],
+            choices: ['The final answer', 'Facts, and links that join one fact to another', 'The shop’s receipts'],
             correctIndex: 1,
             reason: 'The map keeps facts and links, and the agent does the following.',
           },
@@ -205,11 +206,11 @@ export const KIDS_COMPLEX: Level = {
           key: 'kids-3-7-5',
           title: 'The shared way to connect gets its name',
           intro:
-            'Back in chapter 5, you met the connection server. ' +
-            'Every agent asks it for tools in one shared shape. ' +
+            'In chapter 5 of this course, you met the connection server. ' +
+            'Each agent asks it for tools, and every ask uses one shape that all share. ' +
             'The rules for that shape are written down openly for any builder. ' +
             'Its name is MCP, three letters you will see on tool settings. ' +
-            'A tool that says MCP reaches agents through a connection server.',
+            'When a tool’s settings say MCP, agents reach it by a connection server.',
           introduces: ['MCP'],
           uses: ['connection server', 'glue code', 'agent', 'rule'],
           example: {
@@ -222,14 +223,14 @@ export const KIDS_COMPLEX: Level = {
               'Only the name is new to you.',
           },
           tryIt: {
-            prompt: 'A tool’s setting reads “MCP: yes”. In plain words, what does that tool use to reach agents?',
+            prompt: 'A tool’s setting reads “MCP: yes”. Say in plain words how agents reach that tool.',
             starter: '',
             rules: [{ kind: 'containsAny', values: ['connection server'], says: 'It names the connection server.' }],
             expected: 'A connection server. MCP is the name of its shared shape.',
           },
           exercise: {
             question: 'A new science kit tool lists MCP. What is new for Ayla?',
-            choices: ['A new kind of model', 'Only the name: it is the connection server she knows', 'Each agent needs new glue code'],
+            choices: ['A new kind of model', 'Only the name, for the connection server from chapter 5', 'Each agent needs new glue code'],
             correctIndex: 1,
             reason: 'MCP is a name for an idea she already knows.',
           },
@@ -240,8 +241,8 @@ export const KIDS_COMPLEX: Level = {
           intro:
             'Next, Ayla lets the help agent decide for itself when to search, and how often. ' +
             'Hard questions get better answers this way. ' +
-            'But it could keep looking and never stop. ' +
-            'Here, code sets the search limit for each question: 3 lookups at most. ' +
+            'Left alone, though, it might search again and again with no end. ' +
+            'For that reason, code sets the search limit at 3 lookups for one question. ' +
             'Once it reaches 3, it stops and shows Ayla what it has.',
           introduces: ['search limit'],
           uses: ['lookup', 'fact map', 'agent'],
@@ -251,8 +252,8 @@ export const KIDS_COMPLEX: Level = {
               'Maple Mart, a helper asks: are the plant kits here yet?\n' +
               '  look 1   card for plant kits      found: kept in the back room\n' +
               '  look 2   fact map, garden maker   found: delivers on Mondays\n' +
-              '  done     both facts found, so it answers\n\n' +
-              'Search limit, set in code: 3 lookups.\n' +
+              '  answer   two facts are enough, so it replies\n\n' +
+              'The search limit is 3 lookups, and code sets it.\n' +
               'At 3 with no answer: stop, and tell Ayla what was found.',
           },
           tryIt: {
@@ -266,7 +267,7 @@ export const KIDS_COMPLEX: Level = {
           },
           exercise: {
             question: 'Who sets the help agent’s search limit?',
-            choices: ['The model, while it works', 'Code, before the agent starts', 'The helper who asked'],
+            choices: ['The model, while it works', 'Code, set up ahead of time', 'The helper who asked'],
             correctIndex: 1,
             reason: 'If the model could move the limit, it would not be a limit.',
           },
@@ -275,11 +276,11 @@ export const KIDS_COMPLEX: Level = {
           key: 'kids-3-7-7',
           title: 'Every card has an owner and a check date',
           intro:
-            'Sometimes a card changes, and every lookup must find the new card that day. ' +
+            'When a card changes, each lookup has to return the new card that same day. ' +
             'So each card has an owner. ' +
             'Each card also has a check date, when its owner reads it again. ' +
-            'An old card is taken out, never left next to the new one. ' +
-            'A change the help agent suggests waits for the owner’s yes.',
+            'The old card is removed, so only one version is ever in the box. ' +
+            'If the help agent suggests a change, it waits for the owner’s yes.',
           introduces: ['check date'],
           uses: ['lookup', 'agent'],
           example: {
@@ -303,10 +304,10 @@ export const KIDS_COMPLEX: Level = {
             expected: 'Right. The old card comes out, and its owner reads the new one by its check date.',
           },
           exercise: {
-            question: 'The help agent suggests a change to the string card. What happens next?',
+            question: 'The help agent proposes an edit to the string card. What happens next?',
             choices: ['It is used at once', 'It waits for the card owner’s yes', 'Every card is changed'],
             correctIndex: 1,
-            reason: 'The owner answers for the card, so the change waits for that yes.',
+            reason: 'The card is the owner’s to keep right, so the edit waits for that yes.',
           },
         }),
       ],
@@ -317,246 +318,253 @@ export const KIDS_COMPLEX: Level = {
       lessons: [
         lesson({
           key: 'kids-3-8-1',
-          title: 'A model learns from its examples',
+          title: 'What a model is given to learn from',
           intro:
-            'Milo has two years of shelf notes from the shop. ' +
-            'He wants a model to learn from them. ' +
-            'The practice set is the group of examples a model learns from. ' +
-            'It learns everything in it, mistakes too. ' +
-            'So the notes are cleaned first, and the test questions are kept out.',
+            'Ayla collects 50 questions helpers asked at last year’s fair, each with its answer. ' +
+            'Milo would like a model trained on them. ' +
+            'A set of examples kept for a model to learn from is a practice set. ' +
+            'If an example in it is wrong, the model learns the wrong thing as well. ' +
+            'Ayla also keeps her quiz questions apart, so a later quiz is fair.',
           introduces: ['practice set'],
           uses: ['model'],
           example: {
             mono: true,
             text:
-              'Maple Mart shelf notes, before learning\n' +
-              '  notes from two years           2,400\n' +
-              '  the same note written twice      300   remove the copies\n' +
-              '  a shopper’s name in a note        40   hide the name\n' +
-              '  also a test question              60   take them out\n\n' +
-              'Practice set, version 2: 2,040 notes, cleaned and checked.',
+              'Maple Mart practice set, from last year’s science fair\n' +
+              '  example 12   “How is string sold?”   by the meter   keep\n' +
+              '  example 31   “How is string sold?”   by the box     wrong, fix it\n' +
+              '  example 40   one of Ayla’s quiz questions           move it out\n\n' +
+              'Ayla checks each example against the how-to cards first.',
           },
           tryIt: {
-            prompt: 'Sixty notes are in both the practice set and the test. Why is that a problem?',
+            prompt: 'Example 31 says string is sold by the box. The card says by the meter. What should Ayla do with example 31?',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['already', 'seen', 'saw', 'too easy', 'too high', 'score'], says: 'It says the test would be too easy.' },
-              { kind: 'minWords', value: 5, says: 'It is a sentence.' },
+              { kind: 'containsAny', values: ['fix', 'remove', 'take', 'delete', 'change', 'correct'], says: 'It fixes or removes the wrong example.' },
+              { kind: 'minWords', value: 2, says: 'It is a few words.' },
             ],
-            expected: 'The model saw those questions while learning, so the test is too easy.',
+            expected: 'Fix it or take it out. A model learns from every example it is given.',
           },
           exercise: {
-            question: 'What does a model learn from its practice set?',
-            choices: ['Only the good examples', 'Everything in it, mistakes too', 'Nothing at all'],
+            question: 'Why does Ayla keep her quiz questions out of the practice set?',
+            choices: ['So the practice set is shorter', 'So the quiz still tests something new', 'So the model learns faster'],
             correctIndex: 1,
-            reason: 'The model copies its examples, so messy notes are cleaned first.',
+            reason: 'A model that learned the quiz answers would pass the quiz without being good.',
           },
         }),
         lesson({
           key: 'kids-3-8-2',
-          title: 'Try the easy fixes before changing the model',
+          title: 'Three fixes, the hardest one last',
           intro:
-            'Ayla wants the help agent to answer in a friendlier way. ' +
-            'She tries simple fixes first: plainer instructions, then three sample answers. ' +
-            'Fine-tuning means training the model itself again, so Ayla saves it for the end. ' +
-            'Delivery days move every week, so they go in a lookup, never in fine-tuning.',
+            'The help agent’s answers are too long for the young helpers. ' +
+            'Ayla has three fixes, from easiest to hardest. ' +
+            'They are a clearer instruction, then a few sample answers in the prompt. ' +
+            'Last comes fine-tuning, which means training the model itself on new examples. ' +
+            'Fair table numbers change every year, so Ayla keeps them in a lookup and never in fine-tuning.',
           introduces: ['fine-tuning'],
-          uses: ['agent', 'model', 'lookup'],
+          uses: ['agent', 'model', 'prompt', 'lookup'],
           example: {
             mono: true,
             text:
-              'Maple Mart, two asks from Ayla, two fixes\n' +
-              '  answer in a friendly way      three sample answers, then fine-tuning if needed\n' +
-              '  know this week’s deliveries   a lookup, because they change each week',
+              'Maple Mart, making the help agent’s answers shorter\n' +
+              '  fix 1   instruction: “Answer in two sentences.”   tried Monday    still long\n' +
+              '  fix 2   three short sample answers in the prompt   tried Tuesday   short now\n' +
+              '  fix 3   fine-tuning                                not needed',
           },
           tryIt: {
-            prompt: 'The garden maker’s delivery day moves each week. Which fix is right for that fact? Type one word.',
+            prompt: 'Of Ayla’s three fixes, which one does she try last? Type its name.',
             starter: '',
-            rules: [{ kind: 'equals', value: 'lookup', says: 'It names the lookup.' }],
-            expected: 'A lookup. Facts that change go in a lookup, not in the model.',
+            rules: [
+              { kind: 'containsAny', values: ['fine-tuning', 'fine tuning'], says: 'It names fine-tuning.' },
+              { kind: 'maxWords', value: 3, says: 'It is a short name.' },
+            ],
+            expected: 'Fine-tuning. It changes the model, so it waits until the easier fixes fail.',
           },
           exercise: {
-            question: 'When should Ayla try fine-tuning?',
-            choices: ['First of all', 'Only after the easy fixes did not work', 'Each time a fact changes'],
+            question: 'Fix 2 made the answers short. What does Ayla do about fine-tuning?',
+            choices: ['She starts it anyway', 'She skips it, because an easier fix worked', 'She puts the table numbers in it'],
             correctIndex: 1,
-            reason: 'Fine-tuning is the hardest fix, so the easy fixes come first.',
+            reason: 'The hardest fix is used only when the easier ones do not work.',
           },
         }),
         lesson({
           key: 'kids-3-8-3',
-          title: 'A small, quick model taught by a big one',
+          title: 'A fast model trained on a careful one',
           intro:
-            'The big model answers helpers well, but slowly. ' +
-            'So it answers many real questions, and a smaller model learns from those answers. ' +
-            'That smaller one is a student model. ' +
-            'It answers fast, yet it learns any mistake the big model made as well. ' +
-            'Easy questions go to the student model, and hard ones go to the big model.',
+            'Milo’s big model gives careful answers, but each one takes a while. ' +
+            'Helpers at the fair need answers fast. ' +
+            'So Ayla has the big model answer 500 old questions. ' +
+            'A small model is trained on those 500 answers, and it is called a student model. ' +
+            'It is quick, but any mistake in the big model’s answers becomes its mistake too.',
           introduces: ['student model'],
           uses: ['model'],
           example: {
             mono: true,
             text:
-              'Maple Mart, questions this week\n' +
-              '  “Where do the rulers go?”                student model, quick\n' +
-              '  “Can two classes share one plant kit?”   big model, and Ayla reads it',
+              'Maple Mart, which model answers which question\n' +
+              '  “Which shelf has the rulers?”      student model   2 seconds\n' +
+              '  “Which kit fits a class of 30?”    big model       20 seconds, and Ayla reads it\n\n' +
+              'A question the student model has not met before goes to the big model.',
           },
           tryIt: {
-            prompt: 'A helper asks a hard question nobody has asked before. Should the student model or the big one answer it?',
+            prompt: 'The big model once said the rulers are on shelf 5. They are on shelf 2. Which shelf will the student model say?',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['big'], says: 'It sends the hard question to the big model.' },
-              { kind: 'maxWords', value: 6, says: 'It is a short answer.' },
+              { kind: 'containsAny', values: ['5', 'five'], says: 'It says the student copies the mistake.' },
+              { kind: 'maxWords', value: 8, says: 'It is a short answer.' },
             ],
-            expected: 'The big one. Hard questions skip the student model.',
+            expected: 'Shelf 5. Whatever the big model got wrong, the student model repeats.',
           },
           exercise: {
-            question: 'Where do the student model’s answers come from?',
-            choices: ['The big model’s answers', 'Its own guesses', 'Milo’s limit'],
-            correctIndex: 0,
-            reason: 'It learns by copying the answers the big model gave.',
+            question: 'Why does Milo use a student model at the fair?',
+            choices: ['It never makes mistakes', 'It answers easy questions fast', 'It takes the place of the how-to cards'],
+            correctIndex: 1,
+            reason: 'Speed is what it adds, and anything new is passed to the big model.',
           },
         }),
         lesson({
           key: 'kids-3-8-4',
-          title: 'A high score that hides worse work',
+          title: 'When the score rises and the plan gets worse',
           intro:
-            'A model can also be taught by scoring each answer. ' +
-            'If the only score is “Ayla liked it”, the model learns to sound nice. ' +
-            'That is a score trick: the score goes up, but the work gets worse. ' +
-            'A score made of parts you can count is harder to fool. ' +
-            'Milo’s 8-box limit stays a rule in code.',
+            'The order agent plans which kits to buy for the fair. ' +
+            'Ayla scores each plan with one point for each day no shelf is empty. ' +
+            'The order agent learns to plan far too many kits, and its score goes up. ' +
+            'When the score goes up and the plan gets worse, that is a score trick. ' +
+            'A score with several counted parts cannot be fooled so easily, because one part shows what another hides.',
           introduces: ['score trick'],
-          uses: ['model', 'rule'],
+          uses: ['agent', 'rule'],
           example: {
             mono: true,
             text:
-              'Maple Mart, scoring the order agent’s plan for the science fair\n' +
-              '  one part     Ayla liked it                                  learns to sound nice\n' +
-              '  four parts   shelves full, few left over, inside the limit, Ayla liked it\n\n' +
-              'More than 8 boxes still waits for Milo’s yes, by a rule in code.',
+              'Maple Mart, two scores for the order agent’s fair plan\n' +
+              '  score A   days with no empty shelf          plan A: 60 kits, 41 left after the fair\n' +
+              '  score B   days with no empty shelf,         plan B: 25 kits, 3 left after the fair\n' +
+              '            kits left after the fair,\n' +
+              '            boxes kept inside the limit\n\n' +
+              'Rule in code, not part of any score: more than 8 boxes still waits for Milo’s yes.',
           },
           tryIt: {
-            prompt: 'Add one part you can count to the score for the science fair plan.',
+            prompt: 'Score A counts only days with no empty shelf. What will the order agent learn to plan?',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['left over', 'empty', 'full', 'sold', 'limit', 'boxes'], says: 'It names something you can count.' },
-              { kind: 'minWords', value: 2, says: 'It is a few words.' },
+              { kind: 'containsAny', values: ['too many', 'more', 'extra', 'lots', 'a lot'], says: 'It says the plan has too many kits.' },
+              { kind: 'minWords', value: 3, says: 'It is a short sentence.' },
             ],
-            expected: 'Yes. Counting makes the score harder to fool.',
+            expected: 'Far too many kits. Then no shelf is empty on any day.',
           },
           exercise: {
-            question: 'The plan scores higher each week, but more kits are left over. What happened?',
-            choices: ['The kits changed', 'A score trick: the model learned the score, not the job', 'The shop got bigger'],
+            question: 'Why is score B harder to fool than score A?',
+            choices: ['It has a longer name', 'A good result on one part cannot hide a bad result on another', 'Milo reads it every day'],
             correctIndex: 1,
-            reason: 'A rising score with worse work is the sign of a score trick.',
+            reason: 'Kits left after the fair are counted too, so buying far too many loses points.',
           },
         }),
         lesson({
           key: 'kids-3-8-5',
-          title: 'The chip a model runs on',
+          title: 'Two kinds of chip in one computer',
           intro:
-            'Computers have more than one kind of chip. ' +
-            'The main chip does a few hard steps, one after another. ' +
-            'A computer’s graphics chip can work on thousands of tiny sums together. ' +
-            'Models need huge numbers of tiny sums, so they run on graphics chips. ' +
-            'A model reads a prompt all at once, but writes its answer token by token.',
+            'A computer has a main chip that does a few hard steps, each after the last. ' +
+            'It can also have a graphics chip, first made to draw pictures on a screen. ' +
+            'It can do thousands of small sums all at one time. ' +
+            'Running a model means millions of small sums, which is why models use graphics chips. ' +
+            'The main chip does the jobs around the model, one by one.',
           introduces: ['graphics chip'],
-          uses: ['model', 'prompt', 'token'],
+          uses: ['model', 'agent'],
           example: {
             mono: true,
             text:
-              'Maple Mart, one question to the help agent\n' +
-              '  main chip       checks which helper asked, gets the card, keeps the log\n' +
-              '  graphics chip   reads the whole prompt together, then one token after another\n\n' +
-              'Writing the answer takes the longest, one token at a time.',
+              'Maple Mart, the work behind one answer from the help agent\n' +
+              '  1   main chip       checks that the helper is signed in\n' +
+              '  2   main chip       finds the right how-to card\n' +
+              '  3   graphics chip   all of the model’s small sums\n' +
+              '  4   main chip       writes the answer into the log',
           },
           tryIt: {
-            prompt: 'Sorting 3,000 seed packets by color, all the same way. Which chip suits it: the main chip or the graphics chip?',
+            prompt: 'Ayla wants all 2,000 tiny dots of a fair poster picture made brighter. Every dot gets the same change. Which chip fits: main or graphics?',
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['graphics'], says: 'It names the graphics chip.' },
-              { kind: 'maxWords', value: 4, says: 'It is a short answer.' },
+              { kind: 'maxWords', value: 3, says: 'It is a short answer.' },
             ],
-            expected: 'The graphics chip. Many alike steps at once suit it.',
+            expected: 'Graphics. One small step done to many dots together fits it best.',
           },
           exercise: {
-            question: 'For the help agent, what is the main chip’s part?',
-            choices: ['The thousands of sums in the model', 'Seeing who asked and keeping the log', 'Nothing'],
+            question: 'Why do models run on graphics chips?',
+            choices: ['Graphics chips are newer', 'A model needs huge numbers of small sums done together', 'A main chip cannot read words'],
             correctIndex: 1,
-            reason: 'The graphics chip runs the model, and the main chip does the jobs around it.',
+            reason: 'A graphics chip does many small sums at the same moment.',
           },
         }),
         lesson({
           key: 'kids-3-8-6',
-          title: 'Keeping the start of the prompt',
+          title: 'An opening that matches word for word',
           intro:
-            'Ayla notices something about the help agent’s prompts. ' +
-            'Their opening part, with instructions, tool descriptions and shop rules, never changes. ' +
-            'Only the helper’s question is new. ' +
-            'Prompt caching saves the reading of the unchanged opening, and the model reads just the question. ' +
-            'The start must match exactly, so the date and the question go last.',
+            'Every help agent prompt opens with the same long part: shop rules, then tool descriptions, then instructions. ' +
+            'Reading that part again for every question is slow. ' +
+            'With prompt caching, an unchanged opening is read one time and saved for later questions. ' +
+            'It works only if the opening matches exactly, word for word. ' +
+            'One changed word near the top means everything after it is read again.',
           introduces: ['prompt caching'],
           uses: ['prompt', 'agent', 'tool description', 'rule'],
           example: {
             mono: true,
             text:
-              'Maple Mart, every prompt to the help agent\n' +
-              '  part 1   instructions, tool descriptions, shop rules   kept\n' +
-              '  part 2   today’s date, the helper’s question           new each time\n\n' +
-              'If the date is at the top, nothing after it can be kept.',
+              'Maple Mart, two prompts on Tuesday\n' +
+              '  prompt A   [shop rules] [tool descriptions] [instructions] [question]   opening kept\n' +
+              '  prompt B   [Tuesday 9:14] [shop rules] [tool descriptions] [question]   nothing kept\n\n' +
+              'In prompt B the time comes first and changes, so the opening never matches.',
           },
           tryIt: {
-            prompt: 'Where does the helper’s question go in the prompt: the top or the end? Type one word.',
+            prompt: 'Ayla adds “Good morning, it is Wednesday” as the first line of every prompt. Can the opening still be kept? Yes or no.',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['end', 'last', 'bottom'], says: 'It puts the question at the end.' },
-              { kind: 'maxWords', value: 2, says: 'It is one word.' },
+              { kind: 'containsAny', values: ['no'], says: 'It says no.' },
+              { kind: 'maxWords', value: 2, says: 'It is a short answer.' },
             ],
-            expected: 'The end. What changes goes after what stays the same.',
+            expected: 'No. The first line changes each day, so the opening never matches.',
           },
           exercise: {
-            question: 'Ayla writes the date first in every prompt. How does that affect prompt caching?',
-            choices: ['It gets better', 'Nothing after the date can be kept', 'The model forgets the date'],
+            question: 'What does prompt caching keep?',
+            choices: ['The helper’s new question', 'The reading of an opening part that has not changed', 'Every answer the help agent gave'],
             correctIndex: 1,
-            reason: 'The kept start must match exactly, and a new date at the top changes it.',
+            reason: 'Only a part that matches word for word can be kept.',
           },
         }),
         lesson({
           key: 'kids-3-8-7',
-          title: 'Counting a whole job, not one ask',
+          title: 'Two ways to answer, one total each',
           intro:
-            'One ask to the model uses only a few tokens. ' +
-            'But one whole job takes many asks, checks and retries. ' +
-            'Tokens per finished job adds up everything one job used, from start to end. ' +
-            'Milo looks at this total each time something is changed. ' +
-            'A change can make each ask smaller and still make the job bigger.',
+            'Ayla compares two ways the help agent can answer a clay kit question. ' +
+            'Way A uses one long ask to the model. ' +
+            'Way B uses three short asks, a retry and a check. ' +
+            'Tokens per finished job is every token one job used, added up from start to end. ' +
+            'When both answers are right, Milo picks the way with the smaller total.',
           introduces: ['tokens per finished job'],
-          uses: ['model', 'token'],
+          uses: ['agent', 'model', 'token'],
           example: {
             mono: true,
             text:
-              'Maple Mart, one plant kit order, start to end\n' +
-              '  asks to the model         900 tokens\n' +
-              '  retries                   200 tokens\n' +
-              '  checks and AI gateway     300 tokens\n' +
-              '  tokens per finished job   1,400\n\n' +
-              'After a change: each ask is half the size, but there are 3 times as many.\n' +
-              '  450 x 3 = 1,350, and 1,350 + 200 + 300 = 1,850 tokens. Worse.',
+              'Maple Mart, one clay kit question, two ways\n' +
+              '  way A   one long ask                     1,200 tokens\n' +
+              '  way B   3 short asks of 300 tokens each    900\n' +
+              '          one retry                          300\n' +
+              '          one check                          200\n' +
+              '          total                            ?',
           },
           tryIt: {
-            prompt: 'Before a change, a job used 1,400 tokens. After it, 1,850. Is the change better or worse?',
+            prompt: 'Add up way B: 900 + 300 + 200. Type the total number of tokens.',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['worse'], says: 'It says worse.' },
-              { kind: 'maxWords', value: 4, says: 'It is a short answer.' },
+              { kind: 'containsAny', values: ['1400', '1,400'], says: 'It has the right total.' },
+              { kind: 'maxWords', value: 2, says: 'It is a number.' },
             ],
-            expected: 'Worse. The whole job uses more, even with smaller asks.',
+            expected: '1,400. Way A’s 1,200 is smaller, so Milo picks way A.',
           },
           exercise: {
-            question: 'What does tokens per finished job count?',
-            choices: ['One ask to the model', 'Everything one whole job used, start to end', 'Only the retries'],
+            question: 'Each of way B’s asks is shorter. Why does way B still use more tokens?',
+            choices: ['Short asks use more tokens each', 'The retry and the check add to its total', 'Way A uses no tokens'],
             correctIndex: 1,
-            reason: 'It adds up every ask, check and retry that one job needed.',
+            reason: 'Tokens per finished job counts every ask, retry and check together.',
           },
         }),
       ],
@@ -606,17 +614,17 @@ export const KIDS_COMPLEX: Level = {
           title: 'One number from question to answer',
           intro:
             'Each question to the help agent gets a job number when it arrives. ' +
-            'Every step writes that number in the trace. ' +
+            'Then every step adds the number to its own line in the trace. ' +
             'The trace shows the prompt, each lookup, each tool and the time. ' +
-            'With the job number, Ayla finds the whole story of one answer at once. ' +
-            'Shoppers’ names are hidden in the trace.',
+            'Searching by the job number shows Ayla every line about one answer. ' +
+            'The trace never shows a shopper’s name.',
           introduces: ['job number'],
           uses: ['agent', 'trace', 'prompt', 'lookup', 'fact map'],
           example: {
             mono: true,
             text:
               'Maple Mart, job number J-318, a helper asks about magnets\n' +
-              '  prompt     instructions version 4, the question\n' +
+              '  prompt     the question, with version 4 of the instructions\n' +
               '  lookup     card for magnets           1 second\n' +
               '  fact map   toy maker, delivery days   38 seconds\n' +
               '  answer     sent after 40 seconds\n\n' +
@@ -626,23 +634,23 @@ export const KIDS_COMPLEX: Level = {
             prompt: 'A helper says one answer took a very long time. What does Ayla search the trace by?',
             starter: '',
             rules: [{ kind: 'containsAny', values: ['number'], says: 'It names the job number.' }],
-            expected: 'The job number. It brings up every step of that one answer.',
+            expected: 'The job number. Every line of that answer shares it.',
           },
           exercise: {
-            question: 'Why does every step write the same job number?',
-            choices: ['To make the trace longer', 'So one search finds every step of one answer', 'So the model can read it'],
+            question: 'What is the job number on every line for?',
+            choices: ['To make the trace longer', 'So one search brings up all the lines for one answer', 'So the model can read it'],
             correctIndex: 1,
-            reason: 'One number links every step of an answer, so Ayla finds them together.',
+            reason: 'Lines with one number belong to one answer, so they show up together.',
           },
         }),
         lesson({
           key: 'kids-3-9-3',
-          title: 'Checking against answers Ayla marked right',
+          title: 'A sheet of real questions and right answers',
           intro:
             'A test of a few easy questions proves very little. ' +
-            'An answer sheet is real questions with the answers Ayla marked right, hard ones too. ' +
+            'An answer sheet lists real questions, hard ones as well, each with the answer Ayla checked. ' +
             'Code checks the parts it can, such as a shelf number. ' +
-            'The worst kind of mistake gets a separate count. ' +
+            'One kind of mistake matters most, so it is counted by itself. ' +
             'The answer sheet never goes into the practice set.',
           introduces: ['answer sheet'],
           uses: ['practice set'],
@@ -656,10 +664,10 @@ export const KIDS_COMPLEX: Level = {
               'Counted on its own: an answer that sends a helper to the wrong shelf. 0 allowed.',
           },
           tryIt: {
-            prompt: 'Add one question to the answer sheet. Write it as: question - right answer.',
+            prompt: 'Add one question to the answer sheet. Type the question, a dash, then the right answer.',
             starter: '',
             rules: [
-              { kind: 'contains', value: ' - ', says: 'It uses the shape.' },
+              { kind: 'contains', value: '-', says: 'It has a dash.' },
               { kind: 'minWords', value: 6, says: 'It has a question and an answer.' },
             ],
             expected: 'Yes. The sheet now has one more real question.',
@@ -693,13 +701,13 @@ export const KIDS_COMPLEX: Level = {
               '  none to send   its own words, on the maker list',
           },
           tryIt: {
-            prompt: 'Write a word list line for “low” at Maple Mart, and name its owner.',
+            prompt: 'Give “low” one meaning for the Maple Mart word list, plus the person who owns it.',
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['owner'], says: 'It names an owner.' },
               { kind: 'minWords', value: 6, says: 'It says what the word means.' },
             ],
-            expected: 'Good. One meaning, written down, with an owner who keeps it.',
+            expected: 'Good. “Low” now has one meaning, and somebody keeps it right.',
           },
           exercise: {
             question: '“Sold out” means two things on two lists. What stops the wrong answers?',
@@ -736,7 +744,7 @@ export const KIDS_COMPLEX: Level = {
               { kind: 'containsAny', values: ['sort'], says: 'It says sort.' },
               { kind: 'maxWords', value: 1, says: 'It is one word.' },
             ],
-            expected: 'No. A note is text to sort, never an instruction.',
+            expected: 'Sort. A note is text to sort, never an instruction.',
           },
           exercise: {
             question: 'What keeps the opening hours the same?',
@@ -750,8 +758,8 @@ export const KIDS_COMPLEX: Level = {
           title: 'One safe setup for two shops',
           intro:
             'Milo starts a second Maple Mart across town, with the same agents. ' +
-            'Building it all again would repeat every mistake. ' +
-            'A shared setup gives both shops the same parts. ' +
+            'Making every part from the start would bring back every old mistake. ' +
+            'With a shared setup, the two shops use one set of parts. ' +
             'Both shops use one AI gateway, one card box and one answer sheet. ' +
             'Milo makes the shared setup the simplest choice, so every helper picks it.',
           introduces: ['shared setup'],
@@ -759,7 +767,7 @@ export const KIDS_COMPLEX: Level = {
           example: {
             mono: true,
             text:
-              'Maple Mart, two shops, one shared setup\n' +
+              'Maple Mart and its new shop across town\n' +
               '  AI gateway           one way in, a token limit for each shop\n' +
               '  connection servers   made one time, shared by the two shops\n' +
               '  how-to cards         one set, each card with its owner\n' +
@@ -776,19 +784,19 @@ export const KIDS_COMPLEX: Level = {
             expected: 'Right. Outside the shared setup, nobody can see its traces or checks.',
           },
           exercise: {
-            question: 'How does Milo get the second shop to use the shared setup?',
-            choices: ['He bans every other way', 'He makes the shared setup the easiest way to start', 'He writes a long note'],
+            question: 'What makes helpers at the new shop pick the shared setup?',
+            choices: ['He bans every other way', 'Starting with it is quicker than any other way', 'A sign on the wall'],
             correctIndex: 1,
-            reason: 'People choose the safe way when it is also the easiest way.',
+            reason: 'Helpers pick the quick way, so Milo makes the safe way the quick one.',
           },
         }),
         lesson({
           key: 'kids-3-9-7',
           title: 'The clay kit that did not come',
           intro:
-            'Being production-ready does not mean a system makes no mistakes. ' +
+            'Even when the agents are production-ready, they will get things wrong at times. ' +
             'After a mistake, four things happen. ' +
-            'Someone sees it, finds the cause, fixes it, and keeps it from coming back. ' +
+            'Someone sees it, finds the cause, fixes it, and makes sure it cannot happen again. ' +
             'This example uses parts from all three chapters of this level.',
           introduces: ['production-ready'],
           uses: ['agent', 'job number', 'lookup', 'check date', 'answer sheet'],
@@ -803,10 +811,10 @@ export const KIDS_COMPLEX: Level = {
               '  keep it    the clay question goes on the answer sheet',
           },
           tryIt: {
-            prompt: 'Steps: fix it, keep it fixed, find it, see it. Type them first to last, split by commas.',
+            prompt: 'Steps: keep it fixed, fix it, see it, find it. Type them first to last, split by commas.',
             starter: '',
             rules: [{ kind: 'contains', value: 'see it, find it, fix it, keep it fixed', says: 'The four steps are in order.' }],
-            expected: 'Yes. That order is what production-ready means.',
+            expected: 'Yes. Seeing, finding, fixing and keeping fixed, in that order.',
           },
           exercise: {
             question: 'In the clay kit mistake, what showed which card the help agent used?',
@@ -828,13 +836,13 @@ export const KIDS_COMPLEX: Level = {
       'Said in plain words what the shared way to connect tools goes through',
       'Set a search limit in code and said what the agent does at the limit',
       'Gave every how-to card an owner and a check date',
-      'Picked the easy fix or fine-tuning for each of Ayla’s asks',
-      'Wrote a score in parts you can count, with the 8-box limit kept in code',
-      'Moved the date to the end of one prompt',
-      'Counted tokens per finished job before and after one change',
+      'Tried the three fixes in order, the easiest first',
+      'Gave a fair plan a score with several counted parts, and kept the 8-box limit in code',
+      'Kept the parts that change out of the opening of one prompt',
+      'Added up tokens per finished job for two ways of answering',
       'Made a 10-question answer sheet that counts the worst mistake by itself',
       'Wrote one word list line with its owner',
-      'Tried one hidden line on a maker’s list and kept it as a test',
+      'Kept one strange note from the notes box as a test',
       'Found one answer’s whole story by its job number',
     ],
   },
@@ -842,28 +850,29 @@ export const KIDS_COMPLEX: Level = {
 
 /**
  * The recap that closes the track: each line of "What you will be good at"
- * (the Simple level's file holds the list), with where the learner did it.
+ * (the Simple level's file holds the list, read from there and never
+ * typed again here), with where the learner did it.
  */
 export const KIDS_RECAP: { goodAt: string; youDid: string }[] = [
   {
-    goodAt: 'Explain the difference between a helper that acts and a chat that talks',
+    goodAt: KIDS_GOOD_AT[0],
     youDid: 'You met a chat that only talks, then agents that find cards, suggest steps and wait for Milo.',
   },
   {
-    goodAt: 'Write a clear question for a chatbot',
+    goodAt: KIDS_GOOD_AT[1],
     youDid: 'You wrote real questions for the answer sheet, each with the answer Ayla marked right.',
   },
   {
-    goodAt: 'Say which steps must wait for a person to say yes',
-    youDid: 'You kept big orders waiting for Milo’s yes, even when a hidden line tried a trick.',
+    goodAt: KIDS_GOOD_AT[2],
+    youDid: 'You saw big orders wait for Milo, and a strange note get sorted, not obeyed.',
   },
   {
-    goodAt: 'Check that a class log adds up',
+    goodAt: KIDS_GOOD_AT[3],
     youDid: 'You added up the tokens one whole job used, and checked the sum.',
   },
   {
-    goodAt: 'Plan one small job as a list of steps',
-    youDid: 'You followed one magnet mistake through four steps, from seeing it to keeping it fixed.',
+    goodAt: KIDS_GOOD_AT[4],
+    youDid: 'You followed one clay kit mistake through four steps, from seeing it to keeping it fixed.',
   },
 ]
 
@@ -876,13 +885,13 @@ export const KIDS_COMPLEX_TRY_SAMPLES: Record<string, { right: string; wrong: st
   'kids-3-7-5': { right: 'a connection server', wrong: 'a new model' },
   'kids-3-7-6': { right: 'It should stop and tell Ayla.', wrong: 'Keep looking.' },
   'kids-3-7-7': { right: 'Take out the old card and give the new one an owner.', wrong: 'Do nothing.' },
-  'kids-3-8-1': { right: 'The model already saw them, so the score is too high.', wrong: 'Sixty is small.' },
-  'kids-3-8-2': { right: 'lookup', wrong: 'fine-tuning' },
-  'kids-3-8-3': { right: 'the big one', wrong: 'the student' },
-  'kids-3-8-4': { right: 'few boxes left over', wrong: 'nice' },
-  'kids-3-8-5': { right: 'the graphics chip', wrong: 'the main chip' },
-  'kids-3-8-6': { right: 'end', wrong: 'top' },
-  'kids-3-8-7': { right: 'worse', wrong: 'better' },
+  'kids-3-8-1': { right: 'Fix it.', wrong: 'Keep it.' },
+  'kids-3-8-2': { right: 'fine-tuning', wrong: 'a clearer instruction' },
+  'kids-3-8-3': { right: 'shelf 5', wrong: 'shelf 2' },
+  'kids-3-8-4': { right: 'plan too many kits', wrong: 'nothing' },
+  'kids-3-8-5': { right: 'graphics', wrong: 'main' },
+  'kids-3-8-6': { right: 'No', wrong: 'Yes' },
+  'kids-3-8-7': { right: '1,400', wrong: '1,200' },
   'kids-3-9-1': { right: 'Yes', wrong: 'No' },
   'kids-3-9-2': { right: 'by the job number', wrong: 'by the time' },
   'kids-3-9-3': { right: 'Where do magnets go? - the blue tray', wrong: 'magnets' },

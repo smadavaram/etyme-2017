@@ -103,7 +103,7 @@ describe('Kids / student, the Complex level: one new idea a step', () => {
   })
   it('a hard limit stays in code wherever a lesson teaches the model to look things up, to learn or to resist a trick', () => {
     expect(byTerm('search limit').intro).toMatch(/code sets the search limit/)
-    expect(byTerm('score trick').example.text).toMatch(/by a rule in code/)
+    expect(byTerm('score trick').example.text).toMatch(/Rule in code/)
     expect(byTerm('prompt injection').intro).toMatch(/the model may only suggest, and code tests each suggested act/)
     expect(byTerm('fine-tuning').intro).toMatch(/never in fine-tuning/)
   })
@@ -221,10 +221,11 @@ describe('Kids / student, the Complex level: the words and our own examples', ()
     expect(everyWord).not.toMatch(/\b(Grace|Nia|Sam|Rosa|Ana|milk|dairy|eggs?|bread|apples?|bananas?|avocados?|corn|cilantro|peppers?|mushrooms?|basil|peaches|produce|crates?|cooler|watermelons?|shopping bags?|paper towels?|rice|flowers?|binder|care sheets?|handbook|staff guide|place_order|order_produce|send_order)\b/i)
     expect(everyWord).not.toMatch(/\b(refunds?|warranty|blender|support tickets?|supplier briefing|shipping container|train station|runbook|cookout)\b/i)
   })
-  it('no run of 40 characters or more a learner reads is copied word for word from another track', () => {
+  it('no run of 40 characters or more a learner reads is copied word for word from another track, or from the Kids Simple and Medium levels', () => {
     const AGREED = ['the only agent that places orders', 'and only counts']
     const flat = (s: string) => AGREED.reduce((t, a) => t.split(a).join('\u0001'), s.toLowerCase().replace(/\s+/g, ' '))
-    const theirText = others.map((t) => [wordsOf(t), ...(t.recap ?? []).map((r) => r.youDid)].join('\n').split('\n').map(flat).join('\u0000')).join('\u0000')
+    const kidsEarlier: Track = { key: 'kids', title: '', goodAt: [], levels: [KIDS_SIMPLE, KIDS_MEDIUM] }
+    const theirText = [...others, kidsEarlier].map((t) => [wordsOf(t), ...(t.recap ?? []).map((r) => r.youDid)].join('\n').split('\n').map(flat).join('\u0000')).join('\u0000')
     const mine = [wordsOf({ key: 'kids', title: '', goodAt: [], levels: [LEVEL] }), ...KIDS_RECAP.map((r) => r.youDid), ...Object.values(KIDS_COMPLEX_TRY_SAMPLES).flatMap((x) => [x.right, x.wrong])].join('\n')
     const copied: string[] = []
     for (const line of mine.split('\n').map(flat)) {
@@ -234,6 +235,22 @@ describe('Kids / student, the Complex level: the words and our own examples', ()
       }
     }
     expect(copied).toEqual([])
+  })
+  it('the recap’s good-at lines are read from the Simple level’s list, never typed a second time', () => {
+    const file = readFileSync(join(process.cwd(), 'src/lib/training/courses/kids-complex.ts'), 'utf8')
+    for (const g of KIDS_GOOD_AT) expect(file.includes(g), g).toBe(false)
+  })
+  it('a try-it that asks for a short answer replies starting with an answer the rules accept, so a right learner never reads “No”', () => {
+    for (const l of lessons) {
+      const short = l.tryIt.rules.find((r) => r.kind === 'maxWords' && r.value <= 3)
+      if (!short) continue
+      const first = l.tryIt.expected.split(/(?<=\.)\s/)[0].replace(/\.$/, '')
+      expect(evaluateTryIt(l, first).passed, `${l.key}: ${first}`).toBe(true)
+    }
+  })
+  it('the recap says what the learner was shown: the clay kit mistake, followed through four steps', () => {
+    expect(KIDS_RECAP[KIDS_RECAP.length - 1].youDid).toMatch(/clay kit mistake/)
+    expect(allOf(byTerm('production-ready'))).toMatch(/clay kit/)
   })
   it('no Kids Complex intro sentence opens with the same six words as a sentence in another track', () => {
     const open6 = (x: string) => x.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/).slice(0, 6).join(' ')
@@ -270,7 +287,7 @@ describe('Kids / student: Milo’s roles and Maple Mart’s facts hold in every 
     expect(byTerm('prompt injection').example.text).toMatch(/the help agent may not change the hours +refused/)
   })
   it('Milo owns the shop and says yes past the 8-box limit, in every Complex lesson that buys', () => {
-    expect(byTerm('score trick').example.text).toMatch(/More than 8 boxes still waits for Milo’s yes/)
+    expect(byTerm('score trick').example.text).toMatch(/more than 8 boxes still waits for Milo’s yes/i)
     expect(byTerm('production-ready').example.text).toMatch(/Milo updates the card/)
     expect(byTerm('shared setup').intro).toMatch(/Milo starts a second Maple Mart/)
     expect(everyWord).not.toMatch(/\bagent (approves|says yes)\b/i)
