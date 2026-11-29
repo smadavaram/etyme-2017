@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My supers call their agency and that's how crews show up; I'm not putting another system between them and a job site. Our construction ERP already handles job costing and certified payroll.",
+  "objection": "Nothing here says it checks prevailing wage rates on public jobs, which is the thing that actually burned me this week, and my supers won't log into anything.",
+  "would_change_my_mind": "Proof it catches wrong prevailing wage rates before certified payroll goes out and feeds our construction ERP, without supers changing how they call crews.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

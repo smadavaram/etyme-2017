@@ -1,0 +1,28 @@
+# Dream 100 buyer research, 2026-11-29
+
+These are simulated buyer panels, not customers. Each buyer is a model given one card (who they are, a habit, a doubt) and one pitch. Read every figure as a signal to test with real buyers, never as proof. No real company is named; product and vendor names in buyer answers and sources were replaced with plain words.
+
+## 1. Staffing firms (the supplier side): `staffing-firms/`
+
+The target was the owner or operations lead of a US staffing firm with $2M to $20M a year in revenue (`data/customer.json`).
+
+- `pitch.md`: the pitch every buyer saw.
+- `panel-first-20.md`, `panel-next-80.md`: tallies of the 100 buyers. 15 of 100 bought.
+- `crosstab.md`: buy rate by firm size and buying habit.
+- `offer-tests/p0` to `p3`: four new offers, each tested on the same 20 buyers as the original pitch (`offer-results.md` against `control-results.md`).
+- `verdict.md`: partial fit. Mid-size firms that worry about compliance bought most, and services a person delivers (the import done for them, one side-by-side pay cycle) roughly doubled the buy rate.
+- `data/`: every buyer's answer as JSON.
+
+## 2. Companies that hire contractors (the client side): `client-industries/`
+
+Twenty client-side buyers (program manager, Procurement, HR, AP clerk, hiring manager) in each of eight non-IT industries by NAICS code, plus IT services as a control, all shown one pitch drawn from the live home page.
+
+- `pitch.md`: that pitch.
+- `sources.md`: how the industries were chosen, with source links, and the research on public contract-award data ("Matchawards", which was not found).
+- `verdict.md`: 0 of 180 bought in every industry. The main reason was the missing security attestation, then habit. Manufacturing (31-33), warehousing (493) and hospitals (622) are the closest to a yes.
+- `data/n0` to `n8`: each industry's buyer card, tally and answers.
+
+## Open
+
+- These panels lean on the objections written into each card. A pre-sale to real buyers is the test that decides fit.
+- Both verdicts say what may be offered now and what must be built first. Nothing marked "must be built" may be claimed on any page.

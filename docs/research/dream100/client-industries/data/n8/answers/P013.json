@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "The hold-until-it-matches check is exactly my month-end job, but I don't sign for software, and a $12,000 fee on top of a per-contractor charge that swings with projects is a hard thing to take to Procurement in a cost-cutting year.",
+  "objection": "Our contractor count goes up and down with projects, so I can't budget a per-contractor price, and the platform fee comes on top of it.",
+  "would_change_my_mind": "A capped or flat yearly price, plus rate history by supplier that Procurement can use in its rate talks.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

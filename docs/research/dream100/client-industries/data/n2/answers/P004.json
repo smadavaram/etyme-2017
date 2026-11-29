@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP already runs the agencies and hands me reports; I'm not the one who adds a whole new platform on top of that. My pain is reconciling invoices to time clock punches, and this doesn't say it reads our time clock.",
+  "objection": "Corporate IT won't approve a new vendor without a security review, and our MSP contract probably already covers this.",
+  "would_change_my_mind": "If it pulled our time clock punches and matched them to agency invoices automatically, and our MSP or corporate procurement brought it in already security-reviewed.",
+  "price_too_cheap": 2,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

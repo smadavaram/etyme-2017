@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My spreadsheets and email already work, and my clients make my contractors enter hours in their own portals anyway. Paying around $900 a month for 40 people to keep a second copy of the same timesheets isn't worth it.",
+  "objection": "My clients won't approve hours in your tool. They use their own systems, so I'd still be chasing them on Monday and re-keying everything twice.",
+  "would_change_my_mind": "If it pulled approved hours straight out of my clients' portals so I stopped chasing timesheets every Monday.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

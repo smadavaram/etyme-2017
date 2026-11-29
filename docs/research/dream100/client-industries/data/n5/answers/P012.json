@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The pain is real, I just watched a welder come back through a second supplier with an expired TWIC. But nothing here says it checks TWIC, NERC CIP access or OSHA qualifications, and my plants and field offices won't all move onto one new record because a website says so.",
+  "objection": "Each plant and field office runs contractors its own way. Unless this ties into our ERP and badge access and proves it catches the same person coming back through a different supplier, it becomes one more system nobody keeps up.",
+  "would_change_my_mind": "A pilot at one site that catches a lapsed TWIC or an unqualified worker coming in through a second supplier before they reach the gate, plus a clear answer on NERC CIP audit evidence.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

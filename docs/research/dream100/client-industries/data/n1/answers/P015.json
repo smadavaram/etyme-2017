@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "The papers-before-day-one part speaks to me after the co-employment mess, but nothing here says it tracks how long a temp has been here or holds GMP and food-safety training per person and per line. My supervisors sign paper at the end of a double shift, and I don't see how this fits the floor.",
+  "objection": "Does it handle the plant floor: per-line food-safety training, tenure limits so nobody stays two years, and supervisors who won't log into anything after a double shift? And $12,000 a year before a single contractor is billed is a hard sell to my plant manager.",
+  "would_change_my_mind": "Seeing it flag a temp approaching a tenure limit and block a start without line-specific GMP training, with a supervisor approving the week from a phone in under a minute.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

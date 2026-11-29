@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "With 200-plus contractors that's over $4,000 a month, near $50,000 a year, to replace spreadsheets and email that already work. I'd also have to retrain my team and move every client's approvals over.",
+  "objection": "Per-contractor pricing punishes me for growing, and my clients on MSP programs already make me use their systems, so this would be one more place to key in hours.",
+  "would_change_my_mind": "A flat or tiered price that caps out around $1,000 a month at my size, plus proof it feeds my payroll provider's file without rework.",
+  "price_too_cheap": 2,
+  "price_cheap": 4,
+  "price_expensive": 8,
+  "price_too_expensive": 15
+}

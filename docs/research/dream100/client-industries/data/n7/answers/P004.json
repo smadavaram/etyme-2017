@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "My cleared programs carry CUI and export-controlled data, so I can't put contractor records on a cloud vendor that shows no FedRAMP or CMMC. My commercial-side contractors already go through the MSP.",
+  "objection": "Nothing here says FedRAMP, CMMC, ITAR or US-person hosting, and nothing says it checks pay against an SCA wage determination. That check is my actual daily job.",
+  "would_change_my_mind": "A FedRAMP Moderate or CMMC Level 2 authorization with US-only hosting, plus an SCA wage-determination check built into the signed-week match.",
+  "price_too_cheap": 5,
+  "price_cheap": 15,
+  "price_expensive": 45,
+  "price_too_expensive": 90
+}

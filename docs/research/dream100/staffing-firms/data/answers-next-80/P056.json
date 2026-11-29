@@ -1,0 +1,13 @@
+{
+  "id": "P056",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I hate my current system, but it works and my payroll file goes out every two weeks without drama. Moving 40-odd contractors and their clients mid-year is a risk I'm not taking on a cold pitch, and at roughly $900 a month it isn't obviously cheaper.",
+  "objection": "Per-contractor pricing adds up as we grow, and switching could break payroll or invoicing for a cycle or two, which my contractors and clients would not forgive.",
+  "would_change_my_mind": "Someone migrating my data for me and running it side by side with my old system for a full pay cycle, proven with a firm my size, at a flat price that doesn't climb with every new contractor.",
+  "price_too_cheap": 4,
+  "price_cheap": 9,
+  "price_expensive": 18,
+  "price_too_expensive": 28
+}

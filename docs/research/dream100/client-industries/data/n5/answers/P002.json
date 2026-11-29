@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Nothing here tells me it tracks CIP training, OSHA quals, DOT testing or TWIC per person, and an unknown cloud vendor touching contractor data near the grid won't clear our security review this year. I'd note it and move on.",
+  "objection": "No SOC 2, no stated NERC CIP support, no proof it handles energy-specific qualifications; my supply-chain risk review would stall it for months.",
+  "would_change_my_mind": "A SOC 2 Type II report plus a demo showing per-contractor CIP training, background check, DOT and TWIC status across all suppliers, exportable for an auditor.",
+  "price_too_cheap": 2,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My pain is expired forklift certs and food-safety training per person and per line, and this pitch talks about invoices and papers before day one, not certifications expiring mid-assignment. I'd try the free 60 days only if it tracks expirations, but I wouldn't commit.",
+  "objection": "Does it alert me before an OSHA forklift card or GMP training lapses on someone already working, by plant and by line, or does it only check papers at start?",
+  "would_change_my_mind": "Seeing it flag a temp whose forklift certification expires next week and block them from the line, across all my suppliers, in a real demo.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our government-contract ERP and its timekeeping module are the system of record our auditors accept. Nothing here says it feeds them or handles labor categories, so it would just be a second record for me to reconcile.",
+  "objection": "SCA and Davis-Bacon wage determinations change by location, and I see nothing about who keeps them right or how this ties to labor categories and our audited timekeeping.",
+  "would_change_my_mind": "Proof that it posts signed hours by labor category into our ERP and keeps wage determinations current by location, with an audit trail our auditors accept.",
+  "price_too_cheap": 2,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

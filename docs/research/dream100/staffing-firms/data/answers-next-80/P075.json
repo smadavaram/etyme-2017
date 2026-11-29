@@ -1,0 +1,13 @@
+{
+  "id": "P075",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I hate our back-office system, but 200-plus contractors across MSP and prime programs run on it, and ripping it out for an unknown tool is a risk I won't take on a normal week. At $20 a head it's also $50k a year on top of what I already pay.",
+  "objection": "Migration risk: if one payroll or billing cycle breaks during the switch, I lose more than the software saves, and I don't know who else my size runs on this.",
+  "would_change_my_mind": "A guided parallel run on one client program with real reference customers at my size, so I can see the invoices match the approved hours before I move everything.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

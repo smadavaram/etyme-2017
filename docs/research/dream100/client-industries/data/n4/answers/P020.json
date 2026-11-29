@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My worry is GMP, SOP and biosafety training being current before a technician touches a batch, and this pitch talks about generic 'papers', not training records tied to badge access. A $12,000 platform fee plus per-head cost needs QA and IT validation sign-off I won't start on a maybe.",
+  "objection": "Does it track training currency and expiry per SOP, and is it validated enough for a GMP audit, or is it just another invoice-matching tool that still leaves my lab spreadsheets in place?",
+  "would_change_my_mind": "Seeing it block a contractor's start or badge when a required GMP/biosafety training is lapsed, with an audit trail QA would accept.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

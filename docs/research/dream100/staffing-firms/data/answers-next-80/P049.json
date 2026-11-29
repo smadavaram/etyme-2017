@@ -1,0 +1,13 @@
+{
+  "id": "P049",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "My spreadsheets and email work well enough across 200-plus contractors, and I am not putting payroll files and bank details onto a new vendor's record. The Monday chasing is annoying, but it is not broken enough to risk my programs on an unknown platform.",
+  "objection": "I do not trust a new vendor with payroll and bank details, and I have no proof yet that it holds up on MSP and prime programs at my size.",
+  "would_change_my_mind": "A security attestation plus a peer firm my size running MSP programs on it who will take my call.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 28
+}

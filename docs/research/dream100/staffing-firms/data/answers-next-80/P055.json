@@ -1,0 +1,13 @@
+{
+  "id": "P055",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our current setup works, and moving 100-plus contractors and several clients onto a new system is real work for my team. Nobody I trust has told me they run on this, so I'm not going to be the first.",
+  "objection": "Switching costs and the risk that it adds steps for my contractors and clients. At about 120 contractors I'm also looking at roughly $2,400 a month, which is more than my current tools.",
+  "would_change_my_mind": "A peer running a firm my size telling me it cut late payments from wrong hours and didn't add work for clients.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

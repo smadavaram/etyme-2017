@@ -1,0 +1,13 @@
+{
+  "id": "P028",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My contractors already enter hours in each client's portal, and that is the number my clients pay on. Adding a second place to file the same week just gives me two sets of hours to reconcile.",
+  "objection": "My clients make us use their own systems and portals anyway, so this becomes double entry, not one record.",
+  "would_change_my_mind": "If it pulled the approved hours straight from my clients' portals and caught a mismatch before the invoice went out, I would try the 60 days.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

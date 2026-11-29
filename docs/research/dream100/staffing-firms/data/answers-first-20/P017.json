@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "The paper check and the client-approved week hit my two worst Mondays, and at about a hundred contractors it is roughly $25k a year against a business of $14M. I would start the free 60 days and import one client to see if it holds.",
+  "objection": "I have never heard of Etyme, and if it gets an I-9 or insurance date wrong I am the one in the audit. Also my clients have to actually approve in it, and I cannot make them.",
+  "would_change_my_mind": "If my clients refused to approve timesheets in it, or the import from my spreadsheet turned into a week of cleanup, I would drop it before day 60.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 45
+}

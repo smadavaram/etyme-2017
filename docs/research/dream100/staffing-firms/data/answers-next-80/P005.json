@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "Chasing three clients for approved timesheets every Monday is my worst hour of the week, and invoices drafted from approved hours would fix it. The 60 free days cost me nothing to try, but I keep it only if my clients actually approve in it.",
+  "objection": "At about 100 contractors that is roughly $2,000 a month plus the platform fee, and if my clients won't log in to approve, it is just one more system for my team.",
+  "would_change_my_mind": "If my clients refused to approve timesheets in it during the trial, I would drop it before paying.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

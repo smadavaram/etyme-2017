@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The hours-versus-invoice match is a real pain for my travelers, but nothing here mentions a BAA or a SOC 2 report, so it cannot get past our security review. And our agencies and MSP already credential travelers, so I need a reason to track it twice.",
+  "objection": "No SOC 2, no BAA, no word on healthcare credentialing like licenses and Joint Commission files. A new vendor holding clinician papers without that is a non-starter.",
+  "would_change_my_mind": "A SOC 2 Type II report and a signed BAA, plus proof it reconciles agency invoices against our timekeeping system.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

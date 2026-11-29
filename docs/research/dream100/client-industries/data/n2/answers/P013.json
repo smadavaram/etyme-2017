@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My problem is forklift certifications and safety training on file, plus a temp who has been through one agency for two years. The pitch talks about invoices and generic papers, and it doesn't say it handles forklift certs or tells me how long someone has been on site. I'd take the free 60 days, but I wouldn't commit to a $12,000 platform fee on top of per-head charges while I'm squeezing agency markups.",
+  "objection": "The $12,000 yearly fee plus $20 a head adds cost right when I'm cutting supplier costs, and nothing here says it tracks forklift certification or tenure specifically.",
+  "would_change_my_mind": "Proof in the trial that it flags expired forklift certs and shows tenure by person across agencies, with savings that cover the fee.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

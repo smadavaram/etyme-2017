@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "It says nothing about DCSA clearance status, ITAR US-person checks or labor categories, which is what my reconciliation and access decisions turn on. A generic paper checklist from an unknown vendor is not getting near contractor access on a cleared program.",
+  "objection": "Where is the data hosted, who can see it, and is it built for cleared work with US-person-only access, or am I creating a new export-control risk?",
+  "would_change_my_mind": "Proof it tracks clearance and US-person status by reference without holding classified data, with US-only hosting and an authorization our security office accepts.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

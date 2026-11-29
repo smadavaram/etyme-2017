@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My agencies fill Monday crews off a Friday phone call. If they have to log hours and papers in another portal, they'll push back or pad the rate, and I don't see anything here that compares markups by trade.",
+  "objection": "Our agencies will not enter data into one more portal, and the twelve thousand a year fee is on top of a per-head charge for a workforce that swings every week.",
+  "would_change_my_mind": "Proof that the agencies we use already work in it, and a view that compares their markups by trade before bid season.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

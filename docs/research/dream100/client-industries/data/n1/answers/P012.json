@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My MSP already holds the supplier records and tracks certifications and screens. Adding another system on top of them means a second set of fees and a fight with the MSP over who owns the record.",
+  "objection": "I already pay an MSP to do this. I can't see what this gives me that their VMS doesn't, besides another $12,000 platform fee and another login.",
+  "would_change_my_mind": "If it found real money I'm overpaying, like invoices for hours nobody signed or contractors past a tenure limit, in a free pilot at one plant.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

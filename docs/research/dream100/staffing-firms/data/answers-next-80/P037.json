@@ -1,0 +1,13 @@
+{
+  "id": "P037",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My spreadsheets and email get timesheets approved and the payroll file out every two weeks without drama. For about forty contractors this is close to $900 a month to change a process that isn't broken.",
+  "objection": "It says it makes a payroll file, not that it actually plugs into my payroll provider and my accounting. If my people still have to retype or reformat things, I've just paid for a second system.",
+  "would_change_my_mind": "Seeing it send a payroll file my provider accepts as-is and sync invoices into my accounting software, tried on my own data during the free 60 days.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

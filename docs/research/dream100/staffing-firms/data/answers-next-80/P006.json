@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I hate our current system, but switching mid-year with 40 contractors and live clients is a project I can't staff right now. The hours-to-invoice piece is exactly my pain, but not enough to rip everything out.",
+  "objection": "Moving our data and people over is too much work, and if timesheets or invoices break during the switch, a client pays late again and that's my cash flow.",
+  "would_change_my_mind": "Someone does the migration for me and I can run it side by side with my old system for a pay cycle before cutting over.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

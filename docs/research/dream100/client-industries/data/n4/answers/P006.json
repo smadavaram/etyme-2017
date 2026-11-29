@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP and its system already hold rates, papers and approvals, and I'm cutting suppliers and fees, not adding another platform and a $12,000 fee on top. Ripping out a GMP-validated workflow mid-budget-cut is not happening.",
+  "objection": "This duplicates what our MSP's system does, and I see nothing about GMP training records, validation or audit readiness, which is the actual pain.",
+  "would_change_my_mind": "Proof it pulls a contractor's training and qualification record for an auditor in minutes and lets me drop the MSP fee, so the net cost goes down.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

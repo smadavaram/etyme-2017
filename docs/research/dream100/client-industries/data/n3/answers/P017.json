@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My supers call their agency and the worker is on site before I hear about it. A system that needs a signed week and papers before day one only works if the field uses it, and they won't log into anything.",
+  "objection": "It doesn't say who checks OSHA 10/30 cards, trade licenses and TWIC, or whether it handles cost codes and foremen's paper timesheets. If my supers bypass it, I still match paper by hand.",
+  "would_change_my_mind": "Proof it takes the foreman's paper timesheet by job and cost code, and checks OSHA, license and TWIC cards, without supers changing how they call agencies.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our hours already live in the ERP and PSA tool, and I don't want a second system beside it. The paperwork-in-one-place part is tempting after that audit, but not enough to run two records.",
+  "objection": "Our contractor count swings with projects, so per-contractor pricing plus a $12,000 fee is hard to budget, and I'd be duplicating what the ERP already does.",
+  "would_change_my_mind": "A proven two-way integration with our ERP/PSA so it adds the three-way check and papers without anyone keying hours twice, and a flat or capped price.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

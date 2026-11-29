@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I match invoices to approved hours in our ERP and PSA already, and I am not the one who signs off on a $12,000 platform. Another system beside the ERP means double entry for me.",
+  "objection": "We already track subcontractors in our PSA and ERP; if this doesn't post straight into the ERP, it is just one more tab.",
+  "would_change_my_mind": "Proof it feeds matched, approved invoices straight into our ERP so I never re-key anything, and that Procurement pays for it.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

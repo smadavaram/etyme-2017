@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My job is OSHA cards and DOT drug tests before a crew hits the well site, and this pitch talks about invoices and signed weeks. I'm also under orders to cut and consolidate this year, and a new platform plus a $12,000 fee is a hard sell to Procurement.",
+  "objection": "Every plant and field office runs contractors its own way. One record won't stick, and it says nothing about safety training, drug testing or the systems we already use for contractor prequalification.",
+  "would_change_my_mind": "Proof it tracks OSHA training and DOT drug test status per worker and blocks site access when one lapses, working alongside our existing prequalification setup across field offices.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

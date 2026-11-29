@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "At 40 contractors that's about $880 a month, over $10k a year, for back office stuff my team already gets done with spreadsheets and the payroll provider. My money goes to recruiters and sourcing, not another system.",
+  "objection": "Per-contractor pricing adds up as we grow, so the better we do at placing people, the more this costs me for work that isn't broken today.",
+  "would_change_my_mind": "A flat price under about $300 a month, or proof it gets invoices out faster so I get paid sooner by clients.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 12,
+  "price_too_expensive": 20
+}

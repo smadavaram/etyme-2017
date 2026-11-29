@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "My problem is badges, OSHA training and DOT drug tests at the gate, and this reads like an invoice-matching tool. Even if it fit, nothing touching our critical sites gets in without passing CIP and supply-chain security review, and there's no SOC 2.",
+  "objection": "No SOC 2 or security attestation, so our security team stops it before I can even pilot it.",
+  "would_change_my_mind": "A SOC 2 Type II report plus proof it tracks OSHA training and DOT drug test status per crew before site access.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P035",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I hate my back-office system, but my payroll and billing run on it, and moving 150 contractors mid-year scares me more than the month-end spreadsheet does. At roughly $3,000 to $4,000 a month on top of what I already pay, I'd need proof it replaces the old system, not just sits beside it.",
+  "objection": "Switching risk. If the migration breaks one payroll or one client invoice, I lose a client, and I don't know this company.",
+  "would_change_my_mind": "A peer firm my size running payroll and billing on it for a year, plus help moving my data over at no cost and running both side by side for a cycle.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The not-knowing is real, but healthcare labor runs on credentialing and our vendor-management setup, and nothing here says it handles nursing licenses, per diem shifts or works with our MSP. A $12,000 fee plus $4,000 a month for something unproven in hospitals is a hard sell after we just cut agency spend.",
+  "objection": "Is this built for travel nurses and per diem shifts, with license and credential checks, or is it a generic staffing tool that will make my units do double entry?",
+  "would_change_my_mind": "Proof it tracks nurse licenses and credentials and handles per diem shifts, plus a reference from another health system.",
+  "price_too_cheap": 2,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP already runs the program in its own tool, and switching means a contract review I won't start for a pitch that doesn't mention state licenses, FINRA registration or fingerprinting.",
+  "objection": "Does it track adjuster licenses by state and FINRA registrations, and can it sit beside my MSP's system instead of replacing it?",
+  "would_change_my_mind": "Proof it tracks state licenses, FINRA registration and background checks per role, and works alongside our existing MSP without a contract fight.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

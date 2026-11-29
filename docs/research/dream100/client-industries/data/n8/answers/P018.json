@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The paper checks before day one are exactly my pain, but I can't put H-1B, OPT and EAD records into a new tool without a security review and a client data review, and that takes months, not a 60-day trial.",
+  "objection": "Who is this vendor and where is their SOC 2? Immigration and I-9 data in an unproven tool is a risk my clients won't accept.",
+  "would_change_my_mind": "A SOC 2 Type II report and a completed security questionnaire up front, plus a reference from a consulting firm our size.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

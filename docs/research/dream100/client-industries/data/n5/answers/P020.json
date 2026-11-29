@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Our ERP and our contractor prequalification service already cover most of this, and no new cloud vendor gets near our sites without months of cybersecurity and supply-chain review. The pitch shows me no attestation, so it doesn't even make the shortlist this year.",
+  "objection": "There's no SOC 2 or security posture I can hand to IT, and it doesn't say it tracks safety credentials like TWIC for the same worker across suppliers, which is the problem that actually burned me this week.",
+  "would_change_my_mind": "A SOC 2 report plus proof that it flags an expired credential on the same person when they come back through a different supplier, integrated with our ERP.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

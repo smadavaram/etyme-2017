@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The pain is real, but nothing here says it connects to our HR system, ERP or access management. At a bank, a new vendor holding contractor data means a third-party risk review I can't skip.",
+  "objection": "No integrations and no SOC 2 or security attestation named. Without them it is just one more spreadsheet my departments will route around, and it won't stop the access-renewal slips.",
+  "would_change_my_mind": "A SOC 2 report plus proven connectors to our HRIS, ERP and identity system that end contractor access on the contract end date.",
+  "price_too_cheap": 2,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

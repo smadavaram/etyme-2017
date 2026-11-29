@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "quality",
+  "reason": "My real pain is proving training and signed confidentiality agreements to an auditor, and the offer talks about invoices and papers in general, not a validated quality-system link. I would not add another record beside the ERP and QMS without knowing it holds up in a GxP audit.",
+  "objection": "Is it validated for a regulated environment, with an audit trail and e-signatures an inspector accepts, and does it connect to our ERP and quality system or just become a third silo?",
+  "would_change_my_mind": "Proof it blocks a contractor from starting without our signed confidentiality agreement and current training, with an audit trail and a validation package, connected to our quality system.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

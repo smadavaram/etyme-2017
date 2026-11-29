@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My clients already make my people enter hours in their own portals, so this looks like one more place to type the same week. My spreadsheet is ugly but it works at month end.",
+  "objection": "Double entry. If my contractors file in the client's portal and then again in Etyme, I've added work, not removed it.",
+  "would_change_my_mind": "A peer staffing owner telling me it pulls the approved hours from client portals so nobody enters them twice.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

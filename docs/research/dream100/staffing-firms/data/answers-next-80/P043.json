@@ -1,0 +1,13 @@
+{
+  "id": "P043",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "We make money on placements, not on the back office, and my month-end spreadsheet works well enough. At 200-plus contractors this runs over $4,000 a month for something my recruiters will never touch.",
+  "objection": "Moving 200 contractors and several MSP programs onto a new record is a big switch for a problem that only hurts me a few days a month, and the clients' MSP tools already handle approvals.",
+  "would_change_my_mind": "Proof that it cuts my month-end reconciliation from days to hours and catches billing misses that pay for the per-contractor fee, without my recruiters having to change how they work.",
+  "price_too_cheap": 3,
+  "price_cheap": 6,
+  "price_expensive": 12,
+  "price_too_expensive": 20
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The hours mismatch is real pain, but I'm a nurse leader, not the buyer of software. Contract labor runs through our MSP, Kronos-style timekeeping and the ERP, and I won't champion another system outside them.",
+  "objection": "Integrating with our timekeeping and payables system will take a year, and IT and supply chain will say our MSP or vendor management tool already does this.",
+  "would_change_my_mind": "Proof it reads our existing timekeeping feed out of the box and catches agency hour mismatches in the first month, with Finance and IT already on board.",
+  "price_too_cheap": 2,
+  "price_cheap": 10,
+  "price_expensive": 40,
+  "price_too_expensive": 80
+}

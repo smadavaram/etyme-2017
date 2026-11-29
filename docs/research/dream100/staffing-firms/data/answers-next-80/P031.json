@@ -1,0 +1,13 @@
+{
+  "id": "P031",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "A missing I-9 or lapsed insurance paper has cost me before, and my month-end spreadsheet reconciliation is exactly what this replaces. Free for 60 days means I can import my people and see if it catches what I miss.",
+  "objection": "At 100-plus contractors that's over $2,000 a month and it climbs every time we grow; I'd need it to save real hours and an audit scare, not just look tidy.",
+  "would_change_my_mind": "If the import or the paper checks don't work cleanly on my real data in the trial, I walk away before I pay.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

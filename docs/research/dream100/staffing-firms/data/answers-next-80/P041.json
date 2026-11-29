@@ -1,0 +1,13 @@
+{
+  "id": "P041",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "With about 40 contractors my spreadsheets and payroll provider already get the job done, and roughly $800 a month plus a $1,000 fee is real money for what feels like a big-company system. I might poke at the free trial because a peer mentioned it, but I would not be paying in month one.",
+  "objection": "We are too small to need this yet, and moving clients, contractors and timesheets onto a new record is work my small team does not have time for.",
+  "would_change_my_mind": "A peer firm my size showing me it cut their invoice and payroll prep time in the first month without extra setup work.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

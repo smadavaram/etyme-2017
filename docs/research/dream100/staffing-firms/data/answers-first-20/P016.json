@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "The month-end spreadsheet hurts, but nobody I trust has told me this works, and moving clients and contractors and getting clients to approve inside a new tool is a project I can't take on right now. At about 40 contractors that's roughly $900 a month after the trial, which is fine if it saves my ops person days, but I'd need to see that first.",
+  "objection": "Getting my clients to actually approve timesheets in your system instead of emailing me a PDF. If they won't, I'm doing double entry and I'll drop it.",
+  "would_change_my_mind": "A peer staffing owner telling me they switched in a week and their clients approve in it, plus you doing the import for me.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

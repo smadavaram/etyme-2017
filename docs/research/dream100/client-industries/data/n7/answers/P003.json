@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Our ERP already does DCAA-compliant timekeeping, and nothing here says this tool has passed a security or CUI review. I'm not putting program data in a new system on a free trial.",
+  "objection": "No mention of DCAA compliance, CMMC, FedRAMP or CUI handling, and our security review takes months anyway, so a 60-day trial means nothing to us.",
+  "would_change_my_mind": "A documented security posture that passes our CUI review, plus proof it feeds our existing ERP timekeeping instead of replacing it.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

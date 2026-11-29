@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My commercial contractors already run through the MSP, and the pain I actually have is proving US-person status and clearance on cleared programs. Nothing here says it handles ITAR or DCSA checks, so it doesn't touch my real problem.",
+  "objection": "It says papers are checked before day one, but not whether it can hold a US-person and clearance verification without exposing controlled data, or where the data is hosted and who can see it.",
+  "would_change_my_mind": "A clear statement that it records ITAR US-person and clearance status as a block before badge-in, US-hosted with US-person-only access, and a security review my FSO signs off on.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

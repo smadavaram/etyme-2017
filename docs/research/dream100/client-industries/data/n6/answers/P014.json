@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP and its system already hold the record, the invoice match and the day-one papers. Swapping means a contract review and a third-party risk assessment, and nothing here tells me what I'd gain that I don't have today.",
+  "objection": "An unknown vendor holding contractor rates, papers and bank details at a bank needs a SOC 2 report and a vendor risk review, and I see neither. Plus my MSP contract isn't up for renewal.",
+  "would_change_my_mind": "A SOC 2 Type II report and a pilot that runs beside our MSP's tool on one business line, showing invoices it caught that our current system paid.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

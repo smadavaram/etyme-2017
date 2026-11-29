@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The papers gate speaks to my audit pain, but it says background check and I-9, not GMP training records, SOP sign-offs or our confidentiality agreement. If it can't prove those before day one in a way an inspector accepts, it's another system for my QA team to validate.",
+  "objection": "Is this a validated, Part 11-ready record an FDA inspector will accept, or just a tracker I'd have to validate myself?",
+  "would_change_my_mind": "A demo showing a contractor blocked from starting until our CDA is signed and GMP/SOP training is current, with an audit trail QA would sign off on.",
+  "price_too_cheap": 3,
+  "price_cheap": 12,
+  "price_expensive": 40,
+  "price_too_expensive": 75
+}

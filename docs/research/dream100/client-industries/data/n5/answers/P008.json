@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The expired TWIC problem is real for me, but our MSP owns the supplier list and timesheets, and I can't rip that out from the safety seat. I'd forward it to Procurement and it would die in a sourcing queue.",
+  "objection": "It sounds like another system on top of the MSP's, and I don't see that it knows TWIC, OQ quals, drug-test windows or site badging the way an energy site needs.",
+  "would_change_my_mind": "Proof it flags a returning worker's expired credentials across suppliers and runs alongside our MSP without replacing it, with a pilot at one site.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Our ERP and procurement suite are mandated, and nothing here says it feeds them or survives IT security review and computer system validation. It also says nothing about tracking GMP and SOP training before a technician touches a batch, which is what I check every day.",
+  "objection": "Will this feed our mandated ERP and procurement suite, and can it pass security review and CSV if it touches GxP training records? If not, it is one more silo.",
+  "would_change_my_mind": "A security package with SOC 2, a validation pack for GxP use, and a proven integration with our ERP and procurement suite.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

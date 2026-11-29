@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The three-way match on signed hours is exactly my pain, but nothing here says it posts to our ERP or payroll, and it doesn't mention badge-swipe hours. Without that, Finance won't take it.",
+  "objection": "Is this another system AP has to re-key into the ERP? And will our MSP and suppliers actually use it?",
+  "would_change_my_mind": "A proven integration that posts matched invoices into our ERP and reconciles against badge-swipe hours, shown in a pilot at one plant.",
+  "price_too_cheap": 3,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

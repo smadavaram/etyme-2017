@@ -1,0 +1,35 @@
+{
+  "business": "Etyme: one record for a staffing firm's clients, bench, suppliers, timesheets, invoices and payroll file",
+  "target": "The owner or operations lead of a US staffing firm with $2M to $20M a year in revenue, running contractors across several clients",
+  "where": "United States, mostly remote teams",
+  "age": [32, 62],
+  "segments": [
+    {"name": "Small IT staffing firm, 20 to 60 contractors on assignment", "share": 0.45, "income": [2000000, 6000000]},
+    {"name": "Mid-size firm, 60 to 200 contractors, several clients and sub-vendors", "share": 0.40, "income": [6000000, 15000000]},
+    {"name": "Larger firm, 200+ contractors, an MSP or prime on some programs", "share": 0.15, "income": [15000000, 20000000]}
+  ],
+  "behaviours": [
+    {"name": "Spreadsheet and email loyalist", "share": 0.22, "how": "Runs timesheets and invoices from spreadsheets and email; it works well enough."},
+    {"name": "Stuck on an old staffing system", "share": 0.20, "how": "Pays for an applicant-tracking or back-office system they dislike but fear moving off."},
+    {"name": "Owner who does the books", "share": 0.15, "how": "Signs every invoice and payroll run personally and trusts nothing they cannot see."},
+    {"name": "Growth-minded, buys tools", "share": 0.15, "how": "Tries new software when a peer recommends it, drops it fast if it adds work."},
+    {"name": "Recruiter-first shop", "share": 0.14, "how": "Cares about sourcing and placements; the back office is an afterthought."},
+    {"name": "Compliance-anxious", "share": 0.14, "how": "Has been burned by a missing I-9, an expired insurance paper or an audit."}
+  ],
+  "objections": [
+    "Moving our data and people over is too much work right now",
+    "Per-contractor pricing adds up as we grow",
+    "My clients make us use their own systems and portals anyway",
+    "I do not trust a new vendor with payroll and bank details",
+    "Our current setup works, why change it",
+    "Does it really connect to our accounting and payroll provider",
+    "We are too small to need this yet"
+  ],
+  "habits": [
+    "you chase three clients every Monday for approved timesheets",
+    "you reconcile invoices against timesheets in a spreadsheet at month end",
+    "a client once paid 60 days late because an invoice had the wrong hours",
+    "you hand a payroll file to an outside payroll provider every two weeks",
+    "a recruiter peer told you about a new tool at a networking lunch"
+  ]
+}

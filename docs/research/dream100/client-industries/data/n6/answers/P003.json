@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "We already pay an MSP and its system to do this, and my mandate this year is fewer suppliers and less spend, not another platform. The tenure finding is a real gap, but the offer never says it tracks tenure across suppliers, so it doesn't answer my audit problem.",
+  "objection": "Adding a new vendor with a $12,000 fee while I'm told to cut supplier count, plus a full third-party risk review of a new system holding our contractor data, for something our MSP claims to cover.",
+  "would_change_my_mind": "Proof it blocks a contractor at the tenure limit across every supplier, and that it can replace the MSP's system so total spend goes down, with security attestation in hand.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

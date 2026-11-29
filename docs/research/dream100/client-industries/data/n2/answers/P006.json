@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My real leak is temps billed who never badged in, and this checks invoices against a signed week, not against my badge or gate data. Papers and screening are the agency's job, so I'm not paying $12,000 a year to do their checking for them.",
+  "objection": "A signed timesheet doesn't prove anyone was on my floor. If it doesn't tie to badge-in records and forklift certs, it's another system my supervisors have to sign off on during peak.",
+  "would_change_my_mind": "Invoices held automatically against our badge or time-clock punches, plus proof of forklift certification per temp, with no platform fee during a peak-season pilot.",
+  "price_too_cheap": 2,
+  "price_cheap": 6,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

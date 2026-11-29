@@ -1,0 +1,13 @@
+{
+  "id": "P068",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I sign every invoice and payroll run myself, and nothing here tells me it talks to my accounting system or my payroll provider. A 'payroll file' I have to carry over by hand is just another spreadsheet for me to check.",
+  "objection": "Does it really connect to our accounting and payroll provider, or am I re-keying everything and trusting a new tool with 150 contractors' money?",
+  "would_change_my_mind": "Seeing it push approved invoices into my accounting system and a payroll file my provider accepts, on my own data, during the free 60 days with someone I can call.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

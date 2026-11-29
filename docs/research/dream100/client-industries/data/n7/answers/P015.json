@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Nothing here says it can hold CUI or pass our security review, and I'm not swapping systems mid-contract and inviting an audit question. It also says nothing about SCA wage determinations, which is what I actually check every week.",
+  "objection": "No FedRAMP or CMMC posture stated, so it can't touch program data for months, if ever.",
+  "would_change_my_mind": "A documented CMMC/FedRAMP-level security posture plus SCA wage determination checks, piloted at the start of a new contract rather than mid-stream.",
+  "price_too_cheap": 2,
+  "price_cheap": 10,
+  "price_expensive": 40,
+  "price_too_expensive": 80
+}

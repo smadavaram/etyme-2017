@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "An unknown vendor holding every subcontractor's rates and papers would sit in security review for months before anyone could try it, and our clients already make us use their own portals for timesheets and compliance. The 60-day trial would run out before the questionnaire comes back.",
+  "objection": "No SOC 2 or penetration test I can see, and it would be one more system on top of the client portals we can't drop.",
+  "would_change_my_mind": "A SOC 2 report ready for our questionnaire, plus proof it can export the subcontractor paperwork pack an audit asks for in one week.",
+  "price_too_cheap": 2,
+  "price_cheap": 8,
+  "price_expensive": 25,
+  "price_too_expensive": 45
+}

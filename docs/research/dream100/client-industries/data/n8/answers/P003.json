@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "We already track subcontractors in our PSA and ERP, and the spreadsheet the delivery lead keeps fills the gaps. A $12,000 platform fee on top of per-contractor pricing is hard to justify for a tool that duplicates what we have.",
+  "objection": "It's another system to keep in sync with our PSA and ERP, and it doesn't speed up the background check vendor I actually wait on.",
+  "would_change_my_mind": "Proof it plugs into our existing PSA and ERP without double entry, and catches overbilled hours we are missing today.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

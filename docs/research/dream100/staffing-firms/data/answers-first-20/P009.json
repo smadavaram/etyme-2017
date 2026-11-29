@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "A missing I-9 already cost me once, and I lose every Monday chasing timesheets. Sixty days free with a spreadsheet import is cheap enough to try on one client before I decide.",
+  "objection": "At about 100 contractors that is roughly $2,000 a month plus the yearly fee, and if my clients won't approve hours in it, I'm paying for a second system on top of my old one.",
+  "would_change_my_mind": "If my three main clients refuse to log in and approve timesheets there, I would drop it after the trial.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

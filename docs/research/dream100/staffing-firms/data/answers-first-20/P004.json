@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My clients make us submit hours and invoices in their own portals, so one more record means double entry for my team. The paper checks are interesting, but I already have an ATS and payroll stack wired together and I won't rip it out on a pitch.",
+  "objection": "If the client still approves in their own system, the hours here are just a copy, and the wrong-hours invoice problem doesn't actually go away.",
+  "would_change_my_mind": "Proof it pulls approved hours from or pushes invoices into my clients' portals, plus a compliance check that catches an expiring I-9 or insurance paper before a start, shown on my own data in the 60-day trial.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

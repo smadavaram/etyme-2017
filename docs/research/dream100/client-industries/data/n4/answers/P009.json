@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My worst day is a contractor badged in with lapsed biosafety or chemical hygiene training, and this talks about I-9s and invoices, not lab training. Our spreadsheets are ugly but they work, and anything new in a GxP shop needs QA and IT sign-off before I can even try it.",
+  "objection": "It does not say it tracks site-specific training and blocks badge access until it is current, and I doubt a general staffing tool will pass our validation and security review.",
+  "would_change_my_mind": "Seeing it hold a start until biosafety and chemical hygiene training is current, with an audit trail our QA would accept.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

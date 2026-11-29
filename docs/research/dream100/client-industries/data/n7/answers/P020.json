@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our government-contract ERP and its timekeeping module are what DCAA audits; I won't add a second record of hours unless it feeds the ERP cleanly, and nothing here says it does.",
+  "objection": "SCA and Davis-Bacon wage determinations change by location and nothing here says who keeps them right, or whether it passes a DCAA timekeeping audit.",
+  "would_change_my_mind": "Proof it integrates with our ERP timekeeping and keeps SCA/Davis-Bacon wage determinations current, with a peer contractor using it.",
+  "price_too_cheap": 2,
+  "price_cheap": 10,
+  "price_expensive": 40,
+  "price_too_expensive": 80
+}

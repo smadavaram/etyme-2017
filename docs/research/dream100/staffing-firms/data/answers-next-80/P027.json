@@ -1,0 +1,13 @@
+{
+  "id": "P027",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My spreadsheets and email work well enough for 40-odd contractors, and nothing here says it plugs into our accounting software or payroll provider. If I still have to re-key everything into our accounting software and the payroll provider, it's just another system to babysit.",
+  "objection": "Does it actually connect to our accounting and payroll provider, or is the 'payroll file' something I download and upload by hand?",
+  "would_change_my_mind": "Seeing a named, working sync with our accounting system and payroll provider in the free trial, plus a peer firm my size running on it.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

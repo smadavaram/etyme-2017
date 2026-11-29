@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My clients make my contractors file time in their own portals anyway, so this would be one more place to enter the same week. Moving off our back-office system is a project I keep putting off, and a 60-day trial does not change that.",
+  "objection": "If my clients still approve hours in their own systems, I end up double-entering and reconciling two records, which is exactly the mess I have now.",
+  "would_change_my_mind": "Proof it pulls approved hours from my clients' portals and hands my payroll provider the exact file it already takes, with someone doing the migration for me.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "My audit finding was a missing GMP and SOP training record, and that record has to live in our validated quality system. A second place holding training papers is a second source of truth, and an inspector will ask which one is right.",
+  "objection": "Our quality system already holds SOP read-and-understand records; we cannot have two sources. And nothing here says it is validated for GxP or meets Part 11.",
+  "would_change_my_mind": "Proof it reads training status from our quality system instead of storing its own copy, plus a validation package I can hand to QA.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "My mandate this year is fewer suppliers and lower markup, and a $12,000 platform fee on top of per-head charges is new spend I'd have to defend. I'd only look if it proves it tracks plant certs like forklift cards, not just generic papers.",
+  "objection": "Temps churn every few weeks; if my staffing suppliers don't keep the record current, it's just another stale system and I still learn about expired certifications from an incident report.",
+  "would_change_my_mind": "A pilot at one plant showing it blocked a temp with an expired OSHA forklift certification and caught overbilled hours that pay for the fee.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

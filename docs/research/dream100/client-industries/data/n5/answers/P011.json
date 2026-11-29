@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Contractor spend lives in our ERP and its procurement module; a separate record is shadow IT and IT will kill it. And it says nothing about TWIC, OQ or safety training, which is my actual problem.",
+  "objection": "Each plant and field office runs contractors its own way; one more system outside the ERP will not stick, and I cannot see that it tracks a person's credentials across suppliers.",
+  "would_change_my_mind": "Proof it feeds our ERP both ways and flags a worker's expired TWIC or safety credential when he comes back through a different supplier.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

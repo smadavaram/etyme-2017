@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP already gives us a report and owns the supplier side, so adding another platform means a second system to fight over. The tenure and paper checks hit my real pain, but nothing here says it works alongside the MSP we have.",
+  "objection": "I can't tell if this replaces my MSP's tool or sits on top of it, and I won't make plant managers and five suppliers learn another system just to fix a headcount report.",
+  "would_change_my_mind": "Seeing it show who is on site today and who is close to a co-employment tenure limit across all suppliers, fed from what my MSP already has, without my plants doing new data entry.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

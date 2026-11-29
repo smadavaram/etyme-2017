@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Our time and attendance system already captures temp punches, and nothing here says it passes our security questionnaire or supports SSO. I can't put worker data into a new vendor until IT clears it, so this sits in the queue.",
+  "objection": "No word on SSO or security attestation, and I don't see how it handles my real problem: a temp on site two years through one agency, and tenure across sites.",
+  "would_change_my_mind": "A completed security questionnaire with SSO, plus proof it reads our existing time punches and flags long-tenure temps across agencies.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

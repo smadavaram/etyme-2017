@@ -1,0 +1,13 @@
+{
+  "id": "P045",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "My spreadsheet works and I see every number myself. I am not handing my payroll file and contractor bank details to a vendor I never heard of, even free for 60 days.",
+  "objection": "Who are these people, where does my data live, and what happens to my payroll records if they fold next year? No audit report, no references from firms my size.",
+  "would_change_my_mind": "A security attestation plus two staffing owners my size who have run real payroll cycles on it for a year and will take my call.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

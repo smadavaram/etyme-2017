@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Agency labor is a small slice next to our subs, and labor already runs through job costing and payroll in our construction ERP. Another system means a second entry and a $12,000 fee for a sideline spend.",
+  "objection": "It doesn't live in my ERP, so my field staff and payroll would double-key every week, and nothing here says it knows TWIC or craft certs.",
+  "would_change_my_mind": "A proven two-way feed into our construction ERP's job costing, plus site-specific checks like TWIC that stop a worker before he shows up at the gate.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The three-way match and holding bad invoices is exactly my pain, and the license that lapsed mid-job still stings. But I'm the AP clerk, I don't sign a $12,000 platform fee, and if supers won't sign weeks in it the match never happens.",
+  "objection": "Our crews and supers will not use another app in the field, so the signed week it depends on never shows up.",
+  "would_change_my_mind": "Proof supers can approve a week from a text or email link with no app, plus OSHA card and certified payroll checks built in.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 45
+}

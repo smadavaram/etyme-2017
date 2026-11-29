@@ -1,0 +1,13 @@
+{
+  "id": "P040",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My spreadsheet and month-end reconciliation work, and I see every number myself. Paying about $1,000 a month to move forty contractors onto a new system I have to trust is not something I do in a normal week.",
+  "objection": "If the invoice is drafted from approved hours by software, I still have to check it, so I pay for a tool and keep doing the work. And getting my clients to approve timesheets in yet another portal is a fight I don't want.",
+  "would_change_my_mind": "Seeing it reconcile one of my real month-ends against my spreadsheet with zero differences, and my biggest client agreeing to approve hours in it.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

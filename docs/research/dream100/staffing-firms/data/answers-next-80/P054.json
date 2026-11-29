@@ -1,0 +1,13 @@
+{
+  "id": "P054",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The paper check gets my attention, because a missing I-9 has cost me before. But our timesheets, invoicing and payroll provider work today, and moving 40 contractors onto a new system I heard about at a lunch is not something I do in a normal week.",
+  "objection": "Switching risk. If the import or the timesheet flow goes wrong during a payroll cycle, my contractors and my clients feel it, and I am the one on the phone.",
+  "would_change_my_mind": "A peer firm my size telling me it caught an expired insurance paper or I-9 before an audit, plus somebody setting up the import for me so the trial costs my team no time.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

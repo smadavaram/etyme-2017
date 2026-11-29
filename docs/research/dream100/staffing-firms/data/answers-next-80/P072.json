@@ -1,0 +1,13 @@
+{
+  "id": "P072",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "The month-end reconciliation pain is real, but moving clients, contractors and their weeks over right now is more work than I can take on. I'd also need my clients to approve hours inside it, and I can't make them.",
+  "objection": "My clients have to change how they approve timesheets for this to work, and if they won't, I've just added a second system on top of my spreadsheet.",
+  "would_change_my_mind": "A peer firm my size telling me they moved over in a week and their clients actually approved in it.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

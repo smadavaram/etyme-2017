@@ -1,0 +1,13 @@
+{
+  "id": "P029",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "My first thought is that we're too small for this. But a missing I-9 has burned me before, and I lose every Monday chasing timesheets, so a free 60 days costs me nothing to try. I'll start the trial, but I'm not committing to pay yet.",
+  "objection": "With about 40 contractors that's roughly $880 a month, over $10,000 a year. And if my three clients won't approve timesheets in it, I'm still chasing them by email and paying for a second system.",
+  "would_change_my_mind": "If my clients refuse to approve hours in it during the trial, I walk away.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}
