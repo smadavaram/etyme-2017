@@ -44,16 +44,21 @@ Pax: these are mechanics inside his Nov 28 rulings, so they are his to
 answer, not escalations. Payouts are not gated on anything further from
 the owner.
 
-1. **Refunded receipts and the 12 months:** "the 40% window is calendar
-   time from the first paid month — it keeps counting. A refund reduces
-   commission through the negative balance (ruling 3); it does not pause
-   or extend the window." OPEN POINT, raised back to Pax the same day:
-   the engine as built counts PAID months (a month nobody paid for does
-   not use up the 40%), from ruling 1 ("a full 12 paid months at 40%").
-   Calendar time from the first paid month would count an unpaid month
-   too. Which one stands is waiting on Pax; the engine is unchanged.
+1. **Refunded receipts and the 12 months:** a refunded receipt keeps its
+   count. The count is stamped at payment and never revised (forward-only,
+   per the corrections ruling); the refunded commission is recovered
+   through the negative balance, not by un-counting the month. As built.
 2. **Multi-month receipts:** spread evenly across the months the payment
    covers, the same principle as the platform-fee ruling. As built.
 3. **Self-firm check:** once, at payment. Commission exists only at
    payment, and attribution stays immutable as recorded at activation.
    As built.
+
+## Pax's correction: paid months, as built (2026-11-29)
+
+"The 40% window is paid-months counting, as built." The affiliate earns
+40% on each of the first 12 months the tenant actually pays, and 20% from
+the 13th paid month onward. Paid months are counted, not calendar months;
+a month the tenant does not pay consumes nothing. Pax's earlier "calendar
+time keeps counting" wording is withdrawn. The deploy hold on this point
+is released.
