@@ -66,7 +66,7 @@ test('Etyme staff record a subscription payment, and the sentence, the paid-thro
   await shot(page, 's02-after-save.png')
   // 2. The record, on reload.
   await page.reload()
-  await expect.soft(subRow(), 'the table names the same last paid day the sentence did').toContainText('Paid through 2026-11-30')
+  await expect(subRow(), 'the table names the same last paid day the sentence did').toContainText('Paid through 2026-11-30')
   // 3. The row.
   const rows = await db.subscriptionReceipt.findMany({ where: { tenantCompanyId: s.tenant }, orderBy: { createdAt: 'desc' } })
   expect(rows).toHaveLength(Number(s.receiptsBefore) + 1)
@@ -88,7 +88,7 @@ test('the Owner reads Your Etyme plan in Settings with the same paid-through day
   await page.goto('/dashboard/settings')
   const plan = page.locator('main')
   await expect(plan).toContainText('Your Etyme plan', { timeout: 30_000 })
-  await expect.soft(plan, 'the Owner reads the same last paid day the staff sentence said').toContainText('Paid through 2026-11-30')
+  await expect(plan, 'the Owner reads the same last paid day the staff sentence said').toContainText('Paid through 2026-11-30')
   await page.getByText('Your Etyme plan', { exact: true }).scrollIntoViewIfNeeded()
   await shot(page, 's04-settings-plan.png')
   const [doc] = await Promise.all([page.waitForEvent('popup'), plan.getByRole('link', { name: 'Open your statement' }).click()])
