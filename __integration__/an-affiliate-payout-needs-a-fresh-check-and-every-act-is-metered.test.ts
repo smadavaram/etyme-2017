@@ -56,12 +56,12 @@ describe('an affiliate payout and the metering of every affiliate act', () => {
       await setPayoutDetails(affId, { bankName: 'Example Bank', accountName: 'Pay Referrer', accountNumber: '000987654321' }, staff, ENV)
       tenantId = (await prisma.company.create({ data: { name: 'Payout Tenant', slug: 'payout-tenant', kind: 'CLIENT' } })).id
       await activateTenant({ tenantCompanyId: tenantId, code: affCode, activatedAt: D('2026-12-15') }, staff)
-      await markSubscriptionPaid({ tenantCompanyId: tenantId, periodStart: D('2027-02-14'), periodEnd: D('2027-03-14'), contractorCents: 10000, platformFeeCents: 0, paidAt: D('2027-03-01'), reason: 'Bank file matched' }, staff, NOW)
+      await markSubscriptionPaid({ tenantCompanyId: tenantId, periodStart: D('2027-02-14'), periodEnd: D('2027-03-14'), contractorCents: 20000, platformFeeCents: 0, paidAt: D('2027-03-01'), reason: 'Bank file matched' }, staff, NOW)
       await closeStatement({ affiliateId: affId, month: '2027-03' }, staff, D('2027-04-02'))
       const d = await draftPayout({ month: '2027-03' }, staff)
       if (!d.ok) throw new Error(d.says)
       batchA = d.batchId
-      await markSubscriptionPaid({ tenantCompanyId: tenantId, periodStart: D('2027-03-14'), periodEnd: D('2027-04-14'), contractorCents: 10000, platformFeeCents: 0, paidAt: D('2027-04-05'), reason: 'Bank file matched' }, staff, D('2027-04-10'))
+      await markSubscriptionPaid({ tenantCompanyId: tenantId, periodStart: D('2027-03-14'), periodEnd: D('2027-04-14'), contractorCents: 20000, platformFeeCents: 0, paidAt: D('2027-04-05'), reason: 'Bank file matched' }, staff, D('2027-04-10'))
       await closeStatement({ affiliateId: affId, month: '2027-04' }, staff, D('2027-05-02'))
       const d2 = await draftPayout({ month: '2027-04' }, staff)
       if (!d2.ok) throw new Error(d2.says)

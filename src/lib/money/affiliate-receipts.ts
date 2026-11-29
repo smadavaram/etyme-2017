@@ -12,7 +12,7 @@
  */
 import type { PrismaClient } from '@prisma/client'
 import { prisma as defaultDb } from '@/lib/db'
-import { accrualOf, clawbackOf, selfReferral, statementMonthOf } from './affiliate-commission'
+import { accrualOf, clawbackOf, monthsCovered, selfReferral, sliceStatementMonth, statementMonthOf } from './affiliate-commission'
 import { meterActs } from './affiliate-metering'
 import { classEarns, hasAttestation } from './affiliate-class'
 import { effectiveAffiliate, reasonOk, type Actor, type AffiliateAct, type Refused } from './affiliate-registry'
@@ -76,12 +76,20 @@ export async function markSubscriptionPaid(
         return { ok: true as const, receiptId: receipt.id, commissionCents: null, commissionNote: byClass.says, acts }
       }
     }
-    const a = accrualOf({ activatedAt: eff.activatedAt, periodStart: i.periodStart, contractorCents: i.contractorCents, platformFeeCents: i.platformFeeCents })
+    // Record 140: the forty runs for twelve paid months from the first paid month, so a receipt is rated by the months paid before it.
+    const earlier = await tx.subscriptionReceipt.findMany({ where: { tenantCompanyId: company.id, periodStart: { lt: i.periodStart }, id: { not: receipt.id } }, select: { periodStart: true, periodEnd: true } })
+    const paidMonthsBefore = earlier.reduce((n, r) => n + monthsCovered(r.periodStart, r.periodEnd), 0)
+    const a = accrualOf({ paidMonthsBefore, periodStart: i.periodStart, periodEnd: i.periodEnd, contractorCents: i.contractorCents, platformFeeCents: i.platformFeeCents })
     if (!a.ok) return { ok: true as const, receiptId: receipt.id, commissionCents: null, commissionNote: a.says, acts }
-    await tx.affiliateCommissionEntry.create({
-      data: { affiliateId: eff.affiliateId, attributionId: eff.attributionId, tenantCompanyId: company.id, kind: 'EARNED', sourceKey: `receipt:${receipt.id}`, receiptId: receipt.id, basisCents: a.basisCents, rateBp: a.rateBp, commissionCents: a.commissionCents, monthFromActivation: a.monthFromActivation, statementMonth: statementMonthOf(now) },
-    })
-    await done({ action: 'COMMISSION_ACCRUED', recordType: 'AffiliateCommissionEntry', recordId: `receipt:${receipt.id}`, summary: `Commission of ${a.commissionCents} cents accrued at ${a.rateBp / 100}% of ${a.basisCents} cents (month ${a.monthFromActivation}).`, personId: actor.personId })
+    // A receipt covering several months earns a month at a time: one row per month, each in its own month's statement. The first keeps receipt:<id>.
+    for (const sl of a.slices) {
+      await tx.affiliateCommissionEntry.create({
+        data: { affiliateId: eff.affiliateId, attributionId: eff.attributionId, tenantCompanyId: company.id, kind: 'EARNED', sourceKey: sl.monthIndex === 0 ? `receipt:${receipt.id}` : `receipt:${receipt.id}:m${sl.monthIndex + 1}`, receiptId: receipt.id, basisCents: sl.basisCents, rateBp: sl.rateBp, commissionCents: sl.commissionCents, monthFromActivation: sl.paidMonth, statementMonth: sliceStatementMonth(sl.sliceStart, now) },
+      })
+    }
+    const first = a.slices[0]
+    const spread = a.slices.length > 1 ? ` across ${a.slices.length} months, a month at a time (paid months ${first.paidMonth} to ${a.slices[a.slices.length - 1].paidMonth})` : ` at ${first.rateBp / 100}% (paid month ${first.paidMonth})`
+    await done({ action: 'COMMISSION_ACCRUED', recordType: 'AffiliateCommissionEntry', recordId: `receipt:${receipt.id}`, summary: `Commission of ${a.commissionCents} cents accrued on ${a.basisCents} cents${spread}, rounded down to the cent.`, personId: actor.personId })
     return { ok: true as const, receiptId: receipt.id, commissionCents: a.commissionCents, commissionNote: null, acts }
   })
 }
@@ -112,19 +120,34 @@ export async function markReversal(
     })
     const acts: AffiliateAct[] = await meterActs(tx, [{ action: 'SUBSCRIPTION_REVERSED', recordType: 'SubscriptionReceiptReversal', recordId: reversal.id, summary: `A ${i.kind.toLowerCase()} was recorded against a subscription receipt: ${i.reason.trim()}`, personId: actor.personId, heldAs: 'Etyme staff', tenantCompanyId: receipt.tenantCompanyId }])
 
-    const earned = await tx.affiliateCommissionEntry.findUnique({ where: { sourceKey: `receipt:${receipt.id}` } })
-    if (!earned) return { ok: true as const, reversalId: reversal.id, clawbackCents: 0, acts }
-    const clawedBefore = (await tx.affiliateCommissionEntry.findMany({ where: { receiptId: receipt.id, kind: 'CLAWBACK' } })).reduce((s, e) => s - e.commissionCents, 0)
-    const c = clawbackOf({
-      earnedCents: earned.commissionCents, receiptBasisCents: earned.basisCents,
-      reversedBasisBeforeCents: prevContractor + prevFee, clawedBeforeCents: clawedBefore,
-      reversalBasisCents: i.contractorCents + i.platformFeeCents,
-    })
-    if (!c.ok) throw new Error(c.says)
-    await tx.affiliateCommissionEntry.create({
-      data: { affiliateId: earned.affiliateId, attributionId: earned.attributionId, tenantCompanyId: earned.tenantCompanyId, kind: 'CLAWBACK', sourceKey: `reversal:${reversal.id}`, receiptId: receipt.id, reversalId: reversal.id, basisCents: -(i.contractorCents + i.platformFeeCents), rateBp: earned.rateBp, commissionCents: -c.clawbackCents, monthFromActivation: earned.monthFromActivation, statementMonth: statementMonthOf(now) },
-    })
-    acts.push(...(await meterActs(tx, [{ action: 'COMMISSION_CLAWED_BACK', recordType: 'AffiliateCommissionEntry', recordId: `reversal:${reversal.id}`, summary: `Commission of ${c.clawbackCents} cents was clawed back.`, personId: actor.personId, heldAs: 'Etyme staff', tenantCompanyId: receipt.tenantCompanyId }])))
+    // What each affiliate holds on this receipt: its month rows and any rows a correction moved to it, less what refunds already took back.
+    const rows = await tx.affiliateCommissionEntry.findMany({ where: { receiptId: receipt.id }, orderBy: { createdAt: 'asc' } })
+    const held = new Map<string, { earned: number; clawed: number; row: (typeof rows)[number] }>()
+    for (const r of rows) {
+      const h = held.get(r.affiliateId) ?? { earned: 0, clawed: 0, row: r }
+      if (r.reversalId) h.clawed -= r.commissionCents
+      else h.earned += r.commissionCents
+      held.set(r.affiliateId, h)
+    }
+    if (held.size === 0) return { ok: true as const, reversalId: reversal.id, clawbackCents: 0, acts }
+    const receiptBasis = receipt.contractorCents + receipt.platformFeeCents
+    let total = 0
+    for (const [affiliateId, h] of held) {
+      const c = clawbackOf({
+        earnedCents: Math.max(0, h.earned), receiptBasisCents: receiptBasis,
+        reversedBasisBeforeCents: prevContractor + prevFee, clawedBeforeCents: h.clawed,
+        reversalBasisCents: i.contractorCents + i.platformFeeCents,
+      })
+      if (!c.ok) throw new Error(c.says)
+      if (c.clawbackCents === 0 && held.size > 1) continue
+      // A refund after payout is a negative row: it is carried against later payouts, never collected (record 140).
+      await tx.affiliateCommissionEntry.create({
+        data: { affiliateId, attributionId: h.row.attributionId, tenantCompanyId: h.row.tenantCompanyId, kind: 'CLAWBACK', sourceKey: held.size === 1 ? `reversal:${reversal.id}` : `reversal:${reversal.id}:${affiliateId}`, receiptId: receipt.id, reversalId: reversal.id, basisCents: -(i.contractorCents + i.platformFeeCents), rateBp: h.row.rateBp, commissionCents: -c.clawbackCents, monthFromActivation: h.row.monthFromActivation, statementMonth: statementMonthOf(now) },
+      })
+      total += c.clawbackCents
+    }
+    const c = { clawbackCents: total }
+    acts.push(...(await meterActs(tx, [{ action: 'COMMISSION_CLAWED_BACK', recordType: 'AffiliateCommissionEntry', recordId: `reversal:${reversal.id}`, summary: `Commission of ${c.clawbackCents} cents was taken back. It is carried against later payouts and never collected.`, personId: actor.personId, heldAs: 'Etyme staff', tenantCompanyId: receipt.tenantCompanyId }])))
     return { ok: true as const, reversalId: reversal.id, clawbackCents: c.clawbackCents, acts }
   })
 }

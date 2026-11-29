@@ -107,12 +107,12 @@ describe('affiliates on a real database', () => {
     expect(await prisma.affiliateCommissionEntry.count({ where: { affiliateId: aff } })).toBe(0)
   })
 
-  it('earns 40 percent to the cent on a paid month-2 receipt and moves paidThrough in the same act', async () => {
+  it('earns 40 percent to the cent on the first paid month, though it is month 2 from activation, and moves paidThrough in the same act', async () => {
     const r = await markSubscriptionPaid({ tenantCompanyId: t1, periodStart: D('2027-02-14'), periodEnd: D('2027-03-14'), contractorCents: 29985, platformFeeCents: 100000, paidAt: D('2027-03-01'), reference: 'WIRE-1', reason: 'Bank file matched' }, staff, NOW)
     expect(r).toMatchObject({ ok: true, commissionCents: 51994 })
     receiptId = (r as { receiptId: string }).receiptId
     const e = await prisma.affiliateCommissionEntry.findUniqueOrThrow({ where: { sourceKey: `receipt:${receiptId}` } })
-    expect(e).toMatchObject({ basisCents: 129985, rateBp: 4000, monthFromActivation: 2, commissionCents: 51994, statementMonth: '2027-03' })
+    expect(e).toMatchObject({ basisCents: 129985, rateBp: 4000, monthFromActivation: 1, commissionCents: 51994, statementMonth: '2027-03' })
     expect((await prisma.company.findUniqueOrThrow({ where: { id: t1 } })).paidThrough?.toISOString()).toBe('2027-03-14T00:00:00.000Z')
   })
 
@@ -122,9 +122,9 @@ describe('affiliates on a real database', () => {
     expect(await prisma.affiliateCommissionEntry.count({ where: { receiptId } })).toBe(1)
   })
 
-  it('earns 20 percent on a receipt from month 13 counted from activation', async () => {
+  it('still earns 40 percent a year after activation when it is only the second paid month (record 140)', async () => {
     const r = await markSubscriptionPaid({ tenantCompanyId: t1, periodStart: D('2028-01-15'), periodEnd: D('2028-02-15'), contractorCents: 29985, platformFeeCents: 0, paidAt: D('2028-01-20'), reason: 'Bank file matched' }, staff, D('2028-01-25'))
-    expect(r).toMatchObject({ ok: true, commissionCents: 5997 })
+    expect(r).toMatchObject({ ok: true, commissionCents: 11994 })
   })
 
   it('claws back exactly what the receipt paid when it is fully refunded, as a negative row', async () => {
@@ -146,8 +146,8 @@ describe('affiliates on a real database', () => {
     expect((await correctAttribution({ tenantCompanyId: t1, toAffiliateId: b.affiliateId, reason: 'Introduction was Third’s' }, nobody)).ok).toBe(false)
     expect((await correctAttribution({ tenantCompanyId: t1, toAffiliateId: b.affiliateId, reason: 'Introduction was Third’s' }, staff)).ok).toBe(true)
     expect((await prisma.affiliateAttribution.findUniqueOrThrow({ where: { tenantCompanyId: t1 } })).affiliateId).toBe(aff)
-    const r = await markSubscriptionPaid({ tenantCompanyId: t1, periodStart: D('2027-03-14'), periodEnd: D('2027-04-14'), contractorCents: 10000, platformFeeCents: 0, paidAt: D('2027-03-09'), reason: 'Bank file matched' }, staff, NOW)
-    expect(r).toMatchObject({ ok: true, commissionCents: 4000 })
+    const r = await markSubscriptionPaid({ tenantCompanyId: t1, periodStart: D('2027-03-14'), periodEnd: D('2027-04-14'), contractorCents: 20000, platformFeeCents: 0, paidAt: D('2027-03-09'), reason: 'Bank file matched' }, staff, NOW)
+    expect(r).toMatchObject({ ok: true, commissionCents: 8000 })
     expect((await prisma.affiliateCommissionEntry.findFirstOrThrow({ where: { receiptId: (r as { receiptId: string }).receiptId } })).affiliateId).toBe(b.affiliateId)
   })
 
@@ -179,7 +179,7 @@ describe('affiliates on a real database', () => {
     it('refuses to approve a payout without a verified Owner, then without a fresh second check, and only ever writes a file', async () => {
       const d = await draftPayout({ month: '2027-03' }, staff)
       if (!d.ok) throw new Error(d.says)
-      expect(d).toMatchObject({ totalCents: 4000, items: 1 })
+      expect(d).toMatchObject({ totalCents: 8000, items: 1 })
       const waits = await approvePayout({ batchId: d.batchId, gate: { ok: false, says: 'Paying a firm waits until Etyme has a verified Owner.', href: '/x', step: 'OWNERSHIP' }, check: await spentCheck('owner-1', d.batchId) }, { personId: 'owner-1', staff: false }, NOW)
       expect(waits.ok).toBe(false)
       const noCheck = await approvePayout({ batchId: d.batchId, gate: { ok: true }, check: null }, { personId: 'owner-1', staff: false }, NOW)
@@ -190,7 +190,7 @@ describe('affiliates on a real database', () => {
       expect((await approvePayout({ batchId: d.batchId, gate: { ok: true }, check: await spentCheck('owner-1', d.batchId) }, { personId: 'owner-1', staff: false }, NOW)).ok).toBe(true)
       const f = await issuePayoutFile(d.batchId, staff, D('2027-04-03'))
       if (!f.ok) throw new Error(f.says)
-      expect(f.csv).toContain('40.00')
+      expect(f.csv).toContain('80.00')
       expect(f.csv).toContain('6789')
       expect(f.csv).not.toContain('000123456789')
       expect(f.csv).toContain('ETY-AFF-')
@@ -208,9 +208,9 @@ describe('affiliates on a real database', () => {
     it('carries a clawback after payout into the next statement as a negative balance', async () => {
       const b = await prisma.affiliate.findFirstOrThrow({ where: { name: 'Third Referrer' } })
       const rec = await prisma.subscriptionReceipt.findFirstOrThrow({ where: { tenantCompanyId: t1, periodStart: D('2027-03-14') } })
-      await markReversal({ receiptId: rec.id, kind: 'CHARGEBACK', contractorCents: 10000, platformFeeCents: 0, reason: 'Card chargeback', reversedAt: D('2027-04-06') }, staff, D('2027-04-10'))
+      await markReversal({ receiptId: rec.id, kind: 'CHARGEBACK', contractorCents: 20000, platformFeeCents: 0, reason: 'Card chargeback', reversedAt: D('2027-04-06') }, staff, D('2027-04-10'))
       const s = await closeStatement({ affiliateId: b.id, month: '2027-04' }, staff, D('2027-05-02'))
-      expect(s).toMatchObject({ ok: true, netCents: -4000 })
+      expect(s).toMatchObject({ ok: true, netCents: -8000 })
     })
   })
 

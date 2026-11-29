@@ -105,7 +105,8 @@ describe('Etyme is its own first tenant', () => {
       await setPayoutDetails(affiliateId, { bankName: 'Example Bank', accountName: 'Zero Referrer', accountNumber: '000987654321' }, staff, ENV)
       tenant = await shell('Zero Tenant', 'zero-tenant', 'CLIENT')
       await activateTenant({ tenantCompanyId: tenant, code: a.code, activatedAt: D('2026-12-15') }, staff)
-      await markSubscriptionPaid({ tenantCompanyId: tenant, periodStart: D('2027-02-14'), periodEnd: D('2027-03-14'), contractorCents: 10000, platformFeeCents: 0, paidAt: D('2027-03-01'), reason: 'Bank file matched' }, staff, D('2027-03-10'))
+      // 20,000 cents earns $80, over the $50 payout minimum (record 140).
+      await markSubscriptionPaid({ tenantCompanyId: tenant, periodStart: D('2027-02-14'), periodEnd: D('2027-03-14'), contractorCents: 20000, platformFeeCents: 0, paidAt: D('2027-03-01'), reason: 'Bank file matched' }, staff, D('2027-03-10'))
     })
 
     it('registering an affiliate is a row on Etyme’s own tenant, under the affiliate agent key, naming who did it', async () => {

@@ -14,7 +14,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { prisma as defaultDb } from '@/lib/db'
 import { bankAccountToWrite } from '@/lib/sensitive'
-import { selfReferral, monthFromActivation } from './affiliate-commission'
+import { selfReferral, monthFromActivation, statementMonthOf } from './affiliate-commission'
 import { meterActs } from './affiliate-metering'
 
 type Db = PrismaClient | Prisma.TransactionClient
@@ -189,12 +189,20 @@ export async function activateTenant(
   return db.$transaction((tx) => writeActivation(tx, { tenantCompanyId: i.tenantCompanyId, code: i.code, source: i.source ?? 'CODE', activatedAt: i.activatedAt ?? new Date(), byPersonId: actor.personId, heldAs: 'Etyme staff' }))
 }
 
-/** A correction is a new row with a reason and never an edit. It moves commission from the day it is written; entries already made stay. */
+/**
+ * A correction is a new row with a reason and never an edit (record 140:
+ * forward only). It moves commission from the day it is written; every
+ * entry already made stays as it was. The months of a yearly fee still to
+ * come (rows dated in a later statement month) follow the correction: each
+ * is moved by two new rows, one taking it off the old holder and one giving
+ * it to the new one (none where it goes back to the house).
+ */
 export async function correctAttribution(
   i: { tenantCompanyId: string; toAffiliateId: string | null; reason: string },
   actor: Actor,
   db: PrismaClient = defaultDb,
-): Promise<{ ok: true; correctionId: string; acts: AffiliateAct[] } | Refused> {
+  at: Date = new Date(),
+): Promise<{ ok: true; correctionId: string; movedCents: number; acts: AffiliateAct[] } | Refused> {
   if (!actor.staff) return { ok: false, says: NEEDS_STAFF }
   if (!reasonOk(i.reason)) return { ok: false, says: NEEDS_REASON }
   return db.$transaction(async (tx) => {
@@ -208,7 +216,28 @@ export async function correctAttribution(
     const row = await tx.affiliateAttributionCorrection.create({
       data: { attributionId: now.attributionId, tenantCompanyId: i.tenantCompanyId, fromAffiliateId: now.affiliateId, toAffiliateId: i.toAffiliateId, reason: i.reason.trim(), correctedByPersonId: actor.personId },
     })
-    return { ok: true as const, correctionId: row.id, acts: await meterActs(tx, [{ action: 'ATTRIBUTION_CORRECTED', recordType: 'AffiliateAttribution', recordId: now.attributionId, summary: `Attribution was corrected: ${i.reason.trim()}`, personId: actor.personId, heldAs: 'Etyme staff', tenantCompanyId: i.tenantCompanyId }]) }
+    let movedCents = 0
+    if (now.affiliateId) {
+      const thisMonth = statementMonthOf(at)
+      const ahead = await tx.affiliateCommissionEntry.findMany({ where: { tenantCompanyId: i.tenantCompanyId, affiliateId: now.affiliateId, statementMonth: { gt: thisMonth } }, orderBy: { createdAt: 'asc' } })
+      const net = new Map<string, { cents: number; basis: number; row: (typeof ahead)[number] }>()
+      for (const e of ahead) {
+        const k = `${e.receiptId}|${e.statementMonth}`
+        const n = net.get(k) ?? { cents: 0, basis: 0, row: e }
+        n.cents += e.commissionCents
+        n.basis += e.basisCents
+        net.set(k, n)
+      }
+      for (const [, n] of net) {
+        if (n.cents <= 0) continue
+        const e = n.row
+        const base = { attributionId: e.attributionId, tenantCompanyId: e.tenantCompanyId, receiptId: e.receiptId, rateBp: e.rateBp, monthFromActivation: e.monthFromActivation, statementMonth: e.statementMonth }
+        await tx.affiliateCommissionEntry.create({ data: { ...base, affiliateId: now.affiliateId, kind: 'CLAWBACK', sourceKey: `move:${row.id}:${e.id}:out`, basisCents: -n.basis, commissionCents: -n.cents } })
+        if (i.toAffiliateId) await tx.affiliateCommissionEntry.create({ data: { ...base, affiliateId: i.toAffiliateId, kind: 'EARNED', sourceKey: `move:${row.id}:${e.id}:in`, basisCents: n.basis, commissionCents: n.cents } })
+        movedCents += n.cents
+      }
+    }
+    return { ok: true as const, correctionId: row.id, movedCents, acts: await meterActs(tx, [{ action: 'ATTRIBUTION_CORRECTED', recordType: 'AffiliateAttribution', recordId: now.attributionId, summary: `Attribution was corrected: ${i.reason.trim()}`, personId: actor.personId, heldAs: 'Etyme staff', tenantCompanyId: i.tenantCompanyId }]) }
   })
 }
 

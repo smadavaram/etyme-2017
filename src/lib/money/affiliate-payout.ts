@@ -3,7 +3,8 @@
  *
  * A month's statement is made from the affiliate's ledger entries and is
  * written once. A negative month is carried into the next one: a clawback
- * after payout is taken off later pay, never collected. A payout is a
+ * after payout is taken off later pay, never collected, and a balance under
+ * $50 rolls forward the same way (record 140). A payout is a
  * list that leaves as a file for the client's own bank, and it waits for
  * a verified Owner and a fresh second check. Nothing here pays anyone,
  * and the sealed account number is never read: the file carries the bank,
@@ -14,7 +15,7 @@
 import { createHash, randomBytes } from 'crypto'
 import type { PrismaClient } from '@prisma/client'
 import { prisma as defaultDb } from '@/lib/db'
-import { buildStatement, statementMonthOf } from './affiliate-commission'
+import { buildStatement, meetsPayoutMinimum, PAYOUT_MINIMUM_CENTS, statementMonthOf } from './affiliate-commission'
 import { meterActs } from './affiliate-metering'
 import { csvCell, decimalAmount } from './run-file'
 import type { OwnerGate } from '@/lib/owner-gate'
@@ -88,6 +89,7 @@ export async function draftPayout(
     for (const s of statements) {
       const a = await tx.affiliate.findUniqueOrThrow({ where: { id: s.affiliateId } })
       if (s.netCents <= 0) { leftOut.push({ affiliate: a.name, why: s.netCents < 0 ? 'The month is negative; it carries into the next statement.' : 'Nothing is owed.' }); continue }
+      if (!meetsPayoutMinimum(s.netCents)) { leftOut.push({ affiliate: a.name, why: `The balance is under $${PAYOUT_MINIMUM_CENTS / 100}; it rolls forward into the next statement.` }); continue }
       if (await tx.affiliatePayoutItem.findUnique({ where: { statementId: s.id }, select: { id: true } })) { leftOut.push({ affiliate: a.name, why: 'This statement is already in a payout.' }); continue }
       const newer = await tx.affiliateStatement.findFirst({ where: { affiliateId: a.id, month: { gt: i.month } }, select: { id: true } })
       if (newer) { leftOut.push({ affiliate: a.name, why: 'A later statement has taken this one over.' }); continue }

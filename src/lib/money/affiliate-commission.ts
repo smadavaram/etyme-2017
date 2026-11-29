@@ -9,19 +9,24 @@
  * or a placement; `__tests__/invariants/affiliate-isolation.test.ts`
  * fails the build if one ever does.
  *
- * The rate: 40% (4000 basis points) for months 1 to 12 counted from the
- * tenant's activation, 20% from month 13 for as long as it pays. A receipt
- * is rated by the month its period STARTS in, so a year's platform fee paid
- * at activation is a month-1 receipt and the next year's is month 13.
- * Rounded down to the cent: never more than the rate says.
+ * The rate (record 140): 40% (4000 basis points) for the tenant's first
+ * twelve PAID months, counted from its first paid month, then 20% for as
+ * long as it pays. A month nobody paid for does not use up the forty.
+ * A receipt covering several months (a yearly platform fee) earns its
+ * commission a month at a time across the months it covers, each month
+ * rated by its own paid-month number. Rounded down to the cent once, on
+ * the full payment before any tax: never more than the rate says.
  */
 
 export const AFFILIATE_TERMS = { firstYearBp: 4000, afterBp: 2000, firstYearMonths: 12 } as const
 
+/** Record 140: a payout below this rolls forward into the next statement. */
+export const PAYOUT_MINIMUM_CENTS = 5000
+
 const isCents = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0
 
 /** Whole months added to a date in UTC; a 31st lands on the last day of a shorter month. */
-function addMonthsUtc(d: Date, n: number): Date {
+export function addMonthsUtc(d: Date, n: number): Date {
   const y = d.getUTCFullYear()
   const m = d.getUTCMonth() + n
   const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
@@ -41,20 +46,56 @@ export function rateBpFor(month: number): number {
   return month <= AFFILIATE_TERMS.firstYearMonths ? AFFILIATE_TERMS.firstYearBp : AFFILIATE_TERMS.afterBp
 }
 
+/** How many months a receipt's period covers: a month or less is one; a year is twelve. */
+export function monthsCovered(periodStart: Date, periodEnd: Date): number {
+  if (!(periodEnd.getTime() > periodStart.getTime())) return 0
+  return monthFromActivation(periodStart, new Date(periodEnd.getTime() - 1)) ?? 1
+}
+
+export interface AccrualSlice { monthIndex: number; sliceStart: Date; paidMonth: number; basisCents: number; rateBp: number; commissionCents: number }
+
 export type Accrual =
-  | { ok: true; basisCents: number; rateBp: number; commissionCents: number; monthFromActivation: number }
+  | { ok: true; basisCents: number; commissionCents: number; slices: AccrualSlice[] }
   | { ok: false; says: string }
 
-/** The commission one paid receipt earns. Only the two subscription figures are read. */
-export function accrualOf(i: { activatedAt: Date; periodStart: Date; contractorCents: number; platformFeeCents: number }): Accrual {
+/**
+ * The commission one paid receipt earns, month by month. Only the two
+ * subscription figures are read. `paidMonthsBefore` is how many months the
+ * tenant's earlier receipts covered, so this receipt's first month is paid
+ * month `paidMonthsBefore + 1`. The basis is shared evenly across the
+ * months (the odd cents to the first ones), and the commission is rounded
+ * down once on the whole payment: the slices add up to exactly that.
+ */
+export function accrualOf(i: { paidMonthsBefore: number; periodStart: Date; periodEnd: Date; contractorCents: number; platformFeeCents: number }): Accrual {
   if (!isCents(i.contractorCents) || !isCents(i.platformFeeCents)) {
     return { ok: false, says: 'A subscription receipt is whole cents and never negative; no commission is worked out on anything else.' }
   }
-  const month = monthFromActivation(i.activatedAt, i.periodStart)
-  if (month === null) return { ok: false, says: 'This period starts before the tenant was activated, so no commission is worked out on it.' }
+  if (!isCents(i.paidMonthsBefore)) return { ok: false, says: 'The number of months already paid is a whole number, so no commission is worked out.' }
+  const months = monthsCovered(i.periodStart, i.periodEnd)
+  if (months === 0) return { ok: false, says: 'The period must end after it starts, so no commission is worked out on it.' }
   const basisCents = i.contractorCents + i.platformFeeCents
-  const rateBp = rateBpFor(month)
-  return { ok: true, basisCents, rateBp, commissionCents: Math.floor((basisCents * rateBp) / 10000), monthFromActivation: month }
+  const each = Math.floor(basisCents / months)
+  const odd = basisCents - each * months
+  const slices: AccrualSlice[] = []
+  let weighted = 0
+  let paidSoFar = 0
+  for (let k = 0; k < months; k++) {
+    const paidMonth = i.paidMonthsBefore + k + 1
+    const rateBp = rateBpFor(paidMonth)
+    const b = each + (k < odd ? 1 : 0)
+    weighted += b * rateBp
+    const upTo = Math.floor(weighted / 10000)
+    slices.push({ monthIndex: k, sliceStart: addMonthsUtc(i.periodStart, k), paidMonth, basisCents: b, rateBp, commissionCents: upTo - paidSoFar })
+    paidSoFar = upTo
+  }
+  return { ok: true, basisCents, commissionCents: paidSoFar, slices }
+}
+
+/** The statement a month's slice falls in: its own month, or the current one where its month has passed. */
+export function sliceStatementMonth(sliceStart: Date, now: Date): string {
+  const a = statementMonthOf(sliceStart)
+  const b = statementMonthOf(now)
+  return a > b ? a : b
 }
 
 export type Clawback = { ok: true; clawbackCents: number } | { ok: false; says: string }
@@ -93,6 +134,11 @@ export interface StatementFigures {
   carriedInCents: number
   netCents: number
   entryCount: number
+}
+
+/** Whether a positive balance is large enough to pay out (record 140); below the minimum it rolls forward. */
+export function meetsPayoutMinimum(netCents: number): boolean {
+  return Number.isInteger(netCents) && netCents >= PAYOUT_MINIMUM_CENTS
 }
 
 /**
