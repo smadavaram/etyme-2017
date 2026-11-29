@@ -62,3 +62,15 @@ the 13th paid month onward. Paid months are counted, not calendar months;
 a month the tenant does not pay consumes nothing. Pax's earlier "calendar
 time keeps counting" wording is withdrawn. The deploy hold on this point
 is released.
+
+## Payouts held again until the owner rules (Pax, 2026-11-29, later)
+
+Pax: the affiliate rulings that touch money (corrections, ended seats, and
+the three payout choices) are escalated to Sharath and not ruled by Pax;
+payouts stay gated on them until he rules. This replaces the earlier
+"mine to answer… not gated on anything further". The engine's built
+choices stand meanwhile, and approving a payout is refused, in a sentence,
+until the owner rules.
+
+Also (Pax, same note): "MCP" is taught by name only in the Complex level,
+at the step that introduces it, in plain words first, and never before.
