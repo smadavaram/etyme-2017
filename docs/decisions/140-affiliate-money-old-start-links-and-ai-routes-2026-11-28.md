@@ -37,3 +37,12 @@ Spec: ai-routes-spec-2026-11-28.md, which Pax places in the source pack.
 Agent-readable doors; Ask Etyme answering from the record on every door;
 a consent-gated MCP connector door; etyme.com first. Lane C is never
 exposed, and every agent action is ledgered and metered.
+
+## Three builder choices, escalated to the owner (Pax, 2026-11-29)
+
+Pax did not rule these; they touch money and go to Sharath. The builder's
+choices stand as built, and payouts stay gated until he rules:
+1. A refunded receipt still counts toward the 12 paid months.
+2. A receipt covering several months spreads its whole amount evenly.
+3. The rule that an affiliate never earns on its own firm is checked once,
+   when the receipt is paid.

@@ -28,3 +28,13 @@ environment. This keeps record 125's data lanes: tenant business data goes
 only to a provider under a data processing agreement, and confidential
 data never reaches the low-cost provider without the tenant's opt-in
 (record 96).
+
+## Staged, and Pax's ruling on signed-out calls (2026-11-29)
+
+Staged on the branch (6ddfe2f20): the routing table as data, read by the
+gateway per call; no caller passes an audience yet, so production routing
+is unchanged.
+
+Pax: a signed-out gateway call records its ledger row against tenant #0,
+Etyme's own tenant, the home for platform-level activity, as the
+affiliate records already are. A signed-out visitor has no company.
