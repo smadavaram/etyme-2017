@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { KIDS_MEDIUM as LEVEL, KIDS_MEDIUM_BUILDS_ON, KIDS_MEDIUM_GLOSSARY, KIDS_MEDIUM_TRY_SAMPLES } from '@/lib/training/courses/kids-medium'
 import { KIDS_SIMPLE, KIDS_SIMPLE_GLOSSARY } from '@/lib/training/courses/kids-simple'
+import { KIDS_COMPLEX } from '@/lib/training/courses/kids-complex'
 import { trackOf, lessonsOf, COURSES, VERSION } from '@/lib/training/courses/index'
 import { lessonGaps, termGaps, foundationGaps, mentionsPrice, videoSlotWords, wordsOf } from '@/lib/training/courses/shape'
 import { OPENING_CARDS, NOT_LIVE_YET } from '@/lib/training/courses/opening'
@@ -45,9 +46,9 @@ describe('Kids / student, the Medium level: its shape', () => {
   it('every lesson works without a video, and its slot reads Video coming', () => {
     for (const l of lessons) expect(videoSlotWords(l.video), l.key).toBe('Video coming')
   })
-  it('the Kids track reads Simple then Medium, and the Kids card still reads Not live yet', () => {
+  it('the Kids track reads Simple, Medium, then Complex, and the Kids card still reads Not live yet', () => {
     const track = trackOf('kids')!
-    expect(track.levels).toEqual([KIDS_SIMPLE, LEVEL])
+    expect(track.levels).toEqual([KIDS_SIMPLE, LEVEL, KIDS_COMPLEX])
     expect(lessonsOf(track)[0].lesson.key).toBe('kids-1-1-1')
     expect(lessonsOf(track)[KIDS_SIMPLE_GLOSSARY.length].lesson.key).toBe('kids-2-4-1')
     const card = OPENING_CARDS.find((c) => c.track === 'kids')!

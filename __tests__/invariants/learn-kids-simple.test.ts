@@ -213,7 +213,7 @@ describe('Kids / student, the Simple level: the words and our own examples', () 
 describe('Kids / student, the Simple level: the agreed limits', () => {
   it('no Kids Simple lesson names MCP', () => {
     for (const l of lessons) expect(allOf(l), l.key).not.toMatch(/\bMCP\b|model context protocol/i)
-    expect(wordsOf(trackOf('kids')!)).not.toMatch(/\bMCP\b/)
+    expect(wordsOf({ ...trackOf('kids')!, recap: [], levels: trackOf('kids')!.levels.filter((lv) => lv.key !== 'complex') })).not.toMatch(/\bMCP\b/)
   })
   it('only one Maple Mart agent places orders, in every Kids lesson', () => {
     for (const { lesson: l } of lessonsOf(trackOf('kids')!)) {
