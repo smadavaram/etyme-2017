@@ -28,6 +28,7 @@ import { sdkAdapter } from './adapters/sdk'
 import { inlineKeyFor } from '@/lib/skills/inline-keys'
 import { orderWithTenant, type RouteRow } from './tenant-routes'
 import { readTenantRoutes } from './tenant-routes-db'
+import { parsePolicy, tierFor, ROUTING_POLICY_ENV, type Audience } from './routing-policy'
 
 type Env = Record<string, string | undefined>
 
@@ -54,10 +55,16 @@ export interface ModelRequest {
   maxTokens?: number
   /** The text the answer's quotes must come from, for a skill whose key checks quotes. */
   source?: string
+  /** Who is asking (record 141). Unset, the skill's own tier stands, as before the table. */
+  audience?: Audience
+  /** The caller's word that the prompt holds only public content and the firm's public record view. */
+  publicInput?: boolean
 }
 
 export interface ModelDeps {
   env?: Env
+  /** The routing table's raw setting, for a test; else ETYME_ROUTING_POLICY. */
+  policyRaw?: string
   adapters?: Record<string, ModelAdapter>
   models?: readonly RegisteredModel[]
   /** The company's own routes (Enterprise only). Read from the database where not given; none where `models` is given. */
@@ -109,7 +116,12 @@ export async function callModel(req: ModelRequest, deps: ModelDeps = {}): Promis
   const skill = skillOf(req.skillKey)
   if (!skill) return { ok: false, status: 'REFUSED', says: `${req.skillKey} is not a registered skill, so no model was asked.` }
   if (skill.tier === 'RULES') return { ok: false, status: 'REFUSED', says: `${skill.name} is a rules skill and may not call a model.` }
-  const startTier: ModelTier = skill.tier
+  const policy = req.audience ? parsePolicy(deps.policyRaw ?? env[ROUTING_POLICY_ENV]).policy : null
+  if (policy && req.audience && policy[req.audience].publicOnly && skill.dataClass !== 'NON_SENSITIVE' && req.publicInput !== true) {
+    return { ok: false, status: 'REFUSED', says: `${skill.name} reads a firm's own records, and a free call may carry only public content, so nothing was sent.` }
+  }
+  const startTier: ModelTier = policy && req.audience ? tierFor(policy, req.audience, { bulk: skill.bulk, consequential: skill.consequential }) : skill.tier
+  const mayEscalate = skill.mayEscalate && (!policy || !req.audience || policy[req.audience].escalate)
   const dataClass: DataClass = skill.dataClass
   const row = (extra: Parameters<typeof record>[0] extends infer R ? Partial<R> : never) => ({
     companyId: req.companyId, agent: skill.key, skillKey: skill.key, agentKey: req.agentKey ?? null,
@@ -148,7 +160,7 @@ export async function callModel(req: ModelRequest, deps: ModelDeps = {}): Promis
   }
 
   const timeoutMs = deps.timeoutMs ?? DEFAULT_TIMEOUT_MS
-  const key = skill.mayEscalate ? inlineKeyFor(skill.key) : null
+  const key = mayEscalate ? inlineKeyFor(skill.key) : null
 
   type Got = { m: RegisteredModel; text: string; usage: Usage | null; ms: number; fallbackFrom: string | null; logged: boolean }
   /** Ask each admitted model of one tier in order; the first answer wins. Every failure is a ledger row. */
@@ -211,7 +223,7 @@ export async function callModel(req: ModelRequest, deps: ModelDeps = {}): Promis
     await deps.openCard?.({ companyId: req.companyId, skillKey: skill.key, question: `${skill.name}: a person needs to look at this answer.`, proof: says, record: req.record })
     return { ok: false, status: 'KEY_FAILED', says }
   }
-  if (!(skill.mayEscalate && startTier === 'LOW')) return needsPerson(`The answer failed its check (${a.keyFailed}).`)
+  if (!(mayEscalate && startTier === 'LOW')) return needsPerson(`The answer failed its check (${a.keyFailed}).`)
   const high = pick('HIGH')
   if (high.length === 0) return needsPerson(`The answer failed its check (${a.keyFailed}) and no high-tier model is set up for this kind of data.`)
   const second = await askTier(high, 'LOW')

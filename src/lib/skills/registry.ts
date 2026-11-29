@@ -69,6 +69,10 @@ export interface Skill {
   tier: Tier
   /** A failed inline key may move it from the low tier to the high tier once. */
   mayEscalate: boolean
+  /** A bulk, low-stakes step inside a chain: a trial tenant may run it on the low-cost tier (record 141). */
+  bulk?: boolean
+  /** A draft with consequences (a letter or a proposal a firm will send): it starts on the stronger tier for every audience (record 141). */
+  consequential?: boolean
   acts: readonly SkillAct[]
   /** True only for a skill that sends, and then `taskKinds` names the approved tasks it may send under. */
   maySend: boolean
@@ -130,9 +134,9 @@ export const SKILLS: readonly Skill[] = [
     answerKey: { checker: 'bio.write', says: 'every number and proper noun appears on her own record; no currency; no company outside her own placements' } }),
   model({ key: 'ask.answer', name: 'Ask Etyme answer', unit: 'answer', inputs: ['question', 'data'], output: 'an answer from the data beside it', mayEscalate: false, usedBy: ['twin read'],
     answerKey: { checker: 'ask.answer', says: 'every number in the answer appears in the data payload handed to the model' } }),
-  model({ key: 'proposal.draft', name: 'Proposal draft', unit: 'draft', inputs: ['proposalId', 'facts'], output: 'a draft response from the firm’s own record', mayEscalate: false, usedBy: ['proposals-agent'],
+  model({ key: 'proposal.draft', name: 'Proposal draft', unit: 'draft', inputs: ['proposalId', 'facts'], output: 'a draft response from the firm’s own record', mayEscalate: false, consequential: true, usedBy: ['proposals-agent'],
     answerKey: { checker: 'proposal.draft', says: 'the draft is on the proposal with its sections; the paragraphs hold no amount of money, no compliance statement and no number the record does not hold; the Certifications section names only a certification held today' } }),
-  model({ key: 'outreach.push', name: 'Outreach push words', unit: 'letter', inputs: ['firingId', 'content'], output: 'a subject and body from the firm\u2019s own course, team or completion count; the rules write it where the model\u2019s words fail the letter rules', mayEscalate: false, usedBy: ['outreach-detect'],
+  model({ key: 'outreach.push', name: 'Outreach push words', unit: 'letter', inputs: ['firingId', 'content'], output: 'a subject and body from the firm\u2019s own course, team or completion count; the rules write it where the model\u2019s words fail the letter rules', mayEscalate: false, consequential: true, usedBy: ['outreach-detect'],
     answerKey: { checker: 'outreach.push', says: 'every drafted push passes the letter rules and holds no number the content\u2019s own facts do not hold; a push marked MODEL was written by the model, else by the rules' } }),
   rule({ key: 'proposal.check', name: 'Proposal requirement check', unit: 'proposal', inputs: ['proposalId'], output: 'pieces added, the state moved, every unanswered requirement flagged', usedBy: ['proposals-agent'],
     answerKey: { checker: 'proposal.check', says: 'every kind of piece the requirements name has a piece; the state agrees with which pieces are in hand; only a person ever approved it' } }),
