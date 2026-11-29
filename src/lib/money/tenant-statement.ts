@@ -3,6 +3,7 @@
  * and what is due. A statement, never a payment (Etyme never moves money).
  * The pure part is `statementOf`; `readOwnStatement` reads the record.
  */
+import { paidThroughDay } from './paid-through-day'
 import { clientLineWhere } from '@/lib/money/team-lines'
 import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db'
@@ -49,7 +50,7 @@ export function statementOf(i: {
     : trial.state === 'EXEMPT' ? 'An internal proving tenant. Nothing is due.'
     : trial.state === 'TRIAL' ? `Day ${trial.day} of 60, free. After day 60 this comes to ${money(charge)} a month.`
     : trial.state === 'NO_CLOCK' ? `Not activated yet, so the 60 days have not started. After them: ${money(charge)} a month.`
-    : trial.state === 'PAID' ? `Paid through ${trial.paidThrough.toISOString().slice(0, 10)}. ${money(charge)} a month.`
+    : trial.state === 'PAID' ? `Paid through ${paidThroughDay(trial.paidThrough)}. ${money(charge)} a month.`
     : `Day ${trial.day}: the 60 days are over and nothing is paid. ${money(charge)} a month is owed; the tenant is read-only until it is recorded as paid.`
   return {
     edition: i.edition,

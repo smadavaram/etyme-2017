@@ -34,16 +34,18 @@ export function amountDueSays(s: Statement): string {
   return s.dueMonthlyCents == null ? 'Not known: the number of active contractors could not be counted.' : amount(s.dueMonthlyCents)
 }
 
-export function pricesSay(s: Statement): string[] {
+/** Each price row is named for what it prices: never two rows both called Price. */
+export function pricesSay(s: Statement): Array<[label: string, says: string]> {
   if (s.edition === 'STARTER') return [
-    `Starter: ${amount(PRICES.starterUnitCents)} per active contractor a month, at least ${amount(PRICES.starterFloorCents)} a month.`,
-    `Platform fee: ${amount(PRICES.starterPlatformFeeCents)} a year.`,
+    ['Price per contractor', `Starter: ${amount(PRICES.starterUnitCents)} per active contractor a month.`],
+    ['Platform fee', `${amount(PRICES.starterPlatformFeeCents)} a year.`],
+    ['Monthly floor', `At least ${amount(PRICES.starterFloorCents)} a month.`],
   ]
   if (s.edition === 'ENTERPRISE') return [
-    `Enterprise: ${amount(PRICES.enterpriseUnitCents)} per active contractor a month.`,
-    `Platform fee: ${amount(PRICES.enterprisePlatformFeeCents)} a year.`,
+    ['Price per contractor', `Enterprise: ${amount(PRICES.enterpriseUnitCents)} per active contractor a month.`],
+    ['Platform fee', `${amount(PRICES.enterprisePlatformFeeCents)} a year.`],
   ]
-  return ['User edition: free inside another firm’s record.']
+  return [['Edition', 'User edition: free inside another firm’s record.']]
 }
 
 export function statementDocument(i: { firmName: string; statement: Statement; now: Date; bank?: EtymeBank | null }): string {
@@ -69,7 +71,7 @@ td{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
 <p>${esc(s.says)}</p>
 <table>
 ${row('Active contractors', String(s.activeContractors))}
-${pricesSay(s).map((l) => row('Price', l)).join('\n')}
+${pricesSay(s).map(([k, v]) => row(k, v)).join('\n')}
 ${row('Contractor charge this month', s.charge ? amount(s.charge.monthlyCents) : 'Not known')}
 ${row('Usage', `${USAGE_NOT_PRICED}. ${s.usage.says}`)}
 ${row('Amount due this month', amountDueSays(s))}

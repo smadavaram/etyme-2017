@@ -1,3 +1,4 @@
+import { paidThroughDay } from '@/lib/money/paid-through-day'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getCallerContext, isStaffAddress, realPersonId } from '@/lib/api-context'
 import { accessActor, recordRefusal } from '@/lib/access-log'
@@ -43,5 +44,5 @@ export async function POST(request: NextRequest) {
   const r = await markSubscriptionPaid(parsed.body, { personId: who.personId!, staff: who.staff, ownerOfTenant: may.ownerOfTenant })
   if (!r.ok) return refuse(409, 'REFUSED', r.says)
   const company = await prisma.company.findUnique({ where: { id: tenantId }, select: { paidThrough: true } })
-  return NextResponse.json({ data: { receiptId: r.receiptId, paidThrough: company?.paidThrough ?? null, commissionCents: r.commissionCents, commissionNote: r.commissionNote } }, { status: 201, headers: NO_STORE })
+  return NextResponse.json({ data: { receiptId: r.receiptId, paidThrough: paidThroughDay(company?.paidThrough), commissionCents: r.commissionCents, commissionNote: r.commissionNote } }, { status: 201, headers: NO_STORE })
 }
