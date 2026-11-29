@@ -216,7 +216,10 @@ describe('Kids / student, the Medium level: the agreed limits', () => {
     expect(everyWord.match(/\b(works like|think of|is like|just like|door|cubby|stuffed)\b/gi) ?? []).toEqual([])
   })
   it('a Kids Medium lesson never gives a program a person’s act or uses a figure of speech such as steps in or goes straight through', () => {
-    expect(everyWord.match(/\b(speaks? for|always listens|steps? in|straight through|window stays|holds? no|holding it|holds? (only|make_|count_|order_))\b/gi) ?? []).toEqual([])
+    expect(everyWord.match(/\b(speaks? for|always listens|steps? in|straight through|window stays|holds? no|holding it|holds? (only|make_|count_|order_)|resting|snacks?|piles? up|crowded)\b/gi) ?? []).toEqual([])
+  })
+  it('every Kids Medium example is set in back-to-school week, and names no agent the shop does not have', () => {
+    expect(everyWord).not.toMatch(/\b(art|sports|spring|summer) week\b|noon bell/i)
   })
   it('no Kids Medium lesson names MCP, in any form', () => {
     expect(everyWord).not.toMatch(/MCP|model context protocol/i)

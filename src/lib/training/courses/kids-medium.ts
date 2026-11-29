@@ -164,7 +164,7 @@ export const KIDS_MEDIUM: Level = {
           example: {
             mono: true,
             text:
-              'Maple Mart, art week\n' +
+              'Maple Mart, back-to-school week\n' +
               '  model proposes   paint sets, 12 boxes, for the art club\n' +
               '  rule             more than 8 boxes waits for Milo’s yes\n' +
               '  Milo reads       12 paint sets, art club, wall painting on Friday\n' +
@@ -337,7 +337,7 @@ export const KIDS_MEDIUM: Level = {
             'Reaching a server is one thing, and being allowed to use its tools is another. ' +
             'A permission is the list of tools one agent may use. ' +
             'The sign agent can reach the makers server, but it may not use order_supplies. ' +
-                        'Only link to a server you trust. ' +
+            'Only link to a server you trust. ' +
             'Its notes may hide steps the agent should not follow.',
           introduces: ['permission'],
           uses: ['agent', 'connection server'],
@@ -397,9 +397,9 @@ export const KIDS_MEDIUM: Level = {
           },
           exercise: {
             question: 'Which sign shows context rot?',
-            choices: ['The agent gets slower and makes more mistakes as notes pile up', 'The screen turns brown', 'The agent asks for a snack'],
+            choices: ['The agent gets slower and makes more mistakes as more notes are loaded', 'The screen turns brown', 'The shelf gets more boxes'],
             correctIndex: 0,
-            reason: 'Context rot is the drop in how well an agent works when its window is crowded.',
+            reason: 'Context rot is the drop in how well an agent works when its window holds too many notes.',
           },
         }),
         lesson({
@@ -409,8 +409,7 @@ export const KIDS_MEDIUM: Level = {
             'Each skill opens with a top line naming it and its moment, and agents read those first. ' +
             'Only when a job matches does it read the whole page of steps. ' +
             'Progressive disclosure means the full steps are read only when the job needs them. ' +
-            'Ayla sorts the lost box every Friday, so those steps become a skill. ' +
-            'The new lost-and-found list gets a tool, and the noon bell agent gets no extra.',
+            'Ayla sorts the lost box every Friday, so those steps become a skill.',
           introduces: ['progressive disclosure'],
           uses: ['skill', 'agent'],
           example: {
@@ -586,13 +585,13 @@ export const KIDS_MEDIUM: Level = {
         }),
         lesson({
           key: 'kids-2-6-5',
-          title: 'Small asks and big asks',
+          title: "Each agent's token limit for the day",
           intro:
             'Models read text in small pieces called tokens. ' +
             'Each Maple Mart agent gets a token limit for the day. ' +
             'The gateway counts the tokens each agent uses. ' +
             'When the count reaches the limit, that agent waits until tomorrow. ' +
-            'A note on the shop board shows Milo the agent that is resting until tomorrow.',
+            'A note on the shop board shows Milo which agent is stopped until tomorrow.',
           introduces: ['token'],
           uses: ['model', 'agent', 'AI gateway', 'tool call', 'trace', 'connection server'],
           example: {
