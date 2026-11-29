@@ -104,7 +104,8 @@ describe('Kids / student, the Medium level: one new idea a step', () => {
     expect(intro('must-not list').intro).toMatch(/the fixed rule comes first/)
     expect(intro('system map').intro).toMatch(/not by people’s job names/)
     expect(intro('handoff').intro).toMatch(/is sent back, so nobody makes something up/)
-    expect(intro('token').exercise.choices[1]).toMatch(/What the model chose, any of the checks, a connection server, the maker, or the AI gateway/)
+    expect(intro('token').exercise.question).toMatch(/the model’s pick, the checks, the server and the maker/)
+    expect(intro('token').exercise.choices[1]).toMatch(/The AI gateway, the fifth place on the trace/)
   })
   it('the level never says a term a later level builds', () => {
     expect(BUILT_LATER.filter((t) => says(t).test(everyWord))).toEqual([])
@@ -201,6 +202,9 @@ describe('Kids / student, the Medium level: the words and our own examples', () 
 describe('Kids / student, the Medium level: the agreed limits', () => {
   it('a Kids Medium lesson says things plainly, with no comparison such as works like, think of, or a door for a program', () => {
     expect(everyWord.match(/\b(works like|think of|is like|just like|door|cubby|stuffed)\b/gi) ?? []).toEqual([])
+  })
+  it('a Kids Medium lesson never gives a program a person’s act or uses a figure of speech such as steps in or goes straight through', () => {
+    expect(everyWord.match(/\b(speaks? for|always listens|steps? in|straight through|window stays|holds? no|holding it|holds? (only|make_|count_|order_))\b/gi) ?? []).toEqual([])
   })
   it('no Kids Medium lesson names MCP, in any form', () => {
     expect(everyWord).not.toMatch(/MCP|model context protocol/i)

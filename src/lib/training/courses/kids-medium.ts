@@ -133,7 +133,7 @@ export const KIDS_MEDIUM: Level = {
               'Maple Mart, Tuesday afternoon\n' +
               '  sign agent writes   order_supplies(item: tape, boxes: 2)\n' +
               '  shape check         fine\n' +
-              '  allowed check       the sign agent holds no such tool, so stop\n\n' +
+              '  allowed check       the sign agent is not allowed that tool, so stop\n\n' +
               'No tape is sent for. Ayla sees which check said no.',
           },
           tryIt: {
@@ -142,11 +142,11 @@ export const KIDS_MEDIUM: Level = {
             rules: [
               { kind: 'equals', value: 'allowed', says: 'The word is the name of the check that said no.' },
             ],
-            expected: 'Yes, the allowed check. The sign agent makes signs and holds no supplies tool.',
+            expected: 'Yes, the allowed check. The sign agent makes signs and is not allowed a supplies tool.',
           },
           exercise: {
             question: 'Ayla typed “please keep it under 9 boxes” into the prompt. Is that enough?',
-            choices: ['Yes, the model always listens', 'No, the limit belongs in a program rule', 'Yes, if she types it twice'],
+            choices: ['Yes, the model always follows the prompt', 'No, the limit belongs in a program rule', 'Yes, if she types it twice'],
             correctIndex: 1,
             reason: 'A rule in the program runs on every call, and a wish in the prompt can be missed.',
           },
@@ -157,7 +157,7 @@ export const KIDS_MEDIUM: Level = {
           intro:
             'With propose and decide, one choice is shared by three parts. ' +
             'First the model suggests, next the rules allow it or stop it, and last the program sends. ' +
-            'Small asks go straight through. ' +
+            'Small asks are sent without waiting. ' +
             'Anything past Milo’s limit waits for his yes, and he is shown the reason.',
           introduces: ['propose and decide'],
           uses: ['model', 'rule', 'approval'],
@@ -181,9 +181,9 @@ export const KIDS_MEDIUM: Level = {
           },
           exercise: {
             question: 'Now the order agent wants just 5 boxes of erasers. What happens?',
-            choices: ['It waits for Milo', 'It goes straight through, since 5 is not more than 8', 'Ayla must type it again'],
+            choices: ['It waits for Milo', 'It is sent at once, since 5 is not more than 8', 'Ayla must type it again'],
             correctIndex: 1,
-            reason: 'Only an ask over 8 boxes waits for Milo’s yes, so 5 boxes go straight through.',
+            reason: 'Only an ask over 8 boxes waits for Milo’s yes, so 5 boxes are sent at once.',
           },
         }),
         lesson({
@@ -218,7 +218,7 @@ export const KIDS_MEDIUM: Level = {
             question: 'The maker has not answered after three sends. What now?',
             choices: ['The program keeps sending all night', 'A person takes over', 'The program picks a new maker by itself'],
             correctIndex: 1,
-            reason: 'After three sends with no answer, a person steps in to decide.',
+            reason: 'After three sends with no answer, a person takes over and decides.',
           },
         }),
         lesson({
@@ -299,7 +299,7 @@ export const KIDS_MEDIUM: Level = {
           key: 'kids-2-5-2',
           title: 'One helper in front of each system',
           intro:
-            'Each system can get its own connection server, a small program that speaks for it. ' +
+            'Each system can get its own connection server, a small program that lists the system’s tools for any agent. ' +
             'It tells any agent which tools that system has, in one shape every agent reads. ' +
             'Every agent asks the server in the same way. ' +
             'The system behind it does not change. ' +
@@ -332,7 +332,7 @@ export const KIDS_MEDIUM: Level = {
         }),
         lesson({
           key: 'kids-2-5-3',
-          title: 'Reaching a tool is not holding it',
+          title: 'Reaching a tool is not being allowed to use it',
           intro:
             'Reaching a server is one thing, and being allowed to use its tools is another. ' +
             'A permission is the list of tools one agent may use. ' +
@@ -352,7 +352,7 @@ export const KIDS_MEDIUM: Level = {
               'Without order_supplies, it can get nothing sent.',
           },
           tryIt: {
-            prompt: 'The sign agent holds make_sign, count_boxes and order_supplies. Which one should it keep? Type it.',
+            prompt: 'The sign agent can use make_sign, count_boxes and order_supplies. Which one should it keep? Type it.',
             starter: '',
             rules: [
               { kind: 'equals', value: 'make_sign', says: 'It keeps only the tool for its own job.' },
@@ -361,9 +361,9 @@ export const KIDS_MEDIUM: Level = {
           },
           exercise: {
             question: 'The stock agent can reach the makers server. Can it get new supplies?',
-            choices: ['Yes, reaching is enough', 'No, it holds no tool for that', 'Only on Saturdays'],
+            choices: ['Yes, reaching is enough', 'No, it is not allowed a tool for that', 'Only on Saturdays'],
             correctIndex: 1,
-            reason: 'Reaching a server gives no tools, and the stock agent holds only count_boxes.',
+            reason: 'Reaching a server gives no tools, and the stock agent may use only count_boxes.',
           },
         }),
         lesson({
@@ -393,7 +393,7 @@ export const KIDS_MEDIUM: Level = {
             rules: [
               { kind: 'equals', value: '2', says: 'Only the notes the count uses.' },
             ],
-            expected: 'Two. Only the notes the count uses, so its window stays clear.',
+            expected: 'Two. Only the notes the count uses, so the agent has only the notes it needs.',
           },
           exercise: {
             question: 'Which sign shows context rot?',
@@ -409,7 +409,7 @@ export const KIDS_MEDIUM: Level = {
             'Each skill opens with a top line naming it and its moment, and agents read those first. ' +
             'Only when a job matches does it read the whole page of steps. ' +
             'Progressive disclosure means keeping steps shut until they matter. ' +
-            'A new system takes a tool, and a chore, a small job, Ayla repeats weekly takes a skill. ' +
+            'A new system needs a tool, and a small job Ayla does every week needs a skill. ' +
             'A tiny agent with one simple job does not need either one.',
           introduces: ['progressive disclosure'],
           uses: ['skill', 'agent'],
@@ -417,7 +417,7 @@ export const KIDS_MEDIUM: Level = {
             mono: true,
             text:
               'Maple Mart skills, top lines\n' +
-              '  restock-art-corner   fill paint and brushes; use it when the art bin runs low\n' +
+              '  restock-art-corner   move paint and brushes from the back shelf to the art bin; use it when the art bin runs low\n' +
               '  label-new-row        print row signs; use it when a new item comes in\n\n' +
               'Today the art bin is low, so only restock-art-corner opens.',
           },
@@ -590,9 +590,9 @@ export const KIDS_MEDIUM: Level = {
           intro:
             'Models read text in small pieces called tokens. ' +
             'Each Maple Mart agent gets a token limit for the day. ' +
-            'The AI gateway counts the tokens as they are used. ' +
+            'The gateway keeps a tally of the tokens each agent uses. ' +
             'When the count reaches the limit, that agent waits until tomorrow. ' +
-            'Milo gets a note naming the agent that is waiting.',
+            'Milo is told which agent stopped for the day.',
           introduces: ['token'],
           uses: ['model', 'agent', 'AI gateway', 'tool call', 'trace', 'connection server'],
           example: {
@@ -612,14 +612,14 @@ export const KIDS_MEDIUM: Level = {
             expected: 'No. The stock agent is close, but only the order agent reached its limit.',
           },
           exercise: {
-            question: 'The paint order from the order agent never arrived. Which places could Ayla and Milo check?',
+            question: 'No paint came. Ayla checked the model’s pick, the checks, the server and the maker. What is left?',
             choices: [
-              'Only at the maker',
-              'What the model chose, any of the checks, a connection server, the maker, or the AI gateway',
-              'Nowhere, just try again',
+              'Nothing, so she gives up',
+              'The AI gateway, the fifth place on the trace',
+              'The sign agent’s posters',
             ],
             correctIndex: 1,
-            reason: 'It could have broken at any of those five, and reading the trace shows which.',
+            reason: 'The gateway may have stopped the order agent when it reached its token limit.',
           },
         }),
       ],
