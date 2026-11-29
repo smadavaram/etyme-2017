@@ -267,15 +267,18 @@ describe('Kids / student: Milo’s roles and Maple Mart’s facts hold in every 
       expect(text, l.key).not.toMatch(/stock agent[^.\n]*\b(orders|ordered|places|buys)\b/)
       expect(text, l.key).not.toMatch(/help agent[^.\n]*\b(orders|ordered|places|buys)\b/)
     }
-    expect(byTerm('production-ready').example.text).toMatch(/The order agent wants 30 boxes of magnets, so it asks Milo/)
-    expect(byTerm('production-ready').example.text).toMatch(/the stock agent counted 2 boxes/)
+    expect(byTerm('prompt injection').example.text).toMatch(/the help agent may not change the hours +refused/)
   })
   it('Milo owns the shop and says yes past the 8-box limit, in every Complex lesson that buys', () => {
     expect(byTerm('score trick').example.text).toMatch(/More than 8 boxes still waits for Milo’s yes/)
-    expect(byTerm('prompt injection').example.text).toMatch(/more than 8 boxes waits for Milo’s yes/)
-    expect(byTerm('prompt injection').example.text).toMatch(/Milo +sees the line came from the list +says no/)
-    expect(byTerm('production-ready').example.text).toMatch(/wants 30 boxes of magnets, so it asks Milo/)
+    expect(byTerm('production-ready').example.text).toMatch(/Milo updates the card/)
     expect(byTerm('shared setup').intro).toMatch(/Milo starts a second Maple Mart/)
     expect(everyWord).not.toMatch(/\bagent (approves|says yes)\b/i)
+  })
+})
+
+describe('Kids / student: Complex speaks of machines in literal words', () => {
+  it('no chip, model or code is said to see, think, want or feel in a Complex lesson', () => {
+    for (const l of lessons) expect(allOf(l), l.key).not.toMatch(/\b(chip|model|code)\s+(sees|thinks|wants|feels|knows)\b/i)
   })
 })
