@@ -484,7 +484,7 @@ export const NON_IT_COMPLEX: Level = {
             'The main chip in a computer does a few hard things at a time, like one careful clerk. ' +
             'A graphics chip does thousands of small, alike sums at once, like a whole crew sorting peaches. ' +
             'A model needs those thousands of sums, so it runs on graphics chips. ' +
-            'Reading the prompt goes fast in one go, then the answer comes out one token at a time.',
+            'Reading the prompt goes fast, all at once, then the answer comes out one token at a time.',
           introduces: ['graphics chip'],
           uses: ['model', 'prompt', 'token'],
           example: {
@@ -639,7 +639,7 @@ export const NON_IT_COMPLEX: Level = {
               '  lookup     care sheet, mangoes         0.4 seconds\n' +
               '  fact map   valley grower, pick dates   41 seconds\n' +
               '  answer     sent after 43 seconds\n\n' +
-              'The slow step is plain to see: the fact map.',
+              'The slow step is clear: the fact map.',
           },
           tryIt: {
             prompt: 'A clerk says one answer took a minute. What does Grace search the trace by? Answer in a few words.',
