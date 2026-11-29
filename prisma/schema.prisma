@@ -12615,6 +12615,7 @@ model AffiliateCommissionEntry {
   rateBp              Int
   /// Signed: negative for a clawback.
   commissionCents     Int
+  /// Since record 140 this holds the paid-month count (the receipt's paid month number), not months from activation; the name is kept.
   monthFromActivation Int
   /// YYYY-MM, the statement it falls in.
   statementMonth      String
