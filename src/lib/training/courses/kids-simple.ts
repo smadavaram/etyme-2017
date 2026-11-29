@@ -233,7 +233,7 @@ export const KIDS_SIMPLE: Level = {
           intro:
             'A chatbot talks, and that is all. ' +
             'Now meet the agent: a helper that does not just answer, because it does steps for you. ' +
-            'It looks things up, uses tools, and finishes a small job. ' +
+            'It can look up facts and use tools until a small job is done. ' +
             'First it picks a step, and the software does it. ' +
             'Next it reads what happened. Then it picks another step. ' +
             'An agent has limits too. ' +
@@ -264,7 +264,7 @@ export const KIDS_SIMPLE: Level = {
               { kind: 'containsAny', values: ['steps', 'job'], says: 'It says the agent does steps or a job.' },
               { kind: 'minWords', value: 6, says: 'It is a whole sentence.' },
             ],
-            expected: 'Yes. An agent does the steps and finishes a small job.',
+            expected: 'Yes. The agent works through the steps until the job is done.',
           },
           exercise: {
             question: 'Ask the three questions about the herb pots. Which helper is an agent?',
@@ -397,7 +397,7 @@ export const KIDS_SIMPLE: Level = {
           key: 'kids-1-2-4',
           title: 'One agent or several',
           intro:
-            'Start with one agent. It is easier to follow and to fix. ' +
+            'Start with one agent. One helper is simpler to watch and to mend. ' +
             'When a few agents share one job, that is a multi-agent team. ' +
             'A team makes sense when the job splits into pieces. ' +
             'Those parts can then run at the same time. ' +
@@ -440,7 +440,7 @@ export const KIDS_SIMPLE: Level = {
             'A skill is one job the agent knows how to do well, written down as steps. ' +
             'Think of a recipe card in a kitchen. ' +
             'The same card works every time. ' +
-            'More skills mean more jobs the agent can do. ' +
+            'Each new skill adds one more job the agent can do. ' +
             'You learn new things the same way, one at a time.',
           introduces: ['skill'],
           uses: ['agent'],
@@ -462,7 +462,7 @@ export const KIDS_SIMPLE: Level = {
               { kind: 'contains', value: '1', says: 'It has a step 1.' },
               { kind: 'contains', value: '2', says: 'It has a step 2.' },
             ],
-            expected: 'Yes. One job, written down as steps, is a skill.',
+            expected: 'Yes. That list of steps for one job is a skill.',
           },
           exercise: {
             question: 'Which of these could be written down as a skill?',
@@ -717,14 +717,14 @@ export const KIDS_SIMPLE: Level = {
 export const KIDS_SIMPLE_TRY_SAMPLES: Record<string, { right: string; wrong: string }> = {
   'kids-1-1-1': { right: 'How does Maple Mart keep its herbs fresh?', wrong: 'Herbs?' },
   'kids-1-1-2': { right: 'How often should the herb pots be watered?', wrong: 'Tell me about the shop.' },
-  'kids-1-1-3': { right: 'A model learned from a huge amount of text.', wrong: 'A model learned from the shop.' },
+  'kids-1-1-3': { right: 'A model learned by reading lots and lots of writing.', wrong: 'A model learned from the shop.' },
   'kids-1-1-4': { right: 'software', wrong: 'model' },
   'kids-1-1-5': { right: 'Every morning the class hangs up their coats.', wrong: 'We like art.' },
   'kids-1-1-6': { right: 'An agent does the steps of a small job.', wrong: 'An agent is nice.' },
   'kids-1-2-1': { right: 'reading, deciding, acting, learning, passing on', wrong: 'reading, acting' },
   'kids-1-2-2': { right: 'The shelf list says 30 packets.', wrong: 'There are lots of packets.' },
-  'kids-1-2-3': { right: 'Milo, may I order more seed packets? Please say yes or no.', wrong: 'Ordered the packets.' },
-  'kids-1-2-4': { right: 'When the parts are separate and run at the same time.', wrong: 'More agents are always better.' },
+  'kids-1-2-3': { right: 'Milo, may the order agent order 40 packets? Please say yes or no.', wrong: 'Ordered the packets.' },
+  'kids-1-2-4': { right: 'When the job splits into parts that can run at once.', wrong: 'More agents are always better.' },
   'kids-1-2-5': { right: 'Job: tidy the shelf. 1 face the packets forward. 2 fill the gaps.', wrong: 'Job: be tidy.' },
   'kids-1-3-1': { right: 'Thursday, the class visits the flower stand.', wrong: 'A class came by.' },
   'kids-1-3-2': { right: 'facts', wrong: 'diary' },

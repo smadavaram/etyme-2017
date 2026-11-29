@@ -93,8 +93,8 @@ describe('Kids / student, the Simple level: one new idea a step', () => {
     expect(foundationGaps(trackOf('kids')!)).toEqual([])
     // Story words: each is told through Ayla's day at Maple Mart, with a picture a child knows.
     const l = (t: string) => lessons.find((x) => x.introduces[0] === t)!
-    for (const w of ['helper', 'does not just answer', 'does steps for you', 'looks things up', 'uses tools', 'finishes a small job']) expect(l('agent').intro, w).toContain(w)
-    for (const w of ['one job the agent knows how to do well', 'written down as steps', 'recipe card', 'More skills mean more jobs']) expect(l('skill').intro, w).toContain(w)
+    for (const w of ['helper', 'does not just answer', 'does steps for you', 'look up facts', 'use tools', 'small job is done']) expect(l('agent').intro, w).toContain(w)
+    for (const w of ['one job the agent knows how to do well', 'written down as steps', 'recipe card', 'Each new skill adds one more job']) expect(l('skill').intro, w).toContain(w)
     for (const w of ['step by step toward a goal', 'checking as you go', 'how an agent works', 'a whole task, not just one answer']) expect(l('agentic').intro, w).toContain(w)
     for (const t of ['agent', 'skill', 'agentic']) expect(l(t).example.text, t).toMatch(/herb pot|plant corner/)
   })
@@ -183,16 +183,16 @@ describe('Kids / student, the Simple level: the words and our own examples', () 
     // No long phrase, forty characters or more, is copied from another track. Read inside one
     // line at a time; the course's agreed definitions, which every track says the same way, are set aside.
     const AGREED = [
-      'does not just answer', 'does steps for you', 'looks things up', 'uses tools', 'finishes a small job',
-      'one job the agent knows how to do well', 'written down as steps', 'recipe card', 'more skills mean more jobs',
-      'step by step toward a goal', 'checking as you go', 'how an agent works', 'a whole task, not just one answer',
+      'a helper that does not just answer, because it does steps for you',
+      'a skill is one job the agent knows how to do well, written down as steps',
+      'step by step toward a goal', 'checking as you go',
       'the only agent that places orders', 'and only counts', 'reading, deciding, acting, learning, passing on',
-      'start with one agent', 'does not happen by itself',
     ]
     const flat = (s: string) => AGREED.reduce((t, a) => t.split(a).join('\u0001'), s.toLowerCase().replace(/\s+/g, ' '))
     const theirText = others.map((t) => wordsOf(t).split('\n').map(flat).join('\u0000')).join('\u0000')
     const copied: string[] = []
-    for (const line of wordsOf(trackOf('kids')!).split('\n').map(flat)) {
+    const kidsText = [wordsOf(trackOf('kids')!), ...lessons.map((l) => l.tryIt.expected), ...Object.values(KIDS_SIMPLE_TRY_SAMPLES).flatMap((x) => [x.right, x.wrong])].join('\n')
+    for (const line of kidsText.split('\n').map(flat)) {
       for (let i = 0; i + 40 <= line.length; i++) {
         const piece = line.slice(i, i + 40)
         if (!piece.includes('\u0001') && theirText.includes(piece)) { copied.push(line); break }
