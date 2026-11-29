@@ -23,6 +23,7 @@ import { PayrollPanel, goToFirstPayDay } from '@/components/settings/payroll-pan
 import { AskEtymePanel } from '@/components/settings/ask-etyme-panel'
 import { HomePagePanel } from '@/components/settings/home-page-panel'
 import { PluginsPanel } from '@/components/settings/plugins-panel'
+import { PlanPanel } from '@/components/settings/plan-panel'
 import { CoursesOnPagePanel } from '@/components/settings/courses-on-page-panel'
 import { SendingDomainPanel } from '@/components/settings/sending-domain-panel'
 import { Chip, ErrorState, FormMessage, Lbl, LoadingState, PageHead, Panel } from '@/components/ui'
@@ -465,6 +466,7 @@ function CompanyTab({ data, send, busy, openModel }: { data: Settings; send: Sen
 
   return (
     <>
+      <PlanPanel />
       <HomePagePanel />
       <PluginsPanel />
       <CoursesOnPagePanel />
