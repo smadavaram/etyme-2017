@@ -87,8 +87,9 @@ export async function censusKeeperStep(ctx: AgentContext, deps: { send?: typeof 
   // A yes can come any day of the week, so released outreach is walked on every run, before the weekly work.
   await walkOutreach(ctx, async () => censusOn(await censusFacts(companyId), now), deps)
   const from = weekStart(now)
-  // Once a week, on the first run of it.
-  const done = await prisma.recordAction.count({ where: { companyId, agentKey: ctx.agentKey, action: 'CENSUS_WEEKLY', createdAt: { gte: from } } })
+  // Once a week, on the first run of it. The week is the one the line names, read from the run's own day:
+  // a row's createdAt is the real clock, so a run for another day would find the wrong week by it.
+  const done = await prisma.recordAction.count({ where: { companyId, agentKey: ctx.agentKey, action: 'CENSUS_WEEKLY', recordId: companyId, summary: { startsWith: weeklyLine([], [], from).slice(0, 'Census, week of yyyy-mm-dd'.length) } } })
   if (done > 0) return
   if (!(await ctx.mayAct())) return
   const { result: counted } = await runSkill(ctx, 'census.classify',
