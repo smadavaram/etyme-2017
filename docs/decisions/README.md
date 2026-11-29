@@ -158,3 +158,4 @@ built, every release check, every walk and every deploy.
 | 140 | Affiliate money, old /start links, and the AI routes workstream — 2026-11-28 | 320 | [140-affiliate-money-old-start-links-and-ai-routes-2026-11-28.md](140-affiliate-money-old-start-links-and-ai-routes-2026-11-28.md) |
 | 141 | The gateway routes models by tier — 2026-11-28 | 284 | [141-gateway-routes-by-tier-2026-11-28.md](141-gateway-routes-by-tier-2026-11-28.md) |
 | 142 | One affiliate registry, one attribution per tenant, across every channel — 2026-11-29 | 191 | [142-one-attribution-per-tenant-across-channels-2026-11-29.md](142-one-attribution-per-tenant-across-channels-2026-11-29.md) |
+| 143 | Lifetime-deal accounts have no included agent allowance — 2026-11-29 | 157 | [143-lifetime-accounts-have-no-included-agent-allowance-2026-11-29.md](143-lifetime-accounts-have-no-included-agent-allowance-2026-11-29.md) |
