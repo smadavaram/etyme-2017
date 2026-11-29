@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "The expired forklift cert worries me, but my mandate this year is fewer suppliers and lower markup, and this adds a $12,000 platform plus per-head fees on top of my MSP. I'd take the 60-day trial at one site at most, but I wouldn't commit budget now.",
+  "objection": "It adds cost and another system while I'm being told to cut spend, and it won't help me consolidate suppliers or push rates down. Also, will my suppliers actually keep the records up to date when temps turn over every few weeks?",
+  "would_change_my_mind": "Proof from the pilot site that it lowered markup or let us drop suppliers, or that it caught lapsed certifications before an incident.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

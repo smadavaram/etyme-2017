@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "We're heading into peak and my MSP already gives me the reports I get. I'm not adding a new system and a $12,000 fee while I'm reconciling agency invoices against punches every month end.",
+  "objection": "No SOC 2 yet, and I'd be putting right-to-work papers and SSNs into it. Security will stop it before I even get to the price.",
+  "would_change_my_mind": "A pilot at one site after peak, with my MSP agreeing to it and at least a SOC 2 Type I or a clean penetration test report.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

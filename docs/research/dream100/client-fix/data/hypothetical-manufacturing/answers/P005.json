@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Approving timesheets from an emailed link beats signing paper after a double shift, and the SOC 2 report helps. But I can't put a new system on contractor records without IT, and their review queue is months long, so nothing gets bought this month.",
+  "objection": "IT security review will take six months, and $12,000 a year before a single contractor is counted is a hard sell to corporate for one plant.",
+  "would_change_my_mind": "IT clearing it fast off that SOC 2 and pen test report, so I could run the 60-day free pilot at my one site with my spreadsheet imported.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "We already cut agency spend and our MSP handles credentialing, so I'm not adding another system and a $12,000 fee for a smaller problem. The expiry tracking is the part I care about, but I'd want my MSP to do that.",
+  "objection": "This doesn't mention nursing specifics like BLS, ACLS, TB tests or competency checklists, and I can't tell it would have caught what Joint Commission found.",
+  "would_change_my_mind": "Seeing it track BLS, ACLS, TB, immunizations and competency checklists for travelers, with a block on a lapsed license, run free on one unit with our MSP.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

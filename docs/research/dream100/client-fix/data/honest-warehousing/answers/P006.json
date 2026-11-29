@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Papers and I-9s are the agency's job, and I pay them to carry that. My real pain is paying for temps who never badged in, and nothing here says it checks hours against my badge system.",
+  "objection": "A $12,000 platform fee on top of the agency markup, for tracking paperwork the agency already owes me, and no SOC 2 for corporate IT to sign off on.",
+  "would_change_my_mind": "Proof it matches billed hours against badge-in data and blocks the invoice for no-shows, plus forklift certification tracking per operator.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

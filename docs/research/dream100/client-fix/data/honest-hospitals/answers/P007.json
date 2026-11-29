@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "No SOC 2 and no mention of a BAA means this never gets past our security review, so it cannot touch our contractor data. I like that it is honest about the gap, but honesty does not clear the questionnaire.",
+  "objection": "No SOC 2 report and no BAA. Our policy needs both before any vendor holds credentialing data. And agencies already credential their travelers, so why should we pay to track it ourselves?",
+  "would_change_my_mind": "A signed BAA and at least a SOC 2 Type I report in hand, plus proof it catches the hours mismatches on agency invoices.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

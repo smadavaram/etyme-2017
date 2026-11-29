@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP and agencies already handle the papers and the time clock, and I get their reports. Adding another platform and a $12,000 fee on top of what I pay the MSP is hard to justify this week.",
+  "objection": "It duplicates what my MSP is paid to do, and I doubt the agencies will keep it updated. I'd be paying twice for the same visibility.",
+  "would_change_my_mind": "Showing me that the temp who has been here two years through one agency is a co-employment risk my MSP's reports never flagged, with the dollar exposure from my own spreadsheet.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The expiry tracking is exactly my pain, but nothing here says it posts into the ERP and HR system we already pay for. I won't run a second system of record for temps.",
+  "objection": "It talks about licenses and right-to-work, not forklift certs or GMP and food-safety training per person and per line, and nothing says it pushes into our ERP and HR system.",
+  "would_change_my_mind": "Seeing it track OSHA forklift and per-line GMP training and post those records into our existing HR system and ERP.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

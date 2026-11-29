@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The 60-day free trial on one site with my existing spreadsheet is tempting, and I like that approvers don't need an account. But with no SOC 2, I can't get IT and legal to sign off on contractor records and right-to-work papers this quarter.",
+  "objection": "No SOC 2 and no pen test yet. On top of that, my three-shift supervisors already ignore the supplier portals, so I doubt anyone will keep the records current.",
+  "would_change_my_mind": "A finished penetration test report that my IT security team accepts, plus a pilot showing supervisors on night shift actually approving timesheets from the email link.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

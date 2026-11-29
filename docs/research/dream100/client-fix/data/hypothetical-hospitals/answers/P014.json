@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The credentialing piece is exactly my pain, and keeping the MSP helps. But nothing here mentions a BAA, and a Type I report without Type II will not get through our IT security review this month.",
+  "objection": "No BAA is mentioned, and a Type I is a snapshot. Our security team wants a Type II and a signed BAA before any contractor data goes in.",
+  "would_change_my_mind": "A signed BAA offered up front, plus a Type II report or a firm date for one, so I could start the free 60 days on one site.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

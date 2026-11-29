@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already pay an MSP and have a vendor-neutral platform, and the agencies credential their travelers. A vendor with no SOC 2 will not get past our security review, so this goes nowhere this quarter.",
+  "objection": "No SOC 2 means IT and compliance stop it, and I'd be adding a second system next to the one my MSP already runs.",
+  "would_change_my_mind": "A SOC 2 Type I report plus my MSP agreeing to run it, so I finally see headcount and spend across all units without waiting on their reports.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

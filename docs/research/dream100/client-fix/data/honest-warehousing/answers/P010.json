@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The expired forklift cert scares me, but I expect our HR system and time clock to cover temps, and I won't add another tool going into peak season. Twelve grand a year plus per-head fees has to beat just fixing our current setup.",
+  "objection": "Another system for my sites and agencies to learn, with no SOC 2, right when peak season makes any change risky.",
+  "would_change_my_mind": "A one-site pilot after peak that plugs into our existing HR or time clock, so supervisors never log into something new.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

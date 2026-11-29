@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My supervisors sign paper at the end of a double shift and everything else lives in the ERP and HR system we already pay for. Nothing here says it posts into those, so it's one more screen my people won't open.",
+  "objection": "Temps turn over every few weeks; if this doesn't feed my ERP and HR system automatically, the record goes stale like every other one, and I've added $12,000 a year plus a vendor with no SOC 2.",
+  "would_change_my_mind": "Proof it posts approved hours and contractor records straight into our ERP and HR system, shown on one of my own sites during the free 60 days.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

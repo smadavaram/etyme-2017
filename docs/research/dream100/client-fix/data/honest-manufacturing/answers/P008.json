@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The expiry tracking and 60-day chase is exactly my forklift-cert problem, but with no SOC 2 our IT security review will stall this for months. I might ask for the security document and try one site, but I would not sign this month.",
+  "objection": "No SOC 2 means IT and Procurement block it, and my MSP may not want another system sitting in its program.",
+  "would_change_my_mind": "A completed penetration test report plus my MSP agreeing to run the one-site pilot with us",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My temp agencies and our HR system are supposed to hold the drug screens, I-9s and forklift certs, and I am not adding another tool right before peak. It talks about licenses and right-to-work, but never says it tracks forklift certification or site safety training.",
+  "objection": "It looks like one more system my supervisors have to feed, with a $12,000 fee on top, when my real gap is proving forklift certs and safety training at the door.",
+  "would_change_my_mind": "Seeing it pull forklift certs and safety training straight from my agencies and our HR system, and flag a temp who is missing one before the first shift, with no extra data entry for my team.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

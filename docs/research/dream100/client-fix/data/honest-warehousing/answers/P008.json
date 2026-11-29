@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My temp agencies and our HR system already handle screens and I-9s, and I'm not adding a $12,000-a-year tool right before peak. It talks about licenses and right-to-work, not forklift certs and site safety training specifically.",
+  "objection": "Another system my supervisors have to learn during peak, and I don't see proof it tracks forklift certification and site safety training, not just generic papers.",
+  "would_change_my_mind": "Seeing it pull forklift certs and safety training from my agencies into one site view in the 60-day trial without touching our time clock or HR system.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

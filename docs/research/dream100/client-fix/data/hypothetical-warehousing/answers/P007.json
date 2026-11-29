@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My time clock and HR system already carry the temps, and the staffing agency handles screens and I-9s. I am not adding another tool and a $12,000 fee before peak just to track forklift certs.",
+  "objection": "It talks about licenses and right-to-work, but nothing says it tracks powered industrial truck certification or site safety training, which is my actual gap, and I doubt my agencies will keep it updated.",
+  "would_change_my_mind": "Proof it tracks forklift certification and site safety training per temp and pushes into my existing time clock or HR system, with the agency doing the data entry.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

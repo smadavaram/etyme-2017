@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "No SOC 2 report means it fails my security review before I can even start a pilot, and nothing here mentions a BAA or OIG/SAM exclusion checks. I like that approvers need no account, but I can't get this past IT yet.",
+  "objection": "No SOC 2 and no BAA mentioned; I can't let a vendor near clinician data without both, and I'd still run exclusion checks myself.",
+  "would_change_my_mind": "A SOC 2 Type I report in hand plus a signed BAA, and built-in monthly OIG/SAM exclusion checks on the record.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The audit pain is real and papers-with-expiry-dates on one record is exactly what I needed last week. But nothing touches plant data until IT's security questionnaire clears, and I won't start the free trial before that.",
+  "objection": "A SOC 2 Type I 'on request' is a start, not a Type II, and my supervisors on three shifts still have to approve something. I also don't see site safety orientation listed with I-9 and background checks.",
+  "would_change_my_mind": "The security document and SOC 2 report passing our IT questionnaire, plus proof safety orientation is tracked per contractor per site.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

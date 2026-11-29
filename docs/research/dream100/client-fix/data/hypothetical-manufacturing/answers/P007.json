@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Nothing here says it posts to our ERP or payroll, and my AP pain is matching invoices to badge hours. Without that, Finance won't take another system, even a free trial.",
+  "objection": "It has to post to our ERP and payroll, and match to our badge-swipe hours, or it's just one more place AP has to reconcile by hand.",
+  "would_change_my_mind": "A proven connector that posts approved timesheets and invoices straight into our ERP and payroll, shown working with our badge data.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

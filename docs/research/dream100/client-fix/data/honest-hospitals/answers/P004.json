@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP and scheduling system already give me a contract labor view, and I don't want another tool outside our stack. Credentialing for travelers is the MSP's job.",
+  "objection": "No SOC 2 means our security and IT review won't even start, and it doesn't plug into our scheduling or HR system.",
+  "would_change_my_mind": "A pilot at one site that shows real travel-nurse spend and headcount our MSP report gets wrong, plus a SOC 2 report and an integration with our scheduling system.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

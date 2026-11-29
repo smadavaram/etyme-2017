@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "My real pain is agencies billing hours for temps who never badged in, and this pitch is about papers and licenses, not reconciling billed hours to badge data. With no SOC 2, IT won't clear it before peak, and procurement wants fewer vendors, not one more.",
+  "objection": "No SOC 2 means a long security review with corporate IT, and nothing here says it checks billed hours against our badge system.",
+  "would_change_my_mind": "Proof it flags billed hours with no matching badge-in, plus at least a SOC 2 Type I or a clean pen test report IT will accept.",
+  "price_too_cheap": 3000,
+  "price_cheap": 8000,
+  "price_expensive": 30000,
+  "price_too_expensive": 60000
+}

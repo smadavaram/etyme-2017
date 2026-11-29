@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The 60-day license chase hits my worst pain, but no SOC 2 is a non-starter for our IT security review, and it doesn't plug into our HR and scheduling systems.",
+  "objection": "Our InfoSec and HR systems team won't approve a vendor holding credential data with no SOC 2 and no integration with where our staff records already live.",
+  "would_change_my_mind": "A SOC 2 Type I report plus a working feed into our HR and scheduling system, so I could pilot one unit without a security fight.",
+  "price_too_cheap": 2,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}
