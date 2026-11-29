@@ -389,7 +389,7 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
             text:
               'Job: get Maple Mart ready for a new worker’s first week\n\n' +
               'Multi-agent, with one manager\n' +
-              '  agent 1   orders a name badge and an apron\n' +
+              '  agent 1   lists the name badge and apron she needs\n' +
               '  agent 2   plans the first week of shifts\n' +
               '  agent 3   picks a buddy to show her around\n' +
               '  the manager joins the three, and Milo checks it\n\n' +
