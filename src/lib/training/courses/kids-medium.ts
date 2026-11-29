@@ -416,7 +416,7 @@ export const KIDS_MEDIUM: Level = {
             mono: true,
             text:
               'Maple Mart skills, top lines\n' +
-              '  restock-art-corner   move paint and brushes from the back shelf to the art bin; use it when the art bin runs low\n' +
+              '  restock-art-corner   moves paint and brushes to the art bin; use it when the bin runs low\n' +
               '  label-new-row        print row signs; use it when a new item comes in\n\n' +
               'Today the art bin is low, so only restock-art-corner opens.',
           },
@@ -448,9 +448,9 @@ export const KIDS_MEDIUM: Level = {
           intro:
             'Four agents work at Maple Mart now: a leader, a sign agent, the stock agent, and the order agent. ' +
             'The order agent is the only agent that places orders, and the stock agent only counts. ' +
-            'Where a job leaves a gap, an agent fills it with a guess. ' +
+            'If a job is not written down, an agent guesses what to do. ' +
             'So each agent’s page lists its job, its must-not list, and its steps. ' +
-            'If a step and a fixed rule ever clash, the fixed rule comes first.',
+            'If a step and a fixed rule ever disagree, the fixed rule comes first.',
           introduces: ['must-not list'],
           uses: ['agent', 'rule'],
           example: {
@@ -469,13 +469,13 @@ export const KIDS_MEDIUM: Level = {
               { kind: 'containsAny', values: ['count', 'supplies', 'box', 'move', 'color', 'shelf'], says: 'It names a thing the sign agent stays away from.' },
               { kind: 'minWords', value: 4, says: 'Write at least four words.' },
             ],
-            expected: 'Good. A clear must-not line leaves no gap for a guess.',
+            expected: 'Good. A clear must-not line means the agent does not have to guess.',
           },
           exercise: {
             question: 'The sign agent’s steps say “use bright green,” but Milo picks colors. What does it do?',
             choices: ['Uses bright green', 'Follows the fixed rule and asks Milo', 'Makes up a new color'],
             correctIndex: 1,
-            reason: 'When a step and a fixed rule clash, the fixed rule comes first.',
+            reason: 'When a step and a fixed rule disagree, the fixed rule comes first.',
           },
         }),
         lesson({
