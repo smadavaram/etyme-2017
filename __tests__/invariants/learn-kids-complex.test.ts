@@ -102,7 +102,7 @@ describe('Kids / student, the Complex level: one new idea a step', () => {
     expect(lessons[lessons.length - 1].introduces).toEqual(['production-ready'])
   })
   it('a hard limit stays in code wherever a lesson teaches the model to look things up, to learn or to resist a trick', () => {
-    expect(byTerm('search limit').intro).toMatch(/code sets the search limit/)
+    expect(byTerm('search limit').intro).toMatch(/search limit in code/)
     expect(byTerm('score trick').example.text).toMatch(/Rule in code/)
     expect(byTerm('prompt injection').intro).toMatch(/the model may only suggest, and code tests each suggested act/)
     expect(byTerm('fine-tuning').intro).toMatch(/never in fine-tuning/)

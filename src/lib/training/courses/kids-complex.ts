@@ -166,7 +166,7 @@ export const KIDS_COMPLEX: Level = {
         }),
         lesson({
           key: 'kids-3-7-4',
-          title: 'A question no single card answers',
+          title: 'Three facts, joined into one reply',
           intro:
             'A helper asks: “Will there be plant kits for the science fair on Friday?” ' +
             'No single chunk answers that. ' +
@@ -182,7 +182,7 @@ export const KIDS_COMPLEX: Level = {
               '  plant kits     --made by-->      the garden maker\n' +
               '  garden maker   --delivers on-->  Mondays\n' +
               '  science fair   --is on-->        Friday\n\n' +
-              'Follow the links: kits that come on Monday are here before Friday.\n' +
+              'Monday comes before Friday, so a Monday delivery is in time.\n' +
               'The answer: yes, if they are ordered by Monday.',
           },
           tryIt: {
@@ -242,7 +242,7 @@ export const KIDS_COMPLEX: Level = {
             'Next, Ayla lets the help agent decide for itself when to search, and how often. ' +
             'Hard questions get better answers this way. ' +
             'Left alone, though, it might search again and again with no end. ' +
-            'For that reason, code sets the search limit at 3 lookups for one question. ' +
+            'So Milo puts the search limit in code: 3 lookups at most for one question. ' +
             'Once it reaches 3, it stops and shows Ayla what it has.',
           introduces: ['search limit'],
           uses: ['lookup', 'fact map', 'agent'],
@@ -623,22 +623,21 @@ export const KIDS_COMPLEX: Level = {
           example: {
             mono: true,
             text:
-              'Maple Mart, job number J-318, a helper asks about magnets\n' +
-              '  prompt     the question, with version 4 of the instructions\n' +
-              '  lookup     card for magnets           1 second\n' +
-              '  fact map   toy maker, delivery days   38 seconds\n' +
-              '  answer     sent after 40 seconds\n\n' +
-              'The slow step is easy to see: the fact map.',
+              'Maple Mart, J-318: “Which shelf has the glue sticks?”\n' +
+              '  J-318  card picked    craft card, written last year\n' +
+              '  J-318  tool used      shelf finder, no reply\n' +
+              '  J-318  reply given    “shelf 2”, the old spot\n\n' +
+              'All three lines carry J-318, so Ayla sees the old card was picked.',
           },
           tryIt: {
-            prompt: 'A helper says one answer took a very long time. What does Ayla search the trace by?',
+            prompt: 'A helper got a wrong shelf for one question. What does Ayla search the trace by?',
             starter: '',
             rules: [{ kind: 'containsAny', values: ['number'], says: 'It names the job number.' }],
             expected: 'The job number. Every line of that answer shares it.',
           },
           exercise: {
             question: 'What is the job number on every line for?',
-            choices: ['To make the trace longer', 'So one search brings up all the lines for one answer', 'So the model can read it'],
+            choices: ['To count the shoppers', 'So one search brings up all the lines for one answer', 'To pick a helper for the day'],
             correctIndex: 1,
             reason: 'Lines with one number belong to one answer, so they show up together.',
           },
@@ -657,11 +656,12 @@ export const KIDS_COMPLEX: Level = {
           example: {
             mono: true,
             text:
-              'Maple Mart answer sheet, 25 real questions\n' +
-              '  “Where does opened clay go?”   right: in the sealed tub\n' +
-              '  “Plant kits for Friday?”       right: yes, if ordered by Monday\n' +
-              '  code check                     every shelf number is from 1 to 6\n\n' +
-              'Counted on its own: an answer that sends a helper to the wrong shelf. 0 allowed.',
+              'Maple Mart, Ayla runs the answer sheet on Friday afternoon.\n' +
+              '  questions tried          25\n' +
+              '  replies Ayla marked right 23\n' +
+              '  shelf number not 1 to 6  0   (code finds these)\n' +
+              '  wrong shelf given        1   (its own count)\n\n' +
+              'One wrong shelf is too many, so Ayla looks at that reply first.',
           },
           tryIt: {
             prompt: 'Add one question to the answer sheet. Type the question, a dash, then the right answer.',
@@ -794,7 +794,8 @@ export const KIDS_COMPLEX: Level = {
           key: 'kids-3-9-7',
           title: 'The clay kit that did not come',
           intro:
-            'Even when the agents are production-ready, they will get things wrong at times. ' +
+            'Production-ready means the agents are ready for real shoppers every day. ' +
+            'Even then, they will get things wrong at times. ' +
             'After a mistake, four things happen. ' +
             'Someone sees it, finds the cause, fixes it, and makes sure it cannot happen again. ' +
             'This example uses parts from all three chapters of this level.',
@@ -808,13 +809,13 @@ export const KIDS_COMPLEX: Level = {
               '  find it    job number J-517: the lookup used the delivery card\n' +
               '             that card’s check date was in March\n' +
               '  fix it     Milo updates the card, and code skips cards past their check date\n' +
-              '  keep it    the clay question goes on the answer sheet',
+              '  keep it fixed  the clay question goes on the answer sheet',
           },
           tryIt: {
             prompt: 'Steps: keep it fixed, fix it, see it, find it. Type them first to last, split by commas.',
             starter: '',
             rules: [{ kind: 'contains', value: 'see it, find it, fix it, keep it fixed', says: 'The four steps are in order.' }],
-            expected: 'Yes. Seeing, finding, fixing and keeping fixed, in that order.',
+            expected: 'see it, find it, fix it, keep it fixed, and each step needs the one before it.',
           },
           exercise: {
             question: 'In the clay kit mistake, what showed which card the help agent used?',
@@ -830,11 +831,11 @@ export const KIDS_COMPLEX: Level = {
     key: 'kids-complex-project',
     title: 'Get Maple Mart’s agents ready for science fair week',
     checklist: [
-      'Cut one how-to card so each rule and its exception share a chunk',
+      'Cut one how-to card so no exception lands away from its rule',
       'Checked three answers against the chunks their citations name',
       'Wrote three fact map links for science fair week',
-      'Said in plain words what the shared way to connect tools goes through',
-      'Set a search limit in code and said what the agent does at the limit',
+      'Told a friend, without the three letters, how agents reach a tool',
+      'Gave the help agent 3 lookups at most, and said what happens after the third',
       'Gave every how-to card an owner and a check date',
       'Tried the three fixes in order, the easiest first',
       'Gave a fair plan a score with several counted parts, and kept the 8-box limit in code',
@@ -843,7 +844,7 @@ export const KIDS_COMPLEX: Level = {
       'Made a 10-question answer sheet that counts the worst mistake by itself',
       'Wrote one word list line with its owner',
       'Kept one strange note from the notes box as a test',
-      'Found one answer’s whole story by its job number',
+      'Used J-318 to see each step behind one wrong shelf reply',
     ],
   },
 }
