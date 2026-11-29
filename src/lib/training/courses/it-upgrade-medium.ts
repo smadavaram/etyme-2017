@@ -264,7 +264,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
             text:
               'Maple Mart apps          Maple Mart systems\n' +
               '  till helper              stock sheet\n' +
-              '  stock agent              dairy orders\n' +
+              '  order agent              dairy orders\n' +
               '  weekly report helper     staff rota\n' +
               '                           loyalty card list\n\n' +
               'Every app wired to every system: 3 x 4 = 12 joins.',
@@ -299,17 +299,18 @@ export const IT_UPGRADE_MEDIUM: Level = {
               '  tools    check_stock, place_order\n' +
               '  data     today’s stock list\n' +
               '  prompts  “Weekly stock summary”\n\n' +
-              'Till helper, stock agent and report helper all read the same list.\n' +
-              'Milo adds check_delivery once. All three apps see it.',
+              'Till helper, order agent and report helper all read the same list.\n' +
+              'Next month Milo puts a second server in front of the bakery’s order sheet.\n' +
+              'Each app finds its tools by itself, with no new glue code.',
           },
           tryIt: {
-            prompt: 'Milo adds a new tool, check_delivery, to the stock MCP server. Which of his apps see it? Write one sentence.',
+            prompt: 'Milo puts a new MCP server in front of the bakery’s order sheet. How much new glue code does each app need? Write one sentence.',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['all', 'every', 'three', '3'], says: 'It says how many apps see it.' },
+              { kind: 'containsAny', values: ['none', 'no glue', 'zero', 'nothing'], says: 'It says how much glue code is needed.' },
               { kind: 'minWords', value: 4, says: 'It is a whole sentence.' },
             ],
-            expected: 'All three apps see it, because they read the tool descriptions from the same server.',
+            expected: 'None. Each app reads the new server’s list the way it reads the stock server’s.',
           },
           exercise: {
             question: 'Does an MCP server replace the stock sheet’s own way in for programs?',
@@ -332,9 +333,9 @@ export const IT_UPGRADE_MEDIUM: Level = {
             text:
               'Maple Mart, who may use which tool\n' +
               '  weekly report helper   check_stock\n' +
-              '  stock agent            check_stock, place_order (1 to 40 cases)\n\n' +
+              '  order agent            check_stock, place_order (1 to 40 cases)\n\n' +
               'The report helper cannot order, even if a prompt asks it to.\n' +
-              'The values rule still checks every order the stock agent asks for.',
+              'The values rule still checks every order the order agent asks for.',
           },
           tryIt: {
             prompt: 'The weekly report helper only reads stock. Type the one tool it should have.',
@@ -353,7 +354,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
           key: 'it-2-5-4',
           title: 'Too many tools at once',
           intro:
-            'Milo connects six servers to his stock agent, with sixty tools between them. ' +
+            'Milo connects six servers to his order agent, with sixty tools between them. ' +
             'At start, the agent loads every tool description before it reads the task. ' +
             'It still works, but it is slower, spends more and picks the wrong tool more often. ' +
             'That slow loss of sharpness is context rot.',
@@ -362,7 +363,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
           example: {
             mono: true,
             text:
-              'Milo asks the Maple Mart stock agent: reorder the bread\n\n' +
+              'Milo asks the Maple Mart order agent: reorder the bread\n\n' +
               '  loaded first   60 tool descriptions from 6 servers\n' +
               '  then           the task: reorder the bread\n\n' +
               'The task sits under sixty tools it does not need.',
@@ -402,7 +403,11 @@ export const IT_UPGRADE_MEDIUM: Level = {
               '          after 6 pm, mark the bread half off\n' +
               '          never mark down a cake ordered for a party\n' +
               '          write each markdown in the till log\n\n' +
-              'At start the agent reads one line. At 6 pm it opens the steps.',
+              'At start the agent reads one line. At 6 pm it opens the steps.\n\n' +
+              'Which one, if any\n' +
+              '  label agent: prints one shelf label from a typed name    neither\n' +
+              '  skill    written by the person who knows the job, no new release\n' +
+              '  server   software Milo must run, update and keep secure',
           },
           tryIt: {
             prompt: 'Write the header of a Maple Mart skill for marking down bread: its name, then one line on when to use it.',
@@ -419,7 +424,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
             question: 'Milo wants the agent to reach the bakery’s order system. What does he add?',
             choices: ['A skill', 'A tool, often through an MCP server', 'A longer header'],
             correctIndex: 1,
-            reason: 'Reaching a new system needs a tool, and a skill only says how to do a job.',
+            reason: 'A new system needs a tool; a small agent with one clear job may need neither.',
           },
         }),
       ],
@@ -432,26 +437,26 @@ export const IT_UPGRADE_MEDIUM: Level = {
           key: 'it-2-6-1',
           title: 'Write down what each agent must not do',
           intro:
-            'Maple Mart now runs four agents: a coordinator, a stock agent, an order agent and a notice agent. ' +
+            'Milo splits his work into four agents: a coordinator, a stock agent, an order agent and a notice agent. ' +
+            'The stock agent now only counts; the order agent keeps place_order. ' +
             'Where a job has a gap, the model does whatever seems the natural next step. ' +
-            'So each agent needs its job in one sentence, and a must-not list. ' +
-            'It also needs who gives it work, who it passes to, and its working steps.',
+            'So each agent needs its job in one sentence, a must-not list, who gives it work and who it passes to. ' +
+            'Its fixed rules sit in their own list, apart from its working steps, so a fixed rule wins any clash.',
           introduces: ['must-not list'],
-          uses: ['agent', 'model'],
+          uses: ['agent', 'model', 'rule'],
           example: {
             mono: true,
             text:
-              'What went wrong at Maple Mart in week one\n' +
-              '  stock agent   told staff a delivery was booked\n' +
-              '  order agent   wrote a note to shoppers on the shop’s page\n' +
-              '  notice agent  announced a sale Milo never agreed to\n\n' +
-              'Stock agent, must-not list\n' +
-              '  never says an order is booked\n' +
-              '  never writes to shoppers\n' +
-              '  never places an order',
+              'Maple Mart, a closed Sunday\n' +
+              '  the dairy was shut, so the order agent tried a farm shop Milo has never used\n\n' +
+              'Order agent\n' +
+              '  job          keep the dairy shelf stocked\n' +
+              '  must-not     never buys from a supplier off Milo’s list\n' +
+              '  fixed rules  never more than 40 cases; never on a closed day\n' +
+              '  steps        1 check stock  2 work out cases  3 call place_order',
           },
           tryIt: {
-            prompt: 'Write one line for the stock agent’s must-not list.',
+            prompt: 'Write one line for the order agent’s must-not list.',
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['never', 'must not', 'does not'], says: 'It says what the agent must not do.' },
@@ -460,10 +465,10 @@ export const IT_UPGRADE_MEDIUM: Level = {
             expected: 'A must-not line closes a gap the model would otherwise fill on its own.',
           },
           exercise: {
-            question: 'Why did the notice agent announce a sale nobody agreed to?',
-            choices: ['The model was broken', 'Nobody wrote down that it must not', 'Milo asked it to'],
+            question: 'Step 2 works out 55 cases of milk. The fixed rule says never more than 40. What does the order agent do?',
+            choices: ['Orders 55, because the step said so', 'Orders no more than 40, because the fixed rule wins', 'Picks whichever it read last'],
             correctIndex: 1,
-            reason: 'With no must-not line, the model filled the gap with a natural next step.',
+            reason: 'Fixed rules are kept apart from the steps so it is clear they win.',
           },
         }),
         lesson({
@@ -480,20 +485,21 @@ export const IT_UPGRADE_MEDIUM: Level = {
             mono: true,
             text:
               'Maple Mart system map\n' +
-              '  coordinator   gives out work; takes back every failure\n' +
-              '  stock agent   counts the shelves\n' +
+              '  coordinator   hands out the morning tasks\n' +
+              '  stock agent   counts the shelves; sole writer of the stock sheet\n' +
               '  order agent   the only one that may call place_order\n' +
-              '  notice agent  the only one that writes to shoppers\n\n' +
-              'For all: a failure goes to the coordinator, never to a shopper.',
+              '  notice agent  prints shelf labels\n\n' +
+              'For all: count in cases, never cartons.\n' +
+              'For all: no work on the stock sheet from 11 pm to 6 am, while the till totals run.',
           },
           tryIt: {
-            prompt: 'Write one line for Maple Mart’s map: which agent alone may call place_order?',
-            starter: '',
+            prompt: 'Write one more “For all” line for Maple Mart’s map: a limit every agent keeps.',
+            starter: 'For all: ',
             rules: [
-              { kind: 'contains', value: 'order agent', says: 'It names the agent.' },
-              { kind: 'containsAny', values: ['only', 'alone'], says: 'It says no other agent may.' },
+              { kind: 'containsAny', values: ['never', 'no ', 'only', 'always', 'must'], says: 'It sets a limit.' },
+              { kind: 'minWords', value: 5, says: 'It is a whole line.' },
             ],
-            expected: 'One owner for one act. The stock agent simply has no place_order tool.',
+            expected: 'One limit for every agent, written once on the map, not four times.',
           },
           exercise: {
             question: 'A prompt asks the stock agent to place an order. What stops it?',
@@ -554,9 +560,9 @@ export const IT_UPGRADE_MEDIUM: Level = {
             mono: true,
             text:
               'Before, at Maple Mart\n' +
-              '  one model bill, and nobody can say which app spent it\n' +
-              '  an old test key still works\n' +
-              '  one provider down took the till helper and stock agent down\n\n' +
+              '  till helper, order agent, report helper: each holds its own key\n' +
+              '  each picks its own model, so trying another one means three edits\n' +
+              '  card numbers were hidden by the till helper only\n\n' +
               'After: one request from the till helper\n' +
               '  who is asking  ->  budget left  ->  hide card numbers\n' +
               '  ->  pick a model (another provider if one is down)\n' +
@@ -590,12 +596,11 @@ export const IT_UPGRADE_MEDIUM: Level = {
           example: {
             mono: true,
             text:
-              'Maple Mart, one night\n' +
-              '  the weekly report helper got stuck re-reading the whole stock sheet\n' +
-              '  every minute, thousands of tokens each time\n\n' +
-              'The gateway\n' +
-              '  02:10  report helper passed its nightly budget\n' +
-              '  02:10  cut off; Milo told which app and which model',
+              'Maple Mart gateway, one Tuesday\n' +
+              '  till helper     900 requests     40,000 tokens\n' +
+              '  report helper     3 requests    120,000 tokens\n\n' +
+              'The report helper sends the whole stock sheet each time.\n' +
+              'Milo has it send only today’s changes; its share drops by most of it.',
           },
           tryIt: {
             prompt: 'Two requests: a ten-word question, and the whole stock sheet. Which uses more tokens? Type question or sheet.',
@@ -622,8 +627,8 @@ export const IT_UPGRADE_MEDIUM: Level = {
       'Said which orders wait for Milo’s yes, and why',
       'Wrote what the agent does when the supplier times out, with a retry key',
       'Wrote one trace line for a refused order',
-      'Said which systems need a tool through a shared server, and which jobs need a skill',
-      'Wrote the job, the must-not list and the passing fields for two agents',
+      'Said which systems need a tool through a shared server, which jobs need a skill, and which small job needs neither',
+      'Wrote the job, the must-not list, the fixed rules apart from the steps, and the passing fields for two agents',
       'Wrote the system map line that says who alone may order',
       'Named what the gateway checks and records for one request',
       'Listed the five places to look when an order fails: the model’s choice, the checks, the server, the real system, the gateway',
@@ -640,12 +645,12 @@ export const MEDIUM_TRY_SAMPLES: Record<string, { right: string; wrong: string }
   'it-2-4-5': { right: 'The same order again, with the same key MM-0412.', wrong: 'A new order, MM-0413.' },
   'it-2-4-6': { right: 'Blocked by a check', wrong: 'The dairy failed' },
   'it-2-5-1': { right: '12', wrong: '7' },
-  'it-2-5-2': { right: 'All three apps see it at once.', wrong: 'Only the till helper.' },
+  'it-2-5-2': { right: 'None, each app finds the new tools by itself.', wrong: 'Each app needs its own new joins.' },
   'it-2-5-3': { right: 'check_stock', wrong: 'check_stock, place_order' },
   'it-2-5-4': { right: 'It gets slower and picks the wrong tool.', wrong: 'Nothing changes at all.' },
   'it-2-5-5': { right: 'markdown-bread: use it when bread is still on the shelf near closing', wrong: 'bread' },
-  'it-2-6-1': { right: 'Never tells staff a delivery is booked.', wrong: 'Counts the stock every morning.' },
-  'it-2-6-2': { right: 'Only the order agent may call place_order.', wrong: 'Any agent may call place_order.' },
+  'it-2-6-1': { right: 'Never buys from a supplier off Milo’s list.', wrong: 'Checks the dairy shelf each morning.' },
+  'it-2-6-2': { right: 'For all: never edit the till totals.', wrong: 'For all: be helpful.' },
   'it-2-6-3': { right: 'item: eggs, cases: 6, reason: shelf low, needed by: Friday', wrong: 'Please order some eggs soon.' },
   'it-2-6-4': { right: 'It sends it to the gateway first.', wrong: 'Straight to the model provider.' },
   'it-2-6-5': { right: 'sheet', wrong: 'question' },

@@ -177,15 +177,15 @@ describe('IT — Upgrade, the Medium level: each example is a Maple Mart job of 
     ['it-2-4-5', 'the failed-tool example is a dairy timeout on order MM-0412, sent again with the same key so Milo gets 12 cases, not 24', [/MM-0412/, /12 cases, not 24/]],
     ['it-2-4-6', 'the trace example tells four causes of the milk never coming apart, with a Maple Mart trace line', [/The milk never came/, /blocked by check/, /Maple Mart trace line/]],
     ['it-2-5-1', 'the glue-code example is three Maple Mart apps wired by hand to four Maple Mart systems, twelve joins', [/till helper/, /loyalty card list/, /3 x 4 = 12/]],
-    ['it-2-5-2', 'the shared-connection example is one stock server in front of Maple Mart’s stock sheet, with check_delivery reaching all three apps', [/stock MCP server/, /check_delivery once/]],
-    ['it-2-5-3', 'the permission example gives the weekly report helper check_stock only, and the stock agent ordering up to 40 cases', [/weekly report helper +check_stock$/m, /1 to 40 cases/]],
+    ['it-2-5-2', 'the shared-connection example is one stock server in front of Maple Mart’s stock sheet, then a bakery server every app finds with no new glue code', [/stock MCP server/, /bakery’s order sheet/, /no new glue code/]],
+    ['it-2-5-3', 'the permission example gives the weekly report helper check_stock only, and the order agent ordering up to 40 cases', [/weekly report helper +check_stock$/m, /1 to 40 cases/]],
     ['it-2-5-4', 'the context-rot example is sixty tool descriptions from six servers loaded before a bread reorder', [/60 tool descriptions from 6 servers/, /reorder the bread/]],
     ['it-2-5-5', 'the skill example is Maple Mart’s way of marking down bread near closing, never a party cake', [/markdown-bread/, /cake ordered for a party/, /6 pm/]],
-    ['it-2-6-1', 'the must-not example is Maple Mart’s four agents drifting in week one, and the stock agent’s must-not list', [/week one/, /announced a sale Milo never agreed to/, /must-not list/]],
-    ['it-2-6-2', 'the system-map example names the order agent as the only one that may call place_order', [/Maple Mart system map/, /only one that may call place_order/]],
+    ['it-2-6-1', 'the must-not example is the order agent trying an unknown farm shop on a closed Sunday, with its must-not list and fixed rules apart from its steps', [/closed Sunday/, /farm shop/, /must-not/, /fixed rules/, /steps/]],
+    ['it-2-6-2', 'the system-map example names the order agent as the only one that may call place_order', [/Maple Mart system map/, /only one that may call place_order/, /count in cases, never cartons/, /11 pm to 6 am/]],
     ['it-2-6-3', 'the handoff example passes 6 cases of eggs needed by Friday from the stock agent to the order agent', [/eggs/, /needed by +Friday/, /sent back, not guessed/]],
-    ['it-2-6-4', 'the gateway example is Maple Mart before and after one shared door, with a receipt for a till helper request', [/nobody can say which app spent it/, /receipt: app, model/]],
-    ['it-2-6-5', 'the token example is the weekly report helper stuck re-reading the stock sheet overnight and cut off at its budget', [/re-reading the whole stock sheet/, /passed its nightly budget/]],
+    ['it-2-6-4', 'the gateway example is Maple Mart before and after one shared door: three keys and three edits before, a receipt after', [/each holds its own key/, /three edits/, /receipt: app, model/]],
+    ['it-2-6-5', 'the token example is one Tuesday’s counts, where three report requests outspend nine hundred till requests', [/900 requests +40,000 tokens/, /3 requests +120,000 tokens/, /only today’s changes/]],
   ]
   it('there is one example check here for every Medium lesson', () => {
     expect(jobs.map(([k]) => k).sort()).toEqual(lessons.map((l) => l.key).sort())
@@ -199,3 +199,43 @@ describe('IT — Upgrade, the Medium level: each example is a Maple Mart job of 
   }
 })
 
+
+describe('IT — Upgrade, the Medium level: the fixes from the independent check', () => {
+  const byKey = (k: string): Lesson => lessons.find((l) => l.key === k)!
+  it('only one Maple Mart agent places orders, in every lesson', () => {
+    for (const l of lessons) {
+      const text = allOf(l)
+      expect(text, l.key).not.toMatch(/stock agent[^.\n]*(orders|place_order \(|may call place_order)/)
+      expect(text, l.key).not.toMatch(/stock agent +(dairy orders|check_stock, place_order)/)
+    }
+    expect(byKey('it-2-5-3').example.text).toMatch(/order agent +check_stock, place_order/)
+    expect(byKey('it-2-6-2').example.text).toMatch(/order agent +the only one that may call place_order/)
+    expect(byKey('it-2-6-1').intro).toMatch(/the order agent keeps place_order/)
+  })
+  it('the stock agent is never told it may not do what an earlier lesson let it do', () => {
+    for (const l of lessons) expect(allOf(l), l.key).not.toMatch(/never places an order/)
+  })
+  it('the skill lesson says a small agent with one clear job may need neither a tool nor a skill', () => {
+    const l = byKey('it-2-5-5')
+    expect(allOf(l)).toMatch(/neither/)
+    expect(LEVEL.project.checklist.join('\n')).toMatch(/needs neither/)
+  })
+  it('the skill lesson says a skill is written without a release and a server is software to run and secure', () => {
+    const t = byKey('it-2-5-5').example.text
+    expect(t).toMatch(/skill +written by the person who knows the job, no new release/)
+    expect(t).toMatch(/server +software Milo must run, update and keep secure/)
+  })
+  it('the must-not lesson keeps fixed rules apart from the steps and says a fixed rule wins a clash', () => {
+    const l = byKey('it-2-6-1')
+    expect(l.intro).toMatch(/fixed rules sit in their own list, apart from its working steps/)
+    expect(l.intro).toMatch(/fixed rule wins any clash/)
+    expect(l.exercise.choices[l.exercise.correctIndex]).toMatch(/fixed rule wins/)
+    expect(LEVEL.project.checklist.join('\n')).toMatch(/fixed rules apart from the steps/)
+  })
+  it('no chapter six example repeats a three-agent drift, a shopper-only rule, a leaked test key or a runaway night', () => {
+    const six = lessons.filter((l) => l.key.startsWith('it-2-6-')).map(allOf).join('\n')
+    for (const m of [/week one/, /writes to shoppers/, /never to a shopper/, /test key/, /nobody can say which app/, /nightly budget/, /re-reading/, /check_delivery/])
+      expect(six, String(m)).not.toMatch(m)
+    expect(allOf(byKey('it-2-5-2'))).not.toMatch(/check_delivery/)
+  })
+})
