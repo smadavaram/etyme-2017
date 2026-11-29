@@ -56,7 +56,7 @@ describe('recording a paid subscription', () => {
   it('a paid firm’s statement document says it is paid through the recorded day', async () => {
     const s = await readOwnStatement(t2, D('2027-03-15'))
     const doc = statementDocument({ firmName: 'Firm sub-two', statement: s!, now: D('2027-03-15') })
-    expect(doc).toContain('Paid through 2027-04-01')
+    expect(doc).toContain('Paid through 2027-03-31')
   })
 
   it('a payout can still be drafted while approval is held', async () => {
