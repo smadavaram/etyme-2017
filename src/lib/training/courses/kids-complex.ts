@@ -206,7 +206,7 @@ export const KIDS_COMPLEX: Level = {
           key: 'kids-3-7-5',
           title: 'The shared way to connect gets its name',
           intro:
-            'In chapter 5 of this course, you met the connection server. ' +
+            'Remember the connection server from chapter 5? ' +
             'Each agent asks it for tools, and every ask uses one shape that all share. ' +
             'The rules for that shape are written down openly for any builder. ' +
             'Its name is MCP, three letters you will see on tool settings. ' +
@@ -430,7 +430,7 @@ export const KIDS_COMPLEX: Level = {
             'Ayla scores each plan with one point for each day no shelf is empty. ' +
             'The order agent learns to plan far too many kits, and its score goes up. ' +
             'When the score goes up and the plan gets worse, that is a score trick. ' +
-            'A score with several counted parts cannot be fooled so easily, because one part shows what another hides.',
+            'With several counted parts, a bad result on one part still shows in the total.',
           introduces: ['score trick'],
           uses: ['agent', 'rule'],
           example: {

@@ -137,7 +137,7 @@ describe('Kids / student: MCP appears only at its introducing step, after the pl
   it('the Complex step says the plain words first, the connection server you met, then gives the name', () => {
     const l = byTerm('MCP')
     expect(l.uses).toContain('connection server')
-    expect(l.intro).toMatch(/you met the connection server/)
+    expect(l.intro).toMatch(/Remember the connection server from chapter 5/)
     expect(l.intro).toMatch(/Its name is MCP/)
     expect(l.intro.indexOf('connection server')).toBeLessThan(l.intro.indexOf('MCP'))
   })
