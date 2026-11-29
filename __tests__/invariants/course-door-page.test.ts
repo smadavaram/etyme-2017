@@ -3,7 +3,7 @@
  * 2026-11-28): the tiles, the four answers, and what the page may say.
  */
 import { describe, it, expect } from 'vitest'
-import { existsSync, readFileSync } from 'fs'
+import { existsSync, readFileSync, readdirSync } from 'fs'
 import { join } from 'path'
 import {
   DOOR_ANSWERS, DOOR_WORDS, CONSENT_LINE, GUARDIAN_LINE, IT_TRACK_NAME, COURSE_DOOR_PATH, COURSE_DOOR_ENDPOINT,
@@ -12,6 +12,7 @@ import {
 import { TRACK_FOR, IT_TRACK, CONSENT_WORDS, GUARDIAN_WORDS, LEAD_TYPES } from '@/lib/public-site/course-door'
 import { START_HREF } from '@/lib/nav-table'
 import { PUBLIC_PAGES, NOT_MARKETING } from '@/lib/public-site/pages'
+import { oldStartTarget } from '@/app/(auth)/start/target'
 
 const ROOT = process.cwd()
 const DIR = 'src/app/(site)/learnai'
@@ -102,13 +103,39 @@ describe('the free training door: the page itself', () => {
     expect(read(`${DIR}/page.tsx`)).toContain('id="what-are-you"')
   })
 
-  it('the door is served at /learnai, the signed-in setup page is at /setup, and /start is nowhere', () => {
+  it('the door is served at /learnai and the signed-in setup page is at /setup', () => {
     expect(COURSE_DOOR_PATH).toBe('/learnai')
     expect(START_HREF).toBe('/setup')
     expect(existsSync(join(ROOT, 'src/app/(auth)/setup/page.tsx'))).toBe(true)
-    expect(existsSync(join(ROOT, 'src/app/(auth)/start'))).toBe(false)
     expect(existsSync(join(ROOT, 'src/app/(site)/start'))).toBe(false)
     expect(PUBLIC_PAGES.some((x) => x.route === '/start' || x.route === '/learnai')).toBe(false)
+  })
+
+  it('/start is not found for a signed-out visitor', () => {
+    expect(oldStartTarget(false, {})).toBeNull()
+    expect(oldStartTarget(false, { claim: 'abc' })).toBeNull()
+    const page = read('src/app/(auth)/start/page.tsx')
+    expect(page).toContain('notFound()')
+    expect(page).not.toMatch(/<a |Link|href/)
+  })
+
+  it('a signed-in person following an old /start link lands on /setup', () => {
+    expect(oldStartTarget(true, {})).toBe('/setup')
+    expect(oldStartTarget(true, { claim: 'abc', step: ['a', 'b'] })).toBe('/setup?claim=abc&step=a&step=b')
+    expect(read('src/app/(auth)/start/page.tsx')).toContain('getSessionEmail')
+  })
+
+  it('no page links to /start', () => {
+    const hits: string[] = []
+    const walk = (d: string) => {
+      for (const f of readdirSync(join(ROOT, d), { withFileTypes: true })) {
+        const p = `${d}/${f.name}`
+        if (f.isDirectory()) walk(p)
+        else if (/\.(tsx?|jsx?)$/.test(f.name) && /(href=|href:|\bLink\b[^\n]*)['"`{\s]*['"`]\/start(['"`?#/])/.test(read(p))) hits.push(p)
+      }
+    }
+    walk('src')
+    expect(hits).toEqual([])
   })
 
   it('/ai-from-zero sends everybody on to /learnai', () => {
