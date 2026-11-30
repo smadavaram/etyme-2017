@@ -349,6 +349,38 @@ export function lineKeepsItsWeeks(
   return true
 }
 
+/**
+ * Whether a payroll line's stored pay days were written on the demo's
+ * monthly rhythm (`DEMO_MONTHLY_PAY`) rather than the pack's (2026-11-30,
+ * Sharath: "if it goes to next period — keep it open for the next").
+ *
+ * An extension regenerates the line's series over the new dates. A line
+ * written monthly and regenerated on the pack's every-other-week rhythm
+ * would leave its short last month closed at the old end, plan the days
+ * around it for pay twice, and write one fortnight's calculation twice.
+ * So the stored rows decide: where the monthly series explains every
+ * stored pay period and the pack's does not, the line stays monthly.
+ * Nobody names the override; the rows the seed wrote do. Pure.
+ */
+export function lineKeepsItsPay(
+  stored: ReadonlyArray<{ periodStart: Date | null }>,
+  start: Date,
+  end: Date,
+  packDefinitions: readonly CycleDefinition[],
+): boolean {
+  const key = (d: Date) => d.toISOString().slice(0, 10)
+  const starts = [...new Set(stored.filter((c) => c.periodStart).map((c) => key(c.periodStart!)))]
+  if (starts.length === 0) return false
+  const last = new Date(Math.max(end.getTime(), ...stored.filter((c) => c.periodStart).map((c) => c.periodStart!.getTime())))
+  const series = (defs: readonly CycleDefinition[]) =>
+    new Set(
+      generateCycles(start, last, defs.filter((d) => d.kind === 'SALARY_PAY'), [], new Map(), {})
+        .map((c) => key(c.periodStart)),
+    )
+  if (starts.every((k) => series(packDefinitions).has(k))) return false
+  return starts.every((k) => series(DEMO_MONTHLY_PAY).has(k))
+}
+
 export async function planCyclesFor(
   db: Pick<Prisma.TransactionClient, 'sellContract'> & Partial<Pick<Prisma.TransactionClient, 'cycle'>>,
   input: PlanInput
@@ -357,9 +389,21 @@ export async function planCyclesFor(
   const pack = getTemplatePack(input.packId)
   // Checked before anything can return early, so a malformed override is
   // refused on an open-ended line too rather than ignored there.
-  const definitions = withPay(pack?.cycleDefinitions ?? [], input.pay)
+  let definitions = withPay(pack?.cycleDefinitions ?? [], input.pay)
   const dates = termsFor('SELL', sell)
   if (!pack || !dates.startDate || !dates.endDate) return { rows: [], sell: 0, buy: 0, refused: [] }
+  // A payroll line written on the demo's monthly rhythm keeps it when it
+  // is regenerated without an override, as an extension does
+  // (`lineKeepsItsPay`).
+  if (!input.pay && buy && buy.vendorCompanyId === null && typeof db.cycle?.findMany === 'function') {
+    const storedPay = await db.cycle.findMany({
+      where: { buyContractId: buy.id, kind: 'SALARY_PAY' },
+      select: { periodStart: true },
+    })
+    if (lineKeepsItsPay(storedPay, dates.startDate, dates.endDate, pack.cycleDefinitions as CycleDefinition[])) {
+      definitions = withPay(pack.cycleDefinitions ?? [], DEMO_MONTHLY_PAY)
+    }
+  }
 
   const split = cyclesFor(
     buy ? { contractType: buy.contractType, vendorCompanyId: buy.vendorCompanyId } : null,
