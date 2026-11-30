@@ -3,11 +3,11 @@
   "buys": false,
   "purchases_first_month": 0,
   "reason_code": "habit",
-  "reason": "I learn this stuff from free videos and posts. I'd need a reason to pay, even $7.",
-  "objection": "I doubt I'd actually finish nine chapters.",
-  "would_change_my_mind": "Knowing each level is short enough to finish in a week.",
+  "reason": "My kid and I already get AI stuff from free videos, and $7 is cheap but I doubt my teen would sit through nine chapters. Half-made videos saying 'Video coming' don't help.",
+  "objection": "Will my kid actually finish it, or will it sit unopened like every other thing I've bought them?",
+  "would_change_my_mind": "A free first lesson my teen actually finishes and enjoys, with all the videos ready.",
   "price_too_cheap": 2,
-  "price_cheap": 7,
-  "price_expensive": 30,
-  "price_too_expensive": 40
+  "price_cheap": 5,
+  "price_expensive": 15,
+  "price_too_expensive": 30
 }

@@ -1,13 +1,13 @@
 {
   "id": "P029",
-  "buys": false,
-  "purchases_first_month": 0,
-  "reason_code": "trust",
-  "reason": "Every small purchase counts for me. Nothing here shows me a sample lesson first, so I'd hold off.",
-  "objection": "At $7, I worry it's thin, and the 'Video coming' slots don't help.",
-  "would_change_my_mind": "A free sample lesson that shows the quality.",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "I want to use AI at my job and $7 is less than lunch, so I'd try the Non-IT track once it actually opens. The try-it lessons sound more useful than the free videos I scroll through.",
+  "objection": "At $7 with videos still saying 'Video coming', I worry it's half-finished and no better than free free video sites.",
+  "would_change_my_mind": "If I saw a sample lesson and it looked thin or mostly unfinished, I'd skip it.",
   "price_too_cheap": 2,
-  "price_cheap": 8,
-  "price_expensive": 20,
-  "price_too_expensive": 35
+  "price_cheap": 5,
+  "price_expensive": 15,
+  "price_too_expensive": 30
 }

@@ -2,12 +2,12 @@
   "id": "P015",
   "buys": false,
   "purchases_first_month": 0,
-  "reason_code": "values",
-  "reason": "Courses about AI agents feel like hype to me. I'm not paying to be told AI changes everything.",
-  "objection": "Free videos already explain how AI helpers work.",
-  "would_change_my_mind": "Seeing one try-it that free videos don't give me.",
-  "price_too_cheap": 1,
-  "price_cheap": 8,
-  "price_expensive": 25,
-  "price_too_expensive": 35
+  "reason_code": "habit",
+  "reason": "Seven bucks is nothing, but I bought a course last year and never finished it, and free video sites already covers this for free. Half the videos aren't even made yet.",
+  "objection": "I won't finish it, and free videos teach the same stuff anyway.",
+  "would_change_my_mind": "A coworker showing me something from the Non-IT track that actually saved them time at a job like mine.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 15,
+  "price_too_expensive": 30
 }
