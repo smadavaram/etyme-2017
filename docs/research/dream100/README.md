@@ -33,3 +33,10 @@ An analysis assumption from Sharath (2026-11-29): the trust and security layer i
 
 - `report.md`: 1 of 180 bought (warehousing 1/20). Trust passes became habit passes. A one-site, after-peak, free warehouse pilot reached 10/20; supplier-first reached 0/20. Verdict: client-first, with suppliers as loaders inside the pilot.
 - `data/`: every panel's card, pitch, tally and answers, plus the pilot and supplier panels. The pilot and supplier pitches carry a security line that is false today and must never reach a real buyer.
+
+## 4. Competitor map: `competitor-map/`
+
+Approved by Sharath (2026-11-29). Who mid-market warehousing and manufacturing employers use today for contingent workers, suppliers, timesheets and invoices. Analysis only: nobody was contacted, and simulated panel quotes are marked.
+
+- `report.md`: proof first (incumbents by type, strengths and weaknesses, switching triggers), then judgement (positioning against each incumbent, what the first cycle must prove, unknowns). Every company is written as a code; the named version with source links is kept outside the repository.
+- Main finding: a supplier-paid mid-market VMS already offers clients $0 and a pilot. Whether a buyer will pay Etyme's price against that is the largest open question, and only real buyers can answer it.
