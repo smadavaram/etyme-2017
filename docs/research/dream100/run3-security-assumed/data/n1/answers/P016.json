@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP already runs temp labor at the big plants and owns the timesheet flow; adding a second record means fighting the MSP and plant supervisors who sign paper at shift end. The spend visibility is tempting, but I'd need the MSP to agree first.",
+  "objection": "Temps turn over every few weeks and supervisors sign paper; nobody on the floor will keep this record current, and the MSP will say it already does this.",
+  "would_change_my_mind": "A pilot at one plant where the MSP's own invoices are matched against signed weeks and it shows hours we paid that nobody signed.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

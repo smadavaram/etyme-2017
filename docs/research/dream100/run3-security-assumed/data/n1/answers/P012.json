@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP already runs temp labor at the big plants and the staffing suppliers track the certs and screens; adding another platform beside the MSP's VMS means a fight with the MSP and my plant managers for a gain I can't yet size.",
+  "objection": "This duplicates what the MSP and suppliers already do, and I'd be paying $12,000 plus per-head to find out whether it catches anything they miss.",
+  "would_change_my_mind": "A pilot at one non-MSP plant that pulls the auditor's I-9, background and orientation proof for every contractor in a day and shows invoices where hours didn't match the signed weeks.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

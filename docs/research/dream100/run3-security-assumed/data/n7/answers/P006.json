@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My contract labor runs through our government-contract ERP and its timekeeping module, and DCAA-style audits rely on that chain. Nothing here says it feeds my ERP, and changing the timekeeping path mid-contract invites an audit question I don't need.",
+  "objection": "If hours are signed in a second system, which one is the system of record when the auditor asks? Two records is worse than one.",
+  "would_change_my_mind": "Proof it pushes signed hours and invoices straight into our existing ERP timekeeping with an audit trail, piloted on a new contract start rather than mid-contract.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

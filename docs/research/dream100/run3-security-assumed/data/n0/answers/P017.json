@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our travel nurse program runs through the MSP and its vendor-neutral platform, and credentialing has to live in our HR and scheduling systems. Adding a third record on top of that is more work for my team, not less.",
+  "objection": "It doesn't say it plugs into our HR, scheduling or MSP platform, and there's no BAA or healthcare credentialing detail like BLS, ACLS, TB and immunization tracking. I'd also have to get the MSP to agree.",
+  "would_change_my_mind": "Proof it feeds our HR and scheduling systems and the MSP's platform, a signed BAA, and a pilot on one unit's agencies showing credential chases closed before start dates.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 45
+}

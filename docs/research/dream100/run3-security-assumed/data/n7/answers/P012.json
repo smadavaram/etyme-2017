@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My commercial contractors already run through the MSP, and my cleared programs need DCSA clearance and ITAR US-person checks that this pitch never mentions. The SOC 2 is nice, but it doesn't make it an ITAR-controlled environment.",
+  "objection": "Nothing here says it can track clearance status and US-person verification, or that the data stays in a US-only, US-person-administered environment. Without that, it can't touch my cleared work.",
+  "would_change_my_mind": "A documented ITAR-compliant hosting setup (US persons only, US data residency) plus a clearance and US-person paper type that blocks badge-in until verified.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

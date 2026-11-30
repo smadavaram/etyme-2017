@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My auditor wants NERC CIP training, seven-year background checks and 24-hour access revocation proven per contractor, and nothing here says it tracks any of that. I already pay an MSP and a prequalification service, so a generic 'papers before day one' record is another layer, not my answer.",
+  "objection": "It reads like a general staffing system; I see no CIP-specific evidence, no link to badge or access revocation, and no sign it replaces my MSP or prequal vendor rather than adding to them.",
+  "would_change_my_mind": "A demo showing a CIP audit pack per contractor: training date, background check within seven years, and access revoked within 24 hours of termination, pulled from my existing MSP and prequal data.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

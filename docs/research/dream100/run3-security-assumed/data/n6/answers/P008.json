@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP already runs the program in its own tool, and moving off it means a contract review I won't start for a pitch. Nothing here says it tracks adjuster licenses by state or FINRA registration, which is what I actually chase.",
+  "objection": "Changing systems means reopening the MSP contract and a third-party risk review, and I don't see state license or FINRA tracking named anywhere.",
+  "would_change_my_mind": "Proof it tracks state adjuster licenses and FINRA registrations per worker, and that it can run alongside our MSP without reopening that contract.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

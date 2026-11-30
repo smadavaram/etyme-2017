@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I hate our back-office system, but moving 40 contractors, their papers and three clients' approval habits over is a project I can't staff this quarter. Sixty days free doesn't cover the migration pain.",
+  "objection": "Moving our data and people over is too much work right now, and if the cutover breaks one payroll I lose contractors.",
+  "would_change_my_mind": "They migrate our existing contractors and open timesheets for us and run one cycle in parallel with our old system, so I see it match before I switch.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

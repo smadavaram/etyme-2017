@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP and its system already hold the contractor record, and my mandate this year is fewer suppliers and less spend, not a new platform with a $12,000 fee on top. The tenure finding is a gap I'll take back to the MSP to fix in the tool we already pay for.",
+  "objection": "Nothing here says it catches tenure limits or breaks in service, which is the exact thing that just burned us in audit, and adding another system beside the MSP adds a vendor I'd have to onboard and defend.",
+  "would_change_my_mind": "Proof it flags and blocks a contractor at the tenure limit across every supplier, working on top of our MSP's data rather than replacing it, shown on our own contractor list.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

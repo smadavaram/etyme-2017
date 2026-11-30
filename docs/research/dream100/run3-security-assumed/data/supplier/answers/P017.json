@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "We already run timesheets, invoicing and payroll through systems my team knows, and moving 150 contractors and several clients mid-year is a risk I won't take on a cold offer. The paper check is the part I like, but my clients still have to agree to approve by your link.",
+  "objection": "Switching our whole back office means retraining staff and asking clients to change how they approve time; if one client refuses, I'm running two systems.",
+  "would_change_my_mind": "A pilot on one client and a few contractors that catches a missing I-9 or lapsed insurance paper my current setup missed, with no change asked of my other clients.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

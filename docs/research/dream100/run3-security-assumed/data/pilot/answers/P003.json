@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason": "Our time and attendance system already captures temp punches, and I'm not adding a second place for hours on top of it. The two-year temp and the forklift-card block do interest me, but not enough to start a new system this month.",
+  "reason_code": "habit",
+  "objection": "It doesn't say it reads from our time and attendance system or supports SSO, and IT won't let anything touch worker data without SSO, so this becomes a second hours record my supervisors have to reconcile.",
+  "would_change_my_mind": "Confirmation that it signs in through our SSO and pulls punches from our existing time and attendance system, so the only new thing is the tenure and paper check.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

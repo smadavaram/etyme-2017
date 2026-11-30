@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Our ERP already handles DCAA-compliant timekeeping and labor charging, and nothing here says this does. A SOC 2 report is nice, but my gate is CUI and DFARS, not just SOC 2.",
+  "objection": "It says nothing about DCAA timekeeping, CMMC or where CUI lives, so I would be adding a second labor record auditors will ask about.",
+  "would_change_my_mind": "Proof it feeds our ERP without becoming a second timekeeping record, plus a CMMC Level 2 / DFARS 7012 posture my security officer accepts.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

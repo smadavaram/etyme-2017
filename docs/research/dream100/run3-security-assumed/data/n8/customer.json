@@ -1,0 +1,35 @@
+{
+  "business": "Etyme: one record for every contractor a company uses, across all its staffing suppliers",
+  "target": "The person at a US IT services or software consulting company (NAICS 5415) who owns contractor spend: the delivery or engineering lead, Procurement or the vendor manager",
+  "where": "United States, mostly remote and client-site teams",
+  "age": [30, 60],
+  "segments": [
+    {"name": "Hiring managers in engineering and delivery who bring in contractors for client projects", "share": 0.45, "income": [2000000, 25000000]},
+    {"name": "Procurement or vendor management who own the supplier list and rates", "share": 0.35, "income": [10000000, 80000000]},
+    {"name": "The AP clerk who matches supplier invoices to approved hours", "share": 0.20, "income": [3000000, 40000000]}
+  ],
+  "behaviours": [
+    {"name": "Runs it in spreadsheets", "share": 0.22, "how": "Tracks subcontractors, rates and end dates in a shared spreadsheet the delivery lead updates."},
+    {"name": "Relies on the ERP or PSA system", "share": 0.20, "how": "Logs contractor hours in a professional services or ERP tool and wants nothing beside it."},
+    {"name": "Security review before any vendor", "share": 0.18, "how": "Any new tool waits months for a security questionnaire and a client data review."},
+    {"name": "Procurement-led cost cutting", "share": 0.15, "how": "Squeezes supplier rates every year and wants rate history by supplier."},
+    {"name": "Burned by a compliance problem", "share": 0.13, "how": "A subcontractor once started on a client site with a lapsed work authorization or no background check."},
+    {"name": "Has an MSP on its biggest account", "share": 0.12, "how": "Its largest client runs an MSP, so it already lives inside another company's portal."}
+  ],
+  "objections": [
+    "Our clients make us use their own portals for timesheets and compliance",
+    "We already track subcontractors in our PSA and ERP",
+    "A security review for a new vendor takes six months",
+    "Contractor data includes H-1B, OPT and EAD records we cannot put in a new tool lightly",
+    "Each client has its own background check, NDA and security training we must prove",
+    "Our contractor count swings with projects, so per-contractor pricing is hard to budget",
+    "We are a tech company, we could build this ourselves"
+  ],
+  "habits": [
+    "you collect each subcontractor's I-9 and work authorization papers (H-1B, OPT, EAD) before a client start",
+    "you chase proof of the client's security training and NDA before badge access",
+    "you wait on a background check vendor before a subcontractor can start on site",
+    "you reconcile supplier invoices against project hours at month end",
+    "a client audit once asked for every subcontractor's paperwork in one week"
+  ]
+}

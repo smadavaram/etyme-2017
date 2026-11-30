@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "We're heading into peak and I'm not moving my suppliers onto a new system while I'm short on people. The cert-expiry problem is real, but I'd look at this in Q1, not now.",
+  "objection": "Getting my temp agencies and every site lead to actually use it during peak, and $12,000 plus $20 a head adds up fast with hundreds of temps.",
+  "would_change_my_mind": "A pilot on one site that starts after peak, where the agencies load their own data and it flags an expired cert or a bad invoice in the first cycle.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

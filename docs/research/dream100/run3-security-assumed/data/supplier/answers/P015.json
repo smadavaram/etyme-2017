@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My recruiters make the money and my payroll provider already takes the file every two weeks. The back office isn't broken enough for me to move 100-plus contractors and retrain my people.",
+  "objection": "Switching mid-stream across several clients and sub-vendors is a mess, and at about $2,000+ a month plus the platform fee I'm paying to fix something that isn't hurting me.",
+  "would_change_my_mind": "A client of mine demanding it, or a bad payroll or invoicing mistake that costs me a client.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

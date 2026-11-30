@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "It says papers are checked before day one, but nothing says it knows a TWIC card, an OSHA 10/30 card or a state trade license from any other PDF. My project offices' spreadsheets are ugly, but they track exactly those, and I won't move hundreds of craft workers onto something built for office contractors.",
+  "objection": "Who actually verifies the TWIC, OSHA and license cards, the agency or us, and does this tool check expiry per job site, or does it just store a file someone uploaded?",
+  "would_change_my_mind": "A pilot on one port or refinery job where it blocks a worker without a valid TWIC from being dispatched, and catches an agency invoice for hours our foreman never signed.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

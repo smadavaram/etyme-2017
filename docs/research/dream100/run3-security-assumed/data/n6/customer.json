@@ -1,0 +1,37 @@
+{
+  "business": "Etyme: one record for every contractor a company uses, across all its staffing suppliers",
+  "target": "The person at a US bank, lender, credit card issuer or insurance carrier who owns contractor spend: a VP of operations, a procurement or third-party risk lead, or an HR leader",
+  "where": "United States, head offices and operations centers, many hybrid teams",
+  "age": [34, 63],
+  "segments": [
+    {"name": "Hiring managers in operations (claims, underwriting, loan servicing, IT)", "share": 0.40, "income": [5000000, 40000000]},
+    {"name": "Procurement and third-party risk", "share": 0.35, "income": [20000000, 150000000]},
+    {"name": "HR and contingent workforce program manager", "share": 0.25, "income": [10000000, 80000000]}
+  ],
+  "behaviours": [
+    {"name": "Has an MSP and its system", "share": 0.20, "how": "An outside MSP runs the program in its own tool; changing means a contract review."},
+    {"name": "Spreadsheet tracker", "share": 0.18, "how": "Tracks contractors, rates and end dates in spreadsheets kept by each department."},
+    {"name": "Relies on the ERP or HR system", "share": 0.17, "how": "Wants every contractor in the core HR or ERP system and distrusts a separate record."},
+    {"name": "Security and vendor-risk review first", "share": 0.17, "how": "No new vendor touches customer or policyholder data without a months-long risk review and a SOC 2 report."},
+    {"name": "Burned by a regulator or audit finding", "share": 0.15, "how": "An examiner or auditor once found contractors with system access and no background check on file."},
+    {"name": "Procurement-led cost cutting", "share": 0.13, "how": "Is told to cut contractor spend and supplier count this year."}
+  ],
+  "objections": [
+    "You have no SOC 2 report yet, so vendor risk will not approve you",
+    "Our regulators expect us to oversee third parties; a new vendor adds exam risk",
+    "Our MSP and its system already do this",
+    "It must connect to our HR system, our ERP and our access management",
+    "Contractors who touch customer data need fingerprinting and credit and criminal checks; can you prove they are on file",
+    "Adjusters need state licenses and some roles need FINRA registration; does it track them by state",
+    "Moving off our current process takes a year of change management",
+    "Co-employment worries mean HR wants contractors kept at arm's length"
+  ],
+  "habits": [
+    "you renew system access for contractors every quarter and someone always slips through",
+    "you collect signed confidentiality and acceptable-use agreements before day one",
+    "you check adjuster licenses by state before a catastrophe deployment",
+    "an internal audit found a contractor past the tenure limit with no break in service",
+    "you fingerprint and run credit and criminal checks on anyone who handles customer money",
+    "you verify I-9s through each staffing supplier and cannot see them yourself"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our temps already run through the time clock and the HR system, and my staffing agencies bill off that. Adding another tool for supplier rates and papers, especially heading into peak, is not something I'd push through this quarter.",
+  "objection": "Peak season is the worst time to change anything, and I don't believe my agencies and site managers will actually use a second system on top of the time clock.",
+  "would_change_my_mind": "If it plugged into our existing time clock and HR system so nobody changes how they clock in, and caught an expired forklift cert before the temp hit the floor, piloted at one site after peak.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

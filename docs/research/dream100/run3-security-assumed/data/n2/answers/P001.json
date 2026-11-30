@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason": "The expired forklift card that only surfaced after a near-miss is exactly the hole this closes, and with the security report in hand IT has no reason to stall a free 60-day trial at one site.",
+  "reason_code": "need",
+  "objection": "My temp agencies live on phone and email; if they won't load papers and hours into it, I'm back in my spreadsheets paying $12,000 a year for an empty system.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

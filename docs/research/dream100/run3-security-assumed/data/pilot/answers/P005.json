@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The security piece clears IT, and seeing temp tenure on day one is useful to me. But my agencies already run the floor, and I won't ask them to load everything into a new system while I'm planning peak. After peak it's maybe a conversation, not a yes this month.",
+  "objection": "My agencies have to do the setup, and if they drag their feet my supervisors end up chasing it. Peak season is the worst time to change anything.",
+  "would_change_my_mind": "My main agency saying they will load it themselves at no cost to me, with a start date that falls after peak.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

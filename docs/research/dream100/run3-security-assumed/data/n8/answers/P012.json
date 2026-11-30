@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already match supplier invoices to approved hours in our PSA and ERP, and I don't want a second system beside it. The security report helps IT, but it doesn't change my workflow.",
+  "objection": "It's another place to key hours and invoices, and the $12,000 platform fee plus per-contractor charge pays for something our ERP mostly does already.",
+  "would_change_my_mind": "If it fed matched, approved invoices straight into our ERP so I never log in to a second screen, and caught mismatches our PSA misses.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

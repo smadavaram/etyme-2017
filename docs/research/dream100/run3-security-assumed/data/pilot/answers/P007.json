@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My time clock and HR system already handle temps, and my agencies would have to agree to load everything. Free after peak is easy to say yes to in theory, but I won't push another tool on my agencies unless corporate asks.",
+  "objection": "Will my staffing agencies actually load forklift cards and hours into yet another portal, or does it end up being my team chasing them again?",
+  "would_change_my_mind": "My two main agencies already on it and loading papers themselves, so I just see the blocked forklift temps and held dollars without lifting a finger.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

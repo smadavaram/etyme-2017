@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Our contractor headcount swings with project load, so a per-contractor fee plus a $12,000 platform fee is hard to budget and hard to defend when I'm squeezing supplier rates. I also already reconcile invoices against hours in our PSA and spreadsheets.",
+  "objection": "Per-active-contractor pricing on a swinging headcount, on top of a fixed platform fee, and no mention of rate history by supplier, which is what I actually need.",
+  "would_change_my_mind": "A capped or banded annual price, plus rate history by supplier showing what it saves us in held invoices during the free 60 days.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

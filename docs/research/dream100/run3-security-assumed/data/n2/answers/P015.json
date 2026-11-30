@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP already runs the agencies, the papers and the time clock, and I see its reports. Adding a second system on top of the MSP means two records and a fight with the MSP, for a problem I don't feel every week.",
+  "objection": "The MSP already does this; I'd be paying a $12,000 platform fee plus per-head for something my MSP contract is supposed to cover, and my agencies won't want another portal.",
+  "would_change_my_mind": "If it showed me something the MSP's reports hide, like the temp who has been here two years across agencies and what that costs me, and the MSP agreed to run on it at no extra charge.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

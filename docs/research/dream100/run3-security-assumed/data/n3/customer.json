@@ -1,0 +1,37 @@
+{
+  "business": "Etyme: one record for every contractor a company uses, across all its staffing suppliers",
+  "target": "The person at a US heavy civil or building construction company who owns contractor and temporary labor spend across its staffing suppliers",
+  "where": "United States, job sites across several states",
+  "age": [30, 64],
+  "segments": [
+    {"name": "Project managers as hiring managers, requesting craft and field staff per job", "share": 0.40, "income": [2000000, 15000000]},
+    {"name": "Procurement, managing labor agencies and supplier rates", "share": 0.35, "income": [5000000, 40000000]},
+    {"name": "The AP clerk, matching agency invoices to field timesheets", "share": 0.25, "income": [1000000, 10000000]}
+  ],
+  "behaviours": [
+    {"name": "Runs it in spreadsheets", "share": 0.22, "how": "Tracks agency workers, certs and hours per job in spreadsheets kept by each project office."},
+    {"name": "Relies on the construction ERP", "share": 0.20, "how": "Expects job costing and payroll in its construction ERP to handle labor; anything outside it is a second entry."},
+    {"name": "Burned by a compliance problem", "share": 0.18, "how": "Had a worker on site with a lapsed OSHA card or failed drug screen, or a certified payroll finding on a public job."},
+    {"name": "Procurement-led cost cutting", "share": 0.15, "how": "Squeezes agency markups each bid season and wants rate comparisons by trade."},
+    {"name": "Field-first superintendent culture", "share": 0.13, "how": "Supers call their favorite agency directly; the office learns about workers when the invoice arrives."},
+    {"name": "Security review before any vendor", "share": 0.12, "how": "IT and the bonding or insurance carrier ask for controls before any new system touches payroll data."}
+  ],
+  "objections": [
+    "Our crews and supers will not use another app in the field",
+    "Our construction ERP already does job costing and certified payroll",
+    "Agency labor is a small part of our spend next to subcontractors",
+    "Davis-Bacon certified payroll is the agency's job, not ours",
+    "We cannot have a system that slows getting a worker on site Monday morning",
+    "Who checks OSHA 10/30 cards, trade licenses and TWIC, the agency or us",
+    "Our agencies will not enter data into one more portal",
+    "We need security and insurance carrier sign-off before any new vendor"
+  ],
+  "habits": [
+    "you call agencies late Friday for laborers and operators needed Monday",
+    "you chase agencies for OSHA 10/30 cards, drug screens and I-9s before a worker badges in",
+    "a public job's certified payroll report was rejected because the agency's wage rates were wrong",
+    "you match agency invoices to foremen's paper timesheets by job and cost code",
+    "a port or refinery job needed TWIC cards and two workers showed up without them",
+    "a trade license expired mid-job and nobody noticed until the inspector did"
+  ]
+}

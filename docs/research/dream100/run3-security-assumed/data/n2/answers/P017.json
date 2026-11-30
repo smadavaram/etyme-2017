@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My spreadsheet and the agency's weekly invoice work well enough, and in peak season I have no time to move two or three agencies onto a new system. The forklift certification gap worries me, but I would fix that by asking the agency for the cards, not with a $12,000 platform.",
+  "objection": "My agencies will not log into another portal in the middle of peak, so I would end up keying their data in myself, and then it is just a more expensive spreadsheet.",
+  "would_change_my_mind": "If my main agency was already on it and it showed me on day one, for my site, which forklift operators have no certification on file and which invoice lines don't match signed hours.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

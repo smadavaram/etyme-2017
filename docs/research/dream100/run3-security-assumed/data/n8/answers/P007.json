@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "The held-invoice check and papers in one place are useful, but my contractor count jumps with every project, so a per-head fee plus a $12,000 floor is a line I cannot forecast for Procurement. It also does not say it shows me rate history by supplier, which is what I squeeze on every year.",
+  "objection": "Per-contractor pricing on a headcount that swings 3x between projects, plus a fixed platform fee, makes the cost unpredictable and hard to defend in our annual cost review.",
+  "would_change_my_mind": "A capped or banded annual price that does not move with project headcount, and proof it gives me rate history by supplier.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

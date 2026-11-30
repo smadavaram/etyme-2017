@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My MSP already runs our contractor record inside the VMS we're contracted on, and our CIP access and OSHA/DOT checks are wired into it. A SOC 2 report gets you into our supply-chain review queue, but it doesn't make me rip out a system mid-contract.",
+  "objection": "Nothing here says it tracks NERC CIP access authorizations, personnel risk assessments or crew-level OSHA and DOT drug test status before site access; the paper check sounds generic, and my MSP contract and existing VMS are not something I unwind for a 60-day trial.",
+  "would_change_my_mind": "A pilot at one non-CIP site, run alongside my MSP, that proves it blocks a crew without current OSHA training or a DOT drug test before they reach the site and flags it to the supplier, plus a clean pass through our CIP supply-chain review.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

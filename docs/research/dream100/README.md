@@ -26,3 +26,10 @@ Twenty client-side buyers (program manager, Procurement, HR, AP clerk, hiring ma
 
 - These panels lean on the objections written into each card. A pre-sale to real buyers is the test that decides fit.
 - Both verdicts say what may be offered now and what must be built first. Nothing marked "must be built" may be claimed on any page.
+
+## 3. Run 3, security assumed done: `run3-security-assumed/`
+
+An analysis assumption from Sharath (2026-11-29): the trust and security layer is treated as done. This is not a claim that any certification is held; Etyme holds no SOC 2 or penetration test today. All buyers are simulated.
+
+- `report.md`: 1 of 180 bought (warehousing 1/20). Trust passes became habit passes. A one-site, after-peak, free warehouse pilot reached 10/20; supplier-first reached 0/20. Verdict: client-first, with suppliers as loaders inside the pilot.
+- `data/`: every panel's card, pitch, tally and answers, plus the pilot and supplier panels. The pilot and supplier pitches carry a security line that is false today and must never reach a real buyer.

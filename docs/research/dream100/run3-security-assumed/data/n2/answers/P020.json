@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My problem is certifications that expire after someone has already started, and this talks about papers before day one. Nothing here says it tracks forklift certs and safety training going stale across my sites, so I'd be paying $12,000 a year plus per head for invoice matching my AP team already muddles through.",
+  "objection": "Checking papers once before day one doesn't stop a lapsed forklift cert three months later. I need expiry alerts per site, and I don't see that.",
+  "would_change_my_mind": "Seeing it flag a temp whose powered industrial truck certification expires next week, at a named site, and block them from the schedule until it's renewed.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

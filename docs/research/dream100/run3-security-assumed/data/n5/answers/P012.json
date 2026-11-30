@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The security review clears IT, but my problem is the welder with an expired TWIC coming back through another supplier, and each plant runs contractors its own way. I won't force a new system on every field office because of a landing page.",
+  "objection": "One record won't stick when every plant and field office has its own gate process, badging and contractor safety tools; and nothing here says it tracks TWIC, OSHA qualifications or NERC CIP access the way my auditors need.",
+  "would_change_my_mind": "A pilot at one plant showing it catches a returning worker with an expired TWIC or lapsed qualification across suppliers and blocks him before he badges in.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

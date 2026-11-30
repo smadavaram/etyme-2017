@@ -1,0 +1,35 @@
+{
+  "business": "Etyme: one record for every contractor a company uses, across all its staffing suppliers",
+  "target": "The person at a US electric utility, power generator or oil and gas producer who owns contractor spend: contractor safety and compliance, Procurement, or the program manager",
+  "where": "United States, plants, substations, field sites and well pads, with a central office",
+  "age": [34, 62],
+  "segments": [
+    {"name": "Contractor safety and compliance lead at a utility or generator", "share": 0.35, "income": [20000000, 150000000]},
+    {"name": "Procurement or sourcing manager for contract labor at an oil and gas producer", "share": 0.40, "income": [30000000, 250000000]},
+    {"name": "Program manager overseeing an MSP and many suppliers at a large utility", "share": 0.25, "income": [100000000, 500000000]}
+  ],
+  "behaviours": [
+    {"name": "Has an MSP and a contractor-qualification service", "share": 0.20, "how": "Pays an MSP and a third-party contractor prequalification service; sees value but not one record of people."},
+    {"name": "Runs it in spreadsheets", "share": 0.18, "how": "Tracks badges, training dates and drug tests in spreadsheets each site keeps its own way."},
+    {"name": "Relies on the ERP", "share": 0.18, "how": "Expects the ERP and its procurement module to hold contractor spend; anything outside it is shadow IT."},
+    {"name": "Burned by a compliance finding", "share": 0.16, "how": "Had a NERC CIP audit finding on contractor access or an OSHA incident with an unqualified contractor."},
+    {"name": "Procurement-led cost cutting", "share": 0.14, "how": "Under orders to cut contract labor rates and consolidate suppliers this year."},
+    {"name": "Security review before any vendor", "share": 0.14, "how": "Cybersecurity and supply-chain risk review takes months; cloud vendors near grid data face extra scrutiny."}
+  ],
+  "objections": [
+    "Anything near critical sites must pass our CIP and supply-chain security review first, and you have no SOC 2",
+    "Our ERP and contractor prequalification service already cover this",
+    "Our MSP owns the supplier list and the timesheets",
+    "Each plant and field office runs contractors its own way; one record will not stick",
+    "Can it track NERC CIP access training, the seven-year background check and access revocation within 24 hours",
+    "Does it hold OSHA qualifications, DOT drug and alcohol testing, TWIC and the I-9 per person, across suppliers",
+    "A new small vendor is a risk to us; who else in the industry uses it"
+  ],
+  "habits": [
+    "you revoke a contractor's unescorted access to a critical site within a day of their last shift",
+    "you check each crew's OSHA training and DOT drug test before they reach the well site",
+    "an auditor asked for proof of CIP training and background checks for every contractor with access",
+    "you cannot say how many contractors work across all your sites today",
+    "the same welder came back through a different supplier with an expired TWIC"
+  ]
+}

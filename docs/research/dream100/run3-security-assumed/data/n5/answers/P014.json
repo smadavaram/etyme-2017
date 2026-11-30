@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason": "The security answer gets you past my IT team, but I already pay an MSP and a prequalification service, and swapping either is a multi-year contract and a NERC CIP audit risk I won't take on in a normal week. The auditor needs CIP training and background-check proof today, and nothing here says you track CIP training or plug into my prequal provider.",
+  "reason_code": "habit",
+  "objection": "Adding a third system next to my MSP's VMS and the prequal service gives me one more record to reconcile, not one record, unless my MSP and every supplier actually use it.",
+  "would_change_my_mind": "A pilot where my MSP stays in place and you pull CIP training dates and background-check results from our prequal service into one auditor-ready report for one critical site, done in the first month.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

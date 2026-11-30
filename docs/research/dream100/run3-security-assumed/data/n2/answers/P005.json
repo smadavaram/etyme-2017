@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "We're heading into peak and I'm not asking my agency and site leads to change how timesheets and invoices flow right now. The security report helps, but nothing here says SSO, and my IT won't let worker data in without it.",
+  "objection": "Changing a working process mid-peak risks missed shifts and payroll mess; my agency already handles this and the $12,000 platform fee is a hard sell for a site.",
+  "would_change_my_mind": "A pilot after peak, run with my current agency doing the setup, with SSO confirmed and proof it caught real overbilled hours on my own invoices.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

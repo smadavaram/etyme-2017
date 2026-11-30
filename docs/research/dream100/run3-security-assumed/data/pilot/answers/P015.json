@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP already runs the agencies and hands me their reports; adding a second system at one DC means going around the MSP and asking agencies to load data twice. The two-year temp is a fair point, but that's a conversation with my MSP, not a new vendor.",
+  "objection": "Where does this sit next to my MSP? If the MSP won't feed it or the agencies drag their feet, I've got a free pilot that shows me nothing and a fight with my MSP.",
+  "would_change_my_mind": "My MSP agreeing to run it with us, plus a first-cycle number showing real dollars held on unsigned hours at a site the MSP says is clean.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

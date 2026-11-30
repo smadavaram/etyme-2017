@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "An uncertified forklift operator already cost me an OSHA citation, so blocking a temp with an expired card before he starts is worth a free try after peak. My supervisors change nothing and the agencies do the setup, so it costs me little to try.",
+  "objection": "My agencies will drag their feet loading papers and hours, and if they don't, the whole thing is empty. Then $20 a head plus $12,000 a year is real money for a site with swings of temps.",
+  "would_change_my_mind": "If my two main agencies refused to load their temps, I'd drop it.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

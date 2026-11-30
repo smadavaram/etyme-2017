@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "The papers-before-day-one part speaks to me after the co-employment mess, but nothing here says it holds GMP and food-safety training per person and per line, or tracks how long a temp has been on my floor. Without that I still keep my binders, so it's another system on top of the paper my supervisors sign after a double shift.",
+  "objection": "My supervisors sign paper at the end of a double shift and won't log into anything; if the signed week still starts on paper, the matching is only as good as whoever types it in.",
+  "would_change_my_mind": "Seeing it track per-person GMP and line training plus a tenure clock across all my suppliers, with a supervisor sign-off that works on a phone in ten seconds.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

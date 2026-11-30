@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "An agency billed me for temps who never badged in, and I've eaten an uncertified forklift incident. Blocking an expired card and holding unsigned hours hits both. It's free, after peak, and my floor changes nothing, so I'll try one site.",
+  "objection": "Will my agencies actually load their temps and papers, or will it sit empty? And an emailed approval link isn't badge data, so I'm not sure it catches ghost hours on its own.",
+  "would_change_my_mind": "If the agencies refuse to do the setup, or it can't start until after peak is truly over, I'd drop it.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

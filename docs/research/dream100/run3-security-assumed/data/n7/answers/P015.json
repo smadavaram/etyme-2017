@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "A SOC 2 report is good, but my problem is CUI handling, CMMC and SCA wage determinations, and nothing here says it handles those. Swapping how contractors get paid in the middle of a contract invites an audit question I don't want.",
+  "objection": "It says nothing about CMMC, CUI, DCAA-compliant timekeeping or checking pay against the wage determination, so it's built for commercial buyers and not for my programs.",
+  "would_change_my_mind": "Proof it supports DCAA-auditable timekeeping and SCA wage determination checks, and a CMMC Level 2 assessment, piloted on a new contract award instead of a running one.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

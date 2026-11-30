@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My MSP and our vendor-neutral platform already sit on the travel nurse program, and our contract runs through them. Adding a second record means my nurse managers approve hours in two places, and they will not.",
+  "objection": "Nurse managers will not log into one more system, and I don't see that this replaces my MSP's tool. It just adds a layer next to it. There's also no mention of a BAA or how it reads our timekeeping system.",
+  "would_change_my_mind": "If it pulled hours straight from our timekeeping system and flagged mismatched agency invoices with no new login for managers, and signed a BAA, I'd run it on one unit as a check on the MSP.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

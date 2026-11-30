@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our biggest client already makes us live in its MSP's portal, and that is where approvals and invoices actually happen. Another record on top of that means double entry for my team, plus a $12,000 fee before a single contractor.",
+  "objection": "Our contractor count swings with projects, so per-contractor pricing on top of a fixed platform fee is hard to budget, and it does not replace the client's portal we are forced to use.",
+  "would_change_my_mind": "If it fed the client MSP portal directly so we entered timesheets and papers once, with no platform fee for a firm our size or a cap per month.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

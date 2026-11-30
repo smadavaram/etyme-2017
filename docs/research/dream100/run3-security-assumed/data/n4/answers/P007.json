@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My real pain is proving training and confidentiality records to an auditor, and this pitch is about invoices and papers in general. Nothing says it links to my quality system or holds GxP training records, so it would be a sixth place to look, not one.",
+  "objection": "Will it prove a contractor signed our own confidentiality agreement and finished required training before day one, in a form my QA auditor accepts, or is it just another tracker beside the ERP and quality system?",
+  "would_change_my_mind": "A demo showing a contractor blocked from starting until our own NDA and training record are on file, with an audit-ready export, tied to our ERP purchase orders.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

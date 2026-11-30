@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The three-way match is exactly my pain, but the signed week has to come from the field, and our supers sign paper tickets or nothing. If the foreman won't sign in your app, I'm still matching invoices to paper and paying for a second system.",
+  "objection": "Our crews and supers will not use another app in the field, and nothing here says how a super signs a week without one. It also doesn't say it tracks OSHA cards, trade licenses or certified payroll, which is what actually burned us.",
+  "would_change_my_mind": "Proof the super can approve the week from a text or email link with no app, plus license and OSHA card expiry tracking that flags before the inspector does.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our clients make us use their own portals for timesheets and compliance, so this would be one more system on top of theirs. I'd end up entering the same hours twice.",
+  "objection": "It doesn't replace the client portals I'm forced into; it adds a layer, and $12,000 a year plus per-head fees for a duplicate record is hard to justify.",
+  "would_change_my_mind": "If it pulled approved hours from our clients' portals and checked subcontractor papers before start without double entry, I'd pilot it on one project.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

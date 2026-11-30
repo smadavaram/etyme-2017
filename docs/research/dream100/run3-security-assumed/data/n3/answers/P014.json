@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our labor runs through job costing and payroll in the construction ERP, and agency labor is a sliver next to subs. A separate record outside the ERP is a second entry my crews and accounting won't keep up.",
+  "objection": "It doesn't live in my ERP or tie to job cost codes, and $12,000 a year plus per-head fees is a lot for a small slice of spend.",
+  "would_change_my_mind": "A direct feed into our construction ERP by job cost code, plus a check that blocks anyone showing up to a port job without a TWIC card.",
+  "price_too_cheap": 2,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

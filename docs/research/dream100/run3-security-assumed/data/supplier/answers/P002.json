@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My spreadsheets and email get timesheets and invoices out fine for 40 contractors, and half my clients make us key hours into their own portals anyway. I'd be paying around $800 a month to add a third place to type the same week.",
+  "objection": "My clients make us use their own systems and portals anyway, so the emailed-link approval and drafted invoice don't replace anything for those accounts.",
+  "would_change_my_mind": "Proof it pushes approved hours and invoices straight into the client portals we're already forced to use, so my team stops double entry.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

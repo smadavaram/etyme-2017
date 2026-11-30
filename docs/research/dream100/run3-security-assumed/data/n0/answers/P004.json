@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP and vendor management setup already gives me one view of travelers and per diem, and our scheduling system is where my units live. I am not adding another system outside it.",
+  "objection": "This sits outside our HR and nurse scheduling stack, and it says nothing about healthcare credentialing or a BAA, so I would be running a parallel record next to the MSP.",
+  "would_change_my_mind": "Proof it plugs into our scheduling and HR system and our MSP's data, with a signed BAA, and shows me total travel spend across units that my MSP report gets wrong.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

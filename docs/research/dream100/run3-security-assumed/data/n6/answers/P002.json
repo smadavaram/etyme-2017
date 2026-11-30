@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP runs the program in its own system and moving off it means a contract review I won't open for a tool I saw once. The security report gets it past IT, not past my MSP contract.",
+  "objection": "Nothing here says it shows me fingerprint, credit and criminal check results per contractor; 'papers checked' is vague for a regulated bank, and it duplicates what my MSP is supposed to do.",
+  "would_change_my_mind": "Proof it sits alongside my MSP (not replacing it) and gives me a per-contractor view of background check verdicts I can show an examiner.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason": "My timekeeping lives in our government-contract ERP because DCAA audits it; nothing in this pitch says it feeds that system or keeps SCA and Davis-Bacon wage determinations right by location.",
+  "reason_code": "habit",
+  "objection": "Who keeps the wage determinations current per location, and does this push signed hours into my ERP's timekeeping module or make me double-enter them?",
+  "would_change_my_mind": "Proof it exports signed weeks straight into our ERP timekeeping and flags rates below the applicable wage determination, shown on one of our programs.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

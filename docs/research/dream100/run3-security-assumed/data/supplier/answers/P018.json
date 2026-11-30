@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My clients make me log hours in their own portals anyway, so this would be one more system on top of my spreadsheets. At around 40 contractors that's roughly $800 a month plus $1,000 a year for something email already does well enough.",
+  "objection": "My clients won't approve timesheets through a new emailed link when they already make us use their own systems, so I'd still be double-entering everything.",
+  "would_change_my_mind": "Proof that it pulls approved hours from my clients' own portals so I stop chasing approvals on Mondays and stop re-keying invoices.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

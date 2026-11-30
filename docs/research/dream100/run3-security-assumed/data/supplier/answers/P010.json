@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "We run 200-plus contractors across programs where we sit as MSP or prime. Moving our back office means retraining staff and re-plumbing payroll mid-quarter, and one clean week on one cycle doesn't prove it holds at our volume.",
+  "objection": "Switching off a system we hate is still riskier than living with it, and at 200+ contractors that's about $50k a year with per-head pricing that climbs every time we grow.",
+  "would_change_my_mind": "A pilot on one client program running parallel to our current system for a full month-end close, with the invoices reconciling to the timesheets without my spreadsheet, and a volume price cap.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

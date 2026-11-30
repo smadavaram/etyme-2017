@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The papers-before-day-one part is exactly my audit pain, but my supervisors on three shifts will not log into another system, and my suppliers already send me their own spreadsheets. I'd take a meeting, not sign.",
+  "objection": "Adoption on the floor: if supervisors won't sign weeks in it and suppliers won't upload, I'm paying $12,000 plus per head for one more empty system.",
+  "would_change_my_mind": "A pilot where my suppliers load the I-9, background and safety orientation proof for one line and I hand the auditor one report, with supervisors approving by email link instead of logging in.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}
