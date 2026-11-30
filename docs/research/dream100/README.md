@@ -40,3 +40,11 @@ Approved by Sharath (2026-11-29). Who mid-market warehousing and manufacturing e
 
 - `report.md`: proof first (incumbents by type, strengths and weaknesses, switching triggers), then judgement (positioning against each incumbent, what the first cycle must prove, unknowns). Every company is written as a code; the named version with source links is kept outside the repository.
 - Main finding: a supplier-paid mid-market VMS already offers clients $0 and a pilot. Whether a buyer will pay Etyme's price against that is the largest open question, and only real buyers can answer it.
+
+## 5. Supply-side pricing proposal: `pricing-proposal/`
+
+PROPOSAL ONLY, for Sharath's yes. Record 127 is not changed and nothing is applied. Basis: Sharath, Nov 29: "Nobody will pay us $20 and 12000. On the supply side."
+
+- `supply-side-proposal.md`: proof first (competitor map fee levels, panel results), then the math and judgement. Suppliers pay on a client's record; the record is free to the client.
+- Recommendation: a share of spend starting at 0.75%. One 100-contractor warehouse client at $25 an hour is about $3,248 a month; 16 such clients reach $50,000 a month. A per-contractor fee at $10 needs 50.
+- Open: every locked piece (126, 127, 140, 143, 144) needs Sharath's word; supplier-paid pricing was never put to any panel.
