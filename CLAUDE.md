@@ -1025,14 +1025,10 @@ Full text → 13, 22, 23, 53, 54, 58, 18, 21, 38, 46, 66, 73, 76.
   is routing, never proof.
 - **A consumer address is a candidate**, unless it was invited to a
   seat. Both account doors show the account chooser.
-- **A tenant names its door, and a client ends directory-only** (Pax,
-  2026-11-28 → 145): `Company.signInStack` (Microsoft or Google) leads and
-  the other sign-in doors are refused for that company's seats; LinkedIn
-  is a person's own door and never replaces a company's directory. A
-  client is directory-only once its directory is on; before that only its
-  Owner may use the seat, to finish the setup (off until
-  `CLIENT_SSO_ENFORCED=1`). A person links a second sign-in address with
-  their own yes, never by look-alike (`lib/identity/linked-address`).
+- **A tenant names its door** (Pax, 2026-11-28 → 145): `signInStack`,
+  Google or Microsoft, set by a verified Owner; other doors refused, never
+  LinkedIn. A client is directory-only once its directory is on
+  (`CLIENT_SSO_ENFORCED`). A second sign-in address needs her own yes.
 - **A company's sign-in policy is directory only, invitation only, or
   hybrid**, and hybrid is the Owner's choice. Directory only refuses
   every other door at the API, logged, with no break-glass. Identity is
@@ -1442,12 +1438,8 @@ that caused it.
 
 The founder had these copied in on 2026-11-16 from
 github.com/multica-ai/andrej-karpathy-skills, commit 2c606141. Where they
-and a rule above differ, the rule above wins. The same text is the
+and a rule above differ, the rule above wins. The full text is the
 `karpathy-guidelines` skill in `.claude/skills/`.
-
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
-
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 
 ### 1. Think Before Coding
 
@@ -1468,8 +1460,6 @@ Before implementing:
 - No "flexibility" or "configurability" that wasn't requested.
 - No error handling for impossible scenarios.
 - If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
 
 ### 3. Surgical Changes
 
@@ -1495,17 +1485,6 @@ Transform tasks into verifiable goals:
 - "Add validation" → "Write tests for invalid inputs, then make them pass"
 - "Fix the bug" → "Write a test that reproduces it, then make it pass"
 - "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
 
 ---
 

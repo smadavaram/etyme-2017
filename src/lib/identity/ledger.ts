@@ -62,7 +62,7 @@ export const WRITTEN_BY: Record<IdentityEvent, string | null> = {
   INVITE_SENT: 'src/app/api/access/invite/one.ts',
   INVITE_ACCEPTED: 'src/lib/identity/sign-in.ts',
   MEMBERSHIP_REVOKED: 'src/app/api/access/[contextId]/route.ts',
-  AUTH_POLICY_CHANGED: 'src/app/api/settings/sign-in/route.ts',
+  AUTH_POLICY_CHANGED: 'src/app/api/settings/sign-in/route.ts', // and the tenant's door, src/app/api/settings/sign-in/stack/route.ts
   SESSIONS_ENDED: 'src/lib/identity/read.ts',
   PASSWORD_SET: 'src/lib/password-door.ts',
   SIGN_IN_ADDRESS_LINKED: 'src/lib/identity/linked-address.ts',

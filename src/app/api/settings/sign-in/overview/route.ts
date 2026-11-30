@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
       // Beside the form for an Admin: the gate's sentence with its link where no
       // Owner is verified yet, else the Owner-only sentence (lib/owner-gate).
       ownerLine: roleName === 'Owner' ? null : await ownerOnlyLineAt(company.id, 'SIGN_IN_MODE'),
-      slug: (await prisma.company.findUniqueOrThrow({ where: { id: company.id }, select: { slug: true } })).slug,
+      ...(await prisma.company.findUniqueOrThrow({ where: { id: company.id }, select: { slug: true, signInStack: true } }).then((c) => ({ slug: c.slug, stack: c.signInStack ?? null }))),
       domains,
       directory: provider ? {
         type: provider.type, label: provider.label, issuer: provider.issuer, clientId: provider.clientId, metadataUrl: provider.metadataUrl,

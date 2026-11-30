@@ -11,6 +11,7 @@ import { refusalLine, type OwnerLine } from '@/lib/owner-gate'
 import { SIGN_IN_SCREEN_MODES, modeOptionSays, eventWords, sourceWords, eventSays, setLine } from '@/lib/identity/screen-words'
 import { SAML_STATE } from '@/lib/identity/saml-words'
 import { ASSURANCE_SAYS, RESIDENCY_SAYS, SAY_WHY_FIRST, NO_VERIFIED_DOMAIN, PROVE_DOMAIN_HREF, PROVE_DOMAIN_LINK, SAML_NOT_AVAILABLE, scimSays, noScimTokenSays } from '@/components/settings/settings-says'
+import { stackChangeBody, stackWord, type StackTyped } from '@/lib/identity/stack-change'
 import { holdsNoRole, roleWords, NO_ROLE_SEES } from '@/lib/access-grant'
 
 /**
@@ -23,7 +24,8 @@ import { holdsNoRole, roleWords, NO_ROLE_SEES } from '@/lib/access-grant'
  * (PUT /api/settings/sign-in/directory: kind, label, issuer, client id,
  * discovery address, secret or its secret-store name, the three claim
  * names, SAML's entity id and certificate, on or off, and why); the SCIM
- * token; a group's id, name and role; and "Sign out everywhere" per person.
+ * token; the company's own door and why (PUT /api/settings/sign-in/stack);
+ * a group's id, name and role; and "Sign out everywhere" per person.
  * The assurance level and the data region are recorded and said so: they
  * are not yet enforced.
  */
@@ -48,6 +50,8 @@ type Overview = {
   /** Beside the form for a reader who may not change it (lib/owner-gate). */
   ownerLine?: OwnerLine | null
   slug: string
+  /** The one door this company's people sign in with, or null where none is named (record 145). */
+  stack: 'GOOGLE' | 'MICROSOFT' | null
   domains: string[]
   directory: null | {
     type: string; label: string | null; issuer: string; clientId: string | null; metadataUrl: string | null
@@ -102,6 +106,7 @@ export default function SignInSettings() {
   const [assurance, setAssurance] = useState('')
   const [region, setRegion] = useState('')
   const [dirSuppliers, setDirSuppliers] = useState(false)
+  const [st, setSt] = useState<StackTyped>({ stack: '', reason: '' })
   // The directory form
   const [d, setD] = useState({ type: 'OIDC', label: '', issuer: '', clientId: '', metadataUrl: '', secret: '', secretRef: '', subjectClaim: '', emailClaim: '', groupsClaim: '', entityId: '', certificate: '', enabled: false, reason: '' })
   // A group row
@@ -113,6 +118,7 @@ export default function SignInSettings() {
       const v = j.data
       setO(v)
       setMode(v.mode ?? 'HYBRID'); setJit(v.jit); setScim(v.scim); setAssurance(v.requiredAssurance ?? ''); setRegion(v.dataRegion ?? ''); setDirSuppliers(v.requireDirectorySuppliers)
+      setSt({ stack: v.stack ?? '', reason: '' })
       if (v.directory) {
         setD((x) => ({
           ...x, type: v.directory!.type, label: v.directory!.label ?? '', issuer: v.directory!.issuer, clientId: v.directory!.clientId ?? '',
@@ -201,6 +207,22 @@ export default function SignInSettings() {
             <Input value={reason} disabled={!can} onChange={(e) => setReason(e.target.value)} />
           </Field>
           {can && <SubmitButton pending={busy === 'mode'} disabled={!reason.trim()} whyDisabled={SAY_WHY_FIRST}>Save how people sign in</SubmitButton>}
+        </form>
+      </Panel>
+
+      <Panel title="The one door your people use" subtitle={o.stack ? `${stackWord(o.stack)}, or your company's directory. Every other way in is refused.` : 'Not named. Your sign-in mode decides who comes in.'}>
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void send('stack', '/api/settings/sign-in/stack', 'PUT', stackChangeBody(st)) }}>
+          <Field label="Door" error={fieldError.stack}>
+            <Select value={st.stack} disabled={!can} onChange={(e) => setSt({ ...st, stack: e.target.value as StackTyped['stack'] })}>
+              <option value="">No single door</option>
+              <option value="GOOGLE">Google</option>
+              <option value="MICROSOFT">Microsoft</option>
+            </Select>
+          </Field>
+          <Field label="Why" help="Kept beside the change, with your name and the time." error={fieldError.reason}>
+            <Input value={st.reason} disabled={!can} onChange={(e) => setSt({ ...st, reason: e.target.value })} />
+          </Field>
+          {can && <SubmitButton pending={busy === 'stack'} disabled={!st.reason.trim()} whyDisabled={SAY_WHY_FIRST}>Save the door</SubmitButton>}
         </form>
       </Panel>
 

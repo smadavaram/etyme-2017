@@ -743,7 +743,7 @@ export async function getCallerContext(
     identityProviders: { where: { enabled: true }, select: { issuer: true } },
   } as const
   const seatInclude = {
-    company: { select: { id: true, name: true, slug: true, kind: true, outsideAccess: true, accountWalls: true, isDemo: true, pluginsOn: true, ...SEAT_POLICY } },
+    company: { select: { id: true, name: true, slug: true, kind: true, signInStack: true, outsideAccess: true, accountWalls: true, isDemo: true, pluginsOn: true, ...SEAT_POLICY } },
     role: { select: { id: true, name: true, permissions: true } },
     // Read with the seat so a region seat is known without a second query.
     orgUnit: { select: { id: true, name: true, kind: true } },
