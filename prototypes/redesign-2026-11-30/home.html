@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etyme: enterprise contingent workforce management</title>
+<meta name="description" content="One record for every contractor and every supplier. Nobody starts on a lapsed paper, and no invoice is paid past the signed hours.">
+<meta name="robots" content="noindex">
+<style>
+:root{--canvas:#F0EEE6;--surface:#FBFAF7;--raised:#FFFFFF;--sunk:#E7E4DA;--ink:#1F1E1D;--muted:#6B6862;--faint:#9C9891;--rule:#E3DFD5;--action:#5228FF;--action-text:#4421D6;--attention:#C0622E;--verified:#4F6F52;--danger:#B83A3A;
+--serif:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:hidden}
+img,svg{max-width:100%}
+a{color:var(--action-text)}
+:focus-visible{outline:3px solid var(--action);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:0;background:var(--raised);padding:10px 14px;z-index:20}
+.skip:focus{left:16px;top:44px}
+.proto{background:var(--ink);color:#fff;font-size:13px;text-align:center;padding:8px 16px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+@media(min-width:720px){.wrap{padding:0 32px}}
+header{background:var(--surface);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:10}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.wordmark svg{height:24px;width:auto;display:block}
+nav.top{display:flex;align-items:center;gap:18px}
+nav.top a.link{color:var(--ink);text-decoration:none;font-size:15px;font-weight:500}
+@media(max-width:640px){nav.top a.link{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:10px;font:600 16px var(--sans);text-decoration:none;border:1px solid transparent;cursor:pointer}
+.btn-primary{background:var(--action);color:#fff}
+.btn-primary:hover{background:var(--action-text)}
+.btn-quiet{background:var(--raised);color:var(--ink);border-color:var(--rule)}
+.btn-quiet:hover{border-color:var(--faint)}
+.btn-sm{min-height:40px;padding:0 14px;font-size:15px}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.15;margin:0}
+h1{font-size:clamp(34px,7vw,58px);letter-spacing:-.01em}
+h2{font-size:clamp(26px,4.6vw,36px)}
+h3{font-size:20px}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.lead{font-size:18px;color:#3a3936;max-width:640px;margin:14px 0 0}
+section{padding:48px 0}
+@media(min-width:720px){section{padding:64px 0}}
+/* hero */
+.hero{padding:40px 0 8px}
+.badge{display:inline-flex;align-items:center;gap:8px;background:var(--raised);border:1px solid var(--rule);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--action)}
+.hero h1{margin-top:18px;max-width:820px}
+.hero h1 em{font-style:italic;color:var(--action-text)}
+.offer{margin:18px 0 0;max-width:640px;background:#F6E7DD;border:1px solid #E7C9B5;border-radius:12px;padding:12px 16px;font-weight:600}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+@media(max-width:480px){.ctas .btn{flex:1 1 100%}}
+.micro{font-size:14px;color:var(--muted);margin:12px 0 0}
+/* promise cards */
+.grid{display:grid;gap:16px;margin-top:28px}
+@media(min-width:760px){.grid.three{grid-template-columns:repeat(3,1fr)}.grid.four{grid-template-columns:repeat(4,1fr)}.grid.two{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--raised);border:1px solid var(--rule);border-radius:16px;padding:22px}
+.card p{margin:8px 0 0;color:#3a3936}
+.icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.icon svg{width:22px;height:22px}
+.i-att{background:#F6E7DD;color:#9E4E22}
+.i-ver{background:#E2EAE2;color:var(--verified)}
+.i-act{background:#E9E4FF;color:var(--action-text)}
+.i-sunk{background:var(--sunk);color:var(--ink)}
+/* demo record */
+.record{background:var(--surface);border:1px solid var(--rule);border-radius:16px;margin-top:28px;overflow:hidden}
+.record-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:16px 18px;border-bottom:1px solid var(--rule)}
+.demo-tag{font-size:12px;font-weight:600;background:var(--sunk);color:var(--ink);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.panes{display:grid}
+@media(min-width:860px){.panes{grid-template-columns:1fr 1fr}.panes .pane+.pane{border-left:1px solid var(--rule)}}
+.pane{padding:18px}
+.pane+.pane{border-top:1px solid var(--rule)}
+@media(min-width:860px){.pane+.pane{border-top:0}}
+.person{display:flex;gap:12px;align-items:flex-start}
+.avatar{flex:none;width:40px;height:40px;border-radius:50%;background:var(--sunk);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px}
+.status{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;margin-top:6px}
+.s-hold{background:#F6E7DD;color:#8E4520}
+.s-ok{background:#E2EAE2;color:#3B573E}
+.table-scroll{overflow-x:auto;margin-top:12px}
+@media(max-width:480px){.table-scroll th,.table-scroll td{padding-left:6px;padding-right:6px;font-size:.85rem}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;padding:6px 8px;border-bottom:1px solid var(--rule)}
+td{padding:8px;border-bottom:1px solid var(--rule)}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+/* steps */
+.steps{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:10px;counter-reset:s}
+@media(min-width:760px){.steps{grid-template-columns:repeat(4,1fr)}}
+.steps li{counter-increment:s;background:var(--raised);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.steps li::before{content:counter(s);display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--sunk);font:600 13px var(--mono);align-items:center;justify-content:center;margin-right:8px}
+.steps b{font-family:var(--serif);font-size:18px}
+.steps span{display:block;font-size:14px;color:var(--muted);margin-top:6px}
+/* learn ai band */
+.learn{background:#EFE4D8;border-top:1px solid #E2CDBB;border-bottom:1px solid #E2CDBB}
+.track{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:var(--raised);border:1px solid var(--rule);border-radius:16px;padding:20px}
+.track:hover{border-color:var(--attention)}
+.track h3{font-size:19px}
+.track p{margin:6px 0 0;font-size:15px;color:#3a3936;flex:1}
+.track .meta{margin-top:12px;font:13px var(--mono);color:var(--muted)}
+.soon{display:inline-block;font-size:13px;font-weight:600;background:var(--raised);border:1px solid #E2CDBB;color:#8E4520;border-radius:999px;padding:4px 12px}
+.learn-foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
+/* security + start */
+.secure{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px;margin-top:0}
+.secure p{margin:0}
+.start{background:var(--surface);border:1px solid var(--rule);border-radius:18px;padding:26px}
+footer{border-top:1px solid var(--rule);padding:32px 0 40px}
+footer p{color:var(--muted);font-size:14px;margin:8px 0 0}
+.fnav{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:20px;padding-top:18px;border-top:1px solid var(--rule)}
+.fnav a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:10px 6px;min-height:44px;display:inline-flex;align-items:center}
+.fnav a:hover{color:var(--action-text)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="proto" role="note">Prototype · drawn 2026-11-30 · Demo — not a customer · buttons do nothing</div>
+
+<header>
+  <div class="wrap bar">
+    <a class="wordmark" href="#top" aria-label="Etyme home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1029 340" aria-hidden="true" focusable="false">
+  <g transform="translate(0 340) scale(1 -1)">
+    <path d="M292.93 142.9 C292.93 128.4 292.24 116.66 296.72 109.4 C302.71 99.68 314.46 96.97 329.37 97.52 C339.44 97.9 347.84 89.86 347.84 79.77 C347.84 70.68 340.96 63.05 331.92 62.08 C300.54 58.73 271.16 64.53 258.74 87.3 C250.1 103.53 251.49 119.42 251.49 140.83 L251.49 209.07 L228.9 209.07 C217.46 209.07 208.18 218.35 208.18 229.79 L208.18 230.27 C208.18 241.72 217.46 250.99 228.9 250.99 L251.49 250.99 L251.49 282.07 C251.49 293.52 260.76 302.8 272.21 302.8 C283.65 302.8 292.93 293.52 292.93 282.07 L292.93 250.99 L317.65 250.99 C329.1 250.99 338.37 241.72 338.37 230.27 L338.37 229.79 C338.37 218.35 329.1 209.07 317.65 209.07 L292.93 209.07 Z" fill="#1F1E1D"/>
+    <path d="M799.91 188.14 L799.91 85.23 C799.91 73.78 790.63 64.51 779.19 64.51 C767.75 64.51 758.47 73.78 758.47 85.23 L758.47 177.78 C758.47 203.34 744.65 218.53 723.25 218.53 C703.21 218.53 688.02 204.03 688.02 179.16 L688.02 85.23 C688.02 73.78 678.74 64.51 667.3 64.51 L667.02 64.51 C655.55 64.51 646.26 73.82 646.3 85.29 L646.58 177.44 C646.58 202.99 632.76 218.53 611.01 218.53 C589.94 218.53 575.78 202.64 575.78 179.16 L575.78 85.23 C575.78 73.78 566.5 64.51 555.06 64.51 L554.72 64.51 C543.27 64.51 534 73.78 534 85.23 L534 232.52 C534 242.72 542.27 250.99 552.47 250.99 C562.68 250.99 570.95 242.72 570.95 232.52 L570.95 230.96 C583.03 246.16 602.37 255.48 624.82 255.48 C651.07 255.48 669.37 244.09 679.39 226.13 C690.78 244.43 711.85 255.48 736.02 255.48 C777.12 255.48 799.91 228.55 799.91 188.14" fill="#1F1E1D"/>
+    <path d="M879.98 177.78 L971.5 177.78 C967.7 206.79 954.23 219.91 928.68 219.91 C900.71 219.91 884.82 205.41 879.98 177.78 M926.95 98.35 C946.15 97.75 957.36 103.44 967.77 113.93 C973.04 119.23 979.23 119.89 984.05 120.14 C987.88 120.34 991.64 119.64 995.73 117.77 C1002.22 114.78 1007.94 103.72 1002.34 95.8 C985.8 72.38 958.81 59.33 929.03 59.33 C872.73 59.33 834.05 99.04 834.05 155.68 C834.05 216.81 872.04 256.18 926.95 256.18 C979.23 256.18 1011.93 220.98 1013.99 164.23 C1014.35 154.26 1006.26 146.01 996.28 146.01 L878.95 146.01 C882.06 115.27 898.65 99.24 926.95 98.35" fill="#1F1E1D"/>
+    <path d="M57.61 179.4 L149.13 179.4 C145.33 208.41 131.86 221.54 106.31 221.54 C78.33 221.54 62.45 207.03 57.61 179.4 M104.58 99.97 C123.78 99.37 134.99 105.07 145.4 115.55 C150.67 120.85 156.86 121.52 161.67 121.76 C165.5 121.96 169.27 121.26 173.35 119.39 C179.85 116.41 185.56 105.35 179.97 97.42 C163.43 74 136.44 60.95 106.65 60.95 C50.36 60.95 11.68 100.67 11.68 157.3 C11.68 218.43 49.67 257.8 104.58 257.8 C156.86 257.8 189.56 222.61 191.62 165.86 C191.98 155.89 183.88 147.63 173.91 147.63 L56.58 147.63 C59.69 116.9 76.28 100.86 104.58 99.97" fill="#1F1E1D"/>
+    <path d="M388.13 265 L388.13 265 C385.42 265 382.67 264.5 380 263.44 C368.67 258.94 363.07 245.99 367.57 234.65 L411.08 125.01 C414.52 116.33 422.92 111.02 431.75 111.02 C434.46 111.02 437.21 111.52 439.87 112.58 C451.21 117.08 456.81 130.03 452.31 141.37 L408.8 251.01 C405.36 259.69 396.96 265 388.13 265" fill="#5228FF"/>
+    <path d="M508.57 324.61 C497.25 329.16 484.27 323.63 479.72 312.31 L440.99 215.99 L464.73 156.15 L520.87 295.76 C525.42 307.08 519.88 320.06 508.57 324.61" fill="#E16400"/>
+    <path d="M431.75 94.02 C424 94.02 416.47 96.3 409.99 100.6 C406.24 103.09 403.01 106.18 400.36 109.72 L374.16 42.93 C369.82 31.87 375.27 19.39 386.33 15.05 C397.39 10.71 409.87 16.16 414.21 27.22 L440.83 95.09 C437.87 94.38 434.83 94.02 431.75 94.02" fill="#00C800"/>
+  </g>
+</svg></a>
+    <nav class="top" aria-label="Main">
+      <a class="link" href="#papers">How it works</a>
+      <a class="link" href="#learn">Learn AI</a>
+      <a class="link" href="#start">Start at one site</a>
+      <a class="btn btn-primary btn-sm" href="#start">Start free</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap hero" id="top">
+  <span class="badge"><i aria-hidden="true"></i>Enterprise contingent workforce management</span>
+  <h1>Every contractor. Every supplier. <em>One record.</em></h1>
+  <p class="lead">You run contractors at several sites, through several agencies. Etyme keeps one record of them all. Nobody starts on a lapsed paper. No supplier invoice is paid past the hours your managers signed.</p>
+  <p class="offer">Start at one site. Free for 60 days. Keep your agencies, and your MSP if you have one.</p>
+  <div class="ctas">
+    <a class="btn btn-primary" href="#start">Start free</a>
+    <a class="btn btn-quiet" href="#record">See a sample week</a>
+  </div>
+  <p class="micro">An MSP is a firm that runs a contractor program for you. You do not need one to use Etyme.</p>
+</div>
+
+<section id="papers" aria-labelledby="h-promise">
+  <div class="wrap">
+    <p class="kicker">What changes on day one</p>
+    <h2 id="h-promise">Check papers and money before anyone starts or gets paid</h2>
+    <div class="grid three">
+      <article class="card">
+        <div class="icon i-att" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/></svg></div>
+        <h3>Nobody starts with a lapsed paper</h3>
+        <p>A missing I-9 (the US form that proves a right to work) holds the start. So does lapsed supplier insurance. The record says what is missing.</p>
+      </article>
+      <article class="card">
+        <div class="icon i-ver" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/></svg></div>
+        <h3>Money beyond signed hours is held</h3>
+        <p>Each supplier invoice is checked against the order and the signed week. Extra hours are held and flagged, never paid by silence. Your own system pays.</p>
+      </article>
+      <article class="card">
+        <div class="icon i-sunk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 14.5c3 0 6 2 6 5.5"/></svg></div>
+        <h3>Keep your agencies and your MSP</h3>
+        <p>You invite your suppliers, and they work inside your record. If an MSP runs your program, it gets a seat you grant and can take away.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="record" aria-labelledby="h-record" style="padding-top:0">
+  <div class="wrap">
+    <p class="kicker">A sample week</p>
+    <h2 id="h-record">See what is held, and why</h2>
+    <div class="record">
+      <div class="record-head">
+        <strong>Corvane Packaging · 359 contractors through 25 suppliers</strong>
+        <span class="demo-tag">Demo — not a customer</span>
+      </div>
+      <div class="panes">
+        <div class="pane">
+          <p class="kicker">Start on hold</p>
+          <div class="person">
+            <div class="avatar" aria-hidden="true">HR</div>
+            <div>
+              <strong>Dana, HR at the Dayton site</strong> (an example)
+              <p style="margin:4px 0 0">One start waits on an I-9. The contractor starts once it is on file and examined.</p>
+              <span class="status s-hold">On hold · I-9</span>
+            </div>
+          </div>
+          <div class="person" style="margin-top:16px">
+            <div class="avatar" aria-hidden="true">PM</div>
+            <div>
+              <strong>Aoife Kelly reaches the 18-month limit in 14 days</strong>
+              <p style="margin:4px 0 0">Months here count across every supplier, never rounded up.</p>
+              <span class="status s-ok">Ends on time</span>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <p class="kicker">7 supplier invoices held</p>
+          <div class="table-scroll">
+          <table>
+            <caption class="note" style="caption-side:bottom;text-align:left">Each bills more hours than were signed. Four of seven shown.</caption>
+            <thead><tr><th scope="col">Site</th><th scope="col" class="num">Hours <span class="sr-only">billed </span>of signed</th><th scope="col" class="num">Billed over</th></tr></thead>
+            <tbody>
+              <tr><td>Dayton</td><td class="num">190.5 of 160</td><td class="num">$3,660</td></tr>
+              <tr><td>Fresno</td><td class="num">144.5 of 120</td><td class="num">$2,940</td></tr>
+              <tr><td>Antwerp</td><td class="num">147.5 of 120</td><td class="num">€2,612.50</td></tr>
+              <tr><td>Belfast</td><td class="num">144 of 120</td><td class="num">£1,728</td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <ol class="steps" aria-label="The four steps">
+      <li><b>Job</b><span>The hiring manager asks. Approved suppliers get the job.</span></li>
+      <li><b>Submissions</b><span>Candidates come in. Papers are checked before the start.</span></li>
+      <li><b>Timesheets</b><span>The worker files the week. Her manager signs it.</span></li>
+      <li><b>Invoices</b><span>Each supplier invoice is checked against the signed week.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="learn" class="learn" aria-labelledby="h-learn">
+  <div class="wrap">
+    <span class="soon">Learn AI · opening soon</span>
+    <h2 id="h-learn" style="margin-top:12px">Learn how AI works, one small lesson at a time.</h2>
+    <p class="lead">Pick the track that fits you. Each has three levels and nine chapters, with a small try-it in every lesson and a project at the end of each level.</p>
+    <div class="grid four">
+      <a class="track" href="learnai.html#it-upgrade">
+        <div class="icon i-act" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3"/><path d="M16 9l4 3-4 3"/><path d="M13 6l-2 12"/></svg></div>
+        <h3>IT upgrade</h3><p>You write code already. Move from a model that answers to an agent that does the work.</p><span class="meta">3 levels · 9 chapters</span></a>
+      <a class="track" href="learnai.html#entry-level">
+        <div class="icon i-ver" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M7 10.5V15c0 1.7 2.2 3 5 3s5-1.3 5-3v-4.5"/></svg></div>
+        <h3>Entry level</h3><p>New to work in tech. Build your first helper and plan a job from your first week.</p><span class="meta">3 levels · 9 chapters</span></a>
+      <a class="track" href="learnai.html#non-it">
+        <div class="icon i-att" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></div>
+        <h3>Non-IT</h3><p>Your know-how, put to work. Plan one task from your own working day.</p><span class="meta">3 levels · 9 chapters</span></a>
+      <a class="track" href="learnai.html#kids">
+        <div class="icon i-sunk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8l5.5-.8z"/></svg></div>
+        <h3>Kids / student</h3><p>A helper that talks, and a helper that does. Plan one small job for it.</p><span class="meta">3 levels · 9 chapters</span></a>
+    </div>
+    <div class="learn-foot">
+      <a class="btn btn-quiet" href="learnai.html">See every lesson in Learn AI</a>
+      <span class="micro" style="margin:0">Not open yet. Join the waitlist on the Learn AI page, and we will write when your track opens.</span>
+    </div>
+  </div>
+</section>
+
+<section id="start" aria-labelledby="h-start">
+  <div class="wrap">
+    <div class="secure" role="note" aria-label="Security">
+      <div class="icon i-ver" aria-hidden="true" style="margin:0;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></div>
+      <p><strong>Security, said plainly.</strong> Every read of a person's data is logged, and bank and tax numbers are masked. Next: an outside penetration test, then a SOC 2 audit. <a href="/security">What is done and what is not</a>.</p>
+    </div>
+    <div class="start" style="margin-top:20px">
+      <h2 id="h-start">Start with one site</h2>
+      <p class="lead">Free for 60 days. Bring one site and the agencies that supply it. We set it up with you on your real contractors.</p>
+      <div class="ctas"><a class="btn btn-primary" href="#start">Start free</a><a class="btn btn-quiet" href="mailto:support@etyme.com">Ask a question</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="wordmark" href="#top" aria-label="Etyme home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1029 340" aria-hidden="true" focusable="false">
+  <g transform="translate(0 340) scale(1 -1)">
+    <path d="M292.93 142.9 C292.93 128.4 292.24 116.66 296.72 109.4 C302.71 99.68 314.46 96.97 329.37 97.52 C339.44 97.9 347.84 89.86 347.84 79.77 C347.84 70.68 340.96 63.05 331.92 62.08 C300.54 58.73 271.16 64.53 258.74 87.3 C250.1 103.53 251.49 119.42 251.49 140.83 L251.49 209.07 L228.9 209.07 C217.46 209.07 208.18 218.35 208.18 229.79 L208.18 230.27 C208.18 241.72 217.46 250.99 228.9 250.99 L251.49 250.99 L251.49 282.07 C251.49 293.52 260.76 302.8 272.21 302.8 C283.65 302.8 292.93 293.52 292.93 282.07 L292.93 250.99 L317.65 250.99 C329.1 250.99 338.37 241.72 338.37 230.27 L338.37 229.79 C338.37 218.35 329.1 209.07 317.65 209.07 L292.93 209.07 Z" fill="#1F1E1D"/>
+    <path d="M799.91 188.14 L799.91 85.23 C799.91 73.78 790.63 64.51 779.19 64.51 C767.75 64.51 758.47 73.78 758.47 85.23 L758.47 177.78 C758.47 203.34 744.65 218.53 723.25 218.53 C703.21 218.53 688.02 204.03 688.02 179.16 L688.02 85.23 C688.02 73.78 678.74 64.51 667.3 64.51 L667.02 64.51 C655.55 64.51 646.26 73.82 646.3 85.29 L646.58 177.44 C646.58 202.99 632.76 218.53 611.01 218.53 C589.94 218.53 575.78 202.64 575.78 179.16 L575.78 85.23 C575.78 73.78 566.5 64.51 555.06 64.51 L554.72 64.51 C543.27 64.51 534 73.78 534 85.23 L534 232.52 C534 242.72 542.27 250.99 552.47 250.99 C562.68 250.99 570.95 242.72 570.95 232.52 L570.95 230.96 C583.03 246.16 602.37 255.48 624.82 255.48 C651.07 255.48 669.37 244.09 679.39 226.13 C690.78 244.43 711.85 255.48 736.02 255.48 C777.12 255.48 799.91 228.55 799.91 188.14" fill="#1F1E1D"/>
+    <path d="M879.98 177.78 L971.5 177.78 C967.7 206.79 954.23 219.91 928.68 219.91 C900.71 219.91 884.82 205.41 879.98 177.78 M926.95 98.35 C946.15 97.75 957.36 103.44 967.77 113.93 C973.04 119.23 979.23 119.89 984.05 120.14 C987.88 120.34 991.64 119.64 995.73 117.77 C1002.22 114.78 1007.94 103.72 1002.34 95.8 C985.8 72.38 958.81 59.33 929.03 59.33 C872.73 59.33 834.05 99.04 834.05 155.68 C834.05 216.81 872.04 256.18 926.95 256.18 C979.23 256.18 1011.93 220.98 1013.99 164.23 C1014.35 154.26 1006.26 146.01 996.28 146.01 L878.95 146.01 C882.06 115.27 898.65 99.24 926.95 98.35" fill="#1F1E1D"/>
+    <path d="M57.61 179.4 L149.13 179.4 C145.33 208.41 131.86 221.54 106.31 221.54 C78.33 221.54 62.45 207.03 57.61 179.4 M104.58 99.97 C123.78 99.37 134.99 105.07 145.4 115.55 C150.67 120.85 156.86 121.52 161.67 121.76 C165.5 121.96 169.27 121.26 173.35 119.39 C179.85 116.41 185.56 105.35 179.97 97.42 C163.43 74 136.44 60.95 106.65 60.95 C50.36 60.95 11.68 100.67 11.68 157.3 C11.68 218.43 49.67 257.8 104.58 257.8 C156.86 257.8 189.56 222.61 191.62 165.86 C191.98 155.89 183.88 147.63 173.91 147.63 L56.58 147.63 C59.69 116.9 76.28 100.86 104.58 99.97" fill="#1F1E1D"/>
+    <path d="M388.13 265 L388.13 265 C385.42 265 382.67 264.5 380 263.44 C368.67 258.94 363.07 245.99 367.57 234.65 L411.08 125.01 C414.52 116.33 422.92 111.02 431.75 111.02 C434.46 111.02 437.21 111.52 439.87 112.58 C451.21 117.08 456.81 130.03 452.31 141.37 L408.8 251.01 C405.36 259.69 396.96 265 388.13 265" fill="#5228FF"/>
+    <path d="M508.57 324.61 C497.25 329.16 484.27 323.63 479.72 312.31 L440.99 215.99 L464.73 156.15 L520.87 295.76 C525.42 307.08 519.88 320.06 508.57 324.61" fill="#E16400"/>
+    <path d="M431.75 94.02 C424 94.02 416.47 96.3 409.99 100.6 C406.24 103.09 403.01 106.18 400.36 109.72 L374.16 42.93 C369.82 31.87 375.27 19.39 386.33 15.05 C397.39 10.71 409.87 16.16 414.21 27.22 L440.83 95.09 C437.87 94.38 434.83 94.02 431.75 94.02" fill="#00C800"/>
+  </g>
+</svg></a>
+    <p>Every contractor. Every supplier. One record. Questions: <a href="mailto:support@etyme.com">support@etyme.com</a></p>
+    <p>Demo and sample companies are labeled as such. They are not customers.</p>
+    <nav class="fnav" aria-label="Footer">
+      <a href="/">Clients</a><a href="/for/program-offices">MSPs</a><a href="/for/integrators">Integrators</a><a href="/for/suppliers">Suppliers</a><a href="/for/contractors">Workers</a><a href="/demo">Demo</a><a href="/docs">Documentation</a><a href="/about">About</a><a href="/security">Security</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/dpa">DPA</a><a href="/contact">Contact</a>
+    </nav>
+    <p>© 2026 Etyme Inc. · 3201 Yorktown Ave, Ste. 110B, Durham, NC 27713</p>
+  </div>
+</footer>
+</body>
+</html>
