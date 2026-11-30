@@ -41,7 +41,8 @@ length was the largest cost of every piece of work (founder, 2026-11-13:
 - **A new decision** is written here as one to four lines under its
   theme, and in full as a new file in `docs/decisions/`. What shipped,
   release-check numbers, walk verdicts and lessons go in the record, never
-  here. A test holds this file under 15,000 words.
+  here. A test holds this file under 17,000 words (raised from 15,000 by
+Sharath, 2026-11-30, to keep the coding guidelines whole).
 
 ---
 
@@ -1438,8 +1439,12 @@ that caused it.
 
 The founder had these copied in on 2026-11-16 from
 github.com/multica-ai/andrej-karpathy-skills, commit 2c606141. Where they
-and a rule above differ, the rule above wins. The full text is the
+and a rule above differ, the rule above wins. The same text is the
 `karpathy-guidelines` skill in `.claude/skills/`.
+
+Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+
+**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 
 ### 1. Think Before Coding
 
@@ -1460,6 +1465,8 @@ Before implementing:
 - No "flexibility" or "configurability" that wasn't requested.
 - No error handling for impossible scenarios.
 - If you write 200 lines and it could be 50, rewrite it.
+
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
 
 ### 3. Surgical Changes
 
@@ -1485,6 +1492,17 @@ Transform tasks into verifiable goals:
 - "Add validation" → "Write tests for invalid inputs, then make them pass"
 - "Fix the bug" → "Write a test that reproduces it, then make it pass"
 - "Refactor X" → "Ensure tests pass before and after"
+
+For multi-step tasks, state a brief plan:
+```
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+```
+
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
 
 ---
 

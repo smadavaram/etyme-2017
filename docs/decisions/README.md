@@ -161,3 +161,4 @@ built, every release check, every walk and every deploy.
 | 143 | Lifetime-deal accounts have no included agent allowance — 2026-11-29 | 157 | [143-lifetime-accounts-have-no-included-agent-allowance-2026-11-29.md](143-lifetime-accounts-have-no-included-agent-allowance-2026-11-29.md) |
 | 144 | Pricing: the pilot fee, founding firms, Learn AI free first — 2026-11-30 | 341 | [144-pricing-pilot-fee-founding-firms-learnai-free-first-2026-11-30.md](144-pricing-pilot-fee-founding-firms-learnai-free-first-2026-11-30.md) |
 | 145 | A tenant's own door, a client's directory and a second sign-in address — 2026-11-28 | 368 | [145-tenant-door-client-directory-and-second-sign-in-address-2026-11-28.md](145-tenant-door-client-directory-and-second-sign-in-address-2026-11-28.md) |
+| 146 | The CLAUDE.md word cap is raised to 17,000 — 2026-11-30 | 158 | [146-claude-md-cap-raised-to-17000-2026-11-30.md](146-claude-md-cap-raised-to-17000-2026-11-30.md) |
