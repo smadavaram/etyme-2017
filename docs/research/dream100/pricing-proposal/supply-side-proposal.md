@@ -99,14 +99,14 @@ Spend: 100 × 25 × 173.2 = **$433,000** a month. The split among agencies does 
 | (b) $10 each | $1,000 | **50** |
 | (b) $19.99 each | $1,999 | 25.01 → **26** |
 
-For comparison, today's locked client price for the same client: 100 × $20 = $2,000 a month, plus $1,000 a month from the $12,000 fee = $3,000. That is close to variant (a) at 0.75%.
+For comparison, today's locked client price for the same client: 100 × $20 = $2,000 a month, plus $1,000 a month from the $12,000 fee = $3,000. But per record 144 the $12,000 fee applies only after the one-site pilot; for a single-site client the locked price is $2,000 a month. So variant (a) at 0.75% ($3,248) brings in more than the locked price for a single-site client, and is close to it after the pilot.
 
 Variant (b) at $10 equals 10 ÷ (25 × 173.2) = **0.23%** of spend here. A per-contractor fee is cheaper for high bill rates and dearer for low ones, as a share of spend.
 
 ### 2.3 How it is collected
 
 Etyme never moves money (CLAUDE.md, "Money"). So the fee is **not** taken off payments, unlike MODEL-1's "off each supplier invoice".
-Proposal: Etyme sends each supplier its own invoice each month. It is computed from the supplier's bills on that client's record (a) or its active lines there (b).
+Judgement: Proposal: Etyme sends each supplier its own invoice each month. It is computed from the supplier's bills on that client's record (a) or its active lines there (b).
 
 ### 2.4 When a supplier refuses to pay
 
@@ -115,7 +115,7 @@ What happens is **unknown**. It is not decided anywhere. Options for Sharath:
 2. The client is told, and chooses: pay for that supplier, or the supplier leaves the record.
 3. Nothing is blocked; it is a debt Etyme chases.
 
-Recommendation: option 2. Option 1 blocks the client's own work, and the client is the customer.
+Judgement: Recommendation: option 2. Option 1 blocks the client's own work, and the client is the customer.
 
 ---
 
