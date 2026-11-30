@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I've never heard of them and my cheap payroll setup works. I won't trust my invoices to an unknown name.",
+  "objection": "Unknown company handling my billing.",
+  "would_change_my_mind": "A staffing owner my size I know vouching for it.",
+  "price_too_cheap": 2,
+  "price_cheap": 6,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

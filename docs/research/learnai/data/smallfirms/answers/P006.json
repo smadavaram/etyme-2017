@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "I run payroll alone at night; if the payroll file comes straight from approved weeks, that's hours back. Import done for me matters.",
+  "objection": "Getting stuck mid-switch with payroll due.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 4,
+  "price_cheap": 12,
+  "price_expensive": 28,
+  "price_too_expensive": 45
+}

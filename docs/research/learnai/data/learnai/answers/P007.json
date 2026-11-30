@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "A completion record from a name I don't know won't mean anything to an employer.",
+  "objection": "I don't know who made this or why I should trust them.",
+  "would_change_my_mind": "Knowing who made it, with real reviews.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 18,
+  "price_too_expensive": 43
+}

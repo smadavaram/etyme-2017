@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My clients make me enter hours in their own portals, so this is a second place to type everything.",
+  "objection": "Double entry alongside client portals.",
+  "would_change_my_mind": "It sending invoices or hours into my clients' portals for me.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

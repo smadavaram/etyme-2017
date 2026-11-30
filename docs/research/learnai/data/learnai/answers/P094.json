@@ -1,0 +1,13 @@
+{
+  "id": "P094",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I learn this stuff from free videos and posts. I'd need a reason to pay, even $7.",
+  "objection": "At $7, I worry it's thin, and the 'Video coming' slots don't help.",
+  "would_change_my_mind": "A free sample lesson that shows the quality.",
+  "price_too_cheap": 2,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 30
+}

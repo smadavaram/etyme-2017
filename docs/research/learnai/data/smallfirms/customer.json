@@ -1,0 +1,33 @@
+{
+  "business": "Etyme: one record for a small staffing firm's clients, contractors, timesheets, invoices and payroll file",
+  "target": "The owner of a US staffing firm with 10 to 30 people on contract",
+  "where": "United States",
+  "age": [30, 65],
+  "segments": [
+    {"name": "IT staffing firm, 10 to 30 contractors", "share": 0.40, "income": [1500000, 4000000]},
+    {"name": "Light industrial staffing firm, 10 to 30 contractors", "share": 0.30, "income": [800000, 2500000]},
+    {"name": "Healthcare staffing firm, 10 to 30 contractors", "share": 0.30, "income": [1200000, 4000000]}
+  ],
+  "behaviours": [
+    {"name": "Spreadsheet and email", "share": 0.25, "how": "Runs timesheets, invoices and papers from spreadsheets and an inbox."},
+    {"name": "Cheap payroll provider", "share": 0.20, "how": "Pays a low-cost payroll provider and types hours in by hand."},
+    {"name": "Owner does everything", "share": 0.20, "how": "Recruits, invoices, chases and runs payroll alone at night."},
+    {"name": "Recently lost a client over an invoice error", "share": 0.15, "how": "Wrong hours on an invoice cost them a client or a late payment."},
+    {"name": "Wants to look bigger to clients", "share": 0.20, "how": "Wants clean approvals and invoices so clients take them seriously."}
+  ],
+  "objections": [
+    "I do not have time to move my data over",
+    "Per-contractor pricing plus a yearly fee is a lot for a firm my size",
+    "My spreadsheet works well enough",
+    "My clients use their own portals",
+    "Will it work with my payroll provider",
+    "I have never heard of this company"
+  ],
+  "habits": [
+    "you chase clients by email every Monday for signed timesheets",
+    "you build invoices in a spreadsheet and send them as PDFs",
+    "you upload hours to your payroll provider every two weeks",
+    "you keep contractor papers in folders on your laptop",
+    "you check your bank daily to see who has paid"
+  ]
+}
