@@ -3,17 +3,18 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { signIn, getSession, signOut } from 'next-auth/react'
+import { signIn, getSession } from 'next-auth/react'
 import { DoorFrame, DoorLabel, DoorDivider, DoorWho, doorField, doorButton, doorOutline } from '../door-frame'
 import { readJson } from '@/lib/read-response'
 import {
   signInRefusal, PICK_ANOTHER_ACCOUNT, SIGN_IN_HEADING, WELCOME_BACK, SIGN_IN, CONTINUE, OR_USE_YOUR_EMAIL,
   EMAIL_HINT, TYPE_YOUR_EMAIL, TYPE_YOUR_PASSWORD, signUpWith, looksLikeEmail, type SignInDoor,
   orderDoors, readLastDoor, rememberDoor, takeRetry, didNotFinish, emailFromLink,
-  USE_ANOTHER_ACCOUNT, AFTER_ANOTHER_ACCOUNT, directoryCardSays, continueToDirectory,
+  USE_ANOTHER_ACCOUNT, directoryCardSays, continueToDirectory,
   accountButtons, type RememberedDoor, type Retry, type RetryDoor,
 } from '@/lib/login-doors'
 import { AccountButtons, AccountDoorButton, useKnownDoors } from '../account-doors'
+import { useSwitchAccount } from '../another-account'
 
 /**
  * Signing in: the account buttons first, then the email (founder,
@@ -62,6 +63,7 @@ export default function LoginPage() {
   const [lastDoor, setLastDoor] = useState<RememberedDoor | null>(null)
   const [directory, setDirectory] = useState<Directory | null>(null)
   const available = useKnownDoors()
+  const switching = useSwitchAccount()
 
   const [email, setEmail] = useState('')
   // Null on the first screen; the doors for the address once asked.
@@ -202,9 +204,10 @@ export default function LoginPage() {
           <span className="block">{CONTINUE}</span>
           <span className="block text-xs font-normal text-white/80 [overflow-wrap:anywhere]">{signedIn}</span>
         </a>
-        <button type="button" onClick={() => signOut({ callbackUrl: AFTER_ANOTHER_ACCOUNT })} className={doorOutline}>
-          {USE_ANOTHER_ACCOUNT}
+        <button type="button" data-door="another-account" onClick={switching.run} disabled={switching.busy} className={doorOutline}>
+          {switching.busy ? 'Signing out…' : USE_ANOTHER_ACCOUNT}
         </button>
+        {switching.failed && <p role="alert" className="text-sm text-etyme-attention">{switching.failed}</p>}
       </div>
     )
   } else if (directory) {
@@ -305,7 +308,7 @@ export default function LoginPage() {
             </p>
           ) : <div className="mb-6" />}
           {sentBack && <p role="alert" className="mb-5 text-sm text-etyme-attention">{sentBack}</p>}
-          {another && !signedIn && <p className="mb-5 text-sm text-etyme-ink">{PICK_ANOTHER_ACCOUNT}</p>}
+          {another && !signedIn && <p data-pick-another className="mb-5 text-sm text-etyme-ink">{PICK_ANOTHER_ACCOUNT}</p>}
 
           {screen}
 

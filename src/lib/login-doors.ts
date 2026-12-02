@@ -428,3 +428,79 @@ export function askerOf(platformIp: string | null | undefined, headers: { get(na
   const chain = (headers.get('x-forwarded-for') ?? '').split(',').map((x) => x.trim()).filter(Boolean)
   return chain[chain.length - 1] ?? 'unknown'
 }
+
+// ── Use another account (D-008) ───────────────────────────────────────
+//
+// The owner's photo, 2026-12: "Use another account" on Welcome back
+// signed out and landed on the same Welcome back. NextAuth's own signOut
+// clears only the one cookie its options name, and a browser can hold the
+// session under another (a host-only cookie from before the session was
+// shared across subdomains, the __Secure- spelling, a chunk), so the next
+// page still read the old account. Now one route clears every spelling
+// of the session and the app's remembered seat, and the page asks the
+// session again before it moves: it lands on the full sign-in form only
+// when nobody is signed in, and says so in a sentence when that failed.
+
+/** The route that clears every spelling of the session (app/api/auth/switch-account). */
+export const SWITCH_ACCOUNT_ROUTE = '/api/auth/switch-account'
+
+/** Said when the switch could not sign the browser out. One sentence, with what to do. */
+export const SWITCH_FAILED =
+  'We could not sign you out. Close every Etyme tab, open etyme in a new private window, and sign in with the other account.'
+
+/** The app's own cookies that remember a seat or a hat, cleared with the session. */
+export const REMEMBERED_SEAT_COOKIES = ['etyme_hat', 'etyme_demo', 'etyme_door_proof'] as const
+
+/** Whether a cookie name is one of NextAuth's session spellings (any prefix, any chunk). */
+export function isSessionCookie(name: string): boolean {
+  return /^(__Secure-|__Host-)?next-auth\.session-token(\.\d+)?$/.test(name)
+}
+
+/**
+ * Every cookie name the switch clears: the session in both spellings and
+ * its first chunks, any session spelling the browser actually sent, and
+ * the remembered seat. Never the CSRF token, which signs nobody in.
+ */
+export function cookiesToClear(sent: readonly string[]): string[] {
+  const base = ['next-auth.session-token', '__Secure-next-auth.session-token']
+  const names = new Set<string>()
+  for (const b of base) {
+    names.add(b)
+    for (let i = 0; i < 6; i++) names.add(`${b}.${i}`)
+  }
+  for (const n of sent) if (isSessionCookie(n)) names.add(n)
+  for (const n of REMEMBERED_SEAT_COOKIES) names.add(n)
+  return Array.from(names)
+}
+
+/** The keys in this browser's storage that remember an account, cleared on the switch. The last door is kept: it names a button, not a person. */
+export function forgetAccountInBrowser(): void {
+  try { globalThis.sessionStorage?.removeItem(RETRY_KEY) } catch { /* storage refused: nothing kept */ }
+}
+
+export type SwitchDeps = {
+  /** NextAuth's own sign-out, without its redirect. */
+  signOut: () => Promise<unknown>
+  /** POST to SWITCH_ACCOUNT_ROUTE; resolves true when it answered OK. */
+  clear: () => Promise<boolean>
+  /** Who the server says is signed in now, or null. */
+  whoIsSignedIn: () => Promise<string | null>
+  /** Forget what the browser remembers of the account. */
+  forget: () => void
+}
+
+/**
+ * Sign out for another account. Ok only when the server, asked again
+ * afterwards, says nobody is signed in; otherwise the sentence to show.
+ * A step that throws is a failed step, never a silent one.
+ */
+export async function switchAccount(deps: SwitchDeps): Promise<{ ok: true; next: string } | { ok: false; says: string }> {
+  try { await deps.signOut() } catch { /* the clearing route below does the same and more */ }
+  let cleared = false
+  try { cleared = await deps.clear() } catch { cleared = false }
+  let still: string | null = 'unknown'
+  try { still = await deps.whoIsSignedIn() } catch { still = 'unknown' }
+  if (!cleared || still) return { ok: false, says: SWITCH_FAILED }
+  deps.forget()
+  return { ok: true, next: AFTER_ANOTHER_ACCOUNT }
+}

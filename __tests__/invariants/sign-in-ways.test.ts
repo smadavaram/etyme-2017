@@ -264,8 +264,9 @@ describe('every sign-in door shows the account chooser (founder, 2026-10-20)', (
     expect(signedInAsSays(null)).toBeNull()
     expect(ANOTHER_ACCOUNT).toBe('Not you? Use another account')
     const line = read('src/app/(auth)/another-account.tsx')
-    // It signs the person out and reopens the sign-in page, where the chooser shows.
-    expect(line).toContain('signOut({ callbackUrl: AFTER_ANOTHER_ACCOUNT })')
+    // It signs the person out through the one switch (D-008) and reopens the sign-in page, where the chooser shows.
+    expect(line).toContain('switchAccount(')
+    expect(line).toContain('onClick={sw.run}')
     expect(AFTER_ANOTHER_ACCOUNT).toBe('/login?another=1')
     expect(read('src/app/(auth)/setup/page.tsx')).toMatch(/<AnotherAccount[ \/]/)
   })
@@ -277,7 +278,7 @@ describe('every sign-in door shows the account chooser (founder, 2026-10-20)', (
     expect(page).not.toMatch(/<AnotherAccount[ \/]/)
     expect(page).toContain('{CONTINUE}')
     expect(page).toContain('aria-label={`${CONTINUE} as ${signedIn}`}')
-    expect(page).toContain('signOut({ callbackUrl: AFTER_ANOTHER_ACCOUNT })')
+    expect(page).toContain('onClick={switching.run}')
     expect(page).toContain("params.get('another') === '1'")
     const { PICK_ANOTHER_ACCOUNT } = await import('@/lib/login-doors')
     expect(PICK_ANOTHER_ACCOUNT).toMatch(/^You are signed out\. Sign in with the account you want\./)

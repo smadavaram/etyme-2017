@@ -400,7 +400,7 @@ describe('a browser already signed in is shown one card (fault 2)', () => {
     expect(cardBody).toContain('className={`${doorButton} block text-center`}')
     expect(cardBody).toContain('[overflow-wrap:anywhere]">{signedIn}</span>')
     expect(cardBody).toContain('aria-label={`${CONTINUE} as ${signedIn}`}')
-    expect(cardBody).toContain('className={doorOutline}>\n          {USE_ANOTHER_ACCOUNT}')
+    expect(cardBody).toContain("className={doorOutline}>\n          {switching.busy ? 'Signing out…' : USE_ANOTHER_ACCOUNT}")
     expect(cardBody).not.toContain('type="email"')
   })
 

@@ -2,7 +2,43 @@
 
 import { useEffect, useState } from 'react'
 import { getSession, signOut } from 'next-auth/react'
-import { ANOTHER_ACCOUNT, AFTER_ANOTHER_ACCOUNT, signedInAsSays } from '@/lib/login-doors'
+import {
+  ANOTHER_ACCOUNT, signedInAsSays, switchAccount, forgetAccountInBrowser, SWITCH_ACCOUNT_ROUTE,
+} from '@/lib/login-doors'
+
+/**
+ * "Use another account", for both screens (D-008): sign out through
+ * NextAuth, clear every spelling of the session and the remembered seat,
+ * ask the server again, and only then open the full sign-in form. When
+ * the browser is still signed in, the sentence is returned to show.
+ */
+export function useSwitchAccount() {
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState<string | null>(null)
+  async function run() {
+    if (busy) return
+    setBusy(true); setFailed(null)
+    const r = await switchAccount({
+      signOut: () => signOut({ redirect: false }),
+      clear: async () => (await fetch(SWITCH_ACCOUNT_ROUTE, { method: 'POST', cache: 'no-store' })).ok,
+      whoIsSignedIn: async () => {
+        const res = await fetch('/api/auth/session', { cache: 'no-store' })
+        if (!res.ok) throw new Error('session not read')
+        const s = await res.json()
+        return s?.user?.email ?? null
+      },
+      forget: forgetAccountInBrowser,
+    })
+    if (r.ok) {
+      // A full page load, so nothing the old session drew stays on screen.
+      window.location.assign(r.next)
+      return
+    }
+    setBusy(false)
+    setFailed(r.says)
+  }
+  return { run, busy, failed }
+}
 
 /**
  * "You are signed in as sharath@gmail.com. Not you? Use another account"
@@ -27,6 +63,7 @@ export function AnotherAccount({ email: known, className = '' }: { email?: strin
     return () => { live = false }
   }, [known])
 
+  const sw = useSwitchAccount()
   const says = signedInAsSays(email)
   if (!says) return null
   return (
@@ -34,11 +71,13 @@ export function AnotherAccount({ email: known, className = '' }: { email?: strin
       {says}{' '}
       <button
         type="button"
-        onClick={() => signOut({ callbackUrl: AFTER_ANOTHER_ACCOUNT })}
+        onClick={sw.run}
+        disabled={sw.busy}
         className="text-etyme-action-press hover:underline"
       >
-        {ANOTHER_ACCOUNT}
+        {sw.busy ? 'Signing out…' : ANOTHER_ACCOUNT}
       </button>
+      {sw.failed && <span role="alert" className="block mt-1 text-etyme-attention">{sw.failed}</span>}
     </p>
   )
 }
