@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
       if (out.kind === 'ASKED') {
         // A first ask on somebody's own record reads like any first ask.
         const state = out.path === 'ASK_AGAIN' ? 'ASKED_AGAIN' : 'ASKED'
-        lines.push({ email: item.email, asked: true, state, says: inviteLineSays({ state, mail: out.mail }) })
+        lines.push({ email: item.email, asked: true, state, says: inviteLineSays({ state, mail: out.mail === 'HELD' ? null : out.mail }) })
       } else if (out.kind === 'NOTHING') {
         lines.push({ email: item.email, asked: false, state: out.path, says: inviteLineSays({ state: out.path }) })
       } else if (out.kind === 'REFUSED') {

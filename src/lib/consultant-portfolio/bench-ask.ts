@@ -94,6 +94,13 @@ export interface BenchAskInput {
   notes?: string | null
   /** A line put above the firm's letter, e.g. why it came when the person asked from the page. */
   letterLead?: string
+  /**
+   * False where the recruiter added her from the placement form (Pax,
+   * D-007 answer 9): the record and the waiting ask are written, and no
+   * letter leaves. Every consent rule still applies; the ask can be sent
+   * from Bench later. Defaults to true.
+   */
+  letter?: boolean
 }
 
 export interface AskedPerson {
@@ -141,7 +148,8 @@ export type BenchAskOutcome =
       terms: TermsShown | null
       /** The sentence the terms check gave, where terms were stated. */
       termsSays: string | null
-      mail: InviteMail
+      /** HELD: no letter was sent on purpose (`letter: false`). */
+      mail: InviteMail | 'HELD'
     }
   /** Nothing written and nothing sent: already on, already asked, or said no. */
   | {
@@ -216,14 +224,19 @@ export function lookupReason(o: { door: BenchAskDoor; firm: string; path: AddPat
  * "from the letter" (2026-11-01). The tier is said in the Add consultant
  * form's words (`tierInWords`), never "(MARKETING)" (walk, 2026-11-14).
  */
-export function askSummary(o: { door: BenchAskDoor; personName: string; firm: string; path: AddPath; tier: string; mailOn: boolean }): string {
+/** What the activity log says of an ask that sent no letter on purpose. */
+export const PLACEMENT_NOT_EMAILED_LOG = 'The ask waits; it can be sent from Bench.'
+
+export function askSummary(o: { door: BenchAskDoor; personName: string; firm: string; path: AddPath; tier: string; mailOn: boolean; held?: boolean }): string {
   // The firm reads its own activity log, so a first ask on somebody's own
   // record reads like any first ask (fix list A4). Only a listing taken
   // back and asked again says it was there before.
   const who = o.path === 'ASK_AGAIN' ? `"${o.personName}", who already has a record,` : `"${o.personName}"`
   const where = o.door === 'PUBLIC_PAGE' ? ` from ${o.firm}’s public page` : ''
   const again = o.path === 'ASK_AGAIN' ? ' again' : ''
-  const waits = o.mailOn ? 'Pending their yes from the letter.' : `Waiting on their yes. ${INVITE_NOT_EMAILED_LOG}`
+  const waits = o.held
+    ? `Added from the placement form; nobody was emailed. ${PLACEMENT_NOT_EMAILED_LOG}`
+    : o.mailOn ? 'Pending their yes from the letter.' : `Waiting on their yes. ${INVITE_NOT_EMAILED_LOG}`
   const seen = tierInWords(o.tier, true)
   return `${who} asked${again} onto ${o.firm}’s bench${seen ? ` (${seen})` : ''}${where}. ${waits}`
 }
@@ -382,7 +395,7 @@ export async function askOntoBench(o: BenchAskInput): Promise<BenchAskOutcome> {
         data: {
           companyId: firm.id,
           action: 'BENCH_LISTING_REQUESTED',
-          summary: askSummary({ door, personName: named, firm: firm.name, path, tier, mailOn: mailLeaves() }),
+          summary: askSummary({ door, personName: named, firm: firm.name, path, tier, mailOn: mailLeaves(), held: o.letter === false }),
           reason:
             door === 'PUBLIC_PAGE'
               ? 'Join the bench on the public page: the bench’s own invitation, sent to the address the person gave, answered only from its link.'
@@ -445,7 +458,7 @@ export async function askOntoBench(o: BenchAskInput): Promise<BenchAskOutcome> {
   const shown = termsShown(asked.row, { name: firm.name, homeCurrency })
   const url = inviteUrl(asked.row.id)
   const msg = inviteText({ personName: asked.person.name, vendorName: firm.name, url, terms: shown })
-  const mail = await askByEmail({
+  const mail: InviteMail | 'HELD' = o.letter === false ? 'HELD' : await askByEmail({
     companyId: firm.id,
     personId: asked.person.id,
     to: asked.person.primaryEmail,

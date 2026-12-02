@@ -62,6 +62,7 @@ vi.mock('@/lib/db', () => {
       create: async ({ data }: Row) => { const r = { id: id('person'), ...data }; h.people.push(r); return r },
     },
     consultantProfile: {
+      findUnique: async ({ where }: Row) => h.profiles.find((p) => p.personId === where.personId) ?? null,
       create: async ({ data }: Row) => { const r = { id: id('profile'), ...data }; h.profiles.push(r); return r },
       // What a firm reads before her yes (firmReadsAt): a person in this file
       // with a password has an account of her own.
@@ -352,5 +353,71 @@ describe('a firm never learns from Add consultant that an address has an account
     expect(r.status, text).toBe(201)
     expect(text).not.toMatch(/lowest rate|rate floor|90\.00|Maya Brooks/)
     expect(text).toContain('M Brooks')
+  })
+})
+
+describe('A consultant added from the placement form (Pax, D-007 answer 9)', () => {
+  const fromPlacement = async (name: string, email: string) =>
+    addConsultant(new NextRequest('http://x/api/consultants', { method: 'POST', body: JSON.stringify({ name, email, forPlacement: true }) }))
+
+  it('added from the placement form she is a candidate and nobody is emailed', async () => {
+    const r = await fromPlacement('Rosa Lima', 'rosa@example.test')
+    expect(r.status).toBe(201)
+    const body = await r.json()
+    expect(body.data.forPlacement).toBe(true)
+    expect(body.data.message).toContain('as a candidate')
+    expect(body.data.message).toContain('Nobody was emailed')
+    expect(h.letters).toHaveLength(0)
+    // Her ask waits: the listing is not granted, and the log says no letter went.
+    expect(h.listings).toHaveLength(1)
+    expect(h.listings[0].state).toBe('INVITED')
+    expect(h.listings[0].tier).toBe('MARKETING')
+    const ask = h.logs.find((l) => l.action === 'BENCH_LISTING_REQUESTED')!
+    expect(ask.summary).toContain('nobody was emailed')
+    expect(h.contexts).toHaveLength(0)
+  })
+
+  it('an existing person added from the placement form is found on her own record, never duplicated, and not emailed', async () => {
+    maya()
+    const r = await fromPlacement('M Brooks', 'maya@example.test')
+    expect(r.status).toBe(201)
+    expect(h.people).toHaveLength(1)
+    expect(h.profiles).toHaveLength(1)
+    expect(h.letters).toHaveLength(0)
+    expect((await r.json()).data.consultant.id).toBe('maya-profile')
+  })
+
+  it('a person the firm already asked is found again from the placement form, never duplicated and never asked twice', async () => {
+    await fromRecruiter('Ada Obi', 'ada@example.test')
+    expect(h.letters).toHaveLength(1)
+    const r = await fromPlacement('Ada Obi', 'ada@example.test')
+    expect(r.status).toBe(200)
+    const body = await r.json()
+    expect(body.data.found).toBe(true)
+    expect(body.data.consultant.id).toBe(h.profiles[0].id)
+    expect(h.people).toHaveLength(1)
+    expect(h.listings).toHaveLength(1)
+    expect(h.letters).toHaveLength(1)
+  })
+
+  it('a no she gave stands from the placement form too', async () => {
+    maya()
+    h.listings.push({ id: 'l-no', consultantId: 'maya-profile', companyId: 'firm-r', state: 'DECLINED', revokedAt: null, firmName: 'Brightmoor Staffing' })
+    const r = await fromPlacement('M Brooks', 'maya@example.test')
+    expect(r.status).toBe(409)
+    expect(h.letters).toHaveLength(0)
+  })
+
+  it('the normal Add consultant still sends the bench ask', async () => {
+    const r = await fromRecruiter('Ada Obi', 'ada@example.test')
+    expect(r.status).toBe(201)
+    expect(h.letters).toHaveLength(1)
+    expect((await r.json()).data.forPlacement).toBeUndefined()
+  })
+
+  it('the placement form still needs an email address, because the email is how she is found', async () => {
+    const r = await addConsultant(new NextRequest('http://x/api/consultants', { method: 'POST', body: JSON.stringify({ name: 'Rosa Lima', forPlacement: true }) }))
+    expect(r.status).toBe(422)
+    expect(h.people).toHaveLength(0)
   })
 })

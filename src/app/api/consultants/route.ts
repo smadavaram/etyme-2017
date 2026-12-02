@@ -6,6 +6,7 @@ import type { Prisma } from '@prisma/client'
 import { educationShown } from '@/lib/consultant-portfolio/education'
 import { addedSays, benchClosedSays, notAtACompany, benchStanding, consultantsReadBench } from '@/lib/bench-filter'
 import { addRefusalSays, askedAgainSays } from '@/lib/consultant-portfolio'
+import { placementAddedSays, placementFoundSays } from '@/lib/consultant-portfolio/placement-add'
 import { employeeRole } from '@/lib/employee-role'
 import { ownEmployeeOffered, clientHasNoEmployeesSays, alreadyHasAccountSays, alreadySeatedSays, ownEmployeeAddedSays } from '@/lib/consultant-portfolio/own-employee'
 import { copyTextFor, modeOf, tryInvitationMail } from '@/app/api/access/invite/one'
@@ -574,7 +575,12 @@ export async function POST(request: NextRequest) {
   // answers, and nobody is seated at the firm before that yes.
   try {
     const firm = { id: companyId, name: caller.company!.name }
+    // Added from the placement form (Pax, D-007 answer 9): she starts as a
+    // candidate on this firm's record, nobody is emailed, and every consent
+    // rule still holds. The email stays required: it is how she is found.
+    const forPlacement = body.forPlacement === true
     const out = await askOntoBench({
+      letter: !forPlacement,
       firm,
       name,
       email,
@@ -594,6 +600,26 @@ export async function POST(request: NextRequest) {
       notes: typeof notes === 'string' ? notes : null,
     })
 
+    // The placement form needs her record, not an ask: a person this firm
+    // already holds or has already asked is found, never made twice. A no
+    // she gave stands, and is refused as on the Add consultant form.
+    if (out.kind === 'NOTHING' && forPlacement && out.path !== 'SAID_NO') {
+      const held = await prisma.consultantProfile.findUnique({ where: { personId: out.person.id }, select: { id: true } })
+      if (held) {
+        return NextResponse.json(
+          {
+            data: {
+              found: true,
+              forPlacement: true,
+              consultant: { id: held.id, personId: out.person.id, person: { id: out.person.id, name: out.named, email: out.person.primaryEmail } },
+              listing: null,
+              message: placementFoundSays(out.named, firm.name),
+            },
+          },
+          { status: 200 }
+        )
+      }
+    }
     if (out.kind === 'NOTHING') {
       return NextResponse.json(
         { error: { code: out.path, message: addRefusalSays(out.path, out.named, firm.name), field: 'email' } },
@@ -633,6 +659,21 @@ export async function POST(request: NextRequest) {
 
     // Only a listing this firm had and she took back is "asked again":
     // the firm listed her before, so nothing new is said about her.
+    if (out.mail === 'HELD') {
+      return NextResponse.json(
+        {
+          data: {
+            ...(out.path === 'ASK_AGAIN' ? { asked: true } : {}),
+            forPlacement: true,
+            consultant: { id: out.profile.id, personId: out.person.id, person },
+            listing,
+            message: placementAddedSays(out.named, firm.name),
+          },
+        },
+        { status: out.path === 'ASK_AGAIN' ? 200 : 201 }
+      )
+    }
+
     if (out.path === 'ASK_AGAIN') {
       return NextResponse.json(
         {
