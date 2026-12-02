@@ -11,6 +11,7 @@ import { mayAddConsultant, whoAddsSays, whoAsksOntoBenchSays } from '@/lib/consu
 import { readJson } from '@/lib/read-response'
 import { useCompanyKind, useSession } from '@/components/session-provider'
 import { OurBench } from './our-bench'
+import { WhoIsAvailable } from './who-is-available'
 import { SignInLink } from '@/app/dashboard/conversations/sign-in-link'
 import { drawsSignInLine } from '@/lib/consultant-portfolio/bench-invites'
 import { WhatWeNeed, WhatPartnersNeed } from './what-we-need'
@@ -1281,6 +1282,9 @@ export default function BenchPage() {
         <WhatWeNeed onSaid={(said) => { setToast({ message: said.text, type: said.ok ? 'success' : 'error' }); setTimeout(() => setToast(null), 6000) }} />
       )}
       {scope === 'company' && <WhatPartnersNeed />}
+      {/* "Send who is available" (D-005 a): the listed bench as one letter to
+          customers or suppliers, raised as one card for a yes. */}
+      {scope === 'company' && <WhoIsAvailable permissions={session.permissions} companyKind={session.company?.kind} pluginsOn={session.company?.pluginsOn} />}
 
       {scope === 'company' && ended.length > 0 && (
         <section className="mb-6 bg-etyme-surface border border-etyme-rule rounded-lg divide-y divide-etyme-rule">
