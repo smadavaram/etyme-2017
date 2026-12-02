@@ -16,6 +16,7 @@ import { runAgent, registerAgent, unregisterAgent } from '@/lib/agents/runner'
 import { walkOutreachBatches } from '@/lib/agents/outreach-batch'
 import { createBatch, batchView } from '@/lib/outreach/batch'
 import { OUTREACH_BATCH_AGENT, OUTREACH_BATCH_KIND } from '@/lib/outreach/batch-rules'
+import { DIRECT_SIDE, directPlan } from '@/lib/outreach/direct-rules'
 import { TASK_RECORD } from '@/lib/agents/tasks'
 import { sendMail } from '@/lib/notify/mail-door'
 import * as batchRoute from '@/app/api/outreach/batches/[id]/route'
@@ -35,6 +36,8 @@ const run = (when: Date) => {
 }
 const companyNamed = (name: string) => prisma.company.findFirstOrThrow({ where: { name } })
 const contactAt = async (name: string) => prisma.companyContact.findFirstOrThrow({ where: { companyId: w.firm.id, atCompany: { name } } })
+/** A register row as the golden world writes it: on the register since June, so the census reads it on the test's day. */
+const onRegister = (otherCompanyId: string) => ({ companyId: w.firm.id, otherCompanyId, relationship: 'CLIENT', status: 'ACTIVE', createdAt: new Date('2026-06-01T00:00:00Z') }) as any
 const sentCountTo = (email: string | null) => sentTo.filter((t) => t.includes((email ?? "-").toLowerCase())).length
 
 /** Take a company off the firm's register: no position is left on either row. */
@@ -68,7 +71,9 @@ beforeAll(async () => {
   w = await buildGoldenWorld()
   await switchAgent(w, KEY, 'ON')
   await addOutreachBatchWorld(w)
-  for (const [name, who] of [['Golden Busy Supplier', 'sam.supply'], ['Golden Quiet Supplier', 'quill.supply']] as const) {
+  // Golden Quiet Supplier already holds one contact in the golden world (Sam Supplier); a second there would
+  // not be the one its letter goes to, so only the busy supplier gains one.
+  for (const [name, who] of [['Golden Busy Supplier', 'sam.supply']] as const) {
     const at = await companyNamed(name)
     await prisma.companyContact.create({ data: { companyId: w.firm.id, atCompanyId: at.id, name: who, email: `${who}@example.invalid`, kind: 'RECRUITING' } })
   }
@@ -115,8 +120,9 @@ describe('a company that loses its place after the yes', () => {
     const quill = await contactAt('Golden Quiet Supplier')
     const at = await companyNamed('Golden Quiet Supplier')
     await prisma.counterparty.updateMany({ where: { companyId: w.firm.id, otherCompanyId: at.id }, data: { relationship: 'PRIME' } })
+    const before = sentCountTo(quill.email) // the earlier supplier batch wrote to this contact already
     await run(GOLDEN_TUESDAY)
-    expect(sentCountTo(quill.email)).toBe(0)
+    expect(sentCountTo(quill.email)).toBe(before)
     expect(await letterTo(id, quill.id)).toMatchObject({ state: 'STOPPED', stoppedReason: 'NO_LONGER_SUPPLIER' })
     await prisma.counterparty.updateMany({ where: { companyId: w.firm.id, otherCompanyId: at.id }, data: { relationship: 'SUPPLIER' } })
   })
@@ -135,10 +141,11 @@ describe('a company that loses its place after the yes', () => {
 
   it('a letter to one contact is never judged by company position', async () => {
     // The walker reads the side off the batch: a direct letter goes to the contact whatever the company's position.
-    await prisma.counterparty.create({ data: { companyId: w.firm.id, otherCompanyId: (await companyNamed('Golden Quiet Customer')).id, relationship: 'CLIENT', status: 'ACTIVE' } as any }).catch(() => null)
+    const quiet = await companyNamed('Golden Quiet Customer')
+    if (!(await prisma.counterparty.count({ where: { companyId: w.firm.id, otherCompanyId: quiet.id } }))) await prisma.counterparty.create({ data: onRegister(quiet.id) })
     const id = await approvedBatch('ALL_CUSTOMERS', 'Direct')
     const t = await prisma.agentTask.findUniqueOrThrow({ where: { id } })
-    await prisma.agentTask.update({ where: { id }, data: { payload: { ...(t.payload as object), side: 'DIRECT' } } })
+    await prisma.agentTask.update({ where: { id }, data: { payload: { ...(t.payload as object), side: DIRECT_SIDE }, plan: directPlan() as any } }) // a direct letter's task carries the direct plan
     const quinn = await contactAt('Golden Quiet Customer')
     await declassify('Golden Quiet Customer')
     const before = sentCountTo(quinn.email)
@@ -154,7 +161,7 @@ describe('a person changes a released batch', () => {
     for (const name of ['Golden Busy Customer', 'Golden Second Customer', 'Golden Quiet Customer']) {
       const c = await companyNamed(name)
       if (!(await prisma.counterparty.count({ where: { companyId: w.firm.id, otherCompanyId: c.id } }))) {
-        await prisma.counterparty.create({ data: { companyId: w.firm.id, otherCompanyId: c.id, relationship: 'CLIENT', status: 'ACTIVE' } as any })
+        await prisma.counterparty.create({ data: onRegister(c.id) })
       }
     }
     id = await approvedBatch('ALL_CUSTOMERS', 'Changed by a person')

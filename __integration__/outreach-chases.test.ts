@@ -295,6 +295,11 @@ describe('the submission chase, on the database', () => {
 
 describe('the dormant outreach, on the database', () => {
   // Each scenario is a company that turns quiet in its own week: last activity L days ago, run W days on, L + W = 92.
+  // The census runs once a week, so the scenarios count days from the Sunday this week began, never from the
+  // real clock: from a Wednesday, day 8 fell in the same week as day 5 and its census never ran. Day 7 is
+  // always the next Sunday, so the run on day 8 is always the first of its week.
+  const sunday = new Date(); sunday.setUTCDate(sunday.getUTCDate() - sunday.getUTCDay()); sunday.setUTCHours(12, 0, 0, 0)
+  const day = (n: number) => new Date(sunday.getTime() - n * 86_400_000)
   const register = (otherCompanyId: string, relationship: string) => prisma.counterparty.create({ data: { companyId: w.firm.id, otherCompanyId, relationship, status: 'ACTIVE', createdAt: day(300) } })
   const quietSince = async (co: any, side: 'CUSTOMER' | 'SUPPLIER', daysAgo: number) => {
     n++
@@ -331,7 +336,7 @@ describe('the dormant outreach, on the database', () => {
     w.quiet2 = await quietOn('Quiet Co', 0)
     w.mina = await contactAt(w.quiet2, 'Mina Cho')
     await contactAt(w.quiet2, 'Their Own', {}, w.supplier) // another firm's rolodex row at the same company
-    await census(new Date())
+    await census(day(0))
     const t = await taskAt(w.mina.id)
     expect(t.state).toBe('PROPOSED'); expect(t.recordType).toBe('CompanyContact')
     const card = await prisma.decisionItem.findUniqueOrThrow({ where: { id: t.decisionId } })

@@ -291,8 +291,11 @@ export async function changeBatch(seat: BatchSeat, id: string, raw: unknown):
   const b = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const act = typeof b.act === 'string' && (BATCH_ACTS as readonly string[]).includes(b.act) ? (b.act as BatchAct) : null
   if (!act) return refuse('Choose remove, pause, resume or cancel.', 'act')
-  const task = await prisma.agentTask.findFirst({ where: { id, companyId: seat.companyId, kind: OUTREACH_BATCH_KIND }, select: { id: true, state: true, decisionId: true } })
-  if (!task) return refuse('That batch is not one of this firm’s.', undefined, 404)
+  const found = await prisma.agentTask.findFirst({ where: { id, companyId: seat.companyId, kind: OUTREACH_BATCH_KIND }, select: { id: true } })
+  if (!found) return refuse('That batch is not one of this firm’s.', undefined, 404)
+  // A yes on the card releases the batch now, not when the agent next runs: read it through the card,
+  // or a person who just said yes would be told nobody had.
+  const task = (await approvalOf(id)).task
   const card = await prisma.decisionItem.findUnique({ where: { id: task.decisionId }, select: { ownerPersonId: true } })
   const who = mayChangeBatch({ isOwner: seat.isOwner, personId: seat.personId, cardOwnerId: card?.ownerPersonId ?? null })
   if (!who.ok) return { ...refuse(who.says, undefined, 403), refusedWho: true }
