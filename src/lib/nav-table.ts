@@ -639,7 +639,7 @@ const inGroup = (group: string, items: NavItem[]): NavItem[] => items.map((i) =>
  * the way Network and Contracts already read. A role sees only the pills
  * it may open, so only the groups that hold one.
  */
-export const SETTINGS_GROUPS = ['People', 'Company', 'Records'] as const
+export const SETTINGS_GROUPS = ['People', 'Company', 'Bench policy', 'Records'] as const
 
 /**
  * A supplier's, integrator's and MSP's Settings. The papers' working pages
@@ -652,6 +652,10 @@ export const SETTINGS_GROUPS = ['People', 'Company', 'Records'] as const
 const FIRM_SETTINGS: NavItem[] = [
   ...inGroup('People', [USERS, TEAM_STRUCTURE, OWNERS, SIGN_IN]),
   ...inGroup('Company', [SETTINGS, SETUP, COST_CENTERS, SITES, INTEGRATIONS, IMPORT]),
+  // Bench policy (owner via Pax, 2026-12-01): bench pay and holiday pay on
+  // the bench are fixed policy, set once, beside the firm's other policies.
+  // The check-ins log is operations and stays on the Bench tab bar.
+  ...inGroup('Bench policy', [BENCH_PAY]),
   ...inGroup('Records', [AUTOMATION, DATA_REQUESTS, YOUR_DATA_HERE, DNR_LIST]),
 ]
 
@@ -665,12 +669,12 @@ const FIRM_SETTINGS: NavItem[] = [
  * after the money and before Settings, and inside it two groups: the
  * people it keeps (Candidates) and the firms it trades with. Each group
  * opens on its own register, named after the group, so the tab row reads
- * "Candidates: Bench · Bench pay · … | Companies: Suppliers · Contacts"
+ * "Candidates: Bench · Bench check-ins · … | Companies: Suppliers · Contacts"
  * with the group's name as the link to its register. Sites stay under
  * Settings: a site is the firm's own place and a setup item, not its
  * network.
  */
-const FIRM_CANDIDATES = inGroup('Candidates', [CANDIDATES, BENCH, BENCH_PAY, CHECK_INS, TRAINING])
+const FIRM_CANDIDATES = inGroup('Candidates', [CANDIDATES, BENCH, CHECK_INS, TRAINING])
 const FIRM_COMPANIES = inGroup('Companies', [COMPANIES, SUPPLIERS, CUSTOMERS, CONTACTS, OUTREACH])
 
 /**
@@ -771,7 +775,8 @@ const MSP_NAV: NavSection[] = [
   tabbed('Timesheets', [TIMESHEETS, EXPENSES, ROLLOFF]),
   tabbed('Bills', FIRM_BILLS),
   tabbed('Invoice receipts', FIRM_RECEIPTS),
-  tabbed('Settings', FIRM_SETTINGS),
+  // No Bench policy: an MSP carries nobody between projects.
+  tabbed('Settings', FIRM_SETTINGS.filter((i) => i.group !== 'Bench policy')),
 ]
 
 /**

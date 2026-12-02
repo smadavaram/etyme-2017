@@ -1572,7 +1572,7 @@ describe('master data sits under Network: the people a firm keeps and the firms 
   it('Network draws both groups in one tab row, each group’s name and then its pages, so Bench or Contacts is one click from the link', () => {
     const vendor = groupsAt('VENDOR')
     expect(vendor.groups!.map((g) => [g.name, g.tabs.map((t) => t.label)])).toEqual([
-      ['Candidates', ['Candidates', 'Bench', 'Bench pay', 'Bench check-ins', 'Training']],
+      ['Candidates', ['Candidates', 'Bench', 'Bench check-ins', 'Training']],
       ['Companies', ['Companies', 'Suppliers', 'Customers', 'Contacts', 'Outreach']],
     ])
     // The group's name is the link to its own register; the rest follow it.
@@ -1592,7 +1592,7 @@ describe('master data sits under Network: the people a firm keeps and the firms 
     expect(linksOf(network)[0].href).toBe('/dashboard/bench')
     const row = tabsFor(nav, '/dashboard/bench')!
     expect(groupRow(row.groups![0])).toMatchObject({ head: null, name: 'Candidates' })
-    expect(groupRow(row.groups![0]).pages.map((p) => p.label)).toEqual(['Bench', 'Bench pay'])
+    expect(groupRow(row.groups![0]).pages.map((p) => p.label)).toEqual(['Bench'])
   })
 
   it('no page lost its address: every register and its neighbors still open where they opened before, now as Network’s tabs', () => {
@@ -1600,7 +1600,7 @@ describe('master data sits under Network: the people a firm keeps and the firms 
       getNavForKind(kind, false, { plugins: ['TRAIN_TO_BENCH'] }).find((s) => s.label === 'Network')!.items.map((i) => i.href)
     for (const kind of ['VENDOR', 'GSI'] as const) {
       expect(at(kind), kind).toEqual([
-        '/dashboard/consultants', '/dashboard/bench', '/dashboard/settings/bench-pay', '/dashboard/texts', '/dashboard/training',
+        '/dashboard/consultants', '/dashboard/bench', '/dashboard/texts', '/dashboard/training',
         '/dashboard/companies', '/dashboard/suppliers', '/dashboard/companies?show=customers', '/dashboard/contacts', '/dashboard/companies/outreach',
       ])
     }
@@ -1887,17 +1887,36 @@ describe('Settings reads People, Company and Records, and each label says what i
   }
   const role = (kind: 'VENDOR' | 'CLIENT', name: string) => rolesFor(kind).find((r) => r.name === name)!.permissions
 
-  for (const kind of ['VENDOR', 'GSI', 'MSP'] as const) {
-    it(`a ${kind === 'VENDOR' ? 'supplier' : kind === 'GSI' ? 'integrator' : 'MSP'}'s Settings tab row is drawn in three groups, People, Company and Records, in that order`, () => {
+  for (const kind of ['VENDOR', 'GSI'] as const) {
+    it(`a ${kind === 'VENDOR' ? 'supplier' : 'integrator'}'s Settings tab row is drawn in four groups, People, Company, Bench policy and Records, in that order`, () => {
       const { groups } = rowOf(kind)
-      expect(groups.map((g) => g.name)).toEqual(['People', 'Company', 'Records'])
+      expect(groups.map((g) => g.name)).toEqual(['People', 'Company', 'Bench policy', 'Records'])
       expect(groups.map((g) => g.tabs.map((t) => t.label))).toEqual([
         ['Users & permissions', 'Team structure', 'Owners', 'Sign-in'],
         ['Settings', 'Setup', 'Cost centers', 'Sites', 'Integrations', 'Import records'],
+        ['Bench pay'],
         ['Activity log', 'Data requests', 'Your data', 'DNR list'],
       ])
     })
   }
+
+  it('an MSP\'s Settings tab row is drawn in three groups, People, Company and Records, with no Bench policy, because an MSP carries nobody between projects', () => {
+    const { groups } = rowOf('MSP')
+    expect(groups.map((g) => g.name)).toEqual(['People', 'Company', 'Records'])
+    expect(groups.map((g) => g.tabs.map((t) => t.label))).toEqual([
+      ['Users & permissions', 'Team structure', 'Owners', 'Sign-in'],
+      ['Settings', 'Setup', 'Cost centers', 'Sites', 'Integrations', 'Import records'],
+      ['Activity log', 'Data requests', 'Your data', 'DNR list'],
+    ])
+  })
+
+  it('bench pay sits in Settings under Bench policy and keeps its address, while the bench check-ins log stays on the Bench tab bar (owner via Pax, 2026-12-01)', () => {
+    for (const kind of ['VENDOR', 'GSI'] as const) {
+      const settings = getNavForKind(kind, false).find((s) => s.label === 'Settings')!.items
+      const policy = settings.filter((i) => i.group === 'Bench policy').map((i) => i.href)
+      expect(policy, kind).toEqual(['/dashboard/settings/bench-pay'])
+    }
+  })
 
   it('a client’s Settings is grouped People, Company and Records, with no page named twice', () => {
     const { groups, items } = rowOf('CLIENT')
