@@ -13,14 +13,19 @@ import { ErrorState, LoadingState, PageHead, Panel, Stat } from '@/components/ui
  * went, was answered, was unsubscribed or bounced. Sent and bounced are
  * counted from the mail sent. There is no open rate: a letter has no
  * tracking in it.
+ *
+ * The Owner, or the person the card was put to, may remove one letter,
+ * pause, resume or cancel the rest (D-009). A letter left out reads
+ * "excluded" with its reason.
  */
 
 interface View {
   id: string; state: string; subject: string | null; audience: string | null; offer: string | null; closedReason: string | null
   mail: boolean
   card: { id: string; state: string } | null; stopped: string | null; pausedHref: string | null
+  personPaused: boolean; mayChange: boolean
   counts: { contacts: number; sent: number; interested: number; unsubscribed: number; bounced: number; waiting: number }
-  rows: { id: string; name: string; email: string; companyName: string; times: number; interested: boolean; unsubscribed: boolean; bounced: boolean; says: string }[]
+  rows: { id: string; name: string; email: string; companyName: string; times: number; interested: boolean; unsubscribed: boolean; bounced: boolean; says: string; excluded: boolean; open: boolean }[]
   held: { companyName: string; says: string }[]
 }
 
@@ -34,27 +39,46 @@ export default function OutreachBatchPage() {
   const eyebrow = usePageSection('/dashboard/companies/outreach')
   const [view, setView] = useState<View | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [said, setSaid] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
+  const [busy, setBusy] = useState(false)
 
-  useEffect(() => {
-    let live = true
-    ;(async () => {
-      try { const out = await readJson(await fetch(`/api/outreach/batches/${id}`)); if (live) setView(out.data) }
-      catch (err: any) { if (live) setError(err.message) }
-    })()
-    return () => { live = false }
-  }, [id])
+  const load = async () => {
+    try { const out = await readJson(await fetch(`/api/outreach/batches/${id}`)); setView(out.data) }
+    catch (err: any) { setError(err.message) }
+  }
+  useEffect(() => { void load() }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // One door for every control: the route answers in the same words as the button (D-009).
+  const act = async (a: 'REMOVE' | 'PAUSE' | 'RESUME' | 'CANCEL', letterId?: string) => {
+    if (a === 'CANCEL' && !window.confirm('Cancel this batch? Nothing more is sent from it. Letters already sent stand.')) return
+    setBusy(true); setSaid(null)
+    try {
+      const out = await readJson(await fetch(`/api/outreach/batches/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ act: a, ...(letterId ? { letterId } : {}) }) }))
+      setSaid({ tone: 'ok', text: out.data.message }); await load()
+    } catch (err: any) { setSaid({ tone: 'error', text: err.message }) }
+    finally { setBusy(false) }
+  }
 
   if (error) return <ErrorState says={error} />
   if (!view) return <LoadingState />
   const c = view.counts
+  const released = view.state === 'APPROVED' || view.state === 'RUNNING'
+  const controls = view.mayChange && released
   return (
     <div>
       <PageHead
         eyebrow={eyebrow}
         title={view.subject ?? 'Outreach batch'}
         subtitle={`${view.audience ?? ''}${view.offer ? ` · ${view.offer}` : ''}. ${STATE[view.state] ?? ''}${view.state === 'APPROVED' ? (view.mail ? ' The letters go on the next run.' : ' No email can be sent from here yet.') : ''}${view.closedReason ? ` ${view.closedReason}` : ''}`.trim()}
-        actions={<Link className="text-[13px] text-etyme-action" href={'/dashboard/companies/outreach' as Route}>All batches</Link>}
+        actions={<span className="flex items-center gap-3 text-[13px]">
+          {controls && (view.personPaused
+            ? <button type="button" disabled={busy} className="text-etyme-action" onClick={() => act('RESUME')}>Resume sending</button>
+            : <button type="button" disabled={busy} className="text-etyme-action" onClick={() => act('PAUSE')}>Pause sending</button>)}
+          {controls && <button type="button" disabled={busy} className="text-etyme-danger" onClick={() => act('CANCEL')}>Cancel the rest</button>}
+          <Link className="text-etyme-action" href={'/dashboard/companies/outreach' as Route}>All batches</Link>
+        </span>}
       />
+      {said && <p className={`mb-4 text-[13px] ${said.tone === 'ok' ? 'text-etyme-verified' : 'text-etyme-danger'}`} role="status">{said.text}</p>}
       {view.stopped && (
         <p className="mb-4 text-[13px] text-etyme-attention">
           {view.stopped}{view.pausedHref && <> <Link className="text-etyme-action" href={view.pausedHref as Route}>Open Settings</Link></>}
@@ -76,7 +100,11 @@ export default function OutreachBatchPage() {
         <ul className="mt-2 divide-y divide-etyme-rule text-[13px]">
           {view.rows.map((r) => (
             <li key={r.id} className="py-2">
-              <p><span className="text-etyme-ink">{r.name}</span> <span className="text-etyme-muted">at {r.companyName} · {r.email}</span></p>
+              <p>
+                <span className="text-etyme-ink">{r.name}</span> <span className="text-etyme-muted">at {r.companyName} · {r.email}</span>
+                {r.excluded && <span className="ml-2 text-etyme-attention">excluded</span>}
+                {controls && r.open && <button type="button" disabled={busy} className="ml-2 text-etyme-action" onClick={() => act('REMOVE', r.id)}>Remove from this batch</button>}
+              </p>
               <p className="text-etyme-muted">{r.says}</p>
             </li>
           ))}

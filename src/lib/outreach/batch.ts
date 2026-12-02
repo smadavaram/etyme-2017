@@ -17,7 +17,7 @@ import { mailSendsAbout, mailSendsAboutMany } from '@/lib/notify/mail-door'
 import { censusFacts } from '@/lib/agents/census-keeper'
 import { censusOn, type Side } from '@/lib/agents/census-rules'
 import { postalLine, outreachKind, OUTREACH_RECORD, OUTREACH_TEMPLATE } from '@/lib/agents/dormant-outreach-rules'
-import { proposeTask, approvalOf, planSellsLetters, outreachPausedSays } from '@/lib/agents/tasks'
+import { proposeTask, approvalOf, planSellsLetters, outreachPausedSays, TASK_RECORD, closeTask } from '@/lib/agents/tasks'
 import { outreachHeld } from '@/lib/plugins'
 import { stoppedSays } from '@/lib/agents/control-view'
 import { agentNameOf } from '@/lib/decision-queue'
@@ -25,8 +25,13 @@ import { standingWith, lacksPosition } from '@/app/api/companies/positions'
 import { CANDIDATE_AUDIENCE_LABEL, CANDIDATE_SIDE } from './candidate-rules'
 import { saidYesToUpdates } from '@/lib/updates-consent'
 import { AUDIENCE_LABELS, buildAudience, sideOfAudience, type Audience, type PoolCompany, type PoolContact } from './audience-rules'
+import { writeRecordAction } from '@/lib/record-ledger'
 import {
-  OUTREACH_BATCH_AGENT, OUTREACH_BATCH_KIND, OUTREACH_BATCH_TEMPLATE, batchBlock, batchCard, batchPlan, buildLetter, countsOf, letterWords, readBatchAsk,
+  BATCH_ACTS, BATCH_PAUSED_SAYS, OUTREACH_BATCH_CANCELLED, OUTREACH_BATCH_PAUSED, OUTREACH_BATCH_RESUMED, OUTREACH_LETTER_REMOVED,
+  batchActDone, batchActRefusal, excludedWords, mayChangeBatch, pausedByPerson, type BatchAct,
+} from './membership'
+import {
+  OUTREACH_BATCH_AGENT, OUTREACH_BATCH_KIND, OUTREACH_BATCH_TEMPLATE, FOLLOW_UPS, batchBlock, batchCard, batchPlan, buildLetter, countsOf, letterOpen, letterWords, readBatchAsk,
   type BatchAsk,
 } from './batch-rules'
 
@@ -220,7 +225,7 @@ export async function batchView(companyId: string, id: string, now: Date = new D
     prisma.company.findUnique({ where: { id: companyId }, select: { name: true, pluginsOn: true } }),
     prisma.outreachLetter.findMany({ where: { agentTaskId: id }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] }),
     prisma.agentSwitch.findUnique({ where: { companyId_agentKey: { companyId, agentKey: task.agentKey } } }),
-    prisma.decisionItem.findUnique({ where: { id: task.decisionId }, select: { id: true, state: true, question: true } }),
+    prisma.decisionItem.findUnique({ where: { id: task.decisionId }, select: { id: true, state: true, question: true, ownerPersonId: true } }),
   ])
   // A candidate's letter names her by her own record, and her address is never put on this page.
   const [contacts, companies, sends] = await Promise.all([
@@ -242,6 +247,8 @@ export async function batchView(companyId: string, id: string, now: Date = new D
       id: l.id, name: c?.name ?? (candidates ? 'A candidate' : 'A contact'), email: candidates ? '' : l.email, companyName: candidates ? '' : byCompany.get(l.atCompanyId) ?? 'A company', state: l.state,
       times: mine.filter((s) => s.outcome === 'SENT').length, interested: l.interestedAt !== null, unsubscribed: optedOut, bounced,
       says: letterWords({ state: l.state, attempt: l.attempt, nextDueAt: l.nextDueAt, stoppedReason: l.stoppedReason, interestedAt: l.interestedAt, optedOut, bounced }),
+      excluded: l.state === 'STOPPED' && excludedWords(l.stoppedReason) !== null,
+      open: letterOpen(l) && !optedOut && !bounced && l.interestedAt === null,
     }
   })
   const counts = countsOf({
@@ -252,11 +259,72 @@ export async function batchView(companyId: string, id: string, now: Date = new D
   // Paused under its own yes while the firm's Outreach is off: the control list's sentence, read without writing a row.
   const paused = (task.state === 'APPROVED' || task.state === 'RUNNING') && planSellsLetters(task.plan) && outreachHeld(firm?.pluginsOn, OUTREACH_BATCH_TEMPLATE)
     ? outreachPausedSays(firm?.name ?? 'your firm') : null
+  const personPaused = pausedByPerson((await lastPauseRow(companyId, id))?.action)
   return {
-    id, state: task.state, subject: payload.subject ?? null, audience: candidates ? CANDIDATE_AUDIENCE_LABEL : payload.audience ? AUDIENCE_LABELS[payload.audience] : null,
+    id, state: task.state, personPaused, cardOwnerId: card?.ownerPersonId ?? null, subject: payload.subject ?? null, audience: candidates ? CANDIDATE_AUDIENCE_LABEL : payload.audience ? AUDIENCE_LABELS[payload.audience] : null,
     offer: payload.offerKind ? OFFER_LABELS[payload.offerKind] : null, createdAt: task.createdAt, closedReason: task.closedReason,
     card: card ? { id: card.id, state: card.state } : null,
-    stopped: stoppedSays(task.state, switchState, agentNameOf(task.agentKey)) ?? paused, paused,
+    stopped: stoppedSays(task.state, switchState, agentNameOf(task.agentKey)) ?? paused ?? (personPaused && (task.state === 'APPROVED' || task.state === 'RUNNING') ? BATCH_PAUSED_SAYS : null), paused,
     counts, rows, held: payload.held ?? [], daysOld: Math.floor((now.getTime() - task.createdAt.getTime()) / DAYS),
   }
+}
+
+async function lastPauseRow(companyId: string, taskId: string) {
+  return prisma.recordAction.findFirst({
+    where: { companyId, recordType: TASK_RECORD, recordId: taskId, action: { in: [OUTREACH_BATCH_PAUSED, OUTREACH_BATCH_RESUMED] } },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { action: true },
+  })
+}
+
+export interface BatchSeat { companyId: string; personId: string; heldAs: string; isOwner: boolean }
+
+/**
+ * A person changes a released batch (D-009): remove one letter, pause,
+ * resume or cancel. None asks a new yes, and none sends anything: resume
+ * lets the letters not yet sent go on the next run, cancel stops the rest
+ * and letters already sent stand. The Owner, or the person the card was put
+ * to. `refusedWho` is set where the refusal is about who asked, so the route
+ * logs it before it answers.
+ */
+export async function changeBatch(seat: BatchSeat, id: string, raw: unknown):
+  Promise<{ ok: true; says: string } | (Refusal & { refusedWho?: boolean })> {
+  const b = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+  const act = typeof b.act === 'string' && (BATCH_ACTS as readonly string[]).includes(b.act) ? (b.act as BatchAct) : null
+  if (!act) return refuse('Choose remove, pause, resume or cancel.', 'act')
+  const task = await prisma.agentTask.findFirst({ where: { id, companyId: seat.companyId, kind: OUTREACH_BATCH_KIND }, select: { id: true, state: true, decisionId: true } })
+  if (!task) return refuse('That batch is not one of this firm’s.', undefined, 404)
+  const card = await prisma.decisionItem.findUnique({ where: { id: task.decisionId }, select: { ownerPersonId: true } })
+  const who = mayChangeBatch({ isOwner: seat.isOwner, personId: seat.personId, cardOwnerId: card?.ownerPersonId ?? null })
+  if (!who.ok) return { ...refuse(who.says, undefined, 403), refusedWho: true }
+  const paused = pausedByPerson((await lastPauseRow(seat.companyId, id))?.action)
+  const letterId = typeof b.letterId === 'string' ? b.letterId : null
+  const row = act === 'REMOVE' && letterId ? await prisma.outreachLetter.findFirst({ where: { id: letterId, agentTaskId: id, companyId: seat.companyId } }) : null
+  if (act === 'REMOVE' && letterId && !row) return refuse('That letter is not part of this batch.', 'letterId', 404)
+  const say = batchActRefusal({ act, taskState: task.state, paused, letter: row ? { state: row.state, attempt: row.attempt, open: letterOpen(row) && row.interestedAt === null } : null })
+  if (say) return refuse(say, act === 'REMOVE' ? 'letterId' : 'act')
+  const actingEntityId = typeof b.actingEntityId === 'string' ? b.actingEntityId : undefined
+  const stamp = { companyId: seat.companyId, recordType: TASK_RECORD, recordId: id, personId: seat.personId, heldAs: seat.heldAs, actingEntityId }
+  let name: string | undefined
+  try {
+    if (act === 'REMOVE') {
+      const contact = await prisma.companyContact.findFirst({ where: { id: row!.contactId, companyId: seat.companyId }, select: { name: true } })
+      name = contact?.name ?? undefined
+      await prisma.$transaction(async (tx) => {
+        await tx.outreachLetter.updateMany({ where: { id: row!.id, state: { not: 'STOPPED' } }, data: { state: 'STOPPED', stoppedReason: 'REMOVED', nextDueAt: null } })
+        await writeRecordAction(tx, { ...stamp, action: OUTREACH_LETTER_REMOVED, summary: batchActDone('REMOVE', name) })
+      })
+    } else if (act === 'PAUSE' || act === 'RESUME') {
+      await writeRecordAction(prisma, { ...stamp, action: act === 'PAUSE' ? OUTREACH_BATCH_PAUSED : OUTREACH_BATCH_RESUMED, summary: batchActDone(act) })
+    } else {
+      await prisma.$transaction(async (tx) => {
+        await tx.outreachLetter.updateMany({ where: { agentTaskId: id, OR: [{ state: 'READY' }, { state: 'SENT', attempt: { lte: FOLLOW_UPS } }] }, data: { state: 'STOPPED', stoppedReason: 'CANCELLED', nextDueAt: null } })
+        await writeRecordAction(tx, { ...stamp, action: OUTREACH_BATCH_CANCELLED, summary: batchActDone('CANCEL') })
+      })
+      await closeTask(id, 'Cancelled by a person. Nothing more is sent from this batch; letters already sent stand.', 'STOPPED')
+    }
+  } catch (e) {
+    if (e instanceof LedgerRefusal) return refuse(e.message)
+    throw e
+  }
+  return { ok: true, says: batchActDone(act, name) }
 }

@@ -9,7 +9,9 @@
  * even after the yes. Before each send the contact is read again: an
  * unsubscribe, an "I'm interested", a bounce, or an address gone stops that
  * letter, and the door and the task ledger still refuse anything beyond the
- * yes. Each send counts one row against the agent's daily cap; what the cap
+ * yes. The company's place is read again too (D-009): a company no longer
+ * on the batch's side, or marked End client only, is left out for good, and
+ * a batch a person paused or cancelled sends nothing more. Each send counts one row against the agent's daily cap; what the cap
  * does not allow today stays ready for the next run. It never reads a
  * mailbox, and the links in the letters are signed and never kept.
  *
@@ -41,6 +43,8 @@ import { interestedUrlFor } from '@/lib/notify/outreach-interest'
 import { postalLine } from './dormant-outreach-rules'
 import { TASK_RECORD, approvalOf, closeTask, mayAgentSend, outreachPause } from './tasks'
 import { registerPlan } from './plans'
+import { positionsFor, firmClassOf } from '@/app/api/companies/positions'
+import { membershipRefusal, pausedByPerson, OUTREACH_BATCH_PAUSED, OUTREACH_BATCH_RESUMED, type MembershipStop } from '@/lib/outreach/membership'
 import { runSkill } from '@/lib/skills/runner'
 import { registerAgent, type AgentContext, type AgentDef } from './runner'
 import {
@@ -120,6 +124,15 @@ export async function walkOutreachBatches(ctx: AgentContext, deps: { send?: type
       if (!letterOpen(l)) continue
       const due = letterDue(l, now)
       if (!due) continue
+      // Read again before every letter and every follow-up: the task still open, and no person has paused it.
+      if (!(await batchStillGoes(companyId, task.id))) break
+      // And the company still holds the place the batch was raised for (D-009). Left out for good where it does not.
+      const out = await membershipNow(companyId, payload.side, l.atCompanyId, names.get(l.atCompanyId) ?? 'The company')
+      if (out) {
+        if (!(await ctx.mayAct(1))) return // the stop and its row are one unit; the letter is read again on the next run
+        await excludeLetter(ctx, task.id, l, out)
+        continue
+      }
       const c = byId.get(l.contactId)
       const email = c?.email?.trim() ?? ''
       const why = stopFor(l, {
@@ -175,6 +188,40 @@ export async function walkOutreachBatches(ctx: AgentContext, deps: { send?: type
     // A candidate's or a direct letter is never sent again, so it is open only until it has gone.
     if (!fresh.some((l) => (candidates || direct ? l.state === 'READY' : letterOpen(l)))) await closeTask(task.id, 'Every letter has gone, been answered or been stopped. Anything more is a new batch and asks again.', 'DONE')
   }
+}
+
+/** The task is still released and no person has paused it. Read fresh, before every letter. */
+export async function batchStillGoes(companyId: string, taskId: string): Promise<boolean> {
+  const t = await prisma.agentTask.findUnique({ where: { id: taskId }, select: { state: true } })
+  if (!t || (t.state !== 'APPROVED' && t.state !== 'RUNNING')) return false
+  const last = await prisma.recordAction.findFirst({
+    where: { companyId, recordType: TASK_RECORD, recordId: taskId, action: { in: [OUTREACH_BATCH_PAUSED, OUTREACH_BATCH_RESUMED] } },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { action: true },
+  })
+  return !pausedByPerson(last?.action)
+}
+
+/** Why this company no longer belongs in the batch, read fresh from the firm's own register; null where it still does. */
+async function membershipNow(companyId: string, side: string | undefined, atCompanyId: string, name: string): Promise<{ reason: MembershipStop; says: string } | null> {
+  if (side !== 'SUPPLIER' && side !== 'CUSTOMER') return null // a candidate's or a direct letter is never judged by position
+  const co = await prisma.company.findUnique({ where: { id: atCompanyId }, select: { id: true, kind: true, claimedAt: true, listedById: true } })
+  const read = co ? (await positionsFor(companyId, [co])).get(co.id) : undefined
+  return membershipRefusal({ side, positions: read?.positions ?? [], firmClass: co ? await firmClassOf(companyId, co.id) : null, companyName: name })
+}
+
+/** Leave one letter out for good, before anything is claimed: the letter, the task's ledger row and the automation row. */
+async function excludeLetter(ctx: AgentContext, taskId: string, l: { id: string; atCompanyId: string }, out: { reason: MembershipStop; says: string }): Promise<void> {
+  const moved = await prisma.outreachLetter.updateMany({ where: { id: l.id, state: { not: 'STOPPED' } }, data: { state: 'STOPPED', stoppedReason: out.reason, nextDueAt: null } })
+  if (moved.count !== 1) return
+  await ctx.act({ recordType: TASK_RECORD, recordId: taskId, action: 'OUTREACH_LETTER_NOT_SENT', summary: out.says })
+  await prisma.automationLog.create({
+    data: {
+      companyId: ctx.companyId, action: 'OUTREACH_LETTER_NOT_SENT', summary: out.says,
+      reason: 'A batch letter goes only to a company that still holds the place the batch was raised for. It is left out of this batch for good; a new batch asks again.',
+      payload: { agentTaskId: taskId, letterId: l.id, atCompanyId: l.atCompanyId, stoppedReason: out.reason },
+      reversible: false,
+    },
+  })
 }
 
 /** One line on the task's ledger, once: the gate holds it. Writing it again each run would be noise. */

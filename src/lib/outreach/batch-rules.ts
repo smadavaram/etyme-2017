@@ -14,6 +14,7 @@ import { UNSUBSCRIBE_PLACEHOLDER } from '@/lib/agents/dormant-outreach-rules'
 import { addWorkingDays } from '@/lib/agents/checklist-rules'
 import type { TaskPlan } from '@/lib/agents/tasks'
 import { AUDIENCES, type Audience } from './audience-rules'
+import { excludedWords } from './membership'
 import { OFFER_KINDS, draftOffer, hotListWordsRefusal, type OfferKind } from './offer-rules'
 
 export const OUTREACH_BATCH_AGENT = 'outreach-batch'
@@ -218,7 +219,7 @@ export function letterWords(l: LetterState & { stoppedReason: string | null; int
   if (l.interestedAt) return 'Interested. A lead is open and no more letters go.'
   if (l.optedOut) return 'Unsubscribed. No more letters go.'
   if (l.bounced) return 'Bounced. No more letters go until a new address is recorded.'
-  if (l.state === 'STOPPED') return 'Not sent. The contact could not be written to when its turn came.'
+  if (l.state === 'STOPPED') return excludedWords(l.stoppedReason) ?? 'Not sent. The contact could not be written to when its turn came.'
   if (l.state === 'READY') return 'Waiting to go. It sends on the next run.'
   if (letterOpen(l) && l.nextDueAt) return `Sent ${l.attempt === 1 ? 'once' : `${l.attempt} times`}. The next goes on or after ${l.nextDueAt.toISOString().slice(0, 10)} unless they answer.`
   return `Sent ${l.attempt === 1 ? 'once' : `${l.attempt} times`}. No more follow-ups.`

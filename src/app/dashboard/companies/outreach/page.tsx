@@ -122,7 +122,7 @@ export default function OutreachPage() {
       <Panel className="mt-4">
         <h2 className="headline-serif text-[20px]">1. Who gets it</h2>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
-          <Field label="Audience" help="Read from your own list of customers and suppliers. A company not classified is never in it." error={mine('audience')}>
+          <Field label="Audience" help="Read from your own list of customers and suppliers. A company that loses its place before its letter goes is left out." error={mine('audience')}>
             <Select value={audience} onChange={(e) => { setAudience(e.target.value); setPreview(null) }}>
               {setup.audiences.map((a) => <option key={a.key} value={a.key}>{a.label}</option>)}
             </Select>
