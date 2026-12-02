@@ -1,3 +1,5 @@
+import { supplierDirectionRefused } from '@/lib/counterparty/chain'
+import { firmClassOf } from '@/app/api/companies/positions'
 import { clientLineWhere } from '@/lib/money/team-lines'
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'node:crypto'
@@ -404,7 +406,7 @@ export async function POST(request: NextRequest) {
     name: string
     email: string
     says: string
-    code: 'NOT_CLASSIFIED' | 'ALREADY_ON_ETYME' | 'OWN_COMPANY' | 'NEEDS_A_NAME'
+    code: 'NOT_CLASSIFIED' | 'ALREADY_ON_ETYME' | 'OWN_COMPANY' | 'NEEDS_A_NAME' | 'END_CLIENT_ONLY'
     /** A company on the paster's own Companies list, which the page opens by id. */
     onYourList?: boolean
     askToLink?: { name: string; domain: string | null }
@@ -521,6 +523,24 @@ export async function POST(request: NextRequest) {
         // record): the page links to that one company on Companies.
         refused.push({
           companyId: existing.id, name: existing.name, email: row.email, says: may.says, code: 'NOT_CLASSIFIED',
+          onYourList: existing.id !== claimed?.id,
+        })
+        continue
+      }
+    }
+    // A company this firm marked End client only is never listed as a
+    // supplier (D-006, record 147); refused in a sentence, logged first.
+    if (existing) {
+      const endClientOnly = supplierDirectionRefused(await firmClassOf(companyId, existing.id), existing.name)
+      if (endClientOnly) {
+        await recordRefusal([{ companyId: existing.id }], {
+          actorPersonId: caller.person.id,
+          actorCompanyId: companyId,
+          action: 'CONTRACT_VIEW',
+          reason: `Refused to list ${existing.name} as a supplier: ${endClientOnly}`,
+        })
+        refused.push({
+          companyId: existing.id, name: existing.name, email: row.email, says: endClientOnly, code: 'END_CLIENT_ONLY',
           onYourList: existing.id !== claimed?.id,
         })
         continue
