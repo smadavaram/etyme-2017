@@ -1,4 +1,5 @@
 import { pluginOn } from '@/lib/plugins'
+import { internalStaffAt } from '../internal-staff'
 import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
@@ -122,7 +123,9 @@ export async function GET(request: NextRequest) {
     if (!had || l.grantedAt < had) joined.set(l.consultant.personId, l.grantedAt)
   }
   for (const e of employees) names.set(e.personId, e.person.name)
-  const ids = [...names.keys()].filter(reaches)
+  // The firm's own internal staff never carry a bench cost or profit (D-004).
+  const internal = await internalStaffAt(companyId, [...names.keys()], now)
+  const ids = [...names.keys()].filter(reaches).filter((id) => !internal.has(id))
 
   const [sells, benchPay] = await Promise.all([
     prisma.sellContract.findMany({

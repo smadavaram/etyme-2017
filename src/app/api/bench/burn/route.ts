@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { internalStaffAt } from '../internal-staff'
 import { notAtACompany } from '@/lib/bench-filter'
 import { getCallerContext } from '@/lib/api-context'
 import { hasPermission, canReadCostAggregates, askTheDesk, type FieldContext } from '@/lib/permissions'
@@ -92,7 +93,7 @@ export async function GET(request: NextRequest) {
   }
 
   // Bench listings for this company (not revoked)
-  const listings = await prisma.benchListing.findMany({
+  const listed = await prisma.benchListing.findMany({
     where: {
       companyId,
       revokedAt: null,
@@ -136,6 +137,9 @@ export async function GET(request: NextRequest) {
   })
 
   const now = new Date()
+  // The firm's own internal staff never burn bench money (D-004).
+  const internal = await internalStaffAt(companyId, listed.map((l) => l.consultant.personId), now)
+  const listings = listed.filter((l) => !internal.has(l.consultant.personId))
 
   // Calculate burn for each listing
   interface BurnEntry {

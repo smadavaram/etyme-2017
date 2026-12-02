@@ -20,6 +20,7 @@ import {
 import { NETWORK_VISIBLE, whoSees } from '@/lib/shared-consultant'
 import { stayEndedRow, stayRow } from '@/lib/bench-stay'
 import { benchAt } from '@/app/api/today/reads'
+import { internalStaffAt } from './internal-staff'
 import { whenFree, mayBrowseBench, benchClosedSays, LIVE_STATES, alreadyOursSays, type FreeLine, notAtACompany, onTheBench } from '@/lib/bench-filter'
 import { firmReadsAt } from '@/lib/consultant-portfolio/before-her-yes'
 import { proofsForListings } from '@/lib/training/proof-read'
@@ -242,7 +243,15 @@ export async function GET(request: NextRequest) {
   // tile here reads the same list, so four screens cannot give four
   // numbers (the second Tapin walk, 2026-10-30). Only the count and each
   // listed person's place on it leave this route; nobody's name is added.
-  const benchToday = scope === 'company' && companyId ? await benchAt(companyId, now) : null
+  const benchRead = scope === 'company' && companyId ? await benchAt(companyId, now) : null
+  // The firm's own internal staff never sit on its bench, a listing or not
+  // (D-004, `isInternalStaff` in lib/bench-filter).
+  const internal = scope === 'company' && companyId
+    ? await internalStaffAt(companyId, [...new Set([...listings.map((l) => l.consultant.personId), ...(benchRead ?? []).map((b) => b.personId)])], now)
+    : new Set<string>()
+  // The tile counts benchAt's one list as it reads it; internal staff leave
+  // that count inside benchAt itself, never by a second reckoning here.
+  const benchToday = benchRead
   const onBenchToday = benchToday ? new Set(benchToday.map((b) => b.personId)) : null
 
   // When each of them is free, read off the work at any firm — one door
@@ -440,6 +449,7 @@ export async function GET(request: NextRequest) {
     // screen counts them, matches them or asks them for papers (the
     // screen walk, 2026-10-22). A stay that ran out is under `ended`.
     // A person's own listings are all theirs to read, answered or not.
+    if (internal.has(l.consultant.personId)) continue
     if (scope !== 'mine' && !onTheBench(l)) {
       if (l.state === 'INVITED' || l.state === 'DECLINED') asked.push(item)
       continue

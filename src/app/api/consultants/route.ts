@@ -15,6 +15,7 @@ import { mayAddConsultant, whoAddsSays } from '@/lib/consultant-portfolio/who-ad
 import { readAsTheFirm, hasOwnAccount, recordKeptBy } from '@/lib/consultant-portfolio/firm-view'
 import { firmReadsAt, typedOnlyIds, askedLastWindow } from '@/lib/consultant-portfolio/before-her-yes'
 import { benchAt, askedAt } from '@/app/api/today/reads'
+import { internalStaffAt } from '@/app/api/bench/internal-staff'
 import { todayReads } from '@/lib/today-page'
 import { logBulkAccess } from '@/lib/access-log'
 import { demoEmail } from '@/lib/password'
@@ -273,6 +274,11 @@ export async function GET(request: NextRequest) {
         askedAt(companyId!),
       ])
     : [null, null]
+  // The firm's own internal staff read as such and never as on the bench (D-004).
+  const internal = companyId
+    ? await internalStaffAt(companyId, [...new Set([...profiles.map((p) => p.personId), ...(bench ?? []).map((b) => b.personId)])], now)
+    : new Set<string>()
+  // The count stays benchAt's own, the one list; the row says internal staff.
   const onBench = bench ? new Set(bench.map((b) => b.personId)) : null
   if (bench && bench.length > 0) {
     // The Today page logs the same read in the same words.
@@ -331,7 +337,7 @@ export async function GET(request: NextRequest) {
       // on their own page, and this firm has no door to change them.
       education: typed ? typed.education : educationShown(p.education, 'FIRM'),
       // Where they stand against the one bench list, and who changes their record.
-      standing: benchStanding({ onBench: onBench ? onBench.has(p.personId) : null, listingState: listing?.state ?? null }),
+      standing: benchStanding({ onBench: onBench ? onBench.has(p.personId) : null, listingState: listing?.state ?? null, internal: internal.has(p.personId) }),
       keptBy,
       listed: listing != null,
       // An address no email can reach (a sample person, on a reserved

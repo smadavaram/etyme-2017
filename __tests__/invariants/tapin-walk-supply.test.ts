@@ -29,6 +29,8 @@ const h = vi.hoisted(() => ({
 
 vi.mock('@/lib/alerts', () => ({ reportError: vi.fn() }))
 vi.mock('@/app/api/consultants/ask-by-email', () => ({ askByEmail: vi.fn(async () => 'EMAILED') }))
+// D-004: who is internal staff is read in its own file; nobody here is (a seat-holder with no project line).
+vi.mock('@/app/api/bench/internal-staff', () => ({ internalStaffAt: vi.fn(async () => new Set<string>()) }))
 vi.mock('@/app/api/today/reads', () => ({
   benchAt: vi.fn(async () => h.bench),
   // Today's own count of who was asked and has not answered (layer five, 14).

@@ -510,7 +510,7 @@ export function askedSays(consent: string | null): string {
 // against that one list.
 
 /** Where one consultant record stands against the firm's one bench list. */
-export type BenchStanding = 'ON_BENCH' | 'ON_A_PROJECT' | 'ASKED' | 'SAID_NO' | 'EMPLOYED'
+export type BenchStanding = 'ON_BENCH' | 'ON_A_PROJECT' | 'ASKED' | 'SAID_NO' | 'EMPLOYED' | 'INTERNAL_STAFF'
 
 /**
  * Where a record stands, read from `benchAt`'s answer and the firm's
@@ -524,7 +524,9 @@ export type BenchStanding = 'ON_BENCH' | 'ON_A_PROJECT' | 'ASKED' | 'SAID_NO' | 
  * here (a listing's yes always dates a spell, so only a running line
  * takes them off it); and an employee with no listing is employed here.
  */
-export function benchStanding(o: { onBench: boolean | null; listingState: string | null }): BenchStanding | null {
+export function benchStanding(o: { onBench: boolean | null; listingState: string | null; internal?: boolean }): BenchStanding | null {
+  // Internal staff first: never on the bench, whatever a listing says (D-004).
+  if (o.internal) return 'INTERNAL_STAFF'
   if (o.onBench === true) return 'ON_BENCH'
   if (o.listingState === 'INVITED') return 'ASKED'
   if (o.listingState === 'DECLINED') return 'SAID_NO'
@@ -541,6 +543,7 @@ export const STANDING_WORD: Record<BenchStanding, string> = {
   ASKED: 'Asked, not answered',
   SAID_NO: 'Said no',
   EMPLOYED: 'Employed here',
+  INTERNAL_STAFF: 'Internal staff',
 }
 
 /**
@@ -1817,4 +1820,75 @@ export function offersSend(row: { sample?: boolean | null }): boolean {
 export function sampleRowSays(name: string): string {
   const first = name.trim().split(/\s+/)[0] || 'This person'
   return `${first} is a sample person. No email can reach them, so there is nothing to send.`
+}
+
+// ── Internal staff: the fourth people state (D-004, ruling of 2026-12-01) ──
+//
+// A firm's own admin and operations people, and its role accounts, read
+// "Internal staff" beside Candidate, Bench and Placed. They never appear
+// on the bench, never get a roll-off flag and never count in a bench
+// number or a bench-pay figure. Bench membership for the firm's own
+// people keys off project-line history: somebody who came off a project,
+// or is between projects. No project line by itself never benches them.
+// A person on the bench by her own yes (a granted listing) who holds no
+// seat here is not the firm's staff, and stays on the bench.
+
+/** The words a screen reads for the state. */
+export const INTERNAL_STAFF_WORD = 'Internal staff'
+
+/**
+ * Whether a person is the firm's internal staff. Pure.
+ *
+ *  - `seatHere`: holds a live employee seat at this firm. Nobody without
+ *    one is the firm's staff, whatever else is true.
+ *  - `desk`: that seat holds work beyond reading its own week and lines
+ *    (a role account, the Owner, an admin, HR, finance).
+ *  - `lineHistory`: a project line here ever named them, on the sell or
+ *    the pay side, in any state but a draft or a cancelled one.
+ *  - `mark`: the Owner's (or a delegated admin's) answer on the record:
+ *    true sets it, false unsets it, null leaves the default reading.
+ *
+ * The default: a desk with no project history is internal staff. A grant
+ * of a listing does not change that, since role accounts and the Owner
+ * were found on a bench through listings. A mark wins both ways, and is
+ * reversible.
+ */
+export function isInternalStaff(p: {
+  seatHere: boolean
+  desk: boolean
+  lineHistory: boolean
+  mark: boolean | null
+}): boolean {
+  if (!p.seatHere) return false
+  if (p.mark != null) return p.mark
+  return p.desk && !p.lineHistory
+}
+
+/**
+ * Whether somebody may be counted on this firm's bench at all, before the
+ * day arithmetic (`benchSpell`) says whether they are on it today. Pure.
+ *
+ * Internal staff never. A live yes on a listing does, project or no
+ * project. Otherwise the firm's own people only with project history:
+ * absence of a line never puts them there.
+ */
+export function mayBeOnBench(p: { internal: boolean; liveListing: boolean; lineHistory: boolean }): boolean {
+  if (p.internal) return false
+  return p.liveListing || p.lineHistory
+}
+
+/** The sentence a set or unset leaves on the row and on the ledger. */
+export function internalStaffSays(f: { name: string; internal: boolean; by: string }): string {
+  return f.internal
+    ? `${f.name} is internal staff, set by ${f.by}. Not on the bench and not counted in bench figures.`
+    : `${f.name} is no longer marked internal staff, by ${f.by}. Project history decides whether they are on the bench.`
+}
+
+/**
+ * Who may set or unset the mark: the Owner. An admin only where the Owner
+ * delegated it, which the caller reads and passes in. Pure.
+ */
+export function mayMarkInternalStaff(c: { isOwner: boolean; delegated: boolean }): { ok: true } | { ok: false; says: string } {
+  if (c.isOwner || c.delegated) return { ok: true }
+  return { ok: false, says: 'Only the Owner, or an admin the Owner chose, marks somebody as internal staff.' }
 }
