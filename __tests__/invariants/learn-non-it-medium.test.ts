@@ -50,12 +50,12 @@ describe('Non-IT, the Medium level: its shape', () => {
   it('every lesson works without a video, and its slot reads Video coming', () => {
     for (const l of lessons) expect(videoSlotWords(l.video), l.key).toBe('Video coming')
   })
-  it('the Non-IT track reads Simple then Medium, and the Non-IT card still reads Not live yet', () => {
+  it('the Non-IT track reads Simple then Medium, and the Non-IT card is live', () => {
     const track = trackOf('non-it')!
     expect(track.levels.slice(0, 2)).toEqual([NON_IT_SIMPLE, LEVEL])
     expect(lessonsOf(track)[0].lesson.key).toBe('nonit-1-1-1')
     expect(lessonsOf(track)[NON_IT_SIMPLE_GLOSSARY.length].lesson.key).toBe('nonit-2-4-1')
-    expect(OPENING_CARDS.find((c) => c.track === 'non-it')!.live).toBe(false)
+    expect(OPENING_CARDS.find((c) => c.track === 'non-it')!.live).toBe(true)
   })
   it('adding the Medium level leaves the IT — Upgrade and Entry Level tracks as they were', () => {
     const it = trackOf('it-upgrade')!

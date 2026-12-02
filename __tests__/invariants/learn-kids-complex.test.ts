@@ -55,10 +55,10 @@ describe('Kids / student, the Complex level: its shape', () => {
     expect(new Set(keys).size).toBe(keys.length)
     expect(lessonsOf(track)[KIDS_SIMPLE_GLOSSARY.length + KIDS_MEDIUM_GLOSSARY.length].lesson.key).toBe('kids-3-7-1')
   })
-  it('the Kids card still reads Not live yet', () => {
+  it('the Kids card is live, its track being complete', () => {
     const card = OPENING_CARDS.find((c) => c.track === 'kids')!
-    expect(card.live).toBe(false)
-    expect(card.live ? 'Live' : NOT_LIVE_YET).toBe('Not live yet')
+    expect(card.live).toBe(true)
+    expect(card.live ? 'Live' : NOT_LIVE_YET).toBe('Live')
   })
   it('adding the Kids Complex level leaves the other three tracks with their three levels', () => {
     for (const t of others) expect(t.levels.map((l) => l.key), t.key).toEqual(['simple', 'medium', 'complex'])

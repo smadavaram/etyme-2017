@@ -227,9 +227,9 @@ describe('Kids / student, the Simple level: the agreed limits', () => {
     // Spending past a limit waits for Milo's yes.
     expect(lessons.find((l) => l.introduces[0] === 'approval')!.intro).toMatch(/spending past a set limit waits for Milo’s yes/)
   })
-  it('the Kids card still reads Not live yet', () => {
+  it('the Kids card is live, its track being complete', () => {
     const card = OPENING_CARDS.find((c) => c.track === 'kids')!
-    expect(card.live).toBe(false)
-    expect(card.live ? 'Live' : NOT_LIVE_YET).toBe('Not live yet')
+    expect(card.live).toBe(true)
+    expect(card.live ? 'Live' : NOT_LIVE_YET).toBe('Live')
   })
 })

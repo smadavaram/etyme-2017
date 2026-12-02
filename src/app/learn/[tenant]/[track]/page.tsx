@@ -1,13 +1,13 @@
 import { notFound } from 'next/navigation'
 import { trackOf, lessonsOf, VERSION } from '@/lib/training/courses/index'
-import { OPENING_CARDS, NOT_LIVE_YET } from '@/lib/training/courses/opening'
+import { OPENING_CARDS, NOT_LIVE_YET, trackIsOpen } from '@/lib/training/courses/opening'
 
 /** A track's own page: what you will be good at, and the first lesson. */
 export default async function TrackPage({ params }: { params: Promise<{ tenant: string; track: string }> }) {
   const { tenant, track } = await params
   const card = OPENING_CARDS.find((c) => c.track === track)
   if (!card) notFound()
-  const t = trackOf(track)
+  const t = trackIsOpen(track) ? trackOf(track) : null
   if (!t) {
     return (
       <section>

@@ -46,14 +46,14 @@ describe('Kids / student, the Medium level: its shape', () => {
   it('every lesson works without a video, and its slot reads Video coming', () => {
     for (const l of lessons) expect(videoSlotWords(l.video), l.key).toBe('Video coming')
   })
-  it('the Kids track reads Simple, Medium, then Complex, and the Kids card still reads Not live yet', () => {
+  it('the Kids track reads Simple, Medium, then Complex, and the Kids card is live', () => {
     const track = trackOf('kids')!
     expect(track.levels).toEqual([KIDS_SIMPLE, LEVEL, KIDS_COMPLEX])
     expect(lessonsOf(track)[0].lesson.key).toBe('kids-1-1-1')
     expect(lessonsOf(track)[KIDS_SIMPLE_GLOSSARY.length].lesson.key).toBe('kids-2-4-1')
     const card = OPENING_CARDS.find((c) => c.track === 'kids')!
-    expect(card.live).toBe(false)
-    expect(card.live ? 'Live' : NOT_LIVE_YET).toBe('Not live yet')
+    expect(card.live).toBe(true)
+    expect(card.live ? 'Live' : NOT_LIVE_YET).toBe('Live')
   })
   it('adding the Kids Medium level leaves the other three tracks with their three levels', () => {
     for (const t of others) expect(t.levels.map((l) => l.key), t.key).toEqual(['simple', 'medium', 'complex'])

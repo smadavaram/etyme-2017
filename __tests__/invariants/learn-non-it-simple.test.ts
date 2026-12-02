@@ -198,7 +198,7 @@ describe('Non-IT, the Simple level: the agreed limits', () => {
     expect(ex).toMatch(/the order agent +the only agent that places orders/)
     expect(ex).toMatch(/the stock agent +counts the fruit crates, and only counts/)
   })
-  it('the Non-IT card still reads Not live yet', () => {
-    expect(OPENING_CARDS.find((c) => c.track === 'non-it')!.live).toBe(false)
+  it('the Non-IT card is live, its track being complete', () => {
+    expect(OPENING_CARDS.find((c) => c.track === 'non-it')!.live).toBe(true)
   })
 })

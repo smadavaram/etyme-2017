@@ -58,9 +58,9 @@ describe('Non-IT, the Complex level: its shape', () => {
     expect(new Set(keys).size).toBe(keys.length)
     expect(lessonsOf(track)[NON_IT_SIMPLE_GLOSSARY.length + NON_IT_MEDIUM_GLOSSARY.length].lesson.key).toBe('nonit-3-7-1')
   })
-  it('the Non-IT card still reads Not live yet', () => {
+  it('the Non-IT card is live, its track being complete', () => {
     const card = OPENING_CARDS.find((c) => c.track === 'non-it')!
-    expect(card.live).toBe(false)
+    expect(card.live).toBe(true)
     expect(NOT_LIVE_YET).toBe('Not live yet')
   })
   it('adding the Complex level leaves the IT — Upgrade and Entry Level tracks as they were', () => {

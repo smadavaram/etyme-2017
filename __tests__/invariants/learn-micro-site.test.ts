@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'fs'
 import { join } from 'path'
-import { OPENING_CARDS, OPENING_QUESTION, NOT_LIVE_YET, routeFor } from '@/lib/training/courses/opening'
+import { OPENING_CARDS, OPENING_QUESTION, NOT_LIVE_YET, routeFor, trackIsOpen } from '@/lib/training/courses/opening'
 import { COURSES, VERSION, trackOf, lessonsOf } from '@/lib/training/courses/index'
 import { shapeGaps, termGaps, lessonGaps, foundationGaps, wordsOf, mentionsPrice, videoSlotWords } from '@/lib/training/courses/shape'
 import { evaluateTryIt, checkExercise } from '@/lib/training/courses/try-it'
@@ -47,13 +47,25 @@ describe('the opening screen', () => {
     expect(OPENING_QUESTION).toBe('What are you?')
     expect(OPENING_CARDS.map((c) => c.label)).toEqual(['Kids / student', 'Entry Level', 'Non-IT', 'IT — Upgrade'])
   })
-  it('the Kids, Entry Level and Non-IT cards read Not live yet, still route, and the track page says it too', () => {
+  it('every card is live and routes, and a track page still has words for a track that is not', () => {
     expect(NOT_LIVE_YET).toBe('Not live yet')
-    expect(OPENING_CARDS.filter((c) => !c.live).map((c) => c.label)).toEqual(['Kids / student', 'Entry Level', 'Non-IT'])
+    expect(OPENING_CARDS.filter((c) => !c.live).map((c) => c.label)).toEqual([])
     for (const c of OPENING_CARDS) expect(routeFor('tapin', c.track)).toBe(`/learn/tapin/${c.track}`)
     expect(OPENING_CARDS.find((c) => c.track === 'it-upgrade')!.live).toBe(true)
     expect(src(join(root, 'src/app/learn/[tenant]/page.tsx'))).toContain('NOT_LIVE_YET')
     expect(src(join(root, 'src/app/learn/[tenant]/[track]/page.tsx'))).toContain('NOT_LIVE_YET')
+  })
+  it('a track whose card is not live is closed to learners even when its lessons are written', () => {
+    const live = OPENING_CARDS.map((c) => c.track)
+    for (const k of live) expect(trackIsOpen(k)).toBe(OPENING_CARDS.find((c) => c.track === k)!.live)
+    expect(trackIsOpen('everything')).toBe(false)
+    const original = OPENING_CARDS[0].live
+    try { OPENING_CARDS[0].live = false; expect(trackIsOpen(OPENING_CARDS[0].track)).toBe(false); expect(trackOf(OPENING_CARDS[0].track)).not.toBeNull() }
+    finally { OPENING_CARDS[0].live = original }
+  })
+  it('the track page and the lesson page ask whether the track is open before they render it', () => {
+    expect(src(join(root, 'src/app/learn/[tenant]/[track]/page.tsx'))).toMatch(/trackIsOpen\(track\) \? trackOf\(track\)/)
+    expect(src(join(root, 'src/app/learn/[tenant]/[track]/[lesson]/page.tsx'))).toMatch(/trackIsOpen\(track\) \? trackOf\(track\)/)
   })
   it('an answer routes to its track and an unknown answer goes nowhere', () => {
     expect(routeFor('tapin', 'it-upgrade')).toBe('/learn/tapin/it-upgrade')

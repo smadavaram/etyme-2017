@@ -56,8 +56,8 @@ describe('Entry Level, the Complex level: its shape', () => {
     expect(new Set(keys).size).toBe(keys.length)
     expect(lessonsOf(track)[ENTRY_SIMPLE_GLOSSARY.length + ENTRY_MEDIUM_GLOSSARY.length].lesson.key).toBe('entry-3-7-1')
   })
-  it('with all three levels written, the Entry Level card still reads Not live yet: marking it live is the architect’s call', () => {
-    expect(OPENING_CARDS.find((c) => c.track === 'entry')!.live).toBe(false)
+  it('with all three levels written and complete, the Entry Level card is live', () => {
+    expect(OPENING_CARDS.find((c) => c.track === 'entry')!.live).toBe(true)
   })
   it('adding the Complex level leaves the IT — Upgrade track as it was', () => {
     const it = trackOf('it-upgrade')!

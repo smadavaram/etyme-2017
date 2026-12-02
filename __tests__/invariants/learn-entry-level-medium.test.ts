@@ -47,12 +47,12 @@ describe('Entry Level, the Medium level: its shape', () => {
   it('every lesson works without a video, and its slot reads Video coming', () => {
     for (const l of lessons) expect(videoSlotWords(l.video), l.key).toBe('Video coming')
   })
-  it('the Entry Level track reads Simple then Medium, and the card still reads Not live yet until the architect marks it live', () => {
+  it('the Entry Level track reads Simple then Medium, and the card is live', () => {
     const track = trackOf('entry')!
     expect(track.levels.slice(0, 2)).toEqual([ENTRY_LEVEL_SIMPLE, LEVEL])
     expect(lessonsOf(track)[0].lesson.key).toBe('entry-1-1-1')
     expect(lessonsOf(track)[ENTRY_SIMPLE_GLOSSARY.length].lesson.key).toBe('entry-2-4-1')
-    expect(OPENING_CARDS.find((c) => c.track === 'entry')!.live).toBe(false)
+    expect(OPENING_CARDS.find((c) => c.track === 'entry')!.live).toBe(true)
   })
   it('adding the Medium level leaves the IT — Upgrade track as it was', () => {
     const it = trackOf('it-upgrade')!
