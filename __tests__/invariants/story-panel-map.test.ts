@@ -66,9 +66,7 @@ import {
 } from '@/lib/public-site/corvane-map'
 import { CorvaneMapView, DEMO_BEING_SET_UP } from '@/lib/public-site/corvane-map-view'
 import { demoRequest } from '@/lib/public-site/demo-link'
-import { homeCfo, homeCfoCopy, homeGlanceHeld, yearInMillions } from '@/lib/public-site/home-cfo'
 import { ASK } from '@/lib/public-site/home-page-words'
-const CFO_LABEL = ASK.cfoNote
 import { format, fromMinor } from '@/lib/money'
 
 const ROOT = process.cwd()
@@ -304,19 +302,17 @@ describe('Every figure on the map is the Corvane seed’s', () => {
     }
   })
 
-  it('no figure is typed into the page, the map’s code or the CFO view’s: each is worked out from the seed', () => {
+  it('no figure is typed into the page or the map’s code: each is worked out from the seed', () => {
     const page = read('src/app/page.tsx').replace(/\/\*\*[\s\S]*?\*\/|\/\/.*$/gm, '')
     const code = read('src/lib/public-site/corvane-map.ts').replace(/\/\*\*[\s\S]*?\*\/|\/\/.*$/gm, '')
     const drawn = read('src/lib/public-site/corvane-map-view.tsx')
-    const cfo = read('src/lib/public-site/home-cfo.ts').replace(/\/\*\*[\s\S]*?\*\/|\/\/.*$/gm, '')
     for (const figure of ['359', '3,615', '3615', '17,344', '43.4', '3,660', '268,800', '48 weeks', 'Margaret', 'Valeria', 'Marcus', 'Dayton', 'Keisha', 'Maria Lee', 'Aoife', 'Belfast', '14 days']) {
-      for (const [where, src] of [['page.tsx', page], ['corvane-map.ts', code], ['corvane-map-view.tsx', drawn], ['home-cfo.ts', cfo]]) {
+      for (const [where, src] of [['page.tsx', page], ['corvane-map.ts', code], ['corvane-map-view.tsx', drawn]]) {
         expect(src.includes(figure), `${figure} is typed into ${where}`).toBe(false)
       }
     }
-    // The page reads the sample, which reads the CFO view from the seed.
-    expect(page).toContain('homeSample()')
-    expect(read('src/lib/public-site/home-sample.ts')).toContain('homeCfo()')
+    // Since 2026-12-02 the home page draws no Corvane figure at all (home-demo.test.ts).
+    expect(page).not.toMatch(/corvane/i)
   })
 })
 
@@ -381,70 +377,6 @@ describe('The map’s four roles are tabs at their own addresses', () => {
     }
     // CFO and head of operations are each one seat, so the door needs no name.
     expect(CORVANE_PEOPLE.map((p) => p.desk)).toEqual(expect.arrayContaining(['cfo', 'operations']))
-  })
-})
-
-describe('The home page’s CFO view is the Corvane seed’s, in short lines', () => {
-
-  it('reads 359 contractors, 25 suppliers, 31 sites in 8 countries and the month’s spend at sample rates as four tiles; then about $43.4 million a year; the held supplier invoices, their total over the signed hours and the largest, Dayton’s, over on one supplier invoice; Dayton, one start waiting on an I-9; Belfast, Aoife Kelly 14 days from the time limit', () => {
-    const nearest = nearestAll()
-    const month = dollarsFor(onSite)
-    const cfo = homeCfo()
-    expect(cfo.tiles).toEqual([
-      { b: String(onSite.length), s: 'contractors' },
-      { b: String(new Set(onSite.map((c) => c.supplier)).size), s: 'suppliers' },
-      { b: String(CORVANE_PLANTS.length), s: `sites · ${new Set(CORVANE_PLANTS.map((p) => p.cc)).size} countries` },
-      { b: usd(month), s: 'spend this month, at sample rates' },
-    ])
-    // The largest held receipt, by its dollars at the sample rates, worked out here a second way.
-    const inUsd = (r: (typeof held)[number]) =>
-      spendInReporting([{ currency: currencyAt(r.plant), minor: fromDecimalMinor(overUnits(r), currencyAt(r.plant)) }], 'USD', SAMPLE_RATE_TABLE).total!.minor
-    const largest = [...held].sort((a, b) => inUsd(b) - inUsd(a))[0]
-    expect(plantOf(largest.plant).city).toBe('Dayton')
-    // The year is twelve of these months, said to a tenth of a million.
-    expect(yearInMillions(month)).toBe(`$${(Math.round((month * 12) / 1e7) / 10).toFixed(1)} million`)
-    expect(yearInMillions(month)).toBe('$43.4 million')
-    const spelled = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][held.length]
-    expect(cfo.lines.map((l) => (l.lead ? `${l.lead} ${l.t}` : l.t))).toEqual([
-      `About ${yearInMillions(month)} a year at sample rates.`,
-      `${spelled} supplier invoices held, ${usd(heldUsd)} over the signed hours. ` +
-        `The largest: ${plantOf(largest.plant).city}, ${own(fromDecimalMinor(overUnits(largest), currencyAt(largest.plant)), currencyAt(largest.plant))} over on one supplier invoice.`,
-      `${onHold.plant.city}: one start waiting on an I-9.`,
-      `${nearest.plant.city}: ${nearest.name} reaches the time limit in ${toLimit(nearest)} days.`,
-    ])
-    // The held total is between four and six tenths of a percent of the month: money a buyer at this scale cares about, not a rounding error.
-    expect(heldUsd / month).toBeGreaterThan(0.004)
-    expect(heldUsd / month).toBeLessThan(0.006)
-  })
-
-  it('what the page calls held is the supplier invoices, and the dollar figure beside them is called billed over the signed hours, never held, because each invoice is held whole and is worth several times its overage', () => {
-    // Each held invoice receipt is held whole: everything it bills, worked out here from the seed's lines at the sample rates.
-    const wholeUnits = (r: (typeof held)[number]) => r.lines.reduce((n, l) => n + l.billed, 0) * CORVANE_COUNTRIES[plantOf(r.plant).cc].rate
-    const wholeUsd = spendInReporting(held.map((r) => ({ currency: currencyAt(r.plant), minor: fromDecimalMinor(wholeUnits(r), currencyAt(r.plant)) })), 'USD', SAMPLE_RATE_TABLE).total!.minor
-    expect(wholeUsd / heldUsd).toBeGreaterThan(3)
-    // So no line puts the overage beside the word held as if it were the money held.
-    const g = homeGlanceHeld()!
-    const lines = [...homeCfoCopy()]
-    for (const l of lines) {
-      expect(l, l).not.toContain(`${g.amount} held`)
-      expect(l, l).not.toMatch(/held this month on/)
-    }
-    expect(lines.filter((l) => l.includes(g.amount)).every((l) => /\$[\d,.]+ (billed )?over the signed hours/.test(l))).toBe(true)
-    // The largest is said as its overage too: "over on one supplier invoice".
-    expect(homeCfoCopy().some((l) => / over on one supplier invoice\.$/.test(l))).toBe(true)
-  })
-
-  it('says the CFO view’s figures are the demo’s, not a customer’s, under the lines', () => {
-    expect(CFO_LABEL).toContain('Demo figures — not a customer.')
-  })
-
-  it('names no real company, does not lead with AI, and says neither desk nor program office', () => {
-    const lines = [...homeCfoCopy(), CFO_LABEL]
-    expect(namedCompanies(lines.join(' '))).toEqual([])
-    for (const w of lines) {
-      expect(w, w).not.toMatch(/\b(program(?:me)?\s+offices?|desks?)\b/i)
-      expect(w, w).not.toMatch(/\bAI\b/)
-    }
   })
 })
 

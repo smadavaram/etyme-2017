@@ -1,32 +1,32 @@
 import type { Metadata, Viewport } from 'next'
 import { SiteHeader } from '@/lib/public-site/frame'
 import { SkeletonFooter } from '@/lib/public-site/skeleton'
-import { homeSample } from '@/lib/public-site/home-sample'
-import { HomeAsk, RoleLink } from '@/lib/public-site/home-ask'
-import { DOOR_SOON,
+import { RoleLink } from '@/lib/public-site/home-ask'
+import { TapinAsk } from '@/lib/public-site/home-tapin-ask'
+import { DOOR_SOON, DOOR_READY,
   HOME_TITLE, HOME_BADGE, HOME_NAV, START_FREE, HERO, ROLES, ASK, GUARANTEE, FEATURES, PRICE, START, SAMPLE_NOTE,
 } from '@/lib/public-site/home-page-words'
 
 /**
  * The front door, the owner-approved design of 2026-11-18
  * (`prototypes/homepage/approved-2026-11-18.html`), built in the repo's own
- * tokens and parts. It replaces the 2026-11-12 and 2026-11-13 briefs'
- * page: badge and the locked line in the hero, a role per card, Ask Etyme
- * with a CFO view behind a button and the chat doors under it (one section
- * since 2026-12-02: ask, answer, the same record in chat), the three
- * guarantees on ink, price beside what Etyme does not do, and the start panel.
+ * tokens and parts: badge and the locked line in the hero, a role per
+ * card, Ask Etyme and the chat doors in one section (since 2026-12-02:
+ * ask, answer, the same record in chat), the three guarantees on ink,
+ * price beside what Etyme does not do, and the start panel.
  *
- * Every word is a constant in `lib/public-site/home-page-words`; the
- * sample company's figures are the seed's (`lib/public-site/home-sample`).
- * Light only. The header is the shared one, with the kit logo at 26px; the
- * footer is the shared one (the 13 links and the © line), which also
- * carries the marketing pages' analytics. Every sign-up button opens
+ * Every word is a constant in `lib/public-site/home-page-words`. The Ask
+ * Etyme sample is Tapin's counts, read from the database each time the
+ * page renders (`lib/public-site/home-tapin-ask`, Sharath's order of
+ * 2026-12-02); a missing tenant draws "sample not available", never a
+ * figure. Light only. The header is the shared one, with the kit logo at
+ * 26px; the footer is the shared one (the 13 links and the © line), which
+ * also carries the marketing pages' analytics. Every sign-up button opens
  * `/signup`.
  */
 export const metadata: Metadata = { title: { absolute: HOME_TITLE } }
 export const viewport: Viewport = { colorScheme: 'light' }
-
-const SAMPLE = homeSample()
+export const dynamic = 'force-dynamic'
 
 const GELASIO = { fontFamily: 'var(--font-gelasio), Georgia, serif' } as const
 const WRAP = 'mx-auto max-w-6xl px-4 sm:px-6'
@@ -119,14 +119,14 @@ export default function LandingPage() {
               <h2 className={H2} style={GELASIO}>{ASK.heading}</h2>
               <p className="mt-3.5 text-[17.5px] text-etyme-ink/85">{ASK.lead}</p>
             </div>
-            <HomeAsk sample={SAMPLE} />
-            {/* Then the same record where the firm already talks; a door not built says so. */}
+            <TapinAsk />
+            {/* Then the same record where the firm already talks; a door not built, or built and not yet used, says so. */}
             <h3 className="mt-10 text-[21px] font-semibold" style={GELASIO}>{ASK.doorsHeading}</h3>
             <div className="mt-4 grid gap-[18px] min-[760px]:grid-cols-3">
               {ASK.doors.map((d, i) => (
                 <div key={d.h} className={`flex items-center gap-3.5 p-[22px] ${CARD}`}>
                   <div aria-hidden="true" className={`flex h-[46px] w-[46px] flex-none items-center justify-center rounded-xl text-[15px] font-bold text-white ${DOOR_COLORS[i]}`}>{d.mark}</div>
-                  <div className="min-w-0"><h4 className="text-[18px] font-bold">{d.h}{d.soon ? <span className="ml-2 align-middle rounded-full border border-etyme-rule px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-etyme-muted">{DOOR_SOON}</span> : null}</h4><p className="mt-0.5 text-[14.5px] text-etyme-muted">{d.p}</p></div>
+                  <div className="min-w-0"><h4 className="text-[18px] font-bold">{d.h}{d.soon || d.ready ? <span className="ml-2 inline-block whitespace-nowrap align-middle rounded-full border border-etyme-rule px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-etyme-muted">{d.soon ? DOOR_SOON : DOOR_READY}</span> : null}</h4><p className="mt-0.5 text-[14.5px] text-etyme-muted">{d.p}</p></div>
                 </div>
               ))}
             </div>

@@ -1,4 +1,8 @@
 /**
+ * NOT DRAWN since 2026-12-02 (Sharath's order: the invented Corvane sample
+ * leaves every public page). Nothing imports this file; it stays only
+ * until `src/lib/matrix.ts` stops naming it, then it is deleted.
+ *
  * The CFO view on the home page: Corvane Packaging, a sample company, as
  * its CFO reads it, in four figures and short lines rather than a table
  * (founder's brief, 2026-11-13: "Compact stats only, no giant table"; his

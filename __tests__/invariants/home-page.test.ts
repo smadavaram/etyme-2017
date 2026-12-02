@@ -7,18 +7,30 @@
  * sentence reads what a visitor would read.
  */
 
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import LandingPage, { metadata, viewport } from '@/app/page'
+import { homeSampleFrom } from '@/lib/public-site/home-sample'
 import { namedCompanies, sizesTheBuyer, incumbentComparison, unverifiableClaims } from '@/lib/positioning'
 import { FOOTER_LINKS } from '@/lib/public-site/skeleton-words'
-import { HOME_TITLE, HOME_BADGE, HERO, PRICE, START_FREE, ASK, ROLES, homeBodyLines, homeHeroLines } from '@/lib/public-site/home-page-words'
+import { HOME_TITLE, HOME_BADGE, HERO, PRICE, START_FREE, ASK, ROLES, SAMPLE_NOTE, DOOR_READY, homeBodyLines, homeHeroLines } from '@/lib/public-site/home-page-words'
 
 const ROOT = process.cwd()
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
+// The page reads Tapin's counts from the database when it renders; here
+// the panel is drawn over a set of counts handed in, the way the reader
+// returns them, so the page renders with no database.
+const COUNTS = vi.hoisted(() => ({ bench: { GRANTED: 2 }, contracts: { IN_PROGRESS: 1 }, timesheets: { APPROVED: 3 }, jobs: { OPEN: 1 } }))
+vi.mock('@/lib/public-site/home-tapin-ask', async () => {
+  const { HomeAsk } = await import('@/lib/public-site/home-ask')
+  const { homeSampleFrom: from } = await import('@/lib/public-site/home-sample')
+  const { createElement: h } = await import('react')
+  return { TapinAsk: () => h(HomeAsk, { sample: from(COUNTS) }) }
+})
+const SAMPLE = homeSampleFrom(COUNTS)
 const HTML = renderToStaticMarkup(createElement(LandingPage))
 const text = (html: string) =>
   html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim()
@@ -87,12 +99,12 @@ describe('The homepage keeps the owner’s seven non-negotiables', () => {
     expect(read('src/app/page.tsx')).not.toContain('<footer')
   })
 
-  it('demo and sample companies stay labeled as the demo’s, never as customers', () => {
+  it('the Ask Etyme sample is labeled as one real firm’s counts, and no invented company, customer or logo is on the page', () => {
     expect(TEXT).toContain(ASK.tag)
-    expect(ASK.tag).toBe('Demo — not a customer')
-    expect(TEXT).toContain('Corvane Packaging')
-    expect(TEXT).toContain('Demo and sample companies are labeled as such. They are not customers.')
-    expect(TEXT).toContain(ASK.cfoNote)
+    expect(ASK.tag).toBe('Counts only')
+    expect(TEXT).toContain('Tapin, a staffing firm that runs on Etyme')
+    expect(TEXT).toContain(SAMPLE_NOTE)
+    expect(TEXT).not.toMatch(/corvane/i)
     expect(TEXT).not.toMatch(/\b(?:our customers|trusted by|used by|logos?)\b/i)
   })
 
@@ -133,13 +145,13 @@ describe('The homepage says what the approved design says', () => {
 
   it('each role card opens the Ask panel on one of its four questions', () => {
     const keys = [...HTML.matchAll(/data-q="(\w+)"/g)].map((m) => m[1])
-    expect(keys).toEqual(['pay', 'limit', 'held', 'start'])
+    expect(keys).toEqual(['bench', 'working', 'timesheets', 'jobs'])
     const asks = [...HTML.matchAll(/data-ask="(\w+)"/g)].map((m) => m[1])
     expect(asks).toEqual(ROLES.cards.map((c) => c.ask))
     for (const a of asks) expect(keys).toContain(a)
   })
 
-  it('the Ask panel and the CFO view send nothing: no request, no form, no mail', () => {
+  it('the Ask panel sends nothing: no request, no form, no mail', () => {
     expect(read('src/lib/public-site/home-ask.tsx')).not.toMatch(/fetch\(|sendBeacon|XMLHttpRequest|<form|mailto:/)
     expect(TEXT).not.toMatch(/\b(?:we(?:'ll| will)|will be) (?:email|send|reply)|\bemailed\b|\bnotified by email\b/i)
   })
@@ -159,25 +171,30 @@ describe('The homepage says what the approved design says', () => {
     expect(t.split(ASK.cta).length - 1).toBe(1)
   })
 
-  it('every chat door that is not built says "Not live yet" beside its name, and the one that is built does not', () => {
+  it('Google Chat and WhatsApp say "Not live yet" beside their names, and Microsoft Teams says "Ready, not yet in use" until a real firm connects it', () => {
+    // Pax's ruling, 2026-12-02: Teams is built and no firm has connected it, so it is not called live.
     const t = text((HTML.match(/<section\b[^>]*id="ask"[\s\S]*?<\/section>/) ?? [''])[0])
     expect(ASK.doors.map((d) => d.h)).toEqual(['Microsoft Teams', 'Google Chat', 'WhatsApp'])
-    for (const d of ASK.doors) {
-      if (d.soon) expect(t, d.h).toContain(`${d.h} Not live yet`)
-      else expect(t, d.h).not.toContain(`${d.h} Not live yet`)
-    }
-    expect(t.split('Not live yet').length - 1).toBe(ASK.doors.filter((d) => d.soon).length)
+    expect(DOOR_READY).toBe('Ready, not yet in use')
+    expect(t).toContain('Microsoft Teams Ready, not yet in use')
+    expect(t).toContain('Google Chat Not live yet')
+    expect(t).toContain('WhatsApp Not live yet')
+    expect(t).not.toContain('Microsoft Teams Not live yet')
+    expect(t.split('Not live yet').length - 1).toBe(2)
+    expect(t.split(DOOR_READY).length - 1).toBe(1)
+    expect(t).not.toMatch(/\blive now\b|\bis live\b/i)
   })
 
-  it('the CFO view is closed until asked for, behind one button', () => {
-    expect(HTML).toMatch(/aria-expanded="false"[^>]*aria-controls="cfoPanel"|aria-controls="cfoPanel"[^>]*aria-expanded="false"/)
-    expect(HTML).toMatch(/id="cfoPanel" hidden=""/)
-    expect(TEXT).toContain(ASK.cfoShow)
+  it('there is no CFO view any more: its figures were the invented sample company’s', () => {
+    expect(HTML).not.toContain('cfoPanel')
+    expect(TEXT).not.toMatch(/CFO view/)
   })
 
   it('the page’s own words are the ones the guards read', () => {
     const all = [...homeHeroLines(), ...homeBodyLines()].join(' ')
     for (const line of [...homeHeroLines(), ...homeBodyLines()]) expect(TEXT, line).toContain(line)
+    // The sample's lines, the answer on show and the context, are on the page too.
+    expect(TEXT).toContain(SAMPLE.context)
     expect(all.length).toBeGreaterThan(2000)
   })
 })

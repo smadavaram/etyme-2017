@@ -1,108 +1,151 @@
 /**
- * The sample company the home page's Ask Etyme and CFO view draw: Corvane
- * Packaging, the seed's, labeled "Demo — not a customer". Every name and
- * figure is read from the seed (`lib/seed-corvane`) and the product's own
- * spend arithmetic (`./corvane-map`); nothing is typed here. The approved
- * design of 2026-11-18 showed a firm of its own invention, and the
- * standing rule is that no figure on a public page is invented.
+ * The home page's Ask Etyme sample: Tapin, a staffing firm that runs on
+ * Etyme (tenant slug `tapin`), read from its own record when the page
+ * renders. Sharath's order of 2026-12-02 replaced the invented sample
+ * company with a real tenant's record.
  *
- * Four questions, as the design has four: spend by supplier, who is
- * nearest the time limit, which supplier invoices are held, and whose
- * start is on hold. Server only: it reads the seed.
+ * Counts only. Never a person's name, a rate, a client's name or anything
+ * else about a person: a count of rows by their state is all that leaves
+ * the database. No figure is typed here; every number is a count the
+ * reader returned. Where a count is zero the answer says "none yet", and
+ * where the tenant is missing or the database cannot be read the whole
+ * panel says the sample is not available, never a stand-in figure.
+ *
+ * The arithmetic (`homeSampleFrom`) is pure; the reader
+ * (`readTapinCounts`) is the only part that touches the database.
  */
-import { CORVANE_PLANTS, CORVANE_RECEIPTS, CORVANE_COUNTRIES, corvaneContractors, receiptOverMinor } from '@/lib/seed-corvane'
-import { corvaneDemoFacts } from '@/lib/seed-corvane/plan'
-import { format, fromMinor } from '@/lib/money'
-import { daysToLimit, spendInDollars } from './corvane-map'
-import { homeCfo, type HomeCfo } from './home-cfo'
+
+export const SAMPLE_TENANT_SLUG = 'tapin'
+export const SAMPLE_FIRM = 'Tapin, a staffing firm that runs on Etyme'
+export const SAMPLE_NOT_AVAILABLE = 'The sample is not available right now. It reads a real firm’s record, and that record could not be read, so no figure is shown.'
+
+/** A count of rows by their state, as the database returned it. */
+export type Tally = Record<string, number>
+
+/** What the reader returns: four tallies, nothing else. */
+export interface TapinCounts {
+  /** Bench listings by state (GRANTED, INVITED, DECLINED), revoked ones left out. */
+  bench: Tally
+  /** Tapin's sell contracts by state. */
+  contracts: Tally
+  /** Timesheets on Tapin's sell contracts by status. */
+  timesheets: Tally
+  /** Job requests Tapin owns, by status. */
+  jobs: Tally
+}
+
+export type SampleKey = 'bench' | 'working' | 'timesheets' | 'jobs'
 
 export interface SampleQuestion {
-  key: 'pay' | 'limit' | 'held' | 'start'
+  key: SampleKey
   question: string
   lead: string
   rest: string
   note: string
-  head: [string, string, string]
-  rows: [string, string, string][]
-  total?: [string, string, string]
+  head: [string, string]
+  rows: [string, string][]
 }
-export interface HomeSample { context: string; company: string; questions: SampleQuestion[]; cfo: HomeCfo }
 
-/** The suppliers named in the pay table; the rest are one line. */
-const TOP = 5
-const usd = (minor: number) => format(fromMinor(minor, 'USD'), { compact: true })
-const own = (minor: number, cur: string) => format(fromMinor(minor, cur), { compact: true })
+export type HomeSample =
+  | { available: true; context: string; questions: SampleQuestion[] }
+  | { available: false; context: string; questions: [] }
+
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+const sum = (t: Tally) => Object.values(t).reduce((n, v) => n + v, 0)
+const at = (t: Tally, ...states: string[]) => states.reduce((n, s) => n + (t[s] ?? 0), 0)
 
-export function homeSample(): HomeSample {
-  const f = corvaneDemoFacts()
-  const { onSite, onHold } = corvaneContractors()
-  const suppliers = [...new Set(onSite.map((c) => c.supplier))]
-  const total = spendInDollars(onSite)
-  const bySupplier = suppliers
-    .map((s) => {
-      const people = onSite.filter((c) => c.supplier === s)
-      return { s, n: people.length, spend: spendInDollars(people) }
-    })
-    .sort((a, b) => (b.spend ?? 0) - (a.spend ?? 0))
+/** The rows of a table: one per state, in the trade's words, then anything not named, so nothing is dropped. */
+function rowsOf(t: Tally, words: [string[], string][]): [string, string][] {
+  const named = new Set(words.flatMap(([s]) => s))
+  const other = Object.entries(t).filter(([s]) => !named.has(s)).reduce((n, [, v]) => n + v, 0)
+  return [
+    ...words.map(([s, w]) => [w, String(at(t, ...s))] as [string, string]),
+    ...(other > 0 ? [['Other', String(other)] as [string, string]] : []),
+  ]
+}
 
-  const rest = bySupplier.slice(TOP)
-  const restSpend = rest.length === 0 ? 0 : spendInDollars(onSite.filter((c) => rest.some((r) => r.s === c.supplier)))
-  const near = [...onSite].sort((a, b) => daysToLimit(a) - daysToLimit(b)).slice(0, 3)
-  const held = CORVANE_RECEIPTS.filter((r) => r.held).map((r) => {
-    const plant = CORVANE_PLANTS.find((p) => p.key === r.plant)!
-    return { city: plant.city, hours: `${r.billed} of ${r.accepted}`, over: own(receiptOverMinor(r), CORVANE_COUNTRIES[plant.cc].currency) }
-  })
+/** The lead of an answer: the count, or "none yet" where the record holds none. */
+function lead(n: number, one: string, many?: string): string {
+  return n === 0 ? `No ${many ?? `${one}s`} yet` : plural(n, one, many)
+}
 
+export function homeSampleFrom(c: TapinCounts | null): HomeSample {
+  if (!c) return { available: false, context: SAMPLE_NOT_AVAILABLE, questions: [] }
+  const said = at(c.bench, 'GRANTED')
+  const working = at(c.contracts, 'IN_PROGRESS')
+  const approved = at(c.timesheets, 'APPROVED')
+  const open = at(c.jobs, 'OPEN')
   const questions: SampleQuestion[] = [
     {
-      key: 'pay', question: 'What am I paying across every supplier this month?',
-      lead: total === null ? 'No sample rate' : `${usd(total)}`,
-      rest: total === null ? 'for one currency, so no total is shown' : `this month, across ${plural(suppliers.length, 'supplier')}`,
-      note: 'Every contractor on site at their bill rate for 160 hours, in dollars at sample exchange rates. Check any row in the record.',
-      head: ['Supplier', 'Contractors', 'This month'],
-      rows: [
-        ...bySupplier.slice(0, TOP).map((r) => [r.s, String(r.n), r.spend === null ? '—' : usd(r.spend)] as [string, string, string]),
-        ...(rest.length === 0 ? [] : [[`${plural(rest.length, 'other supplier')}`, String(rest.reduce((n, r) => n + r.n, 0)), restSpend === null ? '—' : usd(restSpend)] as [string, string, string]]),
-      ],
-      total: total === null ? undefined : ['All suppliers', String(onSite.length), usd(total)],
+      key: 'bench', question: 'How many people are on Tapin’s bench?',
+      lead: said === 0 ? 'Nobody yet' : plural(said, 'person', 'people'), rest: said > 1 ? 'have said yes to the bench' : 'has said yes to the bench',
+      note: 'Each person is on the bench by their own yes. Counts only: no name is shown here.',
+      head: ['Bench answer', 'People'],
+      rows: rowsOf(c.bench, [[['GRANTED'], 'Said yes'], [['INVITED'], 'Asked, no answer yet'], [['DECLINED'], 'Said no']]),
     },
     {
-      key: 'limit', question: 'Who is closest to the time limit?',
-      lead: near[0].name, rest: `reaches the ${f.limitMonths}-month limit in ${plural(daysToLimit(near[0]), 'day')}`,
-      note: 'Months here are counted across every supplier, never rounded up. The record shows each period.',
-      head: ['Contractor', 'Site · supplier', 'Time left'],
-      rows: near.map((c) => [c.name, `${c.plant.city} · ${c.supplier}`, plural(daysToLimit(c), 'day')]),
+      key: 'working', question: 'How many contracts are in progress?',
+      lead: lead(working, 'contract'), rest: 'in progress today',
+      note: 'A contract is in progress once work has started and hours are being filed.',
+      head: ['Contract', 'Count'],
+      rows: rowsOf(c.contracts, [[['IN_PROGRESS'], 'In progress'], [['DRAFT', 'PENDING_VERIFICATION', 'VERIFIED'], 'Not started yet'], [['PAUSED'], 'On hold'], [['ENDED'], 'Ended'], [['CANCELLED'], 'Called off']]),
     },
     {
-      key: 'held', question: 'Which supplier invoices are held, and why?',
-      lead: plural(held.length, 'supplier invoice'), rest: 'held — each bills more hours than were signed',
-      note: 'A supplier invoice that disagrees with the signed week is held and flagged, never silently paid.',
-      head: ['Site', 'Hours billed of signed', 'Billed over signed hours'],
-      rows: held.map((h) => [h.city, h.hours, h.over]),
+      key: 'timesheets', question: 'How many timesheets have been approved?',
+      lead: lead(approved, 'timesheet'), rest: 'approved',
+      note: 'Only the worker files hours. A week counts as approved once it is signed.',
+      head: ['Timesheet', 'Count'],
+      rows: rowsOf(c.timesheets, [[['APPROVED'], 'Approved'], [['SUBMITTED'], 'Waiting for approval'], [['OPEN'], 'Not filed yet'], [['REJECTED'], 'Sent back']]),
     },
     {
-      key: 'start', question: 'Whose start is on hold?',
-      lead: '1 start', rest: 'waiting on an I-9',
-      note: 'Nobody starts without the paper that lets them. The record says what is missing.',
-      head: ['Contractor', 'Site', 'Waiting on'],
-      rows: [[onHold.name, onHold.plant.city, 'I-9']],
+      key: 'jobs', question: 'How many jobs are open?',
+      lead: lead(open, 'open job'), rest: open === 0 ? 'on the record' : 'on the record today',
+      note: 'Jobs this firm has on its own record. Counts only: no client is named here.',
+      head: ['Job', 'Count'],
+      rows: rowsOf(c.jobs, [[['OPEN'], 'Open'], [['DRAFT'], 'Draft'], [['FILLED'], 'Filled'], [['CLOSED', 'CANCELLED'], 'Closed']]),
     },
   ]
   return {
-    company: f.company,
-    context: `${f.company}: ${plural(onSite.length, 'contractor')} through ${plural(suppliers.length, 'supplier')}` + (total === null ? '' : ` · ${usd(total)} this month at sample rates`),
+    available: true,
+    context: `${SAMPLE_FIRM}. Counts read from its record when this page loaded: ${plural(sum(c.contracts), 'contract')}, ${plural(sum(c.timesheets), 'timesheet')}, ${plural(sum(c.jobs), 'job')}.`,
     questions,
-    cfo: homeCfo(),
+  }
+}
+
+/** The minimum the reader needs from a database client, so a test can hand it one. */
+export interface CountsDb {
+  company: { findUnique(a: { where: { slug: string }; select: { id: true } }): Promise<{ id: string } | null> }
+  benchListing: { groupBy(a: any): Promise<any[]> }
+  sellContract: { groupBy(a: any): Promise<any[]> }
+  timesheet: { groupBy(a: any): Promise<any[]> }
+  requirement: { groupBy(a: any): Promise<any[]> }
+}
+
+const tally = (rows: any[], key: string): Tally =>
+  Object.fromEntries(rows.map((r) => [String(r[key]), Number(r._count?._all ?? 0)]))
+
+/** Tapin's four tallies, or null where the tenant is missing or the read fails. Reads counts and nothing else. */
+export async function readTapinCounts(db: CountsDb, slug = SAMPLE_TENANT_SLUG): Promise<TapinCounts | null> {
+  try {
+    const firm = await db.company.findUnique({ where: { slug }, select: { id: true } })
+    if (!firm) return null
+    const companyId = firm.id
+    const [bench, contracts, timesheets, jobs] = await Promise.all([
+      db.benchListing.groupBy({ by: ['state'], where: { companyId, revokedAt: null }, _count: { _all: true } }),
+      db.sellContract.groupBy({ by: ['state'], where: { companyId }, _count: { _all: true } }),
+      db.timesheet.groupBy({ by: ['status'], where: { sellContract: { companyId } }, _count: { _all: true } }),
+      db.requirement.groupBy({ by: ['status'], where: { companyId }, _count: { _all: true } }),
+    ])
+    return { bench: tally(bench, 'state'), contracts: tally(contracts, 'state'), timesheets: tally(timesheets, 'status'), jobs: tally(jobs, 'status') }
+  } catch {
+    return null
   }
 }
 
 /** Every line the sample shows, for the guards. */
-export function homeSampleLines(s: HomeSample = homeSample()): string[] {
+export function homeSampleLines(s: HomeSample): string[] {
   return [
     s.context,
-    ...s.questions.flatMap((q) => [q.question, `${q.lead} ${q.rest}`, q.note, ...q.head, ...q.rows.flat(), ...(q.total ?? [])]),
-    ...s.cfo.tiles.map((t) => `${t.b} ${t.s}`),
-    ...s.cfo.lines.map((l) => (l.lead ? `${l.lead} ${l.t}` : l.t)),
+    ...s.questions.flatMap((q) => [q.question, `${q.lead} ${q.rest}`, q.note, ...q.head, ...q.rows.flat()]),
   ]
 }
