@@ -103,7 +103,7 @@ describe('Internal staff never sit on the bench (D-004)', () => {
     as(OWNER)
     const c = await json(await consultants(req('GET', '/api/consultants?limit=100')))
     expect(c.status).toBe(200)
-    const byPerson = new Map(c.body.data.map((r: { personId: string; standing: string | null }) => [r.personId, r.standing]))
+    const byPerson = new Map(c.body.data.consultants.map((r: { personId: string; standing: string | null }) => [r.personId, r.standing]))
     for (const id of staff) expect(byPerson.get(id)).toBe('INTERNAL_STAFF')
     expect(byPerson.get(consented)).toBe('ON_BENCH')
   })

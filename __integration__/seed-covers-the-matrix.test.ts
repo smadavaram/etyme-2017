@@ -85,6 +85,8 @@ const RUNTIME: Record<string, string> = {
   outreachPack: 'Created and approved by a person as one yes; a seeded approved pack would be a send nobody allowed (record 135).',
   outreachPush: 'Assembled from a firing and a segment by the detection engine; a seeded push would sit in a pack nobody approved (record 135).',
   outreachVisit: 'Written when a signed-in person or a known contact arrives through a letter\u2019s tracked link; the seed sends no letter (record 135).',
+  partyRecord: 'Written when a person opens a company\u2019s drawer on Companies and records its party details (D-006); a seeded row would claim somebody kept a record nobody kept.',
+  partyGap: 'Written when a person records a gap on a company\u2019s party record from the Companies drawer (D-006); a seeded row would claim a gap somebody found.',
   outreachLetter: 'Written when a person raises an outreach batch to companies; a seeded row would claim a letter somebody chose to send.',
   mailSend: 'Written when an email is attempted; the seed sends none, and a seeded row would claim mail left for a demo address.',
   recordAction: 'Written when a person acts on a record after the ledger began (2026-11-21); the seed acts through no screen.',
