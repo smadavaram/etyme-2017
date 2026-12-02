@@ -12,6 +12,8 @@ import { mayEdit } from '@/lib/requisition-stage'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { JobMatches } from './matches'
+import { InlineAdd } from '@/components/inline-add'
+import { maySendAdd, addedAndTicked } from './send-add'
 import { RefusedState, LoadingState, ErrorState, Chip, Lbl, FormMessage, Field, Input, Textarea, SubmitButton, EmptyState } from '@/components/ui'
 import { DetailHead } from '@/components/ui/detail-head'
 import { centsTyped } from '../../requisitions/facts'
@@ -447,8 +449,11 @@ function DistributeModal({
 }) {
   // The section the reader's own menu puts job requests under, never a
   // typed "Sell" a client would read (lib/page-framing).
-  const { company } = useSession()
+  const { company, permissions } = useSession()
   const eyebrow = usePageSection('/dashboard/requirements')
+  // D-007 row 11: "+ Add" only where the send route would take the firm added (./send-add).
+  const [jobRead, setJobRead] = useState(false)
+  const [cleared, setCleared] = useState<string[] | null>(null)
   const [vendors, setVendors] = useState<VendorOption[]>([])
   const [loadingVendors, setLoadingVendors] = useState(true)
   const [selectedVendors, setSelectedVendors] = useState<Set<string>>(new Set())
@@ -480,6 +485,8 @@ function DistributeModal({
         const job = body?.data?.requisition
         setSite(job?.siteSuppliers ?? null)
         setTicked(job?.ticked?.ids ?? null)
+        setJobRead(!!job)
+        setCleared(job?.clearedSupplierIds ?? null)
       })
       .catch(() => {})
       .finally(() => setSiteRead(true))
@@ -488,6 +495,7 @@ function DistributeModal({
   // The site's suppliers are offered; the ticks start where the hiring manager left them.
   const atSite = site && !site.everyApproved ? new Set(site.ids) : null
   const offered = atSite ? vendors.filter((v) => atSite.has(v.id)) : vendors
+  const canAdd = maySendAdd({ permissions: permissions ?? [], jobRead, site, cleared })
   useEffect(() => {
     if (!siteRead || !atSite || loadingVendors) return
     setSelectedVendors(new Set((ticked ?? [...atSite]).filter((id) => atSite.has(id))))
@@ -595,6 +603,17 @@ function DistributeModal({
               <label className="block text-[12px] font-medium text-etyme-ink">
                 Choose suppliers <span className="text-etyme-attention">*</span>
               </label>
+              {canAdd && (
+                <InlineAdd
+                  field="SUPPLIER"
+                  permissions={permissions ?? []}
+                  onAdded={(m) => {
+                    const next = addedAndTicked(vendors, selectedVendors, m, (x) => ({ id: x.id, name: x.name, kind: 'VENDOR' }))
+                    setVendors(next.vendors)
+                    setSelectedVendors(next.ticked)
+                  }}
+                />
+              )}
               <button
                 onClick={selectAll}
                 className="text-[11px] text-etyme-action hover:underline"
@@ -605,7 +624,7 @@ function DistributeModal({
             {loadingVendors ? (
               <LoadingState compact says="Reading your suppliers…" />
             ) : offered.length === 0 ? (
-              <EmptyState compact says="No suppliers on file yet." detail="Add one from Suppliers first." />
+              <EmptyState compact says="No suppliers on file yet." detail={canAdd ? 'Press + Add to add one here.' : 'Add one from Suppliers first.'} />
             ) : (
               <div className="border border-etyme-rule rounded-lg max-h-48 overflow-y-auto">
                 {offered.map((v) => (
