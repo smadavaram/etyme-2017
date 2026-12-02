@@ -95,6 +95,12 @@ describe('the week approval’s approver may be added as a contact at the client
   })
 
   it('is never offered to the worker on her own week', () => {
-    expect(weekReader).toContain("contactsAt: who.as !== 'WORKER' && r.companyId ? c.clientId : null")
+    expect(weekReader).toContain("contactsAt: who.as !== 'WORKER' && r.companyId && r.worksAt && mayWorkAt(await r.worksAt(), c.clientId) ? c.clientId : null")
+  })
+
+  it('is drawn only where the contacts route would take the client, by the route\'s own check and book', () => {
+    expect(weekReader).toContain("import { mayWorkAt, type WorksAtBook } from '@/lib/contacts'")
+    expect(weekReader).toContain("import { worksAtBook } from '@/app/api/contacts/works-at'")
+    expect(weekReader).toContain('worksAt: () => worksAtBook(caller)')
   })
 })

@@ -54,6 +54,8 @@ import {
 import { formatDay } from '@/lib/format-date'
 import { isShell } from '@/lib/off-system'
 import { isDeskless } from '@/lib/nav-table'
+import { mayWorkAt, type WorksAtBook } from '@/lib/contacts'
+import { worksAtBook } from '@/app/api/contacts/works-at'
 import { noDeskYet } from '@/lib/no-desk'
 
 // ── Results ───────────────────────────────────────────────────────────
@@ -77,6 +79,13 @@ export interface Reader {
   companyName?: string | null
   companyKind?: string | null
   permissions: readonly string[]
+  /**
+   * The signed-in firm's own Companies-list book, the one the contacts
+   * route reads (`worksAtBook`), so "+ Add a contact at the client" is
+   * drawn only where that route's `mayWorkAt` will take the client. Unset
+   * (no caller behind the reader), the button is not drawn.
+   */
+  worksAt?: () => Promise<WorksAtBook>
   /**
    * Set where a program office reads at a client's desk through a seat
    * the client granted. The reader then *is* the client for every rule
@@ -1953,7 +1962,10 @@ async function weekSeen(
               take: 25,
             })).map((x) => ({ name: x.name, email: x.email! }))
           : [],
-        contactsAt: who.as !== 'WORKER' && r.companyId ? c.clientId : null,
+        // Drawn only where the contacts route would take the client for
+        // this seat's firm: a sub-vendor whose book does not hold the end
+        // client is not offered a button its route refuses.
+        contactsAt: who.as !== 'WORKER' && r.companyId && r.worksAt && mayWorkAt(await r.worksAt(), c.clientId) ? c.clientId : null,
       }
     : { ok: false, says: who.says }
 
@@ -2070,7 +2082,7 @@ export async function readerAtWeek(
   caller: CallerContext,
   week: { timesheetId: string } | { weekApprovalId: string }
 ): Promise<Reader> {
-  const own = readerOf(caller)
+  const own: Reader = { ...readerOf(caller), worksAt: () => worksAtBook(caller) }
   if (!caller.company) return own
   const timesheetId = 'timesheetId' in week
     ? week.timesheetId
