@@ -945,6 +945,10 @@ Full text → 12, 14, 24, 32, 35.
   failure there goes to a person. Confidential data never goes to the
   cheap provider directly without the tenant's opt-in. The owner pastes
   each key, after the report he asked for.
+- **Ask Etyme's routing** (Pax via Sharath, 2026-12-02 → 148): signed
+  out goes to the open provider, LOW, non-sensitive, and any text the mask
+  would change goes to no model; a tenant goes to the US provider under a
+  DPA, LOW, escalating to HIGH. `docs/model-routing-register.md`.
 - **Company agents come first** (founder, 2026-11-18 → 98): an agent for
   each role, account manager, recruiter, HR, contracts, timesheets,
   billing, invoice receipts and money flow, as acts in the role contract,

@@ -207,6 +207,27 @@ export async function recordModelPrompt(p: PromptToRecord): Promise<{ ok: true; 
   }
 }
 
+/**
+ * Log one signed-out prompt that left and its answer (record 148). The row
+ * hangs on Etyme's own tenant and no person. Never throws.
+ */
+export async function recordPublicModelPrompt(p: Omit<PromptToRecord, 'personId' | 'realValues'>): Promise<{ ok: true; id: string; withheld: boolean } | { ok: false }> {
+  try {
+    const row = await prisma.publicModelPrompt.create({
+      data: {
+        companyId: p.companyId, provider: p.provider, model: p.model,
+        maskedPrompt: p.maskedPrompt, maskedAnswer: p.maskedAnswer,
+        tokensIn: p.tokensIn ?? null, tokensOut: p.tokensOut ?? null, purpose: p.purpose,
+      },
+      select: { id: true },
+    })
+    return { ok: true, id: row.id, withheld: false }
+  } catch (err) {
+    await reportError('model-boundary', err, { companyId: p.companyId }).catch(() => undefined)
+    return { ok: false }
+  }
+}
+
 export interface PromptRow {
   id: string
   ts: Date

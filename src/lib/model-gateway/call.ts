@@ -20,11 +20,12 @@
  */
 
 import { record, type RecordType, type Usage } from '@/lib/agent-run'
-import { modelOnFor, recordModelPrompt, maskForModel, type MaskVocab } from '@/lib/model-boundary'
+import { modelOnFor, recordModelPrompt, recordPublicModelPrompt, maskForModel, type MaskVocab } from '@/lib/model-boundary'
 import { skillOf, type DataClass } from '@/lib/skills/registry'
 import { candidatesFor, costMicrosFromPrice, registerFrom, type ModelTier, type RegisteredModel } from './register'
 import { laneCRefusal } from './lane-c'
 import { sdkAdapter } from './adapters/sdk'
+import { openAiCompatibleAdapter } from './adapters/openai-compatible'
 import { inlineKeyFor } from '@/lib/skills/inline-keys'
 import { orderWithTenant, type RouteRow } from './tenant-routes'
 import { readTenantRoutes } from './tenant-routes-db'
@@ -75,6 +76,8 @@ export interface ModelDeps {
   modelOn?: (companyId: string) => Promise<boolean>
   recordRun?: typeof record
   logPrompt?: typeof recordModelPrompt
+  /** The signed-out prompt log (PublicModelPrompt), for a test. */
+  logPublicPrompt?: typeof recordPublicModelPrompt
   timeoutMs?: number
   /** Opens a card for a person when an answer fails its key twice. The caller's agent supplies it. */
   /** Tenant #0's id, for a signed-out call; else read by its reserved slug. Never makes it. */
@@ -104,6 +107,13 @@ export type ModelResult =
 export const NOT_CONFIGURED_SAYS =
   'Not configured: no model is set up for this kind of data, so nothing was sent. The rules answer.'
 
+/** The adapters the register may name. */
+const defaultAdapters = (): Record<string, ModelAdapter> => ({ sdk: sdkAdapter(), 'openai-compatible': openAiCompatibleAdapter() })
+
+/** Said where a signed-out question holds something the mask would change: it goes to no model. */
+export const SIGNED_OUT_MASKED_SAYS =
+  'This question holds a name, a figure or an address, so it was sent to no model. The rules answer.'
+
 const DEFAULT_TIMEOUT_MS = 30_000
 const DEFAULT_MAX_TOKENS = 1024
 
@@ -114,36 +124,79 @@ const withTimeout = <T,>(p: Promise<T>, ms: number): Promise<T> =>
   })
 
 /**
- * A signed-out call (record 141, Pax 2026-11-29): no company and no person.
- * Its ledger row is written against tenant #0, Etyme's own tenant. It stays
- * public-only and Lane C is refused as for anybody. The prompt log
- * (ModelPrompt) requires a person, so until the schema lets a prompt be
- * logged with none, a signed-out call is refused before anything is sent,
- * on a ledger row that says why: every prompt is logged, or none is sent.
+ * A signed-out call (record 141, Pax 2026-11-29; record 148, 2026-12-02):
+ * no company and no person. Its ledger row is written against tenant #0,
+ * Etyme's own tenant, and its prompt log is PublicModelPrompt there. It is
+ * public-only: the data class is NON_SENSITIVE whatever the caller says,
+ * so only a model entered for non-sensitive data can answer it. Lane C is
+ * refused as for anybody. And a text the mask would change at all is sent
+ * to NO model: nothing a visitor types that looks like a name, a figure or
+ * an address leaves, masked or not. The rules answer instead.
  */
 async function signedOut(req: ModelRequest, deps: ModelDeps, recordRun: typeof record, started: number): Promise<ModelResult> {
+  const env = deps.env ?? process.env
   const skill = skillOf(req.skillKey)
   if (!skill) return { ok: false, status: 'REFUSED', says: `${req.skillKey} is not a registered skill, so no model was asked.` }
+  if (skill.tier === 'RULES') return { ok: false, status: 'REFUSED', says: `${skill.name} is a rules skill and may not call a model.` }
   const tenant = await (deps.etymeTenant ?? (() => etymeTenantId(prisma)))().catch(() => null)
   if (!tenant) return { ok: false, status: 'NOT_CONFIGURED', says: 'Etyme’s own record is not set up yet, so a signed-out question has nowhere to be ledgered and nothing was sent.' }
-  const row = (failReason: string) => recordRun({
+  const tier: ModelTier = parsePolicy(deps.policyRaw ?? env[ROUTING_POLICY_ENV]).policy.SIGNED_OUT.tier
+  const row = (extra: Partial<Parameters<typeof record>[0]>) => recordRun({
     companyId: tenant, agent: skill.key, skillKey: skill.key, agentKey: req.agentKey ?? null,
     recordType: req.record.recordType, recordId: req.record.recordId, ms: Date.now() - started,
-    verdict: 'ERROR', tier: 'LOW', failReason,
+    verdict: 'ERROR', tier, ...extra,
   })
   if (skill.dataClass !== 'NON_SENSITIVE' && req.publicInput !== true) {
     const says = `${skill.name} reads a firm's own records, and a signed-out call may carry only public content, so nothing was sent.`
-    await row(`Signed out · not sent. ${says}`)
+    await row({ failReason: `Signed out · not sent. ${says}` })
     return { ok: false, status: 'REFUSED', says }
   }
   const refusal = laneCRefusal({ documentType: req.documentType, texts: [req.prompt, req.system ?? ''] })
   if (refusal.refused) {
-    await row(`Lane C · not sent. ${refusal.says}`)
+    await row({ failReason: `Lane C · not sent. ${refusal.says}` })
     return { ok: false, status: 'LANE_C', says: refusal.says }
   }
-  const says = 'A signed-out question cannot be sent yet: the prompt log needs a person, and every prompt is logged or none is sent.'
-  await row(`Signed out · not sent. ${says}`)
-  return { ok: false, status: 'NOT_CONFIGURED', says }
+  const changed = (t: string | undefined) => !!t && maskForModel(t, req.vocab).masked !== t
+  if (changed(req.prompt) || changed(req.system)) {
+    await row({ failReason: `Signed out · masked · not sent. ${SIGNED_OUT_MASKED_SAYS}` })
+    return { ok: false, status: 'REFUSED', says: SIGNED_OUT_MASKED_SAYS }
+  }
+  const models = deps.models ? [...deps.models] : registerFrom(env).models
+  const candidates = candidatesFor(tier, 'NON_SENSITIVE', env, { models })
+  if (candidates.length === 0) {
+    await row({ failReason: 'Not configured: no admitted model with a key for a signed-out question.' })
+    return { ok: false, status: 'NOT_CONFIGURED', says: NOT_CONFIGURED_SAYS }
+  }
+  const adapters = deps.adapters ?? defaultAdapters()
+  const timeoutMs = deps.timeoutMs ?? DEFAULT_TIMEOUT_MS
+  let firstFailed: string | null = null
+  let why = ''
+  for (const m of candidates) {
+    const t0 = Date.now()
+    try {
+      const adapter = adapters[m.adapter]
+      if (!adapter) throw new Error(`No adapter named ${m.adapter}.`)
+      const out = await withTimeout(adapter.call(m, { system: req.system, prompt: req.prompt, maxTokens: req.maxTokens ?? DEFAULT_MAX_TOKENS }, env), timeoutMs)
+      const logged = await (deps.logPublicPrompt ?? recordPublicModelPrompt)({
+        companyId: tenant, provider: m.label, model: m.id, maskedPrompt: req.prompt, maskedAnswer: out.text,
+        tokensIn: out.usage?.input_tokens ?? null, tokensOut: out.usage?.output_tokens ?? null, purpose: req.purpose,
+      })
+      const costMicros = costMicrosFromPrice(m.price, out.usage ?? {})
+      const runId = await row({
+        verdict: 'PASS', tier: m.tier, model: m.id, usage: out.usage ?? null, ms: Date.now() - t0, fallbackFrom: firstFailed,
+        failReason: firstFailed ? `Answered by ${m.label} after ${firstFailed} failed.` : costMicros === null ? 'Price not set.' : null,
+      })
+      return {
+        ok: true, text: out.text, model: m.id, tier: m.tier, usage: out.usage ?? null, costMicros,
+        fallbackFrom: firstFailed, escalatedFrom: null, runId, promptLogged: logged.ok,
+      }
+    } catch (e) {
+      why = String((e as Error)?.message ?? e).slice(0, 200)
+      await row({ model: m.id, tier: m.tier, ms: Date.now() - t0, fallbackFrom: firstFailed, failReason: `${m.label} failed: ${why}` })
+      firstFailed ??= m.id
+    }
+  }
+  return { ok: false, status: 'FAILED', says: `Every model for this step failed (${why}). Nothing was sent on.` }
 }
 
 export async function callModel(req: ModelRequest, deps: ModelDeps = {}): Promise<ModelResult> {
@@ -157,7 +210,7 @@ export async function callModel(req: ModelRequest, deps: ModelDeps = {}): Promis
 async function signedIn(req: ModelRequest & { companyId: string; personId: string }, deps: ModelDeps): Promise<ModelResult> {
   const env = deps.env ?? process.env
   const recordRun = deps.recordRun ?? record
-  const adapters = deps.adapters ?? { sdk: sdkAdapter() }
+  const adapters = deps.adapters ?? defaultAdapters()
   const started = Date.now()
   const skill = skillOf(req.skillKey)
   if (!skill) return { ok: false, status: 'REFUSED', says: `${req.skillKey} is not a registered skill, so no model was asked.` }
@@ -239,7 +292,7 @@ async function signedIn(req: ModelRequest & { companyId: string; personId: strin
 
   /** The row for an answer that came back, graded by the inline key where there is one. */
   async function settle(g: Got, escalatedFrom: ModelTier | null): Promise<{ result: ModelResult & { ok: true }; keyFailed: string | null }> {
-    const verdict = key ? key(g.text, { source: req.source }) : null
+    const verdict = key ? key(g.text, { source: req.source, prompt: req.prompt }) : null
     const costMicros = costMicrosFromPrice(g.m.price, g.usage ?? {})
     const runId = await recordRun(row({
       verdict: verdict && !verdict.ok ? 'FAIL' : 'PASS', tier: g.m.tier, model: g.m.id, usage: g.usage, ms: g.ms,

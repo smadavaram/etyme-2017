@@ -9,7 +9,7 @@ const req: ModelRequest = {
   prompt: 'What does this firm do?', publicInput: true, record: { recordType: 'LEAD', recordId: 'visit1' },
 }
 function world() {
-  const runs: any[] = [], prompts: any[] = [], sent: any[] = []
+  const runs: any[] = [], prompts: any[] = [], sent: any[] = [], publicPrompts: any[] = []
   const deps = {
     env: { K: 'k' }, timeoutMs: 50,
     models: [{ id: 'low-a', label: 'Low A', adapter: 'fake', tier: 'LOW', classes: ['NON_SENSITIVE', 'TENANT_BUSINESS'], region: 'US', dpaSignedOn: '2026-11-01', keyEnv: 'K' }] as any,
@@ -19,7 +19,7 @@ function world() {
     recordRun: (async (r: any) => { runs.push(r); return 'run1' }) as any,
     logPrompt: (async (p: any) => { prompts.push(p); return { ok: true, id: 'mp', withheld: false } }) as any,
   }
-  return { deps, runs, prompts, sent }
+  return { deps, runs, prompts, sent, publicPrompts }
 }
 
 describe('a signed-out call to the gateway', () => {
@@ -29,14 +29,15 @@ describe('a signed-out call to the gateway', () => {
     expect(w.runs).toHaveLength(1)
     expect(w.runs[0].companyId).toBe('tenant0')
   })
-  it('a signed-out call carries no person', async () => {
+  it('a signed-out call carries no person, and its prompt is logged on the public log, not the seat log', async () => {
     const w = world()
-    const r = await callModel(req, w.deps)
+    const r = await callModel(req, { ...w.deps, logPublicPrompt: (async (p: any) => { w.publicPrompts.push(p); return { ok: true, id: 'pmp', withheld: false } }) as any })
     expect(w.runs[0]).not.toHaveProperty('personId')
-    // The prompt log needs a person, so nothing is sent until the schema allows one without.
     expect(w.prompts).toEqual([])
-    expect(w.sent).toEqual([])
-    expect(r.ok).toBe(false)
+    expect(w.publicPrompts).toHaveLength(1)
+    expect(w.publicPrompts[0]).not.toHaveProperty('personId')
+    expect(w.sent).toHaveLength(1)
+    expect(r.ok).toBe(true)
   })
   it('a signed-out call is public-only and refuses tenant data', async () => {
     const w = world()

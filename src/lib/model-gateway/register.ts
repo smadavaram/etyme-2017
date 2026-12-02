@@ -29,7 +29,15 @@ export const REGISTER_ENV = 'ETYME_MODEL_REGISTER'
 /** A class a model can be entered for. Lane C is not one. */
 export type AdmittableClass = Exclude<DataClass, 'LANE_C'>
 
-export interface ModelPrice { in: number; out: number; cacheRead?: number }
+/**
+ * Dollars per million tokens. `over` is a provider's long-prompt step: where
+ * the prompt (every input token, cached or not) is longer than `inputTokens`,
+ * the whole call is priced at the `over` rates.
+ */
+export interface ModelPrice {
+  in: number; out: number; cacheRead?: number
+  over?: { inputTokens: number; in: number; out: number; cacheRead?: number }
+}
 
 export interface RegisteredModel {
   /** What the provider calls it. Written only in the environment. */
@@ -46,6 +54,8 @@ export interface RegisteredModel {
   dpaSignedOn: string | null
   /** The NAME of the environment variable that holds the key. Null for a model that needs none. */
   keyEnv: string | null
+  /** The NAME of the environment variable that holds the base address, for an adapter that needs one. Never the address. */
+  baseUrlEnv?: string | null
   /** Dollars per million tokens. Absent means no price is set, and cost is recorded as null. */
   price?: ModelPrice
   /** A tenant's own model. Admitted by the same rules as a platform model. */
@@ -105,12 +115,17 @@ export function parseRegister(raw: string | undefined): ParsedRegister {
     if (classes.length === 0) return void problems.push(`${where} must name at least one data class it is entered for.`)
     const dpa = validDay(o.dpaSignedOn) ? o.dpaSignedOn : null
     const p = o.price as Partial<ModelPrice> | undefined
-    const price = p && typeof p.in === 'number' && typeof p.out === 'number' && p.in >= 0 && p.out >= 0
-      ? { in: p.in, out: p.out, ...(typeof p.cacheRead === 'number' && p.cacheRead >= 0 ? { cacheRead: p.cacheRead } : {}) }
+    const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0
+    const ov = p?.over as Partial<NonNullable<ModelPrice['over']>> | undefined
+    const over = ov && num(ov.inputTokens) && num(ov.in) && num(ov.out)
+      ? { inputTokens: ov.inputTokens, in: ov.in, out: ov.out, ...(num(ov.cacheRead) ? { cacheRead: ov.cacheRead } : {}) }
+      : undefined
+    const price = p && num(p.in) && num(p.out)
+      ? { in: p.in, out: p.out, ...(num(p.cacheRead) ? { cacheRead: p.cacheRead } : {}), ...(over ? { over } : {}) }
       : undefined
     const m: RegisteredModel = {
       id, label: str('label') ?? id, adapter, tier, classes, region: region.toUpperCase(), dpaSignedOn: dpa,
-      keyEnv: str('keyEnv'), ...(price ? { price } : {}), ...(o.byTenant === true ? { byTenant: true } : {}),
+      keyEnv: str('keyEnv'), ...(str('baseUrlEnv') ? { baseUrlEnv: str('baseUrlEnv') } : {}), ...(price ? { price } : {}), ...(o.byTenant === true ? { byTenant: true } : {}),
     }
     if (classes.includes('TENANT_BUSINESS') && !usWithDpa(m)) {
       return void problems.push(`${where} is entered for tenant business data but is not hosted in the US under a signed data processing agreement, so it is left out.`)
@@ -159,10 +174,12 @@ export function costMicrosFromPrice(
   usage: { input_tokens?: number | null; output_tokens?: number | null; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null },
 ): number | null {
   if (!price) return null
+  const promptTokens = (usage.input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0)
+  const r = price.over && promptTokens > price.over.inputTokens ? price.over : price
   return Math.ceil(
-    (usage.input_tokens ?? 0) * price.in +
-    (usage.output_tokens ?? 0) * price.out +
-    (usage.cache_read_input_tokens ?? 0) * (price.cacheRead ?? price.in * 0.1) +
-    (usage.cache_creation_input_tokens ?? 0) * price.in * 1.25,
+    (usage.input_tokens ?? 0) * r.in +
+    (usage.output_tokens ?? 0) * r.out +
+    (usage.cache_read_input_tokens ?? 0) * (r.cacheRead ?? r.in * 0.1) +
+    (usage.cache_creation_input_tokens ?? 0) * r.in * 1.25,
   )
 }

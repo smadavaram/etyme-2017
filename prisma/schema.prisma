@@ -1139,6 +1139,8 @@ model Company {
   twinApprovals              TwinApproval[]
   teamsConversations         TeamsConversation[]
   modelPrompts               ModelPrompt[]
+  /// Signed-out questions sent to a model, masked; on Etyme's own tenant only (2026-12-02).
+  publicModelPrompts         PublicModelPrompt[]
   askEtymeThreads            AskEtymeThread[]
   /// Forwarded business email: the switch and its address, and every message in (2026-10-22).
   emailIntake                EmailIntake?
@@ -10743,6 +10745,28 @@ model ModelPrompt {
 
   @@index([companyId, ts])
   @@index([personId])
+}
+
+/// A signed-out question sent to a model, masked (record 148, 2026-12-02).
+/// A visitor has no seat, so the row hangs on Etyme's own tenant (#0) and
+/// on no person. Only text the mask left unchanged is ever sent, so what is
+/// kept here is the text as typed.
+model PublicModelPrompt {
+  id String @id @default(cuid())
+
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  ts        DateTime @default(now())
+
+  provider     String
+  model        String
+  maskedPrompt String @db.Text
+  maskedAnswer String @db.Text
+  tokensIn     Int?
+  tokensOut    Int?
+  purpose      String
+
+  @@index([companyId, ts])
 }
 
 /// Where the twin may write to a person on Microsoft Teams without being

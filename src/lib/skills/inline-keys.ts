@@ -11,7 +11,7 @@
  */
 
 export interface InlineVerdict { ok: boolean; reason: string }
-export type InlineKey = (answer: string, ctx: { source?: string }) => InlineVerdict
+export type InlineKey = (answer: string, ctx: { source?: string; prompt?: string }) => InlineVerdict
 
 const pass: InlineVerdict = { ok: true, reason: 'The answer passed its check.' }
 const fail = (reason: string): InlineVerdict => ({ ok: false, reason })
@@ -76,9 +76,24 @@ const matchRows: InlineKey = (answer) => {
   return pass
 }
 
+/**
+ * Ask Etyme's answer: every number in it appears in the data it was handed
+ * (the source where given, else the prompt, which carries the ledger lines).
+ * A number the data does not hold is a low-confidence answer, and goes up
+ * once to the high tier (Pax, 2026-12-02).
+ */
+const numbersInData: InlineKey = (answer, ctx) => {
+  const data = ctx.source ?? ctx.prompt ?? ''
+  const digits = (t: string) => (t.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => n.replace(/,/g, ''))
+  const have = new Set(digits(data))
+  const stray = digits(answer).find((n) => !have.has(n))
+  return stray === undefined ? pass : fail(`The answer says ${stray}, which the data it was given does not hold.`)
+}
+
 /** One key per skill that may escalate. A skill that may not has none. */
 export const INLINE_KEYS: Readonly<Record<string, InlineKey>> = {
   'match.rank': matchRows,
+  'ask.answer': numbersInData,
   'skills.evidence': quotesInSource(['quote'], 'quote'),
   'document.read': quotesInSource(['foundIn', 'quote'], 'quote of where each value was read'),
 }

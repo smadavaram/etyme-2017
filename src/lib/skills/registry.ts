@@ -132,7 +132,7 @@ export const SKILLS: readonly Skill[] = [
     answerKey: { checker: 'site.voice', says: 'every number, proper noun and email appears in the facts handed over; no currency figure; no Person.name' } }),
   model({ key: 'bio.write', name: 'Consultant bio', unit: 'bio', inputs: ['personId'], output: 'a bio from her own record', mayEscalate: false, usedBy: ['consultant-portfolio'],
     answerKey: { checker: 'bio.write', says: 'every number and proper noun appears on her own record; no currency; no company outside her own placements' } }),
-  model({ key: 'ask.answer', name: 'Ask Etyme answer', unit: 'answer', inputs: ['question', 'data'], output: 'an answer from the data beside it', mayEscalate: false, usedBy: ['twin read'],
+  model({ key: 'ask.answer', name: 'Ask Etyme answer', unit: 'answer', inputs: ['question', 'data'], output: 'an answer from the data beside it', usedBy: ['twin read'],
     answerKey: { checker: 'ask.answer', says: 'every number in the answer appears in the data payload handed to the model' } }),
   model({ key: 'proposal.draft', name: 'Proposal draft', unit: 'draft', inputs: ['proposalId', 'facts'], output: 'a draft response from the firm’s own record', mayEscalate: false, consequential: true, usedBy: ['proposals-agent'],
     answerKey: { checker: 'proposal.draft', says: 'the draft is on the proposal with its sections; the paragraphs hold no amount of money, no compliance statement and no number the record does not hold; the Certifications section names only a certification held today' } }),

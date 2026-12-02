@@ -462,6 +462,8 @@ export const DOMAINS: Domain[] = [
       // Staff bootstrap of a real company on a deployment with no email key
       // (2026-10-14, "Etyme runs on Etyme"), and the page staff follow.
       'lib/staff-bootstrap', 'app/api/staff', 'docs/run-etyme-on-etyme.md',
+      // The production model register to set, and the key names to fill (record 148).
+      'docs/model-routing-register.md',
       // Its screens: the program owner's page, the role-contract and rule-set
       // editors. The conversation panel on it is conversation's.
       'app/dashboard/twin',

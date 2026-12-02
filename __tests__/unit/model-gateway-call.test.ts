@@ -135,12 +135,12 @@ describe('the gateway is the one door for a model call', () => {
 })
 
 describe('the SDK adapter', () => {
-  it('sends the masked text as one user message with the key the entry names and joins the text blocks', async () => {
+  it('sends the masked text as one user message, asked to run in the US, with the key the entry names and joins the text blocks', async () => {
     const create = vi.fn(async () => ({ content: [{ type: 'text', text: 'a' }, { type: 'tool_use' }, { type: 'text', text: 'b' }], usage: { input_tokens: 3, output_tokens: 4 } }))
     const make = vi.fn(async (_k: string) => ({ messages: { create } }))
     const out = await sdkAdapter(make).call(mk(), { prompt: 'hello', system: 'be brief', maxTokens: 50 }, env)
     expect(make).toHaveBeenCalledWith('secret-value')
-    expect(create).toHaveBeenCalledWith({ model: 'low-a', max_tokens: 50, system: 'be brief', messages: [{ role: 'user', content: 'hello' }] })
+    expect(create).toHaveBeenCalledWith({ model: 'low-a', inference_geo: 'us', max_tokens: 50, system: 'be brief', messages: [{ role: 'user', content: 'hello' }] })
     expect(out).toEqual({ text: 'ab', usage: { input_tokens: 3, output_tokens: 4 } })
   })
   it('a model whose key is not set is refused in a sentence rather than called', async () => {

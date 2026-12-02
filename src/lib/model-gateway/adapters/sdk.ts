@@ -3,6 +3,10 @@
  * file under the gateway that imports one. A model entered in the register
  * with `adapter: "sdk"` is called here; the client is made from the key the
  * entry names, and a test hands in a fake client instead.
+ *
+ * A model entered as hosted in the US is asked to run in the US on every
+ * call (`inference_geo: "us"`): tenant business data goes only to a
+ * US-hosted model (record 125), and the provider's API is global unless told.
  */
 import type { ModelAdapter } from '../call'
 
@@ -20,6 +24,7 @@ export function sdkAdapter(makeClient?: (apiKey: string) => Promise<SdkClient>):
       const client = await make(key)
       const res = await client.messages.create({
         model: model.id,
+        ...(model.region.trim().toUpperCase() === 'US' ? { inference_geo: 'us' } : {}),
         max_tokens: req.maxTokens,
         ...(req.system ? { system: req.system } : {}),
         messages: [{ role: 'user', content: req.prompt }],
