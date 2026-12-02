@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import {
-  LEARN_TILES, LEARN_WORDS, JOIN_THE_BENCH_HREF, tileDelayMs, finaleDelayMs,
+  LEARN_TILES, LEARN_WORDS, tileDelayMs, finaleDelayMs,
 } from './learn-tiles'
 import { TileGlyph } from './learn-icons'
 import s from './learn-section.module.css'
@@ -12,10 +12,10 @@ import s from './learn-section.module.css'
  * offered: the door at /learnai and the home page.
  *
  * It plays once, when it scrolls into view: a line draws across, the ten
- * tiles light in order, and it lands on "Course complete" and "Join the
- * bench". It never loops. A visitor who asks for less motion gets the
- * finished picture at once, with nothing moving. Every tile and both
- * closing cards are on the page from the first paint, only faint, so
+ * tiles light in order, and it lands on "Course complete". It never
+ * loops. A visitor who asks for less motion gets the
+ * finished picture at once, with nothing moving. Every tile and the
+ * closing card are on the page from the first paint, only faint, so
  * nothing below the section moves when it plays.
  *
  * The call to action is the caller's: on /learnai it continues into "What
@@ -92,10 +92,6 @@ export function LearnSection({ cta, headingLevel = 'h2' }: LearnSectionProps) {
             <h3>{LEARN_WORDS.finaleDoneTitle}</h3>
             <p>{LEARN_WORDS.finaleDoneLine}</p>
           </div>
-          <a className={s.join} href={JOIN_THE_BENCH_HREF}>
-            <h3>{LEARN_WORDS.finaleJoinTitle}</h3>
-            <p>{LEARN_WORDS.finaleJoinLine}</p>
-          </a>
         </div>
       </div>
 

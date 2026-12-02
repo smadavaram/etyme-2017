@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import {
-  LEARN_TILES, LEARN_WORDS, LESSON_COUNT, JOIN_THE_BENCH_HREF, LEARN_TIMING, tileDelayMs, finaleDelayMs,
+  LEARN_TILES, LEARN_WORDS, LESSON_COUNT, LEARN_TIMING, tileDelayMs, finaleDelayMs,
 } from '@/lib/public-site/learn-tiles'
 
 const read = (f: string) => readFileSync(join(process.cwd(), f), 'utf8')
@@ -68,16 +68,15 @@ describe('the Learn section: what it says', () => {
     expect(LEARN_WORDS.free).toBe('Free.')
   })
 
-  it('it lands on "Course complete — on your record" and "Then: join the bench"', () => {
+  it('it lands on "Course complete — on your record"', () => {
     expect(LEARN_WORDS.finaleDoneTitle).toBe('Course complete — on your record')
-    expect(LEARN_WORDS.finaleJoinTitle).toBe('Then: join the bench →')
   })
 
-  it('Join the bench goes to Tapin’s public page, where she says yes herself, and creates no seat', () => {
-    expect(JOIN_THE_BENCH_HREF).toBe('/site/tapin')
+  it('the LearnAI door offers no join-the-bench card', () => {
     const src = read(SECTION)
-    expect(src).toContain('href={JOIN_THE_BENCH_HREF}')
-    expect(src).not.toMatch(/fetch\(|method: 'POST'|<form/)
+    expect(src).not.toContain('s.join')
+    expect(src).not.toMatch(/join the bench/i)
+    expect(Object.keys(LEARN_WORDS)).not.toContain('finaleJoinTitle')
   })
 
   it('it names no outside company and no price', () => {

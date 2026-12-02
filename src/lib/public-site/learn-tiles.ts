@@ -52,17 +52,8 @@ export const LEARN_WORDS = {
   lede: 'Ten topics, one path. Each tile lights as the path reaches it. This is the whole course, and what you will be good at.',
   finaleDoneTitle: 'Course complete — on your record',
   finaleDoneLine: 'Badge earned, credential page live, and a link you can share in one tap.',
-  finaleJoinTitle: 'Then: join the bench →',
-  finaleJoinLine: 'Your skills, your proof, your profile, in front of firms that hire.',
   replay: '↻ Replay',
 } as const
-
-/**
- * Where "Join the bench" goes: Tapin's own join-the-bench step on its
- * public page. A visitor reads it and chooses; no seat and no record is
- * made for her before her own yes there.
- */
-export const JOIN_THE_BENCH_HREF = '/site/tapin'
 
 /** Timing of the animation, in milliseconds. One place, so a test can read it. */
 export const LEARN_TIMING = {
