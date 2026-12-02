@@ -86,7 +86,7 @@ describe('the Learn section: what it says', () => {
 })
 
 describe('the Learn section: how it plays', () => {
-  it('the tiles light in order, 620 ms apart, starting at a quarter second, and the closing cards follow the last', () => {
+  it('the tiles light in order, 620 ms apart, starting at a quarter second, and the closing card follows the last', () => {
     expect([tileDelayMs(0), tileDelayMs(1), tileDelayMs(9)]).toEqual([250, 870, 5830])
     expect(finaleDelayMs()).toBe(6750)
     expect(LEARN_TIMING.fill).toBe(7000)
@@ -110,7 +110,7 @@ describe('the Learn section: how it plays', () => {
     expect(before).not.toMatch(/animation:/)
   })
 
-  it('nothing below it moves when it plays: every tile and both closing cards are in the page from the start', () => {
+  it('nothing below it moves when it plays: every tile and the closing card are in the page from the start', () => {
     const css = read(CSS)
     expect(css).toMatch(/\.tile \{[^}]*opacity: \.22; transform: translateY\(8px\)/)
     expect(css).toMatch(/\.finale \{[^}]*opacity: 0; transform: translateY\(8px\)/)
