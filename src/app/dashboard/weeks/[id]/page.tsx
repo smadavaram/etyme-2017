@@ -9,6 +9,7 @@ import { LoadingState, RefusedState } from '@/components/ui/states'
 import { isDeskless } from '@/lib/nav-table'
 import { BillThisWeek } from '@/app/dashboard/invoices/bill-this-week'
 import { firstTab, waitingWords, linkLine } from './first-tab'
+import { InlineAdd } from '@/components/inline-add'
 
 /**
  * One week, and how the client approved it.
@@ -60,7 +61,7 @@ interface Seen {
   signatures: Signature[]
   approvals: Approval[]
   act:
-    | { ok: true; as: string; contracts: Contract[]; refused: string | null; linkRefused: string | null; asks: Asks | null; contacts?: { name: string; email: string }[] }
+    | { ok: true; as: string; contracts: Contract[]; refused: string | null; linkRefused: string | null; asks: Asks | null; contacts?: { name: string; email: string }[]; contactsAt?: string | null }
     | { ok: false; says: string }
 }
 
@@ -255,7 +256,27 @@ export default function WeekPage() {
                   ? `The approver gets a link with Approve and Send back. No account needed. It works once and runs out in seven days.`
                   : `The approval ${w.clientName} already gave: the email, a PDF, or an export from its own system. Name the person who gave it.`}
               </p>
-              {/* The people recorded under Contacts at the client fill both boxes; typing stays open. */}
+              {/* The people recorded under Contacts at the client fill both boxes; typing stays open.
+                  "+ Add" records a new one at the client and chooses it (D-007 row 43). */}
+              {seen.act.contactsAt && (
+                <p className="text-[13px]">
+                  <InlineAdd
+                    field="CONTACT"
+                    permissions={session.permissions}
+                    atCompanyId={seen.act.contactsAt}
+                    atCompanyName={w.clientName}
+                    label={`+ Add a contact at ${w.clientName}`}
+                    onAdded={(made) => {
+                      if (!made.email || !seen.act.ok) return
+                      const c = { name: made.name, email: made.email }
+                      const contacts = [...(seen.act.contacts ?? []).filter((x) => x.email !== c.email), c]
+                      setSeen({ ...seen, act: { ...seen.act, contacts } })
+                      setForm({ ...form, approverName: c.name, approverEmail: c.email })
+                      setSaid(made.says || null)
+                    }}
+                  />
+                </p>
+              )}
               {(seen.act.contacts?.length ?? 0) > 0 && (
                 <label className="block space-y-1 text-[13px]">
                   <span className="lbl">Recorded at {w.clientName}</span>

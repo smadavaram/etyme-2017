@@ -13,6 +13,7 @@
 import { useState } from 'react'
 import { AddCompanyModal } from './add-company'
 import { AddConsultantInline } from './add-consultant'
+import { AddContactInline } from './add-contact'
 import { INLINE_ADD, mayInlineAdd, type InlineField } from './rules'
 
 export { INLINE_ADD, mayInlineAdd, withAdded, type InlineField } from './rules'
@@ -22,10 +23,17 @@ export interface Added {
   name: string
   /** What the route said, to show beside the field. */
   says: string
+  /** The contact's email, on a CONTACT field. */
+  email?: string
 }
 
-export function InlineAdd({ field, permissions, onAdded, label = '+ Add' }: {
+export function InlineAdd({ field, permissions, onAdded, label = '+ Add', allowed, atCompanyId, atCompanyName }: {
   field: InlineField
+  /** This use's own gate, replacing the route's permission (the decision queue: Owner or Admin). */
+  allowed?: boolean
+  /** CONTACT: the company the contact works at, fixed. */
+  atCompanyId?: string
+  atCompanyName?: string
   /** The seat's permissions, as `/api/me` gives them. */
   permissions: readonly string[]
   /** The record to choose on the field. */
@@ -33,7 +41,8 @@ export function InlineAdd({ field, permissions, onAdded, label = '+ Add' }: {
   label?: string
 }) {
   const [open, setOpen] = useState(false)
-  if (!mayInlineAdd(field, permissions)) return null
+  if (!mayInlineAdd(field, permissions, allowed)) return null
+  if (field === 'CONTACT' && !atCompanyId) return null
   const spec = INLINE_ADD[field]
   return (
     <>
@@ -43,7 +52,10 @@ export function InlineAdd({ field, permissions, onAdded, label = '+ Add' }: {
       {open && field === 'CONSULTANT' && (
         <AddConsultantInline onClose={() => setOpen(false)} onChosen={(made) => onAdded(made)} />
       )}
-      {open && field !== 'CONSULTANT' && (
+      {open && field === 'CONTACT' && atCompanyId && (
+        <AddContactInline atCompanyId={atCompanyId} atCompanyName={atCompanyName} onClose={() => setOpen(false)} onChosen={(made) => onAdded(made)} />
+      )}
+      {open && field !== 'CONSULTANT' && field !== 'CONTACT' && (
         <AddCompanyModal
           title={spec.form}
           layer="z-[60]"

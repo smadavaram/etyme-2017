@@ -100,15 +100,19 @@ export const CHOOSE_CUSTOMER_TYPE = 'Choose what kind of customer they are: End 
 
 // ── The fields that offer "+ Add" ──────────────────────────────────────
 
-export type InlineField = 'CONSULTANT' | 'BILL_TO' | 'END_CLIENT' | 'SUPPLIER'
+export type InlineField = 'CONSULTANT' | 'BILL_TO' | 'END_CLIENT' | 'SUPPLIER' | 'ANY_COMPANY' | 'CONTACT'
 
 export interface InlineAddSpec {
   /** The existing form it opens, by its own title. */
   form: string
   /** The existing route that form posts to. Never a new one. */
   route: string
-  /** What that route refuses without. "+ Add" is drawn only where the seat holds it. */
-  needs: Permission
+  /**
+   * What that route refuses without. "+ Add" is drawn only where the seat
+   * holds it. Null where the route asks no permission beyond a seat at
+   * the firm (POST /api/contacts). A use may override it (`mayInlineAdd`).
+   */
+  needs: Permission | null
   /** The answers the form offers from this field, and the one it opens on (null: must choose). */
   choices: readonly AddPosition[]
   preset: AddPosition | null
@@ -122,6 +126,14 @@ export const INLINE_ADD: Record<InlineField, InlineAddSpec> = {
   END_CLIENT: { form: 'Add company', route: '/api/clients', needs: 'assignments.write', choices: ['END_CLIENT'], preset: 'END_CLIENT', customerRow: true, waitsOn: null },
   BILL_TO: { form: 'Add company', route: '/api/clients', needs: 'assignments.write', choices: ['END_CLIENT', 'MSP', 'PRIME', 'SI'], preset: null, customerRow: true, waitsOn: null },
   SUPPLIER: { form: 'Add company', route: '/api/companies', needs: 'vendors.manage', choices: ['SUPPLIER'], preset: 'SUPPLIER', customerRow: false, waitsOn: null },
+  // Any classified company, for a picker that reads the register (the
+  // decision queue). "Not classified yet" is never offered: such a
+  // company writes no register row, so the picker could not choose it.
+  ANY_COMPANY: { form: 'Add company', route: '/api/companies', needs: 'vendors.manage', choices: [...CHAIN_ORDER], preset: null, customerRow: false, waitsOn: null },
+  // A person at one company the field already names (atCompanyId fixed).
+  // Name and email are required here, so the contact can be chosen by
+  // email; nothing is emailed by saving one.
+  CONTACT: { form: 'Add contact', route: '/api/contacts', needs: null, choices: [], preset: null, customerRow: false, waitsOn: null },
   CONSULTANT: {
     form: 'Add consultant',
     route: '/api/consultants',
@@ -135,10 +147,17 @@ export const INLINE_ADD: Record<InlineField, InlineAddSpec> = {
   },
 }
 
-/** "+ Add" is drawn only where the field is live and its route would take it from this seat. */
-export function mayInlineAdd(field: InlineField, permissions: readonly string[]): boolean {
+/**
+ * "+ Add" is drawn only where the field is live and its route would take
+ * it from this seat. `allowed`, where a use passes it, replaces the
+ * permission check with that use's own gate (the decision queue asks for
+ * Owner or Admin, `mayOpenDecision`); a field that waits stays undrawn.
+ */
+export function mayInlineAdd(field: InlineField, permissions: readonly string[], allowed?: boolean): boolean {
   const spec = INLINE_ADD[field]
-  return spec.waitsOn == null && hasPermission(permissions, spec.needs)
+  if (spec.waitsOn != null) return false
+  if (allowed !== undefined) return allowed
+  return spec.needs == null || hasPermission(permissions, spec.needs)
 }
 
 /** The field's options with the record just added, once, so it can be chosen. */
@@ -195,6 +214,31 @@ export function inlineConsultantAnswer(status: number, body: any): { chosen: { i
   // personId), so the person's id is what is chosen; the profile id rides along.
   const personId = c?.personId ?? c?.person?.id
   if (ok && c?.id && personId) return { chosen: { id: personId, profileId: c.id, name: c.person?.name ?? '', says: body.data.message ?? '' } }
+  const says = body?.error?.message
+  return { says: typeof says === 'string' && says ? says : 'They were not added. Please try again.' }
+}
+
+// ── Contact, added at a company the field already names ────────────────
+
+/** Said on the Add contact dialog before Save: nothing leaves. */
+export const CONTACT_NOBODY_EMAILED = 'Nobody is emailed. They are added to your Contacts and chosen here.'
+
+/** The Add contact body, at the fixed company. Null with a sentence where Save cannot post. */
+export function inlineContactBody(f: { name: string; email: string; title?: string; phone?: string }, atCompanyId: string): { body: Record<string, unknown> } | { says: string } {
+  const name = f.name.trim()
+  const email = f.email.trim()
+  if (!name) return { says: 'A name, so somebody can be told who this is.' }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { says: 'An email address, so they can be chosen here and reached later.' }
+  const body: Record<string, unknown> = { name, email, atCompanyId }
+  if (f.title?.trim()) body.title = f.title.trim()
+  if (f.phone?.trim()) body.phone = f.phone.trim()
+  return { body }
+}
+
+/** What POST /api/contacts answered: the contact to choose, or the route's own sentence. */
+export function inlineContactAnswer(status: number, body: any): { chosen: { id: string; name: string; email: string; says: string } } | { says: string } {
+  const c = body?.data?.contact
+  if (status === 201 && c?.id && c?.email) return { chosen: { id: c.id, name: c.name ?? '', email: c.email, says: body.data.says ?? '' } }
   const says = body?.error?.message
   return { says: typeof says === 'string' && says ? says : 'They were not added. Please try again.' }
 }

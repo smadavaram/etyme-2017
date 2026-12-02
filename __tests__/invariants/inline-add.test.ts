@@ -185,7 +185,7 @@ describe('+ Add is drawn only where its route would take it', () => {
   })
 
   it('the button is not drawn at all where the seat may not add', () => {
-    expect(component).toContain('if (!mayInlineAdd(field, permissions)) return null')
+    expect(component).toContain('if (!mayInlineAdd(field, permissions, allowed)) return null')
   })
 })
 

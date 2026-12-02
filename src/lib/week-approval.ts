@@ -1701,6 +1701,8 @@ export interface WeekSeen {
         ok: true; as: string; contracts: { id: string; label: string; mine: boolean }[]; refused: string | null; linkRefused: string | null; asks: OffEtymeAsks | null
         /** The people this reader's firm recorded under Contacts at the client, offered as a pick for the approver. */
         contacts?: { name: string; email: string }[]
+        /** The client's id, where this reader's firm may add a contact there inline (D-007 row 43). Never the worker's. */
+        contactsAt?: string | null
       }
     | { ok: false; says: string }
 }
@@ -1951,6 +1953,7 @@ async function weekSeen(
               take: 25,
             })).map((x) => ({ name: x.name, email: x.email! }))
           : [],
+        contactsAt: who.as !== 'WORKER' && r.companyId ? c.clientId : null,
       }
     : { ok: false, says: who.says }
 
