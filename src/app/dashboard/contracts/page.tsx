@@ -34,6 +34,7 @@ import { ActivatePanel } from './activate-panel'
 import { CommissionPanel } from './commission-panel'
 import { AllocationsPanel } from './allocations-panel'
 import { SignInLink } from '@/app/dashboard/conversations/sign-in-link'
+import { InlineAdd, withAdded } from '@/components/inline-add'
 
 /**
  * The documents, and their lines.
@@ -334,6 +335,9 @@ function RecordPlacementModal({ onClose, onCreated }: { onClose: () => void; onC
   const [clientCompanies, setClientCompanies] = useState<ClientCompanyOption[]>([])
   const [suppliers, setSuppliers] = useState<ClientCompanyOption[]>([])
   const [loadingOptions, setLoadingOptions] = useState(true)
+  // The seat's permissions, as /api/me gives them: "+ Add" is drawn only
+  // where the route it opens would take it from this seat (D-007).
+  const [perms, setPerms] = useState<string[]>([])
 
   // Fetch company context, consultants, and client companies on mount
   useEffect(() => {
@@ -367,6 +371,7 @@ function RecordPlacementModal({ onClose, onCreated }: { onClose: () => void; onC
         if (meRes.ok) {
           const meBody = await meRes.json()
           setCompanyId(callerCompanyIdFromMe(meBody))
+          setPerms(meBody?.data?.activeContext?.permissions ?? [])
           homeCurrency = meBody?.data?.activeContext?.company?.homeCurrency ?? meBody?.data?.contexts?.[0]?.company?.homeCurrency ?? null
         }
 
@@ -542,7 +547,13 @@ function RecordPlacementModal({ onClose, onCreated }: { onClose: () => void; onC
             {/* Client (bill to) and End client */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className={labelClass}>Client (bill to) *</label>
+                <div className="flex items-baseline justify-between">
+                  <label className={labelClass}>Client (bill to) *</label>
+                  <InlineAdd field="BILL_TO" permissions={perms} onAdded={(m) => {
+                    setClientCompanies((opts) => withAdded(opts, m, (x) => ({ id: x.id, name: x.name })))
+                    setForm((f) => ({ ...f, clientCompanyId: m.id }))
+                  }} />
+                </div>
                 <select
                   required
                   value={form.clientCompanyId}
@@ -561,7 +572,13 @@ function RecordPlacementModal({ onClose, onCreated }: { onClose: () => void; onC
                 )}
               </div>
               <div>
-                <label className={labelClass}>End client (where consultant works)</label>
+                <div className="flex items-baseline justify-between">
+                  <label className={labelClass}>End client (where consultant works)</label>
+                  <InlineAdd field="END_CLIENT" permissions={perms} onAdded={(m) => {
+                    setClientCompanies((opts) => withAdded(opts, m, (x) => ({ id: x.id, name: x.name })))
+                    setForm((f) => ({ ...f, endClientCompanyId: m.id }))
+                  }} />
+                </div>
                 <select
                   value={form.endClientCompanyId}
                   onChange={(e) => setForm({ ...form, endClientCompanyId: e.target.value })}
@@ -609,7 +626,13 @@ function RecordPlacementModal({ onClose, onCreated }: { onClose: () => void; onC
             {/* Bought from, and how they are engaged */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className={labelClass}>Bought from</label>
+                <div className="flex items-baseline justify-between">
+                  <label className={labelClass}>Bought from</label>
+                  <InlineAdd field="SUPPLIER" permissions={perms} onAdded={(m) => {
+                    setSuppliers((opts) => withAdded(opts, m, (x) => ({ id: x.id, name: x.name })))
+                    setForm((f) => ({ ...f, boughtFromId: m.id, engagementType: '' }))
+                  }} />
+                </div>
                 <select
                   value={form.boughtFromId}
                   onChange={(e) => setForm({ ...form, boughtFromId: e.target.value, engagementType: e.target.value ? '' : form.engagementType })}
