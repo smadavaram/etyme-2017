@@ -21,8 +21,8 @@ const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8')
 const page = read('src/app/dashboard/contacts/page.tsx')
 const modal = page.slice(page.indexOf('function AddContactModal'))
 const route = read('src/app/api/contacts/route.ts')
-const companiesPage = read('src/app/dashboard/companies/page.tsx')
-const addCompany = companiesPage.slice(companiesPage.indexOf('function AddCompanyModal'), companiesPage.indexOf('// ── Company Detail Drawer'))
+const companiesPage = read('src/app/dashboard/companies/page.tsx') + read('src/components/inline-add/add-company.tsx') + read('src/components/inline-add/rules.ts')
+const addCompany = (read('src/components/inline-add/add-company.tsx') + read('src/components/inline-add/rules.ts')) // Add company moved to components/inline-add (D-007)
 
 const book: WorksAtBook = {
   own: { id: 'me', name: 'Northwind Staffing', domain: 'northwind-staffing.example' },
@@ -213,8 +213,9 @@ describe('every Kind on Add a company says what it is', () => {
   // Record 147 (Sharath's Dec 1 taxonomy ruling): Add a company asks one
   // question, the chain position, and the Kind is no longer a box on it.
   it('every position on Add a company says in one line what it is, and the line under the box follows the choice', () => {
-    expect(addCompany).toContain('{ADD_POSITIONS.map((p) => <option key={p} value={p}>{ADD_AS[p].word}</option>)}')
-    expect(addCompany).toContain('{ADD_AS[form.position].means}')
+    expect(addCompany).toContain('choices = ADD_POSITIONS')
+    expect(addCompany).toContain('{choices.map((p) => <option key={p} value={p}>{ADD_AS[p].word}</option>)}')
+    expect(addCompany).toContain('{chosen ? chosen.means')
     expect(addCompany).not.toContain('<option value="VENDOR">')
   })
 

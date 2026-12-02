@@ -13,10 +13,10 @@ import { contactKindOf, problems, sameNameOnFile } from '@/lib/contacts'
  */
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8')
-const page = read('src/app/dashboard/companies/page.tsx')
+const page = read('src/app/dashboard/companies/page.tsx') + read('src/components/inline-add/add-company.tsx') + read('src/components/inline-add/rules.ts')
 const companiesRoute = read('src/app/api/companies/route.ts')
 const contactsPage = read('src/app/dashboard/contacts/page.tsx')
-const addCompany = page.slice(page.indexOf('function AddCompanyModal'), page.indexOf('// ── Company Detail Drawer'))
+const addCompany = (read('src/components/inline-add/add-company.tsx') + read('src/components/inline-add/rules.ts')) // Add company moved to components/inline-add (D-007)
 const contactsPanel = page.slice(page.indexOf('function CompanyContacts'), page.indexOf('function CompanyDrawer'))
 const positionsPanel = page.slice(page.indexOf('function PositionsPanel'), page.indexOf('function CompanyContacts'))
 

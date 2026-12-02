@@ -429,7 +429,7 @@ describe('a position is read from the register, never from the Kind a recorded c
 })
 
 describe('the Companies and Contacts screens draw the two facts apart', () => {
-  const page = read('src/app/dashboard/companies/page.tsx')
+  const page = read('src/app/dashboard/companies/page.tsx') + read('src/components/inline-add/add-company.tsx') + read('src/components/inline-add/rules.ts')
   const contactsPage = read('src/app/dashboard/contacts/page.tsx')
 
   it('a refused Extend is said beside its button in the error tone until it is closed, never as a success toast, and offers Ask them to link where the firm is on Etyme', () => {
@@ -448,13 +448,14 @@ describe('the Companies and Contacts screens draw the two facts apart', () => {
 
   it('Add a company offers "Not classified yet" first, and it is the choice already made', () => {
     expect(page).toContain("const ADD_POSITIONS: readonly AddPosition[] = ['NOT_CLASSIFIED', ...CHAIN_ORDER]")
-    expect(page).toContain("position: 'NOT_CLASSIFIED' as AddPosition")
+    expect(page).toContain("preset = 'NOT_CLASSIFIED'")
+    expect(page).toContain("position: (preset ?? '') as AddPosition")
     expect(page).toContain("NOT_CLASSIFIED: { word: 'Not classified yet'")
   })
 
   it('with a company not classified yet, no relationship is sent and nothing is classified', () => {
     expect(page).toContain("const recording = form.position === 'NOT_CLASSIFIED'")
-    expect(page).toContain('...(recording ? {} : { relationship: formRelationship })')
+    expect(page).toContain('...(recording ? {} : { relationship })')
     expect(page).toContain("kind: 'UNCLASSIFIED', relationship: null, customerType: null")
   })
 
@@ -466,7 +467,7 @@ describe('the Companies and Contacts screens draw the two facts apart', () => {
 
   it('the same name twice is said beside the name with a way to open the one already there', () => {
     expect(page).toContain("e.code === 'SAME_NAME_ON_YOUR_LIST'")
-    expect(page).toContain('onOpenExisting(twin.id)')
+    expect(page).toContain('onOpenExisting(twin.id')
   })
 
   it('the Companies page reads the list with the recorded companies, and no picker reads it that way', () => {

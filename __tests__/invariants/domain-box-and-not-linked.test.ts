@@ -66,9 +66,9 @@ describe('every door with a domain box reads it the one way', () => {
   })
 
   it('the Add a company form shows the route’s own sentence when the domain is refused', () => {
-    const page = read('src/app/dashboard/companies/page.tsx')
+    const page = read('src/app/dashboard/companies/page.tsx') + read('src/components/inline-add/add-company.tsx') + read('src/components/inline-add/rules.ts')
     expect(page).toContain("setError(refusalSentence(body.error?.message, { what: 'Adding a company' })")
-    expect(page).toContain("domain: form.domain.trim() || undefined")
+    expect(page).toContain("domain: t(typed.domain)")
   })
 })
 

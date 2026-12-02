@@ -144,7 +144,7 @@ describe('a firm already on Etyme', () => {
       'Quarrybrook Staffing is already on Etyme, at quarrybrook.etyme.com, so no copy of them was made. ' +
       'Ask them to link, as your prime: once they say yes, each of you has the other on your Companies list.',
     )
-    expect(src('app/dashboard/companies/page.tsx')).toContain('Ask them to link</button>')
+    expect((src('app/dashboard/companies/page.tsx') + src('components/inline-add/add-company.tsx'))).toContain('Ask them to link</button>')
   })
 
   it('an Etyme address is read however it is typed', () => {

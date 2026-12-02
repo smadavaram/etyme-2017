@@ -14,13 +14,13 @@ import { ADDS_CONSULTANTS } from '@/lib/consultant-portfolio/who-adds'
  */
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8')
-const companies = read('src/app/dashboard/companies/page.tsx')
+const companies = read('src/app/dashboard/companies/page.tsx') + read('src/components/inline-add/add-company.tsx') + read('src/components/inline-add/rules.ts')
 const contactsPage = read('src/app/dashboard/contacts/page.tsx')
 const contactsRoute = read('src/app/api/contacts/route.ts')
 const companiesRoute = read('src/app/api/companies/route.ts')
 const recordRoute = read('src/app/api/companies/[id]/record/route.ts')
 const listSurface = read('src/components/list-surface.tsx')
-const addCompany = companies.slice(companies.indexOf('function AddCompanyModal'), companies.indexOf('// ── Company Detail Drawer'))
+const addCompany = (read('src/components/inline-add/add-company.tsx') + read('src/components/inline-add/rules.ts')) // Add company moved to components/inline-add (D-007)
 const drawer = companies.slice(companies.indexOf('function CompanyDrawer'), companies.indexOf('// ── Page ──'))
 const linkAsks = companies.slice(companies.indexOf('function LinkAsks'))
 const addContact = contactsPage.slice(contactsPage.indexOf('function AddContactModal'))

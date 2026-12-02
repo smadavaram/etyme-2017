@@ -88,8 +88,8 @@ describe('add company starts the second answer from the Kind', () => {
 
   // Record 147 (Sharath's Dec 1 taxonomy ruling): one box, the chain position.
   it('Add a company asks one question, what they are to you, and no Kind box is drawn', () => {
-    const page = src('src/app/dashboard/companies/page.tsx')
-    expect(page).toContain('onChange={(e) => setForm({ ...form, position: e.target.value as AddPosition })}')
+    const page = src('src/app/dashboard/companies/page.tsx') + src('src/components/inline-add/add-company.tsx') + src('src/components/inline-add/rules.ts')
+    expect(page).toContain("onChange={(e) => setForm({ ...form, position: e.target.value as AddPosition | '' })}")
     expect(page).not.toContain('htmlFor="add-company-kind"')
   })
 })

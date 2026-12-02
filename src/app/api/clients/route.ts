@@ -1,3 +1,4 @@
+import { readCustomerType, type CustomerType } from '@/lib/counterparty/chain'
 import { NextRequest, NextResponse } from 'next/server'
 import { findFirm, workTogether } from '@/lib/company-create'
 import { randomBytes } from 'node:crypto'
@@ -150,6 +151,12 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}))
 
   const name = String(body.name ?? '').trim()
+  // What kind of customer they are, where the form said (record 147). A
+  // value that is not one of the four is refused, never dropped.
+  const customerType = body.customerType == null || body.customerType === '' ? null : readCustomerType(body.customerType)
+  if (body.customerType != null && body.customerType !== '' && !customerType) {
+    return NextResponse.json({ error: { code: 'VALIDATION', message: 'Choose End Client, MSP, Prime Vendor or SI.', field: 'customerType' } }, { status: 422 })
+  }
   // The domain box, read as Add a company reads it (2026-11-15): an email
   // address gives its domain and the reply says so; anything else that
   // does not read as a domain is refused in a sentence, never dropped.
@@ -182,6 +189,7 @@ export async function POST(request: NextRequest) {
   // book (review, 2026-11-13).
   if (firm && firm.id !== companyId && (await workTogether(companyId, firm.id))) {
     await writeCustomerPosition(prisma, { me: companyId, otherId: firm.id, byId: caller.person.id })
+    await typeCustomer(companyId, firm.id, customerType)
     return NextResponse.json({
       data: {
         client: { id: firm.id, name: firm.name },
@@ -254,6 +262,7 @@ export async function POST(request: NextRequest) {
   // the register row (Partnership died of exactly this omission). One
   // function, the one Extend to Customer writes through.
   const msa = { id: (await writeCustomerPosition(prisma, { me: companyId, otherId: client.id, byId: caller.person.id })).msaId }
+  await typeCustomer(companyId, client.id, customerType)
   // What was typed is kept: the domain as this firm's own note (never the
   // claim column), and the entity type, only on this firm's own record
   // nobody has claimed, and only into an empty box.
@@ -526,4 +535,17 @@ async function freeSlug(name: string): Promise<string> {
     if (!taken) return slug
   }
   return `${base}-${randomBytes(3).toString('hex')}`
+}
+
+/**
+ * The customer type picked on the form, on the caller's own CLIENT row,
+ * only where nobody has said one yet: a type somebody already set is
+ * changed on the company's own page, never by adding it again.
+ */
+async function typeCustomer(me: string, otherId: string, customerType: CustomerType | null): Promise<void> {
+  if (!customerType) return
+  await prisma.counterparty.updateMany({
+    where: { companyId: me, otherCompanyId: otherId, relationship: 'CLIENT', customerType: null },
+    data: { customerType },
+  })
 }
