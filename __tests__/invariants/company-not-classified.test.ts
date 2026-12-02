@@ -466,8 +466,13 @@ describe('the Companies and Contacts screens draw the two facts apart', () => {
   })
 
   it('the same name twice is said beside the name with a way to open the one already there', () => {
-    expect(page).toContain("e.code === 'SAME_NAME_ON_YOUR_LIST'")
+    // D-007 moved Add company into components/inline-add: the code is read by alreadyOnYourList (rules.ts),
+    // the modal calls it on a refusal, and the sentence sits under the name field with "Open it".
+    expect(page).toContain("e.code !== 'SAME_NAME_ON_YOUR_LIST'")
+    expect(page).toContain('const already = alreadyOnYourList(e, form.name)')
+    expect(page).toContain("twin?.field === 'name'")
     expect(page).toContain('onOpenExisting(twin.id')
+    expect(page).toContain('onOpenExisting={')
   })
 
   it('the Companies page reads the list with the recorded companies, and no picker reads it that way', () => {
