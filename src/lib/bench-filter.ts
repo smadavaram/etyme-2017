@@ -530,7 +530,9 @@ export function benchStanding(o: { onBench: boolean | null; listingState: string
   // A live placement today, through any firm's line, reads placed whatever
   // her invitation's state (Pax, 2026-12-02; record 77). The listing itself
   // is only read here, never changed: her consent stays where she left it.
-  if (o.placed) return 'ON_A_PROJECT'
+  // The ruling is about a listing; the firm's own employee with no listing
+  // still reads employed here, as below.
+  if (o.placed && o.listingState != null) return 'ON_A_PROJECT'
   if (o.onBench === true) return 'ON_BENCH'
   if (o.listingState === 'INVITED') return 'ASKED'
   if (o.listingState === 'DECLINED') return 'SAID_NO'

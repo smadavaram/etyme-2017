@@ -395,7 +395,7 @@ export async function askOntoBench(o: BenchAskInput): Promise<BenchAskOutcome> {
         data: {
           companyId: firm.id,
           action: 'BENCH_LISTING_REQUESTED',
-          summary: askSummary({ door, personName: named, firm: firm.name, path, tier, mailOn: mailLeaves(), held: o.letter === false }),
+          summary: askSummary({ door, personName: named, firm: firm.name, path, tier, held: o.letter === false, mailOn: mailLeaves() }),
           reason:
             door === 'PUBLIC_PAGE'
               ? 'Join the bench on the public page: the bench’s own invitation, sent to the address the person gave, answered only from its link.'

@@ -35,6 +35,8 @@ vi.mock('@/app/api/today/reads', () => ({
   benchAt: vi.fn(async () => h.bench),
   // Today's own count of who was asked and has not answered (layer five, 14).
   askedAt: vi.fn(async () => (h.profiles ?? []).filter((p: Row) => p.listings?.[0]?.state === 'INVITED').length),
+  // Who is placed today through any firm's line (record 77); nobody here unless a case says so.
+  placedElsewhereToday: vi.fn(async () => new Set<string>()),
 }))
 vi.mock('@/lib/api-context', () => ({
   getCallerContext: vi.fn(async () => ({ caller: h.caller, error: null })),

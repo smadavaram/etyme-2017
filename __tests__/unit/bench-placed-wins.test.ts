@@ -26,4 +26,8 @@ describe('a live placement reads placed on Candidates', () => {
   it('internal staff on a placement still read internal staff, never placed or on the bench', () => {
     expect(benchStanding({ onBench: true, listingState: 'GRANTED', internal: true, placed: true })).toBe('INTERNAL_STAFF')
   })
+
+  it('the firm\'s own employee on a live placement with no bench listing still reads employed here', () => {
+    expect(benchStanding({ onBench: false, listingState: null, placed: true })).toBe('EMPLOYED')
+  })
 })
