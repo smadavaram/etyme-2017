@@ -78,7 +78,9 @@ describe('the letter from the Bench', () => {
   it('the letter carries no name and no rate', async () => {
     const out = (await preview('audience=ALL_CUSTOMERS')).body.data
     expect(out.letter).toContain('Spark, SQL: available now')
-    expect(out.letter).not.toMatch(/Asha|Rao|Dee|Golang|\$|90/)
+    // The rate is 90 an hour; test firm names carry a run stamp whose
+    // digits can contain "90", so the rate is matched as a whole number.
+    expect(out.letter).not.toMatch(/Asha|Rao|Dee|Golang|\$|\b90\b/)
   })
   it('the letter goes to firms only: the contact recorded at a customer', async () => {
     const out = (await preview('audience=ALL_CUSTOMERS')).body.data
