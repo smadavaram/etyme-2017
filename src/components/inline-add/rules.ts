@@ -129,11 +129,9 @@ export const INLINE_ADD: Record<InlineField, InlineAddSpec> = {
     choices: [],
     preset: null,
     customerRow: false,
-    // Pax answer 9: a consultant added mid-placement starts as Candidate
-    // with no email. POST /api/consultants requires an email and asks her
-    // onto the bench by letter (`askOntoBench`), so opening it here would
-    // send one. Live once supply gives that route a no-letter Candidate path.
-    waitsOn: 'POST /api/consultants has no way to record a Candidate without sending her the bench ask by email (etyme-supply).',
+    // Pax answer 9, live since supply's forPlacement path (5ed4060e4): she
+    // is recorded as a candidate on this firm's list and nobody is emailed.
+    waitsOn: null,
   },
 }
 
@@ -146,4 +144,57 @@ export function mayInlineAdd(field: InlineField, permissions: readonly string[])
 /** The field's options with the record just added, once, so it can be chosen. */
 export function withAdded<T extends { id: string; name: string }>(options: readonly T[], made: { id: string; name: string }, build: (m: { id: string; name: string }) => T): T[] {
   return options.some((o) => o.id === made.id) ? [...options] : [...options, build(made)]
+}
+
+/** An "already on your list" refusal, with the company's own name as the route gave it (never an empty one). */
+export function alreadyOnYourList(e: { code?: string; companyId?: string; company?: string; message?: string; field?: string }, typed: string): { id: string; name: string; says: string; field: 'name' | 'domain' } | null {
+  if ((e.code !== 'SAME_NAME_ON_YOUR_LIST' && e.code !== 'SAME_DOMAIN_ON_YOUR_LIST') || !e.companyId) return null
+  const name = (typeof e.company === 'string' && e.company.trim()) || typed.trim()
+  if (!name) return null
+  return { id: e.companyId, name, says: e.message ?? '', field: e.field === 'domain' ? 'domain' : 'name' }
+}
+
+// ── Consultant, added from the placement form (D-007 row 1) ────────────
+
+/** Said on the dialog before Save: nothing leaves. */
+export const NOBODY_EMAILED = 'Nobody is emailed. They are added to your Candidates and chosen here.'
+
+export interface InlineConsultantForm {
+  name: string
+  email: string
+  headline?: string
+  skills?: string
+  location?: string
+}
+
+/** The Add consultant body, with forPlacement so no letter leaves. Null with a sentence where Save cannot post. */
+export function inlineConsultantBody(f: InlineConsultantForm): { body: Record<string, unknown> } | { says: string } {
+  const name = f.name.trim()
+  const email = f.email.trim()
+  if (!name) return { says: 'A name, so somebody can be told who this is about.' }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { says: 'An email address, so they can be found again and never added twice.' }
+  const body: Record<string, unknown> = { name, email, forPlacement: true }
+  if (f.headline?.trim()) body.headline = f.headline.trim()
+  const skills = (f.skills ?? '').split(',').map((x) => x.trim()).filter(Boolean)
+  if (skills.length) body.skills = skills
+  if (f.location?.trim()) body.location = f.location.trim()
+  return { body }
+}
+
+/**
+ * What the route answered, read for the field: the person to choose, or
+ * the route's own sentence. A 201 is chosen; a 200 is chosen when the
+ * route says it found her on this firm's list (`found`), or asked her
+ * again on the record she has (`forPlacement`). Anything else is refused
+ * with what the route said.
+ */
+export function inlineConsultantAnswer(status: number, body: any): { chosen: { id: string; profileId: string; name: string; says: string } } | { says: string } {
+  const c = body?.data?.consultant
+  const ok = status === 201 || (status === 200 && (body?.data?.found === true || body?.data?.forPlacement === true))
+  // The placement field is keyed by the person (POST /api/contracts takes
+  // personId), so the person's id is what is chosen; the profile id rides along.
+  const personId = c?.personId ?? c?.person?.id
+  if (ok && c?.id && personId) return { chosen: { id: personId, profileId: c.id, name: c.person?.name ?? '', says: body.data.message ?? '' } }
+  const says = body?.error?.message
+  return { says: typeof says === 'string' && says ? says : 'They were not added. Please try again.' }
 }

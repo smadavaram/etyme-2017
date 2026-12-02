@@ -12,7 +12,7 @@ import { useState } from 'react'
 import { refusalSentence } from '@/lib/refusal-words'
 import { NEVER_EMAILS } from '@/lib/counterparty'
 import { Select } from '@/components/ui'
-import { ADD_AS, ADD_POSITIONS, CHOOSE_CUSTOMER_TYPE, addCompanyRequest, type AddPosition } from './rules'
+import { ADD_AS, ADD_POSITIONS, CHOOSE_CUSTOMER_TYPE, addCompanyRequest, alreadyOnYourList, type AddPosition } from './rules'
 
 export { ADD_AS, ADD_POSITIONS, type AddPosition }
 
@@ -21,8 +21,8 @@ export function AddCompanyModal({ onClose, onCreated, onOpenExisting, choices = 
   onClose: () => void
   /** What the route said, and the company it wrote or linked, where it gave one. */
   onCreated: (msg: string, made?: { id: string; name: string }) => void
-  /** Open a company already on this firm's list, by its id (inline: select it). */
-  onOpenExisting: (companyId: string, typedName?: string) => void
+  /** Open a company already on this firm's list, by its id and its name as the route gave it (inline: select it). */
+  onOpenExisting: (companyId: string, name: string) => void
   /** The answers "What are they to you?" offers. Inline, the field the + Add sits on narrows it (D-007). */
   choices?: readonly AddPosition[]
   /** The answer it opens on; null where the person must choose before saving (a bill-to customer, Pax answer 8). */
@@ -66,7 +66,7 @@ export function AddCompanyModal({ onClose, onCreated, onOpenExisting, choices = 
   const [error, setError] = useState<string | null>(null)
   // The same name on this firm's own list: said beside the name, with the
   // one already there to open (founder, 2026-11-12).
-  const [twin, setTwin] = useState<{ id: string; says: string; field: 'name' | 'domain' } | null>(null)
+  const [twin, setTwin] = useState<{ id: string; name: string; says: string; field: 'name' | 'domain' } | null>(null)
   // A refusal about the domain is drawn at the Domain box, beside the
   // Etyme address box, so the next box to fill is the one in front of her
   // (walk, 2026-11-15).
@@ -134,8 +134,9 @@ export function AddCompanyModal({ onClose, onCreated, onOpenExisting, choices = 
         // ran.
         const body = await res.json().catch(() => ({}) as any)
         const e = body.error ?? {}
-        if ((e.code === 'SAME_NAME_ON_YOUR_LIST' || e.code === 'SAME_DOMAIN_ON_YOUR_LIST') && e.companyId) {
-          setTwin({ id: e.companyId, says: e.message, field: e.field === 'domain' ? 'domain' : 'name' })
+        const already = alreadyOnYourList(e, form.name)
+        if (already) {
+          setTwin(already)
           return
         }
         if (e.field === 'domain' && e.code !== 'ALREADY_ON_ETYME' && e.code !== 'ALREADY_HERE') {
@@ -225,7 +226,7 @@ export function AddCompanyModal({ onClose, onCreated, onOpenExisting, choices = 
             {twin?.field === 'name' && (
               <p className="mt-1 text-[12px] text-etyme-attention">
                 {twin.says}{' '}
-                <button type="button" className="underline text-etyme-action" onClick={() => { onOpenExisting(twin.id, form.name.trim()); onClose() }}>
+                <button type="button" className="underline text-etyme-action" onClick={() => { onOpenExisting(twin.id, twin.name); onClose() }}>
                   Open it
                 </button>
               </p>
@@ -328,7 +329,7 @@ export function AddCompanyModal({ onClose, onCreated, onOpenExisting, choices = 
               {twin?.field === 'domain' && (
                 <p className="mt-1 text-[12px] text-etyme-attention">
                   {twin.says}{' '}
-                  <button type="button" className="underline text-etyme-action" onClick={() => { onOpenExisting(twin.id, form.name.trim()); onClose() }}>
+                  <button type="button" className="underline text-etyme-action" onClick={() => { onOpenExisting(twin.id, twin.name); onClose() }}>
                     Open it
                   </button>
                 </p>

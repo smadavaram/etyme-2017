@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { INLINE_ADD, ADD_AS, CHOOSE_CUSTOMER_TYPE, addCompanyRequest, mayInlineAdd, withAdded, type AddCompanyTyped, type InlineField } from '@/components/inline-add/rules'
+import { INLINE_ADD, ADD_AS, CHOOSE_CUSTOMER_TYPE, addCompanyRequest, mayInlineAdd, withAdded, inlineConsultantBody, inlineConsultantAnswer, alreadyOnYourList, NOBODY_EMAILED, type AddCompanyTyped, type InlineField } from '@/components/inline-add/rules'
 import { mayAddCompany, readTypedDomain } from '@/lib/counterparty'
 import { mayList } from '@/lib/off-system'
 import { readCustomerType, supplierDirectionRefused } from '@/lib/counterparty/chain'
@@ -124,9 +124,47 @@ describe('the classification the field implies is carried into the dialog', () =
 })
 
 describe('a consultant added from a placement', () => {
-  it('waits on supply, because the Add consultant route emails her the bench ask and a consultant added here starts as Candidate with nothing sent', () => {
-    expect(INLINE_ADD.CONSULTANT.waitsOn).toMatch(/etyme-supply/)
-    expect(mayInlineAdd('CONSULTANT', ['*'])).toBe(false)
+  const consultantDialog = read('src/components/inline-add/add-consultant.tsx')
+
+  it('a consultant added inline is chosen on the field and nobody is emailed', () => {
+    expect(INLINE_ADD.CONSULTANT.waitsOn).toBeNull()
+    const built = inlineConsultantBody({ name: ' Priya Raman ', email: 'priya@mail.example', skills: 'Spark, dbt' })
+    expect('body' in built && built.body).toEqual({ name: 'Priya Raman', email: 'priya@mail.example', skills: ['Spark', 'dbt'], forPlacement: true })
+    expect(consultantDialog).toContain("fetch('/api/consultants'")
+    expect(consultantDialog).toContain('{NOBODY_EMAILED}')
+    expect(NOBODY_EMAILED).toMatch(/^Nobody is emailed\./)
+    const out = inlineConsultantAnswer(201, { data: { consultant: { id: 'prof-1', personId: 'per-1', person: { id: 'per-1', name: 'Priya Raman' } }, message: 'Priya Raman is on your Candidates.' } })
+    expect(out).toEqual({ chosen: { id: 'per-1', profileId: 'prof-1', name: 'Priya Raman', says: 'Priya Raman is on your Candidates.' } })
+  })
+
+  it('a consultant cannot be added inline without a name and an email, said in a sentence before anything is sent', () => {
+    expect(inlineConsultantBody({ name: '', email: 'a@b.example' })).toHaveProperty('says')
+    expect(inlineConsultantBody({ name: 'Priya', email: '' })).toHaveProperty('says')
+  })
+
+  it('a person already on the firm’s list is chosen, never added twice', () => {
+    const out = inlineConsultantAnswer(200, { data: { found: true, forPlacement: true, consultant: { id: 'prof-9', personId: 'per-9', person: { id: 'per-9', name: 'Maya Brooks' } }, message: 'Maya Brooks is already on your list.' } })
+    expect('chosen' in out && out.chosen.id).toBe('per-9')
+  })
+
+  it('a no she gave shows the route’s own sentence and chooses nobody', () => {
+    const says = 'Maya Brooks said no to your bench. Her answer stands.'
+    expect(inlineConsultantAnswer(409, { error: { code: 'SAID_NO', message: says } })).toEqual({ says })
+  })
+
+  it('+ Add on Consultant needs what the consultants route asks: consultants.write', () => {
+    expect(mayInlineAdd('CONSULTANT', ['consultants.write'])).toBe(true)
+    expect(mayInlineAdd('CONSULTANT', ['assignments.write'])).toBe(false)
+  })
+})
+
+describe('a company already on your list comes back with its name', () => {
+  it('an "already on your list" company comes back with the name the route gave, never an empty one', () => {
+    expect(alreadyOnYourList({ code: 'SAME_NAME_ON_YOUR_LIST', companyId: 'c1', company: 'Ashgrove Mills', message: 'On your list.', field: 'name' }, ''))
+      .toEqual({ id: 'c1', name: 'Ashgrove Mills', says: 'On your list.', field: 'name' })
+    expect(alreadyOnYourList({ code: 'SAME_DOMAIN_ON_YOUR_LIST', companyId: 'c1', company: 'Ashgrove Mills', field: 'domain' }, 'ashgrove')?.name).toBe('Ashgrove Mills')
+    expect(alreadyOnYourList({ code: 'VALIDATION' }, 'x')).toBeNull()
+    expect(form).toContain('onOpenExisting(twin.id, twin.name)')
   })
 })
 

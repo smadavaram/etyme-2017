@@ -12,6 +12,7 @@
 
 import { useState } from 'react'
 import { AddCompanyModal } from './add-company'
+import { AddConsultantInline } from './add-consultant'
 import { INLINE_ADD, mayInlineAdd, type InlineField } from './rules'
 
 export { INLINE_ADD, mayInlineAdd, withAdded, type InlineField } from './rules'
@@ -39,7 +40,10 @@ export function InlineAdd({ field, permissions, onAdded, label = '+ Add' }: {
       <button type="button" onClick={() => setOpen(true)} className="text-[12px] font-semibold text-etyme-action hover:underline">
         {label}
       </button>
-      {open && (
+      {open && field === 'CONSULTANT' && (
+        <AddConsultantInline onClose={() => setOpen(false)} onChosen={(made) => onAdded(made)} />
+      )}
+      {open && field !== 'CONSULTANT' && (
         <AddCompanyModal
           title={spec.form}
           layer="z-[60]"
@@ -49,7 +53,7 @@ export function InlineAdd({ field, permissions, onAdded, label = '+ Add' }: {
           onClose={() => setOpen(false)}
           onCreated={(says, made) => { if (made) onAdded({ ...made, says }) }}
           // Already on this firm's list: choose that one.
-          onOpenExisting={(id, typedName) => onAdded({ id, name: typedName ?? '', says: '' })}
+          onOpenExisting={(id, name) => onAdded({ id, name, says: '' })}
         />
       )}
     </>
