@@ -6,6 +6,9 @@ import { prisma } from '@/lib/db'
 import { senderStatus, emailSender } from '@/lib/senders'
 import { signInDoors, signInLine, emailLinkDoorOn } from '@/lib/readiness'
 import { teamsFacts } from '@/lib/readiness-facts'
+import { walkDoorToLesson } from '@/lib/public-site/door-to-lesson'
+import { courseEntryHref } from '@/lib/plugin-host'
+import { appUrl } from '@/lib/app-url'
 
 /**
  * GET /api/health — is this deployment actually working
@@ -25,7 +28,7 @@ import { teamsFacts } from '@/lib/readiness-facts'
  * It also counts nothing sensitive. Whether the tables exist is fair;
  * how many customers are in them is not.
  */
-export async function GET() {
+export async function GET(request?: Request) {
   const started = Date.now()
 
   // Named, never valued. Somebody reading this should be able to tell
@@ -105,6 +108,21 @@ export async function GET() {
 
   const ok = database.ok && configured.NEXTAUTH_SECRET
 
+  // The free course's signed-out walk: /learnai, a track, its first lesson
+  // (etyme-market, lib/public-site/door-to-lesson). GET only, no cookie, no
+  // write, no personal data. Reported, never part of `ok`: a closed course
+  // does not make the deployment unhealthy, and it must still be seen.
+  // One deadline for the whole walk (4s), shared by every page it reads, and
+  // a race beside it, so a slow or hung course can never make health hang.
+  const learnDeadline = AbortSignal.timeout(4000)
+  const learnDoor = await Promise.race([
+    walkDoorToLesson(async (url) => {
+      const r = await fetch(url, { cache: 'no-store', signal: learnDeadline })
+      return { status: r.status, text: await r.text() }
+    }, new URL(request?.url ?? appUrl()).origin, courseEntryHref(appUrl(), process.env.NEXT_PUBLIC_PLATFORM_HOST ?? 'etyme.com')),
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error('it took longer than 4 seconds')), 4500)),
+  ]).catch((e) => ({ ok: false, steps: [], says: `The door-to-lesson check could not run: ${String(e?.message ?? e)}.` }))
+
   return NextResponse.json(
     {
       data: {
@@ -144,6 +162,7 @@ export async function GET() {
         // one it supports (lib/model-ids). Read without calling the provider.
         // The allowance in force: the Superadmin screen first, the environment
         // second; with no database, the environment alone.
+        learnDoor,
         model: modelHealth(process.env, database.ok ? await currentAllowanceLimits() : undefined),
         // "Working" was the whole answer on a site nobody outside could
         // sign in to. The machine being up is one fact; whether a real
