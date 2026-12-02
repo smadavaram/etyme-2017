@@ -6,6 +6,9 @@ import { readJson, isRefusal } from '@/lib/read-response'
 import { Field, Input, Select, Textarea, SubmitButton, FormMessage } from '@/components/ui/form'
 import { Panel } from '@/components/ui'
 import { ageWords, openBody, stateWords, type OpenTyped } from '@/lib/decision-queue'
+import { InlineAdd } from '@/components/inline-add'
+import { useSession } from '@/components/session-provider'
+import { mayAddCompanyToDecision } from './company-add'
 
 /**
  * The decision queue (record 107, A2): the firm's decisions, oldest first,
@@ -128,6 +131,9 @@ function OpenDecisionForm({ data, onOpened }: { data: QueueData; onOpened: () =>
   const [choices, setChoices] = useState<{ id: string; name: string }[]>([])
   const [names, setNames] = useState<Record<string, string>>({})
   const hasEntities = data.entities.length > 1
+  const { permissions } = useSession()
+  const [reread, setReread] = useState(0)
+  const mayAddCompany = mayAddCompanyToDecision({ linkType, mayOpen: data.mayOpen, permissions: permissions ?? [] })
 
   useEffect(() => {
     if (!linkType) { setChoices([]); return }
@@ -137,10 +143,10 @@ function OpenDecisionForm({ data, onOpened }: { data: QueueData; onOpened: () =>
       .then((b) => { if (!gone) setChoices(b.data.records) })
       .catch((e) => { if (!gone) setErr(e.message) })
     return () => { gone = true }
-  }, [linkType, linkQuery])
+  }, [linkType, linkQuery, reread])
 
-  function addLink(recordId: string) {
-    const r = choices.find((c) => c.id === recordId)
+  function addLink(recordId: string, made?: { id: string; name: string }) {
+    const r = made ?? choices.find((c) => c.id === recordId)
     if (!r || f.proofLinks.some((l) => l.recordType === linkType && l.recordId === recordId)) return
     setF({ ...f, proofLinks: [...f.proofLinks, { recordType: linkType, recordId }] })
     setNames({ ...names, [`${linkType}:${recordId}`]: r.name })
@@ -213,6 +219,12 @@ function OpenDecisionForm({ data, onOpened }: { data: QueueData; onOpened: () =>
                 {choices.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </Select>
             </div>
+            {mayAddCompany && (
+              <div className="mt-2">
+                <InlineAdd field="ANY_COMPANY" permissions={permissions ?? []} allowed={mayAddCompany}
+                  onAdded={(made) => { setLinkQuery(''); setReread((n) => n + 1); addLink(made.id, made) }} />
+              </div>
+            )}
           </div>
           {err && <FormMessage tone="error">{err}</FormMessage>}
           {note && <FormMessage tone="ok">{note}</FormMessage>}
