@@ -7,6 +7,7 @@ import {
   type SwitchRow,
 } from '@/lib/bench-holiday-switch'
 import { benchPayDesk } from '../desk'
+import { internalStaffAt } from '@/app/api/bench/internal-staff'
 
 /**
  * GET  /api/settings/bench/people[?personId=a,b] — the holiday switch in force per person
@@ -136,6 +137,22 @@ export async function POST(request: NextRequest) {
     })
     return NextResponse.json(
       { error: { code: 'NOT_ON_OUR_BENCH', message: notOnBenchSays(companyName) } },
+      { status: 403 }
+    )
+  }
+
+  // Internal staff are never on the bench (D-004), so holiday pay on the
+  // bench is not theirs to turn.
+  if ((await internalStaffAt(companyId, [subject.id], new Date())).has(subject.id)) {
+    await recordRefusal([subject.id], {
+      actorPersonId: caller.person.id,
+      actorCompanyId: companyId,
+      action: 'PAYROLL_VIEW',
+      allowed: false,
+      reason: 'Internal staff, never on the bench',
+    })
+    return NextResponse.json(
+      { error: { code: 'INTERNAL_STAFF', message: `${subject.name} is internal staff at ${companyName}, never on the bench, so holiday pay on the bench does not apply.` } },
       { status: 403 }
     )
   }

@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db'
 import { LIVE_STATES } from '@/lib/bench-filter'
 import { releasing, type RollingOff } from '@/lib/releasing-soon'
 import { benchSpell } from '@/lib/bench-profit'
+import { internalStaffAt } from '@/app/api/bench/internal-staff'
 import { loadBook } from '@/app/api/ar/book'
 import { isSent } from '@/lib/money/bill-state'
 
@@ -178,17 +179,20 @@ export async function benchAt(companyId: string, now: Date): Promise<BenchRow[]>
   if (names.size === 0) return []
 
   const people = [...names.keys()]
-  const [lines, elsewhere] = await Promise.all([
+  const [lines, elsewhere, internal] = await Promise.all([
     prisma.sellContract.findMany({
       where: { companyId, personId: { in: people }, state: { in: LIVE_OR_PAPERED } },
       select: { id: true, personId: true, state: true, startDate: true, endDate: true },
     }),
     placedElsewhereToday(companyId, people, now),
+    // Internal staff never sit on the bench (D-004): the one bench count
+    // Today, Candidates, Bench and Ask Etyme read leaves them out here.
+    internalStaffAt(companyId, people, now),
   ])
 
   const out: BenchRow[] = []
   for (const [personId, name] of names) {
-    if (elsewhere.has(personId)) continue
+    if (elsewhere.has(personId) || internal.has(personId)) continue
     const spell = benchSpell({
       joinedBench: joined.get(personId) ?? null,
       lines: lines.filter((l) => l.personId === personId).flatMap((l) => benchSpan(l) ?? []),

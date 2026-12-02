@@ -452,8 +452,17 @@ model Context {
   /// rather than typed where an org unit already answers it.
   teamPersonIds String[]
   grantedById   String?
-  grantedAt     DateTime  @default(now())
-  revokedAt     DateTime?
+
+  /// Internal staff (D-004, ruling 2026-12-01): the Owner's set or unset on
+  /// this seat. Null reads the default (`isInternalStaff` in lib/bench-filter:
+  /// a seat with work beyond its own week and no project line here). True or
+  /// false is the Owner's word and wins. Written only by
+  /// POST /api/settings/bench/internal-staff, with a ledger row per change.
+  internalStaff        Boolean?
+  internalStaffSetById String?
+  internalStaffSetAt   DateTime?
+  grantedAt            DateTime  @default(now())
+  revokedAt            DateTime?
 
   // Access ends by default. Null means it genuinely does not — permitted
   // for read-only, argued for otherwise. Renewing is a click; forgetting is
@@ -504,6 +513,7 @@ model Context {
   @@index([roleId])
   @@index([orgUnitId])
   @@index([externalIdentityId])
+  @@index([internalStaffSetById])
 }
 
 enum ContextType {

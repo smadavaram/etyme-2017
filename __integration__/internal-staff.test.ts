@@ -3,6 +3,8 @@ import { prisma, as, req, json, freshWorld } from './harness'
 import { GET as bench } from '@/app/api/bench/route'
 import { GET as consultants } from '@/app/api/consultants/route'
 import { internalStaffAt } from '@/app/api/bench/internal-staff'
+import { POST as markInternal } from '@/app/api/settings/bench/internal-staff/route'
+import { POST as turnHoliday } from '@/app/api/settings/bench/people/route'
 
 /**
  * D-004, the proof case (ruling of 2026-12-01). A made-up firm whose bench
@@ -91,7 +93,7 @@ describe('Internal staff never sit on the bench (D-004)', () => {
     expect(ids).toContain(consented)
   })
 
-  it.skip('the bench count leaves internal staff out, and counts the engineer who came off a project (waits on benchAt reading internalStaffAt, the architect’s file)', async () => {
+  it('the bench count leaves internal staff out, and counts the engineer who came off a project', async () => {
     as(OWNER)
     const b = await json(await bench(req('GET', '/api/bench?scope=company')))
     expect(b.body.data.totals.onBench).toBe(2)
@@ -104,5 +106,52 @@ describe('Internal staff never sit on the bench (D-004)', () => {
     const byPerson = new Map(c.body.data.map((r: { personId: string; standing: string | null }) => [r.personId, r.standing]))
     for (const id of staff) expect(byPerson.get(id)).toBe('INTERNAL_STAFF')
     expect(byPerson.get(consented)).toBe('ON_BENCH')
+  })
+
+  it('the Owner marks a role account as internal staff, and one ledger row names the person, the change, who made it and when', async () => {
+    as(OWNER)
+    const r = await json(await markInternal(req('POST', '/api/settings/bench/internal-staff', { personId: staff[1], internal: true })))
+    expect(r.status, JSON.stringify(r.body)).toBe(200)
+    expect(r.body.data.message).toMatch(/is internal staff, set by Dalia Moreno\./)
+    const rows = await prisma.automationLog.findMany({ where: { companyId: firm, action: 'INTERNAL_STAFF_MARKED' } })
+    expect(rows).toHaveLength(1)
+    expect(rows[0].summary).toMatch(/^Dalia Moreno marked as internal staff accounts \(role account\) on \d{4}-\d{2}-\d{2}$/)
+    expect(rows[0].reversible).toBe(true)
+    const seat = await prisma.context.findFirstOrThrow({ where: { companyId: firm, personId: staff[1] } })
+    expect(seat).toMatchObject({ internalStaff: true, internalStaffSetById: staff[0] })
+    expect(seat.internalStaffSetAt).not.toBeNull()
+  })
+
+  // Waits on etyme-supply: internalStaffAt must read Context.internalStaff.
+  it.skip('the Owner marks the firm’s own engineer as internal staff, and the bench count drops by one, then the undo puts her back (waits on internalStaffAt reading the mark, etyme-supply’s file)', async () => {
+    as(OWNER)
+    const r = await json(await markInternal(req('POST', '/api/settings/bench/internal-staff', { personId: cameOff, internal: true })))
+    expect(r.status, JSON.stringify(r.body)).toBe(200)
+    expect((await json(await bench(req('GET', '/api/bench?scope=company')))).body.data.totals.onBench).toBe(1)
+    await markInternal(req('POST', '/api/settings/bench/internal-staff', { personId: cameOff, internal: null }))
+    expect((await json(await bench(req('GET', '/api/bench?scope=company')))).body.data.totals.onBench).toBe(2)
+  })
+
+  it('an admin who is not the Owner is refused in a sentence, and the refusal is logged before it is sent', async () => {
+    as(`ruben.ashby@${DOMAIN}`)
+    const r = await json(await markInternal(req('POST', '/api/settings/bench/internal-staff', { personId: consented, internal: true })))
+    expect(r.status).toBe(403)
+    expect(r.body.error.message).toBe('Only the Owner, or an admin the Owner chose, marks somebody as internal staff.')
+    const logged = await prisma.accessLog.findFirst({ where: { subjectId: consented, allowed: false } })
+    expect(logged).not.toBeNull()
+  })
+
+  it('somebody with no seat at the firm cannot be marked as internal staff', async () => {
+    as(OWNER)
+    const r = await json(await markInternal(req('POST', '/api/settings/bench/internal-staff', { personId: consented, internal: true })))
+    expect(r.status).toBe(409)
+    expect(r.body.error.message).toBe('Noor Haddad holds no seat at Pellwood Staffing, so they cannot be internal staff here.')
+  })
+
+  it('holiday pay on the bench refuses internal staff in a sentence', async () => {
+    as(OWNER)
+    const r = await json(await turnHoliday(req('POST', '/api/settings/bench/people', { personId: staff[1], paid: true })))
+    expect(r.status).toBe(403)
+    expect(r.body.error.message).toMatch(/is internal staff at Pellwood Staffing, never on the bench, so holiday pay on the bench does not apply\.$/)
   })
 })
