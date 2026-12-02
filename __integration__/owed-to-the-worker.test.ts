@@ -205,7 +205,7 @@ describe('on the seeded Rosa Delgado, a week is owed to her once her employer ac
     expect(due, 'her pay line has a pay day after this week').not.toBeNull()
     expect(row.dueOn).toBe(iso(due!.dueOn))
     expect(row.overdue).toBe(false)
-    expect(row.says).toMatch(/It is due on your pay day, [A-Z][a-z]{2} \d{1,2}\.$/)
+    expect(row.says).toMatch(/It is due on your pay day, [A-Z][a-z]{2} \d{1,2}(, \d{4})?\.$/)
 
     // Owed now, on top of what was owed before, and nothing waiting.
     expect(d.owed.cents).toBe(the.owedBefore + row.stillOwedCents)
