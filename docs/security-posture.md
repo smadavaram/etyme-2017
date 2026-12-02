@@ -494,9 +494,9 @@ Recomputed from the module on 2026-12-02:
 
 | | Count |
 |---|---|
-| Actions named in the automation log | **269** |
+| Actions named in the automation log | **270** |
 | Unprompted — the system did it and nobody asked | **42** |
-| Enforcement — the system decided what a person was allowed to do | **16** |
+| Enforcement — the system decided what a person was allowed to do | **17** |
 | Attributed — a person did it and the row is the record | **211** |
 
 **The finding is the last row.** Most of what sits in an automation log

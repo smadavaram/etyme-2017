@@ -408,6 +408,13 @@ const ENFORCEMENT: Record<string, { outcome: Outcome; basis: Basis; says: string
     basis: 'RULE',
     says: 'An outreach letter in a batch was stopped before it was sent, because the company no longer holds the place the batch was raised for, or the letter was removed or the batch cancelled. Nothing was sent. It stays out of that batch; a new batch asks again.',
   },
+  // A check-in to a company gone quiet is stopped before it leaves where the
+  // company lost its place since the yes, or is marked End client only (D-009).
+  CHECK_IN_NOT_SENT: {
+    outcome: 'BLOCK',
+    basis: 'RULE',
+    says: 'A check-in letter to a company gone quiet was stopped before it was sent, because the company is no longer on that side of the firm or is marked End client only. Nothing was sent. A new check-in asks again.',
+  },
   AWARD_BLOCKED: {
     outcome: 'BLOCK',
     basis: 'RULE',

@@ -29,6 +29,8 @@ import { unsubscribeUrlFor } from '@/lib/notify/outreach-optout'
 import { baseUrl } from '@/lib/signed-link'
 import { AGENT_HELD_AS, type AgentContext } from './runner'
 import { runSkill } from '@/lib/skills/runner'
+import { positionsFor, firmClassOf } from '@/app/api/companies/positions'
+import { membershipRefusal } from '@/lib/outreach/membership'
 import type { CensusRow, Side } from './census-rules'
 import { TASK_RECORD, approvalOf, closeTask, outreachPause, proposeTask } from './tasks'
 import {
@@ -37,6 +39,7 @@ import {
 } from './dormant-outreach-rules'
 
 const OPEN = ['PROPOSED', 'APPROVED', 'RUNNING'] as const
+
 
 /** The firm's postal address as one line (legal, else billing); null where none is recorded. */
 async function postalOf(companyId: string): Promise<string | null> {
@@ -172,6 +175,24 @@ export async function walkOutreach(ctx: AgentContext, rows: () => Promise<readon
     census ??= await rows()
     const row = census.find((r) => r.key === `${side}:${contact.atCompanyId}`)
     if (!row || row.standing !== 'DORMANT') { await stop('The company has work with the firm again, or is no longer on its register, so the check-in is stopped.'); continue }
+    // The company may have lost its place since the yes: no longer on this side
+    // of the firm, or marked End client only (D-009, record 147). Asked before
+    // the send, by the same reader the batch sender uses.
+    const at = await prisma.company.findUnique({ where: { id: contact.atCompanyId }, select: { id: true, kind: true, claimedAt: true, listedById: true } })
+    const held = at ? (await positionsFor(companyId, [at])).get(at.id) : undefined
+    const lost = membershipRefusal({ side, positions: held?.positions ?? [], firmClass: at ? await firmClassOf(companyId, at.id) : null, companyName: row.name })
+    if (lost) {
+      await stop(lost.says)
+      await prisma.automationLog.create({
+        data: {
+          companyId, action: 'CHECK_IN_NOT_SENT', summary: `The check-in letter to ${contact.name} at ${row.name} was not sent. ${lost.says}`,
+          reason: 'A check-in goes only to a company that still holds the place it was drafted for. The task is stopped for good; a new check-in asks again.',
+          payload: { agentTaskId: task.id, contactId: contact.id, atCompanyId: contact.atCompanyId, stoppedReason: lost.reason },
+          reversible: false,
+        },
+      })
+      continue
+    }
     const postal = await postalOf(companyId)
     const url = unsubscribeUrlFor(contact.id)
     if (!postal) { await stop('The firm has no postal address on record, and every letter must carry one. Add it in Settings, then send the check-in yourself.'); continue }
