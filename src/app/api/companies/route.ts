@@ -219,10 +219,10 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: { code: 'ALREADY_ON_ETYME', message: says, relationship: as } }, { status: 409 })
       }
       // End client only, on the caller's own record (record 147).
-      const endClientOnly = as === 'SUPPLIER' ? supplierDirectionRefused(await firmClassOf(mine.id, firm.id), firm.name) : null
-      if (endClientOnly) {
-        await refusedFound(seatedCaller, firm.id, endClientOnly)
-        return NextResponse.json({ error: { code: 'END_CLIENT_ONLY', message: endClientOnly, field: 'relationship' } }, { status: 409 })
+      const onlyAboveUs = as === 'SUPPLIER' ? supplierDirectionRefused(await firmClassOf(mine.id, firm.id), firm.name) : null
+      if (onlyAboveUs) {
+        await refusedFound(seatedCaller, firm.id, onlyAboveUs)
+        return NextResponse.json({ error: { code: 'END_CLIENT_ONLY', message: onlyAboveUs, field: 'relationship' } }, { status: 409 })
       }
       await prisma.counterparty.upsert({
         where: { companyId_otherCompanyId_relationship: { companyId: mine.id, otherCompanyId: firm.id, relationship: as } },

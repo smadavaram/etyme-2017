@@ -197,8 +197,8 @@ export async function POST(request: NextRequest, { params }: Params) {
   })
   if (!verdict.ok) return refuse(caller, other.id, verdict.status, verdict.code, verdict.says, verdict.field)
   // End client only (record 147): refused in a sentence, logged first.
-  const endClientOnly = verdict.as === 'SUPPLIER' ? supplierDirectionRefused(await firmClassOf(me.id, other.id), other.name) : null
-  if (endClientOnly) return refuse(caller, other.id, 409, 'END_CLIENT_ONLY', endClientOnly, 'as')
+  const onlyAboveUs = verdict.as === 'SUPPLIER' ? supplierDirectionRefused(await firmClassOf(me.id, other.id), other.name) : null
+  if (onlyAboveUs) return refuse(caller, other.id, 409, 'END_CLIENT_ONLY', onlyAboveUs, 'as')
 
   if (!verdict.already) {
     await prisma.$transaction(async (tx) => {

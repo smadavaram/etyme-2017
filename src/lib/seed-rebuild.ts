@@ -96,6 +96,7 @@ export const DELETE_ORDER = [
   'OutreachLetter', 'AgentTask', 'AgentSwitch',
   // A plugin switch (record 120) names the firm; the person who set it is by id alone.
   'PluginSwitch',
+  'PartyGap', 'PartyRecord',
   'TenantModelRoute',
   // The Owner's own targets name the firm and the person who set them (records 123, 125).
   'SkillTarget',
@@ -265,6 +266,7 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'AffiliateAttribution.recordedByPersonId': { as: 'RECORD' },
   'AffiliateAttributionCorrection.attributionId': { as: 'RECORD' },
   'AffiliateAttributionCorrection.tenantCompanyId': { as: 'RECORD' },
+  'Context.internalStaffSetById': { as: 'RECORD' },
   'AffiliateAttributionCorrection.fromAffiliateId': { as: 'RECORD' },
   'AffiliateAttributionCorrection.toAffiliateId': { as: 'RECORD' },
   'AffiliateAttributionCorrection.correctedByPersonId': { as: 'RECORD' },
