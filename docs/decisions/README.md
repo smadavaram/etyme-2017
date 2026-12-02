@@ -164,3 +164,4 @@ built, every release check, every walk and every deploy.
 | 146 | The CLAUDE.md word cap is raised to 17,000 — 2026-11-30 | 158 | [146-claude-md-cap-raised-to-17000-2026-11-30.md](146-claude-md-cap-raised-to-17000-2026-11-30.md) |
 | 147 | One chain-position field, End client only, and a party's objective — 2026-12-01 | 505 | [147-one-chain-position-field-2026-12-01.md](147-one-chain-position-field-2026-12-01.md) |
 | 148 | Ask Etyme's routing: the open provider signed out, the US provider for tenants — 2026-12-02 | 461 | [148-ask-etyme-routing-open-provider-signed-out-us-provider-for-tenants-2026-12-02.md](148-ask-etyme-routing-open-provider-signed-out-us-provider-for-tenants-2026-12-02.md) |
+| 149 | The home page shows Tapin's own counts, never an invented company — 2026-12-02 | 221 | [149-home-page-shows-tapin-counts-not-corvane-2026-12-02.md](149-home-page-shows-tapin-counts-not-corvane-2026-12-02.md) |

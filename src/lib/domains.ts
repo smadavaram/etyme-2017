@@ -362,6 +362,8 @@ export const DOMAINS: Domain[] = [
     l2: ['L2.1.4', 'L2.7.5'],
     owns: [
       'lib/positioning', 'lib/site-voice', 'lib/public-site', 'lib/distribution',
+      // The public-page drawings the founder approves before a page is built.
+      'prototypes/',
       'app/page', 'app/site', 'app/c', 'app/api/c',
       // The census as a door: what you get, what you send, the template
       // to download, the agreement to read, the form, and the

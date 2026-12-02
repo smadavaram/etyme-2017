@@ -146,16 +146,18 @@ Full text → 03, 11, 36, 37, 59, 62, 63.
   retest; the signed-in home is the decision queue (→ 108). The badge reads "Enterprise
   contingent workforce management." Light only. "Free" appears only in
   the hero offer, the price section and the Start free buttons. The
-  standard footer. Sample figures are the seed's, labeled "Demo — not a
-  customer". The three chat doors are named; one not built says "Not
-  live yet". The price lines are his words and no agent adds a number.
+  standard footer. The Ask Etyme sample is Tapin's own record, counts
+  only, read from the database at render (Sharath, 2026-12-02 → 149):
+  "Tapin, a staffing firm that runs on Etyme", never a name, rate or
+  client; no tenant reads "sample not available", never a stand-in. The
+  three chat doors are named; Teams, built and unconnected, reads "Ready,
+  not yet in use" (Pax, 2026-12-02); one not built says "Not live yet". The price lines are his words and no agent adds a number.
   Never on the page: a size range, or a hint that Etyme pays invoices
   on its own. Page analytics runs on public marketing pages only.
-- **The home page's figures are one sample company at a real buyer's
-  scale** (2026-11-13): Corvane Packaging, about $43 million a year,
-  every figure read from the seed. What is called held is the invoice;
-  the dollar figure beside it is what it bills over the signed hours.
-  The home page alone says "supplier invoice".
+- **The home page shows no invented company** (Sharath, 2026-12-02 →
+  149): the Corvane sample is removed from every public page; the seed
+  keeps Corvane for the signed-in demo and tests. The home page alone
+  says "supplier invoice".
 - **Every party's page converts and can be found** (2026-11-13). The
   home page still speaks to the client. Every other party's page takes
   its shape and brand, sells that party its own next step, and is
