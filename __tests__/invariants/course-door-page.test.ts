@@ -50,7 +50,7 @@ describe('the free training door: what are you', () => {
   })
 })
 
-describe('the free training door: lead capture and the paused course', () => {
+describe('the free training door: lead capture', () => {
   it('the form sends to the course door route and no other', () => {
     const form = read(`${DIR}/door-form.tsx`)
     expect(COURSE_DOOR_ENDPOINT).toBe('/api/market/course-door')
@@ -58,15 +58,10 @@ describe('the free training door: lead capture and the paused course', () => {
     expect(form).not.toContain('/api/market/leads')
   })
 
-  it('the page says plainly the course is not open and no date is set', () => {
-    expect(DOOR_WORDS.paused).toBe('The course is not open yet. We have not set a date for it.')
-    expect(read(`${DIR}/page.tsx`)).toContain('DOOR_WORDS.paused')
-  })
-
-  it('after capture the page shows only the sentence the route returned, and links to no course', () => {
+  it('after capture the page shows the sentence the route returned', () => {
     const form = read(`${DIR}/door-form.tsx`)
     expect(form).toContain('data?.says')
-    expect(form).not.toMatch(/href=|router\.push|\/learn/)
+    expect(form).not.toMatch(/router\.push/)
   })
 
   it('the form, a browser file, imports no server-only file', () => {

@@ -4,8 +4,10 @@
  *
  * Etyme's own door (owner's ruling, relayed by Pax, 2026-11-28). It is
  * a doorway to a free course, and nothing here says Tapin sells
- * training. The course itself is paused, so the page says so plainly and
- * never links to it.
+ * training. Since 2026-12-02 (owner's order: open the door) each answer
+ * leads into the course on the public course tenant's learning site; the
+ * email stays for a visitor who only wants to be written to. Nothing on
+ * the page sells (owner, Dec 1: trust and a social space only).
  *
  * No server code here: the form on the page is a browser component and
  * imports this file. The words that sit beside the tick, and the table
@@ -13,6 +15,8 @@
  * uses a server module); this file repeats them for the browser and a
  * test holds the two copies equal.
  */
+
+import type { TrackKey } from '@/lib/training/courses/types'
 
 /**
  * Where the door is served: /learnai (owner, 2026-11-28, record 133). There
@@ -32,13 +36,16 @@ export const WHAT_ARE_YOU_HREF = '#what-are-you'
 export const DOOR_HREF = COURSE_DOOR_PATH
 
 export const DOOR_WORDS = {
-  paused: 'The course is not open yet. We have not set a date for it.',
   askHeading: 'What are you?',
   askHint: 'Pick the closest one. It decides where you start.',
   emailLabel: 'Your email',
   guardianEmailLabel: 'A parent or guardian’s email',
   itSwitch: 'I work in IT',
-  send: 'Tell me when it opens',
+  send: 'Write to me',
+  start: 'Start the course',
+  emailOnly: 'Only want us to write to you? Leave your email.',
+  trackNotLive: 'This track is not live yet. Leave your email and we write when it is.',
+  siteOff: 'The course site is switched off right now. Leave your email and we write when it is back.',
   back: 'Change my answer',
   doneHeading: 'You are on the list',
   doneOpens: 'When the course opens is not set yet.',
@@ -51,14 +58,37 @@ export const GUARDIAN_LINE = 'This is the email of a parent or guardian, not a c
 export type DoorLabel = 'Worker' | 'Recruiter' | 'Fresher' | 'Kid'
 
 /** The four answers. The track is what each routes to, as `TRACK_FOR` says. */
-export const DOOR_ANSWERS: { label: DoorLabel; line: string; track: string }[] = [
-  { label: 'Worker', line: 'I have a job and want to work with AI.', track: 'Non-IT' },
-  { label: 'Recruiter', line: 'I find and place people.', track: 'Entry Level' },
-  { label: 'Fresher', line: 'I am starting my career.', track: 'Entry Level' },
-  { label: 'Kid', line: 'I am a student. A parent or guardian signs me up.', track: 'Kids/student' },
+export const DOOR_ANSWERS: { label: DoorLabel; line: string; track: string; trackKey: TrackKey }[] = [
+  { label: 'Worker', line: 'I have a job and want to work with AI.', track: 'Non-IT', trackKey: 'non-it' },
+  { label: 'Recruiter', line: 'I find and place people.', track: 'Entry Level', trackKey: 'entry' },
+  { label: 'Fresher', line: 'I am starting my career.', track: 'Entry Level', trackKey: 'entry' },
+  { label: 'Kid', line: 'I am a student. A parent or guardian signs me up.', track: 'Kids/student', trackKey: 'kids' },
 ]
 
 export const IT_TRACK_NAME = 'IT — Upgrade'
+export const IT_TRACK_KEY: TrackKey = 'it-upgrade'
+
+/**
+ * The firm whose learning site carries the public course: Etyme's own
+ * agency, slug `tapin` (as `OPEN_BEFORE_LIMITS_SLUG` in lib/model-allowance
+ * and CLAUDE.md say). Only the address uses it; the page never names it.
+ */
+export const COURSE_TENANT_SLUG = 'tapin'
+
+/** Pure. The track an answer starts on: a Worker who works in IT goes to IT — Upgrade. */
+export function trackKeyFor(who: DoorLabel, inIT: boolean): TrackKey {
+  if (who === 'Worker' && inIT) return IT_TRACK_KEY
+  return DOOR_ANSWERS.find((a) => a.label === who)!.trackKey
+}
+
+/**
+ * Pure. Where an answer leads: the track's page on the course tenant's
+ * learning site. `base` is `courseEntryHref` (lib/plugin-host): "/learn"
+ * today, the training subdomain once it shares the session.
+ */
+export function courseTrackHref(base: string, who: DoorLabel, inIT: boolean): string {
+  return `${base.replace(/\/$/, '')}/${COURSE_TENANT_SLUG}/${trackKeyFor(who, inIT)}`
+}
 
 /**
  * What the form sends, and nothing else: the fields the route reads

@@ -3,17 +3,20 @@
 import { useRef, useState } from 'react'
 import {
   COURSE_DOOR_ENDPOINT, DOOR_ANSWERS, DOOR_WORDS, CONSENT_LINE, GUARDIAN_LINE, IT_TRACK_NAME, courseDoorBody,
+  courseTrackHref, trackKeyFor,
   type DoorLabel,
 } from '@/lib/public-site/course-door-page'
 import s from './door.module.css'
 
 /**
- * "What are you?", then an address, then one plain sentence. One action
- * a screen: the four answers, then the email, then the thanks. Calls the
- * course door's own route as docs/course-door-lead-contract.md says; the route, not
- * this form, decides the track.
+ * "What are you?", then the way into that track, with the email below it
+ * for a visitor who only wants to be written to. `entry` is null while the
+ * course site is off; then the screen says so and offers the email alone.
+ * The email calls the course door's own route as
+ * docs/course-door-lead-contract.md says; the route, not this form,
+ * decides the track recorded with the lead.
  */
-export function DoorForm() {
+export function DoorForm({ entry }: { entry: { base: string; live: string[] } | null }) {
   const [who, setWho] = useState<DoorLabel | null>(null)
   const [inIT, setInIT] = useState(false)
   const [email, setEmail] = useState('')
@@ -26,6 +29,8 @@ export function DoorForm() {
 
   const chosen = DOOR_ANSWERS.find((a) => a.label === who) ?? null
   const track = chosen ? (who === 'Worker' && inIT ? IT_TRACK_NAME : chosen.track) : null
+  const live = !!who && !!entry && entry.live.includes(trackKeyFor(who, inIT))
+  const startHref = who && entry && live ? courseTrackHref(entry.base, who, inIT) : null
 
   async function send(e: React.FormEvent) {
     e.preventDefault()
@@ -88,6 +93,10 @@ export function DoorForm() {
           <span>{DOOR_WORDS.itSwitch}</span>
         </label>
       )}
+      {startHref
+        ? <a className={s.primary} href={startHref}>{DOOR_WORDS.start}</a>
+        : <p className={s.p}>{entry ? DOOR_WORDS.trackNotLive : DOOR_WORDS.siteOff}</p>}
+      {startHref && <p className={s.p}>{DOOR_WORDS.emailOnly}</p>}
       <label className={s.label} htmlFor="door-email">{kid ? DOOR_WORDS.guardianEmailLabel : DOOR_WORDS.emailLabel}</label>
       <input id="door-email" className={s.input} type="email" autoComplete="email" inputMode="email" required
         value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -99,7 +108,7 @@ export function DoorForm() {
       {/* A box only a script fills in. */}
       <input ref={trap} name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" className={s.trap} />
       {said && <p className={s.said} role="alert">{said}</p>}
-      <button type="submit" className={s.primary} disabled={busy}>{busy ? 'Sending' : DOOR_WORDS.send}</button>
+      <button type="submit" className={startHref ? s.link : s.primary} disabled={busy}>{busy ? 'Sending' : DOOR_WORDS.send}</button>
       <button type="button" className={s.link} onClick={() => { setWho(null); setSaid(null) }}>{DOOR_WORDS.back}</button>
     </form>
   )
