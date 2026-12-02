@@ -34,3 +34,9 @@
 .foot a { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .answer { transition: none; } }
 .panel legend { float: left; width: 100%; }
+.syllabus { display: flex; flex-direction: column; gap: .75rem; max-width: 48rem; }
+.track { background: var(--raised); border: 1px solid var(--rule); border-radius: 12px; padding: .9rem 1rem; }
+.track summary { cursor: pointer; }
+.level { margin-top: .75rem; }
+.levelName { font-family: var(--serif); font-weight: 500; font-size: 1.05rem; margin: 0; }
+.list { margin: .25rem 0; padding-left: 1.25rem; }

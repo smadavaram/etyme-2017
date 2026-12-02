@@ -44,12 +44,19 @@ export const LEARN_TILES: LearnTile[] = [
   { n: 10, key: 'deploy', name: 'Deploy', line: 'Build it, test it, ship it and keep it running.', lessons: [27, 28, 30, 31, 32, 33] },
 ]
 
+const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve']
+
+/** Pure. A count said as a word at the start of a sentence, so the lede's count is the tiles' own. */
+export function countWord(n: number): string {
+  return NUMBER_WORDS[n] ?? String(n)
+}
+
 export const LEARN_WORDS = {
   eyebrow: 'Learn AI',
   eyebrowStrong: 'The free course',
   headline: 'AI from Zero in 3 Hours.',
   free: 'Free.',
-  lede: 'Ten topics, one path. Each tile lights as the path reaches it. This is the whole course, and what you will be good at.',
+  lede: `${countWord(LEARN_TILES.length)} topics, one path. Each tile lights as the path reaches it. This is the whole course, and what you will be good at.`,
   finaleDoneTitle: 'Course complete — on your record',
   finaleDoneLine: 'Badge earned, credential page live, and a link you can share in one tap.',
   replay: '↻ Replay',
