@@ -122,8 +122,7 @@ describe('Internal staff never sit on the bench (D-004)', () => {
     expect(seat.internalStaffSetAt).not.toBeNull()
   })
 
-  // Waits on etyme-supply: internalStaffAt must read Context.internalStaff.
-  it.skip('the Owner marks the firm’s own engineer as internal staff, and the bench count drops by one, then the undo puts her back (waits on internalStaffAt reading the mark, etyme-supply’s file)', async () => {
+  it('the Owner marks the firm’s own engineer as internal staff, and the bench count drops by one, then the undo puts her back', async () => {
     as(OWNER)
     const r = await json(await markInternal(req('POST', '/api/settings/bench/internal-staff', { personId: cameOff, internal: true })))
     expect(r.status, JSON.stringify(r.body)).toBe(200)

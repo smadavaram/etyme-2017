@@ -10,6 +10,8 @@ import { ENDING_SOON_READERS, notYoursToRead } from '@/lib/releasing-soon'
 import { sellContractScope } from '@/lib/resolve-client-company'
 import { accountFilterFor } from '@/lib/account-walls'
 import { andAll } from '@/lib/walls'
+import { internalStaffAt } from '@/app/api/bench/internal-staff'
+import { notInternalStaff } from '@/lib/consultant-portfolio/internal-staff-row'
 
 /**
  * GET /api/rolloff
@@ -115,6 +117,15 @@ export async function GET(request: NextRequest) {
     orderBy: { endDate: 'asc' },
   })
 
+  // The firm's own internal staff never roll off onto its bench (D-004):
+  // whoever internalStaffAt names here is left off both lists.
+  const companyId = caller.company?.id ?? null
+  const internal = companyId
+    ? await internalStaffAt(companyId, [...new Set([...rolloffs.map((r) => r.sellContract.person.id), ...untracked.map((c) => c.person.id)])], now)
+    : new Set<string>()
+  const trackedShown = notInternalStaff(rolloffs, (r) => r.sellContract.person.id, internal)
+  const untrackedShown = notInternalStaff(untracked, (c) => c.person.id, internal)
+
   // The rate on a card is the price on the line: the client reads what it
   // pays, a supplier's price desk reads what it charges, and any other seat
   // reads none (`rateOnEndingSoon`). It was printed for every seat that
@@ -131,7 +142,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     data: {
       window,
-      tracked: rolloffs.map((r) => ({
+      tracked: trackedShown.map((r) => ({
         id: r.id,
         sellContractId: r.sellContractId,
         endDate: r.endDate.toISOString(),
@@ -148,7 +159,7 @@ export async function GET(request: NextRequest) {
         outcome: r.outcome,
         notified: r.notified,
       })),
-      untracked: untracked.map((c) => ({
+      untracked: untrackedShown.map((c) => ({
         sellContractId: c.id,
         endDate: c.endDate!.toISOString(),
         daysLeft: Math.ceil((c.endDate!.getTime() - now.getTime()) / (24 * 60 * 60 * 1000)),
@@ -161,11 +172,11 @@ export async function GET(request: NextRequest) {
         billRate: rate(c),
       })),
       summary: {
-        total: rolloffs.length + untracked.length,
-        tracked: rolloffs.length,
-        untracked: untracked.length,
-        claimed: rolloffs.filter((r) => r.claimedById).length,
-        resolved: rolloffs.filter((r) => r.outcome).length,
+        total: trackedShown.length + untrackedShown.length,
+        tracked: trackedShown.length,
+        untracked: untrackedShown.length,
+        claimed: trackedShown.filter((r) => r.claimedById).length,
+        resolved: trackedShown.filter((r) => r.outcome).length,
       },
     },
   })

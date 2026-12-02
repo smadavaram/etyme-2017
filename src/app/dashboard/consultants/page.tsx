@@ -30,6 +30,8 @@ import { resendListingId } from '@/lib/consultant-portfolio/bench-invites'
 import { nudgeBody } from '@/lib/consultant-portfolio/forms'
 import { readJson } from '@/lib/read-response'
 import { alreadyKept } from '@/lib/consultant-portfolio/already-kept'
+import { InternalStaffSwitch } from '@/components/bench/internal-staff-switch'
+import { internalStaffSwitchShown } from '@/lib/consultant-portfolio/internal-staff-row'
 
 /**
  * Consultants working surface — the company's talent pool.
@@ -1417,6 +1419,22 @@ export default function ConsultantsPage() {
         )
       ),
       sortValue: (row) => (row.standing ? STANDING_WORD[row.standing] : ''),
+    },
+    {
+      // The Owner's internal staff switch (D-004): drawn for the Owner only.
+      key: 'internalStaff',
+      label: '',
+      render: (row) =>
+        internalStaffSwitchShown({ roleName: session.roleName, standing: row.standing }) ? (
+          <span onClick={(e) => e.stopPropagation()}>
+            <InternalStaffSwitch
+              personId={row.personId}
+              internal={row.standing === 'INTERNAL_STAFF'}
+              onChanged={(said) => { setAdded(said.text); setAddedCopy(null); if (said.ok) fetchConsultants() }}
+            />
+          </span>
+        ) : null,
+      sortable: false,
     },
     {
       // Asked, not answered: send the invitation again, from the row.
