@@ -11813,7 +11813,9 @@ model OutreachLetter {
   nextDueAt     DateTime?
   interestedAt  DateTime?
   leadId        String?
-  /// INTERESTED · UNSUBSCRIBED · BOUNCED
+  /// INTERESTED · UNSUBSCRIBED · BOUNCED · NO_LONGER_SUPPLIER · NO_LONGER_CUSTOMER
+  /// · END_CLIENT_ONLY (lost the place the batch was raised for, record 147)
+  /// · REMOVED (a person took the letter out) · CANCELLED (the batch was cancelled)
   stoppedReason String?
   createdAt     DateTime  @default(now())
 
