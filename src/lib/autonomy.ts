@@ -400,6 +400,14 @@ const ENFORCEMENT: Record<string, { outcome: Outcome; basis: Basis; says: string
     basis: 'RULE',
     says: 'A message sent to a company\u2019s forwarding address was dropped and never shown: the intake was off, the sender was not proven or not seated there, or a file was not what it claimed. A refusal, not something the system chose to do.',
   },
+  // A batch letter to a company that no longer holds the place the batch was
+  // raised for (no longer a supplier or customer, marked End client only,
+  // removed, cancelled) is stopped before it leaves (record 147, D-009).
+  OUTREACH_LETTER_NOT_SENT: {
+    outcome: 'BLOCK',
+    basis: 'RULE',
+    says: 'An outreach letter in a batch was stopped before it was sent, because the company no longer holds the place the batch was raised for, or the letter was removed or the batch cancelled. Nothing was sent. It stays out of that batch; a new batch asks again.',
+  },
   AWARD_BLOCKED: {
     outcome: 'BLOCK',
     basis: 'RULE',
@@ -555,6 +563,9 @@ const RULE_ATTRIBUTED = [
   // a one-person firm) from settings (2026-11-02). Her own act; the row
   // says from what to what, and she can change it back.
   'COMPANY_TYPE_CHANGED',
+  // The Owner marked a person as internal staff, or took the mark off, on
+  // the seat (D-004). Her own act, ledgered; she can set it back.
+  'INTERNAL_STAFF_MARKED',
   // The Owner, or somebody the Owner gave the right to by name, gave a
   // permission to a role or a person, or took one away, on Users &
   // permissions (2026-11-08). A person's own act, recorded like a role edit.
