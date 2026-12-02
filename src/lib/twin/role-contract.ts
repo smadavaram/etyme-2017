@@ -82,6 +82,8 @@ export const ACTS_ADDED_LATER: ReadonlyArray<{ act: string; addedOn: Date }> = [
   { act: 'proposal.chase', addedOn: new Date('2026-11-27T00:00:00Z') },
   // Supplier diversity (record 132): the portal drafting act. Its three never-acts are floors and need no entry.
   { act: 'registration.draft', addedOn: new Date('2026-11-27T00:00:00Z') },
+  // A gap on a party's objective marked done (record 147).
+  { act: 'party.gap.closed', addedOn: new Date('2026-12-02T00:00:00Z') },
 ]
 
 /**

@@ -137,9 +137,10 @@ describe('Companies, an Undo refused while work hangs off the position', () => {
     expect(addressCell({ slug: 'ferngate', onEtyme: true, hasPage: true })).toEqual({ slug: 'ferngate', note: null })
   })
 
-  it('the company drawer says once that the Kind does not make a company a supplier or customer', () => {
+  // Record 147: the Kind left every screen, so the drawer no longer explains it.
+  it('the company drawer no longer says anything about the Kind, because the Kind is not on the screen', () => {
     const page = src('src/app/dashboard/companies/page.tsx')
-    expect(page).toContain("{!read.may.setKind && <p className=\"mt-1 text-[12px] text-etyme-muted\">What kind of company it is.")
+    expect(page).not.toContain('What kind of company it is. It never decides')
   })
 })
 

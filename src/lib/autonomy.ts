@@ -575,6 +575,10 @@ const RULE_ATTRIBUTED = [
   // act; the row says the position or the kind. A position is undone on
   // Companies, never from the log (UNDONE_ON_COMPANIES, 2026-11-15).
   'COMPANY_EXTENDED', 'COMPANY_POSITION_REMOVED', 'COMPANY_KIND_SET',
+  // A person's own record of another party (record 147): what kind of
+  // customer it is, End client only (the Owner's), the objective, a gap
+  // typed or marked done. Each is undone by setting it again on Companies.
+  'PARTY_CUSTOMER_TYPE_SET', 'PARTY_FIRM_CLASS_SET', 'PARTY_OBJECTIVE_SET', 'PARTY_GAP_ADDED',
   // A person corrected the name, the typed domain or the entity type of a
   // company they recorded and nobody has claimed (2026-11-15). Their own
   // act; the row says what changed from what to what, and it can be
@@ -1118,6 +1122,14 @@ export const TWIN_ACTS: Record<string, TwinAct> = {
     says: 'Accept a project from a supplier, with its deliverables and price, and take on deciding each deliverable.',
     money: true, external: true, reversible: false, decides: true, drafts: false, floor: false,
     namedPerson: 'acceptorPersonId',
+  },
+  // A gap under a party's objective was marked done by a colleague (record
+  // 147, D-006). Raised by `raisePartyGapCard` (lib/twin/party-gap-card),
+  // never by a rule; the yes notes it on the ledger and changes nothing else.
+  'party.gap.closed': {
+    says: 'Note a gap closed on a company\u2019s objective.',
+    money: false, external: false, reversible: false, decides: false, drafts: false, floor: false,
+    approverNeeds: 'vendors.manage',
   },
   // ── Never ──
   'payroll.release': {

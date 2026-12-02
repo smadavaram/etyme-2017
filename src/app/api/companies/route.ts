@@ -15,7 +15,8 @@ import type { Relationship } from '@/lib/counterparty'
 import { mayAddCompany, sameNameRefused, sameDomainRefused, namesakeSays, consumerDomainSays, identityDomain, readTypedDomain, NEVER_EMAILS, mayExtend, maySetRecordedKind, isMine, notLinkedYet, notedDomain } from '@/lib/counterparty'
 import { recordRefusal } from '@/lib/access-log'
 import { onEtymeAskToLinkSays } from '@/lib/supplier-list'
-import { positionsFor } from './positions'
+import { positionsFor, firmClassesFor, firmClassOf } from './positions'
+import { supplierDirectionRefused } from '@/lib/counterparty/chain'
 import { speaksForItself } from '@/lib/public-site/speaks'
 import { roleCanDo } from '@/lib/company-roles'
 
@@ -216,6 +217,12 @@ export async function POST(request: NextRequest) {
         const says = onEtymeAskToLinkSays(asWord)
         await refusedFound(seatedCaller, firm.id, says)
         return NextResponse.json({ error: { code: 'ALREADY_ON_ETYME', message: says, relationship: as } }, { status: 409 })
+      }
+      // End client only, on the caller's own record (record 147).
+      const endClientOnly = as === 'SUPPLIER' ? supplierDirectionRefused(await firmClassOf(mine.id, firm.id), firm.name) : null
+      if (endClientOnly) {
+        await refusedFound(seatedCaller, firm.id, endClientOnly)
+        return NextResponse.json({ error: { code: 'END_CLIENT_ONLY', message: endClientOnly, field: 'relationship' } }, { status: 409 })
       }
       await prisma.counterparty.upsert({
         where: { companyId_otherCompanyId_relationship: { companyId: mine.id, otherCompanyId: firm.id, relationship: as } },
@@ -601,7 +608,9 @@ export async function GET(request: NextRequest) {
   const noted = caller.company ? await ownDomainsFor(caller.company.id, companies) : new Map()
   // What the reader may press on each row, asked of the same rules the
   // routes ask, so the page never draws a button its route refuses.
-  const may = caller.company ? await rowActs(caller, companies.filter((c) => !notLinked.has(c.id)), at) : new Map<string, RowActs>()
+  // End client only, on the reader's own record of each (record 147).
+  const classes = caller.company ? await firmClassesFor(caller.company.id, companies.map((c) => c.id)) : new Map<string, string | null>()
+  const may = caller.company ? await rowActs(caller, companies.filter((c) => !notLinked.has(c.id)), at, classes) : new Map<string, RowActs>()
 
   return NextResponse.json({
     data: {
@@ -630,6 +639,8 @@ export async function GET(request: NextRequest) {
         onEtyme: true,
         hasPage: false,
         positions: at.get(c.id)?.positions ?? [],
+        chain: at.get(c.id)?.chain ?? [],
+        firmClass: null,
         notClassified: false,
         mine: false,
         notLinked: true,
@@ -665,6 +676,9 @@ export async function GET(request: NextRequest) {
         // Two facts, never one: the Kind above, and where it sits with the
         // reader here (CUSTOMER · SUPPLIER · PRIME · MSP), from the register.
         positions: at.get(c.id)?.positions ?? [],
+        // The one chain-position field the page draws (record 147).
+        chain: at.get(c.id)?.chain ?? [],
+        firmClass: classes.get(c.id) ?? null,
         notClassified: at.get(c.id)?.notClassified ?? false,
         mine: at.get(c.id)?.mine ?? false,
         customerAgreement: at.get(c.id)?.customerAgreement ?? null,
@@ -698,6 +712,7 @@ async function rowActs(
   caller: import('@/lib/api-context').CallerContext,
   companies: readonly { id: string; name: string; slug: string; kind: string; claimedAt: Date | null; listedById: string | null; _count: { contexts: number } }[],
   at: Map<string, { positions: import('@/lib/counterparty').Position[]; mine: boolean }>,
+  classes: ReadonlyMap<string, string | null> = new Map(),
 ): Promise<Map<string, RowActs>> {
   const me = caller.company!
   const out = new Map<string, RowActs>()
@@ -728,7 +743,8 @@ async function rowActs(
       permissions: caller.permissions,
       other: { id: c.id, name: c.name, kind: c.kind, claimedAt: c.claimedAt, listedById: c.listedById, seats: c._count.contexts },
     })
-    out.set(c.id, { extendToSupplier: ask('SUPPLIER'), extendToCustomer: ask('CUSTOMER'), setKind: kindVerdict.ok })
+    // End client only: the Supplier direction is never offered (record 147).
+    out.set(c.id, { extendToSupplier: !supplierDirectionRefused(classes.get(c.id), c.name) && ask('SUPPLIER'), extendToCustomer: ask('CUSTOMER'), setKind: kindVerdict.ok })
   }
   return out
 }

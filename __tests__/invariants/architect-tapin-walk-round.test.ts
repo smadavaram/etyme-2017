@@ -86,10 +86,11 @@ describe('add company starts the second answer from the Kind', () => {
     expect(relationshipForKind('VENDOR')).toBe('SUPPLIER')
   })
 
-  it('choosing the Kind sets the answer, and the answer stays its own box to change', () => {
+  // Record 147 (Sharath's Dec 1 taxonomy ruling): one box, the chain position.
+  it('Add a company asks one question, what they are to you, and no Kind box is drawn', () => {
     const page = src('src/app/dashboard/companies/page.tsx')
-    expect(page).toContain('relationship: relationshipForKind(e.target.value)')
-    expect(page).toContain('onChange={(e) => setForm({ ...form, relationship: e.target.value })}')
+    expect(page).toContain('onChange={(e) => setForm({ ...form, position: e.target.value as AddPosition })}')
+    expect(page).not.toContain('htmlFor="add-company-kind"')
   })
 })
 

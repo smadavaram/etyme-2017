@@ -8,7 +8,8 @@ import { dealsWith, NOT_ON_YOUR_LIST } from '../../dealing'
 import { dealingsWithSides } from '../../dealings'
 import { notLinkedYet, isMine, mayEditRecord, mayExtend, mayRemovePosition, maySetRecordedKind, readExtendAs, workEndsAt, POSITION_WORDS, KINDS_TO_SET, type ExtendAs } from '@/lib/counterparty'
 import { mayOpen } from '@/lib/nav-table'
-import { positionsFor, writeCustomerPosition, writeSupplierPosition, workOnPosition, removePosition, historyOf, agreementKeepsPosition } from '../../positions'
+import { supplierDirectionRefused } from '@/lib/counterparty/chain'
+import { positionsFor, firmClassOf, writeCustomerPosition, writeSupplierPosition, workOnPosition, removePosition, historyOf, agreementKeepsPosition } from '../../positions'
 
 /**
  * GET    /api/companies/:id/extend — where this company sits with you, and its history on your list
@@ -120,7 +121,10 @@ export async function GET(request: NextRequest, { params }: Params) {
   // kind route ask, so a button is drawn only where its route takes it
   // and a removal it would refuse is said in its own sentence instead.
   const meAt = { id: me, name: caller.company!.name }
+  // End client only (record 147): the Supplier direction is never offered.
+  const firmClass = await firmClassOf(me, other.id)
   const extend = (as: ExtendAs) => {
+    if (as === 'SUPPLIER' && supplierDirectionRefused(firmClass, other.name)) return false
     const v = mayExtend({
       as, me: meAt, permissions: caller.permissions, worksTogether, positions: read.positions,
       other: { id: other.id, name: other.name, claimedAt: other.claimedAt, listedById: other.listedById },
@@ -160,6 +164,7 @@ export async function GET(request: NextRequest, { params }: Params) {
       companyId: other.id,
       kind: other.kind,
       ...read,
+      firmClass,
       history: await historyOf(me, other.id, { positions: read.positions, removable: remove }),
       may: {
         edit: editVerdict.ok,
@@ -191,6 +196,9 @@ export async function POST(request: NextRequest, { params }: Params) {
     positions: before.positions,
   })
   if (!verdict.ok) return refuse(caller, other.id, verdict.status, verdict.code, verdict.says, verdict.field)
+  // End client only (record 147): refused in a sentence, logged first.
+  const endClientOnly = verdict.as === 'SUPPLIER' ? supplierDirectionRefused(await firmClassOf(me.id, other.id), other.name) : null
+  if (endClientOnly) return refuse(caller, other.id, 409, 'END_CLIENT_ONLY', endClientOnly, 'as')
 
   if (!verdict.already) {
     await prisma.$transaction(async (tx) => {

@@ -446,17 +446,16 @@ describe('the Companies and Contacts screens draw the two facts apart', () => {
     expect(page).not.toContain('linkable.companyId')
   })
 
-  it('Add a company offers "Company — not classified yet" first, and it is the choice already made', () => {
-    const select = page.slice(page.indexOf('className="block text-xs font-semibold text-etyme-muted mb-1">Kind *</label>'))
-    const options = [...select.matchAll(/<option value="([A-Z_]+)"/g)].map((m) => m[1])
-    expect(options[0]).toBe('UNCLASSIFIED')
-    expect(page).toContain("kind: 'UNCLASSIFIED' as Kind")
-    expect(page).toContain('{NOT_CLASSIFIED_KIND_LABEL}')
+  it('Add a company offers "Not classified yet" first, and it is the choice already made', () => {
+    expect(page).toContain("const ADD_POSITIONS: readonly AddPosition[] = ['NOT_CLASSIFIED', ...CHAIN_ORDER]")
+    expect(page).toContain("position: 'NOT_CLASSIFIED' as AddPosition")
+    expect(page).toContain("NOT_CLASSIFIED: { word: 'Not classified yet'")
   })
 
-  it('with a company not classified yet, "What are they to you?" is not asked and no relationship is sent', () => {
-    expect(page).toMatch(/\{!recording && \(\s*<div>\s*<label[^>]*>What are they to you\? \*<\/label>/)
-    expect(page).toContain('...(recording ? {} : { relationship: form.relationship })')
+  it('with a company not classified yet, no relationship is sent and nothing is classified', () => {
+    expect(page).toContain("const recording = form.position === 'NOT_CLASSIFIED'")
+    expect(page).toContain('...(recording ? {} : { relationship: formRelationship })')
+    expect(page).toContain("kind: 'UNCLASSIFIED', relationship: null, customerType: null")
   })
 
   it('the Add a company form always says that saving a company never emails them', () => {
@@ -474,24 +473,24 @@ describe('the Companies and Contacts screens draw the two facts apart', () => {
     expect(page).toContain("fetch('/api/companies?records=1')")
   })
 
-  it('every count, tile and filter on the Companies page is by position and never by Kind', () => {
+  it('every count, tile and filter on the Companies page is by chain position and never by Kind', () => {
     expect(page).not.toMatch(/c\.kind === '(VENDOR|CLIENT|MSP|GSI)'/)
-    // One reader counts every tile, from the positions (lib/counterparty).
     expect(page).toContain('const tiles = companyTiles(companies.map(tileRow))')
-    expect(page).toContain('const tileRow = (c: Company) => ({ positions: c.positions, notClassified: c.notClassified, notLinked: c.notLinked === true })')
-    expect(page).toContain("{ key: 'NOT_CLASSIFIED', label: NOT_CLASSIFIED, count: notClassifiedCount }")
+    expect(page).toContain('const counts = chainCounts(companies)')
+    expect(page).toContain("{ key: 'NOT_CLASSIFIED', label: NOT_CLASSIFIED, count: tiles.notClassified }")
   })
 
-  it('the Kind column says what a company is in words that are never a position', () => {
-    const kinds = page.slice(page.indexOf('function kindOnList'), page.indexOf('function extendLine'))
-    expect(kinds).not.toMatch(/return '(Supplier|Customer)'/)
-    expect(kinds).toContain("case 'UNCLASSIFIED'")
+  // Record 147 (Sharath's Dec 1 taxonomy ruling): the Kind column left the screen.
+  it('the Companies list has no Kind column and never says Vendor as a kind of company', () => {
+    expect(page).not.toContain("label: 'Kind'")
+    expect(page).not.toContain('function kindOnList')
+    expect(page).not.toContain("'Vendor'")
   })
 
   it('Extend to Supplier and Extend to Customer are drawn only where the route would take the press, each with its line', () => {
     expect(page).toContain('row.may.extendToSupplier')
     expect(page).toContain('read.may.extend[as]')
-    expect(page).toContain('Puts ${name} under Suppliers. It does not email them and does not change what kind of company they are.')
+    expect(page).toContain('Puts ${name} under Suppliers. It does not email them.')
   })
 
   it('a position that real work hangs off is said in the route’s sentence, and Remove is drawn only where it would be taken', () => {

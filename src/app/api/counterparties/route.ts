@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { supplierDirectionRefused } from '@/lib/counterparty/chain'
+import { firmClassOf } from '@/app/api/companies/positions'
 import { isTier, tierWord } from '@/lib/supplier-tier'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
@@ -164,6 +166,19 @@ export async function POST(request: NextRequest) {
       reason: `Refused a register row for ${other.name}, a firm on Etyme that does not work with the caller: ${says}`,
     })
     return NextResponse.json({ error: { code: 'ALREADY_ON_ETYME', message: says, field: 'otherCompanyId' } }, { status: 409 })
+  }
+
+  // End client only, on the caller's own record (record 147): the Supplier
+  // direction is refused in a sentence, logged first.
+  const endClientOnly = relationship === 'SUPPLIER' ? supplierDirectionRefused(await firmClassOf(companyId, otherCompanyId), other.name) : null
+  if (endClientOnly) {
+    await recordRefusal([{ companyId: otherCompanyId }], {
+      actorPersonId: caller.isService ? undefined : caller.person.id,
+      actorCompanyId: companyId,
+      action: 'CONTRACT_VIEW',
+      reason: `Refused a supplier row for ${other.name}: ${endClientOnly}`,
+    })
+    return NextResponse.json({ error: { code: 'END_CLIENT_ONLY', message: endClientOnly, field: 'relationship' } }, { status: 409 })
   }
 
   const row = await prisma.counterparty.upsert({

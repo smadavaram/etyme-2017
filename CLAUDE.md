@@ -580,15 +580,17 @@ Full text → 44, 45, 38, 30, 39, 60, 61, 27, 28, 35, 52, 72, 73, 75, 77.
   skills, availability and reasons, never a name or a rate, and its one
   act is "ask to add this firm". A bench is shared only between firms
   that already trade, one rung at a time.
-- **Customer and client are the same, and Kind is one fact** (owner,
-  2026-11-22 → 110). No screen classifies a company as one or the
-  other. The end client is the worksite, named on the placement only
-  where it differs from the company billed.
+- **One chain-position field** (Sharath, 2026-12-01 → 147; replaces
+  110 and the 2026-11-12 two-facts rule). Above us a company is an End
+  Client, MSP, Prime Vendor or SI; below us, Supplier. It may hold
+  several, and counts say what they count. "Vendor" and Kind leave every
+  screen; the Kind, CONSULTANT_CORP and UNCLASSIFIED stay in the database
+  and every gate. An untyped customer reads "Customer, type not set",
+  never End Client. The Owner may mark a party End client only, which
+  refuses the Supplier direction. A party carries an objective and gaps.
 - **A company can be recorded without classifying it** (2026-11-12).
-  Kind and position are two facts. A position (Customer above us,
-  Supplier below us) lives on the register row, is given by Extend and
-  never by the Kind, and one company can hold both. A company with no
-  position reads "Not classified": it is on the Companies list and in
+  A position lives on the register row and is given by Extend. A company
+  with no position reads "Not classified": it is on the Companies list and in
   Contacts' "Works for", and in no supplier or client list, count, picker
   or workflow. "Saving a company never emails them." One reader decides
   every gate and the badge (`standingWith`, `lacksPosition`).

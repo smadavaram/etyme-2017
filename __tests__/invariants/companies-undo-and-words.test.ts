@@ -108,14 +108,16 @@ describe('Extend on a Companies row', () => {
     expect(page).toContain('const filtered = underFilter.rows')
     expect(page).toContain('{underFilter.matching} compan{underFilter.matching !== 1 ? \'ies\' : \'y\'}')
     expect(page).toContain('const chooseFilter = (f: PositionFilter) => { setPressed({}); setPositionFilter(f) }')
-    expect(page).toContain('onClick={() => chooseFilter(t.key)}')
+    expect(page).toContain('onClick={() => chooseFilter(t.key as PositionFilter)}')
     expect(page).toContain('onChange={chooseFilter}')
     expect(page).not.toContain('companies.filter((c) => holds(c, positionFilter))')
   })
 
-  it('says under Positions that Kind is set below and makes nobody a supplier or customer, only where the Kind box is offered', () => {
-    expect(page).toContain("const KIND_IS_SET_BELOW = 'Kind is set below. It does not make them your supplier or customer.'")
-    expect(positionsPanel).toContain('{read.may.setKind && <p className="mt-2 text-[12px] text-etyme-muted">{KIND_IS_SET_BELOW}</p>}')
+  // Record 147 (Sharath's Dec 1 taxonomy ruling) took the Kind off every screen.
+  it('the company drawer draws no Kind box, and a customer row asks what kind of customer it is instead', () => {
+    expect(page).not.toContain('KIND_IS_SET_BELOW')
+    expect(positionsPanel).not.toContain('<p className="eyebrow mb-2">Kind</p>')
+    expect(positionsPanel).toContain("{p === 'CUSTOMER' && <CustomerTypeBox")
   })
 
   it('opens the drawer of a company on the reader’s own list from ?open=, and opens nothing for any other id', () => {
@@ -153,7 +155,7 @@ describe('Asking a firm to link calls one relationship one thing', () => {
 
 describe('Add a company and a company’s contacts', () => {
   it('every label on Add a company is tied to its box, so a screen reader can name it', () => {
-    for (const id of ['add-company-name', 'add-company-kind', 'add-company-relationship', 'add-company-entity-type', 'add-company-contact', 'add-company-email', 'add-company-domain', 'add-company-address']) {
+    for (const id of ['add-company-name', 'add-company-position', 'add-company-entity-type', 'add-company-contact', 'add-company-email', 'add-company-domain', 'add-company-address']) {
       expect(addCompany).toContain(`htmlFor="${id}"`)
       expect(addCompany).toContain(`id="${id}"`)
     }

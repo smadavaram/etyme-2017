@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db'
+import { chainPositionsOf, type ChainPosition } from '@/lib/counterparty/chain'
 import { register, positionsOf, isMine, isNotClassified, lacksPosition, historyUndoSays, CAN_BE_UNDONE, type Position, type PositionWork, type ExtendAs } from '@/lib/counterparty'
 
 export { lacksPosition }
@@ -35,6 +36,10 @@ export interface PositionsRead {
    * (a firm on Etyme extended to Customer). Null where it is not a Customer.
    */
   customerAgreement: 'SIGNED' | 'UNSIGNED' | 'NONE' | null
+  /** The one chain-position field the screens draw (record 147). */
+  chain: ChainPosition[]
+  /** The picked customer type on the caller's CLIENT row, or null. */
+  customerType: string | null
 }
 
 /** The positions each of these companies holds with `me`. Two reads, whatever the count. */
@@ -47,7 +52,7 @@ export async function positionsFor(
   if (companies.length === 0) return out
   const ids = companies.map((c) => c.id)
   const [stored, msas, recordedSet] = await Promise.all([
-    db.counterparty.findMany({ where: { companyId: me, otherCompanyId: { in: ids } }, select: { otherCompanyId: true, relationship: true, status: true } }),
+    db.counterparty.findMany({ where: { companyId: me, otherCompanyId: { in: ids } }, select: { otherCompanyId: true, relationship: true, status: true, customerType: true } }),
     db.masterAgreement.findMany({
       where: { OR: [{ vendorId: me, clientId: { in: ids } }, { clientId: me, vendorId: { in: ids } }] },
       select: { vendorId: true, clientId: true, signedAt: true },
@@ -67,8 +72,11 @@ export async function positionsFor(
     const recorded = mine && recordedSet.has(c.id)
     const positions = positionsOf({ kind: c.kind, stored: own, derived: derived.filter((r) => r.otherCompanyId === c.id), recordedUnclassified: recorded })
     const asClient = msas.filter((m) => m.vendorId === me && m.clientId === c.id)
+    const customerType = own.find((s) => s.relationship === 'CLIENT')?.customerType ?? null
     out.set(c.id, {
       positions,
+      chain: chainPositionsOf({ positions, customerType, kind: c.kind }),
+      customerType,
       mine,
       notClassified: isNotClassified({ mine, positions }),
       recorded,
@@ -297,4 +305,16 @@ export async function recordedNotClassified(me: string, db: Db = prisma): Promis
     if (typeof id === 'string') out.add(id)
   }
   return out
+}
+
+/** The firm class on the caller's own record of each company (record 147). One read. */
+export async function firmClassesFor(me: string, ids: readonly string[], db: Db = prisma): Promise<Map<string, string | null>> {
+  if (ids.length === 0) return new Map()
+  const rows = await db.partyRecord.findMany({ where: { companyId: me, otherCompanyId: { in: [...ids] } }, select: { otherCompanyId: true, firmClass: true } })
+  return new Map(rows.map((r) => [r.otherCompanyId, r.firmClass]))
+}
+
+/** The firm class on the caller's own record of one company, or null. */
+export async function firmClassOf(me: string, otherId: string, db: Db = prisma): Promise<string | null> {
+  return (await firmClassesFor(me, [otherId], db)).get(otherId) ?? null
 }

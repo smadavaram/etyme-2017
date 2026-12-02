@@ -457,6 +457,7 @@ export const PERFORMERS: Readonly<Record<string, Performer>> = {
   'invoice_receipt.pay': payInvoiceReceipt,
   'tenure.warning.notify_supplier': tellSupplier,
   'pod.sale.accept': acceptPodSale,
+  'party.gap.closed': ledgerOnly,
 }
 
 /** The supplier on an invoice receipt, for the ledger's party list. */

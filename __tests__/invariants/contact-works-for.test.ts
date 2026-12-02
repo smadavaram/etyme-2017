@@ -210,22 +210,19 @@ describe('Add contact adds the company through the one writer Add a company runs
 })
 
 describe('every Kind on Add a company says what it is', () => {
-  it('every Kind on Add a company says in one line what it is, and the line under the box follows the choice', () => {
-    expect(KIND_CHOICES.map((k) => k.kind)).toEqual(['UNCLASSIFIED', 'VENDOR', 'CLIENT', 'MSP', 'GSI', 'CONSULTANT_CORP'])
-    for (const k of KIND_CHOICES) {
-      expect(k.means.length, k.kind).toBeGreaterThan(20)
-      expect(k.means.split(/\s+/).length, k.kind).toBeLessThanOrEqual(15)
-      expect(addCompany).toContain(`<option value="${k.kind}">`)
-    }
-    expect(addCompany).toContain('{kindChoice(form.kind).means}')
+  // Record 147 (Sharath's Dec 1 taxonomy ruling): Add a company asks one
+  // question, the chain position, and the Kind is no longer a box on it.
+  it('every position on Add a company says in one line what it is, and the line under the box follows the choice', () => {
+    expect(addCompany).toContain('{ADD_POSITIONS.map((p) => <option key={p} value={p}>{ADD_AS[p].word}</option>)}')
+    expect(addCompany).toContain('{ADD_AS[form.position].means}')
+    expect(addCompany).not.toContain('<option value="VENDOR">')
   })
 
-  it('Add a company says Integrator and never GSI, and a contractor’s own company never reads "My own"', () => {
+  it('Add a company says SI (project integrator) and never GSI, and a contractor’s own company never reads "My own"', () => {
     expect(kindChoice('GSI').word).toBe('Integrator')
-    expect(kindChoice('CONSULTANT_CORP').word).toBe('Own company — one person')
+    expect(companiesPage).toContain("SI: { word: CHAIN_WORDS.SI")
     expect(addCompany).not.toMatch(/>GSI</)
     expect(addCompany).not.toContain('My own')
-    expect(companiesPage).toContain("case 'GSI': return 'Integrator'")
   })
 
   it('a Kind is never said in a position’s words', () => {

@@ -90,14 +90,15 @@ describe('The Companies list', () => {
   it('each tile filters the list as its chip does, and says which one is chosen', () => {
     // One function sets the filter for a tile and for a chip; it also clears
     // the sentence a press left on a row (2026-11-15).
-    expect(companies).toContain('onClick={() => chooseFilter(t.key)}')
+    expect(companies).toContain('onClick={() => chooseFilter(t.key as PositionFilter)}')
     expect(companies).toContain('const chooseFilter = (f: PositionFilter) => { setPressed({}); setPositionFilter(f) }')
     expect(companies).toContain('aria-pressed={positionFilter === t.key}')
-    expect(companies).toContain('{companyTilesShown(tiles).map((t) => (')
-    // Every tile's filter is one a chip also offers.
+    expect(companies).toContain('{companyTilesShown(tiles, counts).map((t) => t.key === null ? (')
+    // Every tile's filter is one a chip also offers (record 147: the chain positions, from one list).
     const tileKeys = [...companies.slice(companies.indexOf('function companyTilesShown'), companies.indexOf('function emptyUnder')).matchAll(/key: '([A-Z_]+)' as const/g)].map((m) => m[1])
-    expect(tileKeys).toEqual(['ALL', 'CUSTOMER', 'SUPPLIER', 'PRIME', 'MSP', 'NOT_CLASSIFIED', 'WORKS_WITH_YOU', 'NOT_LINKED'])
+    expect(tileKeys).toEqual(['ALL', 'NOT_CLASSIFIED', 'WORKS_WITH_YOU', 'NOT_LINKED'])
     for (const k of tileKeys) expect(companies).toMatch(new RegExp(`key: '${k}'(?: as const)?, label:`))
+    expect(companies).toContain('...CHAIN_ORDER.filter((p) => p === \'SUPPLIER\' || counts.by[p] > 0).map((p) => ({ key: p as PositionFilter')
   })
 
   it('under a filter with nothing in it, the list says what is true for that filter, never "No companies yet"', () => {
@@ -107,7 +108,7 @@ describe('The Companies list', () => {
   })
 
   it('the words about a customer agreement sit beside the chip, so the table wraps rather than running past its box', () => {
-    expect(companies).toContain("<Chip key={p} tone={p === 'CUSTOMER' ? 'verified' : 'action'}>{POSITION_WORDS[p]}</Chip>")
+    expect(companies).toContain("<Chip key={p} tone={p === 'CUSTOMER_TYPE_NOT_SET' ? 'attention' : isCustomerSide(p) ? 'verified' : 'action'}>{CHAIN_WORDS[p]}</Chip>")
     expect(companies).not.toMatch(/<Chip[^>]*>[^<]*no agreement signed yet/)
     expect(companies).toContain("'No agreement signed yet'")
   })

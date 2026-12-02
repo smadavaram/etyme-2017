@@ -9,7 +9,8 @@ import { ListSurface, type Column } from '@/components/list-surface'
 import { dayOfMomentFor, readerZone } from '@/lib/when'
 import { refusalSentence } from '@/lib/refusal-words'
 import { kindWord } from '@/lib/parties'
-import { NOT_CLASSIFIED, NEVER_EMAILS, NOT_CLASSIFIED_KIND_LABEL, kindChoice, POSITION_WORDS, NO_POSITION_WORDS, domainCell, addressCell, companyTiles, countedTwiceSays, noPositionTile, rowsUnderFilter, relationshipForKind, type Position } from '@/lib/counterparty'
+import { NOT_CLASSIFIED, NEVER_EMAILS, NO_POSITION_WORDS, domainCell, addressCell, companyTiles, noPositionTile, rowsUnderFilter, type Position } from '@/lib/counterparty'
+import { CHAIN_ORDER, CHAIN_WORDS, CUSTOMER_TYPES, FIRM_CLASS_WORDS, COMPANIES_COUNT_SAYS, POSITIONS_COUNT_SAYS, chainCounts, isCustomerSide, type ChainPosition, type CustomerType } from '@/lib/counterparty/chain'
 import { NO_WAY_TO_REACH } from '@/lib/contact-reach'
 import { ADD_ANYWAY } from '@/lib/contacts'
 import { sitePlace } from '@/lib/site-rules'
@@ -61,6 +62,10 @@ interface Company {
    * from the Kind (founder, 2026-11-12: two facts, never one).
    */
   positions: Position[]
+  /** The one chain-position field drawn on screen (record 147): End Client, MSP, Prime Vendor, SI, Customer type not set, Supplier. */
+  chain: ChainPosition[]
+  /** End client only, on this firm's own record of it (record 147). */
+  firmClass: string | null
   /** On this firm's Companies list, holding no position with it. */
   notClassified: boolean
   /** This firm recorded it and nobody there has claimed it. */
@@ -70,43 +75,23 @@ interface Company {
   may: { extendToSupplier: boolean; extendToCustomer: boolean; setKind: boolean }
 }
 
-/**
- * The Kind in its own words, which are never a position's words: a
- * Vendor may be a Customer of ours, and a Client may supply us. So the
- * Kind column never says "Supplier" or "Customer".
- */
-function kindOnList(kind: Company['kind']): string {
-  switch (kind) {
-    case null: return 'Not shown until they link'
-    case 'VENDOR': return 'Vendor'
-    case 'CLIENT': return 'Client'
-    case 'MSP': return 'MSP'
-    case 'GSI': return 'Integrator'
-    case 'CONSULTANT_CORP': return kindWord('CONSULTANT_CORP')
-    case 'UNCLASSIFIED': return kindWord('UNCLASSIFIED')
-  }
-}
-
-/** The quiet line under Positions, where the Kind box is offered below it. */
-const KIND_IS_SET_BELOW = 'Kind is set below. It does not make them your supplier or customer.'
-
 /** What extending does, said once beside each button. */
 function extendLine(name: string, as: 'SUPPLIER' | 'CUSTOMER'): string {
   return as === 'SUPPLIER'
-    ? `Puts ${name} under Suppliers. It does not email them and does not change what kind of company they are.`
-    : `Puts ${name} under Customers, with no agreement signed yet. It does not email them and does not change what kind of company they are.`
+    ? `Puts ${name} under Suppliers. It does not email them.`
+    : `Puts ${name} under customers, type not set, with no agreement signed yet. It does not email them.`
 }
 
 /** The positions as chips, or the words for a row that holds none. Never a bare dash. */
-function PositionChips({ row }: { row: Pick<Company, 'positions' | 'notClassified' | 'customerAgreement' | 'notLinked'> }) {
+function PositionChips({ row }: { row: Pick<Company, 'positions' | 'chain' | 'notClassified' | 'customerAgreement' | 'notLinked'> }) {
   if (row.notClassified) return <Chip tone="attention">{NOT_CLASSIFIED}</Chip>
   const none = noPositionTile({ positions: row.positions, notClassified: row.notClassified, notLinked: row.notLinked === true })
   if (none === 'NOT_LINKED') return <Chip tone="passive">{NO_POSITION_WORDS.NOT_LINKED}</Chip>
   if (none === 'WORKS_WITH_YOU') return <Chip tone="passive">{NO_POSITION_WORDS.WORKS_WITH_YOU}</Chip>
   return (
     <span className="inline-flex flex-wrap gap-1">
-      {row.positions.map((p) => (
-        <Chip key={p} tone={p === 'CUSTOMER' ? 'verified' : 'action'}>{POSITION_WORDS[p]}</Chip>
+      {row.chain.map((p) => (
+        <Chip key={p} tone={p === 'CUSTOMER_TYPE_NOT_SET' ? 'attention' : isCustomerSide(p) ? 'verified' : 'action'}>{CHAIN_WORDS[p]}</Chip>
       ))}
       {/* Beside the chip, not inside it: a chip never wraps, and this one ran
           the table past its box at desktop width (walk, 2026-11-15). */}
@@ -121,12 +106,12 @@ function agreementWords(row: Pick<Company, 'positions' | 'customerAgreement'>): 
   return row.customerAgreement === 'UNSIGNED' ? 'No agreement signed yet' : row.customerAgreement === 'NONE' ? 'No agreement on file' : null
 }
 
-/** The words under "To you", for sorting, search and the export. */
-function toYouWords(row: Pick<Company, 'positions' | 'notClassified' | 'notLinked'>): string[] {
+/** The words under "Position", for sorting, search and the export. */
+function toYouWords(row: Pick<Company, 'positions' | 'chain' | 'notClassified' | 'notLinked'>): string[] {
   if (row.notClassified) return [NOT_CLASSIFIED]
   const none = noPositionTile({ positions: row.positions, notClassified: row.notClassified, notLinked: row.notLinked === true })
   if (none === 'NOT_LINKED' || none === 'WORKS_WITH_YOU') return [NO_POSITION_WORDS[none]]
-  return row.positions.map((p) => POSITION_WORDS[p])
+  return row.chain.map((p) => CHAIN_WORDS[p])
 }
 
 /** Extend one company, one press; the route's sentence is handed back. */
@@ -359,21 +344,7 @@ interface Location {
   isPrimary: boolean
 }
 
-type PositionFilter = 'ALL' | Position | 'NOT_CLASSIFIED' | 'WORKS_WITH_YOU' | 'NOT_LINKED'
-
-// ── Kind chip mapping ─────────────────────────────────────
-
-function kindTone(kind: Company['kind']): ChipTone {
-  switch (kind) {
-    case null: return 'passive'
-    case 'VENDOR': return 'action'
-    case 'CLIENT': return 'verified'
-    case 'MSP': return 'attention'
-    case 'GSI': return 'passive'
-    case 'CONSULTANT_CORP': return 'passive'
-    case 'UNCLASSIFIED': return 'passive'
-  }
-}
+type PositionFilter = 'ALL' | 'CUSTOMER' | ChainPosition | 'NOT_CLASSIFIED' | 'WORKS_WITH_YOU' | 'NOT_LINKED'
 
 // ── Toast ─────────────────────────────────────────────────
 
@@ -403,6 +374,19 @@ function Toast({ message, onDismiss }: { message: string; onDismiss: () => void 
 
 // ── Add Company Modal ─────────────────────────────────────
 
+/** The one field on Add a company (record 147), and what each answer writes. */
+type AddPosition = 'NOT_CLASSIFIED' | ChainPosition
+const ADD_POSITIONS: readonly AddPosition[] = ['NOT_CLASSIFIED', ...CHAIN_ORDER]
+const ADD_AS: Record<AddPosition, { word: string; means: string; kind: string; relationship: string | null; customerType: CustomerType | null }> = {
+  NOT_CLASSIFIED: { word: 'Not classified yet', means: 'Not sure yet. Only the name is needed, and the position can be said later.', kind: 'UNCLASSIFIED', relationship: null, customerType: null },
+  END_CLIENT: { word: CHAIN_WORDS.END_CLIENT, means: 'The company the work is for. It buys and never sells.', kind: 'CLIENT', relationship: 'CLIENT', customerType: 'END_CLIENT' },
+  MSP: { word: CHAIN_WORDS.MSP, means: 'Runs a client’s contractor program, and you work in it.', kind: 'MSP', relationship: 'MSP', customerType: null },
+  PRIME: { word: CHAIN_WORDS.PRIME, means: 'Sells to the client, and your work flows through them.', kind: 'VENDOR', relationship: 'PRIME', customerType: null },
+  SI: { word: CHAIN_WORDS.SI, means: 'Delivers a project for a client and buys people for it from you.', kind: 'CLIENT', relationship: 'CLIENT', customerType: 'SI' },
+  CUSTOMER_TYPE_NOT_SET: { word: CHAIN_WORDS.CUSTOMER_TYPE_NOT_SET, means: 'They buy from you. Say which kind of customer later.', kind: 'CLIENT', relationship: 'CLIENT', customerType: null },
+  SUPPLIER: { word: CHAIN_WORDS.SUPPLIER, means: 'You buy people or work from them.', kind: 'VENDOR', relationship: 'SUPPLIER', customerType: null },
+}
+
 function AddCompanyModal({ onClose, onCreated, onOpenExisting }: {
   onClose: () => void
   onCreated: (msg: string) => void
@@ -414,10 +398,9 @@ function AddCompanyModal({ onClose, onCreated, onOpenExisting }: {
     // "Company — not classified yet" is the first choice and the default
     // (founder, 2026-11-12): a firm you know is recorded by its name, and
     // nothing has to be said about what it is to you until work starts.
-    kind: 'UNCLASSIFIED' as Kind,
-    // What they are to us. Asked only once a Kind is chosen; a company
-    // not classified yet stores no relationship, never a supplier.
-    relationship: 'SUPPLIER',
+    // One chain-position field (record 147): what they are to you, or
+    // not classified yet. The machine Kind and register row are read off it.
+    position: 'NOT_CLASSIFIED' as AddPosition,
     entityType: '',
     domain: '',
     slug: '',
@@ -430,10 +413,11 @@ function AddCompanyModal({ onClose, onCreated, onOpenExisting }: {
     // record is the supplier's own until the client wants it.
     invite: false,
   })
-  const recording = form.kind === 'UNCLASSIFIED'
-  // A client a supplier writes down is a client, whatever the Kind box
-  // said, and it is not given an Etyme address until somebody there joins.
-  const isClient = !recording && form.relationship === 'CLIENT'
+  const recording = form.position === 'NOT_CLASSIFIED'
+  const { kind: formKind, relationship: formRelationship } = ADD_AS[form.position]
+  // A customer above you is written down through the clients door, and is
+  // not given an Etyme address until somebody there joins.
+  const isClient = !recording && formRelationship === 'CLIENT'
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // The same name on this firm's own list: said beside the name, with the
@@ -509,9 +493,9 @@ function AddCompanyModal({ onClose, onCreated, onOpenExisting }: {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               name: form.name,
-              kind: form.kind,
+              kind: formKind,
               // Nothing is sent for a company not classified yet.
-              ...(recording ? {} : { relationship: form.relationship }),
+              ...(recording ? {} : { relationship: formRelationship }),
               entityType: form.entityType.trim() || undefined,
               domain: form.domain.trim() || undefined,
               address: form.slug.trim() || undefined,
@@ -539,13 +523,25 @@ function AddCompanyModal({ onClose, onCreated, onOpenExisting }: {
               // A client form may have found the firm by its contact's email domain.
               domain: form.domain.trim() || (isClient && form.email.includes('@') ? form.email.trim().split('@')[1] : '') || undefined,
               address: form.slug.trim() || undefined,
-              relationship: e.relationship ?? (recording ? null : form.relationship),
+              relationship: e.relationship ?? (recording ? null : formRelationship),
             }
           : null)
         return
       }
 
       const body = await res.json()
+      // The customer type picked on the form, written on the new CLIENT row.
+      const picked = ADD_AS[form.position].customerType
+      if (isClient && picked && body.data?.clientId) {
+        const typed = await fetch(`/api/companies/${encodeURIComponent(body.data.clientId)}/party`, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customerType: picked }),
+        }).catch(() => null)
+        if (!typed?.ok) {
+          onCreated(`${form.name} is on your Companies list as a customer, type not set. Open it to set the type.`)
+          onClose()
+          return
+        }
+      }
       if (isClient || recording) {
         onCreated(body.data?.message ?? `${form.name} is on your Companies list.`)
         onClose()
@@ -619,44 +615,19 @@ function AddCompanyModal({ onClose, onCreated, onOpenExisting }: {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {!isClient && (
             <div>
-              <label htmlFor="add-company-kind" className="block text-xs font-semibold text-etyme-muted mb-1">Kind *</label>
+              <label htmlFor="add-company-position" className="block text-xs font-semibold text-etyme-muted mb-1">What are they to you? *</label>
               <select
-                id="add-company-kind"
-                value={form.kind}
-                onChange={(e) => setForm({ ...form, kind: e.target.value as Kind, relationship: relationshipForKind(e.target.value) })}
+                id="add-company-position"
+                value={form.position}
+                onChange={(e) => setForm({ ...form, position: e.target.value as AddPosition })}
                 className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg bg-white
                            focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action"
               >
-                <option value="UNCLASSIFIED">{NOT_CLASSIFIED_KIND_LABEL}</option>
-                <option value="VENDOR">{kindChoice('VENDOR').word}</option>
-                <option value="CLIENT">{kindChoice('CLIENT').word}</option>
-                <option value="MSP">{kindChoice('MSP').word}</option>
-                <option value="GSI">{kindChoice('GSI').word}</option>
-                <option value="CONSULTANT_CORP">{kindChoice('CONSULTANT_CORP').word}</option>
+                {ADD_POSITIONS.map((p) => <option key={p} value={p}>{ADD_AS[p].word}</option>)}
               </select>
-              {/* What the chosen Kind is, in one line, so nobody guesses (fix list A7). */}
-              <p className="mt-1 text-[12px] text-etyme-muted">{kindChoice(form.kind).means}</p>
+              <p className="mt-1 text-[12px] text-etyme-muted">{ADD_AS[form.position].means}</p>
             </div>
-            )}
-            {!recording && (
-            <div>
-              <label htmlFor="add-company-relationship" className="block text-xs font-semibold text-etyme-muted mb-1">What are they to you? *</label>
-              <select
-                id="add-company-relationship"
-                value={form.relationship}
-                onChange={(e) => setForm({ ...form, relationship: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg bg-white
-                           focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action"
-              >
-                <option value="SUPPLIER">A supplier — we buy from them</option>
-                <option value="CLIENT">A client — they buy from us</option>
-                <option value="PRIME">A prime — our work flows through them</option>
-                <option value="MSP">An MSP — they run the program we work in</option>
-              </select>
-            </div>
-            )}
             {/* Kept on every door, a client's too (2026-11-15): never a box whose answer is thrown away. */}
             <div>
               <label htmlFor="add-company-entity-type" className="block text-xs font-semibold text-etyme-muted mb-1">Entity type</label>
@@ -959,8 +930,10 @@ function VendorNumberPanel({ supplierId }: { supplierId: string }) {
 }
 
 interface DrawerRead {
-  kind: Company['kind']
   positions: Position[]
+  chain: ChainPosition[]
+  customerType: string | null
+  firmClass: string | null
   mine: boolean
   notClassified: boolean
   customerAgreement: 'SIGNED' | 'UNSIGNED' | 'NONE' | null
@@ -1034,8 +1007,168 @@ function EditRecord({ company, onSaved }: { company: Company; onSaved: (says: st
   )
 }
 
+/** One PATCH to the party route; the route's sentence, or its refusal, handed back. */
+async function patchParty(companyId: string, path: string, method: string, body: unknown): Promise<{ ok: boolean; says: string; data?: PartyRead }> {
+  try {
+    const res = await fetch(`/api/companies/${encodeURIComponent(companyId)}/party${path}`, {
+      method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    })
+    const b = await res.json().catch(() => ({}) as any)
+    if (!res.ok) return { ok: false, says: refusalSentence(b.error?.message) || 'That did not go through. Try again in a minute.' }
+    return { ok: true, says: b.data?.message ?? 'Saved.', data: b.data }
+  } catch {
+    return { ok: false, says: 'Network error. Please try again.' }
+  }
+}
+
+/** What kind of customer it is (record 147). Never inferred as End Client: a person picks. */
+function CustomerTypeBox({ companyId, name, picked, onSaved }: { companyId: string; name: string; picked: string | null; onSaved: (says: string) => void | Promise<void> }) {
+  const [choice, setChoice] = useState(picked ?? '')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  return (
+    <form
+      className="mt-2 flex flex-wrap items-end gap-2"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        setError(null)
+        setBusy(true)
+        const r = await patchParty(companyId, '', 'PATCH', { customerType: choice || null })
+        setBusy(false)
+        if (!r.ok) { setError(r.says); return }
+        await onSaved(r.says)
+      }}
+    >
+      <Field label={`What kind of customer ${name} is`}>
+        <Select value={choice} onChange={(e) => setChoice(e.target.value)}>
+          <option value="">{CHAIN_WORDS.CUSTOMER_TYPE_NOT_SET}</option>
+          {CUSTOMER_TYPES.map((t) => <option key={t} value={t}>{CHAIN_WORDS[t]}</option>)}
+        </Select>
+      </Field>
+      <SubmitButton pending={busy} pendingLabel="Saving…">Save</SubmitButton>
+      {error && <p className="basis-full text-[12px] text-etyme-danger">{error}</p>}
+    </form>
+  )
+}
+
+interface PartyRead {
+  firmClass: string | null
+  firmClassSetBy: string | null
+  objective: string | null
+  gaps: { id: string; text: string; typedBy: string; completedAt: string | null; completedBy: string | null }[]
+  may?: { setFirmClass: boolean; write: boolean }
+}
+
 /**
- * Where this company sits with the reader, its Kind, and what was done to
+ * Your own record of this company (record 147): End client only, set by
+ * an Owner; the objective; and the gaps under it, typed by your people.
+ * Marking a gap done raises a card in the decision queue.
+ */
+function PartyPanel({ companyId, name, onChanged }: { companyId: string; name: string; onChanged: (says: string) => void | Promise<void> }) {
+  const [read, setRead] = useState<PartyRead | null>(null)
+  const [may, setMay] = useState<{ setFirmClass: boolean; write: boolean }>({ setFirmClass: false, write: false })
+  const [objective, setObjective] = useState('')
+  const [gap, setGap] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<{ tone: 'ok' | 'error'; says: string } | null>(null)
+
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/companies/${encodeURIComponent(companyId)}/party`)
+      const b = await res.json().catch(() => ({}) as any)
+      if (!res.ok) { setMessage({ tone: 'error', says: refusalSentence(b.error?.message) || 'Your record of this company could not be read.' }); return }
+      setRead(b.data)
+      setMay(b.data.may ?? { setFirmClass: false, write: false })
+      setObjective(b.data.objective ?? '')
+    } catch {
+      setMessage({ tone: 'error', says: 'Network error. Close and open the company again.' })
+    }
+  }, [companyId])
+  useEffect(() => { void load() }, [load])
+
+  async function send(path: string, method: string, body: unknown) {
+    setBusy(true)
+    setMessage(null)
+    const r = await patchParty(companyId, path, method, body)
+    setBusy(false)
+    setMessage({ tone: r.ok ? 'ok' : 'error', says: r.says })
+    if (r.ok) { await load(); await onChanged(r.says) }
+    return r.ok
+  }
+
+  if (!read) return message ? <FormMessage tone={message.tone}>{message.says}</FormMessage> : null
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <p className="eyebrow mb-2">Firm class</p>
+        {may.setFirmClass ? (
+          <label className="flex items-center gap-2 text-sm text-etyme-ink">
+            <input type="checkbox" checked={read.firmClass === 'END_CLIENT_ONLY'} disabled={busy}
+              onChange={(e) => void send('', 'PATCH', { firmClass: e.target.checked ? 'END_CLIENT_ONLY' : null })} />
+            {FIRM_CLASS_WORDS.END_CLIENT_ONLY}: never offer {name} as a supplier
+          </label>
+        ) : (
+          <p className="text-sm text-etyme-ink">
+            {read.firmClass ? FIRM_CLASS_WORDS.END_CLIENT_ONLY : 'Not set'}
+            <span className="text-[12px] text-etyme-muted"> · Only an Owner sets this.</span>
+          </p>
+        )}
+      </div>
+
+      <div>
+        <p className="eyebrow mb-2">Objective</p>
+        {may.write ? (
+          <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void send('', 'PATCH', { objective }) }}>
+            <Field label={`What you want from ${name}`}>
+              <textarea value={objective} onChange={(e) => setObjective(e.target.value)} rows={3}
+                className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg bg-white" />
+            </Field>
+            <SubmitButton pending={busy} pendingLabel="Saving…">Save objective</SubmitButton>
+          </form>
+        ) : (
+          <p className="text-sm text-etyme-ink">{read.objective ?? 'No objective written yet.'}</p>
+        )}
+      </div>
+
+      <div>
+        <p className="eyebrow mb-2">Gaps</p>
+        {read.gaps.length === 0 && <p className="text-sm text-etyme-muted">No gaps written yet.</p>}
+        <ul className="space-y-2">
+          {read.gaps.map((g) => (
+            <li key={g.id} className="bg-etyme-canvas rounded-lg px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span className={`text-sm ${g.completedAt ? 'text-etyme-muted line-through' : 'text-etyme-ink'}`}>{g.text}</span>
+              {g.completedAt
+                ? <span className="text-[12px] text-etyme-muted">Done{g.completedBy ? ` · ${g.completedBy}` : ''}</span>
+                : may.write && (
+                  <button type="button" className="btn-secondary text-[13px]" disabled={busy}
+                    onClick={() => void send(`/gaps/${encodeURIComponent(g.id)}`, 'PATCH', { complete: true })}>
+                    Mark done
+                  </button>
+                )}
+            </li>
+          ))}
+        </ul>
+        {may.write && (
+          <form className="mt-2 flex flex-wrap items-end gap-2" onSubmit={async (e) => {
+            e.preventDefault()
+            if (!gap.trim()) { setMessage({ tone: 'error', says: 'Write the gap first.' }); return }
+            if (await send('/gaps', 'POST', { text: gap })) setGap('')
+          }}>
+            <Field label="Add a gap">
+              <Input value={gap} onChange={(e) => setGap(e.target.value)} placeholder="What is still missing" />
+            </Field>
+            <SubmitButton pending={busy} pendingLabel="Adding…">Add</SubmitButton>
+          </form>
+        )}
+      </div>
+      {message && <FormMessage tone={message.tone}>{message.says}</FormMessage>}
+    </div>
+  )
+}
+
+/**
+ * Where this company sits with the reader, and what was done to
  * it here, read from GET /api/companies/:id/extend. Every button is one the
  * route takes; a removal it would refuse is said in its own sentence.
  */
@@ -1044,7 +1177,6 @@ function PositionsPanel({ company, onChanged, onClose }: { company: Company; onC
   const [unread, setUnread] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; says: string } | null>(null)
-  const [kindChoice, setKindChoice] = useState('')
 
   const load = useCallback(async () => {
     try {
@@ -1100,7 +1232,9 @@ function PositionsPanel({ company, onChanged, onClose }: { company: Company; onC
 
   const base = `/api/companies/${encodeURIComponent(company.id)}`
   const removable = (['CUSTOMER', 'SUPPLIER'] as const).filter((p) => read.positions.includes(p))
-  const others = read.positions.filter((p) => p === 'PRIME' || p === 'MSP')
+  const others = read.chain.filter((p) => p === 'PRIME' || (p === 'MSP' && read.positions.includes('MSP')))
+  // The customer row reads as its type (record 147): End Client, SI, MSP carried from the old Kind, or type not set.
+  const customerWord = read.chain.filter((p) => isCustomerSide(p) && !others.includes(p)).map((p) => CHAIN_WORDS[p]).join(', ') || CHAIN_WORDS.CUSTOMER_TYPE_NOT_SET
 
   return (
     <div className="space-y-6">
@@ -1123,7 +1257,7 @@ function PositionsPanel({ company, onChanged, onClose }: { company: Company; onC
               <li key={p} className="bg-etyme-canvas rounded-lg px-3 py-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm text-etyme-ink">
-                    {POSITION_WORDS[p]}
+                    {p === 'CUSTOMER' ? customerWord : CHAIN_WORDS.SUPPLIER}
                     {p === 'CUSTOMER' && read.customerAgreement === 'UNSIGNED' && <span className="text-etyme-muted"> · no agreement signed yet</span>}
                     {p === 'CUSTOMER' && read.customerAgreement === 'SIGNED' && <span className="text-etyme-muted"> · agreement signed</span>}
                     {p === 'CUSTOMER' && read.customerAgreement === 'NONE' && <span className="text-etyme-muted"> · no agreement on file</span>}
@@ -1131,17 +1265,18 @@ function PositionsPanel({ company, onChanged, onClose }: { company: Company; onC
                   {r?.ok && (
                     <button type="button" className="btn-secondary text-[13px]" disabled={busy}
                       onClick={() => act({ url: `${base}/extend?as=${p}`, method: 'DELETE' })}>
-                      Remove {POSITION_WORDS[p]}
+                      Remove {p === 'CUSTOMER' ? 'Customer' : 'Supplier'}
                     </button>
                   )}
                 </div>
+                {p === 'CUSTOMER' && <CustomerTypeBox companyId={company.id} name={company.name} picked={read.customerType} onSaved={async (says) => { setMessage({ tone: 'ok', says }); await load(); onChanged(says) }} />}
                 {r && !r.ok && <p className="mt-1 text-[12px] text-etyme-muted">{r.says}</p>}
                 {r && !r.ok && <div className="mt-1"><WorkEndsAt link={r.link} /></div>}
               </li>
             )
           })}
           {others.map((p) => (
-            <li key={p} className="bg-etyme-canvas rounded-lg px-3 py-2.5 text-sm text-etyme-ink">{POSITION_WORDS[p]}</li>
+            <li key={p} className="bg-etyme-canvas rounded-lg px-3 py-2.5 text-sm text-etyme-ink">{CHAIN_WORDS[p]}</li>
           ))}
         </ul>
         {(read.may.extend.SUPPLIER || read.may.extend.CUSTOMER) && (
@@ -1158,38 +1293,10 @@ function PositionsPanel({ company, onChanged, onClose }: { company: Company; onC
           </div>
         )}
         {message && <div className="mt-2"><FormMessage tone={message.tone}>{message.says}</FormMessage></div>}
-        {/* Two facts set in two places (E3): said only where the Kind box below is offered. */}
-        {read.may.setKind && <p className="mt-2 text-[12px] text-etyme-muted">{KIND_IS_SET_BELOW}</p>}
+        {read.firmClass && <p className="mt-2 text-[12px] text-etyme-muted">Marked {FIRM_CLASS_WORDS.END_CLIENT_ONLY}, so it is never offered as your supplier.</p>}
       </div>
 
-      <div>
-        <p className="eyebrow mb-2">Kind</p>
-        <Chip tone={kindTone(read.kind)}>{kindOnList(read.kind)}</Chip>
-        {/* Said once: where the Kind box is offered, the line under Positions says it (the press walk l2b, 2026-11-15). */}
-        {!read.may.setKind && <p className="mt-1 text-[12px] text-etyme-muted">What kind of company it is. It never decides whether it is your supplier or your customer.</p>}
-        {read.may.setKind ? (
-          <form
-            className="mt-2 flex flex-wrap items-end gap-2"
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (!kindChoice) { setMessage({ tone: 'error', says: `Choose what kind of company ${company.name} is first.` }); return }
-              void act({ url: `${base}/kind`, method: 'PATCH', body: { kind: kindChoice } })
-            }}
-          >
-            <Field label="Change the kind">
-              <Select value={kindChoice} onChange={(e) => setKindChoice(e.target.value)}>
-                <option value="">Choose…</option>
-                {read.may.kinds.map((k) => (
-                  <option key={k} value={k}>{kindOnList(k as Company['kind'])}</option>
-                ))}
-              </Select>
-            </Field>
-            <SubmitButton pending={busy} pendingLabel="Saving…">Change</SubmitButton>
-          </form>
-        ) : (
-          read.mine && read.may.setKindSays && <p className="mt-1 text-[12px] text-etyme-muted">{read.may.setKindSays}</p>
-        )}
-      </div>
+      <PartyPanel companyId={company.id} name={company.name} onChanged={async (says) => { await load(); onChanged(says) }} />
 
       <div>
         <p className="eyebrow mb-2">History</p>
@@ -1563,16 +1670,15 @@ function CompanyDrawer({ company, onClose, onChanged, onAsked }: { company: Comp
 // ── Page ───────────────────────────────────────────────────
 
 /**
- * The tiles over the list, each keyed by the filter its chip sets, so a
- * tile and its chip are one filter. Drawn only above zero where the chip is.
+ * The tiles over the list (record 147): companies counted once each, and
+ * positions counted apart, each saying what it counts. Then one tile per
+ * chain position held, keyed by the filter its chip sets.
  */
-function companyTilesShown(t: ReturnType<typeof companyTiles>): { key: PositionFilter; label: string; count: number; sub: string }[] {
+function companyTilesShown(t: ReturnType<typeof companyTiles>, c: ReturnType<typeof chainCounts>): { key: PositionFilter | null; label: string; count: number; sub: string }[] {
   return [
-    { key: 'ALL' as const, label: 'Total', count: t.total, sub: 'on your list' },
-    { key: 'CUSTOMER' as const, label: 'Customers', count: t.customers, sub: 'above you' },
-    { key: 'SUPPLIER' as const, label: 'Suppliers', count: t.suppliers, sub: 'below you' },
-    ...(t.primes > 0 ? [{ key: 'PRIME' as const, label: 'Primes', count: t.primes, sub: 'your work flows through them' }] : []),
-    ...(t.msps > 0 ? [{ key: 'MSP' as const, label: 'MSPs', count: t.msps, sub: 'run a program you work in' }] : []),
+    { key: 'ALL' as const, label: 'Companies', count: c.companies, sub: COMPANIES_COUNT_SAYS },
+    { key: null, label: 'Positions held', count: c.positions, sub: POSITIONS_COUNT_SAYS },
+    ...CHAIN_ORDER.filter((p) => p === 'SUPPLIER' || c.by[p] > 0).map((p) => ({ key: p, label: CHAIN_WORDS[p], count: c.by[p], sub: isCustomerSide(p) ? 'above you' : 'below you' })),
     { key: 'NOT_CLASSIFIED' as const, label: 'Not classified', count: t.notClassified, sub: 'no position yet' },
     ...(t.worksWithYou > 0 ? [{ key: 'WORKS_WITH_YOU' as const, label: 'Works with you', count: t.worksWithYou, sub: 'through work, no position yet' }] : []),
     ...(t.notLinked > 0 ? [{ key: 'NOT_LINKED' as const, label: NO_POSITION_WORDS.NOT_LINKED, count: t.notLinked, sub: 'on Etyme, not linked with you' }] : []),
@@ -1675,17 +1781,16 @@ export default function CompaniesPage() {
   const [asksRead, setAsksRead] = useState(0)
   const askSent = useCallback(() => setAsksRead((n) => n + 1), [])
 
-  // ── Filtered by position, never by Kind ───────────
+  // ── Filtered by chain position (record 147) ───────
   //
-  // Founder, 2026-11-12: a company is a Customer or a Supplier because of
-  // the relationship with it, whatever kind of company it is. So a Vendor
-  // extended to Customer counts under Customers, and a company of any
-  // Kind extended to Supplier counts under Suppliers.
+  // One field: End Client, MSP, Prime Vendor, SI, Customer type not set,
+  // Supplier. "Customers" (the Customers tab) is every customer-side row.
   const tileRow = (c: Company) => ({ positions: c.positions, notClassified: c.notClassified, notLinked: c.notLinked === true })
   const holds = (c: Company, f: PositionFilter) =>
     f === 'ALL' ? true
       : f === 'NOT_CLASSIFIED' || f === 'WORKS_WITH_YOU' || f === 'NOT_LINKED' ? noPositionTile(tileRow(c)) === f
-      : c.positions.includes(f)
+      : f === 'CUSTOMER' ? c.positions.includes('CUSTOMER') || c.chain.some(isCustomerSide)
+      : c.chain.includes(f)
   // What a press of Extend left on each row, kept on the row after the
   // list is read again (the buttons go once the position is held). A row
   // carrying one stays on a filtered list until its sentence is closed,
@@ -1705,11 +1810,8 @@ export default function CompaniesPage() {
   // you" (on the list through work, holding no position) and "Not linked
   // yet". One reader counts them all (`companyTiles` in lib/counterparty).
   const tiles = companyTiles(companies.map(tileRow))
-  const customerCount = tiles.customers
-  const supplierCount = tiles.suppliers
-  const primeCount = tiles.primes
-  const mspCount = tiles.msps
-  const notClassifiedCount = tiles.notClassified
+  const counts = chainCounts(companies)
+  const customerSide = companies.filter((c) => holds(c, 'CUSTOMER')).length
 
   function afterExtend(id: string) {
     return (as: 'SUPPLIER' | 'CUSTOMER', says: string) => {
@@ -1782,19 +1884,10 @@ export default function CompaniesPage() {
     },
     {
       key: 'positions',
-      label: 'To you',
+      label: 'Position',
       render: (row) => <PositionChips row={row} />,
       sortValue: (row) => toYouWords(row).join(' '),
       exportValue: (row) => toYouWords(row).join(', '),
-    },
-    {
-      key: 'kind',
-      label: 'Kind',
-      render: (row) => (
-        <Chip tone={kindTone(row.kind)}>{kindOnList(row.kind)}</Chip>
-      ),
-      sortValue: (row) => kindOnList(row.kind),
-      exportValue: (row) => kindOnList(row.kind),
     },
     {
       key: 'entityType',
@@ -1831,19 +1924,15 @@ export default function CompaniesPage() {
     row.slug.toLowerCase().includes(q) ||
     (domainCell(row).domain ?? '').toLowerCase().includes(q) ||
     (row.entityType ?? '').toLowerCase().includes(q) ||
-    kindOnList(row.kind).toLowerCase().includes(q) ||
     toYouWords(row).some((w) => w.toLowerCase().includes(q))
 
   // ── Filter tabs ───────────────────────────────────
   const filterTabs: { key: PositionFilter; label: string; count: number }[] = [
     { key: 'ALL', label: 'All', count: companies.length },
-    // Where each sits with you, read off your register, never its Kind.
-    { key: 'CUSTOMER', label: 'Customers', count: customerCount },
-    { key: 'SUPPLIER', label: 'Suppliers', count: supplierCount },
-    // A filter with nothing behind it is not offered.
-    ...(primeCount > 0 ? [{ key: 'PRIME' as const, label: 'Primes', count: primeCount }] : []),
-    ...(mspCount > 0 ? [{ key: 'MSP' as const, label: 'MSPs', count: mspCount }] : []),
-    { key: 'NOT_CLASSIFIED', label: NOT_CLASSIFIED, count: notClassifiedCount },
+    // One chain-position field (record 147). A filter with nothing behind it is not offered.
+    { key: 'CUSTOMER', label: 'Customers', count: customerSide },
+    ...CHAIN_ORDER.filter((p) => p === 'SUPPLIER' || counts.by[p] > 0).map((p) => ({ key: p as PositionFilter, label: CHAIN_WORDS[p], count: counts.by[p] })),
+    { key: 'NOT_CLASSIFIED', label: NOT_CLASSIFIED, count: tiles.notClassified },
     ...(tiles.worksWithYou > 0 ? [{ key: 'WORKS_WITH_YOU' as const, label: 'Works with you', count: tiles.worksWithYou }] : []),
     ...(tiles.notLinked > 0 ? [{ key: 'NOT_LINKED' as const, label: NO_POSITION_WORDS.NOT_LINKED, count: tiles.notLinked }] : []),
   ]
@@ -1876,22 +1965,23 @@ export default function CompaniesPage() {
 
       <LinkAsks onAnswered={handleCreated} reread={asksRead} />
 
-      {/* Stats row, by position: what each is to you, never its Kind. */}
-      <div className={`${tiles.countedTwice > 0 ? 'mb-2' : 'mb-6'} grid grid-cols-2 gap-3 lg:grid-cols-4`}>
+      {/* Stats row: companies once each, positions apart, then each position (record 147). */}
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {/* Each tile filters the list as its chip does: one filter, two doors (walk, 2026-11-15). */}
-        {companyTilesShown(tiles).map((t) => (
+        {companyTilesShown(tiles, counts).map((t) => t.key === null ? (
+          <div key={t.label} className="rounded-panel"><Stat label={t.label} value={t.count} sub={t.sub} /></div>
+        ) : (
           <button
             key={t.key}
             type="button"
             aria-pressed={positionFilter === t.key}
-            onClick={() => chooseFilter(t.key)}
+            onClick={() => chooseFilter(t.key as PositionFilter)}
             className={`rounded-panel text-left transition-shadow hover:shadow-lift ${positionFilter === t.key ? 'ring-2 ring-etyme-ink' : ''}`}
           >
             <Stat label={t.label} value={t.count} sub={t.sub} />
           </button>
         ))}
       </div>
-      {tiles.countedTwice > 0 && <p className="mb-6 text-[12px] text-etyme-muted">{countedTwiceSays(tiles.countedTwice)}</p>}
 
       {/* Data table with kind filter tabs */}
       <ListSurface<Company>
@@ -1914,7 +2004,6 @@ export default function CompaniesPage() {
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 <PositionChips row={row} />
-                {row.kind && <Chip tone={kindTone(row.kind)}>{kindOnList(row.kind)}</Chip>}
               </div>
             </div>
             <p className="mt-1 text-[12px] text-etyme-muted">{domainCell(row).domain ? `${domainCell(row).domain}${domainCell(row).note ? ` · ${domainCell(row).note}` : ''}` : domainCell(row).note}</p>
@@ -1927,7 +2016,7 @@ export default function CompaniesPage() {
             {(row.may.extendToSupplier || row.may.extendToCustomer) && (
               <div className="mt-3">
                 <ExtendButtons row={row} onDone={afterExtend(row.id)} onAsked={askSent} />
-                <p className="mt-1 text-[12px] text-etyme-muted">Extending does not email them and does not change what kind of company they are.</p>
+                <p className="mt-1 text-[12px] text-etyme-muted">Extending does not email them.</p>
               </div>
             )}
           </div>
@@ -1936,7 +2025,7 @@ export default function CompaniesPage() {
         phoneView="feed"
         defaultPageSize={20}
         filters={
-          <FilterChips label="What they are to you" options={filterTabs} value={positionFilter} onChange={chooseFilter} />
+          <FilterChips label="Position" options={filterTabs} value={positionFilter} onChange={chooseFilter} />
         }
       />
 

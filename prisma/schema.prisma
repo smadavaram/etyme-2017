@@ -142,6 +142,9 @@ model Person {
   counterpartiesManaged Counterparty[]         @relation("counterpartyAccountManager")
   /// Account managers this person named on a client record.
   accountManagersNamed  Counterparty[]         @relation("counterpartyAccountManagerSetter")
+  partyFirmClassesSet   PartyRecord[]          @relation("partyFirmClassSetter")
+  partyGapsTyped        PartyGap[]             @relation("partyGapTyper")
+  partyGapsCompleted    PartyGap[]             @relation("partyGapCompleter")
   /// Suppliers this person picked for a contractor invitation.
   invitationPicks       ContractorInvitation[] @relation("invitationPickedBy")
   sitesRecorded         CompanyLocation[]      @relation("siteRecordedBy")
@@ -1132,6 +1135,8 @@ model Company {
   inboundEmails              InboundEmail[]
   counterparties             Counterparty[]           @relation("counterpartyOwner")
   counterpartyOf             Counterparty[]           @relation("counterpartyOther")
+  partyRecords               PartyRecord[]            @relation("partyRecordOwner")
+  partyRecordOf              PartyRecord[]            @relation("partyRecordOther")
   /// The client sites this firm is named at as a supplier (SiteSupplier).
   namedAtSites               SiteSupplier[]           @relation("siteSupplierFirm")
   contacts                   CompanyContact[]         @relation("contactOwner")
@@ -2579,12 +2584,74 @@ model Counterparty {
   /// supplier. Read only by the firm whose register this is.
   vendorNumber String?
 
+  /// What a customer is to us, on a CLIENT row only (record 147, Sharath's
+  /// Dec 1 taxonomy ruling): END_CLIENT · MSP · PRIME · SI. Null reads
+  /// "Customer, type not set" until a person picks, except that a company
+  /// whose Kind is MSP or GSI reads MSP or SI (`chainPositionsOf`). Never
+  /// inferred as End Client. Every gate reading CLIENT/SUPPLIER is unchanged.
+  customerType String?
+
   @@unique([companyId, otherCompanyId, relationship])
   @@index([otherCompanyId])
   @@index([companyId, status])
   @@index([createdById])
   @@index([accountManagerId])
   @@index([accountManagerSetById])
+}
+
+/// The tenant's own record of another party (record 147, D-006): one row
+/// per pair, read and written only by the firm whose record it is.
+model PartyRecord {
+  id String @id @default(cuid())
+
+  /// Whose record.
+  companyId      String
+  company        Company @relation("partyRecordOwner", fields: [companyId], references: [id], onDelete: Cascade)
+  /// Who it is about.
+  otherCompanyId String
+  otherCompany   Company @relation("partyRecordOther", fields: [otherCompanyId], references: [id], onDelete: Cascade)
+
+  /// END_CLIENT_ONLY, or null. Set by the tenant's Owner only. Where set,
+  /// the Supplier direction is never offered for this party and is refused.
+  firmClass        String?
+  firmClassSetById String?
+  firmClassSetBy   Person?   @relation("partyFirmClassSetter", fields: [firmClassSetById], references: [id], onDelete: SetNull)
+  firmClassSetAt   DateTime?
+
+  /// What the tenant wants from this party, in its own words.
+  objective String?
+
+  gaps PartyGap[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([companyId, otherCompanyId])
+  @@index([otherCompanyId])
+  @@index([firmClassSetById])
+}
+
+/// One gap under a party's objective, typed by the tenant's people. Marking
+/// it complete raises a card in the decision queue (lib/twin/party-gap-card).
+model PartyGap {
+  id String @id @default(cuid())
+
+  partyRecordId String
+  partyRecord   PartyRecord @relation(fields: [partyRecordId], references: [id], onDelete: Cascade)
+
+  text String
+
+  createdById String
+  createdBy   Person   @relation("partyGapTyper", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+
+  completedAt   DateTime?
+  completedById String?
+  completedBy   Person?   @relation("partyGapCompleter", fields: [completedById], references: [id], onDelete: SetNull)
+
+  @@index([partyRecordId])
+  @@index([createdById])
+  @@index([completedById])
 }
 
 /// A person at a counterparty. The rolodex.
