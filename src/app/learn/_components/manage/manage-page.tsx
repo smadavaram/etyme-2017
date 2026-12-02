@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { readBench } from '@/lib/bench-filter'
 import { skillGap, fieldable, trainable, pickerLabels, type SkillGapReading } from '@/lib/training'
 import { RefusedState, LoadingState } from '@/components/ui'
+import { InlineAdd } from '@/components/inline-add'
 import { TrainingBlock } from './training-block'
 import type { Proof } from '@/lib/training/proof'
 
@@ -405,6 +406,11 @@ export function Courses() {
   const [people, setPeople] = useState<{ id: string; name: string; kind: 'BENCH' | 'EMPLOYEE' }[]>([])
   const [newCourse, setNewCourse] = useState({ title: '', category: 'TECH', duration: '' })
   const [enroll, setEnroll] = useState({ courseId: '', personId: '' })
+  // The seat's permissions, as /api/me gives them: + Add beside Who is drawn only for consultants.write.
+  const [perms, setPerms] = useState<string[]>([])
+  useEffect(() => {
+    fetch('/api/me').then((r) => r.json()).then((me) => setPerms(me?.data?.activeContext?.permissions ?? [])).catch(() => {})
+  }, [])
   const [ask, setAsk] = useState<{ id: string; move: string; word: string; score: string; certificateUrl: string; reason: string } | null>(null)
   const [said, setSaid] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -570,6 +576,8 @@ export function Courses() {
                 </optgroup>
               )}
             </select>
+            {/* Added with forPlacement: nobody is emailed. Re-read, then she is chosen. */}
+            <InlineAdd field="CONSULTANT" permissions={perms} onAdded={async (m) => { await load(); setEnroll((e) => ({ ...e, personId: m.id })) }} />
           </label>
           <label>
             <span className="block text-[11px] text-etyme-muted mb-1">Which course</span>

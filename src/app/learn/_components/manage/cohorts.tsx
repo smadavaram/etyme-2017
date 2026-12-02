@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { readBench } from '@/lib/bench-filter'
 import { trainable, pickerLabels } from '@/lib/training'
+import { InlineAdd } from '@/components/inline-add'
 
 /**
  * Cohorts: a group taking one course together (record 120). Plan one with
@@ -60,6 +61,11 @@ export function Cohorts() {
   const [enroll, setEnroll] = useState<Record<string, string>>({})
   const [score, setScore] = useState<Record<string, { skill: string; score: string }>>({})
   const [certTitle, setCertTitle] = useState<Record<string, string>>({})
+  // The seat's permissions, as /api/me gives them: + Add beside the picker is drawn only for consultants.write.
+  const [perms, setPerms] = useState<string[]>([])
+  useEffect(() => {
+    fetch('/api/me').then((r) => r.json()).then((me) => setPerms(me?.data?.activeContext?.permissions ?? [])).catch(() => {})
+  }, [])
 
   const load = useCallback(async () => {
     try {
@@ -211,6 +217,8 @@ export function Cohorts() {
                     <option value="">Choose a person</option>
                     {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </select></label>
+                {/* Added with forPlacement: nobody is emailed. Re-read, then she is chosen. */}
+                <InlineAdd field="CONSULTANT" permissions={perms} onAdded={async (m) => { await load(); setEnroll((e) => ({ ...e, [c.id]: m.id })) }} />
                 <button type="submit" className="px-3 py-2 bg-etyme-action text-white rounded text-sm font-medium hover:opacity-90">Enroll</button>
               </form>
             )}
