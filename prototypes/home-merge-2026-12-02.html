@@ -1,0 +1,51 @@
+<!doctype html>
+<!--
+  Prototype, 2026-12-02 (Sharath's order, Phase 2.1): the home page's
+  "Ask Etyme" and "Works where you work" sections merged into one section,
+  read as ask -> answer -> the same record in Teams / Google Chat / WhatsApp.
+  The live page's own words with the change applied; the sample panel stands
+  in for the live Ask panel, whose figures are the seed's and unchanged.
+  Brand-kit tokens only. Light only.
+-->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Prototype: Ask Etyme and the chat doors, one section</title>
+<style>
+  :root{--canvas:#F0EEE6;--surface:#FBFAF7;--raised:#FFFFFF;--sunk:#E7E4DA;--ink:#1F1E1D;--muted:#6B6862;--rule:#E3DFD5;--action:#5228FF;--action-text:#4421D6;--verified:#4F6F52}
+  body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+  .wrap{max-width:1120px;margin:0 auto;padding:44px 20px}
+  .kicker{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--action-text);margin:0 0 8px}
+  h2,h3{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-weight:600;margin:0}
+  h2{font-size:34px;line-height:1.12} h3{font-size:21px;margin-top:40px}
+  .card{background:var(--raised);border:1px solid var(--rule);border-radius:16px}
+  .panel{margin-top:28px;padding:20px}
+  .tag{font-size:12px;color:var(--muted)}
+  .chip{display:inline-block;border:1px solid var(--rule);border-radius:999px;padding:8px 14px;margin:4px 6px 4px 0;font-size:14px}
+  .doors{display:grid;gap:18px;margin-top:16px} @media(min-width:760px){.doors{grid-template-columns:repeat(3,1fr)}}
+  .door{display:flex;gap:14px;align-items:center;padding:22px}
+  .mark{width:46px;height:46px;border-radius:12px;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .soon{margin-left:8px;border:1px solid var(--rule);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted)}
+  .door h4{margin:0;font-size:18px} .door p{margin:2px 0 0;font-size:14.5px;color:var(--muted)}
+  .btn{display:inline-flex;min-height:44px;align-items:center;border-radius:999px;background:var(--action);color:#fff;padding:0 24px;font-weight:600;text-decoration:none;margin-top:28px}
+</style></head><body>
+<section id="ask" class="wrap">
+  <p class="kicker">Ask Etyme</p>
+  <h2>Ask a plain question. Get the record behind it.</h2>
+  <p>No dashboards to learn, no report to build. Ask the question you'd ask in the hallway — and check the rows behind the answer.</p>
+  <div class="card panel">
+    <strong>Ask Etyme — sample</strong> <span class="tag">Demo — not a customer</span>
+    <div><span class="chip">(the live panel's four sample questions, unchanged)</span></div>
+    <p>(the live panel's answer and rows, the seed's figures, unchanged)</p>
+    <span class="chip">See the CFO view</span>
+  </div>
+  <h3>The same record, in the chat your firm already uses</h3>
+  <div class="doors">
+    <div class="card door"><div class="mark" style="background:var(--action)">T</div><div><h4>Microsoft Teams</h4><p>Approvals and alerts inside Teams, signed in through your work account.</p></div></div>
+    <div class="card door"><div class="mark" style="background:var(--verified)">G</div><div><h4>Google Chat<span class="soon">Not live yet</span></h4><p>The same record in Google Chat, signed in through your work account.</p></div></div>
+    <div class="card door"><div class="mark" style="background:var(--ink)">W</div><div><h4>WhatsApp<span class="soon">Not live yet</span></h4><p>Timesheet reminders and approvals where contractors actually reply.</p></div></div>
+  </div>
+  <p>Client tenants sign in only through their own identity provider — no password back door.</p>
+  <a class="btn" href="/signup">See it with your numbers</a>
+  <p style="color:var(--muted)">Same questions, answered from your own record.</p>
+</section>
+</body></html>

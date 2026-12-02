@@ -126,7 +126,8 @@ describe('The homepage says what the approved design says', () => {
     expect(HTML).not.toContain('<form')
     expect(read('src/app/(auth)/signup/page.tsx')).toContain('export default')
     const signUpLinks = [...HTML.matchAll(/href="(\/signup[^"]*)"/g)].map((m) => m[1])
-    expect(signUpLinks.length).toBeGreaterThanOrEqual(8)
+    // Seven since 2026-12-02: the doors' own call went when they joined the Ask section.
+    expect(signUpLinks.length).toBe(7)
     expect(new Set(signUpLinks)).toEqual(new Set(['/signup']))
   })
 
@@ -141,6 +142,31 @@ describe('The homepage says what the approved design says', () => {
   it('the Ask panel and the CFO view send nothing: no request, no form, no mail', () => {
     expect(read('src/lib/public-site/home-ask.tsx')).not.toMatch(/fetch\(|sendBeacon|XMLHttpRequest|<form|mailto:/)
     expect(TEXT).not.toMatch(/\b(?:we(?:'ll| will)|will be) (?:email|send|reply)|\bemailed\b|\bnotified by email\b/i)
+  })
+
+  it('Ask Etyme and the chat doors are one section: the question, the answer, then the same record in Teams, Google Chat and WhatsApp', () => {
+    // Sharath, 2026-12-02 (Phase 2.1): two sections became one, read in that order.
+    const sections = HTML.match(/<section\b[\s\S]*?<\/section>/g) ?? []
+    const ask = sections.find((x) => x.includes('id="ask"')) ?? ''
+    expect(ask).not.toBe('')
+    expect(HTML).not.toContain('id="doors"')
+    const t = text(ask)
+    const order = [ASK.heading, ASK.title, ASK.doorsHeading, 'Microsoft Teams', 'Google Chat', 'WhatsApp', ASK.cta]
+    const at = order.map((w) => t.indexOf(w))
+    expect(at.every((i) => i >= 0), order.join(' | ')).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+    // One call at the foot of the section, not one per half.
+    expect(t.split(ASK.cta).length - 1).toBe(1)
+  })
+
+  it('every chat door that is not built says "Not live yet" beside its name, and the one that is built does not', () => {
+    const t = text((HTML.match(/<section\b[^>]*id="ask"[\s\S]*?<\/section>/) ?? [''])[0])
+    expect(ASK.doors.map((d) => d.h)).toEqual(['Microsoft Teams', 'Google Chat', 'WhatsApp'])
+    for (const d of ASK.doors) {
+      if (d.soon) expect(t, d.h).toContain(`${d.h} Not live yet`)
+      else expect(t, d.h).not.toContain(`${d.h} Not live yet`)
+    }
+    expect(t.split('Not live yet').length - 1).toBe(ASK.doors.filter((d) => d.soon).length)
   })
 
   it('the CFO view is closed until asked for, behind one button', () => {

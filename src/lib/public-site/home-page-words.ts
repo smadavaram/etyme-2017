@@ -48,6 +48,12 @@ export const ROLES = {
   ctaLine: 'Whichever one is yours, it starts with your own contractors on the record.',
 } as const
 
+/**
+ * Ask Etyme and the chat doors, one section since 2026-12-02 (Sharath's
+ * order, Phase 2.1): the question, the answer, then the same record in
+ * the chat a firm already uses. Ask Etyme is met in use, never sold, so
+ * the section shows a question being answered and claims nothing about it.
+ */
 export const ASK = {
   kicker: 'Ask Etyme',
   heading: 'Ask a plain question. Get the record behind it.',
@@ -56,6 +62,13 @@ export const ASK = {
   tag: 'Demo — not a customer',
   cfoShow: 'See the CFO view',
   cfoNote: 'The CFO view is one view of the same record — the cards above run the work day to day. Demo figures — not a customer.',
+  doorsHeading: 'The same record, in the chat your firm already uses',
+  doors: [
+    { mark: 'T', h: 'Microsoft Teams', p: 'Approvals and alerts inside Teams, signed in through your work account.', soon: false },
+    { mark: 'G', h: 'Google Chat', p: 'The same record in Google Chat, signed in through your work account.', soon: true },
+    { mark: 'W', h: 'WhatsApp', p: 'Timesheet reminders and approvals where contractors actually reply.', soon: true },
+  ],
+  doorsNote: 'Client tenants sign in only through their own identity provider — no password back door.',
   cta: 'See it with your numbers',
   ctaLine: 'Same questions, answered from your own record.',
 } as const
@@ -78,20 +91,6 @@ export const FEATURES =
 
 /** Said on a door Etyme has not built yet: a public sentence is something the reader can check. */
 export const DOOR_SOON = 'Not live yet'
-
-export const DOORS = {
-  kicker: 'No new app to learn',
-  heading: 'Works where you work',
-  items: [
-    { mark: 'T', h: 'Microsoft Teams', p: 'Approvals and alerts inside Teams, signed in through your work account.', soon: false },
-    { mark: 'G', h: 'Google Chat', p: 'The same record in Google Chat, signed in through your work account.', soon: true },
-    { mark: 'W', h: 'WhatsApp', p: 'Timesheet reminders and approvals where contractors actually reply.', soon: true },
-  ],
-  noteLead: 'The same record, in the chat your firm already uses.',
-  note: 'Client tenants sign in only through their own identity provider — no password back door.',
-  cta: 'Get started',
-  ctaLine: 'Tell us your stack in the form — we set up your door first.',
-} as const
 
 export const PRICE = {
   kicker: 'Founding firms',
@@ -138,10 +137,10 @@ export function homeHeroLines(): string[] {
 export function homeBodyLines(sample: string[] = []): string[] {
   return [
     ROLES.kicker, ROLES.heading, ROLES.lead, ...ROLES.cards.flatMap((c) => [c.h, c.p, ROLES.link]), ROLES.cta, ROLES.ctaLine,
-    ASK.kicker, ASK.heading, ASK.lead, ASK.title, ASK.tag, ...sample, ASK.cfoShow, ASK.cfoNote, ASK.cta, ASK.ctaLine,
+    ASK.kicker, ASK.heading, ASK.lead, ASK.title, ASK.tag, ...sample, ASK.cfoShow, ASK.cfoNote,
+    ASK.doorsHeading, ...ASK.doors.flatMap((d) => [d.h, d.p]), ASK.doorsNote, ASK.cta, ASK.ctaLine,
     GUARANTEE.kicker, GUARANTEE.heading, GUARANTEE.sub, ...GUARANTEE.items, GUARANTEE.cta, GUARANTEE.ctaLine,
     FEATURES,
-    DOORS.kicker, DOORS.heading, ...DOORS.items.flatMap((d) => [d.h, d.p]), DOORS.noteLead, DOORS.note, DOORS.cta, DOORS.ctaLine,
     PRICE.kicker, PRICE.heading, PRICE.body, PRICE.button, PRICE.rateCard.t, PRICE.notHeading, ...PRICE.not.flatMap((n) => [n.b, n.t]),
     START.kicker, START.heading, START.lead, ...START.points, `${START.talkLead} ${START.address} ${START.talkTail}`,
     START.panelHeading, START.panelLine, START_FREE.t,
