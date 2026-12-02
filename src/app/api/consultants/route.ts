@@ -2,9 +2,9 @@ import { mailLeaves } from '@/lib/notify/mail-leaves'
 import { NextRequest, NextResponse } from 'next/server'
 import { reportError } from '@/lib/alerts'
 import { prisma } from '@/lib/db'
-import type { Prisma } from '@prisma/client'
+import type { Prisma, SellContractState } from '@prisma/client'
 import { educationShown } from '@/lib/consultant-portfolio/education'
-import { addedSays, benchClosedSays, notAtACompany, benchStanding, consultantsReadBench } from '@/lib/bench-filter'
+import { addedSays, benchClosedSays, notAtACompany, benchStanding, consultantsReadBench, LIVE_STATES } from '@/lib/bench-filter'
 import { addRefusalSays, askedAgainSays } from '@/lib/consultant-portfolio'
 import { placementAddedSays, placementFoundSays } from '@/lib/consultant-portfolio/placement-add'
 import { employeeRole } from '@/lib/employee-role'
@@ -15,7 +15,7 @@ import { readAddConsultant } from '@/lib/consultant-portfolio/forms'
 import { mayAddConsultant, whoAddsSays } from '@/lib/consultant-portfolio/who-adds'
 import { readAsTheFirm, hasOwnAccount, recordKeptBy } from '@/lib/consultant-portfolio/firm-view'
 import { firmReadsAt, typedOnlyIds, askedLastWindow } from '@/lib/consultant-portfolio/before-her-yes'
-import { benchAt, askedAt } from '@/app/api/today/reads'
+import { benchAt, askedAt, placedElsewhereToday } from '@/app/api/today/reads'
 import { internalStaffAt } from '@/app/api/bench/internal-staff'
 import { todayReads } from '@/lib/today-page'
 import { logBulkAccess } from '@/lib/access-log'
@@ -279,6 +279,31 @@ export async function GET(request: NextRequest) {
   const internal = companyId
     ? await internalStaffAt(companyId, [...new Set([...profiles.map((p) => p.personId), ...(bench ?? []).map((b) => b.personId)])], now)
     : new Set<string>()
+  // Placed today through any firm's line (record 77): this firm's own lines
+  // running today, and `placedElsewhereToday` for every other firm's, which
+  // selects only the person's id. A placement wins over an unanswered ask.
+  const placed = new Set<string>()
+  if (readsBench && profiles.length > 0) {
+    const ids = profiles.map((p) => p.personId)
+    const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+    const tomorrow = new Date(today.getTime() + 86_400_000)
+    const [own, elsewhere] = await Promise.all([
+      prisma.sellContract.findMany({
+        where: {
+          companyId: companyId!, personId: { in: ids }, startDate: { lt: tomorrow },
+          OR: [
+            { state: { in: [...LIVE_STATES] as SellContractState[] }, OR: [{ endDate: null }, { endDate: { gte: today } }] },
+            { state: 'ENDED', endDate: { gte: today } },
+          ],
+        },
+        select: { personId: true },
+        distinct: ['personId'],
+      }),
+      placedElsewhereToday(companyId!, ids, now),
+    ])
+    for (const r of own) placed.add(r.personId)
+    for (const pid of elsewhere) placed.add(pid)
+  }
   // The count stays benchAt's own, the one list; the row says internal staff.
   const onBench = bench ? new Set(bench.map((b) => b.personId)) : null
   if (bench && bench.length > 0) {
@@ -338,7 +363,7 @@ export async function GET(request: NextRequest) {
       // on their own page, and this firm has no door to change them.
       education: typed ? typed.education : educationShown(p.education, 'FIRM'),
       // Where they stand against the one bench list, and who changes their record.
-      standing: benchStanding({ onBench: onBench ? onBench.has(p.personId) : null, listingState: listing?.state ?? null, internal: internal.has(p.personId) }),
+      standing: benchStanding({ onBench: onBench ? onBench.has(p.personId) : null, listingState: listing?.state ?? null, internal: internal.has(p.personId), placed: placed.has(p.personId) }),
       keptBy,
       listed: listing != null,
       // An address no email can reach (a sample person, on a reserved

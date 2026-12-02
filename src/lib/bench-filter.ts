@@ -524,9 +524,13 @@ export type BenchStanding = 'ON_BENCH' | 'ON_A_PROJECT' | 'ASKED' | 'SAID_NO' | 
  * here (a listing's yes always dates a spell, so only a running line
  * takes them off it); and an employee with no listing is employed here.
  */
-export function benchStanding(o: { onBench: boolean | null; listingState: string | null; internal?: boolean }): BenchStanding | null {
+export function benchStanding(o: { onBench: boolean | null; listingState: string | null; internal?: boolean; placed?: boolean }): BenchStanding | null {
   // Internal staff first: never on the bench, whatever a listing says (D-004).
   if (o.internal) return 'INTERNAL_STAFF'
+  // A live placement today, through any firm's line, reads placed whatever
+  // her invitation's state (Pax, 2026-12-02; record 77). The listing itself
+  // is only read here, never changed: her consent stays where she left it.
+  if (o.placed) return 'ON_A_PROJECT'
   if (o.onBench === true) return 'ON_BENCH'
   if (o.listingState === 'INVITED') return 'ASKED'
   if (o.listingState === 'DECLINED') return 'SAID_NO'

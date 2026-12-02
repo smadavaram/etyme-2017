@@ -80,4 +80,24 @@ describe('Record a placement takes a consultant just added from the Consultant f
     const listing = await prisma.benchListing.findFirstOrThrow({ where: { companyId: brightmoor, consultant: { personId: newPerson } }, select: { state: true } })
     expect(listing.state).toBe('INVITED')
   })
+
+  it('a person on a live placement reads Placed even while her bench invitation waits for her yes', async () => {
+    as(OWNER)
+    const added = await json(await consultantsRoute.POST(req('POST', '/api/consultants', { name: 'Wenna Calloway', email: 'wenna.calloway@inline.example', forPlacement: true }) as any))
+    expect(added.status, JSON.stringify(added.body)).toBe(201)
+    const newPerson = added.body.data.consultant.personId as string
+    const msp = await addAs('MSP', 'Ravelstone Programs', 'ravelstone.example')
+    const res = await record({ personId: newPerson, companyId: brightmoor, clientCompanyId: msp, billRate: 9000, billCurrency: 'USD', startDate: '2026-11-02', engagementType: 'IND_1099', payRate: 7000, payCurrency: 'USD' })
+    expect(res.status, JSON.stringify(res.body)).toBe(201)
+    // The route saves the line as a draft; a draft places nobody. The line is
+    // moved to running here, as its papers and start would, so the reader is tested.
+    await prisma.sellContract.updateMany({ where: { companyId: brightmoor, personId: newPerson }, data: { state: 'IN_PROGRESS' } })
+    const list = await json(await consultantsRoute.GET(req('GET', '/api/consultants') as any))
+    expect(list.status).toBe(200)
+    const row = (list.body.data.consultants as any[]).find((r) => r.personId === newPerson)
+    expect(row?.standing).toBe('ON_A_PROJECT')
+    // placing her changes nothing on her invitation
+    const listing = await prisma.benchListing.findFirstOrThrow({ where: { companyId: brightmoor, consultant: { personId: newPerson } }, select: { state: true } })
+    expect(listing.state).toBe('INVITED')
+  })
 })
