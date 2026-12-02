@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from 'vitest'
+import { describe, it, expect, beforeAll, vi } from 'vitest'
 import { prisma, as, req, json, freshWorld } from './harness'
 import { POST as commitImport } from '@/app/api/imports/[id]/commit/route'
 
@@ -78,7 +78,11 @@ describe('an import meets somebody who already has an account on Etyme', () => {
   })
 
   it('looking them up by address is on the access log', async () => {
-    expect(await prisma.accessLog.count({ where: { subjectId: elsewhere, actorCompanyId: tellisford } })).toBeGreaterThan(0)
+    // A successful read writes its log row without waiting (CLAUDE.md:
+    // "Successful bulk reads stay fire-and-forget on purpose"), so the
+    // test waits for the row rather than looking before it lands.
+    const logged = () => prisma.accessLog.count({ where: { subjectId: elsewhere, actorCompanyId: tellisford } })
+    await vi.waitFor(async () => expect(await logged()).toBeGreaterThan(0), { timeout: 5000, interval: 100 })
   })
 
   it('the summary says they wait on their own yes, and counts them apart from the firm’s own employees', async () => {
