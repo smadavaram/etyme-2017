@@ -2,8 +2,8 @@ import { mayChangeBenchPay, type BenchPayReader } from '@/lib/bench-holiday-swit
 
 /**
  * The one way from the Bench page to the firm's bench policy (owner via
- * Pax, 2026-12-01): bench pay, holiday pay on the bench and check-ins are
- * fixed policy, set once, and live in Settings beside payroll rhythm. The
+ * Pax, 2026-12-01): bench pay and holiday pay on the bench are fixed
+ * policy, set once, and live in Settings beside payroll rhythm. The
  * Bench page keeps operations and draws this one link, only for the seats
  * that may change the policy: the same gate the bench pay routes stand
  * behind (`mayChangeBenchPay`: the owner, an admin, finance).
