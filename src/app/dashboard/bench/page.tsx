@@ -19,6 +19,7 @@ import { BenchProfit } from './bench-profit'
 import { mayReadBenchProfit, type HolidayAnswerRow } from '@/lib/bench-profit'
 import { mayChangeBenchPay } from '@/lib/bench-holiday-switch'
 import { useHolidaySwitches, HolidaySwitchCell } from './holiday-switch'
+import { BENCH_POLICY_HREF, BENCH_POLICY_LABEL } from './bench-policy-link'
 import { usePageSection } from '@/components/page-section'
 import { hasPermission } from '@/lib/permissions'
 import { READS_PAY } from '@/lib/money/pay-visibility'
@@ -1173,11 +1174,19 @@ export default function BenchPage() {
                 : 'People the firms you work with are marketing, who agreed to it. To put one forward yourself, ask to represent them — they answer, not their firm.'}
           </p>
         </div>
-        {asksBench && writesBench && scope !== 'payroll' && !showProfit && (
-          <button onClick={() => setShowAddModal(true)} className="btn-primary mt-3 shrink-0">
-            Add to bench
-          </button>
-        )}
+        <div className="flex items-center gap-4 mt-3 shrink-0">
+          {/* Bench policy is set in Settings (owner via Pax, 2026-12-01); one link here, for the seats that set it. */}
+          {turnsHolidays && (
+            <Link href={BENCH_POLICY_HREF as Route} className="text-body-sm text-etyme-action">
+              {BENCH_POLICY_LABEL}
+            </Link>
+          )}
+          {asksBench && writesBench && scope !== 'payroll' && !showProfit && (
+            <button onClick={() => setShowAddModal(true)} className="btn-primary shrink-0">
+              Add to bench
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Three benches, never merged, because three different consents sit
