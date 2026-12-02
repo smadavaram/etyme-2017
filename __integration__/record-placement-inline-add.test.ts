@@ -61,3 +61,23 @@ describe('Record a placement takes a company just added from one of its fields',
     expect(res.status, JSON.stringify(res.body)).toBe(201)
   })
 })
+
+const consultantsRoute = await import('@/app/api/consultants/route')
+
+describe('Record a placement takes a consultant just added from the Consultant field', () => {
+  it('a consultant added inline, whose listing is only invited and who is not employed by the firm, can be placed, the placement saves, and her listing still waits on her yes', async () => {
+    as(OWNER)
+    const added = await json(await consultantsRoute.POST(req('POST', '/api/consultants', { name: 'Ottilie Brannagh', email: 'ottilie.brannagh@inline.example', forPlacement: true }) as any))
+    expect(added.status, JSON.stringify(added.body)).toBe(201)
+    const newPerson = added.body.data.consultant.personId as string
+    expect(added.body.data.listing.status).not.toBe('GRANTED')
+    expect(await prisma.context.count({ where: { personId: newPerson, companyId: brightmoor, type: 'EMPLOYEE' } })).toBe(0)
+    const msp = await addAs('MSP', 'Quillmere Programs', 'quillmere.example')
+    const res = await record({ personId: newPerson, companyId: brightmoor, clientCompanyId: msp, billRate: 9000, billCurrency: 'USD', startDate: '2027-04-05', engagementType: 'IND_1099', payRate: 7000, payCurrency: 'USD' })
+    // Recorded 2026-12-02: the route saves her line; an INVITED listing counts as a tie the firm holds.
+    expect(res.status, JSON.stringify(res.body)).toBe(201)
+    expect(await prisma.sellContract.count({ where: { companyId: brightmoor, personId: newPerson } })).toBe(1)
+    const listing = await prisma.benchListing.findFirstOrThrow({ where: { companyId: brightmoor, consultant: { personId: newPerson } }, select: { state: true } })
+    expect(listing.state).toBe('INVITED')
+  })
+})

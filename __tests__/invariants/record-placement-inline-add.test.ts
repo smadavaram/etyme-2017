@@ -58,10 +58,6 @@ describe('Record a placement offers + Add beside Client (bill to), End client an
     expect(withAdded(opts, { id: 'b', name: 'Tallowfen Programs' }, (x) => x)).toEqual([...opts, { id: 'b', name: 'Tallowfen Programs' }])
     expect(withAdded(opts, { id: 'a', name: '' }, (x) => x)).toEqual(opts)
   })
-
-  it('the Consultant field offers no + Add yet, while its route would send her the bench ask', () => {
-    expect(page).not.toMatch(/<InlineAdd field="CONSULTANT"/)
-  })
 })
 
 describe('what Record a placement sends is what POST /api/contracts asks for', () => {
@@ -78,5 +74,24 @@ describe('what Record a placement sends is what POST /api/contracts asks for', (
       expect(route).toMatch(new RegExp(`^\\s+${name},`, 'm'))
       expect(page).toMatch(new RegExp(`payload\\.${name} = form\\.${name}|${name}: form\\.${name}`))
     }
+  })
+})
+
+describe('Record a placement offers + Add beside Consultant (D-007 row 1)', () => {
+  it('the Consultant field offers + Add only to a seat that holds consultants.write', () => {
+    expect(tagOf('CONSULTANT')).toMatch(/permissions=\{perms\}/)
+    expect(mayInlineAdd('CONSULTANT', ['consultants.write'])).toBe(true)
+    expect(mayInlineAdd('CONSULTANT', ['assignments.write'])).toBe(false)
+    expect(mayInlineAdd('CONSULTANT', [])).toBe(false)
+  })
+
+  it('a consultant added inline joins the Consultant options once, by her person id, and comes back chosen with everything else typed kept', () => {
+    const tag = tagOf('CONSULTANT')
+    expect(tag).toContain('setConsultants((opts) => opts.some((o) => o.personId === m.id) ? opts : [...opts, { personId: m.id, name: m.name, agreed: null }])')
+    expect(tag).toContain('setForm((f) => ({ ...f, personId: m.id }))')
+  })
+
+  it('a placement the route refuses shows the route’s own sentence on the form, never a silent failure', () => {
+    expect(page).toContain("setError(body.error?.message ?? 'That placement could not be recorded')")
   })
 })

@@ -525,7 +525,13 @@ function RecordPlacementModal({ onClose, onCreated }: { onClose: () => void; onC
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Consultant */}
             <div>
-              <label className={labelClass}>Consultant *</label>
+              <div className="flex items-baseline justify-between">
+                <label className={labelClass}>Consultant *</label>
+                <InlineAdd field="CONSULTANT" permissions={perms} onAdded={(m) => {
+                  setConsultants((opts) => opts.some((o) => o.personId === m.id) ? opts : [...opts, { personId: m.id, name: m.name, agreed: null }])
+                  setForm((f) => ({ ...f, personId: m.id }))
+                }} />
+              </div>
               <select
                 required
                 value={form.personId}
