@@ -32,7 +32,8 @@
 .cta { background: var(--violet); color: #fff; }
 .cta:hover { background: #3F16E8; }
 .replay { background: transparent; color: var(--violet-p); border-color: var(--violet-line); }
-.cta:focus-visible, .replay:focus-visible, @media (max-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } .title { font-size: 31px; } }
+.cta:focus-visible, .replay:focus-visible { outline: 3px solid var(--violet-p); outline-offset: 2px; }
+@media (max-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } .title { font-size: 31px; } }
 @media (prefers-reduced-motion: no-preference) {
   .play .fill { animation: fill 7s var(--ease) forwards; }
   .play .tile { animation: rise .45s var(--ease) forwards; }
