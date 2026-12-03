@@ -59,6 +59,8 @@ describe('A job request a client sent a supplier is a card', () => {
     const am = await seatOf('Account Manager')
     await prisma.requirementInvitation.update({ where: { id: invitationId }, data: { status: 'SENT' } })
     const card = (await cardsOf(am.email)).find((d) => d.entityId === invitationId)
-    expect(JSON.stringify(card)).not.toMatch(/5000|9000|\$50|\$90/)
+    // The band is 5000-9000 cents ($50-$90). Ids and timestamps in the card carry
+    // random digits, so the figures are matched as whole numbers, never inside a stamp.
+    expect(JSON.stringify(card)).not.toMatch(/\b5000\b|\b9000\b|\$50\b|\$90\b/)
   })
 })
