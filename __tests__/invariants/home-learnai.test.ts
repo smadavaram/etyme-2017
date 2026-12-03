@@ -123,10 +123,9 @@ describe('"What are you?" on the home page routes into the live course', () => {
   })
 })
 
-describe('Why now is two reports, attributed with their links, never our own claim', () => {
+describe('Why now is one report, attributed with their links, never our own claim', () => {
   it('each figure is attributed to the report, with its link: "According to" the report’s title, publisher and date, then the figure, never in quotation marks', () => {
     expect(APPROVED_CITATIONS).toEqual([
-      'The Future of Jobs Report 2025 (World Economic Forum, January 2025)',
       '2025 Global AI Jobs Barometer (PwC, June 2025)',
     ])
     for (const c of CITATIONS) {
@@ -139,15 +138,19 @@ describe('Why now is two reports, attributed with their links, never our own cla
 
   it('every citation links to the report it is attributed to', () => {
     for (const c of CITATIONS) {
-      expect(c.href).toMatch(/^https:\/\/www\.(weforum\.org|pwc\.com)\//)
+      expect(c.href).toMatch(/^https:\/\/www\.pwc\.com\//)
       expect(LEARN_HTML).toContain(`href="${c.href}"`)
     }
-    expect(CITATIONS.filter((c) => c.source.includes('World Economic Forum')).every((c) => c.href.includes('weforum.org'))).toBe(true)
     expect(CITATIONS.filter((c) => c.source.includes('PwC')).every((c) => c.href.includes('pwc.com'))).toBe(true)
   })
 
-  it('only the figures Pax approved are cited: seventy, sixty-three and eighty-five percent from one report, a fifty-six percent wage premium from the other', () => {
-    expect(CITATIONS.map((c) => (c.figure.match(/\d+%/) ?? [''])[0])).toEqual(['70%', '63%', '85%', '56%'])
+  it('only the figure that traces to its source is cited: the fifty-six percent wage premium from PwC, in the press release’s own words', () => {
+    expect(CITATIONS.map((c) => c.figure)).toEqual(['AI-skilled workers saw an average 56% wage premium in 2024'])
+  })
+
+  it('the World Economic Forum is named nowhere on the home page, because its figures did not trace', () => {
+    expect(text(HTML)).not.toMatch(/World Economic Forum|weforum/i)
+    expect(HTML).not.toMatch(/weforum/i)
   })
 
   it('no figure from a report is said outside its attributed sentence, and no line says Etyme causes any of it', () => {

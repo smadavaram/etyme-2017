@@ -17,7 +17,7 @@
 .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--violet), var(--orange)); border-radius: 99px; }
 .grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
 .tile { background: var(--raised); border: 1px solid var(--rule); border-radius: 12px; padding: 14px; opacity: .22; transform: translateY(8px); box-shadow: 0 1px 2px #1f1e1d0f; }
-.n { font: 500 12.5px var(--mono); color: var(--faint); }
+.n { font: 500 12.5px var(--mono); color: var(--muted); }
 .ic { display: block; margin-top: 6px; color: var(--violet-p); line-height: 0; }
 .tileName { font-family: var(--serif); font-weight: 500; font-size: 19px; letter-spacing: -.01em; margin: 6px 0 3px; }
 .tileLine { font-size: 13.5px; color: var(--muted); line-height: 1.55; margin: 0; }

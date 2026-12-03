@@ -220,8 +220,8 @@ const TRADEMARKED = [
   'accenture', 'deloitte', 'infosys', 'wipro', 'cognizant', 'capgemini',
   'randstad', 'adecco', 'manpower', 'aerotek', 'robert half',
   'insight global', 'kelly services', 'allegis',
-  // The two report publishers the home page cites (Pax, 2026-12-02). They
-  // are listed so that a bare mention anywhere is still refused; the one
+  // Report publishers (Pax, 2026-12-02). Only PwC is cited now; both stay
+  // listed so that a bare mention anywhere is still refused; the one
   // exception is the exact citation in APPROVED_CITATIONS below. "pwc" is
   // three letters, matched as a whole word, like "sap".
   'world economic forum', 'pwc',
@@ -229,13 +229,13 @@ const TRADEMARKED = [
 
 /**
  * The approved exception to "never name a real company" (Pax's ruling,
- * 2026-12-02): two reports, cited on the home page's LearnAI section as a
+ * 2026-12-02; the World Economic Forum report was removed 2026-12-03 under
+ * ruling 6 because its figures could not be traced): one report, cited on the home page's LearnAI section as a
  * source and never as a customer, partner or comparison. Only these exact
  * phrases, the report's title with its publisher and date, are set aside;
  * the publisher's name anywhere else is still refused.
  */
 export const APPROVED_CITATIONS = [
-  'The Future of Jobs Report 2025 (World Economic Forum, January 2025)',
   '2025 Global AI Jobs Barometer (PwC, June 2025)',
 ] as const
 

@@ -74,6 +74,15 @@ describe('Text on the home page and /learnai reads at 4.5:1 in brand colors', ()
   })
 })
 
+describe('Tile numbers read at 4.5:1 once the path reaches them', () => {
+  it('a lit tile’s number is violet on the violet wash, and every tile number is at least muted, never faint', () => {
+    expect(CSS).toMatch(/\.on \.n \{ color: var\(--violet-p\); \}/)
+    expect(contrastRatio('#4421D6', '#EDE9FF')!).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST)
+    expect(CSS).toMatch(/\.n \{[^}]*color: var\(--muted\)/)
+    expect(contrastRatio('#6B6862', '#FFFFFF')!).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST)
+  })
+})
+
 describe('Footer links are tall enough to tap', () => {
   it('every footer link is at least 24px tall', () => {
     const f = renderToStaticMarkup(createElement(HomeFooter, { links: FOOTER_LINKS }))

@@ -9,7 +9,7 @@
  *   - the ten topic tiles are the locked ones (`LEARN_TILES`).
  *   - every other figure is counted from the course data (`syllabusOf`).
  *   - "What are you?" offers the door's own four answers (`DOOR_ANSWERS`).
- *   - "Why now" is two reports, cited and never restated as Etyme's claim.
+ *   - "Why now" is one report (two until ruling 6 removed the untraced one), cited and never restated as Etyme's claim.
  *     Each line is "According to <title> (<publisher>, <date>), <figure>.",
  *     with the link. A paraphrase, attributed: the wording was not checked
  *     word for word against the reports, so it is never in quotation marks. Etyme claims no part in any of it.
@@ -31,7 +31,7 @@ export const HOME_LEARNAI_WORDS = {
   askHeading: 'What are you?',
   askHint: 'Pick the closest one. It takes you to where you start.',
   whyHeading: 'Why now',
-  whyLead: 'Two reports, each with its link. They are not Etyme’s figures.',
+  whyLead: 'One report, with its link. It is not Etyme’s figure.',
   readReport: 'Read the report',
   track: 'track', tracks: 'tracks',
   lesson: 'lesson', lessons: 'lessons',
@@ -47,16 +47,17 @@ export interface Citation {
   href: string
 }
 
-const [WEF, PWC] = APPROVED_CITATIONS
-const WEF_HREF = 'https://www.weforum.org/publications/the-future-of-jobs-report-2025/'
+const [PWC] = APPROVED_CITATIONS
 const PWC_HREF = 'https://www.pwc.com/gx/en/news-room/press-releases/2025/ai-linked-to-a-fourfold-increase-in-productivity-growth.html'
 
-/** Pax's ruling, 2026-12-02: these figures only, cited by name, never ours. */
+/**
+ * Pax's ruling, 2026-12-02: cited by name, never ours. Ruling 6 (2026-12-03):
+ * only a figure that traces to the cited page stays. The three World Economic
+ * Forum figures could not be traced and came out; the PwC figure is the press
+ * release's own claim.
+ */
 export const CITATIONS: readonly Citation[] = [
-  { source: WEF, figure: '70% of employers plan to hire people with new AI skills', href: WEF_HREF },
-  { source: WEF, figure: '63% of employers name skill gaps as the top barrier to transformation', href: WEF_HREF },
-  { source: WEF, figure: '85% of employers plan to prioritize upskilling their workforce', href: WEF_HREF },
-  { source: PWC, figure: 'jobs that require AI skills carry an average 56% wage premium over similar jobs without them', href: PWC_HREF },
+  { source: PWC, figure: 'AI-skilled workers saw an average 56% wage premium in 2024', href: PWC_HREF },
 ]
 
 /** Pure. One citation as the page says it. */
