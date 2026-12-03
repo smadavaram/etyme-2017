@@ -167,3 +167,4 @@ built, every release check, every walk and every deploy.
 | 149 | The home page shows Tapin's own counts, never an invented company — 2026-12-02 | 221 | [149-home-page-shows-tapin-counts-not-corvane-2026-12-02.md](149-home-page-shows-tapin-counts-not-corvane-2026-12-02.md) |
 | 150 | The home page's LearnAI section, two cited reports, and Tapin labeled as our own firm — 2026-12-02 | 336 | [150-home-learnai-and-tapin-label-2026-12-02.md](150-home-learnai-and-tapin-label-2026-12-02.md) |
 | 151 | Decisions closed: placement consent, inline "+ Add", PR #631, LearnAI placement and email rules — 2026-12-02 | 330 | [151-decisions-closed-2026-12-02.md](151-decisions-closed-2026-12-02.md) |
+| 152 | Corvane is back as the demo company; the Learn AI header tab and tile links — 2026-12-02 | 471 | [152-corvane-back-learnai-tab-and-tiles-2026-12-02.md](152-corvane-back-learnai-tab-and-tiles-2026-12-02.md) |
