@@ -6,7 +6,9 @@ import { DemoLink } from './demo-link'
 import type { DemoTarget, PersonTarget } from './flow'
 import type { BandKind, BandWords } from './skeleton-words'
 import type { StoryKey } from './story'
-import { CategoryLine, LiveDemo, SignUpBand, SecurityLine, SkeletonFooter, PRIMARY_BUTTON } from './skeleton'
+import { CategoryLine, LiveDemo, SignUpBand, SkeletonFooter, PRIMARY_BUTTON } from './skeleton'
+import { PublicSection } from './public-section'
+import { TYPE, type Tone } from './grid'
 
 /**
  * One product page or party door, drawn in the home page's shape
@@ -71,65 +73,79 @@ const TAB = 'rounded-full border px-3 py-1.5 text-[14px] leading-none transition
 
 export function SubPageView({ tabs, question, purpose, step, caption, label, lines, link, demo, signUp, band, bandSays, story, map }: SubPageProps) {
   const shown = lines.slice(0, 3)
+  // On the one grid (Item 0, 2026-12-03): every band is a public section, and they
+  // alternate surface and canvas from the title down whether or not a map is drawn.
+  const tones: Tone[] = map ? ['surface', 'canvas', 'surface', 'canvas'] : ['surface', 'canvas', 'surface']
+  const [topTone, ...rest] = tones
+  const mapTone = map ? rest.shift()! : undefined
+  const [productTone, bandTone] = rest
   return (
     <div className="min-h-screen overflow-x-hidden bg-etyme-canvas">
       <SiteHeader />
 
-      <main className="mx-auto max-w-6xl px-4 sm:px-6">
+      <main>
         {/* ── The question, and what this page is for ── */}
-        <section id="top" className="max-w-[760px] pb-6 pt-10 md:pt-14">
-          {/* The category first, above the tabs, as on the home page (2026-10-20). */}
-          <CategoryLine className={tabs ? 'mb-3' : 'mb-2'} />
-          {tabs && (
-            <nav aria-label={tabs.label} className="mb-6 flex flex-wrap gap-2">
-              {tabs.list.map((t) => (
-                <a
-                  key={t.href}
-                  href={t.href}
-                  aria-current={t.current ? 'page' : undefined}
-                  className={`${TAB} ${t.current ? 'border-etyme-ink bg-etyme-ink text-etyme-canvas' : 'border-etyme-rule bg-etyme-raised text-etyme-ink hover:bg-etyme-sunk'}`}
-                >
-                  {t.t}
-                </a>
-              ))}
-            </nav>
-          )}
-          <h1 className="text-balance font-serif text-[32px] font-normal leading-[1.08] tracking-[-0.02em] text-etyme-ink md:text-[46px]">
-            {question}
-          </h1>
-          <p className="mt-3 text-[17px] leading-snug text-etyme-muted md:text-[18px]">{purpose}</p>
-        </section>
+        <PublicSection
+          id="top"
+          tone={topTone}
+          level={1}
+          above={
+            <>
+              {/* The category first, above the tabs, as on the home page (2026-10-20). */}
+              <CategoryLine className={tabs ? 'mb-3' : 'mb-2'} />
+              {tabs && (
+                <nav aria-label={tabs.label} className="mb-6 flex flex-wrap gap-2">
+                  {tabs.list.map((t) => (
+                    <a
+                      key={t.href}
+                      href={t.href}
+                      aria-current={t.current ? 'page' : undefined}
+                      className={`${TAB} ${t.current ? 'border-etyme-ink bg-etyme-ink text-etyme-canvas' : 'border-etyme-rule bg-etyme-raised text-etyme-ink hover:bg-etyme-sunk'}`}
+                    >
+                      {t.t}
+                    </a>
+                  ))}
+                </nav>
+              )}
+            </>
+          }
+          heading={question}
+          lead={purpose}
+        />
 
-        {/* ── A door's map: its own party's book, read from its own roles ── */}
-        {map && (
-          <section id="map" aria-label="One record, read from each role" className="scroll-mt-20 pb-8">
-            {map.node}
-            <p className="mt-3 text-[15px] leading-snug text-etyme-muted">{map.under}</p>
-          </section>
+        {/* ── A door's map: its own party's book, read from its own roles, labeled demo ── */}
+        {map && mapTone && (
+          <PublicSection id="map" tone={mapTone}>
+            <div aria-label="One record, read from each role">
+              {map.node}
+              <p className="mt-3 text-[15px] leading-snug text-etyme-muted">{map.under}</p>
+            </div>
+          </PublicSection>
         )}
 
-        {/* ── The product, live and read-only, at this page's step ── */}
-        <LiveDemo step={step} caption={caption} label={label} story={story}>
-          <DemoButton demo={demo} />
-        </LiveDemo>
+        {/* ── The product, live and read-only, at this page's step, then at most three lines ── */}
+        <PublicSection id="product" tone={productTone} bare>
+          <LiveDemo step={step} caption={caption} label={label} story={story}>
+            <DemoButton demo={demo} />
+          </LiveDemo>
 
-        {/* ── At most three lines: what you do, who, what next ── */}
-        <ul id="lines" className="mt-8 max-w-[760px] space-y-2 border-l-2 border-etyme-rule pl-4">
-          {shown.map((l, i) => (
-            <li key={l} className="text-[16px] leading-snug text-etyme-ink">
-              {l}
-              {link && i === shown.length - 1 && (
-                <>
-                  {' '}
-                  <a href={link.href} className="font-medium text-etyme-action-press underline-offset-4 hover:underline">{link.t}</a>
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
+          <ul id="lines" className={`mt-8 ${TYPE.measure} space-y-2 border-l-2 border-etyme-rule pl-4`}>
+            {shown.map((l, i) => (
+              <li key={l} className="text-[16px] leading-snug text-etyme-ink">
+                {l}
+                {link && i === shown.length - 1 && (
+                  <>
+                    {' '}
+                    <a href={link.href} className="font-medium text-etyme-action-press underline-offset-4 hover:underline">{link.t}</a>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </PublicSection>
 
-        <SignUpBand primary={signUp} band={band} says={bandSays} />
-        <SecurityLine />
+        {/* The band closes on the one security line. */}
+        <SignUpBand primary={signUp} band={band} says={bandSays} tone={bandTone} />
       </main>
 
       <SkeletonFooter />

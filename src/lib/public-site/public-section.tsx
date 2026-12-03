@@ -29,20 +29,27 @@ export interface PublicSectionProps {
   bare?: boolean
   /** 1 for the page's own title (a page's first section); every other section is 2. Same scale either way. */
   level?: 1 | 2
+  /** Drawn above the eyebrow, on the same left line: a selling page's category line and its tabs. */
+  above?: ReactNode
+  /** Actions the caller draws itself (a counted link, a demo door), in the same action row; still at most one filled. */
+  actions?: ReactNode
+  /** One quiet line after the action row, still inside the section: the security line. */
+  after?: ReactNode
   children?: ReactNode
 }
 
-export function PublicSection({ id, tone = 'canvas', eyebrow, heading, lead, primary, links = [], note, bare = false, level = 2, children }: PublicSectionProps) {
+export function PublicSection({ id, tone = 'canvas', eyebrow, heading, lead, primary, links = [], note, bare = false, level = 2, above, actions: own, after, children }: PublicSectionProps) {
   const t = TONES[tone]
-  const actions = primary || links.length > 0 || note
+  const actions = primary || links.length > 0 || note || own
   // A bare band wraps a block that is its own <section>, so it is a <div>: no section inside a section.
   const Band = bare ? 'div' : 'section'
   const H = level === 1 ? 'h1' : 'h2'
   return (
     <Band id={id} data-public-section={id ?? ''} data-tone={tone} className={`scroll-mt-20 ${t.bg} ${t.text} ${SECTION_Y}`}>
       <div data-grid-container="" className={CONTAINER}>
-        {!bare && (heading || eyebrow) && (
+        {!bare && (heading || eyebrow || above) && (
           <div className={TYPE.measure}>
+            {above}
             {eyebrow && <p className={`${TYPE.eyebrow} ${t.eyebrow}`}>{eyebrow}</p>}
             {heading && <H data-grid-heading="" className={TYPE.heading} style={SERIF}>{heading}</H>}
             {lead && <p className={`${TYPE.lead} opacity-90`}>{lead}</p>}
@@ -52,10 +59,12 @@ export function PublicSection({ id, tone = 'canvas', eyebrow, heading, lead, pri
         {!bare && actions && (
           <div data-grid-cta="" className={CTA_ROW}>
             {primary && <a href={primary.href} className={CTA_PRIMARY}>{primary.t}</a>}
+            {own}
             {links.map((l) => <a key={l.href + l.t} href={l.href} className={`${CTA_LINK} ${t.link}`}>{l.t}</a>)}
             {note && <p className={`text-[15px] ${t.muted}`}>{note}</p>}
           </div>
         )}
+        {!bare && after}
       </div>
     </Band>
   )

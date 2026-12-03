@@ -228,3 +228,17 @@ describe('About, Price, Security and Contact sit on the one grid', () => {
     expect(read('src/lib/public-site/close-band.tsx')).toContain('TYPE.heading')
   })
 })
+
+describe('The party doors and segment pages sit on the one grid', () => {
+  const VIEW = read('src/lib/public-site/sub-page.tsx')
+  it('a door draws its title, its map, its product and its sign-up band as public sections, never a column of its own', () => {
+    expect(VIEW).toContain('<PublicSection')
+    expect(VIEW).toContain('id="map"')
+    expect(VIEW).not.toContain('<main className="mx-auto')
+  })
+  it('the sign-up band’s one filled button is the grid’s pill, and the security line closes the band', () => {
+    const SK = read('src/lib/public-site/skeleton.tsx')
+    expect(SK).toContain('export const PRIMARY_BUTTON = `${CTA_PRIMARY}')
+    expect(SK).toContain('after={<SecurityLine />}')
+  })
+})

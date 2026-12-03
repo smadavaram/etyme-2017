@@ -3,6 +3,8 @@ import { StoryPanel } from './story-panel'
 import { storyIndex, type StoryKey } from './story'
 import { HomeFooter } from './frame'
 import { TalkToAPerson } from './talk'
+import { PublicSection } from './public-section'
+import { CTA_PRIMARY, type Tone } from './grid'
 import {
   CATEGORY, ON_SCREEN, DOORS, FOOTER_LINKS, BAND, CLIENT_SIGN_UP, SECURITY, bandWords,
   type BandKind, type BandWords,
@@ -30,8 +32,8 @@ import {
  */
 
 export const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-etyme-action/40 focus-visible:ring-offset-2'
-export const PRIMARY_BUTTON =
-  `whitespace-nowrap rounded-lg bg-etyme-action px-5 py-3 text-center text-[15px] font-semibold text-white shadow-sm transition-opacity hover:opacity-90 ${FOCUS}`
+/** The one filled action: the grid's own pill (`./grid` CTA_PRIMARY, the hero's Start free), since Item 0, 2026-12-03. */
+export const PRIMARY_BUTTON = `${CTA_PRIMARY} text-center ${FOCUS}`
 const TEXT_LINK = `text-etyme-action-press underline-offset-4 hover:underline ${FOCUS} rounded-sm`
 
 /**
@@ -62,7 +64,7 @@ export function LiveDemo({
   step, caption, label = ON_SCREEN, story, phoneButton = true, children,
 }: { step?: EmbedStep; caption?: string; label?: string; story?: StoryKey; phoneButton?: boolean; children: React.ReactNode }) {
   return (
-    <section id="demo" aria-label="The product shown working" className="pb-4">
+    <section id="demo" aria-label="The product shown working" className="scroll-mt-20">
       {phoneButton && <PhoneButton>{children}</PhoneButton>}
       <StoryPanel start={storyIndex(step)} story={story}>{children}</StoryPanel>
       {caption && <p className="mt-3 text-[15px] leading-snug text-etyme-ink">{caption}</p>}
@@ -96,40 +98,36 @@ export function PhoneButton({ children, className = 'mb-4' }: { children: React.
  * 2026-10-31): its party's next act, never the client's "Set up your
  * company". The home page passes none and keeps its band word for word.
  */
-export function SignUpBand({ primary = CLIENT_SIGN_UP, band = 'COMPANY', says, talk = false }: { primary?: { t: string; href: string }; band?: BandKind; says?: BandWords; talk?: boolean }) {
+export function SignUpBand({ primary = CLIENT_SIGN_UP, band = 'COMPANY', says, talk = false, tone = 'surface' }: { primary?: { t: string; href: string }; band?: BandKind; says?: BandWords; talk?: boolean; tone?: Tone }) {
   const words = bandWords(band, says)
+  // On the one grid (Item 0, 2026-12-03): a public section like any other, its heading on
+  // the grid's scale, its one filled button the grid's pill, the security line closing it.
   return (
-    <section
+    <PublicSection
       id="sign-up"
-      className="my-9 grid gap-5 rounded-r-lg border border-etyme-rule bg-etyme-surface p-6 md:grid-cols-[1fr_auto] md:items-center md:p-7"
+      tone={tone}
+      heading={words.heading}
+      lead={words.line}
+      actions={<><a href={primary.href} className={PRIMARY_BUTTON}>{primary.t}</a>{talk && <TalkToAPerson />}</>}
+      after={<SecurityLine />}
     >
-      <div className="min-w-0">
-        <h2 className="text-balance font-serif text-[26px] font-normal leading-tight tracking-[-0.02em] text-etyme-ink md:text-[28px]">
-          {words.heading}
-        </h2>
-        <p className="mt-1.5 text-[15px] leading-snug text-etyme-muted">{words.line}</p>
-        <p className="mt-2 text-[14px] leading-snug text-etyme-muted">
-          {BAND.doorsLead}{' '}
-          {DOORS.map((d, i) => (
-            <span key={d.href}>
-              {i > 0 && <span aria-hidden="true"> · </span>}
-              <a href={d.href} className={TEXT_LINK}>{d.t}</a>
-            </span>
-          ))}
-        </p>
-      </div>
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-        <a href={primary.href} className={PRIMARY_BUTTON}>{primary.t}</a>
-        {talk && <TalkToAPerson />}
-      </div>
-    </section>
+      <p className="mt-3 text-[15px] leading-snug text-etyme-muted">
+        {BAND.doorsLead}{' '}
+        {DOORS.map((d, i) => (
+          <span key={d.href}>
+            {i > 0 && <span aria-hidden="true"> · </span>}
+            <a href={d.href} className={TEXT_LINK}>{d.t}</a>
+          </span>
+        ))}
+      </p>
+    </PublicSection>
   )
 }
 
 /** Security: one line and the link. */
 export function SecurityLine() {
   return (
-    <p id="security" className="mb-10 text-[15px] leading-snug text-etyme-muted">
+    <p id="security" className="mt-8 text-[15px] leading-snug text-etyme-muted">
       {SECURITY.line}{' '}
       <a href="/security" className={TEXT_LINK}>{SECURITY.link}</a>
       <span aria-hidden="true"> · </span>

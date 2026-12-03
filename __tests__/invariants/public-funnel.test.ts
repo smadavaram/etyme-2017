@@ -145,7 +145,9 @@ describe('One ladder, named once', () => {
     expect(band.match(/<a\b[^>]*className=\{PRIMARY_BUTTON\}/g)).toHaveLength(1)
     expect(band).not.toContain('CountedLink')
     expect(CLIENT_SIGN_UP).toEqual({ t: 'Sign up', href: '/signup' })
-    expect(HOME).toMatch(/const PRIMARY_BUTTON =\s*`[^`]*bg-etyme-action/)
+    // Since Item 0 (2026-12-03) the band's button is the grid's one filled pill.
+    expect(HOME).toContain('export const PRIMARY_BUTTON = `${CTA_PRIMARY}')
+    expect(read('src/lib/public-site/grid.ts')).toMatch(/export const CTA_PRIMARY =\s*'[^']*bg-etyme-action/)
 
     // /demo dropped the last link to it on 2026-10-14.
     expect(read('src/app/demo/page.tsx')).not.toMatch(/GET_THE_AUDIT|\/census/)

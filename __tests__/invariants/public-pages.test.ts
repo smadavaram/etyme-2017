@@ -282,10 +282,15 @@ describe('Every product page and party door is the home page’s shape, opened a
 
   it('every party door reads the category line, its tabs where it has them, the headline, the live frame, three lines, the sign-up band and the security line, in that order, and nothing else', () => {
     const body = VIEW.slice(VIEW.indexOf('export function SubPageView'))
-    const order = ['<SiteHeader />', 'id="top"', '<CategoryLine', '{tabs && (', '<h1', '<LiveDemo', 'id="lines"', '<SignUpBand', '<SecurityLine', '<SkeletonFooter']
+    // On the one grid (Item 0, 2026-12-03) the headline is the title section's level-1 heading,
+    // and the security line closes the sign-up band inside it.
+    const order = ['<SiteHeader />', 'id="top"', '<CategoryLine', '{tabs && (', 'heading={question}', '<LiveDemo', 'id="lines"', '<SignUpBand', '<SkeletonFooter']
       .map((t) => body.indexOf(t))
     expect(order.every((i) => i > 0), JSON.stringify(order)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
+    expect(body).toContain('level={1}')
+    const band = SKELETON.slice(SKELETON.indexOf('export function SignUpBand'), SKELETON.indexOf('export function SecurityLine'))
+    expect(band).toContain('after={<SecurityLine />}')
     expect(read('src/lib/public-site/party-page.tsx')).toContain('<SubPageView')
     // Every word the view draws comes from the page's data or the shared
     // skeleton, so the count below counts what a reader reads.
@@ -804,7 +809,7 @@ describe('Four doors for the parties who are not the client, reached by link and
     }
     expect(DOORS[0]).toEqual({ t: 'Clients', href: '/' })
     const view = read('src/lib/public-site/sub-page.tsx')
-    expect(view).toContain('<SignUpBand primary={signUp} band={band} says={bandSays} />')
+    expect(view).toContain('<SignUpBand primary={signUp} band={band} says={bandSays} tone={bandTone} />')
     expect(view).toContain('<SkeletonFooter />')
   })
 

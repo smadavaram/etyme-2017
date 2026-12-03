@@ -140,7 +140,7 @@ describe('the sign-up band on each party door', () => {
     const skeleton = read('src/lib/public-site/skeleton.tsx')
     expect(skeleton).toContain('const words = bandWords(band, says)')
     expect(read('src/lib/public-site/skeleton-words.ts')).toContain('const words = bandWords(o.band, o.says)')
-    expect(read('src/lib/public-site/sub-page.tsx')).toContain('<SignUpBand primary={signUp} band={band} says={bandSays} />')
+    expect(read('src/lib/public-site/sub-page.tsx')).toContain('<SignUpBand primary={signUp} band={band} says={bandSays} tone={bandTone} />')
     expect(read('src/lib/public-site/party-page.tsx')).toContain('bandSays={p.bandSays}')
     // A door with tabs: each tab its own band, and the door's own address the first tab's.
     expect(band('/for/suppliers')).toEqual(bandWords(partyAt('suppliers')!.band, partyAt('suppliers')!.bandSays))
