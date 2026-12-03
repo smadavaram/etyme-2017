@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import { TokenPageFrame } from '@/lib/public-site/token-page-frame'
+import { CTA_PRIMARY, CTA_LINK } from '@/lib/public-site/grid'
 
 /** The one-time link from the confirmation email: one press is the person's yes. */
 export default function LinkAddressPage({ params }: { params: { token: string } }) {
@@ -20,17 +22,17 @@ export default function LinkAddressPage({ params }: { params: { token: string } 
   }
 
   return (
-    <main className="mx-auto max-w-md px-4 py-16">
-      <h1 className="font-serif text-2xl text-etyme-ink">Add this address to your sign-in</h1>
-      <p className="mt-3 text-sm text-etyme-muted">Press the button to use this address as another way to sign in to your own Etyme record.</p>
-      {says && <p role="status" className="mt-4 text-sm text-etyme-ink">{says}</p>}
+    <TokenPageFrame
+      heading="Add this address to your sign-in"
+      lead="Press the button to use this address as another way to sign in to your own Etyme record."
+    >
+      {says && <p role="status" className="text-[16px] text-etyme-ink">{says}</p>}
       {!done && (
-        <button type="button" onClick={confirm} disabled={busy}
-          className="mt-6 px-4 py-3 rounded-lg bg-etyme-action text-white text-sm font-medium">
+        <button type="button" onClick={confirm} disabled={busy} className={`${says ? 'mt-7 ' : ''}${CTA_PRIMARY}`}>
           Yes, add this address
         </button>
       )}
-      {done && <a href="/login" className="mt-6 inline-block text-sm text-etyme-action underline">Go to sign in</a>}
-    </main>
+      {done && <a href="/login" className={`mt-7 ${CTA_LINK} text-etyme-action-press`}>Go to sign in</a>}
+    </TokenPageFrame>
   )
 }

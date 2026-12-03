@@ -1,7 +1,8 @@
 'use client'
 
 import { readJson } from '@/lib/read-response'
-import { EtymeLogo } from '@/components/logo'
+import { TokenPageFrame } from '@/lib/public-site/token-page-frame'
+import { CTA_PRIMARY, CTA_LINK, TYPE } from '@/lib/public-site/grid'
 import { useParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
@@ -71,102 +72,86 @@ export default function ApproveWeekPage() {
     }
   }
 
+  if (closed) return (
+    <TokenPageFrame heading="This link is closed" lead={closed} />
+  )
+  if (!view) return <TokenPageFrame heading="Loading the week…" />
   return (
-    <main className="min-h-screen bg-etyme-canvas px-4 py-10 text-etyme-ink">
-      <div className="mx-auto max-w-[640px]">
-        <EtymeLogo />
+    <TokenPageFrame
+      heading={`${view.personName}, ${view.period}`}
+      lead={<>{view.askedBy} You do not need an account.
+        Your answer is recorded with your name, this address and the time.</>}
+    >
+      <div className="space-y-6">
+        <p className={`${TYPE.eyebrow} text-etyme-faint`}>{view.clientName} · hours to approve</p>
 
-        {!view && !closed && <p className="mt-8 text-[13px] text-etyme-muted">Loading the week…</p>}
+        <section className="panel space-y-2">
+          <p className="stat-label">The hours</p>
+          <ul className="divide-y divide-etyme-rule">
+            {view.days.map((d) => (
+              <li key={d.day} className="flex items-center justify-between py-2 text-[13px]">
+                <span>{d.day}</span>
+                <span className="tabular-nums">{d.hours} h</span>
+              </li>
+            ))}
+            <li className="flex items-center justify-between py-2 text-[13px] font-semibold">
+              <span>Total</span>
+              <span className="tabular-nums">{view.totalHours} h</span>
+            </li>
+          </ul>
+        </section>
 
-        {closed && (
-          <section className="panel mt-8 space-y-2">
-            <p className="stat-label">This link is closed</p>
-            <p className="text-[14px] leading-relaxed">{closed}</p>
+        {done ? (
+          <section className="panel">
+            <p className="text-[14px] leading-relaxed text-etyme-verified">{done}</p>
+          </section>
+        ) : (
+          <section className="panel space-y-3">
+            {view.approveRefused && <p className="text-[13px] text-etyme-attention">{view.approveRefused}</p>}
+            {!sendingBack ? (
+              <div className="flex flex-wrap items-center gap-4">
+                {!view.approveRefused && (
+                  <button className={CTA_PRIMARY} disabled={busy} onClick={() => answer('APPROVE')}>
+                    Approve
+                  </button>
+                )}
+                <button className={`${CTA_LINK} text-etyme-action-press`} disabled={busy} onClick={() => setSendingBack(true)}>
+                  Send back
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <p className="stat-label">Why are you sending it back?</p>
+                <div className="space-y-1">
+                  {view.reasons.map((r) => (
+                    <label key={r.code} className="flex items-center gap-2 text-[13px]">
+                      <input type="radio" name="reason" value={r.code} checked={code === r.code} onChange={() => setCode(r.code)} />
+                      {r.says}
+                    </label>
+                  ))}
+                </div>
+                <textarea
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  rows={3}
+                  placeholder={code === 'OTHER' ? 'Say in a line what is wrong' : 'Anything to add (optional)'}
+                  className="w-full rounded border border-etyme-rule px-3 py-2 text-[13px]"
+                />
+                <div className="flex flex-wrap items-center gap-4">
+                  <button className={CTA_PRIMARY} disabled={busy} onClick={() => answer('SEND_BACK')}>
+                    Send it back
+                  </button>
+                  <button className={`${CTA_LINK} text-etyme-action-press`} disabled={busy} onClick={() => setSendingBack(false)}>
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+            {error && <p className="text-[13px] text-etyme-attention">{error}</p>}
+            <p className="text-[11px] text-etyme-faint">This link works once and runs out on {view.expiresOn}.</p>
           </section>
         )}
-
-        {view && (
-          <div className="mt-8 space-y-6">
-            <header>
-              <p className="eyebrow">{view.clientName} · hours to approve</p>
-              <h1 className="headline-serif mt-2 text-[30px] leading-[1.1] text-balance">
-                {view.personName}, {view.period}
-              </h1>
-              <p className="mt-3 max-w-[54ch] text-[14px] leading-relaxed text-etyme-muted">
-                {view.askedBy} You do not need an account.
-                Your answer is recorded with your name, this address and the time.
-              </p>
-            </header>
-
-            <section className="panel space-y-2">
-              <p className="stat-label">The hours</p>
-              <ul className="divide-y divide-etyme-rule">
-                {view.days.map((d) => (
-                  <li key={d.day} className="flex items-center justify-between py-2 text-[13px]">
-                    <span>{d.day}</span>
-                    <span className="tabular-nums">{d.hours} h</span>
-                  </li>
-                ))}
-                <li className="flex items-center justify-between py-2 text-[13px] font-semibold">
-                  <span>Total</span>
-                  <span className="tabular-nums">{view.totalHours} h</span>
-                </li>
-              </ul>
-            </section>
-
-            {done ? (
-              <section className="panel">
-                <p className="text-[14px] leading-relaxed text-etyme-verified">{done}</p>
-              </section>
-            ) : (
-              <section className="panel space-y-3">
-                {view.approveRefused && <p className="text-[13px] text-etyme-attention">{view.approveRefused}</p>}
-                {!sendingBack ? (
-                  <div className="flex flex-wrap gap-3">
-                    {!view.approveRefused && (
-                      <button className="btn-primary" disabled={busy} onClick={() => answer('APPROVE')}>
-                        Approve
-                      </button>
-                    )}
-                    <button className="btn-secondary" disabled={busy} onClick={() => setSendingBack(true)}>
-                      Send back
-                    </button>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <p className="stat-label">Why are you sending it back?</p>
-                    <div className="space-y-1">
-                      {view.reasons.map((r) => (
-                        <label key={r.code} className="flex items-center gap-2 text-[13px]">
-                          <input type="radio" name="reason" value={r.code} checked={code === r.code} onChange={() => setCode(r.code)} />
-                          {r.says}
-                        </label>
-                      ))}
-                    </div>
-                    <textarea
-                      value={note}
-                      onChange={(e) => setNote(e.target.value)}
-                      rows={3}
-                      placeholder={code === 'OTHER' ? 'Say in a line what is wrong' : 'Anything to add (optional)'}
-                      className="w-full rounded border border-etyme-rule px-3 py-2 text-[13px]"
-                    />
-                    <div className="flex flex-wrap gap-3">
-                      <button className="btn-primary" disabled={busy} onClick={() => answer('SEND_BACK')}>
-                        Send it back
-                      </button>
-                      <button className="btn-secondary" disabled={busy} onClick={() => setSendingBack(false)}>
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                )}
-                {error && <p className="text-[13px] text-etyme-attention">{error}</p>}
-                <p className="text-[11px] text-etyme-faint">This link works once and runs out on {view.expiresOn}.</p>
-              </section>
-            )}
-          </div>
-        )}
       </div>
-    </main>
+    </TokenPageFrame>
   )
 }

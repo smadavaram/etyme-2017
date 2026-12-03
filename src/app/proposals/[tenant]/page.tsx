@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { otherFirmSiteSays } from '@/lib/plugin-site-says'
 import { RefusedState, LoadingState } from '@/components/ui'
+import { TYPE, SERIF, CTA_PRIMARY, CTA_LINK } from '@/lib/public-site/grid'
 import { CertificationsPanel, RegistrationsList } from '../_components/diversity-panels'
 
 /**
@@ -70,9 +71,9 @@ export default function ProposalsPage() {
 
   return (
     <div className="animate-fade-in">
-      <div className="page-head mb-6">
-        <h1>Proposals</h1>
-        <p>Public-sector bids. Record the bid and paste its requirements. The agent drafts a response from your own record and says what is missing. A person approves it, and a person sends it to the agency.</p>
+      <div className={`${TYPE.measure} mb-7`}>
+        <h1 data-grid-heading="" className={TYPE.heading} style={SERIF}>Proposals</h1>
+        <p className={`${TYPE.lead} text-etyme-muted`}>Public-sector bids. Record the bid and paste its requirements. The agent drafts a response from your own record and says what is missing. A person approves it, and a person sends it to the agency.</p>
       </div>
 
       {said && <p role="status" className="mb-3 text-sm text-etyme-verified">{said}</p>}
@@ -99,7 +100,7 @@ export default function ProposalsPage() {
             <input value={form.requiresCertificationName} onChange={(e) => setForm({ ...form, requiresCertificationName: e.target.value })} className={field} /></label>}
           <label className="sm:col-span-2"><span className={label}>Requirements, pasted as text</span>
             <textarea value={form.requirements} onChange={(e) => setForm({ ...form, requirements: e.target.value })} rows={5} className={field} /></label>
-          <div className="sm:col-span-2"><button type="submit" className="btn-primary">Record the bid</button></div>
+          <div className="sm:col-span-2"><button type="submit" className={CTA_PRIMARY}>Record the bid</button></div>
         </form>
       )}
 
@@ -127,10 +128,10 @@ export default function ProposalsPage() {
                   <span className="text-etyme-ink">{x.label}</span>
                   {x.haveIt ? <span className="text-etyme-verified">In hand: {x.source}</span> : <span className="text-etyme-attention">Missing</span>}
                   {mayWrite && p.state !== 'APPROVED' && p.state !== 'SUBMITTED' && (x.haveIt
-                    ? <button type="button" className="btn-secondary" onClick={() => call(`/api/proposals/${p.id}/pieces/${x.id}`, 'PATCH', { haveIt: false }, 'Taken back. The proposal waits on this piece again.')}>Take back</button>
+                    ? <button type="button" className={`${CTA_LINK} text-etyme-action-press`} onClick={() => call(`/api/proposals/${p.id}/pieces/${x.id}`, 'PATCH', { haveIt: false }, 'Taken back. The proposal waits on this piece again.')}>Take back</button>
                     : <>
                       <input aria-label={`Where ${x.label} is kept`} placeholder="Where it is kept" value={where[x.id] ?? ''} onChange={(e) => setWhere({ ...where, [x.id]: e.target.value })} className={`${field} sm:w-64`} />
-                      <button type="button" className="btn-secondary" onClick={() => call(`/api/proposals/${p.id}/pieces/${x.id}`, 'PATCH', { haveIt: true, source: where[x.id] ?? '' }, 'Marked in hand.')}>Mark in hand</button>
+                      <button type="button" className={`${CTA_LINK} text-etyme-action-press`} onClick={() => call(`/api/proposals/${p.id}/pieces/${x.id}`, 'PATCH', { haveIt: true, source: where[x.id] ?? '' }, 'Marked in hand.')}>Mark in hand</button>
                     </>)}
                 </li>
               ))}
@@ -143,7 +144,7 @@ export default function ProposalsPage() {
                   <>
                     <textarea aria-label={`Draft for ${p.title}`} rows={12} value={edit[p.id] ?? p.draft} onChange={(e) => setEdit({ ...edit, [p.id]: e.target.value })} className={field} />
                     {edit[p.id] !== undefined && edit[p.id] !== p.draft && (
-                      <button type="button" className="btn-secondary mt-2" onClick={async () => { if (await call(`/api/proposals/${p.id}`, 'PATCH', { draft: edit[p.id] }, 'Your words are saved.')) setEdit((m) => { const n = { ...m }; delete n[p.id]; return n }) }}>Save my words</button>
+                      <button type="button" className={`mt-2 ${CTA_LINK} text-etyme-action-press`} onClick={async () => { if (await call(`/api/proposals/${p.id}`, 'PATCH', { draft: edit[p.id] }, 'Your words are saved.')) setEdit((m) => { const n = { ...m }; delete n[p.id]; return n }) }}>Save my words</button>
                     )}
                   </>
                 ) : <pre className="whitespace-pre-wrap rounded-md bg-etyme-sunk p-3 text-xs">{p.draft}</pre>}
@@ -151,8 +152,8 @@ export default function ProposalsPage() {
             ) : <p className="mt-3 text-etyme-muted">No draft yet. The agent writes one on its next run, if it is on.</p>}
 
             <div className="mt-3 flex flex-wrap gap-2">
-              {mayWrite && p.state === 'READY_FOR_PERSON' && p.missing === 0 && <button type="button" className="btn-primary" onClick={() => call(`/api/proposals/${p.id}/approve`, 'POST', {}, 'Approved. Nothing has gone to the agency: send it yourself, then mark it sent.')}>Approve this draft</button>}
-              {mayWrite && p.state === 'APPROVED' && <button type="button" className="btn-primary" onClick={() => call(`/api/proposals/${p.id}/submitted`, 'POST', {}, 'Recorded as sent to the agency.')}>I sent it to the agency</button>}
+              {mayWrite && p.state === 'READY_FOR_PERSON' && p.missing === 0 && <button type="button" className={CTA_PRIMARY} onClick={() => call(`/api/proposals/${p.id}/approve`, 'POST', {}, 'Approved. Nothing has gone to the agency: send it yourself, then mark it sent.')}>Approve this draft</button>}
+              {mayWrite && p.state === 'APPROVED' && <button type="button" className={CTA_PRIMARY} onClick={() => call(`/api/proposals/${p.id}/submitted`, 'POST', {}, 'Recorded as sent to the agency.')}>I sent it to the agency</button>}
             </div>
           </section>
         ))}
@@ -160,3 +161,4 @@ export default function ProposalsPage() {
     </div>
   )
 }
+

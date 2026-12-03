@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { pluginSiteTenant } from '@/lib/plugin-site'
+import { CONTAINER, SECTION_Y } from '@/lib/public-site/grid'
 
 /**
  * The Proposals micro-site of one firm (records 133, 134). Signed-in
@@ -12,12 +13,19 @@ export default async function ProposalsSiteLayout({ children, params }: { childr
   if (!t) notFound()
   return (
     <div className="min-h-screen bg-etyme-canvas text-etyme-ink">
-      <header className="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-etyme-rule">
-        <span className="font-serif text-[17px] font-semibold">{t.name}</span>
-        <span className="text-sm text-etyme-muted">Proposals</span>
-        <a href="/dashboard" className="ml-auto text-sm text-etyme-action underline">Back to your dashboard</a>
+      <header className="border-b border-etyme-rule">
+        <div data-grid-container="" className={`${CONTAINER} flex min-h-[69px] flex-wrap items-center gap-3`}>
+          <span className="font-serif text-[17px] font-semibold">{t.name}</span>
+          <span className="text-sm text-etyme-muted">Proposals</span>
+          <a href="/dashboard" className="ml-auto text-sm text-etyme-action underline">Back to your dashboard</a>
+        </div>
       </header>
-      <main className="mx-auto max-w-5xl px-5 py-8">{children}</main>
+      <main>
+        {/* One section on the one public grid (Item 0): every state of the page draws inside it. */}
+        <section data-public-section="proposals" className={SECTION_Y}>
+          <div data-grid-container="" className={CONTAINER}>{children}</div>
+        </section>
+      </main>
     </div>
   )
 }
