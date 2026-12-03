@@ -168,3 +168,4 @@ built, every release check, every walk and every deploy.
 | 150 | The home page's LearnAI section, two cited reports, and Tapin labeled as our own firm — 2026-12-02 | 336 | [150-home-learnai-and-tapin-label-2026-12-02.md](150-home-learnai-and-tapin-label-2026-12-02.md) |
 | 151 | Decisions closed: placement consent, inline "+ Add", PR #631, LearnAI placement and email rules — 2026-12-02 | 330 | [151-decisions-closed-2026-12-02.md](151-decisions-closed-2026-12-02.md) |
 | 152 | Corvane is back as the demo company; the Learn AI header tab and tile links — 2026-12-02 | 471 | [152-corvane-back-learnai-tab-and-tiles-2026-12-02.md](152-corvane-back-learnai-tab-and-tiles-2026-12-02.md) |
+| 153 | Item 0: every public page on one grid, and Pax's rulings — 2026-12-03 | 329 | [153-item0-public-pages-rulings-2026-12-03.md](153-item0-public-pages-rulings-2026-12-03.md) |
