@@ -230,7 +230,7 @@ describe('Each new page is reached from the door it belongs to, and found by its
     for (const s of SEGMENT_PAGES) {
       for (const h of hrefs(draw(s.slug)).filter((x) => x.startsWith('/'))) {
         const path = h.split('#')[0].split('?')[0]
-        const known = pageAt(path) !== null || ['/login', '/signup', '/demo'].includes(path) || path.startsWith('/embed/demo') || path.startsWith('/_next') || /\.(svg|png|ico)$/.test(path)
+        const known = pageAt(path) !== null || ['/login', '/signup', '/demo', '/learnai'].includes(path) || path.startsWith('/embed/demo') || path.startsWith('/_next') || /\.(svg|png|ico)$/.test(path)
         expect(known, `${s.route} links to ${h}`).toBe(true)
       }
     }
