@@ -92,12 +92,12 @@ describe('the Teams link on a company’s settings', () => {
   })
 
   it('health reports Teams configured only once a company has a Workflows link, read from the same facts', async () => {
-    const before = (await json(await health())).body.data.notifications.find((s: any) => s.channel === 'TEAMS')
+    const before = (await json(await health(new Request('http://localhost/api/health')))).body.data.notifications.find((s: any) => s.channel === 'TEAMS')
     expect(before.configured).toBe(true)
     expect(before.note).toContain('1 message has been posted to Teams through a Workflows link.')
 
     await prisma.company.updateMany({ where: { teamsWebhookUrl: WORKFLOWS }, data: { teamsWebhookUrl: null } })
-    const after = (await json(await health())).body.data.notifications.find((s: any) => s.channel === 'TEAMS')
+    const after = (await json(await health(new Request('http://localhost/api/health')))).body.data.notifications.find((s: any) => s.channel === 'TEAMS')
     expect(after.configured).toBe(false)
     expect(after.note).toContain('No company has a Teams Workflows link saved.')
   })
