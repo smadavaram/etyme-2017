@@ -583,12 +583,13 @@ export async function POST(request: NextRequest) {
   // answers, and nobody is seated at the firm before that yes.
   try {
     const firm = { id: companyId, name: caller.company!.name }
-    // Added from the placement form (Pax, D-007 answer 9): she starts as a
-    // candidate on this firm's record, nobody is emailed, and every consent
-    // rule still holds. The email stays required: it is how she is found.
+    // Added from the placement form (decision 151, superseding D-007
+    // answer 9): her consent comes first, so the bench invitation goes to
+    // her as from Add consultant, and no placement is recorded before her
+    // yes. The email stays required: it is how she is found and asked.
     const forPlacement = body.forPlacement === true
     const out = await askOntoBench({
-      letter: !forPlacement,
+      letter: true,
       firm,
       name,
       email,
@@ -667,7 +668,7 @@ export async function POST(request: NextRequest) {
 
     // Only a listing this firm had and she took back is "asked again":
     // the firm listed her before, so nothing new is said about her.
-    if (out.mail === 'HELD') {
+    if (forPlacement) {
       return NextResponse.json(
         {
           data: {
@@ -675,7 +676,7 @@ export async function POST(request: NextRequest) {
             forPlacement: true,
             consultant: { id: out.profile.id, personId: out.person.id, person },
             listing,
-            message: placementAddedSays(out.named, firm.name),
+            message: placementAddedSays(out.named, firm.name, out.mail === 'HELD' ? 'KEPT' : out.mail) + termsSays,
           },
         },
         { status: out.path === 'ASK_AGAIN' ? 200 : 201 }

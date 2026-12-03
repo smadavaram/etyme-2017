@@ -356,34 +356,46 @@ describe('a firm never learns from Add consultant that an address has an account
   })
 })
 
-describe('A consultant added from the placement form (Pax, D-007 answer 9)', () => {
+describe('A consultant added from the placement form (decision 151: her consent first, then the record)', () => {
   const fromPlacement = async (name: string, email: string) =>
     addConsultant(new NextRequest('http://x/api/consultants', { method: 'POST', body: JSON.stringify({ name, email, forPlacement: true }) }))
 
-  it('added from the placement form she is a candidate and nobody is emailed', async () => {
+  it('added from the placement form she is a candidate, the bench invitation goes to her, and the placement waits for her yes', async () => {
     const r = await fromPlacement('Rosa Lima', 'rosa@example.test')
     expect(r.status).toBe(201)
     const body = await r.json()
     expect(body.data.forPlacement).toBe(true)
     expect(body.data.message).toContain('as a candidate')
-    expect(body.data.message).toContain('Nobody was emailed')
-    expect(h.letters).toHaveLength(0)
-    // Her ask waits: the listing is not granted, and the log says no letter went.
+    expect(body.data.message).toContain('An invitation to your bench has gone to them')
+    expect(body.data.message).toContain('The placement can be recorded once they say yes')
+    expect(body.data.message).not.toContain('Nobody was emailed')
+    expect(h.letters).toHaveLength(1)
+    expect(h.letters[0].to).toBe('rosa@example.test')
+    // Her ask waits: the listing is not granted before her yes.
     expect(h.listings).toHaveLength(1)
     expect(h.listings[0].state).toBe('INVITED')
-    expect(h.listings[0].tier).toBe('MARKETING')
-    const ask = h.logs.find((l) => l.action === 'BENCH_LISTING_REQUESTED')!
-    expect(ask.summary).toContain('nobody was emailed')
     expect(h.contexts).toHaveLength(0)
   })
 
-  it('an existing person added from the placement form is found on her own record, never duplicated, and not emailed', async () => {
+  it('where no email can leave, the placement form says the invitation is waiting and promises no letter', async () => {
+    const { askByEmail } = await import('@/app/api/consultants/ask-by-email')
+    vi.mocked(askByEmail).mockImplementationOnce(async () => 'KEPT')
+    const r = await fromPlacement('Rosa Lima', 'rosa@example.test')
+    expect(r.status).toBe(201)
+    const msg = (await r.json()).data.message as string
+    expect(msg).toContain('No email can be sent from here yet')
+    expect(msg).not.toContain('has gone')
+    expect(msg).toContain('The placement can be recorded once they say yes')
+    expect(h.listings[0].state).toBe('INVITED')
+  })
+
+  it('an existing person added from the placement form is asked on her own record, never duplicated', async () => {
     maya()
     const r = await fromPlacement('M Brooks', 'maya@example.test')
     expect(r.status).toBe(201)
     expect(h.people).toHaveLength(1)
     expect(h.profiles).toHaveLength(1)
-    expect(h.letters).toHaveLength(0)
+    expect(h.letters).toHaveLength(1)
     expect((await r.json()).data.consultant.id).toBe('maya-profile')
   })
 
