@@ -9,6 +9,7 @@ import { ageWords, openBody, stateWords, type OpenTyped } from '@/lib/decision-q
 import { InlineAdd } from '@/components/inline-add'
 import { useSession } from '@/components/session-provider'
 import { mayAddCompanyToDecision } from './company-add'
+import { mayAddPersonToDecision, personAddedSays } from './person-add'
 
 /**
  * The decision queue (record 107, A2): the firm's decisions, oldest first,
@@ -134,6 +135,18 @@ function OpenDecisionForm({ data, onOpened }: { data: QueueData; onOpened: () =>
   const { permissions } = useSession()
   const [reread, setReread] = useState(0)
   const mayAddCompany = mayAddCompanyToDecision({ linkType, mayOpen: data.mayOpen, permissions: permissions ?? [] })
+  // D-007 row 20: a person is consent-bearing, so the one added is invited
+  // and never chosen here; the picker lists only people on the firm's book.
+  const mayAddPerson = mayAddPersonToDecision({ linkType, mayOpen: data.mayOpen, permissions: permissions ?? [] })
+  const [personSays, setPersonSays] = useState<string | null>(null)
+  const [mailLeaves, setMailLeaves] = useState<boolean | null>(null)
+  useEffect(() => {
+    if (!mayAddPerson || mailLeaves !== null) return
+    fetch('/api/consultants?limit=1')
+      .then((r) => r.json())
+      .then((b) => setMailLeaves(b?.data?.mailLeaves === true))
+      .catch(() => setMailLeaves(false))
+  }, [mayAddPerson, mailLeaves])
 
   useEffect(() => {
     if (!linkType) { setChoices([]); return }
@@ -209,7 +222,7 @@ function OpenDecisionForm({ data, onOpened }: { data: QueueData; onOpened: () =>
               </ul>
             )}
             <div className="grid gap-2 sm:grid-cols-3">
-              <Select aria-label="Kind of record" value={linkType} onChange={(e) => { setLinkType(e.target.value); setLinkQuery('') }}>
+              <Select aria-label="Kind of record" value={linkType} onChange={(e) => { setLinkType(e.target.value); setLinkQuery(''); setPersonSays(null) }}>
                 <option value="">Kind of record</option>
                 {data.proofTypes.map((p) => <option key={p.type} value={p.type}>{p.label}</option>)}
               </Select>
@@ -225,6 +238,13 @@ function OpenDecisionForm({ data, onOpened }: { data: QueueData; onOpened: () =>
                   onAdded={(made) => { setLinkQuery(''); setReread((n) => n + 1); addLink(made.id, made) }} />
               </div>
             )}
+            {mayAddPerson && (
+              <div className="mt-2">
+                <InlineAdd field="CONSULTANT" permissions={permissions ?? []} allowed={mayAddPerson}
+                  onAdded={() => setPersonSays(personAddedSays(mailLeaves))} />
+              </div>
+            )}
+            {mayAddPerson && personSays && <p className="mt-2 text-[13px] text-etyme-muted" role="status">{personSays}</p>}
           </div>
           {err && <FormMessage tone="error">{err}</FormMessage>}
           {note && <FormMessage tone="ok">{note}</FormMessage>}

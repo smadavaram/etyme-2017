@@ -8,6 +8,9 @@ import { submitFields } from '@/lib/bench-filter'
 import { useFirmCurrency } from '@/app/dashboard/consultants/firm-currency'
 import { currencySign, typedFromMinor } from './match-rate'
 import { EmptyState, LoadingState, FormMessage } from '@/components/ui'
+import { InlineAdd } from '@/components/inline-add'
+import { useSession } from '@/components/session-provider'
+import { chooseAdded, mayAddUnder, noPrimeSays, underAddField } from './matches-add'
 
 /**
  * The matches on one job request, grouped the way they rank.
@@ -471,13 +474,36 @@ export function AddFirmDialog({
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [addSays, setAddSays] = useState<string | null>(null)
+  const { permissions } = useSession()
+  const addField = underAddField(way)
+  const mayAdd = mayAddUnder(way, permissions ?? [])
+
+  function read() {
+    return fetch(`/api/requirements/${requirementId}/matches/add-firm?matchId=${encodeURIComponent(match.id)}`).then(readJson)
+  }
 
   useEffect(() => {
-    fetch(`/api/requirements/${requirementId}/matches/add-firm?matchId=${encodeURIComponent(match.id)}`)
-      .then(readJson)
+    read()
       .then((b) => setInfo(b.data))
       .catch((e: any) => setLoadError(e.message))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requirementId, match.id])
+
+  // D-007 row 12: after "+ Add", re-read what the route offers, then choose
+  // the firm only if the route now lists it under this way.
+  async function afterAdd(made: { id: string; name: string }) {
+    setAddSays(null)
+    try {
+      const b = await read()
+      setInfo(b.data)
+      const out = chooseAdded(b.data.ways, way, made)
+      if ('id' in out) setUnder(out.id)
+      else setAddSays(out.says)
+    } catch (e: any) {
+      setAddSays(e.message)
+    }
+  }
 
   const chosen = info?.ways.find((w) => w.comesInAs === way)
   const options = chosen?.under ?? []
@@ -544,6 +570,7 @@ export function AddFirmDialog({
                         checked={way === w.comesInAs}
                         onChange={() => {
                           setWay(w.comesInAs)
+                          setAddSays(null)
                           setUnder(w.under && w.under[0]?.id ? w.under[0].id : '')
                         }}
                       />
@@ -559,7 +586,7 @@ export function AddFirmDialog({
                   {way === 'SUB_UNDER_PRIME' ? 'Which prime vendor' : 'Which MSP'}
                   {options.length === 0 ? (
                     <span className="block mt-1 text-[12px] text-etyme-muted">
-                      You have no prime vendor to put them under yet. Add them as a prime vendor, or under an MSP.
+                      {noPrimeSays(mayAdd)}
                     </span>
                   ) : (
                     <select
@@ -573,6 +600,12 @@ export function AddFirmDialog({
                     </select>
                   )}
                 </label>
+              )}
+              {way !== 'PRIME_VENDOR' && mayAdd && addField && (
+                <div>
+                  <InlineAdd field={addField} permissions={permissions ?? []} onAdded={(made) => afterAdd(made)} />
+                  {addSays && <p className="mt-1 text-[12px] text-etyme-muted" role="status">{addSays}</p>}
+                </div>
               )}
 
               <label className="block text-[12px] text-etyme-ink">
