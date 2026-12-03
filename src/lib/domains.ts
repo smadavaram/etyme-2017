@@ -384,6 +384,8 @@ export const DOMAINS: Domain[] = [
       // it is marketing held to the same guard, and one line is one
       // place to look.
       'app/(site)',
+      // The one public grid's alignment check and its overlay photographs (Item 0, 2026-12-03).
+      'scripts/public-grid-check.mjs', 'scripts/public-grid-overlay.mjs',
     ],
   },
   {

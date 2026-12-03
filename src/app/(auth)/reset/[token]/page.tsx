@@ -1,5 +1,5 @@
 import { resetLinkState } from '@/lib/password-door'
-import { DoorFrame } from '../../door-frame'
+import { DoorFrame, doorHeading } from '../../door-frame'
 import { ResetWithLinkForm } from './form'
 
 /**
@@ -17,7 +17,7 @@ export default async function ResetWithLinkPage({ params }: { params: { token: s
   if (!state.ok) {
     return (
       <DoorFrame>
-        <h1 className="font-serif text-2xl text-etyme-ink tracking-[-0.02em] mb-3">This link did not work</h1>
+        <h1 className={`${doorHeading} mb-3`}>This link did not work</h1>
         <p role="alert" className="text-sm text-etyme-attention">{state.says}</p>
         <p className="text-sm mt-6">
           <a href="/reset" className="text-etyme-action-press hover:underline">Ask for a new link</a>

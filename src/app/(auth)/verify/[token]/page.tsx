@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { signIn } from 'next-auth/react'
-import { DoorFrame, doorButton } from '../../door-frame'
+import { DoorFrame, doorHeading, doorButton } from '../../door-frame'
 import { safeNext, claimTokenIn, CONFIRMED_CODE } from '@/lib/password-words'
 
 /**
@@ -62,13 +62,13 @@ export default function VerifyPage({ params, searchParams }: { params: { token: 
         <p className="text-sm text-etyme-muted">Confirming your email…</p>
       ) : confirmed ? (
         <>
-          <h1 className="font-serif text-2xl text-etyme-ink tracking-[-0.02em] mb-3">Already confirmed</h1>
+          <h1 className={`${doorHeading} mb-3`}>Already confirmed</h1>
           <p className="text-sm text-etyme-ink">{refusal}</p>
           <a href={claim ? `/login?next=/claim/${claim}` : '/login'} className={`mt-6 inline-block text-center ${doorButton}`}>Sign in</a>
         </>
       ) : (
         <>
-          <h1 className="font-serif text-2xl text-etyme-ink tracking-[-0.02em] mb-3">This link did not work</h1>
+          <h1 className={`${doorHeading} mb-3`}>This link did not work</h1>
           <p role="alert" className="text-sm text-etyme-attention">{refusal}</p>
           <p className="text-sm mt-6">
             <a href="/signup" className="text-etyme-action-press hover:underline">Sign up again</a>

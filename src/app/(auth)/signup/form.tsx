@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { readJson } from '@/lib/read-response'
 import { COMPANY_TYPES, classifyEmail } from '@/lib/onboarding'
-import { DoorFrame, DoorLabel, DoorError, DoorDivider, DoorWho, doorField, doorButton } from '../door-frame'
+import { DoorFrame, doorHeading, DoorLabel, DoorError, DoorDivider, DoorWho, doorField, doorButton } from '../door-frame'
 import { AccountButtons, useKnownDoors } from '../account-doors'
 import { PASSWORD_HINT_COMPANY, PASSWORD_HINT_PERSON, underHeading, signUpGuesses } from '@/lib/password-words'
 import { looksLikeEmail, accountButtons, CONTINUE, OR_USE_YOUR_EMAIL, TYPE_YOUR_EMAIL } from '@/lib/login-doors'
@@ -178,7 +178,7 @@ export function SignUpForm({ claimToken, initialType = null, initialTab = 'compa
   if (sent) {
     return (
       <DoorFrame>
-        <h1 className="font-serif text-2xl text-etyme-ink tracking-[-0.02em] mb-3">{noEmailHere ? 'Your link is with Etyme staff' : 'Check your email'}</h1>
+        <h1 className={`${doorHeading} mb-3`}>{noEmailHere ? 'Your link is with Etyme staff' : 'Check your email'}</h1>
         <p className="text-sm text-etyme-ink">{noEmailHere ? sent : underHeading('Check your email', sent)}</p>
         <p className="text-sm text-etyme-muted mt-3">Nothing is set up until you click the link.</p>
         <DoorError says={error} />
@@ -199,7 +199,7 @@ export function SignUpForm({ claimToken, initialType = null, initialTab = 'compa
   if (step === 1) {
     return (
       <DoorFrame>
-        <h1 className="font-serif text-2xl text-etyme-ink tracking-[-0.02em] mb-1">
+        <h1 className={`${doorHeading} mb-1`}>
           {signUpHeading({ claim: Boolean(claimToken), openedOn: initialType, openedTab: initialTab, type, tab })}
         </h1>
         <p className="text-sm text-etyme-muted mb-6">
@@ -243,7 +243,7 @@ export function SignUpForm({ claimToken, initialType = null, initialTab = 'compa
 
   return (
     <DoorFrame>
-      <h1 className="font-serif text-2xl text-etyme-ink tracking-[-0.02em] mb-6">{DETAILS_HEADING}</h1>
+      <h1 className={`${doorHeading} mb-6`}>{DETAILS_HEADING}</h1>
       <DoorWho email={email.trim()} onChange={() => { setStep(1); setError(null); setJoins(null) }} />
 
       <form onSubmit={submit} className="space-y-4" noValidate>

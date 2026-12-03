@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { signIn } from 'next-auth/react'
+import { doorHeading } from '../door-frame'
 
 /** Hands the ticket the server set to NextAuth's directory door, once. */
 export function FinishDirectorySignIn({ next }: { next: string }) {
@@ -21,7 +22,7 @@ export function FinishDirectorySignIn({ next }: { next: string }) {
   if (!refusal) return <p className="text-sm text-etyme-muted">Signing you in through your company&rsquo;s directory…</p>
   return (
     <>
-      <h1 className="font-serif text-2xl text-etyme-ink tracking-[-0.02em] mb-3">This sign-in did not go through</h1>
+      <h1 className={`${doorHeading} mb-3`}>This sign-in did not go through</h1>
       <p role="alert" className="text-sm text-etyme-attention">{refusal}</p>
       <p className="text-sm mt-6"><a href="/login" className="text-etyme-action-press hover:underline">Back to sign in</a></p>
     </>

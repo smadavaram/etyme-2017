@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { readJson } from '@/lib/read-response'
-import { DoorFrame, DoorLabel, DoorError, doorField, doorButton } from '../door-frame'
+import { DoorFrame, doorHeading, DoorLabel, DoorError, doorField, doorButton } from '../door-frame'
 import { looksLikeEmail, TYPE_YOUR_EMAIL } from '@/lib/login-doors'
 
 /**
@@ -36,7 +36,7 @@ export function ResetForm() {
 
   return (
     <DoorFrame>
-      <h1 className="font-serif text-2xl text-etyme-ink tracking-[-0.02em] mb-1">Set a new password</h1>
+      <h1 className={`${doorHeading} mb-1`}>Set a new password</h1>
       {sent ? (
         <>
           <p className="text-sm text-etyme-ink mt-3">{sent}</p>

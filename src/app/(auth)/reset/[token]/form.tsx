@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { START_HREF } from '@/lib/nav-table'
 import { readJson } from '@/lib/read-response'
-import { DoorFrame, DoorLabel, DoorError, doorField, doorButton } from '../../door-frame'
+import { DoorFrame, doorHeading, DoorLabel, DoorError, doorField, doorButton } from '../../door-frame'
 
 /**
  * The link in the reset email: type a new password, once, within the
@@ -47,7 +47,7 @@ export function ResetWithLinkForm({ token }: { token: string }) {
 
   return (
     <DoorFrame>
-      <h1 className="font-serif text-2xl text-etyme-ink tracking-[-0.02em] mb-1">Set your password</h1>
+      <h1 className={`${doorHeading} mb-1`}>Set your password</h1>
       {done ? (
         <>
           <p className="text-sm text-etyme-ink mt-3">{done}</p>

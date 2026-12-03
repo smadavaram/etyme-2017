@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { signIn, getSession } from 'next-auth/react'
-import { DoorFrame, DoorLabel, DoorDivider, DoorWho, doorField, doorButton, doorOutline } from '../door-frame'
+import { DoorFrame, doorHeading, DoorLabel, DoorDivider, DoorWho, doorField, doorButton, doorOutline } from '../door-frame'
 import { readJson } from '@/lib/read-response'
 import {
   signInRefusal, PICK_ANOTHER_ACCOUNT, SIGN_IN_HEADING, WELCOME_BACK, SIGN_IN, CONTINUE, OR_USE_YOUR_EMAIL,
@@ -296,7 +296,7 @@ export default function LoginPage() {
 
   return (
     <DoorFrame>
-      <h1 className="font-serif text-2xl text-etyme-ink tracking-[-0.02em] mb-1">{signedIn ? WELCOME_BACK : SIGN_IN_HEADING}</h1>
+      <h1 className={`${doorHeading} mb-1`}>{signedIn ? WELCOME_BACK : SIGN_IN_HEADING}</h1>
 
       {/* Nothing but the heading until the session read answers, so no form flashes. */}
       {signedIn !== undefined && (

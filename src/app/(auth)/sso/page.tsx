@@ -1,4 +1,4 @@
-import { DoorFrame } from '../door-frame'
+import { DoorFrame, doorHeading } from '../door-frame'
 import { deploymentSecret, openBlob } from '@/lib/identity/oidc'
 import { signInRefusal } from '@/lib/login-doors'
 import { FinishDirectorySignIn } from './finish'
@@ -21,7 +21,7 @@ export default function DirectoryReturn({ searchParams }: { searchParams?: { nex
     const says = sealed?.says ?? signInRefusal(searchParams.error) ?? 'That sign-in did not go through.'
     return (
       <DoorFrame>
-        <h1 className="font-serif text-2xl text-etyme-ink tracking-[-0.02em] mb-3">Your company&rsquo;s directory did not sign you in</h1>
+        <h1 className={`${doorHeading} mb-3`}>Your company&rsquo;s directory did not sign you in</h1>
         <p role="alert" className="text-sm text-etyme-attention">{says}</p>
         <p className="text-sm mt-6"><a href="/login" className="text-etyme-action-press hover:underline">Back to sign in</a></p>
       </DoorFrame>

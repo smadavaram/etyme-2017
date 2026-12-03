@@ -267,9 +267,10 @@ describe('the small things the screen walk found on the proofs', () => {
   it('the two doors on the sign-in screen stand the same height, the filled one carrying a border like the outlined one', () => {
     const frame = read('src/app/(auth)/door-frame.tsx')
     const login = read('src/app/(auth)/login/page.tsx')
-    expect(frame).toMatch(/doorButton =\s*'w-full px-4 py-2\.5 rounded-lg border border-transparent/)
+    // Both are the grid's pill since 2026-12-03 (Item 0): the same min height, the filled one with a transparent border.
+    expect(frame).toMatch(/doorButton =\s*`w-full border border-transparent \$\{CTA_PRIMARY\}/)
     // The outline lives beside the filled one in the shared frame since 2026-11-12.
-    expect(frame).toMatch(/doorOutline =\s*'w-full px-4 py-2\.5 rounded-lg border /)
+    expect(frame).toMatch(/doorOutline =\s*'w-full inline-flex min-h-11 items-center justify-center rounded-full border /)
     expect(login).toContain('className={doorOutline}')
   })
 

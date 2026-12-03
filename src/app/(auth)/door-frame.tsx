@@ -1,65 +1,103 @@
-import Link from 'next/link'
-import { EtymeLogo } from '@/components/logo'
 import { STEPS } from '@/lib/public-site/steps'
+import { SiteHeader } from '@/lib/public-site/frame'
+import { ADDRESS } from '@/lib/public-site/nav'
+import { FOOTER_LINKS } from '@/lib/public-site/skeleton-words'
+import { CONTAINER, SECTION_Y, TYPE, CTA_PRIMARY } from '@/lib/public-site/grid'
 
 /**
  * The frame every door page shares — sign in, sign up, confirm, reset —
- * so the five read as one place: the brand panel on the left at desktop
- * width, the form on the right, the logo on top on a phone.
+ * so the five read as one place.
  *
- * The panel says the category, one line, and the home page's four steps
- * in the home page's own words, read from the one list the home page and
- * the documentation draw (`lib/public-site/steps`), so a door can never
- * say "pay one matched invoice" while the home page says "you pay what
- * matched" (sign-up walk, round two, item 44).
+ * On the one public grid since 2026-12-03 (Item 0, Sharath's bar of
+ * 2026-12-02: one strict grid on every public page). The site's own
+ * header and footer, one section on the grid container with the same
+ * padding as every public section, and the form as a card centered on
+ * that container. The card's heading is on the grid's heading scale
+ * (`doorHeading`) and its one filled button is the grid's pill
+ * (`doorButton`). The card is centered on purpose, so its heading is not
+ * marked as a section heading for the alignment check: the container,
+ * the band and its padding are.
+ *
+ * Under the card, from desktop width, the category and the home page's
+ * four steps in the home page's own words, read from the one list the
+ * home page and the documentation draw (`lib/public-site/steps`), so a
+ * door can never say "pay one matched invoice" while the home page says
+ * "you pay what matched" (sign-up walk, round two, item 44).
  */
 export const DOOR_STEPS: readonly string[] = STEPS.map((s) => s.home)
 
 export function DoorFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-etyme-navy flex">
-      <div className="hidden lg:flex lg:w-1/2 flex-col justify-between p-12">
-        <Link href="/">
-          <EtymeLogo size="lg" inverted />
-        </Link>
-        <div className="max-w-md">
-          <p className="font-serif text-2xl text-white leading-snug mb-4 tracking-[-0.02em] text-balance">
-            Enterprise contingent workforce management
-          </p>
-          <p className="text-sm text-white/50 leading-relaxed">
-            Every supplier&rsquo;s contractors on one record: jobs, timesheets, bills and time on site.
-          </p>
-          <ol className="mt-6 space-y-2 text-sm text-white/60 leading-relaxed">
-            {DOOR_STEPS.map((s, i) => (
-              <li key={s} className="flex gap-3">
-                <span className="tabular-nums text-white/30">{i + 1}</span>
-                <span>{s}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div className="text-xs text-white/30">Etyme Inc.</div>
-      </div>
-      <div className="flex-1 min-w-0 flex items-center justify-center p-8 bg-etyme-canvas lg:rounded-l-3xl">
-        <div className="w-full min-w-0 max-w-md">
-          <div className="lg:hidden mb-10">
-            <EtymeLogo size="lg" />
+    <div className="min-h-screen flex flex-col bg-etyme-canvas">
+      <SiteHeader />
+      <main className="flex-1">
+        <section data-public-section="door" className={`bg-etyme-canvas text-etyme-ink ${SECTION_Y}`}>
+          <div data-grid-container="" className={CONTAINER}>
+            <div className="mx-auto w-full min-w-0 max-w-md">
+              <div data-door-card="" className="rounded-2xl border border-etyme-rule bg-etyme-raised p-6 sm:p-8">
+                <div className="w-full min-w-0 max-w-md">
+                  {children}
+                </div>
+              </div>
+              <div className="hidden lg:block mt-8 px-1">
+                <p className="text-sm text-etyme-muted leading-relaxed">
+                  Enterprise contingent workforce management. Every supplier&rsquo;s contractors on one record: jobs, timesheets, bills and time on site.
+                </p>
+                <ol className="mt-3 space-y-1.5 text-sm text-etyme-muted leading-relaxed">
+                  {DOOR_STEPS.map((s, i) => (
+                    <li key={s} className="flex gap-3">
+                      <span className="tabular-nums text-etyme-faint">{i + 1}</span>
+                      <span>{s}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
           </div>
-          {children}
-        </div>
-      </div>
+        </section>
+      </main>
+      <DoorFooter />
     </div>
   )
 }
+
+/**
+ * The public footer's one row, drawn here without page analytics: a door
+ * is not a marketing page, and analytics runs on marketing pages only
+ * (CLAUDE.md, "The home page"; segment-pages.test.ts). The same links,
+ * address and classes as the public row in `lib/public-site/frame`; that
+ * row is not exported apart from its analytics, so it is written twice.
+ */
+function DoorFooter() {
+  const link = 'inline-flex min-h-6 items-center rounded-sm text-etyme-muted underline-offset-2 transition-colors hover:text-etyme-ink hover:underline'
+  return (
+    <footer className="border-t border-etyme-rule">
+      <div data-grid-container="" className={`${CONTAINER} py-8`}>
+        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]">
+          <span className="font-semibold text-etyme-ink">Etyme</span>
+          {FOOTER_LINKS.map((l) => <a key={l.href} href={l.href} className={link}>{l.t}</a>)}
+        </nav>
+        <p className="mt-6 font-mono text-[11px] text-etyme-muted">
+          {`\u00a9 ${new Date().getFullYear()} ${ADDRESS.company} \u00b7 ${ADDRESS.street}, ${ADDRESS.city} \u00b7 `}
+          <a href={`mailto:${ADDRESS.email}`} className="inline-flex min-h-6 items-center hover:text-etyme-ink">{ADDRESS.email}</a>
+        </p>
+      </div>
+    </footer>
+  )
+}
+
+/** A door page's title: the grid's heading scale, in the serif. */
+export const doorHeading = `font-serif text-etyme-ink ${TYPE.heading}`
 
 export const doorField =
   'w-full px-3.5 py-2.5 rounded-lg border border-etyme-rule bg-etyme-raised text-sm text-etyme-ink ' +
   'placeholder:text-etyme-faint focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action transition-all'
 
-// A transparent 1px border so a filled door and an outlined one stand the
-// same height side by side (screen walk on df3074094: they differed by 2px).
+// The grid's one filled pill (`CTA_PRIMARY`), full width. A transparent
+// 1px border so a filled door and an outlined one stand the same height
+// side by side (screen walk on df3074094: they differed by 2px).
 export const doorButton =
-  'w-full px-4 py-2.5 rounded-lg border border-transparent bg-etyme-action text-white text-sm font-medium hover:opacity-90 transition-opacity disabled:opacity-50'
+  `w-full border border-transparent ${CTA_PRIMARY} transition-opacity disabled:opacity-50`
 
 export function DoorLabel({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
   return (
@@ -80,8 +118,8 @@ export function DoorError({ says }: { says: string | null }) {
  * screen (founder, 2026-11-12: "The blue became very very prominent").
  */
 export const doorOutline =
-  'w-full px-4 py-2.5 rounded-lg border border-etyme-action text-sm font-medium text-etyme-action-press ' +
-  'hover:bg-etyme-canvas transition-colors disabled:opacity-50'
+  'w-full inline-flex min-h-11 items-center justify-center rounded-full border border-etyme-action px-6 py-3 ' +
+  'text-[16px] font-semibold text-etyme-action-press hover:bg-etyme-canvas transition-colors disabled:opacity-50'
 
 /** The line between the account buttons and the email: "or use your email". */
 export function DoorDivider({ words }: { words: string }) {

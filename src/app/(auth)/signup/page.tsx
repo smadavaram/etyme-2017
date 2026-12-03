@@ -1,7 +1,7 @@
 import { doorOpen, mailLeaves } from '@/lib/password-door'
 import { SIGNUP_SHUT, safeNext, claimTokenIn, nameFromLink } from '@/lib/password'
 import { NO_EMAIL_HERE } from '@/lib/password-words'
-import { DoorFrame } from '../door-frame'
+import { DoorFrame, doorHeading } from '../door-frame'
 import { SignUpForm } from './form'
 import { COMPANY_TYPES } from '@/lib/onboarding'
 
@@ -21,7 +21,7 @@ export default function SignUpPage({ searchParams }: { searchParams: { claim?: s
   if (!doorOpen()) {
     return (
       <DoorFrame>
-        <h1 className="font-serif text-2xl text-etyme-ink tracking-[-0.02em] mb-3">Sign-up is off</h1>
+        <h1 className={`${doorHeading} mb-3`}>Sign-up is off</h1>
         <p className="text-sm text-etyme-ink">{SIGNUP_SHUT}</p>
         <p className="text-sm mt-6"><a href="/login" className="text-etyme-action-press hover:underline">Back to sign in</a></p>
       </DoorFrame>
