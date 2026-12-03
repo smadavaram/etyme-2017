@@ -11,6 +11,7 @@
  * Pure: no database, no request. Safe for a server page and a route.
  */
 import type { CourseContent, Track } from '@/lib/training/courses/types'
+import { OUTCOME_WORDS, HIGHER_LEVEL_OUTCOMES } from './course-door-page'
 
 export interface SyllabusChapter { n: number; title: string; lessons: { n: number; title: string }[] }
 export interface SyllabusLevel { title: string; chapters: SyllabusChapter[]; project: { title: string; checklist: string[] }; lessonCount: number }
@@ -30,7 +31,8 @@ export interface Syllabus { title: string; version: string; tracks: SyllabusTrac
 export const SYLLABUS_WORDS = {
   heading: 'The whole syllabus',
   download: 'Download the syllabus',
-  goodAt: 'What you will be good at',
+  /** The course's `goodAt` list is the first level's; the higher levels are said apart (item 23). */
+  goodAt: OUTCOME_WORDS.firstLevel,
   project: 'Project',
   chapter: 'Chapter',
   lesson: 'lesson',
@@ -94,6 +96,12 @@ export function publicCourseTitle(title: string): string {
   return title.split(/\s+[—–-]\s+/)[0].trim()
 }
 
+/** Pure. Whether a track holds both the Medium and the Complex level, so the door may say what they teach. */
+export function hasHigherLevels(t: SyllabusTrack): boolean {
+  const titles = t.levels.map((lv) => lv.title)
+  return titles.includes('Medium') && titles.includes('Complex')
+}
+
 /** Pure. The syllabus, read from the course data. Placeholder tracks are left out: they teach nothing yet. */
 export function syllabusOf(c: CourseContent): Syllabus {
   return { title: publicCourseTitle(c.title), version: c.version, tracks: c.tracks.filter((t) => !t.placeholder).map(trackOf) }
@@ -128,6 +136,7 @@ export function syllabusText(s: Syllabus): string {
   const out: string[] = [`# ${s.title}`, '', `${W.heading}. Version: ${s.version}. ${courseFigures(s)}. ${W.each}`, '']
   for (const t of s.tracks) {
     out.push(`## ${t.title}`, '', trackFigures(t), '', `${W.goodAt}:`, ...t.goodAt.map((g) => `- ${g}`), '')
+    if (hasHigherLevels(t)) out.push(`${OUTCOME_WORDS.higherLevels}:`, ...HIGHER_LEVEL_OUTCOMES.map((o) => `- ${o.line}`), '')
     for (const lv of t.levels) {
       out.push(`### ${lv.title}`, '', levelFigures(lv), '')
       for (const ch of lv.chapters) {

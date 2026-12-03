@@ -12,10 +12,10 @@ import type { CourseContent } from '@/lib/training/courses/types'
 import { mentionsPrice } from '@/lib/training/courses/shape'
 import { OPENING_CARDS } from '@/lib/training/courses/opening'
 import {
-  syllabusOf, syllabusText, trackFigures, levelFigures, courseFigures, SYLLABUS_WORDS, SYLLABUS_PATH, SYLLABUS_FILE,
+  syllabusOf, hasHigherLevels, syllabusText, trackFigures, levelFigures, courseFigures, SYLLABUS_WORDS, SYLLABUS_PATH, SYLLABUS_FILE,
 } from '@/lib/public-site/syllabus'
 import { LEARN_WORDS, LEARN_TILES, countWord } from '@/lib/public-site/learn-tiles'
-import { DOOR_WORDS, DOOR_ANSWERS, CONSENT_LINE, GUARDIAN_LINE } from '@/lib/public-site/course-door-page'
+import { DOOR_WORDS, DOOR_ANSWERS, CONSENT_LINE, GUARDIAN_LINE, OUTCOME_WORDS, HIGHER_LEVEL_OUTCOMES } from '@/lib/public-site/course-door-page'
 import { CONSENT_WORDS } from '@/lib/public-site/course-door'
 import { HOME_LEARNAI_WORDS } from '@/lib/public-site/home-learnai-words'
 import { walkDoorToLesson, type PageGet } from '@/lib/public-site/door-to-lesson'
@@ -56,6 +56,8 @@ const typedWords = (): string[] => [
   ...Object.values(DOOR_WORDS),
   ...DOOR_ANSWERS.flatMap((a) => [a.label, a.line, a.track]),
   CONSENT_LINE, GUARDIAN_LINE,
+  ...Object.values(OUTCOME_WORDS),
+  ...HIGHER_LEVEL_OUTCOMES.map((o) => o.line),
   ...Object.values(SYLLABUS_WORDS),
   // The home page's LearnAI section (2026-12-02); its JSX text is read in home-learnai.test.ts.
   ...Object.values(HOME_LEARNAI_WORDS),
@@ -279,5 +281,68 @@ describe('the watchdog’s door-to-lesson check', () => {
     }
     const w = await walkDoorToLesson(async (u) => pages[u] ?? { status: 404, text: '' }, ORIGIN, base)
     expect(w.steps.find((s) => s.track === k && s.step === 'lesson')).toMatchObject({ ok: true })
+  })
+})
+
+/**
+ * Course QA round 1, item 23: the door described a worker who uses a
+ * chatbot, while the Medium and Complex levels teach specifying, governing
+ * and running an agent system. Each line the door says about those levels
+ * must be taught, in that level's own titles, on every track it is said for.
+ */
+const TAUGHT_BY: Record<string, RegExp[]> = {
+  'Describe a tool so an agent can use it, and check every call before it runs': [/tool/i, /check/i],
+  'Write down what each agent may do alone and what it must never do': [/must not do|never to do|dos and don/i],
+  'Pass work between agents on set fields, and read the record of every step': [/set fields|on a form|boxes to fill/i, /every step|what happened/i],
+  'Send every model call through one door and count what each call costs': [/door|gateway/i, /spend|paying|token limit/i],
+  'Give an agent the right facts to stand on before it answers': [/stand on|right facts/i],
+  'Explain where a model’s habits come from, and what it takes to run one': [/habits|behavior|learns/i, /run/i],
+  'Test that a system of agents works, and keeps working week after week': [/keeps working|week after week|still work/i],
+}
+
+function titlesOf(lv: { title: string; chapters: { title: string; lessons: { title: string }[] }[]; project: { title: string } }): string {
+  return [lv.title, lv.project.title, ...lv.chapters.flatMap((c) => [c.title, ...c.lessons.map((l) => l.title)])].join(' | ')
+}
+
+describe('the /learnai door says what the higher levels really teach', () => {
+  it('the door says the higher levels teach specifying, governing and running an agent system', () => {
+    expect(OUTCOME_WORDS.higherLevels).toMatch(/specify, govern and run a system of agents/)
+  })
+
+  it('the course’s own list is labeled as the first level’s, never as the whole course’s outcome', () => {
+    expect(SYLLABUS_WORDS.goodAt).toBe(OUTCOME_WORDS.firstLevel)
+    expect(SYLLABUS_WORDS.goodAt).not.toBe('What you will be good at')
+  })
+
+  it('every live track holds a Medium and a Complex level, so the higher-level lines are said for each', () => {
+    for (const t of syllabusOf(course()).tracks) expect(hasHigherLevels(t), t.title).toBe(true)
+  })
+
+  it('every line the door says about a higher level is taught in that level’s own titles, on every track', () => {
+    for (const o of HIGHER_LEVEL_OUTCOMES) {
+      const proofs = TAUGHT_BY[o.line]
+      expect(proofs, o.line).toBeDefined()
+      for (const t of course().tracks.filter((x) => !x.placeholder)) {
+        const lv = t.levels.find((l) => l.title === o.level)!
+        expect(lv, `${t.title} has no ${o.level} level`).toBeDefined()
+        for (const re of proofs) expect(titlesOf(lv), `${t.title} ${o.level}: ${o.line}`).toMatch(re)
+      }
+    }
+  })
+
+  it('a track without the Medium and Complex levels is never told it will learn them', () => {
+    const syl = syllabusOf(fakeCourse())
+    expect(hasHigherLevels(syl.tracks[0])).toBe(false)
+    expect(syllabusText(syl)).not.toContain(OUTCOME_WORDS.higherLevels)
+  })
+
+  it('the page and the download both say the higher-level lines under the first level’s list', () => {
+    expect(read(PAGE)).toContain('HIGHER_LEVEL_OUTCOMES.map')
+    const text = syllabusText(syllabusOf(course()))
+    for (const o of HIGHER_LEVEL_OUTCOMES) expect(text).toContain(`- ${o.line}`)
+  })
+
+  it('the higher-level lines never sell the course as a chatbot skill', () => {
+    for (const o of HIGHER_LEVEL_OUTCOMES) expect(o.line).not.toMatch(/chatbot/i)
   })
 })

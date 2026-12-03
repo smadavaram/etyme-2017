@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import { COURSE_TENANT_SLUG, WHAT_ARE_YOU_HREF, CONSENT_LINE } from '@/lib/public-site/course-door-page'
+import { COURSE_TENANT_SLUG, WHAT_ARE_YOU_HREF, CONSENT_LINE, OUTCOME_WORDS, HIGHER_LEVEL_OUTCOMES } from '@/lib/public-site/course-door-page'
 import { course } from '@/lib/training/courses/index'
 import {
-  syllabusOf, trackFigures, levelFigures, courseFigures, SYLLABUS_WORDS, SYLLABUS_PATH, SYLLABUS_FILE,
+  syllabusOf, hasHigherLevels, trackFigures, levelFigures, courseFigures, SYLLABUS_WORDS, SYLLABUS_PATH, SYLLABUS_FILE,
 } from '@/lib/public-site/syllabus'
 import { learnTenant } from '@/lib/training/learn-read'
 import { OPENING_CARDS } from '@/lib/training/courses/opening'
@@ -87,6 +87,11 @@ function Syllabus({ entry }: { entry: { base: string; live: string[] } | null })
           )}
           <p className={s.label}>{W.goodAt}</p>
           <ul className={s.list}>{t.goodAt.map((g) => <li key={g}>{g}</li>)}</ul>
+          {/* The higher levels teach running agents, not chatting (item 23); said only where the track has them. */}
+          {hasHigherLevels(t) && (<>
+            <p className={s.label}>{OUTCOME_WORDS.higherLevels}</p>
+            <ul className={s.list}>{HIGHER_LEVEL_OUTCOMES.map((o) => <li key={o.line}>{o.line}</li>)}</ul>
+          </>)}
           {t.levels.map((lv) => (
             <div key={lv.title} className={s.level}>
               <h3 className={s.levelName}>{lv.title}</h3>

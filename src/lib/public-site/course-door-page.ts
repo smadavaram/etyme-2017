@@ -125,3 +125,31 @@ export function courseDoorBody(a: {
     filledInMs: a.filledInMs,
   }
 }
+
+/**
+ * What the door says each track teaches (course QA round 1, item 23, Pax
+ * on Sharath's order, 2026-12-03). The course's own `goodAt` list is the
+ * first level's: a person who uses a chatbot well. The Medium and Complex
+ * levels teach more, and the door had said nothing of it. These lines are
+ * the door's, read off the chapters every track's Medium and Complex
+ * levels hold: tools and the checks before a call, written limits per
+ * agent, one door for model calls with a count of spend, then the facts
+ * an agent stands on, where its behavior comes from, and testing that it
+ * keeps working. No claim beyond those chapters; a test holds each line
+ * to its level.
+ */
+export const OUTCOME_WORDS = {
+  firstLevel: 'After the first level, you can',
+  higherLevels: 'The Medium and Complex levels teach you to specify, govern and run a system of agents. After them, you can',
+} as const
+
+/** Each line names the level that teaches it, so a test can check the level is there. */
+export const HIGHER_LEVEL_OUTCOMES: { level: 'Medium' | 'Complex'; line: string }[] = [
+  { level: 'Medium', line: 'Describe a tool so an agent can use it, and check every call before it runs' },
+  { level: 'Medium', line: 'Write down what each agent may do alone and what it must never do' },
+  { level: 'Medium', line: 'Pass work between agents on set fields, and read the record of every step' },
+  { level: 'Medium', line: 'Send every model call through one door and count what each call costs' },
+  { level: 'Complex', line: 'Give an agent the right facts to stand on before it answers' },
+  { level: 'Complex', line: 'Explain where a model’s habits come from, and what it takes to run one' },
+  { level: 'Complex', line: 'Test that a system of agents works, and keeps working week after week' },
+]
