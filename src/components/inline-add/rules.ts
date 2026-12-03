@@ -100,10 +100,10 @@ export const CHOOSE_CUSTOMER_TYPE = 'Choose what kind of customer they are: End 
 
 // ── The fields that offer "+ Add" ──────────────────────────────────────
 
-export type InlineField = 'CONSULTANT' | 'BILL_TO' | 'END_CLIENT' | 'SUPPLIER' | 'ANY_COMPANY' | 'CONTACT' | 'PLACEMENT' | 'TEAMMATE'
+export type InlineField = 'CONSULTANT' | 'BILL_TO' | 'END_CLIENT' | 'SUPPLIER' | 'ANY_COMPANY' | 'CONTACT' | 'PLACEMENT' | 'TEAMMATE' | 'RUNS_OUR_PROGRAM'
 
 /** The fields "+ Add" answers with Add company. */
-export const INLINE_COMPANY_FIELDS: ReadonlySet<InlineField> = new Set<InlineField>(['BILL_TO', 'END_CLIENT', 'SUPPLIER', 'ANY_COMPANY'])
+export const INLINE_COMPANY_FIELDS: ReadonlySet<InlineField> = new Set<InlineField>(['BILL_TO', 'END_CLIENT', 'SUPPLIER', 'ANY_COMPANY', 'RUNS_OUR_PROGRAM'])
 
 export interface InlineAddSpec {
   /** The existing form it opens, by its own title. */
@@ -129,6 +129,10 @@ export const INLINE_ADD: Record<InlineField, InlineAddSpec> = {
   END_CLIENT: { form: 'Add company', route: '/api/clients', needs: 'assignments.write', choices: ['END_CLIENT'], preset: 'END_CLIENT', customerRow: true, waitsOn: null },
   BILL_TO: { form: 'Add company', route: '/api/clients', needs: 'assignments.write', choices: ['END_CLIENT', 'MSP', 'PRIME', 'SI'], preset: null, customerRow: true, waitsOn: null },
   SUPPLIER: { form: 'Add company', route: '/api/companies', needs: 'vendors.manage', choices: ['SUPPLIER'], preset: 'SUPPLIER', customerRow: false, waitsOn: null },
+  // D-007 row 12 (decision 151): "Which MSP" on Ask to add this firm. The
+  // MSP that runs the client's program: POST /api/companies, kind MSP,
+  // relationship MSP, an ACTIVE register row the add-firm route reads.
+  RUNS_OUR_PROGRAM: { form: 'Add company', route: '/api/companies', needs: 'vendors.manage', choices: ['MSP'], preset: 'MSP', customerRow: false, waitsOn: null },
   // Any classified company, for a picker that reads the register (the
   // decision queue). "Not classified yet" is never offered: such a
   // company writes no register row, so the picker could not choose it.
