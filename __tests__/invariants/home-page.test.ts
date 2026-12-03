@@ -15,6 +15,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import LandingPage, { metadata, viewport } from '@/app/page'
 import { homeSampleFrom } from '@/lib/public-site/home-sample'
 import { namedCompanies, sizesTheBuyer, incumbentComparison, unverifiableClaims } from '@/lib/positioning'
+import { LEARN_WORDS, LEARN_TILES } from '@/lib/public-site/learn-tiles'
 import { FOOTER_LINKS } from '@/lib/public-site/skeleton-words'
 import { HOME_TITLE, HOME_BADGE, HERO, PRICE, START_FREE, ASK, ROLES, SAMPLE_NOTE, DOOR_READY, homeBodyLines, homeHeroLines } from '@/lib/public-site/home-page-words'
 
@@ -29,6 +30,13 @@ vi.mock('@/lib/public-site/home-tapin-ask', async () => {
   const { homeSampleFrom: from } = await import('@/lib/public-site/home-sample')
   const { createElement: h } = await import('react')
   return { TapinAsk: () => h(HomeAsk, { sample: from(COUNTS) }) }
+})
+// The LearnAI section reads whether the course site is on; here it is drawn as if it were off,
+// so every answer links to the door and the page renders with no database.
+vi.mock('@/lib/public-site/home-learnai-live', async () => {
+  const { HomeLearnAI } = await import('@/lib/public-site/home-learnai')
+  const { createElement: h } = await import('react')
+  return { LiveHomeLearnAI: () => h(HomeLearnAI, { entry: null }) }
 })
 const SAMPLE = homeSampleFrom(COUNTS)
 const HTML = renderToStaticMarkup(createElement(LandingPage))
@@ -56,7 +64,11 @@ describe('The homepage keeps the owner’s seven non-negotiables', () => {
 
   it('the homepage says free only in the hero offer, the price section and the start buttons', () => {
     // Take away the three places it may stand; nothing else may say it.
+    // Pax's ruling, 2026-12-02: the course headline "AI from Zero in 3 Hours. Free." is locked and
+    // carries the word, so the LearnAI headline is the fourth place, and only its headline.
     const rest = TEXT.split(HERO.offer).join(' ').split(PRICE.body).join(' ').split(PRICE.button).join(' ').split(START_FREE.t).join(' ')
+      .split(`${LEARN_WORDS.headline} ${LEARN_WORDS.free}`).join(' ')
+    expect(TEXT.split(`${LEARN_WORDS.headline} ${LEARN_WORDS.free}`).length - 1).toBe(1)
     expect(rest).not.toMatch(/\bfree\b/i)
     // And each of the three places is really there.
     expect(TEXT).toContain(HERO.offer)
@@ -99,10 +111,10 @@ describe('The homepage keeps the owner’s seven non-negotiables', () => {
     expect(read('src/app/page.tsx')).not.toContain('<footer')
   })
 
-  it('the Ask Etyme sample is labeled as one real firm’s counts, and no invented company, customer or logo is on the page', () => {
+  it('the Ask Etyme sample is labeled as our own firm’s counts, and no invented company, customer or logo is on the page', () => {
     expect(TEXT).toContain(ASK.tag)
     expect(ASK.tag).toBe('Counts only')
-    expect(TEXT).toContain('Tapin, a staffing firm that runs on Etyme')
+    expect(TEXT).toContain('Tapin, our own staffing firm, running on Etyme')
     expect(TEXT).toContain(SAMPLE_NOTE)
     expect(TEXT).not.toMatch(/corvane/i)
     expect(TEXT).not.toMatch(/\b(?:our customers|trusted by|used by|logos?)\b/i)
@@ -219,6 +231,10 @@ describe('The homepage never says what it must not', () => {
 
   it('promises no speed and no result', () => {
     expect(unverifiableClaims(TEXT)).toEqual([])
-    expect(TEXT).not.toMatch(/\b(?:in (?:minutes|seconds|days|a day|an hour)|faster|instantly|overnight|save[sd]? \$?\d)/i)
+    // Pax's ruling, 2026-12-02: the course headline and the ten topic tiles are locked as written
+    // ("in 3 Hours", "Faster, sharper answers" describe the course, not a result Etyme promises).
+    let rest = TEXT.split(`${LEARN_WORDS.headline} ${LEARN_WORDS.free}`).join(' ')
+    for (const t of LEARN_TILES) rest = rest.split(t.line).join(' ')
+    expect(rest).not.toMatch(/\b(?:in (?:minutes|seconds|days|a day|an hour)|faster|instantly|overnight|save[sd]? \$?\d)/i)
   })
 })

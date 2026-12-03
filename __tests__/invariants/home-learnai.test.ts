@@ -1,0 +1,169 @@
+/**
+ * The home page's one LearnAI section (Sharath's order of 2026-12-02,
+ * phase 2.3, with Pax's rulings of the same day): the free course as the
+ * page's lead offer, right after Ask Etyme. Every figure is counted from
+ * the course data except the owner's locked headline; the two reports are
+ * cited by name, quoted, attributed and linked, never said as Etyme's own.
+ */
+import { describe, it, expect, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import LandingPage from '@/app/page'
+import { course } from '@/lib/training/courses/index'
+import { syllabusOf, SYLLABUS_PATH } from '@/lib/public-site/syllabus'
+import { LEARN_TILES, LEARN_WORDS } from '@/lib/public-site/learn-tiles'
+import { DOOR_ANSWERS } from '@/lib/public-site/course-door-page'
+import { HomeLearnAI } from '@/lib/public-site/home-learnai'
+import { HOME_LEARNAI_WORDS, CITATIONS, citationLine, homeCourseCounts } from '@/lib/public-site/home-learnai-words'
+import { APPROVED_CITATIONS, namedCompanies, unverifiableClaims } from '@/lib/positioning'
+
+vi.mock('@/lib/public-site/home-tapin-ask', async () => {
+  const { HomeAsk } = await import('@/lib/public-site/home-ask')
+  const { homeSampleFrom } = await import('@/lib/public-site/home-sample')
+  const { createElement: h } = await import('react')
+  return { TapinAsk: () => h(HomeAsk, { sample: homeSampleFrom({ bench: { GRANTED: 2 }, contracts: {}, timesheets: {}, jobs: {} }) }) }
+})
+vi.mock('@/lib/public-site/home-learnai-live', async () => {
+  const { HomeLearnAI: H } = await import('@/lib/public-site/home-learnai')
+  const { createElement: h } = await import('react')
+  return { LiveHomeLearnAI: () => h(H, { entry: null }) }
+})
+
+const ROOT = process.cwd()
+const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
+const HTML = renderToStaticMarkup(createElement(LandingPage))
+const text = (h: string) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ')
+  .replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim()
+const SECTIONS = [...HTML.matchAll(/<section\b[^>]*>/g)].map((m) => ({ tag: m[0], at: m.index! }))
+const LEARN_AT = HTML.lastIndexOf('<section', HTML.indexOf('id="learnai"'))
+const LEARN_HTML = HTML.slice(LEARN_AT, SECTIONS.find((x) => x.at > LEARN_AT)?.at ?? HTML.length)
+const LEARN = text(LEARN_HTML).replace(/ :/g, ':')
+const SYL = syllabusOf(course())
+
+describe('The home page carries exactly one LearnAI section, right after Ask Etyme', () => {
+  it('there is exactly one LearnAI section on the home page', () => {
+    expect(HTML.split('id="learnai"').length - 1).toBe(1)
+    expect(text(HTML).split(LEARN_WORDS.headline).length - 1).toBe(1)
+  })
+
+  it('the LearnAI section is the next section after the Ask Etyme section, and the hero still comes first', () => {
+    const ids = SECTIONS.map((x) => (x.tag.match(/id="([^"]+)"/) ?? [])[1] ?? '')
+    expect(ids[ids.indexOf('ask') + 1]).toBe('learnai')
+    expect(HTML.indexOf('<h1')).toBeLessThan(HTML.indexOf('id="ask"'))
+    expect(HTML.indexOf('id="ask"')).toBeLessThan(LEARN_AT)
+  })
+
+  it('the headline is exactly "AI from Zero in 3 Hours. Free.", as Pax ruled', () => {
+    expect(`${LEARN_WORDS.headline} ${LEARN_WORDS.free}`).toBe('AI from Zero in 3 Hours. Free.')
+    expect(LEARN).toContain('AI from Zero in 3 Hours. Free.')
+  })
+
+  it('the ten locked topic tiles are shown in order, LLMs first and Deploy last', () => {
+    expect(LEARN_TILES.map((t) => t.name)).toEqual(['LLMs', 'Agents', 'Tools', 'RAG + Data', 'Training', 'Compute', 'Cloud', 'Cost', 'Performance', 'Deploy'])
+    const at = LEARN_TILES.map((t) => LEARN.indexOf(t.line))
+    expect(at.every((i) => i >= 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+  })
+
+  it('no other section of the home page pitches the course', () => {
+    const rest = text(HTML.slice(0, LEARN_AT) + HTML.slice(LEARN_AT + LEARN_HTML.length))
+    expect(rest).not.toMatch(/learn ?ai|the course|syllabus|AI from Zero|lesson/i)
+    expect(HTML.slice(0, LEARN_AT) + HTML.slice(LEARN_AT + LEARN_HTML.length)).not.toContain('/learnai')
+  })
+})
+
+describe('Every number in the LearnAI section is traced', () => {
+  it('the course counts on the home page are the tracks, lessons, exercises and projects counted from the course data', () => {
+    const sum = (k: 'lessonCount' | 'exerciseCount' | 'projectCount') => SYL.tracks.reduce((a, t) => a + t[k], 0)
+    const line = homeCourseCounts(SYL)
+    expect(line).toBe(`${SYL.tracks.length} tracks · ${sum('lessonCount')} lessons · ${sum('exerciseCount')} exercises · ${sum('projectCount')} projects`)
+    expect(LEARN).toContain(line)
+  })
+
+  it('no digit is typed into the LearnAI section’s words, except the locked headline and the cited reports’ own titles and figures', () => {
+    expect(Object.values(HOME_LEARNAI_WORDS).join(' ')).not.toMatch(/\d/)
+    const src = read('src/lib/public-site/home-learnai.tsx').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+    let bare = src
+    for (let i = 0; i < 4; i++) bare = bare.replace(/\{[^{}]*\}/g, ' ')
+    const jsx = [...bare.matchAll(/>([^<>]+)</g)].map((m) => m[1].trim()).filter(Boolean)
+    expect(jsx.join(' ')).not.toMatch(/\d/)
+    // What is left on the page once the counted line, the tiles' positions, the headline and the citations are taken out holds no digit.
+    let left = LEARN.split(homeCourseCounts(SYL)).join(' ').split(`${LEARN_WORDS.headline} ${LEARN_WORDS.free}`).join(' ')
+    for (const c of CITATIONS) left = left.split(c.source).join(' ').split(c.quote).join(' ')
+    for (const t of LEARN_TILES) left = left.split(String(t.n).padStart(2, '0')).join(' ')
+    expect(left).not.toMatch(/\d/)
+  })
+
+  it('the syllabus is linked on the door and offered as the download', () => {
+    expect(LEARN_HTML).toContain('href="/learnai#syllabus"')
+    expect(LEARN_HTML).toContain(`href="${SYLLABUS_PATH}"`)
+    expect(LEARN).toContain(HOME_LEARNAI_WORDS.syllabusLink)
+    expect(LEARN).toContain(HOME_LEARNAI_WORDS.syllabusDownload)
+  })
+})
+
+describe('"What are you?" on the home page routes into the live course', () => {
+  it('the home page offers the door’s own four answers, in the door’s words', () => {
+    expect(LEARN).toContain('What are you?')
+    for (const a of DOOR_ANSWERS) expect(LEARN, a.label).toContain(`${a.label} ${a.line}`)
+  })
+
+  it('while the course site is on, each answer links to its live track’s page', () => {
+    const html = renderToStaticMarkup(createElement(HomeLearnAI, { entry: { base: '/learn', live: ['kids', 'entry', 'non-it', 'it-upgrade'] } }))
+    for (const a of DOOR_ANSWERS) expect(html, a.label).toContain(`href="/learn/tapin/${a.trackKey}" data-answer="${a.label}"`)
+  })
+
+  it('while the course site is off, or a track is not live, the answer goes to the door’s own question, never a dead link', () => {
+    for (const a of DOOR_ANSWERS) expect(LEARN_HTML, a.label).toContain(`href="/learnai#what-are-you" data-answer="${a.label}"`)
+    const html = renderToStaticMarkup(createElement(HomeLearnAI, { entry: { base: '/learn', live: ['kids'] } }))
+    expect(html).toContain('href="/learn/tapin/kids" data-answer="Kid"')
+    expect(html).toContain('href="/learnai#what-are-you" data-answer="Worker"')
+  })
+})
+
+describe('Why now is two reports, quoted and attributed, never our own claim', () => {
+  it('each citation says "According to" the report’s title, publisher and date, then the figure in quotation marks', () => {
+    expect(APPROVED_CITATIONS).toEqual([
+      'The Future of Jobs Report 2025 (World Economic Forum, January 2025)',
+      '2025 Global AI Jobs Barometer (PwC, June 2025)',
+    ])
+    for (const c of CITATIONS) {
+      expect(APPROVED_CITATIONS as readonly string[]).toContain(c.source)
+      expect(citationLine(c)).toBe(`According to ${c.source}: “${c.quote}”`)
+      expect(LEARN).toContain(citationLine(c))
+    }
+  })
+
+  it('every citation links to the report it quotes', () => {
+    for (const c of CITATIONS) {
+      expect(c.href).toMatch(/^https:\/\/www\.(weforum\.org|pwc\.com)\//)
+      expect(LEARN_HTML).toContain(`href="${c.href}"`)
+    }
+    expect(CITATIONS.filter((c) => c.source.includes('World Economic Forum')).every((c) => c.href.includes('weforum.org'))).toBe(true)
+    expect(CITATIONS.filter((c) => c.source.includes('PwC')).every((c) => c.href.includes('pwc.com'))).toBe(true)
+  })
+
+  it('only the figures Pax approved are cited: seventy, sixty-three and eighty-five percent from one report, a fifty-six percent wage premium from the other', () => {
+    expect(CITATIONS.map((c) => (c.quote.match(/\d+%/) ?? [''])[0])).toEqual(['70%', '63%', '85%', '56%'])
+  })
+
+  it('no figure from a report is said outside its quotation marks, and no line says Etyme causes any of it', () => {
+    let left = LEARN
+    for (const c of CITATIONS) left = left.split(`“${c.quote}”`).join(' ')
+    expect(left).not.toMatch(/%/)
+    expect(LEARN).not.toMatch(/Etyme (?:helps|delivers|gives|closes|drives|raises)|with Etyme you/i)
+  })
+
+  it('the publishers are named only inside the exact approved citation; anywhere else the positioning guard refuses them', () => {
+    expect(namedCompanies(text(HTML))).toEqual([])
+    expect(namedCompanies('A study by the World Economic Forum says so.')).toEqual(['world economic forum'])
+    expect(namedCompanies('PwC agrees.')).toEqual(['pwc'])
+    expect(unverifiableClaims(LEARN)).toEqual([])
+  })
+
+  it('the LearnAI section names no price for the course beyond "Free"', () => {
+    expect(LEARN).not.toMatch(/\$|per month|a month|\bprice\b|\bcost\b(?! *what)/i)
+  })
+})

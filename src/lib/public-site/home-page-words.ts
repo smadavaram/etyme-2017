@@ -127,7 +127,7 @@ export const START = {
   panelLine: 'Sign up with your work account. It takes a minute, and the company works at once.',
 } as const
 
-export const SAMPLE_NOTE = 'The Ask Etyme sample counts one real firm’s record when the page loads. It shows counts only: never a name, a rate or a client.'
+export const SAMPLE_NOTE = 'The Ask Etyme sample counts our own staffing firm’s live record when the page loads. It shows counts only: never a name, a rate or a client.'
 
 /** The headline as one line, the way a reader says it. */
 export const HOME_HEADLINE = `${HERO.line1} ${HERO.line2}`

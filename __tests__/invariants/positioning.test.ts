@@ -1390,7 +1390,7 @@ describe('The door is a client desk, in a company nobody can sue us over', () =>
     // 2026-11-13 the whole home page read one sample company; since Sharath's order of 2026-12-02
     // its Ask Etyme sample is Tapin's own counts, labeled as counts only, and no invented company remains.
     expect(all).toContain('Counts only')
-    expect(all).toContain('Tapin, a staffing firm that runs on Etyme')
+    expect(all).toContain('Tapin, our own staffing firm, running on Etyme')
     expect(all).not.toMatch(/corvane/i)
     expect(SKELETON).toContain("{ t: 'Demo', href: '/demo' }")
     expect(CLOSE_BAND.cards.see).toContain('a demo company — not a customer')

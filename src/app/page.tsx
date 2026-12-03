@@ -3,6 +3,7 @@ import { SiteHeader } from '@/lib/public-site/frame'
 import { SkeletonFooter } from '@/lib/public-site/skeleton'
 import { RoleLink } from '@/lib/public-site/home-ask'
 import { TapinAsk } from '@/lib/public-site/home-tapin-ask'
+import { LiveHomeLearnAI } from '@/lib/public-site/home-learnai-live'
 import { DOOR_SOON, DOOR_READY,
   HOME_TITLE, HOME_BADGE, HOME_NAV, START_FREE, HERO, ROLES, ASK, GUARANTEE, FEATURES, PRICE, START, SAMPLE_NOTE,
 } from '@/lib/public-site/home-page-words'
@@ -134,6 +135,9 @@ export default function LandingPage() {
             <Cta label={ASK.cta} line={ASK.ctaLine} />
           </div>
         </section>
+
+        {/* LearnAI: the free course, the page's lead offer, right after Ask Etyme (Sharath and Pax, 2026-12-02) */}
+        <LiveHomeLearnAI />
 
         {/* Guarantees, on the kit's ink */}
         <section className="pb-2">

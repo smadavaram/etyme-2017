@@ -1,8 +1,9 @@
 /**
- * The home page's Ask Etyme sample: Tapin, a staffing firm that runs on
- * Etyme (tenant slug `tapin`), read from its own record when the page
+ * The home page's Ask Etyme sample: Tapin, Etyme's own staffing firm,
+ * running on Etyme (tenant slug `tapin`), read from its own record when the page
  * renders. Sharath's order of 2026-12-02 replaced the invented sample
- * company with a real tenant's record.
+ * company with a real tenant's record; Pax's ruling of the same day labels
+ * it as our own firm, on its live record.
  *
  * Counts only. Never a person's name, a rate, a client's name or anything
  * else about a person: a count of rows by their state is all that leaves
@@ -16,8 +17,8 @@
  */
 
 export const SAMPLE_TENANT_SLUG = 'tapin'
-export const SAMPLE_FIRM = 'Tapin, a staffing firm that runs on Etyme'
-export const SAMPLE_NOT_AVAILABLE = 'The sample is not available right now. It reads a real firm’s record, and that record could not be read, so no figure is shown.'
+export const SAMPLE_FIRM = 'Tapin, our own staffing firm, running on Etyme'
+export const SAMPLE_NOT_AVAILABLE = 'The sample is not available right now. It reads our own firm’s record, and that record could not be read, so no figure is shown.'
 
 /** A count of rows by their state, as the database returned it. */
 export type Tally = Record<string, number>

@@ -17,6 +17,7 @@ import {
 import { LEARN_WORDS, LEARN_TILES, countWord } from '@/lib/public-site/learn-tiles'
 import { DOOR_WORDS, DOOR_ANSWERS, CONSENT_LINE, GUARDIAN_LINE } from '@/lib/public-site/course-door-page'
 import { CONSENT_WORDS } from '@/lib/public-site/course-door'
+import { HOME_LEARNAI_WORDS } from '@/lib/public-site/home-learnai-words'
 import { walkDoorToLesson, type PageGet } from '@/lib/public-site/door-to-lesson'
 import { GET as downloadSyllabus } from '@/app/(site)/learnai/syllabus/route'
 
@@ -56,6 +57,8 @@ const typedWords = (): string[] => [
   ...DOOR_ANSWERS.flatMap((a) => [a.label, a.line, a.track]),
   CONSENT_LINE, GUARDIAN_LINE,
   ...Object.values(SYLLABUS_WORDS),
+  // The home page's LearnAI section (2026-12-02); its JSX text is read in home-learnai.test.ts.
+  ...Object.values(HOME_LEARNAI_WORDS),
   ...wordsIn(read(PAGE)),
   ...wordsIn(read(FORM)),
 ]

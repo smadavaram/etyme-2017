@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   LEARN_TILES, LEARN_WORDS, tileDelayMs, finaleDelayMs,
 } from './learn-tiles'
@@ -26,11 +26,17 @@ export interface LearnSectionProps {
   cta: { label: string; href: string }
   /** The door's own page has one h1; anywhere else the heading is an h2. */
   headingLevel?: 'h1' | 'h2'
+  /** The section's anchor, where a page links to it (the home page's is "learnai"). */
+  id?: string
+  /** The eyebrow's second half; the home page says "The course", so "free" stands only in the headline. */
+  eyebrowStrong?: string
+  /** What the caller adds under the call to action, inside the same section. */
+  children?: ReactNode
 }
 
 const REDUCED = '(prefers-reduced-motion: reduce)'
 
-export function LearnSection({ cta, headingLevel = 'h2' }: LearnSectionProps) {
+export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEARN_WORDS.eyebrowStrong, children }: LearnSectionProps) {
   const root = useRef<HTMLElement>(null)
   const [started, setStarted] = useState(false)
   const [run, setRun] = useState(0)
@@ -63,13 +69,13 @@ export function LearnSection({ cta, headingLevel = 'h2' }: LearnSectionProps) {
   const playing = started && !reduced
 
   return (
-    <section ref={root} className={s.section} aria-label={`${LEARN_WORDS.eyebrow}: ${LEARN_WORDS.headline} ${LEARN_WORDS.free}`}>
+    <section ref={root} id={id} className={s.section} aria-label={`${LEARN_WORDS.eyebrow}: ${LEARN_WORDS.headline} ${LEARN_WORDS.free}`}>
       {/* Without a script nothing would ever light, so the finished picture is shown. */}
       <noscript>
         <style>{`.${s.tile},.${s.finale}{opacity:1;transform:none}.${s.fill}{width:100%}.${s.replay}{display:none}`}</style>
       </noscript>
       <div key={run} className={`${s.stage} ${playing ? s.play : ''}`}>
-        <p className={s.eyebrow}>{LEARN_WORDS.eyebrow} · <b>{LEARN_WORDS.eyebrowStrong}</b></p>
+        <p className={s.eyebrow}>{LEARN_WORDS.eyebrow} · <b>{eyebrowStrong}</b></p>
         <Heading className={s.title}>{LEARN_WORDS.headline} <span className={s.free}>{LEARN_WORDS.free}</span></Heading>
         <p className={s.lede}>{LEARN_WORDS.lede}</p>
 
@@ -103,6 +109,7 @@ export function LearnSection({ cta, headingLevel = 'h2' }: LearnSectionProps) {
           </button>
         )}
       </div>
+      {children}
     </section>
   )
 }

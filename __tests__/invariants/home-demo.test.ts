@@ -32,11 +32,12 @@ describe('The Ask Etyme sample on the home page is Tapin’s record, counts only
     expect(S.questions.map((x) => x.key)).toEqual(['bench', 'working', 'timesheets', 'jobs'])
   })
 
-  it('names the firm as "Tapin, a staffing firm that runs on Etyme" and never as Etyme’s or the founder’s own', () => {
-    expect(SAMPLE_FIRM).toBe('Tapin, a staffing firm that runs on Etyme')
+  it('names the firm as "Tapin, our own staffing firm, running on Etyme" and names no founder', () => {
+    // Pax's ruling, 2026-12-02 (record 150): the sample is labeled as our own firm on its live record.
+    expect(SAMPLE_FIRM).toBe('Tapin, our own staffing firm, running on Etyme')
     expect(S.context.startsWith(SAMPLE_FIRM)).toBe(true)
     const all = homeSampleLines(S).join(' ')
-    expect(all).not.toMatch(/Etyme[’']s own|our own (agency|firm)|founder|run by Etyme|owned by/i)
+    expect(all).not.toMatch(/founder|owned by/i)
   })
 
   it('each answer’s figure is the count the reader returned for that state', () => {
