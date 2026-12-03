@@ -53,7 +53,8 @@ describe('Kids / student, the Complex level: its shape', () => {
     expect(termGaps(track)).toEqual([])
     const keys = lessonsOf(track).map((f) => f.lesson.key)
     expect(new Set(keys).size).toBe(keys.length)
-    expect(lessonsOf(track)[KIDS_SIMPLE_GLOSSARY.length + KIDS_MEDIUM_GLOSSARY.length].lesson.key).toBe('kids-3-7-1')
+    // Bridge and consolidation lessons build no term, so the count is of teaching lessons (course QA item 26).
+    expect(lessonsOf(track).filter((x) => !x.lesson.kind)[KIDS_SIMPLE_GLOSSARY.length + KIDS_MEDIUM_GLOSSARY.length].lesson.key).toBe('kids-3-7-1')
   })
   it('the Kids card is live, its track being complete', () => {
     const card = OPENING_CARDS.find((c) => c.track === 'kids')!

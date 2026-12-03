@@ -195,7 +195,7 @@ describe('Non-IT, the Simple level: the agreed limits', () => {
       expect(text, l.key).not.toMatch(/\bagent \d +orders\b/)
     }
     const ex = lessons.find((l) => l.introduces[0] === 'multi-agent')!.example.text
-    expect(ex).toMatch(/the order agent +the only agent that places orders/)
+    expect(ex).toMatch(/the order agent +is the only agent that places orders/)
     expect(ex).toMatch(/the stock agent +counts the fruit crates, and only counts/)
   })
   it('the Non-IT card is live, its track being complete', () => {

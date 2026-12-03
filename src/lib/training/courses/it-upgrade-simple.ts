@@ -677,10 +677,10 @@ export const IT_UPGRADE_SIMPLE: Level = {
           title: 'The same ideas at work: Etyme',
           intro:
             'Etyme is a system that keeps the facts of contract work in one place. ' +
+            'It is a real product, made by the company that made this course, and it is shown here only as an example. ' +
             'Its record holds who works where, each week of hours and each paper. ' +
             'The ideas in this level work the same way there. ' +
-            'A timesheet is read and grounded before anything is said about it. ' +
-            'A payment waits for a person’s approval, just as Milo’s does.',
+            'A timesheet is read and grounded before anything is said about it, and a payment waits for a person’s approval, just as Milo’s does.',
           introduces: ['Etyme'],
           uses: ['record', 'timesheet', 'grounding', 'approval'],
           example: {

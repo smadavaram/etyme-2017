@@ -17,6 +17,18 @@ export const VISUALS: Record<string, Flowchart> = {
       { label: 'Neither', detail: 'A small job the agent can already do. Add nothing.' },
     ],
   },
+  // Kids, chapter 5 (course QA item 26 and visual 8): one ask traveling agent → server → system through the chapter's five ideas.
+  'kids-2-5-6': {
+    title: 'One ask, all the way through',
+    question: 'Ayla says the glue sticks are low',
+    steps: [
+      { label: 'Skill top lines', detail: 'The order agent reads only the top lines, then opens the one skill this job needs.' },
+      { label: 'Two tool notes', detail: 'It loads only the notes this job uses, so context rot stays away.' },
+      { label: 'Connection server', detail: 'It asks the makers server, which every agent shares, so no glue code is needed.' },
+      { label: 'Permission', detail: 'The server checks the order agent may use order_supplies, so the ask goes on.' },
+      { label: 'Makers’ system', detail: 'The system gets the order, and nothing inside it had to change.' },
+    ],
+  },
   // Item 19: the pipeline, drawn once, before each track's closing lesson. Same three steps, each track's own words.
   'it-3-9-7': {
     title: 'Where a model’s habits come from',

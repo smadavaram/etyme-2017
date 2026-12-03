@@ -61,14 +61,14 @@ export const NON_IT_MEDIUM: Level = {
               'The model chose the tool and filled in the details. That is all it did.',
           },
           tryIt: {
-            prompt: 'Grace wants 2 crates of avocados from hill orchard. Write the tool call the model would write.',
-            starter: '',
+            prompt: 'Grace wants 2 crates of avocados from hill orchard. Fill in the details the model would put in its tool call, in plain words. At work you never type the code-shaped line yourself: the model writes it, and the firm’s IT team builds the tool.',
+            starter: 'item: , crates: , supplier: ',
             rules: [
-              { kind: 'contains', value: 'order_produce', says: 'It names the ordering tool.' },
               { kind: 'contains', value: 'avocado', says: 'It names the item Grace wants.' },
               { kind: 'contains', value: '2', says: 'It gives the number of crates.' },
+              { kind: 'contains', value: 'hill', says: 'It names the supplier, hill orchard.' },
             ],
-            expected: 'Right. The model names the tool and its details, and the program places the order.',
+            expected: 'Right. Those are the details the model puts in the tool call, and the program places the order.',
           },
           exercise: {
             question: 'The avocado order reaches the orchard. Which part of the order agent sent it?',
@@ -682,7 +682,7 @@ export const NON_IT_MEDIUM: Level = {
 
 /** For each try-it: one input its rules accept and one they refuse. */
 export const NON_IT_MEDIUM_TRY_SAMPLES: Record<string, { right: string; wrong: string }> = {
-  'nonit-2-4-1': { right: 'order_produce(item: avocados, crates: 2, supplier: hill orchard)', wrong: 'The avocados are ordered.' },
+  'nonit-2-4-1': { right: 'item: avocados, crates: 2, supplier: hill orchard', wrong: 'The avocados are ordered.' },
   'nonit-2-4-2': { right: 'does: counts crates in the walk-in cooler; use it when you need a count', wrong: 'does: counts' },
   'nonit-2-4-3': { right: 'shape', wrong: 'numbers' },
   'nonit-2-4-4': { right: 'The corn order is placed by the ordering program.', wrong: 'The corn order is placed by the model.' },

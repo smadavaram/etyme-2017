@@ -66,22 +66,26 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
               'Lookup in the staff guide\n' +
               '  found: Breaks, weekends\n' +
               '  Saturday breaks start after 11:30.\n\n' +
-              'The reply quotes that part of the guide.',
+              'The reply quotes that part of the guide.\n\n' +
+              'The parts of the staff guide\n' +
+              '  Breaks, weekends    when a break may start\n' +
+              '  Closing, freezers   how to shut each freezer at night\n' +
+              '  The till            opening and counting the till',
           },
           tryIt: {
-            prompt: 'Nia asks how to shut the ice freezer at night. Which part of the staff guide should the lookup find? Type its name.',
+            prompt: 'Nia asks how to shut the ice freezer at night. Which part of the staff guide, listed above, should the lookup find? Type its name.',
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['freezer', 'closing'], says: 'It names the freezer or closing part.' },
               { kind: 'maxWords', value: 6, says: 'It is a short name.' },
             ],
-            expected: 'The closing part about the freezer. The reply rests on what the lookup finds.',
+            expected: 'Closing, freezers. The reply rests on what the lookup finds.',
           },
           exercise: {
-            question: 'Why does the helper do a lookup first?',
-            choices: ['To make the reply longer', 'The model never learned Maple Mart’s own rules', 'To slow Nia down'],
+            question: 'The helper skips the lookup and answers Nia’s break question anyway. What is the risk?',
+            choices: ['The reply is too short', 'A sure-sounding answer that is not Maple Mart’s rule', 'Nia gets no reply at all'],
             correctIndex: 1,
-            reason: 'The model only knows Maple Mart’s rules if the lookup puts them in the prompt.',
+            reason: 'The model never learned Maple Mart’s own rules, so without the lookup it answers from general text.',
           },
         }),
         lesson({
@@ -835,7 +839,7 @@ export const ENTRY_LEVEL_RECAP: { goodAt: string; youDid: string }[] = [
 
 /** For each try-it: one input its rules accept and one they refuse. */
 export const ENTRY_COMPLEX_TRY_SAMPLES: Record<string, { right: string; wrong: string }> = {
-  'entry-3-7-1': { right: 'Closing: the ice freezer', wrong: 'Breaks, weekends' },
+  'entry-3-7-1': { right: 'Closing, freezers', wrong: 'Breaks, weekends' },
   'entry-3-7-2': { right: 'The rule and its exception were cut apart.', wrong: 'The model is lazy today.' },
   'entry-3-7-3': { right: 'bananas --comes from--> fruit supplier', wrong: 'bananas and fruit' },
   'entry-3-7-4': { right: 'MCP', wrong: 'glue code' },

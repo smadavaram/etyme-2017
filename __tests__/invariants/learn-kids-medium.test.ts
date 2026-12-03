@@ -10,6 +10,10 @@ import type { Lesson, Track } from '@/lib/training/courses/types'
 import { britishSpellings, wordsNobodyUses } from '@/lib/positioning'
 
 const lessons: Lesson[] = LEVEL.chapters.flatMap((c) => c.lessons)
+// The lessons that build a term. A bridge or a consolidation lesson (course QA item 26) builds none.
+const teaching: Lesson[] = lessons.filter((l) => !l.kind)
+/** How many of this level's terms are built before a lesson, so a bridge or consolidation is held to the same order. */
+const builtBefore = (l: Lesson): number => teaching.filter((t) => lessons.indexOf(t) < lessons.indexOf(l)).length
 const asTrack: Track = { key: 'kids', title: 'Kids / student', goodAt: [], levels: [LEVEL] }
 const others = (['it-upgrade', 'entry', 'non-it'] as const).map((k) => trackOf(k)!)
 
@@ -50,7 +54,8 @@ describe('Kids / student, the Medium level: its shape', () => {
     const track = trackOf('kids')!
     expect(track.levels).toEqual([KIDS_SIMPLE, LEVEL, KIDS_COMPLEX])
     expect(lessonsOf(track)[0].lesson.key).toBe('kids-1-1-1')
-    expect(lessonsOf(track)[KIDS_SIMPLE_GLOSSARY.length].lesson.key).toBe('kids-2-4-1')
+    expect(lessonsOf(track)[KIDS_SIMPLE_GLOSSARY.length].lesson.key).toBe('kids-2-4-0')
+    expect(lessonsOf(track)[KIDS_SIMPLE_GLOSSARY.length + 1].lesson.key).toBe('kids-2-4-1')
     const card = OPENING_CARDS.find((c) => c.track === 'kids')!
     expect(card.live).toBe(true)
     expect(card.live ? 'Live' : NOT_LIVE_YET).toBe('Live')
@@ -61,23 +66,24 @@ describe('Kids / student, the Medium level: its shape', () => {
 })
 
 describe('Kids / student, the Medium level: one new idea a step', () => {
-  it('every lesson builds exactly one term, in the glossary’s order', () => {
-    for (const l of lessons) expect(l.introduces.length, l.key).toBe(1)
-    expect(lessons.map((l) => l.introduces[0])).toEqual([...KIDS_MEDIUM_GLOSSARY])
+  it('every teaching lesson builds exactly one term, in the glossary’s order, and a bridge or consolidation lesson builds none', () => {
+    for (const l of teaching) expect(l.introduces.length, l.key).toBe(1)
+    for (const l of lessons.filter((x) => x.kind)) expect(l.introduces, l.key).toEqual([])
+    expect(teaching.map((l) => l.introduces[0])).toEqual([...KIDS_MEDIUM_GLOSSARY])
   })
   it('no Kids Medium lesson uses a term before the step that builds it', () => {
     expect(termGaps(trackOf('kids')!)).toEqual([])
     const found: string[] = []
-    lessons.forEach((l, i) => {
-      for (const later of KIDS_MEDIUM_GLOSSARY.slice(i + 1)) if (says(later).test(allOf(l))) found.push(`${l.key} says "${later}" early`)
+    lessons.forEach((l) => {
+      for (const later of KIDS_MEDIUM_GLOSSARY.slice(builtBefore(l) + l.introduces.length)) if (says(later).test(allOf(l))) found.push(`${l.key} says "${later}" early`)
     })
     expect(found).toEqual([])
   })
   it('a lesson says the term it builds, and declares every earlier term of this level its words use', () => {
     const gaps: string[] = []
-    lessons.forEach((l, i) => {
-      if (!says(l.introduces[0]).test(l.intro)) gaps.push(`${l.key} never says "${l.introduces[0]}"`)
-      for (const earlier of KIDS_MEDIUM_GLOSSARY.slice(0, i)) if (says(earlier).test(allOf(l)) && !l.uses.includes(earlier)) gaps.push(`${l.key} says "${earlier}" and does not declare it`)
+    lessons.forEach((l) => {
+      if (l.introduces.length && !says(l.introduces[0]).test(l.intro)) gaps.push(`${l.key} never says "${l.introduces[0]}"`)
+      for (const earlier of KIDS_MEDIUM_GLOSSARY.slice(0, builtBefore(l))) if (says(earlier).test(allOf(l)) && !l.uses.includes(earlier)) gaps.push(`${l.key} says "${earlier}" and does not declare it`)
     })
     expect(gaps).toEqual([])
   })
@@ -89,7 +95,7 @@ describe('Kids / student, the Medium level: one new idea a step', () => {
     for (const l of lessons) expect(l.intro, l.key).not.toMatch(/\b(an agent is|a skill is|agentic (is|means))\b/i)
   })
   it('the level goes from one agent to a system: the tool call first, then connecting and know-how, then who does what and the gateway, with the token last', () => {
-    expect(lessons[0].introduces).toEqual(['tool call'])
+    expect(teaching[0].introduces).toEqual(['tool call'])
     expect(LEVEL.chapters[1].lessons.map((l) => l.introduces[0])).toContain('connection server')
     expect(LEVEL.chapters[2].lessons.map((l) => l.introduces[0])).toContain('AI gateway')
     expect(lessons[lessons.length - 1].introduces).toEqual(['token'])

@@ -44,6 +44,43 @@ export const KIDS_MEDIUM: Level = {
       title: 'How an agent gets a real job done',
       lessons: [
         lesson({
+          key: 'kids-2-4-0',
+          kind: 'bridge',
+          title: 'From picking a step to getting it done',
+          intro:
+            'In the Simple level, Ayla’s agents picked their own steps. ' +
+            'But a model can only write words. ' +
+            'It cannot carry a box or send a message to a supply maker. ' +
+            'So it writes its step on a form with blanks, and a program does the job. ' +
+            'The next lesson shows that form, written the way a program reads it.',
+          introduces: [],
+          uses: ['agent', 'model'],
+          example: {
+            mono: true,
+            text:
+              'Maple Mart, back-to-school week\n' +
+              '  the agent picks    the shelf needs more glue sticks\n' +
+              '  the model writes   a form: item glue sticks, boxes 6\n' +
+              '  a program          reads the form and sends it to the maker\n\n' +
+              'The model only wrote. The program did the sending.',
+          },
+          tryIt: {
+            prompt: 'Ayla needs 3 boxes of erasers. Fill in the two blanks on the form: item and boxes.',
+            starter: 'item: , boxes: ',
+            rules: [
+              { kind: 'contains', value: 'eraser', says: 'The item blank says erasers.' },
+              { kind: 'contains', value: '3', says: 'The boxes blank says 3.' },
+            ],
+            expected: 'Good. The model fills a form like this, and a program does the rest.',
+          },
+          exercise: {
+            question: 'The model has written a form for 6 boxes of glue sticks. Has the maker got the order yet?',
+            choices: ['Yes, writing the form sends it', 'No, a program must read the form and send it', 'Only on Fridays'],
+            correctIndex: 1,
+            reason: 'The model only writes, so nothing reaches the maker until a program reads the form.',
+          },
+        }),
+        lesson({
           key: 'kids-2-4-1',
           title: 'The model writes it down, and a program carries it',
           intro:
@@ -437,6 +474,44 @@ export const KIDS_MEDIUM: Level = {
             reason: 'A chore that repeats each week is written down one time as a skill.',
           },
         }),
+        lesson({
+          key: 'kids-2-5-6',
+          kind: 'consolidation',
+          title: 'One ask, all the way through',
+          intro:
+            'Here is one ask from start to end, with every idea from this chapter. ' +
+            'Ayla tells the order agent the glue sticks are low. ' +
+            'It reads the top lines of its skills, opens only the one it needs, and loads two tool notes. ' +
+            'It asks the makers server, which every agent shares, so no glue code is needed. ' +
+            'The server checks the permission, and the makers’ system gets the order unchanged.',
+          introduces: [],
+          uses: ['agent', 'skill', 'glue code', 'connection server', 'permission', 'context rot', 'progressive disclosure'],
+          example: {
+            mono: true,
+            text:
+              'Maple Mart, back-to-school week: one ask, start to end\n' +
+              '  Ayla says the glue sticks are low.\n' +
+              '  1 Skill top lines     The order agent reads only the top lines, then opens the one skill this job needs.\n' +
+              '  2 Two tool notes      It loads only the notes this job uses, so context rot stays away.\n' +
+              '  3 Connection server   It asks the makers server, which every agent shares, so no glue code is needed.\n' +
+              '  4 Permission          The server checks the order agent may use order_supplies, so the ask goes on.\n' +
+              '  5 Makers’ system      The system gets the order, and nothing inside it had to change.',
+          },
+          tryIt: {
+            prompt: 'Put the order agent’s ask in its path order: server, system, agent. Type the three words with commas.',
+            starter: '',
+            rules: [
+              { kind: 'contains', value: 'agent, server, system', says: 'The agent asks first, then the server, then the system.' },
+            ],
+            expected: 'Yes. The agent asks, the server checks, and the system does the job.',
+          },
+          exercise: {
+            question: 'The sign agent sends the same glue ask, and it stops at the makers server. Which idea stopped it?',
+            choices: ['Glue code', 'Permission', 'Progressive disclosure'],
+            correctIndex: 1,
+            reason: 'The server checks the permission, and the sign agent may use only make_sign.',
+          },
+        }),
       ],
     },
     {
@@ -648,6 +723,8 @@ export const KIDS_MEDIUM: Level = {
 
 /** For each try-it: one input its rules accept and one they refuse. */
 export const KIDS_MEDIUM_TRY_SAMPLES: Record<string, { right: string; wrong: string }> = {
+  'kids-2-4-0': { right: 'item: erasers, boxes: 3', wrong: 'item: glue sticks, boxes: 6' },
+  'kids-2-5-6': { right: 'agent, server, system', wrong: 'server, system, agent' },
   'kids-2-4-1': { right: 'order_supplies(item: paint brushes, boxes: 2)', wrong: 'order_supplies(item: glue sticks, boxes: 6)' },
   'kids-2-4-2': { right: 'sharpen_tool: sharpens class pencils; pick it when the pencil cup is dull', wrong: 'sharpen_tool: pencils' },
   'kids-2-4-3': { right: 'allowed', wrong: 'shape' },

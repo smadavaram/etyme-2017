@@ -10,6 +10,7 @@ import { VideoSlot } from './video-slot'
 import { CredentialPanel } from './credential-panel'
 import { stepsOf, recapOf, termsBuiltIn, projectDone, exampleView, type Step } from '@/lib/training/courses/structure'
 import { VISUALS } from '@/lib/training/courses/visuals'
+import { HIGHER_LEVELS_HEADING, HIGHER_GOOD_AT } from '@/lib/training/courses/outcomes'
 import { Flowchart } from './flowchart'
 import type { LearnProgress } from '@/lib/training/learn-progress'
 
@@ -200,6 +201,8 @@ function StepPage({ step, track, progress, complete, href, tick, Nav, tenant, fi
       {!complete && <p className="mb-2">Finish every lesson to tick these off.</p>}
       <h2 className="text-lg font-semibold mt-4">What you are now good at</h2>
       <ul className="mt-1 space-y-1">{track.goodAt.map((g) => <li key={g}>{complete ? '✓ ' : '○ '}{g}</li>)}</ul>
+      <p className="mt-3" data-higher-levels>{HIGHER_LEVELS_HEADING}</p>
+      <ul className="mt-1 space-y-1">{HIGHER_GOOD_AT.map((o) => <li key={o.line}>{complete ? '✓ ' : '○ '}{o.line}</li>)}</ul>
       {complete && track.recap && <div className="mt-4"><h2 className="text-lg font-semibold">What you did</h2><ul className="list-disc pl-5">{track.recap.map((r) => <li key={r.goodAt}><strong>{r.goodAt}.</strong> {r.youDid}</li>)}</ul></div>}
       {complete && <p className="mt-4 font-semibold" data-on-record>{signedIn ? 'Course complete — on your record: badge earned, credential page live.' : 'Course complete. Sign in to keep it on your record: a badge and a credential page.'}</p>}
       {complete && signedIn && <CredentialPanel tenant={tenant} track={track.key} />}

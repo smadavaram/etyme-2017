@@ -68,10 +68,10 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
             expected: 'Yes. A chatbot reads a question like that and writes one answer.',
           },
           exercise: {
-            question: 'Nia asks a chatbot how to greet a customer. What does the chatbot do?',
-            choices: ['It greets the customer for her', 'It writes one answer and stops', 'It opens the till'],
+            question: 'The card reader stops, and Nia asks a chatbot what to tell the line of customers. Who speaks to the customers?',
+            choices: ['The chatbot, once it has answered', 'Nia, using the answer it wrote', 'Nobody until the reader works'],
             correctIndex: 1,
-            reason: 'A chatbot only answers, so the doing is still left to Nia.',
+            reason: 'A chatbot writes one answer and stops, so the doing is still left to Nia.',
           },
         }),
         lesson({
@@ -303,10 +303,10 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
             expected: 'Yes: reading, deciding, acting, remembering, passing on.',
           },
           exercise: {
-            question: 'Nia tells the morning cashier about the scarf. Which part is that?',
-            choices: ['Reading', 'Remembering', 'Passing on'],
-            correctIndex: 2,
-            reason: 'Telling the next person what they need to know is passing on.',
+            question: 'A shopper says the drinks cooler is leaking. Nia puts a wet-floor sign next to it. Which part is that?',
+            choices: ['Reading', 'Acting', 'Passing on'],
+            correctIndex: 1,
+            reason: 'Seeing the leak was reading, and putting the sign out is the step itself, which is acting.',
           },
         }),
         lesson({
@@ -342,10 +342,10 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
             expected: 'Yes. A number from the list is a fact somebody can check.',
           },
           exercise: {
-            question: 'Milo asks about bags. Which answer is grounded?',
-            choices: ['We are fine for bags', 'The stock list shows 3 boxes of bags', 'Bags are never a problem'],
+            question: 'Milo asks if there is enough tape for Saturday. The stock list has no line for tape. Which answer is grounded?',
+            choices: ['We always have plenty of tape', 'The stock list does not show tape', 'About 2 rolls, probably'],
             correctIndex: 1,
-            reason: 'It names a fact on a list that anybody can check.',
+            reason: 'When the list has nothing, a grounded answer says so instead of guessing.',
           },
         }),
         lesson({
@@ -390,7 +390,7 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
             'Start with one agent. It is easier to follow and to fix. ' +
             'One agent suits a single question or a short note. ' +
             'Several agents working together are called a multi-agent setup. ' +
-            'Use one only when a job has separate parts that can run at the same time. ' +
+            'Use several only when a job has separate parts that can run at the same time. ' +
             'Each handoff can lose a detail, so somebody checks the finished work.',
           introduces: ['multi-agent'],
           uses: ['agent'],
@@ -652,10 +652,10 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
           title: 'The same ideas at work: Etyme',
           intro:
             'Etyme is a system that keeps the facts of contract work in one place. ' +
+            'It is a real product, made by the company that made this course, and it is shown here only as an example. ' +
             'Its record holds where you work, each timesheet you file and each paper you sign. ' +
             'The ideas in this level work the same way there. ' +
-            'Your hours are grounded in what you filed. ' +
-            'Your week waits for a person’s approval before you are paid.',
+            'Your hours are grounded in what you filed, and your week waits for a person’s approval before you are paid.',
           introduces: ['Etyme'],
           uses: ['record', 'timesheet', 'grounding', 'approval'],
           example: {

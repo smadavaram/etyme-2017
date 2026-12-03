@@ -66,7 +66,7 @@ export const NON_IT_COMPLEX: Level = {
               '  How cold should the cooler be for sweet corn?\n\n' +
               'Lookup in Grace’s produce binder\n' +
               '  found: care sheet, sweet corn\n' +
-              '  Keep at 32 to 34 degrees, husks on, sell within 3 days.\n\n' +
+              '  Keep at 32°F to 34°F, husks on, sell within 3 days.\n\n' +
               'The model writes the answer in its own words, from the care sheet it was given.',
           },
           tryIt: {
@@ -677,7 +677,7 @@ export const NON_IT_COMPLEX: Level = {
               'Maple Mart graded set, 40 real questions\n' +
               '  “Can cut melon sit out?”   right: no, into the cooler within 2 hours\n' +
               '  “Peaches for Saturday?”    right: put them out on Thursday\n' +
-              '  code check                 every temperature is a number from 32 to 55\n\n' +
+              '  code check                 every cooler temperature is from 32°F to 40°F\n\n' +
               'Counted on its own: food left out that must be in the cooler. 0 allowed.',
           },
           tryIt: {

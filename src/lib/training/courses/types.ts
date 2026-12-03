@@ -32,8 +32,14 @@ export interface Lesson {
   key: string
   title: string
   intro: string
-  /** Terms this lesson builds. */
+  /** Terms this lesson builds. Empty only for a bridge or a consolidation lesson. */
   introduces: string[]
+  /**
+   * A lesson that builds no new term (course QA item 26): a bridge over a
+   * jump between levels, or a consolidation that walks one case through a
+   * chapter's ideas. Absent on every lesson that teaches a new term.
+   */
+  kind?: 'bridge' | 'consolidation'
   /** Terms this lesson uses; each must be introduced in an earlier lesson. */
   uses: string[]
   example: { text: string; mono?: boolean }
