@@ -7,6 +7,7 @@ import { invitation } from '@/lib/bench-consent'
 import { contractTypeOf, isOwnEmployeeRow, rateCents } from '@/lib/import-mapper'
 import { logAccess } from '@/lib/access-log'
 import { employeeRole } from '@/lib/employee-role'
+import { listingAnswer, mayRecordFor } from '@/lib/money/recorded-person'
 
 /**
  * POST /api/imports/:id/commit
@@ -64,6 +65,8 @@ export async function POST(
   let employees = 0
   let invited = 0
   let alreadyOnEtyme = 0
+  /** People whose row carried a contract that waits on their own yes (decision 151). */
+  const contractWaits: { personId: string; name: string; says: string }[] = []
   /** People already on Etyme the import looked up by address, logged after the commit. */
   const lookedUp: string[] = []
   /** People this import made, so a second row with the same address is still the firm's own. */
@@ -239,8 +242,25 @@ export async function POST(
         }
         if (ownEmployee) employees++
 
-        // If there's contract data (payRate or billRate, startDate), create contracts
+        // No placement without the person's own yes (decision 151,
+        // 2026-12-02). A row's contract is written only where the one
+        // reader passes: the firm employs her, she said yes to its bench
+        // and has not withdrawn it, or she is the firm. An invitation this
+        // import just wrote is not a yes. Otherwise the contract stays on
+        // the import row's own parsed data, and the summary says it waits.
+        let herYes: ReturnType<typeof mayRecordFor> | null = null
         if ((parsed.payRate || parsed.billRate) && parsed.startDate) {
+          const [employed, listings, own] = await Promise.all([
+            tx.context.count({ where: { personId: person.id, companyId: importRecord.companyId, type: 'EMPLOYEE', revokedAt: null }, take: 1 }),
+            tx.benchListing.findMany({ where: { companyId: importRecord.companyId, consultantId: profile.id }, select: { state: true, revokedAt: true } }),
+            Promise.resolve(profile.ownCompanyId === importRecord.companyId),
+          ])
+          herYes = mayRecordFor({ employee: employed > 0, listing: listingAnswer(listings), ownCompany: own }, person.name)
+          if (!herYes.ok) contractWaits.push({ personId: person.id, name: person.name, says: 'contract waits on their yes' })
+        }
+
+        // If there's contract data (payRate or billRate, startDate), create contracts
+        if (herYes?.ok && (parsed.payRate || parsed.billRate) && parsed.startDate) {
           const contractStart = new Date(parsed.startDate)
           const contractEnd = parsed.endDate ? new Date(parsed.endDate) : null
           const isEnded = contractEnd && contractEnd < now
@@ -350,6 +370,7 @@ export async function POST(
             employees,
             invited,
             alreadyOnEtyme,
+            contractWaits,
             totalRows: rows.length,
           },
           reversible: true,
@@ -378,7 +399,8 @@ export async function POST(
         employees,
         invited,
         alreadyOnEtyme,
-        message: committedSentence({ employees, invited, alreadyOnEtyme, skipped, rolloffCount }),
+        contractWaits,
+        message: committedSentence({ employees, invited, alreadyOnEtyme, skipped, rolloffCount, contractWaits }),
       },
     })
   } catch (err: any) {
@@ -392,7 +414,7 @@ export async function POST(
 
 
 /** What the page says once the import is in, in the trade's words. */
-function committedSentence(o: { employees: number; invited: number; alreadyOnEtyme: number; skipped: number; rolloffCount: number }): string {
+function committedSentence(o: { employees: number; invited: number; alreadyOnEtyme: number; skipped: number; rolloffCount: number; contractWaits: { name: string }[] }): string {
   const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`
   const parts: string[] = []
   if (o.employees) parts.push(`${n(o.employees, 'person is', 'people are')} on your payroll as your own employee${o.employees === 1 ? '' : 's'}`)
@@ -403,6 +425,7 @@ function committedSentence(o: { employees: number; invited: number; alreadyOnEty
         `Nobody is put on your staff and no contract is written for them until they say yes`
     )
   }
+  for (const w of o.contractWaits) parts.push(`${w.name}: contract waits on their yes`)
   if (o.skipped) parts.push(`${n(o.skipped, 'row was', 'rows were')} skipped for having no name and no email`)
   if (o.rolloffCount) parts.push(`${n(o.rolloffCount, 'contract ends', 'contracts end')} within eight weeks and ${o.rolloffCount === 1 ? 'is' : 'are'} on Rolloff`)
   return parts.length ? `${parts.join('. ')}.` : 'Nothing was imported.'

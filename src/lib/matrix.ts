@@ -2107,7 +2107,7 @@ export const MATRIX: L1[] = [
             'src/app/api/imports/door.ts',
             'src/lib/import-mapper.ts',
             'src/app/dashboard/import/page.tsx', 'src/lib/company-kind.ts', 'src/app/api/settings/kind.ts', 'src/app/api/settings/route.ts'],
-          testedBy: ['__integration__/settings-says-why.test.ts', '__tests__/invariants/settings-says-why.test.ts', '__tests__/invariants/import.test.ts', '__integration__/import-asks-before-seating.test.ts', '__tests__/invariants/firm-page-for-a-client.test.ts', '__tests__/invariants/join-the-bench.test.ts', '__tests__/invariants/password-door.test.ts', '__tests__/invariants/public-pages.test.ts', '__tests__/invariants/onboarding.test.ts', '__tests__/invariants/company-defaults.test.ts',
+          testedBy: ['__integration__/import-contract-waits-on-her-yes.test.ts', '__integration__/settings-says-why.test.ts', '__tests__/invariants/settings-says-why.test.ts', '__tests__/invariants/import.test.ts', '__integration__/import-asks-before-seating.test.ts', '__tests__/invariants/firm-page-for-a-client.test.ts', '__tests__/invariants/join-the-bench.test.ts', '__tests__/invariants/password-door.test.ts', '__tests__/invariants/public-pages.test.ts', '__tests__/invariants/onboarding.test.ts', '__tests__/invariants/company-defaults.test.ts',
             '__tests__/invariants/award-desks.test.ts', '__tests__/invariants/payroll-desk-reads-pay.test.ts',
             '__integration__/payroll-desk-pay-line.test.ts',
             '__tests__/invariants/setup-steps.test.ts', '__integration__/setup-steps.test.ts',
