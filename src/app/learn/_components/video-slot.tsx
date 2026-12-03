@@ -37,7 +37,7 @@ export function VideoSlot({ video }: { video: LessonVideoView | null }) {
     return () => clearInterval(t)
   }, [playing, reduced, frames.length])
 
-  if (!video) return <div className="learn-video mt-4" data-video>{videoSlotWords(null)}</div>
+  if (!video || videoSlotWords(video) === null) return null
   const inPage = playsInPage(video.sourceUrl)
   const seek = (a: number) => { const v = ref.current; if (v) { v.currentTime = a; void v.play() } }
   const start = video.startSec ?? 0

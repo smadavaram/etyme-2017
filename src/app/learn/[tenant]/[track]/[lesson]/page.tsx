@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { learnTenant, videoFor } from '@/lib/training/learn-read'
-import { trackOf, lessonByKey, course } from '@/lib/training/courses/index'
+import { trackOf, course } from '@/lib/training/courses/index'
+import { stepByKey } from '@/lib/training/courses/structure'
 import { trackIsOpen } from '@/lib/training/courses/opening'
 import { LessonShell } from '../../../_components/lesson-shell'
 
@@ -8,7 +9,9 @@ export default async function LessonPage({ params }: { params: Promise<{ tenant:
   const { tenant, track, lesson } = await params
   const t = await learnTenant(tenant)
   const tr = trackIsOpen(track) ? trackOf(track) : null
-  if (!t || !tr || !lessonByKey(tr, lesson)) notFound()
-  const video = await videoFor(t.id, tr.key, lesson)
+  const step = tr ? stepByKey(tr, lesson) : null
+  if (!t || !tr || !step) notFound()
+  // A lesson, a chapter recap, a level project, a level wrap-up or the track's completion page.
+  const video = step.kind === 'lesson' ? await videoFor(t.id, tr.key, lesson) : null
   return <LessonShell tenant={t.slug} firm={t.name} version={`Version: ${course().version}`} track={tr} lessonKey={lesson} video={video} />
 }

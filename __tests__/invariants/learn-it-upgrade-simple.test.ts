@@ -54,8 +54,8 @@ describe('IT — Upgrade, the Simple level: its shape', () => {
     expect(LEVEL.project.checklist.length).toBeGreaterThanOrEqual(6)
     expect(new Set(LEVEL.project.checklist).size).toBe(LEVEL.project.checklist.length)
   })
-  it('every lesson works without a video, and its slot reads Video coming', () => {
-    for (const l of lessons) expect(videoSlotWords(l.video), l.key).toBe('Video coming')
+  it('every lesson works without a video, and shows no video slot until one exists', () => {
+    for (const l of lessons) expect(videoSlotWords(l.video), l.key).toBeNull()
   })
   it('the track opens with what you will be good at, each line starting with a plain verb', () => {
     expect(IT_UPGRADE_GOOD_AT.length).toBeGreaterThanOrEqual(3)

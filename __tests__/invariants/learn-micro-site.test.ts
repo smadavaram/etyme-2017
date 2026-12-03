@@ -162,9 +162,9 @@ describe('the course content format', () => {
     for (const t of COURSES[0].tracks) expect(mentionsPrice(wordsOf(t)), t.key).toBe(false)
     expect(mentionsPrice('It costs $50 a seat')).toBe(true)
   })
-  it('a lesson with no video reads Video coming and one with a video says to watch it', () => {
-    expect(videoSlotWords(null)).toBe('Video coming')
-    expect(videoSlotWords(undefined)).toBe('Video coming')
+  it('a lesson with no video draws no video slot, and one with a video says to watch it', () => {
+    expect(videoSlotWords(null)).toBeNull()
+    expect(videoSlotWords(undefined)).toBeNull()
     expect(videoSlotWords({ sourceUrl: 'https://example.invalid/v' })).toBe('Watch the video')
     expect(lessonsOf(trackOf('it-upgrade')!)[0].lesson.video ?? null).toBeNull()
   })

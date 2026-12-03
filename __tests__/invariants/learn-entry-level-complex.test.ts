@@ -44,8 +44,8 @@ describe('Entry Level, the Complex level: its shape', () => {
     expect(LEVEL.project.checklist.length).toBeGreaterThanOrEqual(8)
     expect(new Set(LEVEL.project.checklist).size).toBe(LEVEL.project.checklist.length)
   })
-  it('every lesson works without a video, and its slot reads Video coming', () => {
-    for (const l of lessons) expect(videoSlotWords(l.video), l.key).toBe('Video coming')
+  it('every lesson works without a video, and shows no video slot until one exists', () => {
+    for (const l of lessons) expect(videoSlotWords(l.video), l.key).toBeNull()
   })
   it('the Entry Level track reads Simple, Medium, then Complex: nine chapters in three levels, no key twice, no term early', () => {
     const track = trackOf('entry')!

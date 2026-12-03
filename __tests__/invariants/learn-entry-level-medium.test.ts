@@ -44,8 +44,8 @@ describe('Entry Level, the Medium level: its shape', () => {
     expect(new Set(LEVEL.project.checklist).size).toBe(LEVEL.project.checklist.length)
     expect(LEVEL.project.checklist.join('\n')).toMatch(/needs neither/)
   })
-  it('every lesson works without a video, and its slot reads Video coming', () => {
-    for (const l of lessons) expect(videoSlotWords(l.video), l.key).toBe('Video coming')
+  it('every lesson works without a video, and shows no video slot until one exists', () => {
+    for (const l of lessons) expect(videoSlotWords(l.video), l.key).toBeNull()
   })
   it('the Entry Level track reads Simple then Medium, and the card is live', () => {
     const track = trackOf('entry')!

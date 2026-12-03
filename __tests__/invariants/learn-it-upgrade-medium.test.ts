@@ -39,8 +39,8 @@ describe('IT — Upgrade, the Medium level: its shape', () => {
     expect(LEVEL.project.checklist.length).toBeGreaterThanOrEqual(6)
     expect(new Set(LEVEL.project.checklist).size).toBe(LEVEL.project.checklist.length)
   })
-  it('every lesson works without a video, and its slot reads Video coming', () => {
-    for (const l of lessons) expect(videoSlotWords(l.video), l.key).toBe('Video coming')
+  it('every lesson works without a video, and shows no video slot until one exists', () => {
+    for (const l of lessons) expect(videoSlotWords(l.video), l.key).toBeNull()
   })
 })
 
@@ -222,8 +222,8 @@ describe('IT — Upgrade, the Medium level: the fixes from the independent check
   })
   it('the skill lesson says a skill is written without a release and a server is software to run and secure', () => {
     const t = byKey('it-2-5-5').example.text
-    expect(t).toMatch(/skill +written by the person who knows the job, no new release/)
-    expect(t).toMatch(/server +software Milo must run, update and keep secure/)
+    expect(t).toMatch(/skill is written by the person who knows the job, with no new release/)
+    expect(t).toMatch(/server is software Milo must run, update and keep secure/)
   })
   it('the must-not lesson keeps fixed rules apart from the steps and says a fixed rule wins a clash', () => {
     const l = byKey('it-2-6-1')

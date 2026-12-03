@@ -404,10 +404,9 @@ export const IT_UPGRADE_MEDIUM: Level = {
               '          never mark down a cake ordered for a party\n' +
               '          write each markdown in the till log\n\n' +
               'At start the agent reads one line. At 6 pm it opens the steps.\n\n' +
-              'Which one, if any\n' +
-              '  label agent: prints one shelf label from a typed name    neither\n' +
-              '  skill    written by the person who knows the job, no new release\n' +
-              '  server   software Milo must run, update and keep secure',
+              'A label agent that prints one shelf label from a typed name needs neither.\n' +
+              'A skill is written by the person who knows the job, with no new release.\n' +
+              'A server is software Milo must run, update and keep secure.',
           },
           tryIt: {
             prompt: 'Write the header of a Maple Mart skill for marking down bread: its name, then one line on when to use it.',

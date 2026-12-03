@@ -44,8 +44,8 @@ describe('IT — Upgrade, the Complex level: its shape', () => {
     expect(LEVEL.project.checklist.length).toBeGreaterThanOrEqual(6)
     expect(new Set(LEVEL.project.checklist).size).toBe(LEVEL.project.checklist.length)
   })
-  it('every lesson works without a video, and its slot reads Video coming', () => {
-    for (const l of lessons) expect(videoSlotWords(l.video), l.key).toBe('Video coming')
+  it('every lesson works without a video, and shows no video slot until one exists', () => {
+    for (const l of lessons) expect(videoSlotWords(l.video), l.key).toBeNull()
   })
   it('with the Simple and Medium levels it makes the whole track: nine chapters in three levels, no key twice, no term early', () => {
     const track: Track = { key: 'it-upgrade', title: 'IT — Upgrade', goodAt: IT_UPGRADE_GOOD_AT, levels: [IT_UPGRADE_SIMPLE, IT_UPGRADE_MEDIUM, LEVEL] }
