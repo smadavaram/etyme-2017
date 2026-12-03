@@ -189,7 +189,7 @@ export async function POST(
   // so below a prime the sentence stays unnamed.
   const consentFirmName = consentFirmId === submission.fromCompanyId
     ? (await prisma.company.findUnique({ where: { id: consentFirmId }, select: { name: true } }))?.name
-    : undefined
+    : 'their supplier' // a chain: the firm below the rung the client pays is never named (→ 119)
   const [employeeRows, listingRows] = await Promise.all([
     prisma.context.count({
       where: { personId: submission.personId, companyId: consentFirmId, type: 'EMPLOYEE', revokedAt: null },
