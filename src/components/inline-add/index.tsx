@@ -14,7 +14,7 @@ import { useState } from 'react'
 import { AddCompanyModal } from './add-company'
 import { AddConsultantInline } from './add-consultant'
 import { AddContactInline } from './add-contact'
-import { INLINE_ADD, mayInlineAdd, type InlineField } from './rules'
+import { INLINE_ADD, INLINE_COMPANY_FIELDS, mayInlineAdd, type InlineField } from './rules'
 
 export { INLINE_ADD, mayInlineAdd, withAdded, type InlineField } from './rules'
 
@@ -42,6 +42,12 @@ export function InlineAdd({ field, permissions, onAdded, label = '+ Add', allowe
 }) {
   const [open, setOpen] = useState(false)
   if (!mayInlineAdd(field, permissions, allowed)) return null
+  // PLACEMENT and TEAMMATE are not drawn here: a placement recorded in
+  // place is a draft nobody chooses, and a teammate is named only once she
+  // accepts, so neither hands a record back to the field. The money forms
+  // open Record a placement and Invite teammate themselves
+  // (lib/money/inline-placement). Never Add company for either.
+  if (!INLINE_COMPANY_FIELDS.has(field) && field !== 'CONSULTANT' && field !== 'CONTACT') return null
   if (field === 'CONTACT' && !atCompanyId) return null
   const spec = INLINE_ADD[field]
   return (
@@ -55,7 +61,7 @@ export function InlineAdd({ field, permissions, onAdded, label = '+ Add', allowe
       {open && field === 'CONTACT' && atCompanyId && (
         <AddContactInline atCompanyId={atCompanyId} atCompanyName={atCompanyName} onClose={() => setOpen(false)} onChosen={(made) => onAdded(made)} />
       )}
-      {open && field !== 'CONSULTANT' && field !== 'CONTACT' && (
+      {open && INLINE_COMPANY_FIELDS.has(field) && (
         <AddCompanyModal
           title={spec.form}
           layer="z-[60]"

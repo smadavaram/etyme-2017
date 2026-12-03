@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { INLINE_ADD, ADD_AS, CHOOSE_CUSTOMER_TYPE, addCompanyRequest, mayInlineAdd, withAdded, inlineConsultantBody, inlineConsultantAnswer, alreadyOnYourList, INVITATION_GOES, type AddCompanyTyped, type InlineField } from '@/components/inline-add/rules'
+import { INLINE_ADD, ADD_AS, CHOOSE_CUSTOMER_TYPE, addCompanyRequest, mayInlineAdd, withAdded, inlineConsultantBody, inlineConsultantAnswer, alreadyOnYourList, INVITATION_GOES, INVITATION_CANNOT_GO, INLINE_COMPANY_FIELDS, invitationSays, type AddCompanyTyped, type InlineField } from '@/components/inline-add/rules'
 import { mayAddCompany, readTypedDomain } from '@/lib/counterparty'
 import { mayList } from '@/lib/off-system'
 import { readCustomerType, supplierDirectionRefused } from '@/lib/counterparty/chain'
@@ -131,10 +131,30 @@ describe('a consultant added from a placement', () => {
     const built = inlineConsultantBody({ name: ' Priya Raman ', email: 'priya@mail.example', skills: 'Spark, dbt' })
     expect('body' in built && built.body).toEqual({ name: 'Priya Raman', email: 'priya@mail.example', skills: ['Spark', 'dbt'], forPlacement: true })
     expect(consultantDialog).toContain("fetch('/api/consultants'")
-    expect(consultantDialog).toContain('{INVITATION_GOES}')
+    expect(consultantDialog).toContain('invitationSays(mail)')
     expect(INVITATION_GOES).toBe('We send them an invitation to your bench. They can be placed once they say yes.')
     const out = inlineConsultantAnswer(201, { data: { consultant: { id: 'prof-1', personId: 'per-1', person: { id: 'per-1', name: 'Priya Raman' } }, message: 'Priya Raman is on your Candidates.' } })
     expect(out).toEqual({ chosen: { id: 'per-1', profileId: 'prof-1', name: 'Priya Raman', says: 'Priya Raman is on your Candidates.' } })
+  })
+
+  it('the Add consultant dialog promises an invitation only where email can leave this deployment', () => {
+    expect(invitationSays(true)).toBe(INVITATION_GOES)
+    expect(invitationSays(false)).toBe('No email can be sent from here yet. Add them, then send the invitation from Bench.')
+    expect(INVITATION_CANNOT_GO).toMatch(/^No email can be sent from here yet\./)
+    expect(invitationSays(null)).toBeNull()
+    expect(invitationSays(undefined)).toBeNull()
+    expect(consultantDialog).toContain("fetch('/api/consultants?limit=1')")
+    expect(consultantDialog).toContain('mailLeaves === true')
+    expect(consultantDialog).not.toContain('{INVITATION_GOES}')
+    expect(read('src/app/api/consultants/route.ts')).toContain('mailLeaves: mailLeaves()')
+  })
+
+  it('a placement or teammate field never opens Add company', () => {
+    expect(INLINE_COMPANY_FIELDS.has('PLACEMENT')).toBe(false)
+    expect(INLINE_COMPANY_FIELDS.has('TEAMMATE')).toBe(false)
+    const index = read('src/components/inline-add/index.tsx')
+    expect(index).toContain('{open && INLINE_COMPANY_FIELDS.has(field) && (')
+    expect(index).toContain("if (!INLINE_COMPANY_FIELDS.has(field) && field !== 'CONSULTANT' && field !== 'CONTACT') return null")
   })
 
   it('a consultant cannot be added inline without a name and an email, said in a sentence before anything is sent', () => {

@@ -100,7 +100,10 @@ export const CHOOSE_CUSTOMER_TYPE = 'Choose what kind of customer they are: End 
 
 // ── The fields that offer "+ Add" ──────────────────────────────────────
 
-export type InlineField = 'CONSULTANT' | 'BILL_TO' | 'END_CLIENT' | 'SUPPLIER' | 'ANY_COMPANY' | 'CONTACT'
+export type InlineField = 'CONSULTANT' | 'BILL_TO' | 'END_CLIENT' | 'SUPPLIER' | 'ANY_COMPANY' | 'CONTACT' | 'PLACEMENT' | 'TEAMMATE'
+
+/** The fields "+ Add" answers with Add company. */
+export const INLINE_COMPANY_FIELDS: ReadonlySet<InlineField> = new Set<InlineField>(['BILL_TO', 'END_CLIENT', 'SUPPLIER', 'ANY_COMPANY'])
 
 export interface InlineAddSpec {
   /** The existing form it opens, by its own title. */
@@ -134,6 +137,15 @@ export const INLINE_ADD: Record<InlineField, InlineAddSpec> = {
   // Name and email are required here, so the contact can be chosen by
   // email; nothing is emailed by saving one.
   CONTACT: { form: 'Add contact', route: '/api/contacts', needs: null, choices: [], preset: null, customerRow: false, waitsOn: null },
+  // D-007 rows 5 to 7 (decision 151): a placement picker opens Record a
+  // placement (app/dashboard/contracts/record-placement-modal.tsx). The
+  // line is a draft and her yes gate applies, so it is never chosen: the
+  // form says when it can be used (lib/money/inline-placement).
+  PLACEMENT: { form: 'Record a placement', route: '/api/contracts', needs: 'assignments.write', choices: [], preset: null, customerRow: false, waitsOn: null },
+  // D-007 row 8: a commission payee is a teammate; her acceptance is her
+  // yes, and she is named only once she accepts. The use also requires the
+  // commission role (`allowed`, mayInviteCommissionPayee).
+  TEAMMATE: { form: 'Invite teammate', route: '/api/access/invite', needs: 'team.manage', choices: [], preset: null, customerRow: false, waitsOn: null },
   CONSULTANT: {
     form: 'Add consultant',
     route: '/api/consultants',
@@ -181,6 +193,20 @@ export function alreadyOnYourList(e: { code?: string; companyId?: string; compan
  * she says yes (decision 151, 2026-12-02).
  */
 export const INVITATION_GOES = 'We send them an invitation to your bench. They can be placed once they say yes.'
+
+/** Said before Save where no email can leave this deployment (`mailLeaves`). */
+export const INVITATION_CANNOT_GO = 'No email can be sent from here yet. Add them, then send the invitation from Bench.'
+
+/**
+ * The line above Save on Add consultant, from GET /api/consultants'
+ * `mailLeaves`. Null while that is not known: nothing promises a letter
+ * before the deployment says one can leave.
+ */
+export function invitationSays(mailLeaves: boolean | null | undefined): string | null {
+  if (mailLeaves === true) return INVITATION_GOES
+  if (mailLeaves === false) return INVITATION_CANNOT_GO
+  return null
+}
 
 export interface InlineConsultantForm {
   name: string

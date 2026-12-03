@@ -692,6 +692,10 @@ ATTRIBUTED.POD_SOLD = { basis: 'RULE' }
 // system's own and is above.
 ATTRIBUTED.COURSE_DOOR_LEAD = { basis: 'RECORDED' }
 ATTRIBUTED.COURSE_DOOR_UNSUBSCRIBED = { basis: 'RECORDED' }
+// "Where are you starting?" on /learnai (decision 151): a signed-in learner
+// answered the starting check; her answers and the level they place her at
+// are her own act, recorded on her record. A signed-out visitor writes nothing.
+ATTRIBUTED.COURSE_PLACEMENT = { basis: 'RECORDED' }
 ATTRIBUTED.LEARN_RANKING_SWITCHED = { basis: 'RECORDED' }
 ATTRIBUTED.BADGE_SHARED = { basis: 'RECORDED' }
 ATTRIBUTED.TWIN_RULE_SET_SET = { basis: 'RULE' }
