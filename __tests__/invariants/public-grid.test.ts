@@ -137,7 +137,8 @@ describe('The home page below the hero is drawn on the grid', () => {
 
   it('the price section no longer says "Free for the first five firms", and the start section no longer counts five spots', () => {
     expect(PRICE.body).not.toMatch(/first five/i)
-    expect(START.kicker).not.toMatch(/\b5\b|five/i)
+    expect(JSON.stringify(START)).not.toMatch(/\b5\b|five|founding/i)
+    expect(JSON.stringify(PRICE)).not.toMatch(/founding/i)
     expect(PRICE.body).toContain('Enterprise free for 60 days.')
   })
 

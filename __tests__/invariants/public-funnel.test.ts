@@ -212,7 +212,7 @@ describe('One ladder, named once', () => {
     // own last call: Start free to the sign-up, and a person by email.
     expect(HOME).toContain('href={START_FREE.href}')
     expect(HOME).toContain('{START_FREE.t}</a>')
-    expect(HOME).toContain('href={`mailto:${START.address}`}')
+    expect(HOME).toContain('{ t: START.talk, href: `mailto:${START.address}` }')
     expect(HOME).toContain("{ t: 'Contact', href: '/contact' }")
     // And the component draws the two rungs, in order, from the funnel.
     const see = CLOSE.indexOf('{`${SEE_IT.t} →`}')

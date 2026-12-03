@@ -99,10 +99,9 @@ export const DOOR_SOON = 'Not live yet'
 export const DOOR_READY = 'Ready, not yet in use'
 
 export const PRICE = {
-  kicker: 'Founding firms',
   heading: 'Price',
-  body: 'Enterprise free for 60 days. No card, no contract — we set it up with you. Founding firms keep their terms when pricing starts. No cost for suppliers and contractors to join.',
-  button: 'Claim a founding spot — Start free',
+  body: 'Enterprise free for 60 days. No card, no contract — we set it up with you. No cost for suppliers and contractors to join.',
+  button: 'Start free',
   rateCard: { t: 'See the rate card', href: '/pricing' },
   notHeading: "What Etyme doesn't do yet",
   not: [
@@ -114,19 +113,14 @@ export const PRICE = {
 } as const
 
 export const START = {
-  kicker: 'Founding firms',
   heading: 'Start with your own contractors.',
   lead: 'Tell us the shape of your firm. We set up your tenant with you — your suppliers, your rates, your door — on your real contractors, not a demo.',
   points: [
     'No card, no contract to start',
     'We do the setup with you — suppliers invited at no cost to them',
-    'Founding firms keep their terms when pricing starts',
   ],
-  talkLead: 'Prefer to talk first? Email',
-  talkTail: '— one sentence is enough.',
+  talk: 'Prefer to talk first',
   address: 'support@etyme.com',
-  panelHeading: 'Open your company',
-  panelLine: 'Sign up with your work account. It takes a minute, and the company works at once.',
 } as const
 
 export const SAMPLE_NOTE = 'Demo and sample companies are labeled as such. They are not customers.'
@@ -147,9 +141,8 @@ export function homeBodyLines(sample: string[] = []): string[] {
     ASK.doorsHeading, ...ASK.doors.flatMap((d) => [d.h, d.p]), ASK.doorsNote, ASK.cta, ASK.ctaLine,
     GUARANTEE.kicker, GUARANTEE.heading, GUARANTEE.sub, ...GUARANTEE.items, GUARANTEE.cta, GUARANTEE.ctaLine,
     FEATURES,
-    PRICE.kicker, PRICE.heading, PRICE.body, PRICE.button, PRICE.rateCard.t, PRICE.notHeading, ...PRICE.not.flatMap((n) => [n.b, n.t]),
-    START.kicker, START.heading, START.lead, ...START.points, `${START.talkLead} ${START.address} ${START.talkTail}`,
-    START.panelHeading, START.panelLine, START_FREE.t,
+    PRICE.heading, PRICE.body, PRICE.button, PRICE.rateCard.t, PRICE.notHeading, ...PRICE.not.flatMap((n) => [n.b, n.t]),
+    START.heading, START.lead, ...START.points, START.talk, START_FREE.t,
     SAMPLE_NOTE,
   ]
 }

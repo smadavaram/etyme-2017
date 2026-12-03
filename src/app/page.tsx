@@ -134,7 +134,7 @@ export default function LandingPage() {
         </PublicSection>
 
         {/* Price, what is in it, and what Etyme does not do yet */}
-        <PublicSection id="price" eyebrow={PRICE.kicker} heading={PRICE.heading} lead={PRICE.body}
+        <PublicSection id="price" heading={PRICE.heading} lead={PRICE.body}
           primary={{ t: PRICE.button, href: START_FREE.href }} links={[{ t: PRICE.rateCard.t, href: PRICE.rateCard.href }]}>
           <div className="mt-8 grid gap-[18px] min-[820px]:grid-cols-2">
             <p className={`${CARD} px-6 py-6 text-[17px] leading-[1.7] text-etyme-ink/85`}>
@@ -150,17 +150,14 @@ export default function LandingPage() {
         </PublicSection>
 
         {/* Start */}
-        <PublicSection id="start" tone="surface" eyebrow={START.kicker} heading={START.heading} lead={START.lead}
-          primary={START_FREE}
-          note={<>{START.talkLead} <a href={`mailto:${START.address}`} className="inline-block py-2 font-semibold text-etyme-action-press underline underline-offset-4">{START.address}</a> {START.talkTail}</>}>
-          <h3 className="mt-8 text-[21px] font-semibold" style={GELASIO}>{START.panelHeading}</h3>
-          <p className="mt-2 max-w-[720px] text-[15.5px] text-etyme-ink/85">{START.panelLine}</p>
-          <ul className="mt-4 max-w-[720px]">
+        <PublicSection id="start" tone="surface" heading={START.heading} lead={START.lead}
+          primary={START_FREE} links={[{ t: START.talk, href: `mailto:${START.address}` }]}
+          note={SAMPLE_NOTE}>
+          <ul className="mt-6 max-w-[720px]">
             {START.points.map((p) => (
-              <li key={p} className="flex items-start gap-3 py-2 text-[15.5px] text-etyme-ink/85"><b aria-hidden="true" className="flex-none text-etyme-action-press">✓</b><span>{p}</span></li>
+              <li key={p} className="flex items-start gap-3 py-2 text-[16px] text-etyme-ink/85"><b aria-hidden="true" className="flex-none text-etyme-action-press">✓</b><span>{p}</span></li>
             ))}
           </ul>
-          <p className="mt-6 text-[13px] leading-snug text-etyme-muted">{SAMPLE_NOTE}</p>
         </PublicSection>
       </main>
 
