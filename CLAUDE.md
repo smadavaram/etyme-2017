@@ -110,9 +110,10 @@ Full text → 03, 11, 36, 37, 59, 62, 63.
   to the founder. A rule stands on its own reason. The one exception is an
   integration target a customer picks by name, as a label on a setting.
   A second (Pax, 2026-12-02 → 150): the home page's LearnAI section cites
-  two reports by exact title, publisher and date, linked, their figures
-  as attributed paraphrase (never word for word, never as our claim;
-  `APPROVED_CITATIONS`). `lib/positioning` guards the pages.
+  one report by exact title, publisher and date, linked, its figure in
+  the source's own claim, attributed, never as our claim
+  (`APPROVED_CITATIONS`; a report whose figures did not trace was removed,
+  ruling 6, 2026-12-03). `lib/positioning` guards the pages.
 - **No company-size range on any public page.** No superlative, no
   promised speed or result, no certification, uptime or customer count
   Etyme cannot show. No invented customer, logo or figure; sample data is

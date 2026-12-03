@@ -18,3 +18,14 @@ Sharath's order of 2026-12-02, phase 2.3, with Pax's rulings of the same day.
 
 ## Open
 - The quoted wording of the four figures is as relayed by Pax; it was not checked against the published reports (their pages refused the fetch). Check before deploy.
+
+## Changed 2026-12-03 (Pax, ruling 6)
+
+"Any figure that does not trace comes out, never rounded." The three figures
+from the first cited report (70%, 63%, 85%) could not be traced to the
+published report (its site refused automated reads), so they and that
+citation were removed from the home page, from `APPROVED_CITATIONS` and from
+the tests. The second report's figure matched the cited press release and
+stays, in the release's own claim: AI-skilled workers saw an average 56% wage
+premium in 2024, attributed to 2025 Global AI Jobs Barometer (June 2025),
+linked. The removed publisher's name stays refused anywhere on a public page.
