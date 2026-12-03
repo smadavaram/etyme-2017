@@ -295,7 +295,7 @@ describe('every sentence blocked on the first Sunday ends in a way to the box', 
   })
 
   it('the placement dialog opens the box in a new tab, so the form is not lost', () => {
-    const page = src('src/app/dashboard/contracts/page.tsx')
+    const page = src('src/app/dashboard/contracts/record-placement-modal.tsx')
     expect(page).toMatch(/<a href=\{errorLink\.href\} target="_blank" rel="noopener noreferrer"/)
     expect(src('src/app/api/contracts/route.ts')).toContain('link: firstDay.link')
   })

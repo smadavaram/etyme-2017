@@ -10,6 +10,8 @@ import { useSession } from '@/components/session-provider'
 import { pageFraming } from '@/lib/page-framing'
 import { sidebarPropsFrom } from '@/components/shell/sidebar-props'
 import { WhereItStands } from './where-it-stands'
+import { RecordPlacementModal } from '../contracts/record-placement-modal'
+import { RECORDED_NOT_STARTED, mayRecordPlacementInline } from '@/lib/money/inline-placement'
 
 /**
  * Expenses working surface — reimbursable and company expenses.
@@ -174,6 +176,12 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
   const [receiptUrl, setReceiptUrl] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // "+ Add" beside Consultant opens Record a placement in place (D-007 row
+  // 5). The line it records is a draft she has not said yes to, so it is
+  // never chosen here: an expense rides on a placement that has started.
+  const session = useSession()
+  const [recording, setRecording] = useState(false)
+  const [recorded, setRecorded] = useState<string | null>(null)
 
   // The firm's OWN live placements, and not whatever this seat can read.
   //
@@ -293,6 +301,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
   const labelClass = 'block text-xs font-semibold text-etyme-muted mb-1'
 
   return (
+    <>
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={onClose}>
       <div
         className="card w-full max-w-2xl mx-4 animate-slide-up max-h-[90vh] overflow-y-auto"
@@ -312,7 +321,15 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Consultant (sell contract) */}
           <div>
-            <label className={labelClass}>Consultant *</label>
+            <div className="flex items-baseline justify-between">
+              <label className={labelClass}>Consultant *</label>
+              {/* The picker reads the firm's own book (books=own), so a placement recorded here is the firm's own. */}
+              {mayRecordPlacementInline(session.permissions, false) && (
+                <button type="button" onClick={() => { setRecorded(null); setRecording(true) }} className="text-[12px] font-semibold text-etyme-action hover:underline">
+                  + Add
+                </button>
+              )}
+            </div>
             <select
               required
               value={sellContractId}
@@ -328,6 +345,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
                 </option>
               ))}
             </select>
+            {recorded && <p className="text-[12px] text-etyme-muted mt-1">{recorded}</p>}
           </div>
 
           {/* Category + Billable */}
@@ -488,6 +506,15 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
         </form>
       </div>
     </div>
+    {/* A sibling, never a child: a click on its backdrop must not close Add expense underneath. */}
+    {recording && (
+      <RecordPlacementModal
+        layer="z-[60]"
+        onClose={() => setRecording(false)}
+        onCreated={() => { setRecording(false); setRecorded(RECORDED_NOT_STARTED) }}
+      />
+    )}
+    </>
   )
 }
 

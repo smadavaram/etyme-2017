@@ -18,6 +18,8 @@ import { join } from 'node:path'
  */
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8')
+// The Contracts page and Record a placement, its own file since D-007 rows 5 to 7, read as one screen.
+const readScreen = (p: string) => p === 'src/app/dashboard/contracts/page.tsx' ? read(p) + read('src/app/dashboard/contracts/record-placement-modal.tsx') : read(p)
 
 const SCREEN = 'src/app/dashboard/contracts/page.tsx'
 const ROUTE = 'src/app/api/contracts/route.ts'
@@ -27,7 +29,7 @@ const PAYROLL = 'src/app/dashboard/payroll/page.tsx'
 
 describe('a line is shown on the document it is on', () => {
   it('the contracts screen names the document in the reader’s own words, through the one vocabulary', () => {
-    const src = read(SCREEN)
+    const src = readScreen(SCREEN)
     expect(src).toContain("from '@/lib/order-naming'")
     expect(src).toContain('describeLine')
     // Never a second vocabulary: the words live in one file so three
@@ -37,13 +39,13 @@ describe('a line is shown on the document it is on', () => {
   })
 
   it('a line shows the pair on the other side of the trade, or says there is none', () => {
-    const src = read(SCREEN)
+    const src = readScreen(SCREEN)
     expect(src).toContain('pairLine')
     expect(src).toContain('No line on the other side of this one yet')
   })
 
   it('a line shows the master contract it is on, or the invitation to tag it, and nothing is tagged for it', () => {
-    const src = read(SCREEN)
+    const src = readScreen(SCREEN)
     expect(src).toContain('masterContractLine(row.masterContract)')
     expect(src).toContain('masterContractLine(contract.masterContract)')
     // The picker offers "Not on one" and never preselects a master.
@@ -51,14 +53,14 @@ describe('a line is shown on the document it is on', () => {
   })
 
   it('the move control is only shown to a seat the route would let through', () => {
-    const src = read(SCREEN)
+    const src = readScreen(SCREEN)
     expect(src).toContain("hasPermission(permissions, 'assignments.write')")
     const route = read('src/app/api/contracts/[id]/master-contract/route.ts')
     expect(route).toContain("hasPermission(caller.permissions, 'assignments.write')")
   })
 
   it('a reader can find a line by the number their finance team quotes', () => {
-    const src = read(SCREEN)
+    const src = readScreen(SCREEN)
     expect(src).toContain('row.document?.number.toLowerCase().includes(q)')
     expect(src).toContain('row.document?.sellerNumber?.toLowerCase().includes(q)')
   })
@@ -90,7 +92,7 @@ describe('a line a firm records by hand joins the document already open, and nev
     const src = read(ROUTE)
     expect(src).toContain('record the purchase ')
     // And the screen's own sentence for it comes from the one vocabulary.
-    expect(read(SCREEN)).toContain('describeLine')
+    expect(readScreen(SCREEN)).toContain('describeLine')
   })
 
   it('joining a document somebody else agreed does not rewrite its terms onto the line', () => {
@@ -101,7 +103,7 @@ describe('a line a firm records by hand joins the document already open, and nev
 
   it('the person recording it is told which document the line went on, or that none is open yet', () => {
     expect(read(ROUTE)).toContain('the order already open with')
-    expect(read(SCREEN)).toContain('onCreated(body.data?.message')
+    expect(readScreen(SCREEN)).toContain('onCreated(body.data?.message')
   })
 
   it('a line with no agreement behind it has no agreement, and none is invented for it', () => {

@@ -1,10 +1,14 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Field, FormMessage, Input, Select, SubmitButton, Textarea } from '@/components/ui/form'
 import { amount } from '@/lib/money-display'
 import { BASES, BASIS_WORD, ACCRUAL_WORD, type CommissionBasis, type CommissionAccrual } from '@/lib/money/commission-rows'
 import { commissionBody, fieldsDrawn, type CommissionValues } from './commission-form'
+import { useSession } from '@/components/session-provider'
+import { InviteTeammate } from '@/components/invite-teammate'
+import { INVITED_NAMED_ON_ACCEPT, mayInviteCommissionPayee } from '@/lib/money/inline-placement'
 
 /**
  * The commissions on a line (founder, 2026-11-08: "Commission is object on
@@ -59,6 +63,10 @@ export function CommissionPanel({ contractId }: { contractId: string }) {
   const [form, setForm] = useState<CommissionValues | null>(null)
   const [busy, setBusy] = useState(false)
   const [said, setSaid] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
+  // "+ Add" beside Who earns it opens Invite teammate in place (D-007 row 8).
+  const session = useSession()
+  const [inviting, setInviting] = useState(false)
+  const [invited, setInvited] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -146,6 +154,14 @@ export function CommissionPanel({ contractId }: { contractId: string }) {
                 {data.people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </Select>
             </Field>
+            {/* Adding a payee is inviting a teammate: her acceptance is her
+                yes, and an invited person is never chosen here before it. */}
+            {mayInviteCommissionPayee(session.permissions, data.mayEdit) && (
+              <button type="button" className="text-[12px] font-semibold text-etyme-action hover:underline" onClick={() => { setInvited(null); setInviting(true) }}>
+                + Add
+              </button>
+            )}
+            {invited && <p className="text-[12px] text-etyme-muted">{invited}</p>}
             <Field label="Worked out from">
               <Select value={form.basis} onChange={set('basis')}>
                 {BASES.map((b) => <option key={b} value={b}>{BASIS_WORD[b]}</option>)}
@@ -178,6 +194,19 @@ export function CommissionPanel({ contractId }: { contractId: string }) {
         )}
         {said && <FormMessage tone={said.tone}>{said.text}</FormMessage>}
       </div>
+      {/* In a portal, and the click stopped here: the drawer underneath keeps its place and nothing typed is lost. */}
+      {inviting && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/30" onClick={(e) => { e.stopPropagation(); setInviting(false) }}>
+          <div className="card w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg font-semibold">Invite teammate</h2>
+              <button type="button" className="text-[13px] text-etyme-muted underline" onClick={() => setInviting(false)}>Cancel</button>
+            </div>
+            <InviteTeammate onInvited={(says) => { setInviting(false); setInvited(`${says} ${INVITED_NAMED_ON_ACCEPT}`) }} />
+          </div>
+        </div>,
+        document.body,
+      )}
     </>
   )
 }

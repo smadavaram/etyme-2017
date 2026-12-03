@@ -53,7 +53,7 @@ describe('Record a placement', () => {
     expect(callerCompanyIdFromMe({ data: { activeContext: { company: { id: 'tapin' } }, contexts: [] } })).toBe('tapin')
     expect(callerCompanyIdFromMe({ data: { activeContext: null, contexts: [{ company: { id: 'tapin' } }] } })).toBe('tapin')
     expect(callerCompanyIdFromMe({ data: { activeContext: null, contexts: [] } })).toBeNull()
-    const page = src('app/dashboard/contracts/page.tsx')
+    const page = src('app/dashboard/contracts/record-placement-modal.tsx')
     expect(page).toContain('callerCompanyIdFromMe(meBody)')
     expect(page).not.toContain('meBody.data?.companyId')
   })

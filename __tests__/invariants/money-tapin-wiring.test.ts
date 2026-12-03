@@ -11,12 +11,14 @@ import { paidBy, pairLine, describeLine } from '@/lib/order-naming'
  */
 
 const src = (p: string) => readFileSync(join(process.cwd(), p), 'utf8')
+// The Contracts page and Record a placement, its own file since D-007 rows 5 to 7, read as one screen.
+const srcScreen = (p: string) => p === 'src/app/dashboard/contracts/page.tsx' ? src(p) + src('src/app/dashboard/contracts/record-placement-modal.tsx') : src(p)
 const PAGE = 'src/app/dashboard/contracts/page.tsx'
 const BOX = ['USD', 'CAD', 'GBP', 'EUR'] as const
 
 describe('a 1099 or own-company line on Contracts never says payroll pays her', () => {
   it('the Contracts page passes the line’s contract type to every sentence about who pays the line', () => {
-    const page = src(PAGE)
+    const page = srcScreen(PAGE)
     expect(page).toContain("contractType: row.side === 'buy' ? row.buyContractType : null,")
     expect(page).toContain('contractType: row.buyContractType,')
     expect(page).toContain('contractType: contract.buyContractType,')
@@ -28,7 +30,7 @@ describe('a 1099 or own-company line on Contracts never says payroll pays her', 
   })
 
   it('a 1099 line with no order reads "Not yet on an order" on its chip, never "No order — payroll"', () => {
-    expect(src(PAGE)).toContain("contractType: row.buyContractType }) === 'PAYROLL'")
+    expect(srcScreen(PAGE)).toContain("contractType: row.buyContractType }) === 'PAYROLL'")
     expect(paidBy({ side: 'BUY', personName: 'Marisol Quintero', paidToName: null, contractType: 'IND_1099' })).toBe('INVOICE_RECEIPT')
     expect(paidBy({ side: 'BUY', personName: 'Marisol Quintero', paidToName: null, contractType: 'W2' })).toBe('PAYROLL')
   })
@@ -63,7 +65,7 @@ describe('who records or starts a placement names only roles the firm has seated
   })
 
   it('a seat with no Record a placement button reads the route’s sentence saying who records one', () => {
-    const page = src(PAGE)
+    const page = srcScreen(PAGE)
     expect(page).toContain('{framing?.create && !mayRecord && recordSays && (')
     expect(page).toContain("setRecordSays(typeof body.data?.recordSays === 'string' ? body.data.recordSays : null)")
   })
@@ -83,7 +85,7 @@ describe('Record a placement starts from the terms she agreed to on the bench', 
     // where they came from goes, because it no longer says what they hold.
     const typed = { ...form, payRate: '50.00', engagementType: 'IND_1099' }
     expect(stillAgreed(typed, agreed)).toBe(false)
-    const page = src(PAGE)
+    const page = srcScreen(PAGE)
     expect(page).toContain('onChange={(e) => setForm({ ...form, payRate: e.target.value })}')
     expect(page).toContain('onChange={(e) => setForm({ ...form, engagementType: e.target.value })}')
     expect(page).toContain('agreed: agreedTermsFrom(c.listings, name, homeCurrency, PAY_BOX_CURRENCIES),')

@@ -77,7 +77,7 @@ describe('customer and client are the same for every business', () => {
     expect(line).toMatch(/\bendClientCompanyId\s+String\?/)
 
     // Record a placement offers it, empty by default, and sends it only when one is chosen.
-    const page = read('src/app/dashboard/contracts/page.tsx')
+    const page = read('src/app/dashboard/contracts/page.tsx') + read('src/app/dashboard/contracts/record-placement-modal.tsx')
     expect(page).toContain('End client (where consultant works)')
     expect(page).toContain('<option value="">Same as billing client</option>')
     expect(page).toContain("endClientCompanyId: '',")

@@ -8,6 +8,9 @@ import { withBooks, type Books } from '@/lib/money/books-view'
 import { lineFromWeek, linesAgainstTotal, lineAmount, toMinor, toTyped } from '@/lib/money/receipt-screen'
 import { CHECK_NAME, type MatchCode } from '@/lib/three-way-match'
 import { formatDay } from '@/lib/format-date'
+import { useSession } from '@/components/session-provider'
+import { RecordPlacementModal } from '../contracts/record-placement-modal'
+import { RECORDED_RECEIPT_WAITS, mayRecordPlacementInline } from '@/lib/money/inline-placement'
 
 /**
  * Record an invoice receipt — what a supplier sent, typed in by the firm
@@ -59,12 +62,21 @@ export function ReceiptForm({ books, onSaved, onClose }: {
   const [periodEnd, setPeriodEnd] = useState('')
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ ok: boolean; says: string; checks: Check[]; wouldBe?: string } | null>(null)
+  // "+ Add" beside Supplier and the line opens Record a placement in place
+  // (D-007 rows 6 and 7). A supplier arrives with its line and order; the
+  // line is a draft with no accepted week, so nothing is chosen for it:
+  // the save would refuse a receipt with no accepted week behind it.
+  const session = useSession()
+  const [recording, setRecording] = useState(false)
+  const [recorded, setRecorded] = useState<string | null>(null)
+  const [reread, setReread] = useState(0)
+  const mayRecord = mayRecordPlacementInline(session.permissions, books !== 'own' && session.seat != null)
 
   useEffect(() => {
     fetch(withBooks('/api/ap/receipts/options', books))
       .then(async (r) => setSuppliers((await readJson(r)).data.suppliers))
       .catch((e) => setFailed(e.message))
-  }, [books])
+  }, [books, reread])
 
   const supplier = suppliers?.find((s) => s.id === supplierId) ?? null
   // `buyId` holds the option's key: `buy:<id>` for a buy line, `sell:<id>`
@@ -198,6 +210,15 @@ export function ReceiptForm({ books, onSaved, onClose }: {
         hours on a week, the amount you accepted on an expense, or an accepted milestone.
       </p>
 
+      {recorded && <FormMessage tone="ok">{recorded}</FormMessage>}
+      {recording && (
+        <RecordPlacementModal
+          layer="z-[60]"
+          onClose={() => setRecording(false)}
+          onCreated={() => { setRecording(false); setRecorded(RECORDED_RECEIPT_WAITS); setReread((n) => n + 1) }}
+        />
+      )}
+
       {suppliers.length === 0 && (
         <p className="text-[13px] text-etyme-ink">
           No supplier bills you on a line here yet, so there is nothing an invoice receipt could be for.
@@ -210,6 +231,11 @@ export function ReceiptForm({ books, onSaved, onClose }: {
             <option value="">Choose the supplier</option>
             {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </Select>
+          {mayRecord && (
+            <button type="button" className="text-[12px] font-semibold text-etyme-action hover:underline" onClick={() => { setRecorded(null); setRecording(true) }}>
+              + Add
+            </button>
+          )}
         </Field>
         <Field label={asCustomer ? 'Contractor' : 'Buy line'} help={line?.netDays != null ? `Agreed terms: net ${line.netDays} days.` : undefined}>
           <Select value={buyId} onChange={(e) => setBuyId(e.target.value)} disabled={!supplier}>
@@ -222,6 +248,11 @@ export function ReceiptForm({ books, onSaved, onClose }: {
               </option>
             ))}
           </Select>
+          {mayRecord && (
+            <button type="button" className="text-[12px] font-semibold text-etyme-action hover:underline" onClick={() => { setRecorded(null); setRecording(true) }}>
+              + Add
+            </button>
+          )}
         </Field>
         <Field label="The supplier’s invoice number">
           <Input value={number} onChange={(e) => { setNumber(e.target.value); setResult(null) }} placeholder="As printed on their invoice" />

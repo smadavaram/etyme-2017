@@ -102,7 +102,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const mayEdit = (SETS_COMMISSIONS as readonly string[]).includes(role ?? '')
   const people = mayEdit
     ? await prisma.context.findMany({
-        where: { companyId: line.companyId, revokedAt: null, roleId: { not: null } },
+        // Members only: a seat invited and not yet accepted never earns (D-007 row 8).
+        where: { companyId: line.companyId, revokedAt: null, invitedAt: null, roleId: { not: null } },
         select: { person: { select: { id: true, name: true } } },
         take: 300,
       })

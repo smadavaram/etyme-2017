@@ -10,6 +10,8 @@ import { booksFor, noteMoneyRead, seatedRefusal, writingDesk } from '@/lib/money
 import { expenseDecideRefusal } from '@/lib/money/expense-decides'
 import { billableOnFiling, mayFileOwnExpense } from '@/lib/money/own-expense'
 import { expenseCurrencyFor } from '@/lib/expense-currency'
+import { recordRefusal } from '@/lib/access-log'
+import { expenseOnDraftRefusal } from '@/lib/money/expense-on-draft'
 import { filedAtOwnFirmSays, firmApprovesOnlyFor, ownCostSays, standsAsApprovalSays } from '@/lib/money/own-firm-expense'
 
 /**
@@ -385,6 +387,18 @@ export async function POST(request: NextRequest) {
     if (!verdict.ok) {
       return NextResponse.json({ error: { code: verdict.code, message: verdict.says } }, { status: verdict.status })
     }
+    // Her own placement, recorded and not started: nothing is spent on it
+    // yet (D-007 row 5, decision 151). The same sentence as the firm's door.
+    if (line!.state === 'DRAFT') {
+      const says = expenseOnDraftRefusal(line!.state, null)!
+      await recordRefusal([{ personId: caller.person.id }], {
+        actorPersonId: caller.person.id,
+        actorCompanyId: caller.company?.id,
+        action: 'CONTRACT_VIEW',
+        reason: `Refused: filing an expense on a placement that has not started. ${says}`,
+      })
+      return NextResponse.json({ error: { code: 'NOT_STARTED', message: says, field: 'sellContractId' } }, { status: 409 })
+    }
     const invalid = refusedFields({ sellContractId, personId: caller.person.id, category, description, periodStart, periodEnd, items })
     if (invalid) return invalid
     // Whether the firm above is billed: the agreement on this line says,
@@ -544,6 +558,21 @@ export async function POST(request: NextRequest) {
       },
       { status: 422 }
     )
+  }
+
+  // A placement recorded and not started carries no expense (D-007 row 5,
+  // decision 151): nothing is spent on a draft, and she may not have said
+  // yes to it. Refused in a sentence, the refusal logged before it is sent.
+  if (sellContract.state === 'DRAFT') {
+    const person = await prisma.person.findUnique({ where: { id: sellContract.personId }, select: { name: true } })
+    const says = expenseOnDraftRefusal(sellContract.state, person?.name ?? null)!
+    await recordRefusal([{ personId: sellContract.personId }], {
+      actorPersonId: caller.person.id,
+      actorCompanyId: desk.companyId,
+      action: 'CONTRACT_VIEW',
+      reason: `Refused: raising an expense on a placement that has not started. ${says}`,
+    })
+    return NextResponse.json({ error: { code: 'NOT_STARTED', message: says, field: 'sellContractId' } }, { status: 409 })
   }
 
   // The firm's own record of whether it bills the expense, where it says.

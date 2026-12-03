@@ -10,7 +10,8 @@ import { mayInlineAdd, withAdded } from '@/components/inline-add/rules'
  */
 
 const root = join(__dirname, '..', '..')
-const page = readFileSync(join(root, 'src/app/dashboard/contracts/page.tsx'), 'utf8')
+// The form moved to its own file (D-007 rows 5 to 7) so other forms can open it in place.
+const page = readFileSync(join(root, 'src/app/dashboard/contracts/record-placement-modal.tsx'), 'utf8')
 const route = readFileSync(join(root, 'src/app/api/contracts/route.ts'), 'utf8')
 
 const FIELDS = [

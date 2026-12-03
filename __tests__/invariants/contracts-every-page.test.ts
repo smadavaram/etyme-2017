@@ -112,7 +112,8 @@ describe('a supplier’s Contracts page counts every line, not the route’s fir
   })
 
   it('the Contracts page reads the list and the client picker through every page, never one bare fetch', () => {
-    const page = readFileSync(join(process.cwd(), 'src/app/dashboard/contracts/page.tsx'), 'utf8')
+    // The client picker lives in Record a placement, its own file since D-007 rows 5 to 7.
+    const page = readFileSync(join(process.cwd(), 'src/app/dashboard/contracts/page.tsx'), 'utf8') + readFileSync(join(process.cwd(), 'src/app/dashboard/contracts/record-placement-modal.tsx'), 'utf8')
     expect(page).toContain("readEveryContractPage(asked, fetchPage)")
     expect(page).toContain("readEveryContractPage('sell', fetchPage)")
     expect(page).not.toMatch(/fetch\(`\/api\/contracts\?side=/)

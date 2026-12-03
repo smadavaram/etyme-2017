@@ -20,6 +20,7 @@
  */
 
 import { prisma } from '@/lib/db'
+import { invitedNotMemberSays } from '@/lib/money/inline-placement'
 import {
   checkCommission, maySetCommission, defaultsFrom, defaultCommissionRows,
   type CommissionDraft, type CommissionTerms, type AwardFacts, type DefaultRows,
@@ -44,12 +45,16 @@ async function lineCompany(terms: Pick<CommissionTerms, 'sellContractId' | 'buyC
   return (await prisma.buyContract.findUnique({ where: { id: terms.buyContractId! }, select: { companyId: true } }))?.companyId ?? null
 }
 
-async function seatedAt(personId: string, companyId: string): Promise<{ name: string } | null> {
-  const seat = await prisma.context.findFirst({
+async function seatedAt(personId: string, companyId: string): Promise<{ name: string; invitedOnly: boolean } | null> {
+  const seats = await prisma.context.findMany({
     where: { personId, companyId, revokedAt: null },
-    select: { person: { select: { name: true } } },
+    select: { invitedAt: true, person: { select: { name: true } } },
   })
-  return seat ? { name: seat.person.name } : null
+  if (seats.length === 0) return null
+  // A seat invited and never signed in is "Invited, not a member": her
+  // acceptance is her yes to working here, so she never earns before it
+  // (D-007 row 8, decision 151).
+  return { name: seats[0].person.name, invitedOnly: seats.every((s) => s.invitedAt != null) }
 }
 
 /**
@@ -66,9 +71,11 @@ export async function setCommission(draft: CommissionDraft & { id?: string | nul
   const refused = maySetCommission({ roleName: setter.roleName, callerCompanyId: setter.companyId, lineCompanyId: companyId, companyName: setter.companyName })
   if (refused) return { ok: false, status: 403, field: null, says: refused }
 
-  if (!(await seatedAt(terms.earnedById, companyId))) {
+  const earner = await seatedAt(terms.earnedById, companyId)
+  if (!earner) {
     return { ok: false, status: 422, field: 'earnedById', says: `Whoever earns a commission works at ${setter.companyName}. Choose somebody seated here.` }
   }
+  if (earner.invitedOnly) return { ok: false, status: 422, field: 'earnedById', says: invitedNotMemberSays(earner.name) }
 
   const data = {
     companyId,
@@ -124,7 +131,9 @@ export async function writeDefaultCommissions(companyId: string, award: AwardFac
     if (line?.companyId !== companyId) { notWritten.push('A default commission was not written: the line is not this firm’s.'); continue }
     const misfit = defaultFitsLine(t.kind, stored[t.kind] ?? t, line.currency)
     if (misfit) { notWritten.push(misfit); continue }
-    if (!(await seatedAt(t.earnedById, companyId))) { notWritten.push('A default commission was not written: whoever would earn it is not seated at the firm.'); continue }
+    const earner = await seatedAt(t.earnedById, companyId)
+    if (!earner) { notWritten.push('A default commission was not written: whoever would earn it is not seated at the firm.'); continue }
+    if (earner.invitedOnly) { notWritten.push(`A default commission was not written: ${invitedNotMemberSays(earner.name)}`); continue }
     const row = await prisma.contractCommission.create({
       data: { companyId, ...t, setById: award.setById, setAt: new Date() },
       select: { id: true },

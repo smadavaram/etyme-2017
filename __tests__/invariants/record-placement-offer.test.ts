@@ -11,7 +11,8 @@ import { clientOptions, NO_CLIENTS_SAYS, NO_CLIENTS_HREF } from '@/lib/money/cli
  */
 
 const root = join(__dirname, '..', '..')
-const page = readFileSync(join(root, 'src/app/dashboard/contracts/page.tsx'), 'utf8')
+// Record a placement is its own file since D-007 rows 5 to 7.
+const page = readFileSync(join(root, 'src/app/dashboard/contracts/page.tsx'), 'utf8') + readFileSync(join(root, 'src/app/dashboard/contracts/record-placement-modal.tsx'), 'utf8')
 const route = readFileSync(join(root, 'src/app/api/contracts/route.ts'), 'utf8')
 const empty = readFileSync(join(root, 'src/lib/money/contracts-empty.ts'), 'utf8')
 
