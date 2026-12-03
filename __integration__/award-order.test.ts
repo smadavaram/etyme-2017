@@ -407,9 +407,8 @@ describe('Five people on one commitment is one document with five lines', () => 
         raisedById: who.pm, ownerId: who.pm,
       },
     })
-    const person = await prisma.person.create({
-      data: { name: 'Tobias Werner', primaryEmail: 'tobias@veritan.invalid' },
-    })
+    // Veritan's own W2: the employment is his yes to being placed (ruling 151).
+    const person = { id: await worker('Tobias Werner', 'tobias@veritan.invalid', co.veritan, (await prisma.role.findFirstOrThrow({ where: { companyId: co.veritan } })).id) }
     const submission = await prisma.submission.create({
       data: {
         requirementId: seat.id, personId: person.id,

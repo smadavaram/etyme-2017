@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { INLINE_ADD, ADD_AS, CHOOSE_CUSTOMER_TYPE, addCompanyRequest, mayInlineAdd, withAdded, inlineConsultantBody, inlineConsultantAnswer, alreadyOnYourList, NOBODY_EMAILED, type AddCompanyTyped, type InlineField } from '@/components/inline-add/rules'
+import { INLINE_ADD, ADD_AS, CHOOSE_CUSTOMER_TYPE, addCompanyRequest, mayInlineAdd, withAdded, inlineConsultantBody, inlineConsultantAnswer, alreadyOnYourList, INVITATION_GOES, type AddCompanyTyped, type InlineField } from '@/components/inline-add/rules'
 import { mayAddCompany, readTypedDomain } from '@/lib/counterparty'
 import { mayList } from '@/lib/off-system'
 import { readCustomerType, supplierDirectionRefused } from '@/lib/counterparty/chain'
@@ -126,13 +126,13 @@ describe('the classification the field implies is carried into the dialog', () =
 describe('a consultant added from a placement', () => {
   const consultantDialog = read('src/components/inline-add/add-consultant.tsx')
 
-  it('a consultant added inline is chosen on the field and nobody is emailed', () => {
+  it('a consultant added inline is sent the bench invitation and can be placed once she says yes', () => {
     expect(INLINE_ADD.CONSULTANT.waitsOn).toBeNull()
     const built = inlineConsultantBody({ name: ' Priya Raman ', email: 'priya@mail.example', skills: 'Spark, dbt' })
     expect('body' in built && built.body).toEqual({ name: 'Priya Raman', email: 'priya@mail.example', skills: ['Spark', 'dbt'], forPlacement: true })
     expect(consultantDialog).toContain("fetch('/api/consultants'")
-    expect(consultantDialog).toContain('{NOBODY_EMAILED}')
-    expect(NOBODY_EMAILED).toMatch(/^Nobody is emailed\./)
+    expect(consultantDialog).toContain('{INVITATION_GOES}')
+    expect(INVITATION_GOES).toBe('We send them an invitation to your bench. They can be placed once they say yes.')
     const out = inlineConsultantAnswer(201, { data: { consultant: { id: 'prof-1', personId: 'per-1', person: { id: 'per-1', name: 'Priya Raman' } }, message: 'Priya Raman is on your Candidates.' } })
     expect(out).toEqual({ chosen: { id: 'per-1', profileId: 'prof-1', name: 'Priya Raman', says: 'Priya Raman is on your Candidates.' } })
   })

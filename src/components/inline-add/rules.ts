@@ -175,8 +175,12 @@ export function alreadyOnYourList(e: { code?: string; companyId?: string; compan
 
 // ── Consultant, added from the placement form (D-007 row 1) ────────────
 
-/** Said on the dialog before Save: nothing leaves. */
-export const NOBODY_EMAILED = 'Nobody is emailed. They are added to your Candidates and chosen here.'
+/**
+ * Said on the dialog before Save. The route asks her onto the bench with a
+ * letter (`askOntoBench`, letter: true), and she can be placed only once
+ * she says yes (decision 151, 2026-12-02).
+ */
+export const INVITATION_GOES = 'We send them an invitation to your bench. They can be placed once they say yes.'
 
 export interface InlineConsultantForm {
   name: string

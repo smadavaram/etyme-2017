@@ -31,6 +31,8 @@ import { termsOnRecordFor } from '@/lib/award/terms-on-record'
 import { placementStatus } from '@/lib/award/placement-status'
 import { tellSelected } from '@/lib/papering'
 import { acceptedOfferFor } from '../offer/read'
+import { listingAnswer, mayRecordFor } from '@/lib/money/recorded-person'
+import { recordRefusal } from '@/lib/access-log'
 
 /**
  * POST /api/submissions/:id/award
@@ -160,6 +162,56 @@ export async function POST(
         },
       },
       { status: door.httpStatus }
+    )
+  }
+
+  // ── Her yes, read again at the award ────────────────────────────────
+  //
+  // Closed ruling 151: no placement without the person's own yes. The
+  // submission checked it when she was put forward; she may have left the
+  // bench since. The firm that put her forward is the firm she said yes
+  // to. In a chain that is the bottom rung — a prime passing a sub's
+  // person holds no listing of its own — so the chain is walked down to
+  // the firm that first put her forward, and its ties decide, through the
+  // one reader (`mayRecordFor`). Logged before the refusal leaves.
+  let consentFirmId = submission.fromCompanyId
+  for (let below = submission.parentSubmissionId, hops = 0; below && hops < 10; hops++) {
+    const rung = await prisma.submission.findUnique({
+      where: { id: below },
+      select: { fromCompanyId: true, parentSubmissionId: true },
+    })
+    if (!rung) break
+    consentFirmId = rung.fromCompanyId
+    below = rung.parentSubmissionId
+  }
+  const [employeeRows, listingRows] = await Promise.all([
+    prisma.context.count({
+      where: { personId: submission.personId, companyId: consentFirmId, type: 'EMPLOYEE', revokedAt: null },
+      take: 1,
+    }),
+    prisma.benchListing.findMany({
+      where: { companyId: consentFirmId, consultant: { personId: submission.personId } },
+      select: { state: true, revokedAt: true },
+    }),
+  ])
+  const herYes = mayRecordFor(
+    {
+      employee: employeeRows > 0,
+      listing: listingAnswer(listingRows),
+      ownCompany: submission.person.consultant?.ownCompanyId === consentFirmId,
+    },
+    submission.person.name,
+  )
+  if (!herYes.ok) {
+    await recordRefusal([submission.personId], {
+      actorPersonId: caller.isService ? undefined : caller.person.id,
+      actorCompanyId: desk?.companyId ?? undefined,
+      action: 'CONTRACT_VIEW',
+      reason: `Refused placing ${submission.person.name}: ${herYes.says}`,
+    })
+    return NextResponse.json(
+      { error: { code: herYes.code, message: herYes.says, field: herYes.field } },
+      { status: 422 }
     )
   }
 

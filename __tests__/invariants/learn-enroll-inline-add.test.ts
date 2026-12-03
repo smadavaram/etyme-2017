@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { mayInlineAdd, INLINE_ADD, NOBODY_EMAILED } from '@/components/inline-add/rules'
+import { mayInlineAdd, INLINE_ADD, INVITATION_GOES } from '@/components/inline-add/rules'
 
 /**
  * D-007 row 38: + Add beside the enroll person pickers on Learn manage
@@ -33,16 +33,16 @@ describe('Learn manage offers + Add beside the enroll person picker', () => {
     expect(mayInlineAdd('CONSULTANT', [])).toBe(false)
   })
 
-  it('a consultant added inline is chosen in the enroll picker after the people are read again, and nobody is emailed', () => {
+  it('a consultant added inline is chosen in the enroll picker after the people are read again, and she is sent the bench invitation', () => {
     for (const p of PAGES) {
       const tag = tagOf(readFileSync(join(root, p.file), 'utf8'))
       // Read again through the page's own load(), so she is among the options, then chosen.
       expect(tag).toMatch(/await load\(\);/)
       expect(tag).toMatch(p.chooses)
     }
-    // The dialog posts forPlacement, which emails nobody, and says so.
+    // The dialog posts forPlacement, which sends the bench invitation, and says so.
     const dialog = readFileSync(join(root, 'src/components/inline-add/add-consultant.tsx'), 'utf8')
     expect(dialog).toContain('forPlacement')
-    expect(NOBODY_EMAILED).toMatch(/^Nobody is emailed\./)
+    expect(INVITATION_GOES).toMatch(/They can be placed once they say yes\.$/)
   })
 })

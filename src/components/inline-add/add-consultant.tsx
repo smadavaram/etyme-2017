@@ -10,7 +10,7 @@
  */
 
 import { useState } from 'react'
-import { NOBODY_EMAILED, inlineConsultantAnswer, inlineConsultantBody } from './rules'
+import { INVITATION_GOES, inlineConsultantAnswer, inlineConsultantBody } from './rules'
 
 const box = 'w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action'
 
@@ -54,7 +54,7 @@ export function AddConsultantInline({ onClose, onChosen, layer = 'z-[60]' }: {
     <div className={`fixed inset-0 ${layer} flex items-center justify-center bg-black/30 p-4`} role="dialog" aria-modal="true" aria-labelledby="inline-consultant-title">
       <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-lg">
         <h2 id="inline-consultant-title" className="font-serif text-lg font-semibold text-etyme-ink">Add consultant</h2>
-        <p className="mt-1 text-[13px] text-etyme-muted">{NOBODY_EMAILED}</p>
+        <p className="mt-1 text-[13px] text-etyme-muted">{INVITATION_GOES}</p>
         <form onSubmit={save} noValidate className="mt-4 space-y-3">
           {field('name', 'Name *')}
           {field('email', 'Email *', 'email')}
