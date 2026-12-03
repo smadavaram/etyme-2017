@@ -2,6 +2,8 @@
 
 import { readJson } from '@/lib/read-response'
 import { plainDate } from '@/lib/plain-date'
+import { TokenPageFrame } from '@/lib/public-site/token-page-frame'
+import { TYPE } from '@/lib/public-site/grid'
 
 import { useEffect, useState, useCallback } from 'react'
 
@@ -82,37 +84,13 @@ export default function PacketPage({ params }: { params: { token: string } }) {
     }
   }
 
-  if (error && !packet) {
-    return (
-      <div className="min-h-screen bg-etyme-canvas grid place-items-center px-6">
-        <div className="max-w-md text-center">
-          <p className="text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium">Etyme</p>
-          <h1 className="font-serif text-2xl text-etyme-ink mt-2 tracking-[-0.02em]">
-            This link is not usable
-          </h1>
-          <p className="text-etyme-muted mt-3 text-sm">{error}</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (!packet) {
-    return (
-      <div className="min-h-screen bg-etyme-canvas grid place-items-center">
-        <p className="text-etyme-muted text-sm">Loading…</p>
-      </div>
-    )
-  }
+  if (error && !packet) return <TokenPageFrame heading="This link is not usable" lead={error} />
+  if (!packet) return <TokenPageFrame heading="Loading…" />
 
   return (
-    <div className="min-h-screen bg-etyme-canvas px-6 py-12">
-      <div className="max-w-2xl mx-auto">
-        <p className="text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium">
-          {packet.from}
-        </p>
-        <h1 className="font-serif text-3xl text-etyme-ink mt-2 tracking-[-0.02em] text-balance">
-          {packet.label}
-        </h1>
+    <TokenPageFrame heading={packet.label}>
+      <div>
+        <p className={`${TYPE.eyebrow} text-etyme-faint`}>{packet.from}</p>
         {packet.about && (
           <p className="text-etyme-muted mt-1 text-sm">About {packet.about}</p>
         )}
@@ -153,7 +131,7 @@ export default function PacketPage({ params }: { params: { token: string } }) {
                     {item.fileUrl ? (
                       <a
                         href={item.fileUrl}
-                        className="inline-block px-3 py-1.5 rounded text-[13px] font-medium bg-etyme-action text-white hover:opacity-90"
+                        className="inline-block text-[13px] font-semibold text-etyme-action-press underline underline-offset-4 hover:opacity-90"
                       >
                         Download
                       </a>
@@ -210,7 +188,7 @@ export default function PacketPage({ params }: { params: { token: string } }) {
                       className={`inline-block px-3 py-1.5 rounded text-[13px] font-medium cursor-pointer transition-colors ${
                         done
                           ? 'border border-etyme-rule text-etyme-muted hover:text-etyme-ink'
-                          : 'bg-etyme-action text-white hover:opacity-90'
+                          : 'border border-etyme-rule text-etyme-ink hover:border-etyme-ink'
                       } ${busy === item.id ? 'opacity-50 pointer-events-none' : ''}`}
                     >
                       {busy === item.id ? 'Sending…' : done ? 'Replace' : 'Attach'}
@@ -247,6 +225,6 @@ export default function PacketPage({ params }: { params: { token: string } }) {
           )}
         </p>
       </div>
-    </div>
+    </TokenPageFrame>
   )
 }
