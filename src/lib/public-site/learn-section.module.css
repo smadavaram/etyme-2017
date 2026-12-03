@@ -21,6 +21,7 @@
 .ic { display: block; margin-top: 6px; color: var(--violet-p); line-height: 0; }
 .tileName { font-family: var(--serif); font-weight: 500; font-size: 19px; letter-spacing: -.01em; margin: 6px 0 3px; }
 .tileLine { font-size: 13.5px; color: var(--muted); line-height: 1.55; margin: 0; }
+.tileNext { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; font-size: 13.5px; font-weight: 600; color: var(--violet-p); text-decoration: underline; text-underline-offset: 3px; }
 .on { border-color: var(--violet-line); background: var(--violet-wash); }
 .on .n { color: var(--violet-p); }
 .finale { margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap; opacity: 0; transform: translateY(8px); }

@@ -3,11 +3,13 @@
 import { useRef, useState } from 'react'
 import {
   COURSE_DOOR_ENDPOINT, DOOR_ANSWERS, DOOR_WORDS, CONSENT_LINE, GUARDIAN_LINE, IT_TRACK_NAME, courseDoorBody,
-  courseTrackHref, trackKeyFor,
+  courseTrackHref, trackKeyFor, COURSE_TENANT_SLUG,
   type DoorLabel,
 } from '@/lib/public-site/course-door-page'
 import { PlacementForm } from './placement-form'
-import type { PlacementAnswers } from '@/lib/public-site/placement-check'
+import { lessonHref, type PlacementAnswers } from '@/lib/public-site/placement-check'
+import { LEARN_TILES, type TileIcon } from '@/lib/public-site/learn-tiles'
+import { tileLessonIn } from '@/lib/public-site/tile-lessons'
 import s from './door.module.css'
 
 /**
@@ -17,8 +19,12 @@ import s from './door.module.css'
  * The email calls the course door's own route as
  * docs/course-door-lead-contract.md says; the route, not this form,
  * decides the track recorded with the lead.
+ *
+ * `topic` is the Learn AI tile a visitor came from (`?topic=`, Sharath,
+ * 2026-12-02, ruling 3). Once the track is picked, the door opens that
+ * track's first lesson for the topic (`tileLessonIn`), on a live track only.
  */
-export function DoorForm({ entry }: { entry: { base: string; live: string[] } | null }) {
+export function DoorForm({ entry, topic = null }: { entry: { base: string; live: string[] } | null; topic?: TileIcon | null }) {
   const [who, setWho] = useState<DoorLabel | null>(null)
   const [inIT, setInIT] = useState(false)
   const [email, setEmail] = useState('')
@@ -34,6 +40,8 @@ export function DoorForm({ entry }: { entry: { base: string; live: string[] } | 
   const track = chosen ? (who === 'Worker' && inIT ? IT_TRACK_NAME : chosen.track) : null
   const live = !!who && !!entry && entry.live.includes(trackKeyFor(who, inIT))
   const startHref = who && entry && live ? courseTrackHref(entry.base, who, inIT) : null
+  const tile = topic ? LEARN_TILES.find((t) => t.key === topic) ?? null : null
+  const topicLesson = who && tile && startHref ? tileLessonIn(trackKeyFor(who, inIT), tile.key) : null
 
   async function send(e: React.FormEvent) {
     e.preventDefault()
@@ -101,6 +109,12 @@ export function DoorForm({ entry }: { entry: { base: string; live: string[] } | 
         )}
         <button type="button" className={s.link} onClick={() => { setWho(null); setSaid(null); setPlaced(null) }}>{DOOR_WORDS.back}</button>
       </div>
+      {topicLesson && tile && entry && (
+        <div className={s.panel} data-topic-lesson={tile.key}>
+          <p className={s.p}>{tile.name}: the first lesson on your track is <strong>{topicLesson.title}</strong>.</p>
+          <a className={s.primary} href={lessonHref(entry.base, COURSE_TENANT_SLUG, trackKey, topicLesson.key)}>Open this lesson</a>
+        </div>
+      )}
       {startHref && entry && <PlacementForm key={trackKey} trackKey={trackKey} base={entry.base} onAnswers={setPlaced} />}
       <form className={s.panel} onSubmit={send} noValidate>
         {!startHref && <p className={s.p}>{entry ? DOOR_WORDS.trackNotLive : DOOR_WORDS.siteOff}</p>}

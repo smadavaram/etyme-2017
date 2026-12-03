@@ -11,6 +11,7 @@ import { courseEntryHref } from '@/lib/plugin-host'
 import { appUrl } from '@/lib/app-url'
 import { LearnSection } from '@/lib/public-site/learn-section'
 import { DoorForm } from './door-form'
+import { topicOf } from '@/lib/public-site/tile-lessons'
 import s from './door.module.css'
 
 export const metadata: Metadata = {
@@ -35,8 +36,10 @@ async function courseEntry(): Promise<{ base: string; live: string[] } | null> {
   }
 }
 
-export default async function FreeTrainingDoor() {
+/** `?topic=` is the Learn AI tile a visitor came from; an unknown value is ignored. */
+export default async function FreeTrainingDoor({ searchParams }: { searchParams?: Record<string, string | string[] | undefined> }) {
   const entry = await courseEntry()
+  const topic = topicOf(searchParams?.topic)
   return (
     <div className={s.page}>
       <header className={s.top}>
@@ -50,7 +53,7 @@ export default async function FreeTrainingDoor() {
           <Syllabus entry={entry} />
         </section>
         <section id="what-are-you" className={s.section}>
-          <DoorForm entry={entry} />
+          <DoorForm entry={entry} topic={topic} />
         </section>
       </main>
       <footer className={s.foot}>

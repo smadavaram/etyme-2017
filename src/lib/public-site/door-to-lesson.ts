@@ -14,8 +14,10 @@ import { OPENING_CARDS } from '@/lib/training/courses/opening'
 import { trackOf, lessonsOf } from '@/lib/training/courses/index'
 import { COURSE_DOOR_PATH, COURSE_TENANT_SLUG } from './course-door-page'
 import { liveLevels, firstLessonOf } from './placement-check'
+import { LEARN_TILES, tileDoorHref } from './learn-tiles'
+import { tileLessonIn } from './tile-lessons'
 
-export type DoorStep = 'door' | 'track' | 'lesson' | 'level'
+export type DoorStep = 'door' | 'track' | 'lesson' | 'level' | 'tile'
 export interface DoorStepResult { step: DoorStep; track: string | null; ok: boolean; url: string; says: string }
 export interface DoorWalk { ok: boolean; steps: DoorStepResult[]; says: string }
 export type PageGet = (url: string) => Promise<{ status: number; text: string }>
@@ -33,8 +35,14 @@ async function fetchPage(get: PageGet, url: string): Promise<{ status: number; t
  * Walks the door for every track whose card is live. `origin` is the
  * deployment's own address; `entryBase` is where the door's links lead
  * (`courseEntryHref`), "/learn" today.
+ *
+ * With `tiles`, it also walks every Learn AI tile's link (Sharath,
+ * 2026-12-02, ruling 3): the door draws the tile's link, the door answers
+ * at that link, and for every live track the lesson the door opens for the
+ * topic answers and shows its title. Off by default, so the health page's
+ * four-second walk stays short; the course door's own check turns it on.
  */
-export async function walkDoorToLesson(get: PageGet, origin: string, entryBase: string): Promise<DoorWalk> {
+export async function walkDoorToLesson(get: PageGet, origin: string, entryBase: string, opts: { tiles?: boolean } = {}): Promise<DoorWalk> {
   const steps: DoorStepResult[] = []
   const doorUrl = new URL(COURSE_DOOR_PATH, origin).toString()
   const door = await fetchPage(get, doorUrl)
@@ -104,7 +112,50 @@ export async function walkDoorToLesson(get: PageGet, origin: string, entryBase: 
         says: shows ? `The ${key} ${lv.title} first lesson shows "${title}".` : `The ${key} ${lv.title} first lesson answered but does not show its title, "${title}".` })
     }
   }
+  if (opts.tiles) await walkTiles(get, origin, entryBase, door.text, live, steps)
   return finish(steps)
+}
+
+/** Every tile's link, then every live track's lesson for it, each lesson page read once. */
+async function walkTiles(get: PageGet, origin: string, entryBase: string, doorHtml: string, live: string[], steps: DoorStepResult[]) {
+  const seen = new Map<string, boolean>()
+  for (const tile of LEARN_TILES) {
+    const href = tileDoorHref(tile.key)
+    const url = new URL(href.split('#')[0], origin).toString()
+    if (!doorHtml.includes(`href="${href}"`)) {
+      steps.push({ step: 'tile', track: null, ok: false, url, says: `The door does not draw the ${tile.name} tile's link (${href}).` })
+      continue
+    }
+    const dp = await fetchPage(get, url)
+    if ('error' in dp || dp.status !== 200) {
+      steps.push({ step: 'tile', track: null, ok: false, url,
+        says: 'error' in dp ? `The door for the ${tile.name} tile did not answer: ${dp.error}.` : `The door for the ${tile.name} tile answered ${dp.status}, not 200.` })
+      continue
+    }
+    for (const key of live) {
+      const lesson = tileLessonIn(key, tile.key)
+      if (!lesson) {
+        steps.push({ step: 'tile', track: key, ok: false, url, says: `The ${key} track has no lesson for the ${tile.name} tile.` })
+        continue
+      }
+      const lessonUrl = new URL(`${entryBase.replace(/\/$/, '')}/${COURSE_TENANT_SLUG}/${key}/${lesson.key}`, origin).toString()
+      let shows = seen.get(lessonUrl)
+      let says = ''
+      if (shows === undefined) {
+        const lp = await fetchPage(get, lessonUrl)
+        if ('error' in lp || lp.status !== 200) {
+          shows = false
+          says = 'error' in lp ? `did not answer: ${lp.error}` : `answered ${lp.status}, not 200`
+        } else {
+          shows = lp.text.includes(asHtml(lesson.title)) || lp.text.includes(lesson.title)
+          if (!shows) says = `answered but does not show its title, "${lesson.title}"`
+        }
+        seen.set(lessonUrl, shows)
+      }
+      steps.push({ step: 'tile', track: key, ok: shows, url: lessonUrl,
+        says: shows ? `The ${tile.name} tile opens "${lesson.title}" on the ${key} track.` : `The ${tile.name} tile's lesson on the ${key} track ${says || 'did not open'}.` })
+    }
+  }
 }
 
 function finish(steps: DoorStepResult[]): DoorWalk {

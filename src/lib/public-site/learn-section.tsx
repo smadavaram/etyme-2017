@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  LEARN_TILES, LEARN_WORDS, tileDelayMs, finaleDelayMs,
+  LEARN_TILES, LEARN_WORDS, TILE_NEXT, tileDelayMs, finaleDelayMs, tileDoorHref,
 } from './learn-tiles'
 import { TileGlyph } from './learn-icons'
 import s from './learn-section.module.css'
@@ -91,6 +91,8 @@ export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEA
               <span className={s.ic}><TileGlyph name={t.key} /></span>
               <Sub className={s.tileName}>{t.name}</Sub>
               <p className={s.tileLine}>{t.line}</p>
+              {/* The next step into the real course: the door picks the track, then opens that track's lesson for this topic. */}
+              <a className={s.tileNext} href={tileDoorHref(t.key)} data-topic={t.key} aria-label={`${TILE_NEXT}: ${t.name}`}>{TILE_NEXT} →</a>
             </li>
           ))}
         </ol>

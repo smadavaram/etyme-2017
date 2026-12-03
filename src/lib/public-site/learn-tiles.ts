@@ -44,6 +44,19 @@ export const LEARN_TILES: LearnTile[] = [
   { n: 10, key: 'deploy', name: 'Deploy', line: 'Build it, test it, ship it and keep it running.', lessons: [27, 28, 30, 31, 32, 33] },
 ]
 
+/**
+ * Where a tile's next step goes (Sharath, 2026-12-02, ruling 3): the door,
+ * with the topic, down at "What are you?". The lesson differs by track, so
+ * the track is picked first and the door then opens that track's lesson
+ * for the topic (`./tile-lessons`).
+ */
+export function tileDoorHref(topic: TileIcon): string {
+  return `/learnai?topic=${topic}#what-are-you`
+}
+
+/** The words on a tile's link. */
+export const TILE_NEXT = 'Start this topic'
+
 const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve']
 
 /** Pure. A count said as a word at the start of a sentence, so the lede's count is the tiles' own. */
