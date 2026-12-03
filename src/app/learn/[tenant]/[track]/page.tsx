@@ -1,3 +1,4 @@
+import { TYPE, SERIF, CTA_ROW } from '@/lib/public-site/grid'
 import { notFound } from 'next/navigation'
 import { trackOf, lessonsOf, VERSION } from '@/lib/training/courses/index'
 import { OPENING_CARDS, NOT_LIVE_YET, trackIsOpen } from '@/lib/training/courses/opening'
@@ -11,20 +12,20 @@ export default async function TrackPage({ params }: { params: Promise<{ tenant: 
   if (!t) {
     return (
       <section>
-        <h1 className="text-2xl mb-2">{card.label}</h1>
-        <p style={{ color: '#6B6862' }}>{NOT_LIVE_YET}. This track is not open yet.</p>
-        <p className="mt-4"><a className="underline" href={`/learn/${tenant}`}>Back to the question</a></p>
+        <h1 data-grid-heading="" className={`${TYPE.heading} mb-2`} style={SERIF}>{card.label}</h1>
+        <p className="text-etyme-muted">{NOT_LIVE_YET}. This track is not open yet.</p>
+        <div data-grid-cta="" className={CTA_ROW}><a className="underline" href={`/learn/${tenant}`}>Back to the question</a></div>
       </section>
     )
   }
   const first = lessonsOf(t)[0]
   return (
     <section>
-      <p className="text-sm tabular-nums" style={{ color: '#6B6862' }}>{VERSION}</p>
-      <h1 className="text-3xl mt-1 mb-4" style={{ fontFamily: "'Iowan Old Style', Palatino, Georgia, serif" }}>{t.title}</h1>
+      <p className="text-sm tabular-nums text-etyme-muted">{VERSION}</p>
+      <h1 data-grid-heading="" className={`${TYPE.heading} mt-1 mb-4`} style={SERIF}>{t.title}</h1>
       <h2 className="text-lg font-semibold mb-2">What you will be good at</h2>
-      <ul className="list-disc pl-5 space-y-1 mb-6">{t.goodAt.map((g) => <li key={g}>{g}</li>)}</ul>
-      {first && <a className="learn-run inline-block" href={`/learn/${tenant}/${t.key}/${first.lesson.key}`}>Start the first lesson</a>}
+      <ul className="list-disc pl-5 space-y-1">{t.goodAt.map((g) => <li key={g}>{g}</li>)}</ul>
+      {first && <div data-grid-cta="" className={CTA_ROW}><a className="learn-run inline-block" href={`/learn/${tenant}/${t.key}/${first.lesson.key}`}>Start the first lesson</a></div>}
     </section>
   )
 }
