@@ -26,7 +26,7 @@ export function HomeLearnAI({ entry }: { entry: CourseEntry | null }) {
     entry && entry.live.includes(a.trackKey) ? courseTrackHref(entry.base, a.label, false) : `${COURSE_DOOR_PATH}${WHAT_ARE_YOU_HREF}`
   return (
     <PublicSection bare tone="surface">
-      <LearnSection onGrid id={HOME_LEARNAI_ID} eyebrowStrong={W.eyebrowStrong} cta={{ label: W.cta, href: COURSE_DOOR_PATH }}>
+      <LearnSection onGrid wide id={HOME_LEARNAI_ID} eyebrowStrong={W.eyebrowStrong} cta={{ label: W.cta, href: COURSE_DOOR_PATH }}>
         <div className="mt-8 max-w-[880px]">
           <p className="text-[15.5px] text-etyme-ink/85">{W.countsLead} <span className="font-mono tabular-nums">{homeCourseCounts(syl)}</span></p>
           <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[15.5px]">

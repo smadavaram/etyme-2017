@@ -39,11 +39,13 @@ export interface LearnSectionProps {
    * row carry the marks the alignment check measures. The home page sets it.
    */
   onGrid?: boolean
+  /** On home only: the tiles and the complete bar span the whole grid column, as wide as the Ask Etyme card (F2, 2026-12-03). */
+  wide?: boolean
 }
 
 const REDUCED = '(prefers-reduced-motion: reduce)'
 
-export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEARN_WORDS.eyebrowStrong, children, onGrid = false }: LearnSectionProps) {
+export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEARN_WORDS.eyebrowStrong, children, onGrid = false, wide = false }: LearnSectionProps) {
   const root = useRef<HTMLElement>(null)
   const [started, setStarted] = useState(false)
   const [run, setRun] = useState(0)
@@ -83,7 +85,7 @@ export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEA
       <noscript>
         <style>{`.${s.tile},.${s.finale}{opacity:1;transform:none}.${s.fill}{width:100%}.${s.replay}{display:none}`}</style>
       </noscript>
-      <div key={run} className={`${s.stage} ${onGrid ? s.onGrid : ''} ${playing ? s.play : ''}`}>
+      <div key={run} className={`${s.stage} ${onGrid ? s.onGrid : ''} ${wide ? s.wide : ''} ${playing ? s.play : ''}`}>
         <p className={onGrid ? `${TYPE.eyebrow} text-etyme-muted [&_b]:text-etyme-action-press` : s.eyebrow}>{LEARN_WORDS.eyebrow} · <b>{eyebrowStrong}</b></p>
         {/* On the grid the headline is the grid's one heading scale; the locked words do not move. */}
         <Heading className={onGrid ? `${TYPE.heading} mb-2 text-balance` : s.title} style={onGrid ? SERIF : undefined} data-grid-heading={onGrid ? '' : undefined}>{LEARN_WORDS.headline} <span className={s.free}>{LEARN_WORDS.free}</span></Heading>

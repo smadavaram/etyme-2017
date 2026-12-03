@@ -9,6 +9,7 @@
   color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
 .stage { max-width: 880px; margin: 0 auto; }
 .stage.onGrid { margin: 0; }
+.stage.wide { max-width: none; }
 .eyebrow { font: 600 10px/1.4 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0; }
 .eyebrow b { color: var(--violet-p); font-weight: 600; }
 .title { font-family: var(--serif); font-weight: 400; letter-spacing: -.022em; font-size: 42px; line-height: 1.08; margin: 10px 0 8px; text-wrap: balance; }
