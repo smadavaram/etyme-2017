@@ -11,6 +11,8 @@ import { RecordCheck, type RecordFor, type RecordKind } from './record-check'
 import { i9RecordFor } from './record-for'
 import { CPT_PAGE_FIELDS, CPT_PAGE_TYPE as CPT_RECORD, petitionBody } from '@/lib/document-stages/cpt-page'
 import { usePageSection } from '@/components/page-section'
+import { useSession } from '@/components/session-provider'
+import { AddForPapers } from '../documents/add-for-papers'
 import { EmptyState, LoadingState, PageHead, RefusedState } from '@/components/ui'
 
 /**
@@ -1326,6 +1328,7 @@ interface Petition {
  * read a side rather than offering nobody.
  */
 function VisasTab() {
+  const { permissions } = useSession()
   const [rows, setRows] = useState<Petition[]>([])
   const [books, setBooks] = useState<BooksReading>({ people: [], why: null, whole: true })
   const [form, setForm] = useState<Record<string, string>>({ personId: '', type: 'H1B', country: 'US' })
@@ -1395,6 +1398,8 @@ function VisasTab() {
               is short because half of it would not read. */}
           {booksSays(books) && <span className="block mt-1 text-xs text-etyme-attention">{booksSays(books)}</span>}
         </label>
+        {/* D-007 row 25: she is asked onto the bench and never chosen; a petition waits on her yes. */}
+        <AddForPapers picker="PETITION" permissions={permissions ?? []} onSays={setSaid} />
         <label>
           <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Visa</span>
           <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised">

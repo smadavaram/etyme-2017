@@ -9,6 +9,8 @@ import { paperWord, waitsToBeExamined, audienceWord, askTheBooks, booksSays, typ
 import { ExaminePaper, type ExamineRow } from './examine'
 import { plainDate } from '@/lib/plain-date'
 import { OwnPapers, readOwnPapers } from './own-papers'
+import { AddForPapers } from './add-for-papers'
+import { useSession } from '@/components/session-provider'
 
 /**
  * Paperwork — what the company asks people and firms for, and where
@@ -78,6 +80,7 @@ export default function DocumentsPage() {
   // What waits on this seat: papers that arrived and nobody examined.
   const [waiting, setWaiting] = useState<{ count: number; says: string | null } | null>(null)
   const [books, setBooks] = useState<BooksReading>({ people: [], why: null, whole: true })
+  const { permissions } = useSession()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [said, setSaid] = useState<string | null>(null)
@@ -244,6 +247,8 @@ export default function DocumentsPage() {
               <span className="block mt-1 text-xs text-etyme-attention">{booksSays(books)}</span>
             )}
           </label>
+          {/* D-007 row 26: she is asked onto the bench and never chosen; a request waits on her yes. */}
+          <AddForPapers picker="DOCUMENT_REQUEST" permissions={permissions ?? []} onSays={setSaid} />
           <button type="submit" disabled={!ask.templateId || !ask.personId}
             className="px-4 py-2 bg-etyme-action text-white rounded text-sm font-medium hover:opacity-90 disabled:opacity-50">
             Ask for it
