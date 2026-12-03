@@ -78,7 +78,7 @@ describe('Record a placement places a consultant just added only after her own y
     const res = await record({ personId: newPerson, companyId: brightmoor, clientCompanyId: msp, billRate: 9000, billCurrency: 'USD', startDate: '2027-04-05', engagementType: 'IND_1099', payRate: 7000, payCurrency: 'USD' })
     expect(res.status).toBe(422)
     expect(res.body.error.code).toBe('AWAITING_HER_YES')
-    expect(res.body.error.message).toBe('Ottilie Brannagh has not said yes to your bench yet, and can be placed once that yes is on record.')
+    expect(res.body.error.message).toBe('Ottilie Brannagh has not said yes to Brightmoor Staffing’s bench yet, and can be placed once that yes is on record.')
     expect(res.body.error.field).toBe('personId')
     expect(await prisma.sellContract.count({ where: { companyId: brightmoor, personId: newPerson } })).toBe(0)
     expect((await listingOf(newPerson)).state).toBe('INVITED')
@@ -87,7 +87,7 @@ describe('Record a placement places a consultant just added only after her own y
   it('the refusal of an unanswered person is on the access log by the time it is sent', async () => {
     const p = await prisma.person.findFirstOrThrow({ where: { primaryEmail: 'ottilie.brannagh@inline.example' }, select: { id: true } })
     const row = await prisma.accessLog.findFirst({ where: { subjectId: p.id, allowed: false }, orderBy: { at: 'desc' }, select: { reason: true } })
-    expect(row?.reason).toMatch(/has not said yes to your bench yet/)
+    expect(row?.reason).toMatch(/has not said yes to Brightmoor Staffing’s bench yet/)
   })
 
   it('once she says yes to the bench she can be placed, and she reads Placed on a live line', async () => {
@@ -114,7 +114,7 @@ describe('Record a placement places a consultant just added only after her own y
     const msp = await addAs('MSP', 'Harrowgate Programs', 'harrowgate.example')
     const res = await record({ personId: newPerson, companyId: brightmoor, clientCompanyId: msp, billRate: 9000, billCurrency: 'USD', startDate: '2027-04-05', engagementType: 'IND_1099', payRate: 7000, payCurrency: 'USD' })
     expect(res.status).toBe(422)
-    expect(res.body.error.message).toBe('Isolde Farrant said no to your bench, and can be placed only after saying yes to a new invitation.')
+    expect(res.body.error.message).toBe('Isolde Farrant said no to Brightmoor Staffing’s bench, and can be placed only after saying yes to a new invitation.')
     expect(await prisma.sellContract.count({ where: { companyId: brightmoor, personId: newPerson } })).toBe(0)
   })
 })

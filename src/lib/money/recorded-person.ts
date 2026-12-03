@@ -54,21 +54,30 @@ export function listingAnswer(rows: { state: string; revokedAt: Date | null }[])
   return null
 }
 
-export function mayRecordFor(ties: PersonTies, personName: string): RecordedPerson {
+/**
+ * `firmName` is the firm whose bench and payroll the sentence is about. A
+ * client reads the award's refusal about its supplier's bench, so "your
+ * bench" would be wrong from that side; naming the firm reads right from
+ * both. Omitted, the sentence says "your", for callers not yet passing it.
+ */
+export function mayRecordFor(ties: PersonTies, personName: string, firmName?: string): RecordedPerson {
   if (ties.employee) return { ok: true, via: 'employee' }
   if (ties.listing === 'GRANTED') return { ok: true, via: 'listing' }
   if (ties.ownCompany) return { ok: true, via: 'ownCompany' }
   const no = (code: 'NO_RECORD_OF_PERSON' | 'AWAITING_HER_YES', says: string): RecordedPerson =>
     ({ ok: false, code, says, field: 'personId' })
+  const bench = firmName ? `${firmName}\u2019s bench` : 'your bench'
+  const benchOrPayroll = firmName ? `${firmName}\u2019s bench or payroll` : 'your bench or your payroll'
+  const inviteTo = firmName ? `invite them to ${firmName}\u2019s bench` : 'invite them to your bench'
   switch (ties.listing) {
     case 'INVITED':
-      return no('AWAITING_HER_YES', `${personName} has not said yes to your bench yet, and can be placed once that yes is on record.`)
+      return no('AWAITING_HER_YES', `${personName} has not said yes to ${bench} yet, and can be placed once that yes is on record.`)
     case 'DECLINED':
-      return no('AWAITING_HER_YES', `${personName} said no to your bench, and can be placed only after saying yes to a new invitation.`)
+      return no('AWAITING_HER_YES', `${personName} said no to ${bench}, and can be placed only after saying yes to a new invitation.`)
     case 'REVOKED':
-      return no('AWAITING_HER_YES', `${personName} left your bench, and can be placed only after saying yes to a new invitation.`)
+      return no('AWAITING_HER_YES', `${personName} left ${bench}, and can be placed only after saying yes to a new invitation.`)
     default:
-      return no('NO_RECORD_OF_PERSON', `${personName} is not on your bench or your payroll; invite them to your bench, and they can be placed once they say yes.`)
+      return no('NO_RECORD_OF_PERSON', `${personName} is not on ${benchOrPayroll}; ${inviteTo}, and they can be placed once they say yes.`)
   }
 }
 

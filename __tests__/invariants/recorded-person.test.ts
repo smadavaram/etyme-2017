@@ -54,6 +54,25 @@ describe('a person is placed only where she said yes (ruling, 2026-12-02)', () =
   })
 })
 
+describe('the refusal names the firm, so it reads right to a client at the award as well as to the firm itself', () => {
+  it('a person nobody at the firm knows is refused with the firm named, never "your bench"', () => {
+    const r = mayRecordFor(none, 'Rosa Amadi', 'Brightmoor')
+    expect(r.ok ? '' : r.says).toBe('Rosa Amadi is not on Brightmoor’s bench or payroll; invite them to Brightmoor’s bench, and they can be placed once they say yes.')
+  })
+
+  it('an unanswered invitation names the firm whose bench is waiting on her yes', () => {
+    const r = mayRecordFor({ ...none, listing: 'INVITED' }, 'Maya Patel', 'Brightmoor')
+    expect(r.ok ? '' : r.says).toBe('Maya Patel has not said yes to Brightmoor’s bench yet, and can be placed once that yes is on record.')
+  })
+
+  it('a no and a withdrawal name the firm too', () => {
+    const no = mayRecordFor({ ...none, listing: 'DECLINED' }, 'Maya Patel', 'Brightmoor')
+    const left = mayRecordFor({ ...none, listing: 'REVOKED' }, 'Maya Patel', 'Brightmoor')
+    expect(no.ok ? '' : no.says).toBe('Maya Patel said no to Brightmoor’s bench, and can be placed only after saying yes to a new invitation.')
+    expect(left.ok ? '' : left.says).toBe('Maya Patel left Brightmoor’s bench, and can be placed only after saying yes to a new invitation.')
+  })
+})
+
 describe('her answer on a firm’s bench, read off her listings there', () => {
   it('a live yes wins over an older listing she withdrew', () => {
     expect(listingAnswer([{ state: 'GRANTED', revokedAt: new Date() }, { state: 'GRANTED', revokedAt: null }])).toBe('GRANTED')

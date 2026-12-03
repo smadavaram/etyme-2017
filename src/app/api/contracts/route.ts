@@ -162,7 +162,8 @@ export async function POST(request: NextRequest) {
   // invitation she has not answered is not a link. Refused in a sentence
   // naming the missing step (`lib/money/recorded-person`).
   const ties = await tiesOf(String(companyId), String(personId))
-  const known = mayRecordFor(ties, person.name)
+  const firm = await prisma.company.findUnique({ where: { id: String(companyId) }, select: { name: true } })
+  const known = mayRecordFor(ties, person.name, firm?.name)
   if (!known.ok) {
     // Logged before the refusal leaves (`recordRefusal` waits for the row).
     await recordRefusal([String(personId)], {

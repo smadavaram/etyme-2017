@@ -221,6 +221,11 @@ describe('the buyer\u2019s own line on the order it raised', () => {
       data: { name: 'Northwind Grocers', slug: 'northwind-grocers', kind: 'CLIENT', currency: 'USD', claimedAt: null, listedById: co.cs },
     })
     await prisma.counterparty.create({ data: { companyId: co.cs, otherCompanyId: northwind.id, relationship: 'CLIENT' } })
+    // Omar said yes to Computer Systems' bench, so the person rule
+    // (`mayRecordFor`, which asks first) is met and the order rule is the
+    // one this test reads refusing.
+    const profile = await prisma.consultantProfile.upsert({ where: { personId: who.omar }, create: { personId: who.omar }, update: {} })
+    await prisma.benchListing.create({ data: { consultantId: profile.id, companyId: co.cs, tier: 'MARKETING', state: 'GRANTED' } })
     const start = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)
 
     as(CS)
