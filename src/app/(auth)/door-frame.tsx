@@ -14,9 +14,11 @@ import { CONTAINER, SECTION_Y, TYPE, CTA_PRIMARY } from '@/lib/public-site/grid'
  * padding as every public section, and the form as a card centered on
  * that container. The card's heading is on the grid's heading scale
  * (`doorHeading`) and its one filled button is the grid's pill
- * (`doorButton`). The card is centered on purpose, so its heading is not
- * marked as a section heading for the alignment check: the container,
- * the band and its padding are.
+ * (`doorButton`). The card sits centered on the container, and its
+ * title is never centered inside it (Pax, 2026-12-03): it starts on the
+ * card's own left edge, the same edge as every field, in the grid's
+ * heading scale. The card is marked `data-grid-card`, so the alignment
+ * check measures every title and field inside it against that edge.
  *
  * Under the card, from desktop width, the category and the home page's
  * four steps in the home page's own words, read from the one list the
@@ -34,8 +36,8 @@ export function DoorFrame({ children }: { children: React.ReactNode }) {
         <section data-public-section="door" className={`bg-etyme-canvas text-etyme-ink ${SECTION_Y}`}>
           <div data-grid-container="" className={CONTAINER}>
             <div className="mx-auto w-full min-w-0 max-w-md">
-              <div data-door-card="" className="rounded-2xl border border-etyme-rule bg-etyme-raised p-6 sm:p-8">
-                <div className="w-full min-w-0 max-w-md">
+              <div data-door-card="" data-grid-card="" className="rounded-2xl border border-etyme-rule bg-etyme-raised p-6 sm:p-8">
+                <div className="w-full min-w-0 max-w-md text-left">
                   {children}
                 </div>
               </div>
@@ -86,8 +88,11 @@ function DoorFooter() {
   )
 }
 
-/** A door page's title: the grid's heading scale, in the serif. */
-export const doorHeading = `font-serif text-etyme-ink ${TYPE.heading}`
+/**
+ * A door page's title: the grid's heading scale, in the serif, on the
+ * card's left edge with the fields. Never centered.
+ */
+export const doorHeading = `font-serif text-etyme-ink text-left ${TYPE.heading}`
 
 export const doorField =
   'w-full px-3.5 py-2.5 rounded-lg border border-etyme-rule bg-etyme-raised text-sm text-etyme-ink ' +

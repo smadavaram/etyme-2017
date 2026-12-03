@@ -478,6 +478,19 @@ describe('round two of the sign-up walk, said as the walk found it', () => {
     expect(read('src/app/(auth)/signup/form.tsx')).toContain("tab === 'candidate' && !claimToken ? PASSWORD_HINT_PERSON : PASSWORD_HINT_COMPANY")
   })
 
+  it('every door page title starts on the card\'s left edge with the fields, on the grid heading scale, never centered', () => {
+    const frame = read('src/app/(auth)/door-frame.tsx')
+    expect(frame).toContain('data-grid-card=""')
+    expect(frame).toContain('export const doorHeading = `font-serif text-etyme-ink text-left ${TYPE.heading}`')
+    for (const f of ['login/page.tsx', 'signup/page.tsx', 'signup/form.tsx', 'reset/page.tsx', 'reset/form.tsx', 'reset/[token]/page.tsx', 'reset/[token]/form.tsx', 'verify/[token]/page.tsx', 'sso/page.tsx', 'sso/finish.tsx']) {
+      const src = read(`src/app/(auth)/${f}`)
+      for (const h of src.match(/<h1 [^>]*>/g) ?? []) {
+        expect(h).toContain('doorHeading')
+        expect(h).not.toContain('text-center')
+      }
+    }
+  })
+
   it('a link with ?as=candidate opens the sign-up form on the candidate tab, and a supplier invitation keeps the company tab', () => {
     const page = read('src/app/(auth)/signup/page.tsx')
     expect(page).toContain("searchParams?.as === 'candidate' && !claimToken ? 'candidate' : 'company'")
