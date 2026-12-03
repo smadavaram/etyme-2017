@@ -8,6 +8,8 @@ import { writeCyclesFor } from '@/lib/contract-cycles'
 import { loadContractHolidays } from '@/lib/holidays'
 import { mayReplace, nextLineOnSameDocument } from '@/lib/replacement'
 import { ORDER_HEADER_SELECT } from '@/lib/money/order-terms'
+import { listingAnswer, mayRecordFor } from '@/lib/money/recorded-person'
+import { recordRefusal } from '@/lib/access-log'
 
 /**
  * POST /api/placements/:id/replace   { personId, from?, payRateCents? }
@@ -52,16 +54,36 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: { code: 'NOT_FOUND', message: 'That placement is not yours.' } }, { status: 404 })
   }
 
-  const [incoming, listing] = await Promise.all([
+  // No placement without the person's own yes (decision 151, 2026-12-02):
+  // the firm employs her, she said yes to its bench and has not withdrawn
+  // it, or she is the firm. One reader decides (`mayRecordFor`).
+  const [incoming, employee, listings, profile] = await Promise.all([
     prisma.person.findUnique({ where: { id: personId }, select: { id: true, name: true } }),
-    prisma.benchListing.findFirst({ where: { companyId: old.companyId, state: 'GRANTED', consultant: { personId } }, select: { id: true } }),
+    prisma.context.count({ where: { personId, companyId: old.companyId, type: 'EMPLOYEE', revokedAt: null }, take: 1 }),
+    prisma.benchListing.findMany({ where: { companyId: old.companyId, consultant: { personId } }, select: { state: true, revokedAt: true } }),
+    prisma.consultantProfile.findUnique({ where: { personId }, select: { ownCompanyId: true } }),
   ])
   if (!incoming) return NextResponse.json({ error: { code: 'NOT_FOUND', message: 'That person is not here.' } }, { status: 404 })
+
+  const herYes = mayRecordFor(
+    { employee: employee > 0, listing: listingAnswer(listings), ownCompany: profile?.ownCompanyId === old.companyId },
+    incoming.name
+  )
+  if (!herYes.ok && incoming.id !== old.personId) {
+    // Logged before the refusal leaves (`recordRefusal` waits for the row).
+    await recordRefusal([incoming.id], {
+      actorPersonId: caller.person.id,
+      actorCompanyId: old.companyId,
+      action: 'CONTRACT_VIEW',
+      reason: `Refused replacing ${old.person.name} with ${incoming.name}: ${herYes.says}`,
+    })
+    return NextResponse.json({ error: { code: herYes.code, message: herYes.says, field: herYes.field } }, { status: 409 })
+  }
 
   const verdict = mayReplace({
     state: old.state, startDate: old.startDate, endDate: old.endDate, from, now: new Date(),
     outgoingName: old.person.name, incomingName: incoming.name,
-    samePerson: incoming.id === old.personId, incomingOnBench: Boolean(listing),
+    samePerson: incoming.id === old.personId, incomingOnBench: herYes.ok,
   })
   if (!verdict.ok) return NextResponse.json({ error: { code: verdict.code, message: verdict.message } }, { status: 409 })
 
