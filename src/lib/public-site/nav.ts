@@ -10,7 +10,12 @@
  * carried that the footer did not — the demo and About — is on the
  * footer's one row now (`FOOTER_LINKS`). The four steps stay reachable
  * through Documentation, whose home is the four steps in order, and Sign
- * up stays in the band on every page. What follows is the history of the
+ * up stays in the band on every page.
+ *
+ * SUPERSEDED IN PART by Sharath's ruling of 2026-12-02 (ruling 2, record
+ * 152): the header carries one tab, Learn AI (`HEADER.learnAi`), on every
+ * public page at every width, signed out and signed in. Sign in stays the
+ * header's only button; no menu returns. What follows is the history of the
  * sheet, kept so nobody rebuilds it from an older drawing.
  *
  * ── The menu tells one story in four steps. Decided 2026-10-15 ───────
@@ -78,12 +83,13 @@ export const ADDRESS = {
 
 /** Every href the header and the footer draw, for the test. */
 export function everyFrameLink(): string[] {
-  return [HEADER.signIn.href, ...FOOTER.flatMap((g) => g.links.map((l) => l.href))]
+  return [HEADER.learnAi.href, HEADER.signIn.href, ...FOOTER.flatMap((g) => g.links.map((l) => l.href))]
 }
 
 /** Every word the header and the footer show. */
 export function frameCopy(): string[] {
   return [
+    HEADER.learnAi.t,
     HEADER.signIn.t,
     ...FOOTER.flatMap((g) => [g.heading, ...g.links.map((l) => l.label), g.note ?? '']),
   ].filter(Boolean)
@@ -91,8 +97,8 @@ export function frameCopy(): string[] {
 
 /**
  * Every label on something a reader presses in the header, for the guard
- * that refuses a button promising an account. The header is the logo and
- * Sign in (2026-10-19).
+ * that refuses a button promising an account. The header's only button is
+ * Sign in (2026-10-19); Learn AI is a tab, not a button (2026-12-02).
  */
 export function frameButtons(): string[] {
   return [HEADER.signIn.t]
@@ -100,9 +106,12 @@ export function frameButtons(): string[] {
 
 /**
  * The header, as the founder decided it on 2026-10-19 ("it can be on the
- * footer"): the logo and Sign in, at every width. Read by the test, so
- * the header cannot grow a menu or a second button again.
+ * footer"): the logo and Sign in, at every width; since Sharath's ruling
+ * of 2026-12-02, which supersedes "nothing else", also the Learn AI tab.
+ * Read by the test, so the header cannot grow a menu or a second button.
  */
 export const HEADER = {
   signIn: { t: 'Sign in', href: '/login' },
+  /** Sharath, 2026-12-02 ruling 2: one tab, Learn AI, on every public page, signed out and signed in. */
+  learnAi: { t: 'Learn AI', href: '/learnai' },
 } as const

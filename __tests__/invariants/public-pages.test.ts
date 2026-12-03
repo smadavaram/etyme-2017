@@ -607,8 +607,9 @@ describe('One header and footer on every new page', () => {
     // The founder's drawing of 2026-10-15 put the four steps on a sheet
     // behind a menu icon; on 2026-10-19 the icon and the sheet left ("Even
     // the menu has very [little] value, it can be on the footer"). One
-    // header, drawn by one component, on every page: the logo and Sign in.
-    expect(HEADER).toEqual({ signIn: { t: 'Sign in', href: '/login' } })
+    // header, drawn by one component, on every page: the logo and Sign in,
+    // and since Sharath's ruling of 2026-12-02 (record 152) the Learn AI tab.
+    expect(HEADER).toEqual({ signIn: { t: 'Sign in', href: '/login' }, learnAi: { t: 'Learn AI', href: '/learnai' } })
     // No feature names, no roles, no second way in.
     expect(frameCopy().join(' ')).not.toMatch(/Platform|Solutions|How It Works|By team|Explore the Live Demo|Governance|The chain/)
     // The footer, one row on every page since 2026-10-15, carries what the
@@ -639,7 +640,8 @@ describe('One header and footer on every new page', () => {
     // middle of one (2026-09-30).
     for (const h of everyFrameLink()) {
       expect(h, h).not.toContain('#')
-      expect(pageAt(h) !== null || ['/signup', '/demo', '/login', '/'].includes(h), h).toBe(true)
+      // /learnai is the course door's own page (Learn AI tab, 2026-12-02), not a registered marketing page.
+      expect(pageAt(h) !== null || ['/signup', '/demo', '/login', '/'].includes(h) || (h === '/learnai' && existsSync(join(ROOT, 'src/app/(site)/learnai/page.tsx'))), h).toBe(true)
     }
     expect(read('src/app/page.tsx')).not.toContain('const DESKS')
   })
@@ -688,7 +690,7 @@ describe('One header and footer on every new page', () => {
   })
 
   it('every link in the header and footer goes to a registered public page, the demo, sign-in or a section of the home page', () => {
-    const routes = new Set([...PUBLIC_PAGES.map((p) => p.route), '/login', '/signup'])
+    const routes = new Set([...PUBLIC_PAGES.map((p) => p.route), '/login', '/signup', '/learnai'])
     const home = read('src/app/page.tsx')
     for (const href of everyFrameLink()) {
       const path = href.split('#')[0]

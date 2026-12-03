@@ -61,10 +61,12 @@ describe('The home page carries exactly one LearnAI section, right after Ask Ety
     expect([...at].sort((a, b) => a - b)).toEqual(at)
   })
 
-  it('no other section of the home page pitches the course', () => {
-    const rest = text(HTML.slice(0, LEARN_AT) + HTML.slice(LEARN_AT + LEARN_HTML.length))
+  it('no other section of the home page pitches the course; the header’s Learn AI tab is a tab on every page, not a section', () => {
+    // The shared header carries the Learn AI tab since Sharath's ruling of 2026-12-02 (record 152).
+    const outside = (HTML.slice(0, LEARN_AT) + HTML.slice(LEARN_AT + LEARN_HTML.length)).replace(/<header[\s\S]*?<\/header>/, '')
+    const rest = text(outside)
     expect(rest).not.toMatch(/learn ?ai|the course|syllabus|AI from Zero|lesson/i)
-    expect(HTML.slice(0, LEARN_AT) + HTML.slice(LEARN_AT + LEARN_HTML.length)).not.toContain('/learnai')
+    expect(outside).not.toContain('/learnai')
   })
 })
 

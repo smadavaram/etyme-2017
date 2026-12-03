@@ -22,6 +22,10 @@ import { CloseBand } from './close-band'
  * drawn from 760 wide. Every other page passes neither and its header is
  * exactly as it was.
  *
+ * SUPERSEDED IN PART by Sharath's ruling of 2026-12-02 (ruling 2, record
+ * 152): every page's header also carries the Learn AI tab, at every
+ * width, drawn as the in-page links are. Sign in stays the only button.
+ *
  * Links are plain anchors on purpose: every page here is a
  * server-rendered document that works with JavaScript off.
  */
@@ -33,6 +37,8 @@ const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:rin
 
 /** The tap target for Sign in, the one thing on the right of the header: 44 pixels tall. */
 const TAP = 'inline-flex h-11 items-center justify-center rounded-lg'
+/** A header tab: the in-page links and Learn AI, one treatment. */
+const TAB = `${TAP} whitespace-nowrap px-2.5 text-sm font-medium text-etyme-muted transition-colors hover:text-etyme-ink ${FOCUS}`
 
 /**
  * The header stays on screen as the page scrolls (2026-09-28). `sticky`
@@ -54,20 +60,24 @@ export function SiteHeader({ button, links }: { button?: { t: string; href: stri
           <EtymeLogo size="md" />
         </a>
 
-        {links && (
-          // The home page's four in-page links (the founder's reference page,
-          // 2026-11-13), from 760 wide only: on a phone the header stays the
-          // wordmark, Sign in and Start free.
-          <div data-header-links="" className="ml-auto hidden items-center gap-x-1 min-[760px]:flex">
-            {links.map((l) => (
-              <a key={l.href} href={l.href} className={`${TAP} whitespace-nowrap px-2.5 text-sm font-medium text-etyme-muted transition-colors hover:text-etyme-ink ${FOCUS}`}>
-                {l.t}
-              </a>
-            ))}
-          </div>
-        )}
+        {/* The home page's four in-page links (2026-11-13), from 760 wide
+            only, then Learn AI (Sharath, 2026-12-02 ruling 2), drawn as one
+            more tab on every page at every width, phones included,
+            signed out and signed in. */}
+        <div data-header-links="" className="ml-auto flex items-center gap-x-1">
+          {[...(links ?? []), HEADER.learnAi].map((l) => (
+            <a
+              key={l.href}
+              href={l.href}
+              data-header-tab={l.href === HEADER.learnAi.href ? 'learnai' : undefined}
+              className={`${TAB} ${l.href === HEADER.learnAi.href ? '' : 'max-[759px]:hidden'}`}
+            >
+              {l.t}
+            </a>
+          ))}
+        </div>
 
-        <div className="ml-auto flex items-center">
+        <div className="flex items-center">
           <a
             href={HEADER.signIn.href}
             className={`${TAP} whitespace-nowrap px-3 text-sm font-medium text-etyme-muted transition-colors

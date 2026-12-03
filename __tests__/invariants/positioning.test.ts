@@ -1558,7 +1558,8 @@ describe('The header reads as an enterprise product, not a job board', () => {
     // contents, not a menu of feature names or roles.
     expect(PAGE).toContain('<SiteHeader button={START_FREE} links={HOME_NAV} />')
     for (const l of HOME_NAV) expect(l.href, l.t).toMatch(/^#/)
-    expect(Object.keys(HEADER)).toEqual(['signIn'])
+    // Sign in, and the Learn AI tab since Sharath's ruling of 2026-12-02 (record 152).
+    expect(Object.keys(HEADER)).toEqual(['signIn', 'learnAi'])
     expect(FRAME_SRC).not.toContain('<details')
     expect(STEPS.map((s) => s.name)).toEqual(['Job', 'Submissions', 'Timesheets', 'Invoices'])
     expect(frameCopy().join(' ')).not.toMatch(/\b(?:Platform|Solutions|How It Works)\b/)
@@ -2678,12 +2679,15 @@ describe('The header stays, and one scroll lands on one band', () => {
     const nav = header.match(/<nav\s+aria-label="Main"\s+className="([^"]+)"/)![1]
     expect(nav).not.toMatch(/flex-wrap/)
     expect(header).not.toMatch(/<details|<summary|SheetCloser|HEADER\.menu/)
-    // Two links on every page; the home page's Start free is the third,
-    // drawn only from the button it passes (2026-11-13), and its four
-    // in-page links only from the links it passes, from 760 wide.
-    const own = header.replace(/\{button && \([\s\S]*?\n {10}\)\}/, '').replace(/\{links && \([\s\S]*?\n {8}\)\}/, '')
-    expect((own.match(/<a\s/g) ?? []).length, 'the logo and Sign in').toBe(2)
-    expect(header).toContain('hidden items-center gap-x-1 min-[760px]:flex')
+    // Three links on every page: the logo, the tab row (Learn AI on every
+    // page since Sharath's ruling of 2026-12-02, record 152; the home
+    // page's four in-page links, from 760 wide, drawn from the same row)
+    // and Sign in; the home page's Start free is drawn only from the
+    // button it passes (2026-11-13).
+    const own = header.replace(/\{button && \([\s\S]*?\n {10}\)\}/, '')
+    expect((own.match(/<a\s/g) ?? []).length, 'the logo, the tab row and Sign in').toBe(3)
+    expect(header).toContain("[...(links ?? []), HEADER.learnAi]")
+    expect(header).toContain("'max-[759px]:hidden'")
   })
   it('a reader who stops within a third of a screen of the next band glides to it, and anywhere else nothing moves', () => {
     // The home page at 390 by 844, as measured: the hero, the steps, the

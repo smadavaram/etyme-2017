@@ -18,6 +18,8 @@
 
 import { START_FREE, HERO, ROLES, ASK, GUARANTEE, PRICE } from '@/lib/public-site/home-page-words'
 import { describe, it, expect } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { SiteHeader } from '@/lib/public-site/frame'
 import { readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import {
@@ -96,27 +98,26 @@ describe('One ladder, named once', () => {
     expect(read('src/lib/public-site/company-page.tsx')).toContain("b.id === 'ask'")
   })
 
-  it('no public page links to the audit, and the header is the logo and Sign in, with Start free on the home page alone', () => {
-    // The header: two things at every width since 2026-10-19, when the
-    // menu icon and its sheet left (founder: "Even the menu has very
-    // [little] value, it can be on the footer"). No menu, and no filled
-    // button but the one a page passes: since the founder's brief of
-    // 2026-11-13 the home page passes Start free, and no other page does.
+  it('no public page links to the audit, and the header is the logo, the Learn AI tab and Sign in, with Start free on the home page alone', () => {
+    // The header: the logo and Sign in at every width since 2026-10-19,
+    // when the menu icon and its sheet left (founder: "Even the menu has
+    // very [little] value, it can be on the footer"). Sharath's ruling of
+    // 2026-12-02 (ruling 2, record 152) supersedes "nothing else": one tab,
+    // Learn AI, on every page. Still no menu, and no filled button but the
+    // one a page passes: the home page passes Start free, no other page does.
     const whole = FRAME.slice(FRAME.indexOf('export function SiteHeader'), FRAME.indexOf('</header>'))
-    // The home page's Start free and its four in-page links (2026-11-13)
-    // are drawn only from what it passes; read the header without them.
-    const header = whole.replace(/\{button && \([\s\S]*?\n {10}\)\}/, '').replace(/\{links && \([\s\S]*?\n {8}\)\}/, '')
+    // The home page's Start free is drawn only from what it passes; read the header without it.
+    const header = whole.replace(/\{button && \([\s\S]*?\n {10}\)\}/, '')
     expect(whole).toContain('{button && (')
-    expect(whole).toContain('{links && (')
     expect(header).not.toContain('{button.t}')
     expect(header).toContain('<EtymeLogo')
     expect(header).toContain('href={HEADER.signIn.href}')
-    expect(HEADER).toEqual({ signIn: { t: 'Sign in', href: '/login' } })
+    expect(HEADER).toEqual({ signIn: { t: 'Sign in', href: '/login' }, learnAi: { t: 'Learn AI', href: '/learnai' } })
     expect(header).not.toMatch(/<details|<summary|aria-label=\{HEADER\.menu\}|>Menu</)
     expect(header).not.toContain('CountedLink')
     expect(header).not.toContain('bg-etyme-action')
-    // One 44-pixel tap target for Sign in, at every width: no breakpoint
-    // hides it or swaps the header for another.
+    // One 44-pixel tap target for Sign in, at every width, and one shared
+    // treatment for the tabs: no breakpoint hides Sign in or Learn AI.
     expect(FRAME).toMatch(/const TAP = '[^']*\bh-11\b/)
     expect(header.match(/\$\{TAP\}/g)).toHaveLength(1)
     expect(header).not.toMatch(/\b(?:sm|md|lg|xl):(?:hidden|flex|inline)\b/)
@@ -150,6 +151,36 @@ describe('One ladder, named once', () => {
     expect(read('src/app/demo/page.tsx')).not.toMatch(/GET_THE_AUDIT|\/census/)
   })
 
+
+  it('the header shows Learn AI linking to /learnai on every public page, signed out and signed in', () => {
+    // The header reads no session: the same tab is drawn whoever reads it.
+    const whole = FRAME.slice(FRAME.indexOf('export function SiteHeader'), FRAME.indexOf('</header>'))
+    expect(whole).not.toMatch(/getServerSession|useSession|session/i)
+    for (const props of [{}, { links: [{ t: 'Price', href: '#price' }] }, { button: { t: 'Start free', href: '/signup' } }]) {
+      const html = renderToStaticMarkup(SiteHeader(props))
+      expect(html).toMatch(/<a[^>]*href="\/learnai"[^>]*>Learn AI<\/a>/)
+    }
+    expect(everyFrameLink()).toContain('/learnai')
+    expect(frameCopy()).toContain('Learn AI')
+  })
+
+  it('Learn AI in the header is drawn with the same treatment as the other header tabs, and stays on phones where the in-page links fold away', () => {
+    const html = renderToStaticMarkup(SiteHeader({ links: [{ t: 'Price', href: '#price' }] }))
+    const cls = (href: string) => (html.match(new RegExp(`<a[^>]*href="${href}"[^>]*class="([^"]*)"`)) ?? html.match(new RegExp(`<a[^>]*class="([^"]*)"[^>]*href="${href}"`)))![1]
+    const tab = cls('#price').replace(/\s*max-\[759px\]:hidden/, '').trim()
+    expect(cls('/learnai').trim()).toBe(tab)
+    // The tab row itself is never hidden: Learn AI shows at phone width.
+    expect(html).toMatch(/data-header-links=""[^>]*class="ml-auto flex items-center/)
+    expect(cls('/learnai')).not.toMatch(/hidden/)
+    expect(cls('#price')).toContain('max-[759px]:hidden')
+  })
+
+  it('Learn AI is a tab, not a button: the header’s only button is still Sign in', () => {
+    expect(frameButtons()).toEqual(['Sign in'])
+    const html = renderToStaticMarkup(SiteHeader({}))
+    const learn = html.match(/<a[^>]*href="\/learnai"[^>]*>/)![0]
+    expect(learn).not.toMatch(/bg-etyme-action|data-header-button/)
+  })
   it('every public page ends in the same ways forward: see it, ask a person; the home page in its own last call, Start free or an email to a person', () => {
     // The frame draws the close before the footer, with no switch to
     // leave it off, and every documentation and company page is drawn in

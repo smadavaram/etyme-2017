@@ -282,7 +282,8 @@ describe('No link lands in the middle of another page', () => {
         expect(path, `${route} links to the census`).not.toBe('/census')
         expect(replacementFor(path), `${route} links to ${path}, an old address`).toBeNull()
         expect(foldedInto(path), `${route} links to ${path}, a folded product page`).toBeNull()
-        expect(pageAt(path) !== null || own || ['/login', '/demo'].includes(path), `${route} links to ${h}`).toBe(true)
+        // /learnai is the header's Learn AI tab on every page (Sharath, 2026-12-02, record 152), the course door's own page.
+        expect(pageAt(path) !== null || own || ['/login', '/demo', '/learnai'].includes(path), `${route} links to ${h}`).toBe(true)
       }
     }
   })
