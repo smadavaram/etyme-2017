@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { EtymeLogo } from '@/components/logo'
-import { FooterRow } from './frame'
+import { SiteHeader, FooterRow } from './frame'
 import { CONTAINER, SECTION_Y, TYPE, SERIF, CTA_PRIMARY, CTA_ROW } from './grid'
 
 /**
@@ -29,13 +28,7 @@ export function TokenPageFrame({
 }) {
   return (
     <div className="min-h-screen bg-etyme-canvas text-etyme-ink">
-      <header className="border-b border-etyme-rule">
-        <div data-grid-container="" className={`${CONTAINER} flex h-[69px] items-center`}>
-          <a href="/" aria-label="Etyme — home" className="rounded-md">
-            <EtymeLogo size="md" />
-          </a>
-        </div>
-      </header>
+      <SiteHeader />
       <main>
         <section data-public-section="token-page" className={SECTION_Y}>
           <div data-grid-container="" className={CONTAINER}>
