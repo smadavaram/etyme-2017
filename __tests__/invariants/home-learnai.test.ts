@@ -106,9 +106,9 @@ describe('"What are you?" on the home page routes into the live course', () => {
     for (const a of DOOR_ANSWERS) expect(LEARN, a.label).toContain(`${a.label} ${a.line}`)
   })
 
-  it('while the course site is on, each answer links to its live track’s page', () => {
+  it('while the course site is on, each answer links to its live track’s page, and a recruiter to the recruiter page first', () => {
     const html = renderToStaticMarkup(createElement(HomeLearnAI, { entry: { base: '/learn', live: ['kids', 'entry', 'non-it', 'it-upgrade'] } }))
-    for (const a of DOOR_ANSWERS) expect(html, a.label).toContain(`href="/learn/tapin/${a.trackKey}" data-answer="${a.label}"`)
+    for (const a of DOOR_ANSWERS) expect(html, a.label).toContain(`href="/learn/tapin/${a.label === 'Recruiter' ? 'recruiters' : a.trackKey}" data-answer="${a.label}"`)
   })
 
   it('while the course site is off, or a track is not live, the answer goes to the door’s own question, never a dead link', () => {

@@ -35,7 +35,7 @@ describe('the /learnai door opens into the course', () => {
   it('each answer links to its own track’s address', () => {
     expect(courseTrackHref('/learn', 'Worker', false)).toBe('/learn/tapin/non-it')
     expect(courseTrackHref('/learn', 'Worker', true)).toBe('/learn/tapin/it-upgrade')
-    expect(courseTrackHref('/learn', 'Recruiter', false)).toBe('/learn/tapin/entry')
+    expect(courseTrackHref('/learn', 'Recruiter', false)).toBe('/learn/tapin/recruiters')
     expect(courseTrackHref('/learn', 'Fresher', false)).toBe('/learn/tapin/entry')
     expect(courseTrackHref('/learn', 'Kid', false)).toBe('/learn/tapin/kids')
   })

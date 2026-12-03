@@ -87,7 +87,9 @@ export function trackKeyFor(who: DoorLabel, inIT: boolean): TrackKey {
  * today, the training subdomain once it shares the session.
  */
 export function courseTrackHref(base: string, who: DoorLabel, inIT: boolean): string {
-  return `${base.replace(/\/$/, '')}/${COURSE_TENANT_SLUG}/${trackKeyFor(who, inIT)}`
+  // A recruiter opens the recruiter page first (course QA item 25), which leads on to Entry Level.
+  const tail = who === 'Recruiter' ? 'recruiters' : trackKeyFor(who, inIT)
+  return `${base.replace(/\/$/, '')}/${COURSE_TENANT_SLUG}/${tail}`
 }
 
 /**
