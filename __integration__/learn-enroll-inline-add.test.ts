@@ -19,13 +19,13 @@ beforeAll(async () => {
 }, 600_000)
 
 describe('Learn manage takes a consultant just added from the enroll picker', () => {
-  it('a consultant added inline, with nobody emailed, can be enrolled on a course and the enrollment saves', async () => {
+  it('a consultant added inline is sent the bench invitation and can be enrolled on a course and the enrollment saves', async () => {
     as(OWNER)
     const added = await json(await addConsultant(req('POST', '/api/consultants', { name: 'Isolde Farrowmere', email: 'isolde.farrowmere@inline.example', forPlacement: true }) as any))
     expect(added.status, JSON.stringify(added.body)).toBe(201)
     const personId = added.body.data.consultant.personId as string
     expect(added.body.data.listing.status).not.toBe('GRANTED')
-    // The letter is held: the route answers on its forPlacement path, which sends nothing.
+    // The bench invitation is sent (decision 151: consent first); trainable() includes an invited person.
     expect(added.body.data.forPlacement).toBe(true)
     const course = await json(await addCourse(req('POST', '/api/training', { title: 'Sterile processing refresher', category: 'TECH', duration: 16 }) as any))
     expect(course.status, JSON.stringify(course.body)).toBe(201)

@@ -576,7 +576,7 @@ export function Courses() {
                 </optgroup>
               )}
             </select>
-            {/* Added with forPlacement: nobody is emailed. Re-read, then she is chosen. */}
+            {/* Added with forPlacement: her bench invitation is sent (consent first, decision 151); invited, she can be enrolled. Re-read, then she is chosen. */}
             <InlineAdd field="CONSULTANT" permissions={perms} onAdded={async (m) => { await load(); setEnroll((e) => ({ ...e, personId: m.id })) }} />
           </label>
           <label>
