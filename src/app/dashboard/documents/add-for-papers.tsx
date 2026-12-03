@@ -21,7 +21,7 @@ export function AddForPapers({ picker, permissions, onSays }: {
   // files the petition or the request underneath.
   return (
     <span className="self-center" onSubmit={(e) => e.stopPropagation()}>
-    <InlineAdd
+    <InlineAdd purpose={picker === 'PETITION' ? 'PETITION' : 'DOCUMENTS'}
       field="CONSULTANT"
       permissions={permissions}
       allowed

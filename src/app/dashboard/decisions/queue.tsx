@@ -240,7 +240,7 @@ function OpenDecisionForm({ data, onOpened }: { data: QueueData; onOpened: () =>
             )}
             {mayAddPerson && (
               <div className="mt-2">
-                <InlineAdd field="CONSULTANT" permissions={permissions ?? []} allowed={mayAddPerson}
+                <InlineAdd field="CONSULTANT" purpose="LINK" permissions={permissions ?? []} allowed={mayAddPerson}
                   onAdded={() => setPersonSays(personAddedSays(mailLeaves))} />
               </div>
             )}
