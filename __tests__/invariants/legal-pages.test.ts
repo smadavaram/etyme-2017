@@ -235,7 +235,8 @@ describe('The three legal pages are the text the founder approved, published who
   })
 
   it('a table scrolls sideways inside its own box on a phone, never the page, and its figures line up', () => {
-    expect(DOCUMENT).toContain('px-4')
+    // The page sits on the one public grid, whose container carries the phone gutter.
+    expect(DOCUMENT).toContain('<PublicSection')
     expect(DOCUMENT).toMatch(/className="overflow-x-auto[^"]*"[\s\S]{0,40}<table className="[^"]*tabular-nums/)
     // The text column is about seventy characters.
     expect(DOCUMENT).toContain("const MEASURE = 'max-w-[70ch]'")
@@ -253,8 +254,8 @@ describe('The three legal pages are the text the founder approved, published who
         expect(src, `${key} draws ${markup} of its own`).not.toContain(markup)
       }
     }
-    expect(DOCUMENT).toContain('<SiteHeader />')
-    expect(DOCUMENT).toContain('<SiteFooter />')
+    // The shared frame draws the shared header and footer.
+    expect(DOCUMENT).toContain('<SiteFrame>')
     // The row of links between the three.
     expect(DOCUMENT).toContain('aria-label="Legal documents"')
     expect(LEGAL_PAGES.map((p) => p.href)).toEqual(['/privacy', '/terms', '/dpa'])
@@ -275,7 +276,8 @@ describe('The three legal pages are the text the founder approved, published who
     for (const line of CENSUS_SUMMARY) expect(ids, line.ask).toContain(line.href.slice(1))
     const census = read('src/app/legal/census-document.tsx')
     expect(census).toContain('DRAFT_BANNER.headline')
-    expect(census).toContain('<SiteFooter />')
+    expect(census).toContain('<SiteFrame>')
+    expect(census).toContain('<PublicSection')
   })
 })
 

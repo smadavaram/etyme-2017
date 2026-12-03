@@ -1,4 +1,5 @@
-import { SiteHeader, SiteFooter } from '@/lib/public-site/frame'
+import { SiteFrame } from '@/lib/public-site/frame'
+import { PublicSection } from '@/lib/public-site/public-section'
 import { LEGAL_PAGES, legalPage, oldAnchorsFor, type LegalKey } from '@/lib/legal/documents'
 import type { Block, Line } from '@/lib/legal/parse'
 
@@ -155,12 +156,17 @@ function BlockView({ block, docKey }: { block: Block; docKey: LegalKey }) {
 export function LegalDocument({ docKey }: { docKey: LegalKey }) {
   const doc = legalPage(docKey)
 
+  // On the one public grid (Item 0): the page container and the title
+  // sit on the grid's lines; the reading column stays about seventy
+  // characters and starts on the grid's left line.
   return (
-    <div className="min-h-screen bg-etyme-canvas text-etyme-ink">
-      <SiteHeader />
-      <main className="px-4 py-8 sm:py-12">
-        <article className="mx-auto max-w-[46rem]">
-          <nav aria-label="Legal documents" className="flex flex-wrap gap-x-5 gap-y-2">
+    <SiteFrame>
+      <PublicSection
+        id="legal-document"
+        level={1}
+        heading={doc.title}
+        above={
+          <nav aria-label="Legal documents" className="mb-6 flex flex-wrap gap-x-5 gap-y-2">
             {LEGAL_PAGES.map((p) => (
               <a
                 key={p.key}
@@ -176,11 +182,9 @@ export function LegalDocument({ docKey }: { docKey: LegalKey }) {
               </a>
             ))}
           </nav>
-
-          <header className="mt-6">
-            <h1 className="headline-serif text-[34px] leading-[1.05] [text-wrap:balance] sm:text-[40px]">
-              {doc.title}
-            </h1>
+        }
+      >
+        <article className="max-w-[46rem]">
             <dl className="mt-4 space-y-1 text-[13px] text-etyme-muted tabular-nums">
               {doc.dates.map((d) => (
                 <div key={d.label}>
@@ -191,8 +195,6 @@ export function LegalDocument({ docKey }: { docKey: LegalKey }) {
                 </div>
               ))}
             </dl>
-          </header>
-
           <div className="mt-6 space-y-4">
             {doc.intro.map((b, i) => (
               <BlockView key={i} block={b} docKey={docKey} />
@@ -230,8 +232,7 @@ export function LegalDocument({ docKey }: { docKey: LegalKey }) {
             ))}
           </div>
         </article>
-      </main>
-      <SiteFooter />
-    </div>
+      </PublicSection>
+    </SiteFrame>
   )
 }
