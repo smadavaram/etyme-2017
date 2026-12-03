@@ -108,6 +108,7 @@ export function SiteHeader({ button, links }: { button?: { t: string; href: stri
  * the product pages and the doors draw (`./skeleton`), since 2026-10-15.
  */
 export function SiteFooter() {
+  // The analytics and the one row (`FooterRow`, exported apart for pages that count no visits).
   return <HomeFooter links={FOOTER_LINKS} />
 }
 
@@ -148,7 +149,12 @@ export function HomeFooter({ links }: { links: { t: string; href: string }[] }) 
   )
 }
 
-function FooterRow({ links }: { links: { t: string; href: string }[] }) {
+/**
+ * The footer's one row with no analytics: for pages that are not
+ * marketing pages (the sign-in doors), which must not count visits.
+ * SiteFooter is this row plus the analytics.
+ */
+export function FooterRow({ links = FOOTER_LINKS }: { links?: { t: string; href: string }[] } = {}) {
   return (
     <footer className="border-t border-etyme-rule">
       <div data-grid-container="" className={`${CONTAINER} py-8`}>
