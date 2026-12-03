@@ -7,7 +7,8 @@ import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import type { Route } from 'next'
 import { signIn, getProviders } from 'next-auth/react'
-import { EtymeLogo } from '@/components/logo'
+import { TokenPageFrame } from '@/lib/public-site/token-page-frame'
+import { CTA_PRIMARY, TYPE } from '@/lib/public-site/grid'
 import { claimLine, claimEyebrow, SET_PASSWORD, WORK_ACCOUNT, setPasswordHref, backToClaim, jobsWaiting } from './words'
 
 /**
@@ -84,135 +85,113 @@ export default function ClaimPage() {
     }
   }
 
+  if (loading) return <TokenPageFrame heading="Loading…" />
+  if (error && !claim) return (
+    <TokenPageFrame heading={error} lead="Ask whoever sent it to send you a fresh one." />
+  )
+  if (!claim) return <TokenPageFrame heading="Loading…" />
   return (
-    <main className="min-h-screen bg-etyme-canvas">
-      <div className="mx-auto max-w-[560px] px-6 py-16">
-        <EtymeLogo size="lg" />
+    <TokenPageFrame heading={claim.company} lead={claimLine(claim, claim.alreadyClaimed)}>
+      <div className="space-y-6">
+        <p className={`${TYPE.eyebrow} text-etyme-faint`}>{claimEyebrow(claim.invitedAs)}</p>
+        {claim.invitedAs !== 'CLIENT' && jobsWaiting(claim.rolesWaiting, claim.invitedBy) && (
+          <p className="max-w-[46ch] text-[16px] text-etyme-ink">
+            {jobsWaiting(claim.rolesWaiting, claim.invitedBy)}
+          </p>
+        )}
 
-        {loading && <p className="mt-10 text-[13px] text-etyme-muted">Loading…</p>}
+        {!claim.alreadyClaimed && claim.notReady && (
+          <div className="panel">
+            <p className="text-[13px] text-etyme-attention">{claim.notReady}</p>
+          </div>
+        )}
 
-        {!loading && error && !claim && (
-          <div className="panel mt-10">
-            <p className="text-[13px] text-etyme-attention">{error}</p>
-            <p className="mt-3 text-[12px] text-etyme-faint">
-              Ask whoever sent it to send you a fresh one.
+        {claim.alreadyClaimed && (
+          <div className="panel">
+            <p className="text-[13px] text-etyme-muted">
+              Somebody at {claim.company} has already taken this one.{' '}
+              <Link href="/login" className="underline">
+                Sign in
+              </Link>{' '}
+              and ask them to invite you.
             </p>
           </div>
         )}
 
-        {claim && (
-          <div className="mt-10 space-y-6">
-            <div>
-              <p className="eyebrow">{claimEyebrow(claim.invitedAs)}</p>
-              <h1 className="headline-serif mt-2 text-[34px] leading-[1.05]">
-                {claim.company}
-              </h1>
-              <p className="mt-3 max-w-[46ch] text-[15px] leading-relaxed text-etyme-muted">
-                {claimLine(claim, claim.alreadyClaimed)}
-              </p>
-              {claim.invitedAs !== 'CLIENT' && jobsWaiting(claim.rolesWaiting, claim.invitedBy) && (
-                <p className="mt-2 max-w-[46ch] text-[14px] text-etyme-ink">
-                  {jobsWaiting(claim.rolesWaiting, claim.invitedBy)}
-                </p>
-              )}
-            </div>
-
-            {!claim.alreadyClaimed && claim.notReady && (
-              <div className="panel">
-                <p className="text-[13px] text-etyme-attention">{claim.notReady}</p>
-              </div>
-            )}
-
-            {claim.alreadyClaimed && (
-              <div className="panel">
-                <p className="text-[13px] text-etyme-muted">
-                  Somebody at {claim.company} has already taken this one.{' '}
-                  <Link href="/login" className="underline">
-                    Sign in
-                  </Link>{' '}
-                  and ask them to invite you.
-                </p>
-              </div>
-            )}
-
-            {!claim.alreadyClaimed && !claim.notReady && !claim.signedInAs && (
-              <div className="space-y-3">
-                <Link
-                  href={setPasswordHref(token!) as Route}
-                  className="inline-flex items-center rounded-lg bg-etyme-action px-6 py-3
-                             text-[14px] font-semibold text-white"
-                >
-                  {SET_PASSWORD}
-                </Link>
-                {(work.microsoft || work.google) && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[13px] text-etyme-muted">{WORK_ACCOUNT}</span>
-                    {work.microsoft && (
-                      <button
-                        type="button"
-                        onClick={() => signIn('azure-ad', { callbackUrl: backToClaim(token!) })}
-                        className="btn-secondary text-[13px]"
-                      >
-                        Microsoft
-                      </button>
-                    )}
-                    {work.google && (
-                      <button
-                        type="button"
-                        onClick={() => signIn('google', { callbackUrl: backToClaim(token!) })}
-                        className="btn-secondary text-[13px]"
-                      >
-                        Google
-                      </button>
-                    )}
-                  </div>
+        {!claim.alreadyClaimed && !claim.notReady && !claim.signedInAs && (
+          <div className="space-y-3">
+            <Link
+              href={setPasswordHref(token!) as Route}
+              className={CTA_PRIMARY}
+            >
+              {SET_PASSWORD}
+            </Link>
+            {(work.microsoft || work.google) && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[13px] text-etyme-muted">{WORK_ACCOUNT}</span>
+                {work.microsoft && (
+                  <button
+                    type="button"
+                    onClick={() => signIn('azure-ad', { callbackUrl: backToClaim(token!) })}
+                    className="btn-secondary text-[13px]"
+                  >
+                    Microsoft
+                  </button>
                 )}
-                <p className="text-[12px] text-etyme-faint">
-                  Use {claim.invitedEmail}, or another address at the same company.
-                  A personal address cannot take a company account.
-                </p>
+                {work.google && (
+                  <button
+                    type="button"
+                    onClick={() => signIn('google', { callbackUrl: backToClaim(token!) })}
+                    className="btn-secondary text-[13px]"
+                  >
+                    Google
+                  </button>
+                )}
               </div>
             )}
-
-            {!claim.alreadyClaimed && !claim.notReady && claim.signedInAs && claim.mayClaim === false && (
-              <div className="panel">
-                <p className="text-[13px] text-etyme-attention">
-                  You are signed in as {claim.signedInAs}, and this was sent to{' '}
-                  {claim.invitedEmail}.
-                </p>
-                <p className="mt-2 text-[12px] text-etyme-muted">
-                  Sign in with that address, or with another one at {claim.company}.
-                </p>
-              </div>
-            )}
-
-            {!claim.alreadyClaimed && !claim.notReady && claim.mayClaim && (
-              <div className="space-y-3">
-                <button
-                  onClick={take}
-                  disabled={busy}
-                  className="rounded-lg bg-etyme-action px-6 py-3 text-[14px] font-semibold
-                             text-white disabled:opacity-40"
-                >
-                  {busy ? 'Setting up…' : `Take ${claim.company}`}
-                </button>
-                <p className="text-[12px] text-etyme-faint">
-                  Signed in as {claim.signedInAs}. You get the owner's seat and can add
-                  colleagues afterwards.
-                </p>
-              </div>
-            )}
-
-            {error && <p className="text-[13px] text-etyme-attention">{error}</p>}
-
-            <p className="border-t border-etyme-rule pt-5 text-[12px] leading-relaxed text-etyme-faint">
-              Your bench, your rates and your client relationships stay yours. They are
-              not shared with other suppliers, and you can export everything whenever you
-              want.
+            <p className="text-[12px] text-etyme-faint">
+              Use {claim.invitedEmail}, or another address at the same company.
+              A personal address cannot take a company account.
             </p>
           </div>
         )}
+
+        {!claim.alreadyClaimed && !claim.notReady && claim.signedInAs && claim.mayClaim === false && (
+          <div className="panel">
+            <p className="text-[13px] text-etyme-attention">
+              You are signed in as {claim.signedInAs}, and this was sent to{' '}
+              {claim.invitedEmail}.
+            </p>
+            <p className="mt-2 text-[12px] text-etyme-muted">
+              Sign in with that address, or with another one at {claim.company}.
+            </p>
+          </div>
+        )}
+
+        {!claim.alreadyClaimed && !claim.notReady && claim.mayClaim && (
+          <div className="space-y-3">
+            <button
+              onClick={take}
+              disabled={busy}
+              className={`${CTA_PRIMARY} disabled:opacity-40`}
+            >
+              {busy ? 'Setting up…' : `Take ${claim.company}`}
+            </button>
+            <p className="text-[12px] text-etyme-faint">
+              Signed in as {claim.signedInAs}. You get the owner's seat and can add
+              colleagues afterwards.
+            </p>
+          </div>
+        )}
+
+        {error && <p className="text-[13px] text-etyme-attention">{error}</p>}
+
+        <p className="border-t border-etyme-rule pt-5 text-[12px] leading-relaxed text-etyme-faint">
+          Your bench, your rates and your client relationships stay yours. They are
+          not shared with other suppliers, and you can export everything whenever you
+          want.
+        </p>
       </div>
-    </main>
+    </TokenPageFrame>
   )
 }

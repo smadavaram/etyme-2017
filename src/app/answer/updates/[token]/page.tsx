@@ -1,7 +1,8 @@
 'use client'
 
 import { readJson } from '@/lib/read-response'
-import { EtymeLogo } from '@/components/logo'
+import { TokenPageFrame } from '@/lib/public-site/token-page-frame'
+import { CTA_PRIMARY } from '@/lib/public-site/grid'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
@@ -38,37 +39,23 @@ export default function UpdatesLinkPage() {
     } catch (err: any) { setClosed(err.message) } finally { setBusy(false) }
   }
 
+  if (closed) return <TokenPageFrame heading={closed} />
+  if (!purpose) return <TokenPageFrame heading="Loading…" />
+  if (done) return <TokenPageFrame heading="Done" lead={done} />
+  if (purpose === 'STOP') return (
+    <TokenPageFrame
+      heading="Stop updates?"
+      lead="No firm will send you updates until you say yes again. Messages about work already agreed, such as timesheets, still reach you."
+    >
+      <button type="button" onClick={press} disabled={busy} className={`${CTA_PRIMARY} disabled:opacity-50`}>{busy ? 'Saving…' : 'Stop updates'}</button>
+    </TokenPageFrame>
+  )
   return (
-    <main className="mx-auto flex min-h-screen max-w-[34rem] flex-col justify-center px-6 py-16">
-      <EtymeLogo />
-      <div className="panel mt-8">
-        {closed && <p className="text-[14px] text-etyme-attention">{closed}</p>}
-        {!closed && !purpose && <p className="text-[13px] text-etyme-muted">Loading…</p>}
-        {!closed && purpose && done && (
-          <>
-            <h1 className="headline-serif text-[27px]">Done</h1>
-            <p className="mt-2 text-[14px]">{done}</p>
-          </>
-        )}
-        {!closed && purpose === 'STOP' && !done && (
-          <>
-            <h1 className="headline-serif text-[27px]">Stop updates?</h1>
-            <p className="mt-3 text-[14px] text-etyme-muted">
-              No firm will send you updates until you say yes again. Messages about work already agreed, such as timesheets, still reach you.
-            </p>
-            <button type="button" onClick={press} disabled={busy} className="mt-5 rounded-md bg-etyme-action px-4 py-2 text-[13px] text-white disabled:opacity-50">{busy ? 'Saving…' : 'Stop updates'}</button>
-          </>
-        )}
-        {!closed && purpose === 'YES' && !done && (
-          <>
-            <h1 className="headline-serif text-[27px]">Get updates?</h1>
-            <p className="mt-3 text-[14px] text-etyme-muted">
-              Firms that keep you on their list of candidates may write to you about work. Each letter has a link that stops them.
-            </p>
-            <button type="button" onClick={press} disabled={busy} className="mt-5 rounded-md bg-etyme-action px-4 py-2 text-[13px] text-white disabled:opacity-50">{busy ? 'Saving…' : 'Yes, send me updates'}</button>
-          </>
-        )}
-      </div>
-    </main>
+    <TokenPageFrame
+      heading="Get updates?"
+      lead="Firms that keep you on their list of candidates may write to you about work. Each letter has a link that stops them."
+    >
+      <button type="button" onClick={press} disabled={busy} className={`${CTA_PRIMARY} disabled:opacity-50`}>{busy ? 'Saving…' : 'Yes, send me updates'}</button>
+    </TokenPageFrame>
   )
 }

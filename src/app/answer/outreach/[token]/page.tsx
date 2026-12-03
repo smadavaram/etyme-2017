@@ -1,7 +1,8 @@
 'use client'
 
 import { readJson } from '@/lib/read-response'
-import { EtymeLogo } from '@/components/logo'
+import { TokenPageFrame } from '@/lib/public-site/token-page-frame'
+import { CTA_PRIMARY } from '@/lib/public-site/grid'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
@@ -36,28 +37,15 @@ export default function UnsubscribePage() {
     } catch (err: any) { setClosed(err.message) } finally { setBusy(false) }
   }
 
+  if (closed) return <TokenPageFrame heading={closed} />
+  if (!firm) return <TokenPageFrame heading="Loading…" />
+  if (done) return <TokenPageFrame heading="Done" lead={done} />
   return (
-    <main className="mx-auto flex min-h-screen max-w-[34rem] flex-col justify-center px-6 py-16">
-      <EtymeLogo />
-      <div className="panel mt-8">
-        {closed && <p className="text-[14px] text-etyme-attention">{closed}</p>}
-        {!closed && !firm && <p className="text-[13px] text-etyme-muted">Loading…</p>}
-        {!closed && firm && done && (
-          <>
-            <h1 className="headline-serif text-[27px]">Done</h1>
-            <p className="mt-2 text-[14px]">{done}</p>
-          </>
-        )}
-        {!closed && firm && !done && (
-          <>
-            <h1 className="headline-serif text-[27px]">Stop letters from {firm}?</h1>
-            <p className="mt-3 text-[14px] text-etyme-muted">
-              {firm} will send you no more outreach. Messages about work already agreed, such as timesheets and bills, still reach you.
-            </p>
-            <button type="button" onClick={press} disabled={busy} className="mt-5 rounded-md bg-etyme-action px-4 py-2 text-[13px] text-white disabled:opacity-50">{busy ? "Saving…" : "Stop these letters"}</button>
-          </>
-        )}
-      </div>
-    </main>
+    <TokenPageFrame
+      heading={`Stop letters from ${firm}?`}
+      lead={<>{firm} will send you no more outreach. Messages about work already agreed, such as timesheets and bills, still reach you.</>}
+    >
+      <button type="button" onClick={press} disabled={busy} className={`${CTA_PRIMARY} disabled:opacity-50`}>{busy ? "Saving…" : "Stop these letters"}</button>
+    </TokenPageFrame>
   )
 }

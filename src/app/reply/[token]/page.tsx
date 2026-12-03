@@ -3,6 +3,8 @@
 import { readJson } from '@/lib/read-response'
 
 import { useEffect, useState } from 'react'
+import { TokenPageFrame } from '@/lib/public-site/token-page-frame'
+import { CTA_PRIMARY, TYPE } from '@/lib/public-site/grid'
 
 /**
  * The page a consultant lands on from an email.
@@ -54,62 +56,40 @@ export default function ReplyPage({ params }: { params: { token: string } }) {
     }
   }
 
+  if (error) return (
+    <TokenPageFrame heading={error} lead="Nothing has been changed. Replying to the email works just as well." />
+  )
+  if (!ask) return <TokenPageFrame heading="Loading…" />
+  if (done) return <TokenPageFrame heading="Thank you" lead={done} />
   return (
-    <main className="mx-auto flex min-h-screen max-w-[34rem] flex-col justify-center px-6 py-16">
-      {error && (
-        <div className="panel">
-          <p className="text-[13px] text-etyme-attention">{error}</p>
-          <p className="mt-2 text-[13px] text-etyme-muted">
-            Nothing has been changed. Replying to the email works just as well.
-          </p>
-        </div>
+    <TokenPageFrame
+      heading={ask.question}
+      lead={<>{ask.name}, you chose <span className="text-etyme-ink">“{ask.answer}”</span>. Nothing is recorded until you confirm below.</>}
+    >
+      <p className={`${TYPE.eyebrow} text-etyme-faint`}>
+        {ask.vendor ?? 'Your agency'}
+      </p>
+
+      {ask.stopped && (
+        <p className="mb-5 text-[16px] text-etyme-attention">
+          You have already asked us to stop, and we have. Confirming
+          again changes nothing.
+        </p>
       )}
 
-      {!error && !ask && <p className="text-[13px] text-etyme-muted">Loading…</p>}
+      <button
+        type="button"
+        onClick={confirm}
+        disabled={busy}
+        className={`${CTA_PRIMARY} disabled:opacity-50`}
+      >
+        {busy ? 'Saving…' : ask.answer}
+      </button>
 
-      {ask && !error && (
-        <div className="panel">
-          {done ? (
-            <>
-              <h1 className="headline-serif text-[27px]">Thank you</h1>
-              <p className="mt-2 text-[14px] text-etyme-ink">{done}</p>
-            </>
-          ) : (
-            <>
-              <p className="text-[10px] uppercase tracking-[0.08em] text-etyme-faint">
-                {ask.vendor ?? 'Your agency'}
-              </p>
-              <h1 className="headline-serif mt-1 text-[27px]">{ask.question}</h1>
-
-              <p className="mt-3 max-w-[46ch] text-[14px] text-etyme-muted">
-                {ask.name}, you chose <span className="text-etyme-ink">“{ask.answer}”</span>.
-                Nothing is recorded until you confirm below.
-              </p>
-
-              {ask.stopped && (
-                <p className="mt-3 text-[13px] text-etyme-attention">
-                  You have already asked us to stop, and we have. Confirming
-                  again changes nothing.
-                </p>
-              )}
-
-              <button
-                type="button"
-                onClick={confirm}
-                disabled={busy}
-                className="mt-5 rounded-md bg-etyme-action px-4 py-2 text-[13px] text-white disabled:opacity-50"
-              >
-                {busy ? 'Saving…' : ask.answer}
-              </button>
-
-              <p className="mt-4 text-[12px] text-etyme-faint">
-                Sent by {ask.vendor ?? 'your agency'}. No password and no
-                account — this link only answers this one question.
-              </p>
-            </>
-          )}
-        </div>
-      )}
-    </main>
+      <p className="mt-4 text-[14px] text-etyme-faint">
+        Sent by {ask.vendor ?? 'your agency'}. No password and no
+        account — this link only answers this one question.
+      </p>
+    </TokenPageFrame>
   )
 }
