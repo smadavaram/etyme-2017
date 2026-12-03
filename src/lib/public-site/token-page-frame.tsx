@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { EtymeLogo } from '@/components/logo'
+import { FooterRow } from './frame'
 import { CONTAINER, SECTION_Y, TYPE, SERIF, CTA_PRIMARY, CTA_ROW } from './grid'
 
 /**
@@ -51,6 +52,7 @@ export function TokenPageFrame({
           </div>
         </section>
       </main>
+      <FooterRow />
     </div>
   )
 }
