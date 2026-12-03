@@ -255,7 +255,8 @@ describe('The three legal pages are the text the founder approved, published who
       }
     }
     // The shared frame draws the shared header and footer.
-    expect(DOCUMENT).toContain('<SiteFrame>')
+    expect(DOCUMENT).toContain('<SiteHeader />')
+    expect(DOCUMENT).toContain('<SiteFooter />')
     // The row of links between the three.
     expect(DOCUMENT).toContain('aria-label="Legal documents"')
     expect(LEGAL_PAGES.map((p) => p.href)).toEqual(['/privacy', '/terms', '/dpa'])
@@ -276,7 +277,8 @@ describe('The three legal pages are the text the founder approved, published who
     for (const line of CENSUS_SUMMARY) expect(ids, line.ask).toContain(line.href.slice(1))
     const census = read('src/app/legal/census-document.tsx')
     expect(census).toContain('DRAFT_BANNER.headline')
-    expect(census).toContain('<SiteFrame>')
+    expect(census).toContain('<SiteHeader />')
+    expect(census).toContain('<SiteFooter />')
     expect(census).toContain('<PublicSection')
   })
 })
@@ -798,5 +800,15 @@ describe('a page is named once in the browser tab', () => {
       for (const m of read(p).matchAll(/\btitle: (['"`])([^'"`\n]*)\1/g)) if (/\bEtyme\b/.test(m[2]) && /[—·|-]\s*Etyme\s*$/.test(m[2])) twice.push(`${p}: ${m[2]}`)
     }
     expect(twice).toEqual([])
+  })
+})
+
+describe('how a legal page ends (Pax, 2026-12-03)', () => {
+  it('a legal page ends with the legal text and the standard footer, with no marketing band', () => {
+    for (const f of ['src/app/legal/document.tsx', 'src/app/legal/census-document.tsx']) {
+      const src = readFileSync(join(process.cwd(), f), 'utf8')
+      expect(src, f).not.toMatch(/SiteFrame|CloseBand/)
+      expect(src, f).toMatch(/<\/main>\s*<SiteFooter \/>\s*<\/div>/)
+    }
   })
 })

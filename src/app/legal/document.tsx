@@ -1,4 +1,4 @@
-import { SiteFrame } from '@/lib/public-site/frame'
+import { SiteHeader, SiteFooter } from '@/lib/public-site/frame'
 import { PublicSection } from '@/lib/public-site/public-section'
 import { LEGAL_PAGES, legalPage, oldAnchorsFor, type LegalKey } from '@/lib/legal/documents'
 import type { Block, Line } from '@/lib/legal/parse'
@@ -160,7 +160,10 @@ export function LegalDocument({ docKey }: { docKey: LegalKey }) {
   // sit on the grid's lines; the reading column stays about seventy
   // characters and starts on the grid's left line.
   return (
-    <SiteFrame>
+    <div className="min-h-screen bg-etyme-canvas" data-legal-page="">
+      {/* A legal page ends with the legal text and the standard footer: no marketing band (Pax, 2026-12-03). */}
+      <SiteHeader />
+      <main>
       <PublicSection
         id="legal-document"
         level={1}
@@ -233,6 +236,8 @@ export function LegalDocument({ docKey }: { docKey: LegalKey }) {
           </div>
         </article>
       </PublicSection>
-    </SiteFrame>
+      </main>
+      <SiteFooter />
+    </div>
   )
 }

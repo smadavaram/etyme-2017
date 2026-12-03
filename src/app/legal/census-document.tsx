@@ -1,4 +1,4 @@
-import { SiteFrame } from '@/lib/public-site/frame'
+import { SiteHeader, SiteFooter } from '@/lib/public-site/frame'
 import { PublicSection } from '@/lib/public-site/public-section'
 import {
   DRAFT_BANNER,
@@ -93,7 +93,10 @@ export function CensusAgreementDocument({
   return (
     // On the one public grid (Item 0): the container and the title sit on
     // the grid's lines; every block below starts on the grid's left line.
-    <SiteFrame>
+    <div className="min-h-screen bg-etyme-canvas" data-legal-page="">
+      {/* A legal page ends with the legal text and the standard footer: no marketing band (Pax, 2026-12-03). */}
+      <SiteHeader />
+      <main>
       <PublicSection
         id="census-agreement"
         level={1}
@@ -270,6 +273,8 @@ export function CensusAgreementDocument({
           </footer>
         </div>
       </PublicSection>
-    </SiteFrame>
+      </main>
+      <SiteFooter />
+    </div>
   )
 }
