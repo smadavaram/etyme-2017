@@ -2,7 +2,8 @@
 
 import { applyBody, reuseBody } from './apply-body'
 import { readJson } from '@/lib/read-response'
-import { EtymeLogo } from '@/components/logo'
+import { TokenPageFrame } from '@/lib/public-site/token-page-frame'
+import { CTA_PRIMARY, TYPE } from '@/lib/public-site/grid'
 import { useParams } from 'next/navigation'
 import { datesHelp, applyHeading } from '@/lib/supplier-onboarding'
 import { useCallback, useEffect, useState } from 'react'
@@ -170,25 +171,19 @@ export default function ApplyPage() {
     setFiles((cur) => ({ ...cur, [key]: { fileName: f.name, size: f.size, type: f.type || 'application/octet-stream', content: btoa(bin) } }))
   }
 
+  if (error && !data) return <TokenPageFrame heading={error} />
+  if (!data) return <TokenPageFrame heading="Loading…" />
   return (
-    <main className="min-h-screen bg-etyme-canvas px-4 py-10 text-etyme-ink">
-      <div className="mx-auto max-w-[720px]">
-        <EtymeLogo />
-        {error && !data && <div className="panel mt-8"><p className="text-[13px] text-etyme-attention">{error}</p></div>}
-        {data && (
-          <div className="mt-8 space-y-6">
-            <header>
-              <p className="eyebrow">{applyHeading({ clientName: data.client, decided: data.decided, state: data.state })}</p>
-              <h1 className="headline-serif mt-2 text-[32px] leading-[1.05]">{data.firm}</h1>
-              <p className="mt-3 max-w-[54ch] text-[14px] leading-relaxed text-etyme-muted">
-                {data.decided
-                  ? data.claim
-                    ? <>{data.claim.says} <a href={data.claim.url} className="text-etyme-action underline">{data.claim.url}</a></>
-                    : `${data.client} has ${data.state === 'APPROVED' ? 'approved' : 'decided on'} ${data.firm}. This link has done its job.`
-                  : `${data.contactName ? `${data.contactName.split(' ')[0]}, ` : ''}${data.client} needs a few things before they can say yes. Supply them here — in one sitting or several. Nothing to sign up for.`}
-              </p>
-            </header>
-
+    <TokenPageFrame
+      heading={data.firm}
+      lead={data.decided
+        ? data.claim
+          ? <>{data.claim.says} <a href={data.claim.url} className="text-etyme-action underline">{data.claim.url}</a></>
+          : `${data.client} has ${data.state === 'APPROVED' ? 'approved' : 'decided on'} ${data.firm}. This link has done its job.`
+        : `${data.contactName ? `${data.contactName.split(' ')[0]}, ` : ''}${data.client} needs a few things before they can say yes. Supply them here — in one sitting or several. Nothing to sign up for.`}
+    >
+          <div className="space-y-6">
+            <p className={`${TYPE.eyebrow} text-etyme-faint`}>{applyHeading({ clientName: data.client, decided: data.decided, state: data.state })}</p>
             {!data.decided && (
               <>
                 <section className="panel space-y-2">
@@ -307,7 +302,7 @@ export default function ApplyPage() {
                 </section>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <button onClick={send} disabled={busy} className="rounded-lg bg-etyme-action px-6 py-3 text-[14px] font-semibold text-white disabled:opacity-40">
+                  <button onClick={send} disabled={busy} className={`${CTA_PRIMARY} disabled:opacity-40`}>
                     {busy ? 'Sending…' : `Send to ${data.client}`}
                   </button>
                   <span className="text-[12px] text-etyme-faint">You can come back and add the rest later.</span>
@@ -317,8 +312,6 @@ export default function ApplyPage() {
               </>
             )}
           </div>
-        )}
-      </div>
-    </main>
+    </TokenPageFrame>
   )
 }

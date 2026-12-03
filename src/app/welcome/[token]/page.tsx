@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { EtymeLogo } from '@/components/logo'
+import { TokenPageFrame } from '@/lib/public-site/token-page-frame'
+import { CTA_PRIMARY, TYPE } from '@/lib/public-site/grid'
 
 /**
  * The page a contractor opens from the email, with no account.
@@ -65,36 +66,16 @@ export default function WelcomePage({ params }: { params: { token: string } }) {
     setDone(body.data.says)
   }
 
+  if (error && !ask) return <TokenPageFrame heading={error} />
+  if (done) return <TokenPageFrame heading="Thank you" lead={done} />
+  if (!ask) return <TokenPageFrame heading="Loading…" />
   return (
-    <div className="min-h-screen bg-etyme-canvas text-etyme-ink">
-      <header className="mx-auto max-w-[720px] px-6 py-6">
-        <EtymeLogo size="md" />
-      </header>
-
-      <main className="mx-auto max-w-[720px] space-y-5 px-6 pb-24">
-        {error && !ask && (
-          <div className="panel"><p className="text-[14px] text-etyme-attention">{error}</p></div>
-        )}
-
-        {done && (
-          <div className="panel">
-            <h1 className="headline-serif text-[26px] leading-tight">Thank you</h1>
-            <p className="mt-2 text-[14px] text-etyme-muted">{done}</p>
-          </div>
-        )}
-
-        {ask && !done && (
-          <>
-            <div>
-              <p className="eyebrow">{ask.client}</p>
-              <h1 className="headline-serif text-[30px] leading-tight">
-                {ask.invitedBy} would like to work with you again
-              </h1>
-              <p className="mt-3 text-[14px] text-etyme-muted">{ask.reason}</p>
-              {ask.skills.length > 0 && (
-                <p className="mt-1 text-[13px] text-etyme-faint">For {ask.skills.join(', ')}.</p>
-              )}
-            </div>
+    <TokenPageFrame heading={`${ask.invitedBy} would like to work with you again`} lead={ask.reason}>
+          <div className="space-y-5">
+            <p className={`${TYPE.eyebrow} text-etyme-faint`}>{ask.client}</p>
+            {ask.skills.length > 0 && (
+              <p className="text-[13px] text-etyme-faint">For {ask.skills.join(', ')}.</p>
+            )}
 
             <div className="panel space-y-4">
               <p className="text-[13px] text-etyme-ink">{ask.says}</p>
@@ -155,7 +136,7 @@ export default function WelcomePage({ params }: { params: { token: string } }) {
                 <button
                   disabled={busy || !represents}
                   onClick={() => answer(true)}
-                  className="rounded-lg bg-etyme-action px-4 py-2 text-[13px] font-semibold text-white disabled:opacity-40"
+                  className={`${CTA_PRIMARY} disabled:opacity-40`}
                 >
                   Yes, I am interested
                 </button>
@@ -174,9 +155,7 @@ export default function WelcomePage({ params }: { params: { token: string } }) {
               and whichever firm represents you is who you will deal with. Nothing here signs you up
               to anything.
             </p>
-          </>
-        )}
-      </main>
-    </div>
+          </div>
+    </TokenPageFrame>
   )
 }
