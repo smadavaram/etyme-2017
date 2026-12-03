@@ -184,6 +184,12 @@ export async function POST(
     consentFirmId = rung.fromCompanyId
     below = rung.parentSubmissionId
   }
+  // The refusal names the firm whose tie decides, but only where that is
+  // the rung the reader pays: a sub-vendor's name is the prime's to keep,
+  // so below a prime the sentence stays unnamed.
+  const consentFirmName = consentFirmId === submission.fromCompanyId
+    ? (await prisma.company.findUnique({ where: { id: consentFirmId }, select: { name: true } }))?.name
+    : undefined
   const [employeeRows, listingRows] = await Promise.all([
     prisma.context.count({
       where: { personId: submission.personId, companyId: consentFirmId, type: 'EMPLOYEE', revokedAt: null },
@@ -201,6 +207,7 @@ export async function POST(
       ownCompany: submission.person.consultant?.ownCompanyId === consentFirmId,
     },
     submission.person.name,
+    consentFirmName,
   )
   if (!herYes.ok) {
     await recordRefusal([submission.personId], {

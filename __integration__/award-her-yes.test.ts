@@ -49,7 +49,8 @@ describe('the award reads her bench yes again before placing her', () => {
     const r = await call(d.id, { rate: 13_200, startDate: start() })
     expect(r.status).toBe(422)
     expect(r.body.error.code).toBe('AWAITING_HER_YES')
-    expect(r.body.error.message).toBe('Daniel Okafor left your bench, and can be placed only after saying yes to a new invitation.')
+    const firm = await prisma.company.findUniqueOrThrow({ where: { id: d.fromCompanyId }, select: { name: true } })
+    expect(r.body.error.message).toBe(`Daniel Okafor left ${firm.name}\u2019s bench, and can be placed only after saying yes to a new invitation.`)
     expect(await prisma.sellContract.count({ where: { personId: d.personId } })).toBe(0)
   })
 
