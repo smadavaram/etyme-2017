@@ -28,7 +28,7 @@ import { appUrl } from '@/lib/app-url'
  * It also counts nothing sensitive. Whether the tables exist is fair;
  * how many customers are in them is not.
  */
-export async function GET(request?: Request) {
+export async function GET(request: Request) {
   const started = Date.now()
 
   // Named, never valued. Somebody reading this should be able to tell

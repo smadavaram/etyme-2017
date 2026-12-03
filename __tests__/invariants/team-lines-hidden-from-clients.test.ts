@@ -27,6 +27,7 @@ const SEED = 'seed, demo or simulation data, never a request'
 const NOT_A_CLIENT_READER: [string, string][] = [
   ['src/app/api/access/[contextId]/route.ts', DEAL],
   ['src/app/api/ap/bills/route.ts', DEAL],
+  ['src/lib/public-site/home-sample.ts', 'counts the home page\u2019s own firm\u2019s lines by state for the public sample: totals only, never a person, a rate or a client'],
   ['src/app/api/ar/collections/route.ts', SELLER],
   ['src/app/api/ar/route.ts', SELLER],
   ['src/app/api/bench/burn/route.ts', SELLER],

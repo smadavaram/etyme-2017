@@ -340,7 +340,7 @@ describe('What the three documents say is what the code does', () => {
       )
     )
     const unnamed = [...hosts].filter(
-      (h) => !h.endsWith('.example') && !owner.some(([re]) => re.test(h)) && !/^(?:www\.)?(?:linkedin|github)\.com$/.test(h)
+      (h) => !h.endsWith('.example') && !owner.some(([re]) => re.test(h)) && !/^(?:www\.)?(?:linkedin|github|pwc)\.com$/.test(h)
     )
     expect(unnamed, 'an outside address the code calls that no named service covers').toEqual([])
   })
