@@ -199,6 +199,16 @@ const UNPROMPTED: Record<string, { rung: Rung; basis: Basis; says: string }> = {
     basis: 'RULE',
     says: 'Somebody ticked the yes at the free course door, so the one confirmation email was sent to that address, with the link that ends it. One per address, ever, and a sent email cannot be put back.',
   },
+  LEARNER_LETTER_SENT: {
+    rung: 'L5',
+    basis: 'RULE',
+    says: 'A learner who said yes reached the next stage on her own record, so the one letter for that stage went, under the pack the course firm\u2019s Owner approved once. One per stage, ever, and a sent email cannot be put back.',
+  },
+  LEARNER_LETTER_FAILED: {
+    rung: 'L0',
+    basis: 'RULE',
+    says: 'A learner letter did not leave, so nothing more goes to that address. It is not tried again, so a failing sender cannot send twice.',
+  },
   COURSE_DOOR_CONFIRMATION_FAILED: {
     rung: 'L0',
     basis: 'RULE',
@@ -696,6 +706,7 @@ ATTRIBUTED.COURSE_DOOR_UNSUBSCRIBED = { basis: 'RECORDED' }
 // answered the starting check; her answers and the level they place her at
 // are her own act, recorded on her record. A signed-out visitor writes nothing.
 ATTRIBUTED.COURSE_PLACEMENT = { basis: 'RECORDED' }
+ATTRIBUTED.LEARNER_PACK_APPROVED = { basis: 'RECORDED' }
 ATTRIBUTED.LEARN_RANKING_SWITCHED = { basis: 'RECORDED' }
 ATTRIBUTED.BADGE_SHARED = { basis: 'RECORDED' }
 ATTRIBUTED.TWIN_RULE_SET_SET = { basis: 'RULE' }

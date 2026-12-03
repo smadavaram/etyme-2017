@@ -29,7 +29,7 @@ import { trackOf, lessonsOf } from '@/lib/training/courses/index'
 import { readProgress, nextLessonKey } from '@/lib/training/learn-progress'
 import { credentialPath } from '@/lib/training/credential'
 import {
-  SAYS, SEQ_LEDGER, STAGES, dueStage, packFingerprint, packOnRecord, sequenceBlock, trackKeyForLabel, writeLetter,
+  SAYS, STAGES, dueStage, packFingerprint, packOnRecord, sequenceBlock, trackKeyForLabel, writeLetter,
   type Stage,
 } from './learner-sequence'
 
@@ -46,7 +46,7 @@ export async function postalOf(companyId: string): Promise<string | null> {
 }
 
 async function latestApproval(companyId: string) {
-  const row = await prisma.automationLog.findFirst({ where: { action: SEQ_LEDGER.approved, companyId }, orderBy: { at: 'desc' }, select: { payload: true } })
+  const row = await prisma.automationLog.findFirst({ where: { action: 'LEARNER_PACK_APPROVED', companyId }, orderBy: { at: 'desc' }, select: { payload: true } })
   return (row?.payload as { fingerprint?: string } | null) ?? null
 }
 
@@ -73,7 +73,7 @@ export async function approvePack(personId: string): Promise<{ ok: true; says: s
   if (approval?.fingerprint === pack.fingerprint) return { ok: true, says: SAYS.alreadyApproved }
   await prisma.automationLog.create({
     data: {
-      companyId: t.id, action: SEQ_LEDGER.approved,
+      companyId: t.id, action: 'LEARNER_PACK_APPROVED',
       summary: 'The four learner letters were approved as one pack',
       reason: 'An Owner of the course firm approved the pack once; each letter then sends without another approval until a word changes',
       payload: JSON.parse(JSON.stringify({ ...pack, approvedByPersonId: personId, approvedByContextId: owner.id })),
@@ -98,14 +98,14 @@ export async function runLearnerSequence(now: Date = new Date()): Promise<RunRes
   const secret = process.env.NEXTAUTH_SECRET ?? ''
 
   // The ledger: who has had which letter, who bounced, who stopped.
-  const logs = await prisma.automationLog.findMany({ where: { companyId: t.id, action: { in: [SEQ_LEDGER.sent, SEQ_LEDGER.failed] } }, select: { action: true, payload: true, at: true } })
+  const logs = await prisma.automationLog.findMany({ where: { companyId: t.id, action: { in: ['LEARNER_LETTER_SENT', 'LEARNER_LETTER_FAILED'] } }, select: { action: true, payload: true, at: true } })
   const sent: Sent = {}
   const bounced = new Set<string>()
   for (const r of logs) {
     const p = r.payload as { email?: string; stage?: Stage; state?: string }
     if (!p?.email || !p.stage) continue
-    if (r.action === SEQ_LEDGER.sent) (sent[p.email] ??= {})[p.stage] = r.at
-    if (r.action === SEQ_LEDGER.failed && p.state === 'FAILED') bounced.add(p.email)
+    if (r.action === 'LEARNER_LETTER_SENT') (sent[p.email] ??= {})[p.stage] = r.at
+    if (r.action === 'LEARNER_LETTER_FAILED' && p.state === 'FAILED') bounced.add(p.email)
   }
   const doorLogs = await prisma.automationLog.findMany({ where: { action: { in: [DOOR_LEDGER.lead, DOOR_LEDGER.unsubscribed] } }, select: { action: true, payload: true } })
   const stopped = new Set<string>()
@@ -124,11 +124,11 @@ export async function runLearnerSequence(now: Date = new Date()): Promise<RunRes
   let nFailed = 0
   const send = async (email: string, stage: Stage, personId: string | null, leadId: string | null, letter: { subject: string; body: string }) => {
     // Claimed first, so a second run that starts now finds it.
-    await prisma.automationLog.create({ data: { companyId: t.id, action: SEQ_LEDGER.sent, summary: `Learner letter: ${stage.toLowerCase().replace('_', ' ')}`, reason: 'She reached this stage on her own record; the pack on record covers these words; once per stage, ever', payload: { email, stage, personId, leadId, fingerprint: packFingerprint() }, reversible: false } })
+    await prisma.automationLog.create({ data: { companyId: t.id, action: 'LEARNER_LETTER_SENT', summary: `Learner letter: ${stage.toLowerCase().replace('_', ' ')}`, reason: 'She reached this stage on her own record; the pack on record covers these words; once per stage, ever', payload: { email, stage, personId, leadId, fingerprint: packFingerprint() }, reversible: false } })
     const out = await sendEmailNow({ to: email, subject: letter.subject, body: letter.body, companyId: t.id, personId, about: { companyId: t.id, template: `learner-${stage.toLowerCase()}`, recordType: personId ? 'Person' : 'MarketingLead', recordId: personId ?? leadId, templateVersion: packFingerprint().slice(0, 12) } })
     if (out.left) { nSent++; return }
     nFailed++
-    await prisma.automationLog.create({ data: { companyId: t.id, action: SEQ_LEDGER.failed, summary: `Learner letter not sent: ${stage.toLowerCase().replace('_', ' ')}`, reason: out.note, payload: { email, stage, state: out.state }, reversible: false } })
+    await prisma.automationLog.create({ data: { companyId: t.id, action: 'LEARNER_LETTER_FAILED', summary: `Learner letter not sent: ${stage.toLowerCase().replace('_', ' ')}`, reason: out.note, payload: { email, stage, state: out.state }, reversible: false } })
   }
 
   // Signed-in learners first: her own record decides, and her address is then not written to again as a door lead this run.
