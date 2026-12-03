@@ -415,7 +415,7 @@ describe('a browser already signed in is shown one card (fault 2)', () => {
   it('on a phone a long address on the password and details screens wraps whole, and the column may shrink so Change and the button stay on screen', () => {
     const frame = read('src/app/(auth)/door-frame.tsx')
     expect(frame).toContain('className="mx-auto w-full min-w-0 max-w-md"')
-    expect(frame).toContain('className="w-full min-w-0 max-w-md"')
+    expect(frame).toContain('className="w-full min-w-0 max-w-md text-left"')
     const who = frame.slice(frame.indexOf('export function DoorWho'))
     expect(who).toContain('min-w-0 [overflow-wrap:anywhere]">{email}</span>')
     expect(who).not.toContain('truncate')

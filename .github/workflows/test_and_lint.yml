@@ -5,6 +5,11 @@
 # deliberately left out of CI for now. The unit suite below needs none.
 name: "CI"
 on: [push, pull_request]
+# A newer push to the same branch or pull request cancels the older run, so
+# one burst of pushes reports once. Every check still runs on the latest commit.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
