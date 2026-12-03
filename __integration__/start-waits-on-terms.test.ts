@@ -191,7 +191,7 @@ describe('"Record a placement" is only for somebody the firm already knows', () 
     expect(r.status).toBe(422)
     expect(r.body.error.code).toBe('NO_RECORD_OF_PERSON')
     expect(r.body.error.message).toBe(
-      `${stranger.name} is not on your bench, your payroll or any contract of yours; invite them or list them first.`
+      `${stranger.name} is not on your bench or your payroll; invite them to your bench, and they can be placed once they say yes.`
     )
     expect(await prisma.sellContract.count({ where: { personId: stranger.id } })).toBe(before)
   })

@@ -38,7 +38,7 @@ import {
 } from '@/lib/money/pay-visibility'
 import { writePayTrail, writeBillTrail } from '@/lib/money/pay-trail'
 import { recordedLine } from '@/lib/money/recorded-line'
-import { mayRecordFor, recordingFloor, type PersonTies } from '@/lib/money/recorded-person'
+import { listingAnswer, mayRecordFor, recordingFloor, type PersonTies } from '@/lib/money/recorded-person'
 import { endsPastLimit } from '@/lib/governance'
 import { mayNameSubVendors } from '@/lib/chain-names'
 
@@ -155,16 +155,22 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  // ── Somebody this firm already knows ───────────────────────────────
+  // ── Somebody who said yes to this firm ─────────────────────────────
   //
-  // A placement recorded for a person who is nobody to the firm — no
-  // seat, no listing on its bench, no line of its own, never put forward
-  // by it or to it — writes tenure, paperwork and pay onto somebody who
-  // never agreed to be its. Refused in a sentence naming the two ways in
-  // (`lib/money/recorded-person`).
+  // No placement without the person's own yes (ruling, 2026-12-02): the
+  // firm employs her, she said yes to its bench, or she is the firm. An
+  // invitation she has not answered is not a link. Refused in a sentence
+  // naming the missing step (`lib/money/recorded-person`).
   const ties = await tiesOf(String(companyId), String(personId))
   const known = mayRecordFor(ties, person.name)
   if (!known.ok) {
+    // Logged before the refusal leaves (`recordRefusal` waits for the row).
+    await recordRefusal([String(personId)], {
+      actorPersonId: caller.isService ? undefined : caller.person.id,
+      actorCompanyId: String(companyId),
+      action: 'CONTRACT_VIEW',
+      reason: `Refused recording a placement for ${person.name}: ${known.says}`,
+    })
     return NextResponse.json(
       { error: { code: known.code, message: known.says, field: known.field } },
       { status: 422 }
@@ -930,33 +936,25 @@ export async function POST(request: NextRequest) {
  * Lists sell contracts (default) or buy contracts.
  */
 /**
- * The five ways a firm may already know a person, read for
- * `mayRecordFor`. Each is a count bounded at one: only whether, never how
- * many.
+ * The facts `mayRecordFor` reads: whether the firm employs her, her answer
+ * on its bench, and whether the firm is her own company. Only whether,
+ * never how many.
  */
 async function tiesOf(companyId: string, personId: string): Promise<PersonTies> {
-  const [seat, listing, sold, paid, putForward, profile] = await Promise.all([
+  const [employee, listings, profile] = await Promise.all([
     prisma.context.count({
-      where: { personId, companyId, type: { in: ['EMPLOYEE', 'CONSULTANT'] }, revokedAt: null },
+      where: { personId, companyId, type: 'EMPLOYEE', revokedAt: null },
       take: 1,
     }),
-    prisma.benchListing.count({
-      where: { companyId, consultant: { personId }, revokedAt: null, state: { not: 'DECLINED' } },
-      take: 1,
-    }),
-    prisma.sellContract.count({ where: { companyId, personId }, take: 1 }),
-    prisma.buyContractCandidate.count({ where: { personId, buyContract: { companyId } }, take: 1 }),
-    prisma.submission.count({
-      where: { personId, OR: [{ fromCompanyId: companyId }, { toCompanyId: companyId }] },
-      take: 1,
+    prisma.benchListing.findMany({
+      where: { companyId, consultant: { personId } },
+      select: { state: true, revokedAt: true },
     }),
     prisma.consultantProfile.findUnique({ where: { personId }, select: { ownCompanyId: true } }),
   ])
   return {
-    seat: seat > 0,
-    listing: listing > 0,
-    contract: sold + paid > 0,
-    putForward: putForward > 0,
+    employee: employee > 0,
+    listing: listingAnswer(listings),
     ownCompany: profile?.ownCompanyId === companyId,
   }
 }

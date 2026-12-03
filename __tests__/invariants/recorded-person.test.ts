@@ -1,44 +1,74 @@
 import { describe, it, expect } from 'vitest'
-import { mayRecordFor, recordingFloor, type PersonTies } from '@/lib/money/recorded-person'
+import { listingAnswer, mayRecordFor, recordingFloor, type PersonTies } from '@/lib/money/recorded-person'
 
 /**
  * "Record a placement" writes a sell line, a pay line and the cycles
  * behind them. It used to take any person id, so a firm could put a
  * placement — and the tenure, paperwork and pay that hang off it — on
- * somebody who was nobody to it.
+ * somebody who was nobody to it. Since 2026-12-02 it also needs her own yes.
  */
 
-const none: PersonTies = { seat: false, listing: false, contract: false, putForward: false, ownCompany: false }
+const none: PersonTies = { employee: false, listing: null, ownCompany: false }
 
-describe('whom a firm may record a placement for', () => {
-  it('a person with no seat, no listing, no contract and no submission at the firm is refused, in a sentence naming the two ways in', () => {
-    const r = mayRecordFor(none, 'Rosa Amadi')
-    expect(r).toEqual({
+describe('a person is placed only where she said yes (ruling, 2026-12-02)', () => {
+  it('a person the firm neither employs nor has on its bench is refused, in a sentence naming the invitation and her yes', () => {
+    expect(mayRecordFor(none, 'Rosa Amadi')).toEqual({
       ok: false,
       code: 'NO_RECORD_OF_PERSON',
-      says: 'Rosa Amadi is not on your bench, your payroll or any contract of yours; invite them or list them first.',
+      says: 'Rosa Amadi is not on your bench or your payroll; invite them to your bench, and they can be placed once they say yes.',
       field: 'personId',
     })
   })
 
-  it('somebody holding a seat at the firm may be recorded — the employment is the consent', () => {
-    expect(mayRecordFor({ ...none, seat: true }, 'Rosa Amadi')).toEqual({ ok: true, via: 'seat' })
+  it('an invited person who has not answered cannot be placed, and the refusal names her yes', () => {
+    expect(mayRecordFor({ ...none, listing: 'INVITED' }, 'Maya Patel')).toEqual({
+      ok: false,
+      code: 'AWAITING_HER_YES',
+      says: 'Maya Patel has not said yes to your bench yet, and can be placed once that yes is on record.',
+      field: 'personId',
+    })
   })
 
-  it('somebody listed on the firm’s bench may be recorded', () => {
-    expect(mayRecordFor({ ...none, listing: true }, 'Rosa Amadi')).toEqual({ ok: true, via: 'listing' })
+  it('a person who said no to the bench cannot be placed', () => {
+    const r = mayRecordFor({ ...none, listing: 'DECLINED' }, 'Maya Patel')
+    expect(r.ok).toBe(false)
+    expect(r.ok ? '' : r.says).toBe('Maya Patel said no to your bench, and can be placed only after saying yes to a new invitation.')
   })
 
-  it('somebody the firm already holds a line for, either side, may be recorded again', () => {
-    expect(mayRecordFor({ ...none, contract: true }, 'Rosa Amadi')).toEqual({ ok: true, via: 'contract' })
+  it('a person who left the bench cannot be placed', () => {
+    const r = mayRecordFor({ ...none, listing: 'REVOKED' }, 'Maya Patel')
+    expect(r.ok).toBe(false)
+    expect(r.ok ? '' : r.says).toBe('Maya Patel left your bench, and can be placed only after saying yes to a new invitation.')
   })
 
-  it('somebody the firm put forward, or who was put forward to it, may be recorded', () => {
-    expect(mayRecordFor({ ...none, putForward: true }, 'Rosa Amadi')).toEqual({ ok: true, via: 'putForward' })
+  it('a person who said yes to the bench can be placed', () => {
+    expect(mayRecordFor({ ...none, listing: 'GRANTED' }, 'Rosa Amadi')).toEqual({ ok: true, via: 'listing' })
+  })
+
+  it('the firm’s own employee can be placed with no bench listing, because the employment is the consent', () => {
+    expect(mayRecordFor({ ...none, employee: true }, 'Rosa Amadi')).toEqual({ ok: true, via: 'employee' })
   })
 
   it('a one-person company may record its own owner’s work', () => {
     expect(mayRecordFor({ ...none, ownCompany: true }, 'Rosa Amadi')).toEqual({ ok: true, via: 'ownCompany' })
+  })
+})
+
+describe('her answer on a firm’s bench, read off her listings there', () => {
+  it('a live yes wins over an older listing she withdrew', () => {
+    expect(listingAnswer([{ state: 'GRANTED', revokedAt: new Date() }, { state: 'GRANTED', revokedAt: null }])).toBe('GRANTED')
+  })
+  it('a yes she later withdrew is not a yes', () => {
+    expect(listingAnswer([{ state: 'GRANTED', revokedAt: new Date() }])).toBe('REVOKED')
+  })
+  it('an unanswered invitation reads as invited, never as a yes', () => {
+    expect(listingAnswer([{ state: 'INVITED', revokedAt: null }])).toBe('INVITED')
+  })
+  it('a declined listing reads as declined', () => {
+    expect(listingAnswer([{ state: 'DECLINED', revokedAt: null }])).toBe('DECLINED')
+  })
+  it('no listing at all reads as nothing', () => {
+    expect(listingAnswer([])).toBeNull()
   })
 })
 

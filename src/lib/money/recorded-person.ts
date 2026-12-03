@@ -11,56 +11,64 @@
  * placement on the record of a person who never agreed to be anybody's,
  * and the tenure, paperwork and pay it writes all attach to them.
  *
- * So the firm must already have a record of the person, in one of five
- * ways, any one of which is enough:
+ * Closed ruling, 2026-12-02 (Sharath via Pax): "No placement without the
+ * person's own yes. An unanswered invitation is not a link and never
+ * counts toward a placement." So knowing her is not enough; she must have
+ * said yes, in one of three ways, any one of which is enough:
  *
- *   - a seat: the person works at the firm (an EMPLOYEE or CONSULTANT
- *     context that has not been revoked) — the employment is the consent,
- *     the same carve-out the submission door makes;
- *   - a listing: the person is on the firm's bench and has not withdrawn
- *     (`BenchListing`, not revoked, not declined);
- *   - a contract: the firm already holds a line for them, either side —
- *     a placement it bills or one it pays;
- *   - a submission: the firm put them forward, or they were put forward
- *     to it;
- *   - their own company: the person's own corporation recording its own
- *     work.
+ *   - the firm employs her: a live EMPLOYEE context. The employment is
+ *     the consent, the same carve-out the submission door makes;
+ *   - she said yes to the firm's bench: a GRANTED listing, not revoked;
+ *   - she is the firm: the person's own company recording her own work.
  *
- * A person with none of the five is refused in a sentence that names the
- * two ways in: invite them (a seat) or list them (a bench listing with
- * their consent).
+ * An invited listing she has not answered, a declined one and a revoked
+ * one never count. Nor do a line or a submission on their own: neither is
+ * her yes. Each refusal is one sentence naming the missing step.
  *
- * Pure. The route reads the ties; this decides.
+ * Pure. The route reads the facts; this decides. One reader: every door
+ * that places a person asks `mayRecordFor`.
  */
 
+/** Where her answer to the firm's bench stands, read off her listings there. */
+export type ListingAnswer = 'GRANTED' | 'INVITED' | 'DECLINED' | 'REVOKED' | null
+
 export interface PersonTies {
-  /** A live EMPLOYEE or CONSULTANT context at the firm. */
-  seat: boolean
-  /** A bench listing at the firm, neither revoked nor declined. */
-  listing: boolean
-  /** A sell line the firm bills, or a pay line the firm pays, for them. */
-  contract: boolean
-  /** A submission of them by the firm, or to it. */
-  putForward: boolean
+  /** A live EMPLOYEE context at the firm. */
+  employee: boolean
+  /** Her answer on the firm's bench: GRANTED wins over any other listing. */
+  listing: ListingAnswer
   /** The firm is the person's own company. */
   ownCompany: boolean
 }
 
 export type RecordedPerson =
-  | { ok: true; via: keyof PersonTies }
-  | { ok: false; code: 'NO_RECORD_OF_PERSON'; says: string; field: 'personId' }
+  | { ok: true; via: 'employee' | 'listing' | 'ownCompany' }
+  | { ok: false; code: 'NO_RECORD_OF_PERSON' | 'AWAITING_HER_YES'; says: string; field: 'personId' }
 
-const ORDER: readonly (keyof PersonTies)[] = ['seat', 'listing', 'contract', 'putForward', 'ownCompany']
+/** Her answer, from her listings at one firm. A live GRANTED one wins. */
+export function listingAnswer(rows: { state: string; revokedAt: Date | null }[]): ListingAnswer {
+  if (rows.some((r) => r.state === 'GRANTED' && !r.revokedAt)) return 'GRANTED'
+  if (rows.some((r) => r.state === 'INVITED' && !r.revokedAt)) return 'INVITED'
+  if (rows.some((r) => r.revokedAt)) return 'REVOKED'
+  if (rows.some((r) => r.state === 'DECLINED')) return 'DECLINED'
+  return null
+}
 
 export function mayRecordFor(ties: PersonTies, personName: string): RecordedPerson {
-  for (const tie of ORDER) {
-    if (ties[tie]) return { ok: true, via: tie }
-  }
-  return {
-    ok: false,
-    code: 'NO_RECORD_OF_PERSON',
-    says: `${personName} is not on your bench, your payroll or any contract of yours; invite them or list them first.`,
-    field: 'personId',
+  if (ties.employee) return { ok: true, via: 'employee' }
+  if (ties.listing === 'GRANTED') return { ok: true, via: 'listing' }
+  if (ties.ownCompany) return { ok: true, via: 'ownCompany' }
+  const no = (code: 'NO_RECORD_OF_PERSON' | 'AWAITING_HER_YES', says: string): RecordedPerson =>
+    ({ ok: false, code, says, field: 'personId' })
+  switch (ties.listing) {
+    case 'INVITED':
+      return no('AWAITING_HER_YES', `${personName} has not said yes to your bench yet, and can be placed once that yes is on record.`)
+    case 'DECLINED':
+      return no('AWAITING_HER_YES', `${personName} said no to your bench, and can be placed only after saying yes to a new invitation.`)
+    case 'REVOKED':
+      return no('AWAITING_HER_YES', `${personName} left your bench, and can be placed only after saying yes to a new invitation.`)
+    default:
+      return no('NO_RECORD_OF_PERSON', `${personName} is not on your bench or your payroll; invite them to your bench, and they can be placed once they say yes.`)
   }
 }
 

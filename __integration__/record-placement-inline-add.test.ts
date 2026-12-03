@@ -64,40 +64,57 @@ describe('Record a placement takes a company just added from one of its fields',
 
 const consultantsRoute = await import('@/app/api/consultants/route')
 
-describe('Record a placement takes a consultant just added from the Consultant field', () => {
-  it('a consultant added inline, whose listing is only invited and who is not employed by the firm, can be placed, the placement saves, and her listing still waits on her yes', async () => {
+describe('Record a placement places a consultant just added only after her own yes (ruling, 2026-12-02)', () => {
+  const listingOf = (who: string) =>
+    prisma.benchListing.findFirstOrThrow({ where: { companyId: brightmoor, consultant: { personId: who } }, select: { id: true, state: true } })
+
+  it('a consultant added inline, whose invitation is unanswered, cannot be placed, the refusal names her yes, and nothing is written', async () => {
     as(OWNER)
     const added = await json(await consultantsRoute.POST(req('POST', '/api/consultants', { name: 'Ottilie Brannagh', email: 'ottilie.brannagh@inline.example', forPlacement: true }) as any))
     expect(added.status, JSON.stringify(added.body)).toBe(201)
     const newPerson = added.body.data.consultant.personId as string
-    expect(added.body.data.listing.status).not.toBe('GRANTED')
     expect(await prisma.context.count({ where: { personId: newPerson, companyId: brightmoor, type: 'EMPLOYEE' } })).toBe(0)
     const msp = await addAs('MSP', 'Quillmere Programs', 'quillmere.example')
     const res = await record({ personId: newPerson, companyId: brightmoor, clientCompanyId: msp, billRate: 9000, billCurrency: 'USD', startDate: '2027-04-05', engagementType: 'IND_1099', payRate: 7000, payCurrency: 'USD' })
-    // Recorded 2026-12-02: the route saves her line; an INVITED listing counts as a tie the firm holds.
-    expect(res.status, JSON.stringify(res.body)).toBe(201)
-    expect(await prisma.sellContract.count({ where: { companyId: brightmoor, personId: newPerson } })).toBe(1)
-    const listing = await prisma.benchListing.findFirstOrThrow({ where: { companyId: brightmoor, consultant: { personId: newPerson } }, select: { state: true } })
-    expect(listing.state).toBe('INVITED')
+    expect(res.status).toBe(422)
+    expect(res.body.error.code).toBe('AWAITING_HER_YES')
+    expect(res.body.error.message).toBe('Ottilie Brannagh has not said yes to your bench yet, and can be placed once that yes is on record.')
+    expect(res.body.error.field).toBe('personId')
+    expect(await prisma.sellContract.count({ where: { companyId: brightmoor, personId: newPerson } })).toBe(0)
+    expect((await listingOf(newPerson)).state).toBe('INVITED')
   })
 
-  it('a person on a live placement reads Placed even while her bench invitation waits for her yes', async () => {
+  it('the refusal of an unanswered person is on the access log by the time it is sent', async () => {
+    const p = await prisma.person.findFirstOrThrow({ where: { primaryEmail: 'ottilie.brannagh@inline.example' }, select: { id: true } })
+    const row = await prisma.accessLog.findFirst({ where: { subjectId: p.id, allowed: false }, orderBy: { at: 'desc' }, select: { reason: true } })
+    expect(row?.reason).toMatch(/has not said yes to your bench yet/)
+  })
+
+  it('once she says yes to the bench she can be placed, and she reads Placed on a live line', async () => {
     as(OWNER)
     const added = await json(await consultantsRoute.POST(req('POST', '/api/consultants', { name: 'Wenna Calloway', email: 'wenna.calloway@inline.example', forPlacement: true }) as any))
     expect(added.status, JSON.stringify(added.body)).toBe(201)
     const newPerson = added.body.data.consultant.personId as string
+    // Her yes, as her grant writes it.
+    await prisma.benchListing.update({ where: { id: (await listingOf(newPerson)).id }, data: { state: 'GRANTED', grantedAt: new Date(), respondedAt: new Date() } })
     const msp = await addAs('MSP', 'Ravelstone Programs', 'ravelstone.example')
     const res = await record({ personId: newPerson, companyId: brightmoor, clientCompanyId: msp, billRate: 9000, billCurrency: 'USD', startDate: '2026-11-02', engagementType: 'IND_1099', payRate: 7000, payCurrency: 'USD' })
     expect(res.status, JSON.stringify(res.body)).toBe(201)
-    // The route saves the line as a draft; a draft places nobody. The line is
-    // moved to running here, as its papers and start would, so the reader is tested.
     await prisma.sellContract.updateMany({ where: { companyId: brightmoor, personId: newPerson }, data: { state: 'IN_PROGRESS' } })
     const list = await json(await consultantsRoute.GET(req('GET', '/api/consultants') as any))
-    expect(list.status).toBe(200)
     const row = (list.body.data.consultants as any[]).find((r) => r.personId === newPerson)
     expect(row?.standing).toBe('ON_A_PROJECT')
-    // placing her changes nothing on her invitation
-    const listing = await prisma.benchListing.findFirstOrThrow({ where: { companyId: brightmoor, consultant: { personId: newPerson } }, select: { state: true } })
-    expect(listing.state).toBe('INVITED')
+  })
+
+  it('a person who said no to the bench cannot be placed', async () => {
+    as(OWNER)
+    const added = await json(await consultantsRoute.POST(req('POST', '/api/consultants', { name: 'Isolde Farrant', email: 'isolde.farrant@inline.example', forPlacement: true }) as any))
+    const newPerson = added.body.data.consultant.personId as string
+    await prisma.benchListing.update({ where: { id: (await listingOf(newPerson)).id }, data: { state: 'DECLINED', respondedAt: new Date() } })
+    const msp = await addAs('MSP', 'Harrowgate Programs', 'harrowgate.example')
+    const res = await record({ personId: newPerson, companyId: brightmoor, clientCompanyId: msp, billRate: 9000, billCurrency: 'USD', startDate: '2027-04-05', engagementType: 'IND_1099', payRate: 7000, payCurrency: 'USD' })
+    expect(res.status).toBe(422)
+    expect(res.body.error.message).toBe('Isolde Farrant said no to your bench, and can be placed only after saying yes to a new invitation.')
+    expect(await prisma.sellContract.count({ where: { companyId: brightmoor, personId: newPerson } })).toBe(0)
   })
 })
