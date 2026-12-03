@@ -5,6 +5,7 @@ import {
   LEARN_TILES, LEARN_WORDS, TILE_NEXT, tileDelayMs, finaleDelayMs, tileDoorHref,
 } from './learn-tiles'
 import { TileGlyph } from './learn-icons'
+import { TYPE, SERIF, CTA_PRIMARY } from './grid'
 import s from './learn-section.module.css'
 
 /**
@@ -83,8 +84,9 @@ export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEA
         <style>{`.${s.tile},.${s.finale}{opacity:1;transform:none}.${s.fill}{width:100%}.${s.replay}{display:none}`}</style>
       </noscript>
       <div key={run} className={`${s.stage} ${onGrid ? s.onGrid : ''} ${playing ? s.play : ''}`}>
-        <p className={s.eyebrow}>{LEARN_WORDS.eyebrow} · <b>{eyebrowStrong}</b></p>
-        <Heading className={s.title} data-grid-heading={onGrid ? '' : undefined}>{LEARN_WORDS.headline} <span className={s.free}>{LEARN_WORDS.free}</span></Heading>
+        <p className={onGrid ? `${TYPE.eyebrow} text-etyme-muted [&_b]:text-etyme-action-press` : s.eyebrow}>{LEARN_WORDS.eyebrow} · <b>{eyebrowStrong}</b></p>
+        {/* On the grid the headline is the grid's one heading scale; the locked words do not move. */}
+        <Heading className={onGrid ? `${TYPE.heading} mb-2 text-balance` : s.title} style={onGrid ? SERIF : undefined} data-grid-heading={onGrid ? '' : undefined}>{LEARN_WORDS.headline} <span className={s.free}>{LEARN_WORDS.free}</span></Heading>
         <p className={s.lede}>{LEARN_WORDS.lede}</p>
 
         <div className={s.track} aria-hidden="true"><div className={s.fill} /></div>
@@ -112,7 +114,7 @@ export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEA
       </div>
 
       <div className={s.controls} data-grid-cta={onGrid ? '' : undefined}>
-        <a className={s.cta} href={cta.href}>{cta.label}</a>
+        <a className={onGrid ? CTA_PRIMARY : s.cta} href={cta.href}>{cta.label}</a>
         {started && (
           <button type="button" className={s.replay} onClick={() => { setLit(0); setRun((r) => r + 1) }}>
             {LEARN_WORDS.replay}

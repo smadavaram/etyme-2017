@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { COURSE_TENANT_SLUG, WHAT_ARE_YOU_HREF, CONSENT_LINE } from '@/lib/public-site/course-door-page'
 import { course } from '@/lib/training/courses/index'
 import {
@@ -13,6 +12,8 @@ import { LearnSection } from '@/lib/public-site/learn-section'
 import { DoorForm } from './door-form'
 import { topicOf } from '@/lib/public-site/tile-lessons'
 import s from './door.module.css'
+import { SiteHeader, SiteFooter } from '@/lib/public-site/frame'
+import { PublicSection } from '@/lib/public-site/public-section'
 
 export const metadata: Metadata = {
   title: 'AI from Zero in 3 Hours. Free.',
@@ -41,26 +42,21 @@ export default async function FreeTrainingDoor({ searchParams }: { searchParams?
   const entry = await courseEntry()
   const topic = topicOf(searchParams?.topic)
   return (
-    <div className={s.page}>
-      <header className={s.top}>
-        <Link href="/" className={s.brand}>Etyme</Link>
-      </header>
-      <main>
-        <div className={s.hero}>
-          <LearnSection headingLevel="h1" cta={{ label: 'Choose what you are', href: WHAT_ARE_YOU_HREF }} />
-        </div>
-        <section id="syllabus" className={s.section} aria-labelledby="syllabus-heading">
+    <div className="min-h-screen bg-etyme-canvas">
+      {/* On the one public grid (Item 0, 2026-12-03): the shared header and footer, and every band a public section. */}
+      <SiteHeader />
+      <main className={s.page}>
+        <PublicSection id="course" tone="canvas" bare>
+          <LearnSection onGrid headingLevel="h1" cta={{ label: 'Choose what you are', href: WHAT_ARE_YOU_HREF }} />
+        </PublicSection>
+        <PublicSection id="syllabus" tone="surface">
           <Syllabus entry={entry} />
-        </section>
-        <section id="what-are-you" className={s.section}>
+        </PublicSection>
+        <PublicSection id="what-are-you" tone="canvas">
           <DoorForm entry={entry} topic={topic} />
-        </section>
+        </PublicSection>
       </main>
-      <footer className={s.foot}>
-        <Link href="/privacy">Privacy</Link>
-        <Link href="/terms">Terms</Link>
-        <Link href="/contact">Contact</Link>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }

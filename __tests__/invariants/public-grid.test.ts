@@ -19,6 +19,7 @@ import { HomeFooter, SiteHeader } from '@/lib/public-site/frame'
 import { FOOTER_LINKS } from '@/lib/public-site/skeleton-words'
 import { PRICE, START, HERO } from '@/lib/public-site/home-page-words'
 import LandingPage from '@/app/page'
+import { LEARN_WORDS as LEARN_HEAD } from '@/lib/public-site/learn-tiles'
 import * as CHECK from '../../scripts/public-grid-check.mjs'
 
 vi.mock('@/lib/public-site/home-learnai-live', async () => {
@@ -159,9 +160,7 @@ describe('On /learnai, one filled button after the placement result and the tile
  * following its imports inside lib/public-site. The pages not migrated yet
  * are named, and the list may only shrink.
  */
-const NOT_ON_THE_SHARED_FRAME_YET: string[] = [
-  'src/app/(site)/learnai/page.tsx',
-]
+const NOT_ON_THE_SHARED_FRAME_YET: string[] = []
 /** A page that only sends the reader elsewhere draws nothing, so it has no grid to sit on. */
 const onlyRedirects = (f: string) => { const s = readFileSync(f, 'utf8'); return /[Rr]edirect\(/.test(s) && !/<[A-Za-z]/.test(s) }
 
@@ -249,5 +248,24 @@ describe('The four step pages sit on the one grid', () => {
     expect(SRC).toContain('<PublicSection')
     expect(SRC).toContain('heading={m.headline}')
     expect(SRC).not.toContain('<main className="mx-auto')
+  })
+})
+
+describe('/learnai sits on the one grid, with the shared header and footer', () => {
+  const SRC = read('src/app/(site)/learnai/page.tsx')
+  it('the course door draws the shared header, public sections and the shared footer, and no header or footer of its own', () => {
+    expect(SRC).toContain('<SiteHeader />')
+    expect(SRC).toContain('<SiteFooter />')
+    expect(SRC).toContain('<PublicSection')
+    expect(SRC).not.toMatch(/s\.top|s\.foot|s\.hero|s\.brand/)
+  })
+  it('the course headline keeps its locked words and, on the grid, takes the grid’s one heading scale and pill', () => {
+    const LS = read('src/lib/public-site/learn-section.tsx')
+    expect(LS).toContain('onGrid ? `${TYPE.heading}')
+    expect(LS).toContain('onGrid ? CTA_PRIMARY : s.cta')
+    expect(`${LEARN_HEAD.headline} ${LEARN_HEAD.free}`).toBe('AI from Zero in 3 Hours. Free.')
+  })
+  it('the earlier address only sends the reader to /learnai', () => {
+    expect(read('src/app/(site)/ai-from-zero/page.tsx')).toContain('redirect(COURSE_DOOR_PATH)')
   })
 })

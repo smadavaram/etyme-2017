@@ -4,11 +4,7 @@
   --violet: #5228FF; --violet-p: #4421D6; --violet-wash: #EDE9FF; --violet-line: #C7CDF5; --attention: #C0622E; --danger: #B83A3A;
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, var(--font-gelasio), serif;
   --sans: var(--font-inter), Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  min-height: 100vh; background: var(--canvas); color: var(--ink); font-family: var(--sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
-.top { max-width: 68rem; margin: 0 auto; padding: 1.25rem 1.25rem 0; }
-.brand { font-family: var(--serif); font-weight: 500; font-size: 1.25rem; color: var(--ink); text-decoration: none; }
-.hero, .section { max-width: 68rem; margin: 0 auto; padding: 30px 20px 14px; }
-.section { padding-bottom: 44px; }
+  color: var(--ink); font-family: var(--sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
 .panel { background: var(--raised); border: 1px solid var(--rule); border-radius: 12px; padding: 1.5rem; max-width: 34rem;
   box-shadow: 0 1px 2px #1f1e1d0f; display: flex; flex-direction: column; gap: .75rem; }
 .h3 { font-family: var(--serif); font-weight: 500; font-size: 1.3rem; letter-spacing: -.01em; margin: 0; padding: 0; }
@@ -30,8 +26,6 @@
 .link { background: none; border: 0; color: var(--violet-p); font: inherit; text-decoration: underline; cursor: pointer; padding: .25rem; }
 .said { margin: 0; color: var(--danger); }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.foot { max-width: 68rem; margin: 0 auto; padding: 2rem 1.25rem; display: flex; gap: 1.25rem; font-size: .9rem; }
-.foot a { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .answer { transition: none; } }
 .panel legend { float: left; width: 100%; }
 .syllabus { display: flex; flex-direction: column; gap: .75rem; max-width: 48rem; }
