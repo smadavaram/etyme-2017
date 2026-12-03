@@ -12,7 +12,7 @@ import { POST as adopt } from '@/app/api/learn/adopt/route'
 import { POST as addConsultant } from '@/app/api/consultants/route'
 import { trackOf, lessonsOf } from '@/lib/training/courses/index'
 import { routeFor } from '@/lib/training/courses/opening'
-import { learnTenant, videoFor, readCredential } from '@/lib/training/learn-read'
+import { learnTenant, videoFor, readCredential, viewCredential } from '@/lib/training/learn-read'
 
 const D = '@demo.etyme.local'
 const MAKER = `world-brightmoor${D}`
@@ -253,8 +253,28 @@ describe('Phase 1 of the training plugin, door to record', () => {
     if (read.ok) {
       expect(read.view.skills).toEqual([...trackOf('it-upgrade')!.goodAt])
       expect(read.view.skills.length).toBeGreaterThanOrEqual(3)
-      expect(Object.keys(read.view).sort()).toEqual(['certId', 'code', 'completedAt', 'courseTitle', 'issuer', 'learnerName', 'skills', 'trackTitle'])
+      expect(Object.keys(read.view).sort()).toEqual(['code', 'completedAt', 'courseTitle', 'issuer', 'learnerName', 'skills', 'trackTitle'])
     }
+  })
+
+  it('the course completion page resolves for somebody who is not signed in, and every view of it writes an access log row under her', async () => {
+    delete process.env.DEV_BYPASS_AUTH
+    const views = () => prisma.accessLog.count({ where: { subjectId: s.worker, action: 'PROFILE_VIEW', allowed: true, reason: { contains: 'course completion page' } } })
+    const was = await views()
+    const r = await viewCredential(s.maker.slug, s.code)
+    expect(r.ok).toBe(true)
+    await new Promise((ok) => setTimeout(ok, 300))
+    expect(await views()).toBe(was + 1)
+    await viewCredential(s.maker.slug, s.code)
+    await new Promise((ok) => setTimeout(ok, 300))
+    expect(await views()).toBe(was + 2)
+  })
+
+  it('a course completion link that matches nothing shows nothing and its view is logged against the firm whose address was asked', async () => {
+    const refused = () => prisma.accessLog.count({ where: { subjectCompanyId: s.maker.id, allowed: false, reason: { contains: 'course completion link' } } })
+    const was = await refused()
+    expect(await viewCredential(s.maker.slug, `${s.code}nope`)).toEqual({ ok: false, reason: 'NO_SUCH_CODE' })
+    expect(await refused()).toBe(was + 1)
   })
 
   it('she presses share a post and gets the LinkedIn address for her own page, and the press is ledgered', async () => {
@@ -270,16 +290,10 @@ describe('Phase 1 of the training plugin, door to record', () => {
     expect(rows[rows.length - 1]).toMatchObject({ companyId: s.maker.id, reversible: false, payload: expect.objectContaining({ kind: 'post', personId: s.worker }) })
   })
 
-  it('she presses add to profile and the address carries the course, the firm, the date and the page, and the press is ledgered with its kind', async () => {
+  it('a share asking for the add-to-profile link is refused: the only share is a post carrying the page address', async () => {
     as(WORKER)
     const r = await route(sharePost, 'POST', '/x', { tenant: s.maker.slug }, { track: 'it-upgrade', kind: 'profile' })
-    expect(r.status, JSON.stringify(r.body)).toBe(200)
-    const u = new URL(r.body.data.url)
-    expect(u.pathname).toBe('/profile/add')
-    expect(u.searchParams.get('certUrl')).toContain(`/learn/${s.maker.slug}/credential/${s.code}`)
-    expect(u.searchParams.get('organizationName')).toBeTruthy()
-    expect(u.searchParams.get('issueYear')).toMatch(/^20\d\d$/)
-    expect(await prisma.automationLog.count({ where: { action: 'CREDENTIAL_SHARED', payload: { path: ['kind'], equals: 'profile' } } })).toBe(1)
+    expect(r.status).toBe(422)
   })
 
   it('a share by anyone but the learner is refused, logged first, and writes no share row', async () => {
@@ -295,15 +309,19 @@ describe('Phase 1 of the training plugin, door to record', () => {
     expect((await route(sharePost, 'POST', '/x', { tenant: s.maker.slug }, { track: 'it-upgrade', kind: 'post' })).status).toBe(401)
   })
 
-  it('a share that names neither post nor profile is refused', async () => {
+  it('a share that does not name a post is refused', async () => {
     as(WORKER)
     expect((await route(sharePost, 'POST', '/x', { tenant: s.maker.slug }, { track: 'it-upgrade', kind: 'auto' })).status).toBe(422)
   })
 
-  it('she takes it down and the old address is dead, a share after that is refused, and showing it again issues a new id', async () => {
+  it('she withdraws it and the old link shows nothing, the view is logged, a share after that is refused, and showing it again issues a new id', async () => {
     as(WORKER)
     expect((await route(credentialPost, 'POST', '/x', { tenant: s.maker.slug }, { track: 'it-upgrade', action: 'revoke' })).status).toBe(200)
     expect(await readCredential(s.maker.slug, s.code)).toEqual({ ok: false, reason: 'REVOKED' })
+    const withdrawn = () => prisma.accessLog.count({ where: { subjectId: s.worker, allowed: false, reason: { contains: 'not shown' } } })
+    const before = await withdrawn()
+    expect(await viewCredential(s.maker.slug, s.code)).toEqual({ ok: false, reason: 'REVOKED' })
+    expect(await withdrawn()).toBe(before + 1)
     const shares = await prisma.automationLog.count({ where: { action: 'CREDENTIAL_SHARED' } })
     expect((await route(sharePost, 'POST', '/x', { tenant: s.maker.slug }, { track: 'it-upgrade', kind: 'post' })).status).toBe(409)
     expect(await prisma.automationLog.count({ where: { action: 'CREDENTIAL_SHARED' } })).toBe(shares)

@@ -51,31 +51,19 @@ export function credentialCourseTitle(title: string, creatorNames: readonly (str
   return out || title
 }
 
+/** What the public page is called, on the page, in its title and in the share (Pax, 2026-12-02). */
+export const COMPLETION_PAGE_TITLE = 'Course completion'
+
 /** The address a credential lives at on its firm's learning site. */
 export const credentialPath = (tenantSlug: string, code: string): string => `/learn/${tenantSlug}/credential/${code}`
 
 /**
- * An "add to profile" link, a plain address built from the parameters the
- * network documents for a certification. Nothing is called and nothing is
- * read from the network; the learner's own click does the rest.
+ * The one share a learner may press: a plain post carrying her page's
+ * address (Pax, 2026-12-02). The add-to-profile link was dropped: it filed
+ * the page under a heading this page never uses, and carried more than the
+ * address. Her own click; nothing posts for her.
  */
-export const ADD_TO_PROFILE_PARAMS = ['startTask', 'name', 'organizationName', 'issueYear', 'issueMonth', 'certUrl', 'certId'] as const
-
-export function addToProfileUrl(o: { courseName: string; issuer: string; issuedAt: Date; certUrl: string; certId: string }): string {
-  const q = new URLSearchParams({
-    startTask: 'CERTIFICATION_NAME',
-    name: o.courseName,
-    organizationName: o.issuer,
-    issueYear: String(o.issuedAt.getUTCFullYear()),
-    issueMonth: String(o.issuedAt.getUTCMonth() + 1),
-    certUrl: o.certUrl,
-    certId: o.certId,
-  })
-  return `https://www.linkedin.com/profile/add?${q.toString()}`
-}
-
-/** The two shares a learner may press. Each is her own click; nothing posts for her. */
-export const SHARE_KINDS = ['post', 'profile'] as const
+export const SHARE_KINDS = ['post'] as const
 export type ShareKind = (typeof SHARE_KINDS)[number]
 
 /**
