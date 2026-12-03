@@ -120,7 +120,9 @@ export const IT_UPGRADE_SIMPLE: Level = {
             'A model is a program that learned the patterns of language from a great deal of text. ' +
             'It writes an answer by choosing likely next words, one after another. ' +
             'It has never seen the shelves at Maple Mart. ' +
-            'It knows only what it learned and what the prompt tells it.',
+            'It knows only what it learned and what the prompt tells it. ' +
+            'When it does not know, it still writes a fluent answer in a confident voice, and it may make the answer up. ' +
+            'So check any figure it gives against the stock sheet before you use it.',
           introduces: ['model'],
           uses: ['chatbot', 'prompt'],
           example: {
@@ -130,7 +132,11 @@ export const IT_UPGRADE_SIMPLE: Level = {
               '  → the model chooses likely words, one by one\n' +
               '  → an answer about milk in general\n\n' +
               'The model has not seen the Maple Mart stock sheet.\n' +
-              'It knows the sheet only if Milo puts it in the prompt.',
+              'It knows the sheet only if Milo puts it in the prompt.\n\n' +
+              'Milo asks: How many cartons of milk came on Tuesday?\n' +
+              '  the model: “Twelve cartons of milk arrived on Tuesday.”\n' +
+              '  It sounds sure. The delivery note says 8.\n' +
+              '  The model made the number up. Check the note first.',
           },
           tryIt: {
             prompt: 'Finish the sentence: say what a model learned from.',
@@ -317,7 +323,8 @@ export const IT_UPGRADE_SIMPLE: Level = {
             'Reading is taking in what is there. Grounding is tying an answer to a fact the agent looked up. ' +
             '“Eggs are low” is a guess. “Eggs are low: the stock sheet says 6 boxes left” is grounded. ' +
             'Deciding includes planning the steps. ' +
-            'It can also send an easy step to a small, fast model and a hard step to a larger one.',
+            'It can also send an easy step to a small, fast model and a hard step to a larger one. ' +
+            'Answer from what was found. If the sheet has nothing on it, say so instead of answering from the model.',
           introduces: ['grounding'],
           uses: ['agent', 'model'],
           example: {
@@ -326,7 +333,10 @@ export const IT_UPGRADE_SIMPLE: Level = {
               'Guessed\n' +
               '  Eggs are probably low.\n\n' +
               'Grounded\n' +
-              '  Eggs are low: the Maple Mart stock sheet says 6 boxes left.',
+              '  Eggs are low: the Maple Mart stock sheet says 6 boxes left.\n\n' +
+              'Nothing found: the stock sheet has no line for oat milk\n' +
+              '  Wrong: Oat milk is fine, 10 cartons.   (the model guessed)\n' +
+              '  Right: The stock sheet has no line for oat milk.',
           },
           tryIt: {
             prompt: 'Write one answer about the apples at Maple Mart that says where its number came from.',
@@ -523,7 +533,8 @@ export const IT_UPGRADE_SIMPLE: Level = {
             'How-to steps are mostly written by a person, and a saved change gets a person’s review. ' +
             'Some tools store memory and search it, such as a vector database or a knowledge graph. ' +
             'Those are filing cabinets for memory, not the memory itself. ' +
-            'Memory is what is stored. The model sees only the part picked for one request.',
+            'Memory is what is stored. The model sees only the part picked for one request. ' +
+            'A stored fact can be wrong or go out of date, so it is updated, given a date to look again, and corrected when wrong.',
           introduces: ['memory'],
           uses: ['agent', 'model'],
           example: {
@@ -532,7 +543,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
               'Memory at Maple Mart\n' +
               '  working   the order Milo’s agent is writing now\n' +
               '  log       last week the bread came late\n' +
-              '  facts     the bakery is shut on Sundays\n' +
+              '  facts     the bakery is shut on Sundays   (out of date from June: update it)\n' +
               '            the dairy delivers on Tuesdays\n' +
               '  how-to    the steps of the Monday order',
           },
@@ -631,7 +642,8 @@ export const IT_UPGRADE_SIMPLE: Level = {
             'Put the strongest piece first and the next strongest last. Repeat the question at the end. ' +
             'Fewer, better pieces beat a big pile. Split a huge file into parts, then one more request combines the answers. ' +
             'Then try the move-it test: move the key note to the top and ask again. ' +
-            'If the answer changes, its place was the problem.',
+            'If the answer changes, its place was the problem. ' +
+            'When a long chat outgrows the window, swap its oldest part for a short summary that keeps the key facts.',
           introduces: ['move-it test'],
           uses: ['context window'],
           example: {

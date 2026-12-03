@@ -588,7 +588,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
           key: 'it-2-6-5',
           title: 'Counting what each call spends',
           intro:
-            'A model reads and writes text in small pieces. Each piece is a token, often a short word or part of one. ' +
+            'You met tokens with the budget in the Simple level: the small pieces a model reads and writes. ' +
             'Requests differ hugely in size, so the AI gateway counts tokens, not just requests. ' +
             'It knows which app spent them, and stops an app that passes its budget.',
           introduces: ['token'],

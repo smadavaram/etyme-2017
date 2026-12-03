@@ -619,7 +619,7 @@ export const NON_IT_MEDIUM: Level = {
           title: 'Paying by the word, not by the question',
           intro:
             'A one-line question and a season of notes use very different amounts of work, so counting questions misleads Milo. ' +
-            'A model reads and writes in small pieces of words, and each piece is a token. ' +
+            'You met tokens in the Simple level, where the reading budget was counted in them. ' +
             'The AI gateway counts each agent’s tokens against its budget. ' +
             'An agent that hits its budget stops, and Milo is told which agent it was.',
           introduces: ['token'],

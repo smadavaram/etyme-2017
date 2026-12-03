@@ -614,7 +614,7 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
           title: 'Counting what each call spends',
           intro:
             'Requests come in very different sizes, so counting them is not enough. ' +
-            'A model reads and writes in small pieces of words, and each piece is a token. ' +
+            'You met tokens with the budget in the Simple level: the small pieces of words a model reads and writes. ' +
             'The AI gateway counts tokens for each helper, against its budget. ' +
             'A helper that runs past its budget is stopped, and Milo is told which one.',
           introduces: ['token'],

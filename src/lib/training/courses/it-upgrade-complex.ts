@@ -51,6 +51,7 @@ export const IT_UPGRADE_COMPLEX: Level = {
             'Milo’s staff ask a helper questions such as “When does the bakery deliver this week?” ' +
             'The model was never taught Maple Mart’s own papers. ' +
             'So before it answers, code finds the few pieces of those papers that match the question. ' +
+            'Code turns each piece and the question into numbers that stand for meaning, so a match is the piece closest in meaning, not in spelling. ' +
             'Those pieces go into the request as evidence. That lookup is retrieval.',
           introduces: ['retrieval'],
           uses: ['model'],
@@ -344,7 +345,7 @@ export const IT_UPGRADE_COMPLEX: Level = {
             'Before changing a model, try the quicker steps in order. ' +
             'First clearer instructions, then retrieval, then a few good examples in the prompt. ' +
             'New facts usually belong in retrieval, where they stay current. ' +
-            'Fine-tuning means teaching the model further on your own examples. ' +
+            'Fine-tuning teaches the model further on your own examples, changing its weights: the billions of numbers that hold what it learned. ' +
             'It suits a way of working, such as a set style of order note.',
           introduces: ['fine-tuning'],
           uses: ['model', 'retrieval', 'prompt'],
@@ -355,7 +356,8 @@ export const IT_UPGRADE_COMPLEX: Level = {
               '  “Know the new dairy days”    retrieval: the handbook\n' +
               '  “Write notes in our style”   fine-tuning, on 200 good notes\n' +
               '  “Answer faster”              a smaller model, later in this chapter\n\n' +
-              'First, in order: clearer instructions, retrieval, examples in the prompt',
+              'First, in order: clearer instructions, retrieval, examples in the prompt\n\n' +
+              'Retrieval changes no weights. Fine-tuning changes them, and they stay changed.',
           },
           tryIt: {
             prompt: 'Milo wants the helper to know this week’s new bakery days. Type the step that fits: retrieval or fine-tuning.',

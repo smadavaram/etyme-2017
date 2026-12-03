@@ -91,6 +91,7 @@ export const NON_IT_COMPLEX: Level = {
           intro:
             'The whole binder is too long for one prompt, so it is cut into short pieces. ' +
             'Each piece is a chunk, and the lookup brings back the chunks nearest to the question. ' +
+            'Each chunk and the question are turned into numbers that stand for meaning, so nearest means nearest in meaning, not the same words. ' +
             'If a cut lands between a care rule and its exception, the answer goes wrong. ' +
             'The model read its chunk well; the mistake happened before the model.',
           introduces: ['chunk'],

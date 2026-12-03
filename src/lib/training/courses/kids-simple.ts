@@ -127,7 +127,10 @@ export const KIDS_SIMPLE: Level = {
             'A model is a program that has read a giant pile of text. ' +
             'From all that reading, it guesses which word should come next. ' +
             'It has never walked into Maple Mart. ' +
-            'It only knows its reading, plus what you put in your prompt.',
+            'It only knows its reading, plus what you put in your prompt. ' +
+            'When it is stuck, it does not say so. ' +
+            'It answers anyway, sure of itself, and can make up a number that sounds right. ' +
+            'So always check what it says.',
           introduces: ['model'],
           uses: ['chatbot', 'prompt'],
           example: {
@@ -137,7 +140,10 @@ export const KIDS_SIMPLE: Level = {
               '  → the model puts likely words in a row\n' +
               '  → a general answer about shops\n\n' +
               'The model has never seen that shelf.\n' +
-              'It knows the number only if Ayla types it in.',
+              'It knows the number only if Ayla types it in.\n\n' +
+              'Ayla asks again, and the model says: “There are 24 seed packets.”\n' +
+              '  It sounds sure. Ayla counts the shelf: 30 packets.\n' +
+              '  The model made the number up. Count first, then trust.',
           },
           tryIt: {
             prompt: 'Finish the sentence. Say what a model learned from.',
@@ -329,7 +335,9 @@ export const KIDS_SIMPLE: Level = {
             'A number on a list is a fact like that. ' +
             '“I think there are lots of packets” is a guess. ' +
             '“The shelf list says 30 packets” is grounded. ' +
-            'A careful agent finds the fact first, and answers second.',
+            'A careful agent finds the fact first, and answers second. ' +
+            'Answer only from the facts you found. ' +
+            'When the list shows nothing, say so and do not guess.',
           introduces: ['grounding'],
           uses: ['agent'],
           example: {
@@ -339,7 +347,10 @@ export const KIDS_SIMPLE: Level = {
               'A guess\n' +
               '  Probably, there are lots.\n\n' +
               'Grounded, by the Maple Mart seed shelf\n' +
-              '  The shelf list says 30 packets. The class has 25 learners.',
+              '  The shelf list says 30 packets. The class has 25 learners.\n\n' +
+              'Nothing found: the shelf list has no line for sunflower seeds\n' +
+              '  Wrong: There are 12 sunflower packets.\n' +
+              '  Right: The shelf list does not say.',
           },
           tryIt: {
             prompt: 'Write a grounded answer about the seed packets. Name a number somebody could check.',
@@ -523,7 +534,9 @@ export const KIDS_SIMPLE: Level = {
             'It does not happen by itself. ' +
             'A person has to set it up. ' +
             'One kind holds facts that do not change, like six herb pots in the corner. ' +
-            'Another kind is a diary, like the day the pump stopped.',
+            'Another kind is a diary, like the day the pump stopped. ' +
+            'A saved fact can be wrong or go out of date. ' +
+            'Then somebody fixes it, so the agent does not use the old fact.',
           introduces: ['memory'],
           uses: ['agent', 'record'],
           example: {
@@ -533,7 +546,9 @@ export const KIDS_SIMPLE: Level = {
               '  facts    six herb pots\n' +
               '           mint needs water most often\n' +
               '  diary    Tuesday: the water pump stopped at noon\n' +
-              '           Tuesday: Milo fixed it and wrote it down',
+              '           Tuesday: Milo fixed it and wrote it down\n\n' +
+              'Out of date: the class added two pots, so now there are eight.\n' +
+              '  Fix the fact to eight herb pots.',
           },
           tryIt: {
             prompt: '“The plant corner has six herb pots.” Where does that go? Type facts or diary.',
@@ -592,6 +607,7 @@ export const KIDS_SIMPLE: Level = {
             'The context window is all the text a model looks at for one question. ' +
             'Instructions, earlier chat, notes and the answer all share that space. ' +
             'Think of it as a budget. It has a limit. ' +
+            'Its size is measured in tokens. A token is a small piece of a word. ' +
             'In a long pile, facts in the middle get missed the most. ' +
             'Facts at the start or the end are read best.',
           introduces: ['context window'],
@@ -632,7 +648,9 @@ export const KIDS_SIMPLE: Level = {
             'Three good notes do better than thirty. ' +
             'Now try the move-it test. ' +
             'Lift the key note up to the top, then ask once more. ' +
-            'A new answer means the note’s spot was the trouble.',
+            'A new answer means the note’s spot was the trouble. ' +
+            'When a chat gets too long for the window, the software swaps the old part for a short summary. ' +
+            'The summary keeps the key facts, like the new visit day.',
           introduces: ['move-it test'],
           uses: ['context window'],
           example: {

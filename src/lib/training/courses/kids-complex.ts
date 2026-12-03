@@ -97,7 +97,7 @@ export const KIDS_COMPLEX: Level = {
           intro:
             'All the how-to cards together are too long for one prompt. ' +
             'So Ayla splits the text into small parts, and each part is a chunk. ' +
-            'For each question, the lookup returns the few chunks nearest to it in meaning. ' +
+            'The lookup turns meaning into numbers and returns the chunks nearest the question in meaning. ' +
             'The gift wrap card lists four steps, one after another. ' +
             'The cut fell after step 2, so steps 3 and 4 sat in another chunk.',
           introduces: ['chunk'],

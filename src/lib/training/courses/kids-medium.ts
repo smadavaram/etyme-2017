@@ -589,7 +589,7 @@ export const KIDS_MEDIUM: Level = {
           key: 'kids-2-6-5',
           title: "Each agent's token limit for the day",
           intro:
-            'Models read text in small pieces called tokens. ' +
+            'Remember tokens from the Simple level, the small word pieces a model reads. ' +
             'Each Maple Mart agent gets a token limit for the day. ' +
             'The gateway counts the tokens each agent uses. ' +
             'When the count reaches the limit, that agent waits until tomorrow. ' +

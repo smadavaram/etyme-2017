@@ -90,6 +90,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
           intro:
             'The staff guide is too long to add whole, so it is cut into small pieces. ' +
             'Each piece is a chunk, and the lookup finds the chunks closest to the question. ' +
+            'Each chunk and the question are turned into numbers that stand for meaning, so closest means closest in meaning, not the same words. ' +
             'A bad cut can split a rule from the line that changes it. ' +
             'Then the reply is wrong, though the model did nothing wrong.',
           introduces: ['chunk'],

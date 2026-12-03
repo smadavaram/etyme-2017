@@ -121,7 +121,9 @@ export const NON_IT_SIMPLE: Level = {
             'A model is a program that learned how words go together by reading a huge amount of text. ' +
             'It writes an answer one likely word after another. ' +
             'It has never stood in the Maple Mart walk-in fridge. ' +
-            'It knows only what it learned, and what your prompt tells it.',
+            'It knows only what it learned, and what your prompt tells it. ' +
+            'When it does not know, it still answers in a sure voice, and it may make the answer up. ' +
+            'So check any number it gives against the real reading before you act on it.',
           introduces: ['model'],
           uses: ['chatbot', 'prompt'],
           example: {
@@ -131,7 +133,11 @@ export const NON_IT_SIMPLE: Level = {
               '  → the model writes likely words, one after another\n' +
               '  → a general answer about fridges\n\n' +
               'The model has never seen the Maple Mart fridge thermometer.\n' +
-              'It knows today’s reading only if Grace puts it in her prompt.',
+              'It knows today’s reading only if Grace puts it in her prompt.\n\n' +
+              'Grace asks: What did the walk-in fridge read at 7 am?\n' +
+              '  the model: “It read 4 degrees at 7 am.”\n' +
+              '  It sounds sure. The thermometer list says 7 degrees, too warm.\n' +
+              '  The model made the number up. Check the list first.',
           },
           tryIt: {
             prompt: 'Finish the sentence: say what a model learned from.',
@@ -315,7 +321,8 @@ export const NON_IT_SIMPLE: Level = {
             'Grounding means tying an answer to a fact somebody can check, like a number on a list. ' +
             '“The fridge is fine” is a guess. ' +
             '“The thermometer list says 3 degrees at 7 am” is grounded. ' +
-            'A good agent looks the fact up before it says anything.',
+            'A good agent looks the fact up before it says anything. ' +
+            'Answer only from what was found. If the list has nothing on it, say so instead of guessing.',
           introduces: ['grounding'],
           uses: ['agent'],
           example: {
@@ -325,7 +332,10 @@ export const NON_IT_SIMPLE: Level = {
               'A guess\n' +
               '  It should be, it usually is.\n\n' +
               'Grounded, in the Maple Mart produce section\n' +
-              '  The thermometer list says 3 degrees at 7 am. Safe is 1 to 5.',
+              '  The thermometer list says 3 degrees at 7 am. Safe is 1 to 5.\n\n' +
+              'Nothing found: the list has no reading for the deli fridge today\n' +
+              '  Wrong: The deli fridge is at 4 degrees.\n' +
+              '  Right: The list has no reading for the deli fridge today.',
           },
           tryIt: {
             prompt: 'Write a grounded answer about the salad fridge. Name a number you could check.',
@@ -505,7 +515,8 @@ export const NON_IT_SIMPLE: Level = {
             'It does not happen by itself: somebody has to build it. ' +
             'Some of it is facts that stay true, like Grace being certified to drive the forklift. ' +
             'Some of it is a diary of what happened, like the day the cold room door stuck. ' +
-            'Software that searches stored notes is a place to keep memory, not the memory itself.',
+            'Software that searches stored notes is a place to keep memory, not the memory itself. ' +
+            'A stored fact can be wrong or go out of date, so somebody updates it, removes it, or corrects it.',
           introduces: ['memory'],
           uses: ['agent', 'record'],
           example: {
@@ -515,7 +526,9 @@ export const NON_IT_SIMPLE: Level = {
               '  facts    certified to drive the forklift\n' +
               '           leads the fresh produce section\n' +
               '  diary    Wednesday: the cold room door stuck at 2 pm\n' +
-              '           Wednesday: Grace freed it and wrote it down',
+              '           Wednesday: Grace freed it and wrote it down\n\n' +
+              'Out of date: the forklift certificate ends in June.\n' +
+              '  Give the fact an end date, and update it when Grace renews.',
           },
           tryIt: {
             prompt: '“Grace is certified to drive the forklift.” Is that a fact or a diary note? Type one word: facts or diary.',
@@ -573,6 +586,7 @@ export const NON_IT_SIMPLE: Level = {
             'The context window is everything the model reads for one question. ' +
             'It holds the instructions, the chat so far, any notes, and room for the answer. ' +
             'Think of it as a budget: it has a limit. ' +
+            'The budget is counted in tokens, which are small pieces of words. ' +
             'A key fact in the middle of a long pile is missed more often than one at the start or end. ' +
             'More to read also takes longer, just as a long pile of notes does for a person.',
           introduces: ['context window'],
@@ -610,7 +624,8 @@ export const NON_IT_SIMPLE: Level = {
             'Put the most important message first, and ask the question again at the end. ' +
             'A few good messages beat a big pile. ' +
             'Then try the move-it test: move the key message to the top and ask again. ' +
-            'If the answer changes, where it sat was the problem, not the fact itself.',
+            'If the answer changes, where it sat was the problem, not the fact itself. ' +
+            'When a long chat outgrows the window, the software swaps its oldest part for a short summary that keeps the key facts.',
           introduces: ['move-it test'],
           uses: ['context window'],
           example: {
