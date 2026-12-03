@@ -1,6 +1,7 @@
 import { notFound, permanentRedirect } from 'next/navigation'
 import { portfolioOf, movedTo } from '@/lib/portfolio-data'
 import type { Portfolio } from '@/lib/consultant-portfolio'
+import { CONTAINER, SECTION_Y, TYPE, SERIF } from '@/lib/public-site/grid'
 
 /**
  * A consultant's own page.
@@ -34,16 +35,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 }
 
-function Lbl({ children }: { children: React.ReactNode }) {
+/** One band on the one public grid: a rule above, the section's padding, the container. */
+function Band({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <p className="text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium">
-      {children}
-    </p>
+    <section data-public-section={id} className={`border-t border-etyme-rule ${SECTION_Y}`}>
+      <div data-grid-container="" className={CONTAINER}>{children}</div>
+    </section>
   )
 }
 
-function Rule() {
-  return <div className="mt-12 pt-10 border-t border-etyme-rule" />
+/** A section heading on the grid's heading scale, measured by the alignment check. */
+function H2({ children }: { children: React.ReactNode }) {
+  return <h2 data-grid-heading="" className={`text-etyme-ink ${TYPE.heading}`} style={SERIF}>{children}</h2>
 }
 
 export default async function ConsultantPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -62,14 +65,14 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
 
   return (
     <div className="min-h-screen bg-etyme-canvas">
-      <div className="max-w-3xl mx-auto px-6 py-20">
-        <header>
-          <Lbl>{p.location ?? 'Contract consultant'}</Lbl>
-          <h1 className="font-serif text-5xl text-etyme-ink mt-3 tracking-[-0.02em] text-balance">
+      <header data-public-section="portfolio-header" className={SECTION_Y}>
+        <div data-grid-container="" className={CONTAINER}>
+          <p className={`${TYPE.eyebrow} text-etyme-muted`}>{p.location ?? 'Contract consultant'}</p>
+          <h1 data-grid-heading="" className={`text-etyme-ink text-balance ${TYPE.heading}`} style={SERIF}>
             {p.name}
           </h1>
-          <p className="text-[19px] text-etyme-ink mt-3 max-w-xl leading-relaxed">{p.headline}</p>
-          <p className="text-[15px] text-etyme-muted mt-3 max-w-xl leading-relaxed">{p.intro}</p>
+          <p className={`${TYPE.lead} text-etyme-ink`}>{p.headline}</p>
+          <p className={`mt-3 ${TYPE.measure} text-[16px] leading-relaxed text-etyme-muted`}>{p.intro}</p>
 
           {/* The first thing anybody wants to know, and the one thing a CV
               never says. */}
@@ -78,15 +81,13 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
           >
             {p.availability}
           </p>
-        </header>
+        </div>
+      </header>
+      <main>
 
         {p.skills.length > 0 && (
-          <>
-            <Rule />
-            <section>
-              <h2 className="font-serif text-2xl text-etyme-ink tracking-[-0.02em]">
-                What they work on
-              </h2>
+          <Band id="skills">
+              <H2>What they work on</H2>
               {/* Years are counted from engagements, never claimed. A skill
                   with no number is one they have not been placed on, and
                   that gap is worth a reader seeing rather than hiding. */}
@@ -107,13 +108,11 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
                   </span>
                 ))}
               </div>
-            </section>
-          </>
+          </Band>
         )}
 
-        <Rule />
-        <section>
-          <h2 className="font-serif text-2xl text-etyme-ink tracking-[-0.02em]">Where they have worked</h2>
+        <Band id="engagements">
+          <H2>Where they have worked</H2>
 
           {p.engagements.length === 0 ? (
             <p className="text-[15px] text-etyme-muted mt-3 max-w-xl leading-relaxed">
@@ -159,18 +158,14 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
               </div>
             </>
           )}
-        </section>
+        </Band>
 
         {/* The BRD's thesis is that a recruiter becomes somebody who
             develops people. This is the consultant's half of that — visible
             evidence of keeping current. */}
         {p.training.length > 0 && (
-          <>
-            <Rule />
-            <section>
-              <h2 className="font-serif text-2xl text-etyme-ink tracking-[-0.02em]">
-                What they have been learning
-              </h2>
+          <Band id="learning">
+              <H2>What they have been learning</H2>
               <div className="mt-5 space-y-2">
                 {p.training.map((t) => (
                   <div key={t.title} className="flex items-baseline justify-between gap-4 max-w-lg">
@@ -179,17 +174,12 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
                   </div>
                 ))}
               </div>
-            </section>
-          </>
+          </Band>
         )}
 
         {p.verified.length > 0 && (
-          <>
-            <Rule />
-            <section>
-              <h2 className="font-serif text-2xl text-etyme-ink tracking-[-0.02em]">
-                Checks that are current
-              </h2>
+          <Band id="checks">
+              <H2>Checks that are current</H2>
               {/* What passed, never the paperwork behind it. An I-9 is
                   private; the fact of a right to work is not. */}
               <p className="text-[13px] text-etyme-muted mt-1 max-w-lg">
@@ -205,11 +195,12 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
                   </span>
                 ))}
               </div>
-            </section>
-          </>
+          </Band>
         )}
 
-        <footer className="mt-16 pt-8 border-t border-etyme-rule">
+      </main>
+      <footer className="border-t border-etyme-rule">
+        <div data-grid-container="" className={`${CONTAINER} py-8`}>
           {p.totalYears !== null && (
             <p className="text-[13px] text-etyme-muted">
               {p.totalYears} year{p.totalYears === 1 ? '' : 's'} of contract work counted on Etyme.
@@ -226,8 +217,8 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
               Etyme
             </a>
           </p>
-        </footer>
-      </div>
+        </div>
+      </footer>
     </div>
   )
 }

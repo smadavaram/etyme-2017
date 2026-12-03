@@ -1,5 +1,6 @@
 'use client'
 
+import { CTA_PRIMARY } from '@/lib/public-site/grid'
 import { useRef, useState } from 'react'
 import { JOIN_BENCH_COPY, joinProblems } from '@/lib/public-site/join-bench'
 
@@ -91,7 +92,7 @@ export function JoinBench({ slug, letterCanLeave }: { slug: string; /** `mailLea
       <button
         type="submit"
         disabled={busy}
-        className="mt-5 rounded-md bg-etyme-action px-4 py-2 text-[14px] text-white disabled:opacity-50"
+        className={`mt-5 ${CTA_PRIMARY} transition-opacity disabled:opacity-50`}
       >
         {busy ? JOIN_BENCH_COPY.sending : JOIN_BENCH_COPY.button}
       </button>

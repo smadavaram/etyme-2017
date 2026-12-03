@@ -1,5 +1,6 @@
 'use client'
 
+import { CTA_PRIMARY } from '@/lib/public-site/grid'
 import { useRef, useState } from 'react'
 import { problems, ASK_COPY } from '@/lib/public-site/leads'
 import { firmAskProblems, firmAskThanks, FIRM_ASK_COPY } from '@/lib/public-site/firm-page'
@@ -211,8 +212,7 @@ export function Ask({
       <button
         type="submit"
         disabled={state === 'sending'}
-        className="mt-6 rounded-lg bg-etyme-action px-6 py-3.5 text-sm font-semibold text-white
-                   transition-opacity hover:opacity-90 disabled:opacity-50"
+        className={`mt-6 ${CTA_PRIMARY} transition-opacity disabled:opacity-50`}
       >
         {state === 'sending' ? copy.sending : copy.button}
       </button>

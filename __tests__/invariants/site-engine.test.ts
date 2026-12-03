@@ -32,7 +32,7 @@ vi.mock('@/lib/db', () => ({
 }))
 
 import { SiteView, PageView } from '@/app/site/[slug]/site-view'
-import { publicSite, type PublicSite } from '@/lib/public-site'
+import { publicSite, voiceFor, type PublicSite } from '@/lib/public-site'
 import {
   lookFor, lookWarnings, orderFor, layoutOf, SITE_TEMPLATES, type SectionKey, type SiteLook,
 } from '@/lib/public-site/site-look'
@@ -306,5 +306,67 @@ describe('the door into the learning site on a firm\u2019s public page', () => {
     const html = draw(record(lookOf('ASK_FIRST'), { learnOpen: true }))
     expect(html).toContain('Free, no sign-in')
     expect(html).not.toMatch(/\$\d|per month|\/month/i)
+  })
+})
+
+describe('a tenant storefront on the one public grid (Item 0, 2026-12-03)', () => {
+  const marks = (html: string, attr: string) => (html.match(new RegExp(`${attr}=""`, 'g')) ?? []).length
+
+  it('every one-column section of a storefront is a band on the grid, with its heading on the grid line', () => {
+    for (const t of ['ASK_FIRST', 'FEED']) {
+      const html = draw(record(lookOf(t)))
+      const sections = sectionsIn(html)
+      for (const k of sections) expect(html, `${t}: ${k}`).toContain(`data-public-section="${k}"`)
+      expect(html).toContain('data-public-section="site-header"')
+      expect(marks(html, 'data-grid-container')).toBeGreaterThanOrEqual(sections.length + 2)
+    }
+  })
+
+  it('a Board storefront is one band whose cards title themselves one step under the grid heading', () => {
+    const html = draw(record(lookOf('BOARD')))
+    expect(html).toContain('data-public-section="board"')
+    // Only the firm's name is measured on the grid line; the card titles are not.
+    expect(marks(html, 'data-grid-heading')).toBe(1)
+  })
+
+  it('the tenant\'s saved color and font still head every section on the grid', () => {
+    const html = draw(record(lookOf('FEED', approved())))
+    expect(html).toMatch(/<h1[^>]*data-grid-heading=""[^>]*style="[^"]*color:#1F3A5F/)
+    expect(html).toMatch(/<h2[^>]*style="[^"]*color:#1F3A5F/)
+  })
+
+  it('a storefront section draws at most one filled button', () => {
+    const html = draw(record(lookOf('ASK_FIRST')))
+    const bands = html.split('data-public-section=').slice(1)
+    for (const b of bands) expect((b.match(/bg-etyme-action/g) ?? []).length).toBeLessThanOrEqual(1)
+  })
+
+  it('a featured course bar uses a brand token when the tenant set no accent, never a written color', () => {
+    const html = draw(record(lookOf('ASK_FIRST'), { learnOpen: true, doorLearn: { offer: 'Free.', featured: [{ id: 'c1', title: 'Spark basics', hours: 12 }], proof: [] } as any }))
+    expect(html).toContain('bg-etyme-verified')
+    expect(html).not.toContain('#4F6F52')
+  })
+
+  it('a tenant\'s own page is one band on the grid, its title on the grid line', () => {
+    const html = drawPage(record(lookOf('FEED')), PAGES[0])
+    expect(html).toContain('data-public-section="page"')
+    expect(html).toMatch(/<h1[^>]*data-grid-heading=""/)
+  })
+})
+
+describe('the words at the top of a storefront are never yesterday\'s count', () => {
+  const facts = { kind: 'VENDOR', posture: null, locations: ['San Antonio, TX'], skills: [], placements: 9, clients: 3, activeNow: 2, comingFree: 0, openPositions: 0 } as any
+
+  it('a tagline and intro the rules wrote are written again from today\'s facts, not read back from storage', () => {
+    const v = voiceFor({ siteTagline: 'Python people.', siteIntro: '1 placement across 1 organization.', siteHeadings: null, siteWrittenBy: 'RULES' }, facts)
+    expect(v.intro).toBe('9 placements across 3 organizations.')
+    expect(v.intro).not.toContain('1 placement')
+    expect(v.writtenBy).toBe('RULES')
+  })
+
+  it('words a person or the model wrote are kept as they were saved', () => {
+    const v = voiceFor({ siteTagline: 'Data engineers, ready when you are.', siteIntro: 'A small bench firm.', siteHeadings: null, siteWrittenBy: 'PERSON' }, facts)
+    expect(v.tagline).toBe('Data engineers, ready when you are.')
+    expect(v.intro).toBe('A small bench firm.')
   })
 })

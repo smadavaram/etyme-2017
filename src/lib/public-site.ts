@@ -230,7 +230,7 @@ export function publicHeadings(stored: unknown): Record<string, string> {
   return out
 }
 
-function voiceFor(
+export function voiceFor(
   company: { siteTagline: string | null; siteIntro: string | null; siteHeadings: unknown; siteWrittenBy: string | null },
   facts: Parameters<typeof writeFromRules>[0]
 ): Pick<PublicSite, 'tagline' | 'intro' | 'headings' | 'writtenBy'> {
@@ -241,7 +241,13 @@ function voiceFor(
   // A stored line that says the firm trains people is not printed either:
   // an older page was written with "courses open to consultants on their
   // bench" (record 69).
-  const said = (v: string | null) => (v && v.trim().length > 0 && !saysItTrains(v) ? v : null)
+  //
+  // A line the rules wrote is never served from storage (Item 0, 2026-12-03):
+  // the rules write counts ("3 contract positions open"), and a stored copy
+  // keeps the count of the day it was written. The rules are written again
+  // from today's facts instead. Only a person's or the model's words are kept.
+  const fromRules = company.siteWrittenBy === 'RULES'
+  const said = (v: string | null) => (!fromRules && v && v.trim().length > 0 && !saysItTrains(v) ? v : null)
   return {
     tagline: said(company.siteTagline) ?? fallback.tagline,
     intro: said(company.siteIntro) ?? fallback.intro,
