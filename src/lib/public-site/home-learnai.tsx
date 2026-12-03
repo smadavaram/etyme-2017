@@ -50,10 +50,8 @@ export function HomeLearnAI({ entry }: { entry: CourseEntry | null }) {
           <p className="mt-1 text-[15px] text-etyme-muted">{W.whyLead}</p>
           <ul className="mt-3 grid gap-3">
             {CITATIONS.map((c) => (
-              <li key={c.quote} className="rounded-xl border border-etyme-rule bg-etyme-raised px-4 py-3 text-[15px]">
-                <blockquote cite={c.href} className="m-0">
-                  <p>According to <cite className="not-italic font-semibold">{c.source}</cite>: “{c.quote}”</p>
-                </blockquote>
+              <li key={c.figure} className="rounded-xl border border-etyme-rule bg-etyme-raised px-4 py-3 text-[15px]">
+                <p>According to <cite className="not-italic font-semibold">{c.source}</cite>, {c.figure}.</p>
                 <a className={`${LINK} mt-1 inline-block py-1 text-[14px]`} href={c.href} rel="noopener noreferrer" target="_blank">{W.readReport}</a>
               </li>
             ))}

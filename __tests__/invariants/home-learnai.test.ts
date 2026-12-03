@@ -3,7 +3,7 @@
  * phase 2.3, with Pax's rulings of the same day): the free course as the
  * page's lead offer, right after Ask Etyme. Every figure is counted from
  * the course data except the owner's locked headline; the two reports are
- * cited by name, quoted, attributed and linked, never said as Etyme's own.
+ * cited by name, attributed and linked, never quoted, never said as Etyme's own.
  */
 import { describe, it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
@@ -39,7 +39,7 @@ const text = (h: string) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<
 const SECTIONS = [...HTML.matchAll(/<section\b[^>]*>/g)].map((m) => ({ tag: m[0], at: m.index! }))
 const LEARN_AT = HTML.lastIndexOf('<section', HTML.indexOf('id="learnai"'))
 const LEARN_HTML = HTML.slice(LEARN_AT, SECTIONS.find((x) => x.at > LEARN_AT)?.at ?? HTML.length)
-const LEARN = text(LEARN_HTML).replace(/ :/g, ':')
+const LEARN = text(LEARN_HTML).replace(/ ,/g, ',')
 const SYL = syllabusOf(course())
 
 describe('The home page carries exactly one LearnAI section, right after Ask Etyme', () => {
@@ -91,7 +91,7 @@ describe('Every number in the LearnAI section is traced', () => {
     expect(jsx.join(' ')).not.toMatch(/\d/)
     // What is left on the page once the counted line, the tiles' positions, the headline and the citations are taken out holds no digit.
     let left = LEARN.split(homeCourseCounts(SYL)).join(' ').split(`${LEARN_WORDS.headline} ${LEARN_WORDS.free}`).join(' ')
-    for (const c of CITATIONS) left = left.split(c.source).join(' ').split(c.quote).join(' ')
+    for (const c of CITATIONS) left = left.split(c.source).join(' ').split(c.figure).join(' ')
     for (const t of LEARN_TILES) left = left.split(String(t.n).padStart(2, '0')).join(' ')
     expect(left).not.toMatch(/\d/)
   })
@@ -123,20 +123,21 @@ describe('"What are you?" on the home page routes into the live course', () => {
   })
 })
 
-describe('Why now is two reports, quoted and attributed, never our own claim', () => {
-  it('each citation says "According to" the report’s title, publisher and date, then the figure in quotation marks', () => {
+describe('Why now is two reports, attributed with their links, never our own claim', () => {
+  it('each figure is attributed to the report, with its link: "According to" the report’s title, publisher and date, then the figure, never in quotation marks', () => {
     expect(APPROVED_CITATIONS).toEqual([
       'The Future of Jobs Report 2025 (World Economic Forum, January 2025)',
       '2025 Global AI Jobs Barometer (PwC, June 2025)',
     ])
     for (const c of CITATIONS) {
       expect(APPROVED_CITATIONS as readonly string[]).toContain(c.source)
-      expect(citationLine(c)).toBe(`According to ${c.source}: “${c.quote}”`)
+      expect(citationLine(c)).toBe(`According to ${c.source}, ${c.figure}.`)
+      expect(citationLine(c)).not.toMatch(/[“”"]/)
       expect(LEARN).toContain(citationLine(c))
     }
   })
 
-  it('every citation links to the report it quotes', () => {
+  it('every citation links to the report it is attributed to', () => {
     for (const c of CITATIONS) {
       expect(c.href).toMatch(/^https:\/\/www\.(weforum\.org|pwc\.com)\//)
       expect(LEARN_HTML).toContain(`href="${c.href}"`)
@@ -146,12 +147,13 @@ describe('Why now is two reports, quoted and attributed, never our own claim', (
   })
 
   it('only the figures Pax approved are cited: seventy, sixty-three and eighty-five percent from one report, a fifty-six percent wage premium from the other', () => {
-    expect(CITATIONS.map((c) => (c.quote.match(/\d+%/) ?? [''])[0])).toEqual(['70%', '63%', '85%', '56%'])
+    expect(CITATIONS.map((c) => (c.figure.match(/\d+%/) ?? [''])[0])).toEqual(['70%', '63%', '85%', '56%'])
   })
 
-  it('no figure from a report is said outside its quotation marks, and no line says Etyme causes any of it', () => {
+  it('no figure from a report is said outside its attributed sentence, and no line says Etyme causes any of it', () => {
     let left = LEARN
-    for (const c of CITATIONS) left = left.split(`“${c.quote}”`).join(' ')
+    for (const c of CITATIONS) left = left.split(citationLine(c)).join(' ')
+    expect(LEARN).not.toMatch(/[“”]/)
     expect(left).not.toMatch(/%/)
     expect(LEARN).not.toMatch(/Etyme (?:helps|delivers|gives|closes|drives|raises)|with Etyme you/i)
   })

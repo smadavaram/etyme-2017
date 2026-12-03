@@ -10,8 +10,9 @@
  *   - every other figure is counted from the course data (`syllabusOf`).
  *   - "What are you?" offers the door's own four answers (`DOOR_ANSWERS`).
  *   - "Why now" is two reports, cited and never restated as Etyme's claim.
- *     Each line is "According to <title> (<publisher>, <date>): “<figure>”",
- *     with the link. Etyme claims no part in any of it.
+ *     Each line is "According to <title> (<publisher>, <date>), <figure>.",
+ *     with the link. A paraphrase, attributed: the wording was not checked
+ *     word for word against the reports, so it is never in quotation marks. Etyme claims no part in any of it.
  *
  * The words around the numbers hold no digit; a test fails if they do.
  * Pure: no database, no request.
@@ -30,7 +31,7 @@ export const HOME_LEARNAI_WORDS = {
   askHeading: 'What are you?',
   askHint: 'Pick the closest one. It takes you to where you start.',
   whyHeading: 'Why now',
-  whyLead: 'Two reports, quoted as they were published. They are not Etyme’s figures.',
+  whyLead: 'Two reports, each with its link. They are not Etyme’s figures.',
   readReport: 'Read the report',
   track: 'track', tracks: 'tracks',
   lesson: 'lesson', lessons: 'lessons',
@@ -41,8 +42,8 @@ export const HOME_LEARNAI_WORDS = {
 export interface Citation {
   /** Exactly one of `APPROVED_CITATIONS`: the report's title, publisher and date. */
   source: string
-  /** The figure, in the report's own words, said inside quotation marks. */
-  quote: string
+  /** The figure, as an attributed paraphrase, never in quotation marks. */
+  figure: string
   href: string
 }
 
@@ -52,15 +53,15 @@ const PWC_HREF = 'https://www.pwc.com/gx/en/news-room/press-releases/2025/ai-lin
 
 /** Pax's ruling, 2026-12-02: these figures only, cited by name, never ours. */
 export const CITATIONS: readonly Citation[] = [
-  { source: WEF, quote: '70% plan to hire people with new AI-related skills', href: WEF_HREF },
-  { source: WEF, quote: '63% of employers name skill gaps as the top barrier to transformation', href: WEF_HREF },
-  { source: WEF, quote: '85% of employers plan to prioritise upskilling their workforce', href: WEF_HREF },
-  { source: PWC, quote: 'jobs requiring AI skills carry an average 56% wage premium', href: PWC_HREF },
+  { source: WEF, figure: '70% of employers plan to hire people with new AI skills', href: WEF_HREF },
+  { source: WEF, figure: '63% of employers name skill gaps as the top barrier to transformation', href: WEF_HREF },
+  { source: WEF, figure: '85% of employers plan to prioritize upskilling their workforce', href: WEF_HREF },
+  { source: PWC, figure: 'jobs that require AI skills carry an average 56% wage premium over similar jobs without them', href: PWC_HREF },
 ]
 
 /** Pure. One citation as the page says it. */
 export function citationLine(c: Citation): string {
-  return `According to ${c.source}: “${c.quote}”`
+  return `According to ${c.source}, ${c.figure}.`
 }
 
 const say = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
