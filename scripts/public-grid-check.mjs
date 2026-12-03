@@ -10,7 +10,10 @@
  *   - every container's content left and right edges ([data-grid-container]),
  *   - every section heading's left edge ([data-grid-heading]),
  *   - every action row's left edge and its first action's ([data-grid-cta]),
- *   - every section's top and bottom padding ([data-public-section]).
+ *   - every section's top and bottom padding ([data-public-section]),
+ *   - inside a card ([data-grid-card]), every title (h1, h2) and every
+ *     field's left edge against the card's own content edge: the card's
+ *     left line is the second allowed line, for what sits inside it only.
  * Any deviation over 1px fails, printed per page and section. A route
  * with no [data-public-section] at all fails too: it is not on the grid yet.
  *
@@ -80,7 +83,15 @@ async function measure(page) {
       const cs = getComputedStyle(el)
       return { where: name(el), top: px(cs.paddingTop), bottom: px(cs.paddingBottom) }
     })
-    return { width, containers, headings, ctas, sections }
+    const cards = [...document.querySelectorAll('[data-grid-card]')].map((card) => {
+      const r = card.getBoundingClientRect(); const cs = getComputedStyle(card)
+      const edge = r.left + px(cs.borderLeftWidth) + px(cs.paddingLeft)
+      const items = [...card.querySelectorAll('h1,h2,input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea')]
+        .filter((el) => el.getBoundingClientRect().width > 0)
+        .map((el) => ({ kind: /^H/.test(el.tagName) ? 'title' : 'field', text: (el.textContent || el.getAttribute('name') || el.id || '').trim().slice(0, 48), left: el.getBoundingClientRect().left }))
+      return { where: name(card), edge, items }
+    })
+    return { width, containers, headings, ctas, sections, cards }
   })
 }
 
@@ -97,6 +108,9 @@ export function judge(m) {
   for (const c of m.ctas) {
     if (off(c.left, e.left)) faults.push(`${c.where}: CTA row left ${c.left.toFixed(1)} ≠ ${e.left}`)
     if (c.firstLeft !== null && off(c.firstLeft, e.left)) faults.push(`${c.where}: first CTA left ${c.firstLeft.toFixed(1)} ≠ ${e.left}`)
+  }
+  for (const c of m.cards ?? []) {
+    for (const i of c.items) if (off(i.left, c.edge)) faults.push(`${c.where}: card ${i.kind} "${i.text}" left ${i.left.toFixed(1)} ≠ card edge ${c.edge.toFixed(1)}`)
   }
   for (const s of m.sections) {
     if (off(s.top, e.pad)) faults.push(`${s.where}: padding top ${s.top} ≠ ${e.pad}`)
@@ -120,6 +134,7 @@ async function main() {
         console.log(`  measured: ${m.containers.length} containers, ${m.headings.length} headings, ${m.ctas.length} CTA rows, ${m.sections.length} sections`)
         for (const s of m.sections) console.log(`    ${s.where}: padding ${s.top}/${s.bottom}`)
         for (const h of m.headings) console.log(`    ${h.where}: heading left ${h.left.toFixed(1)} "${h.text}"`)
+        for (const c of m.cards ?? []) for (const i of c.items) console.log(`    ${c.where}: card ${i.kind} left ${i.left.toFixed(1)} (card edge ${c.edge.toFixed(1)}) "${i.text}"`)
         for (const f of faults) console.log(`  ✗ ${f}`)
         failed += faults.length
         await page.close()

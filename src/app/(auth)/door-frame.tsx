@@ -1,7 +1,5 @@
 import { STEPS } from '@/lib/public-site/steps'
-import { SiteHeader } from '@/lib/public-site/frame'
-import { ADDRESS } from '@/lib/public-site/nav'
-import { FOOTER_LINKS } from '@/lib/public-site/skeleton-words'
+import { SiteHeader, FooterRow } from '@/lib/public-site/frame'
 import { CONTAINER, SECTION_Y, TYPE, CTA_PRIMARY } from '@/lib/public-site/grid'
 
 /**
@@ -58,33 +56,8 @@ export function DoorFrame({ children }: { children: React.ReactNode }) {
           </div>
         </section>
       </main>
-      <DoorFooter />
+      <FooterRow />
     </div>
-  )
-}
-
-/**
- * The public footer's one row, drawn here without page analytics: a door
- * is not a marketing page, and analytics runs on marketing pages only
- * (CLAUDE.md, "The home page"; segment-pages.test.ts). The same links,
- * address and classes as the public row in `lib/public-site/frame`; that
- * row is not exported apart from its analytics, so it is written twice.
- */
-function DoorFooter() {
-  const link = 'inline-flex min-h-6 items-center rounded-sm text-etyme-muted underline-offset-2 transition-colors hover:text-etyme-ink hover:underline'
-  return (
-    <footer className="border-t border-etyme-rule">
-      <div data-grid-container="" className={`${CONTAINER} py-8`}>
-        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]">
-          <span className="font-semibold text-etyme-ink">Etyme</span>
-          {FOOTER_LINKS.map((l) => <a key={l.href} href={l.href} className={link}>{l.t}</a>)}
-        </nav>
-        <p className="mt-6 font-mono text-[11px] text-etyme-muted">
-          {`\u00a9 ${new Date().getFullYear()} ${ADDRESS.company} \u00b7 ${ADDRESS.street}, ${ADDRESS.city} \u00b7 `}
-          <a href={`mailto:${ADDRESS.email}`} className="inline-flex min-h-6 items-center hover:text-etyme-ink">{ADDRESS.email}</a>
-        </p>
-      </div>
-    </footer>
   )
 }
 
