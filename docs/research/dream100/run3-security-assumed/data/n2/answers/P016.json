@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My month-end reconciliation against time clock punches works, and I consolidate agencies every contract cycle anyway. Another $12,000 platform fee plus $20 a head is a new cost I'd have to justify in a year I'm cutting markups.",
+  "objection": "It doesn't say it reads our time clock punches, and that's where agency overbilling actually shows up in a warehouse.",
+  "would_change_my_mind": "A pilot on one distribution center that catches real overbilled hours against our time clock in the first month, worth more than the fee.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

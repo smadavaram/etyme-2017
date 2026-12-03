@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Most of my clients make me submit hours in their own portals, so an emailed approval link from Etyme is just one more place to log in. My spreadsheets work well enough, and I'm not moving the business for a maybe.",
+  "objection": "My clients use their own portals. They won't approve in yet another tool, so I'd end up keying the same hours twice.",
+  "would_change_my_mind": "Proof that it pulls approved hours out of my clients' portals, or that it sends invoices into them, so I'm not entering anything twice.",
+  "price_too_cheap": 5,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

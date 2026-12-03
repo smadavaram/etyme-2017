@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "A SOC 2 report under NDA gets you into my third-party risk queue, which still takes months. Nothing here says it tracks adjuster licenses by state or FINRA registration, and that is the paper I actually get audited on.",
+  "objection": "It talks about papers before day one but not state-by-state licensing or FINRA registration, or tying contractor system access to the contract end date, so it may not solve my real compliance gap.",
+  "would_change_my_mind": "Proof it tracks state adjuster licenses and FINRA registrations with expiry alerts and cuts system access when a contract or license lapses, plus a reference from another regulated carrier or bank.",
+  "price_too_cheap": 3,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

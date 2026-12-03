@@ -1,0 +1,13 @@
+{
+  "id": "P059",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven dollars is nothing to me, and an IT upgrade track on how agents work is something I keep meaning to learn. If the ad is clear I'd just tap buy.",
+  "objection": "Is it too basic for someone already in IT, and can I get a refund if it is not for me? The 'Video coming' slots make it feel unfinished.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 2,
+  "price_cheap": 7,
+  "price_expensive": 40,
+  "price_too_expensive": 100
+}

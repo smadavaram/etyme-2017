@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- Prototype, 2026-12-02: the home page's one LearnAI section, placed right
+     after Ask Etyme (Sharath's order, phase 2.3; Pax's rulings). Live words,
+     brand tokens. Counts shown here are the course data's on the day drawn
+     (4 tracks, 220 lessons, 220 exercises, 12 projects); the page counts them. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototype: home LearnAI section</title>
+<style>
+:root{--canvas:#F0EEE6;--raised:#FFFFFF;--sunk:#E7E4DA;--ink:#1F1E1D;--muted:#6B6862;--faint:#9C9891;--rule:#E3DFD5;--action:#5228FF;--action-text:#4421D6;--verified:#4F6F52}
+body{margin:0;background:var(--canvas);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:40px 16px}
+.note{font-size:13px;color:var(--muted);border:1px dashed var(--rule);padding:8px 12px;border-radius:8px}
+.eyebrow{font:600 10px/1.4 Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}.eyebrow b{color:var(--action-text)}
+h2{font-family:'Iowan Old Style',Palatino,Georgia,serif;font-weight:400;font-size:42px;line-height:1.08;margin:10px 0 8px}.free{color:#2F7D3E}
+.grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.tile{background:var(--raised);border:1px solid var(--rule);border-radius:12px;padding:14px;font-size:13.5px;color:var(--muted)}.tile b{display:block;font-family:Georgia,serif;font-size:19px;color:var(--ink);font-weight:500}
+.cta{display:inline-block;background:var(--action);color:#fff;padding:12px 18px;border-radius:8px;font-weight:600;text-decoration:none}
+a{color:var(--action-text);font-weight:600}
+.card{background:var(--raised);border:1px solid var(--rule);border-radius:12px;padding:12px 16px;margin:10px 0;font-size:15px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+h3{font-family:Georgia,serif;font-size:21px;margin:32px 0 4px}.muted{color:var(--muted);font-size:15px}
+@media(max-width:640px){.grid{grid-template-columns:1fr 1fr}.answers{grid-template-columns:1fr}h2{font-size:31px}}
+</style></head><body><div class="wrap">
+<p class="note">Above this: the hero, the roles, then Ask Etyme (Tapin, our own staffing firm, running on Etyme). Below: the guarantee.</p>
+<section id="learnai">
+<p class="eyebrow">Learn AI · <b>The course</b></p>
+<h2>AI from Zero in 3 Hours. <span class="free">Free.</span></h2>
+<p class="muted">Ten topics, one path. Each tile lights as the path reaches it. This is the whole course, and what you will be good at.</p>
+<ol class="grid">
+<li class="tile">01<b>LLMs</b>How the models actually work, in plain words.</li>
+<li class="tile">02<b>Agents</b>Helpers that do steps, not just answers.</li>
+<li class="tile">03<b>Tools</b>One plug for every tool, with no glue code per app.</li>
+<li class="tile">04<b>RAG + Data</b>Answers from your documents, with sources.</li>
+<li class="tile">05<b>Training</b>How models learn, and how they go wrong.</li>
+<li class="tile">06<b>Compute</b>The machines underneath, and why they matter.</li>
+<li class="tile">07<b>Cloud</b>Where AI runs when it leaves your laptop.</li>
+<li class="tile">08<b>Cost</b>What every call costs, and how to keep it down.</li>
+<li class="tile">09<b>Performance</b>Faster, sharper answers, measured and not guessed.</li>
+<li class="tile">10<b>Deploy</b>Build it, test it, ship it and keep it running.</li>
+</ol>
+<a class="cta" href="/learnai">See the course</a>
+<p>Counted from the course itself: 4 tracks · 220 lessons · 220 exercises · 12 projects</p>
+<p><a href="/learnai#syllabus">Read the whole syllabus</a> &nbsp; <a href="/learnai/syllabus">Download the syllabus</a></p>
+<h3>What are you?</h3><p class="muted">Pick the closest one. It takes you to where you start.</p>
+<div class="answers">
+<a class="card" href="#">Worker<br><span class="muted">I have a job and want to work with AI.</span></a>
+<a class="card" href="#">Recruiter<br><span class="muted">I find and place people.</span></a>
+<a class="card" href="#">Fresher<br><span class="muted">I am starting my career.</span></a>
+<a class="card" href="#">Kid<br><span class="muted">I am a student. A parent or guardian signs me up.</span></a>
+</div>
+<h3>Why now</h3><p class="muted">Two reports, each with its link. They are not Etyme’s figures.</p>
+<div class="card">According to <cite>The Future of Jobs Report 2025 (World Economic Forum, January 2025)</cite>, 70% of employers plan to hire people with new AI skills.<br><a href="https://www.weforum.org/publications/the-future-of-jobs-report-2025/">Read the report</a></div>
+<div class="card">According to <cite>The Future of Jobs Report 2025 (World Economic Forum, January 2025)</cite>, 63% of employers name skill gaps as the top barrier to transformation.<br><a href="https://www.weforum.org/publications/the-future-of-jobs-report-2025/">Read the report</a></div>
+<div class="card">According to <cite>The Future of Jobs Report 2025 (World Economic Forum, January 2025)</cite>, 85% of employers plan to prioritize upskilling their workforce.<br><a href="https://www.weforum.org/publications/the-future-of-jobs-report-2025/">Read the report</a></div>
+<div class="card">According to <cite>2025 Global AI Jobs Barometer (PwC, June 2025)</cite>, jobs that require AI skills carry an average 56% wage premium over similar jobs without them.<br><a href="https://www.pwc.com/gx/en/news-room/press-releases/2025/ai-linked-to-a-fourfold-increase-in-productivity-growth.html">Read the report</a></div>
+</section></div></body></html>

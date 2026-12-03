@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The cert-expiry chasing is exactly my forklift problem, but I'm not the one who signs software, and Procurement is cutting vendors this year, not adding one. No SOC 2 and nothing about posting to our ERP and payroll means Finance and IT stop it before I can pilot it.",
+  "objection": "It has to post to our ERP and payroll, and nothing here says it does; a new vendor with no SOC 2 won't get past IT security.",
+  "would_change_my_mind": "Proof it posts approved hours and invoices straight into our ERP, plus a free one-site pilot I can run without a procurement cycle.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 45
+}

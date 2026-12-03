@@ -1,0 +1,13 @@
+{
+  "id": "P053",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our current setup works, ugly as it is, and payroll and invoicing run off it every week. A tip from a lunch is not enough for me to rip out the thing my billing depends on.",
+  "objection": "Migration risk. If timesheets or invoices break mid-cycle I lose cash flow and client trust, and a spreadsheet import does not tell me my history and open invoices come over clean.",
+  "would_change_my_mind": "A peer firm my size running it live for a few months, plus a guided migration that lets me run both systems side by side for one full pay cycle.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

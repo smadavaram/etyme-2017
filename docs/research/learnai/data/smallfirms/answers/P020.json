@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "Clean approval links and invoices built from approved hours would make my firm look a lot bigger than a spreadsheet and PDFs do, and the 60 free days plus the import mean I can try it without much risk. I'd sign up for the trial, but I'm not sure I'd stay once the bill starts.",
+  "objection": "With about 20 people out, that's roughly $400 a month plus the $1,000 a year. Light industrial margins are thin, and that's real money for a shop my size.",
+  "would_change_my_mind": "A lower per-contractor rate, or dropping the yearly fee for firms under 30 contractors.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

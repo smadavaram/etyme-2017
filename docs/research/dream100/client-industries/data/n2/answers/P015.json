@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP already runs the agencies, the papers and the time clock, and I get their reports. Adding a second system plus a $12,000 platform fee on top of what I pay the MSP is hard to justify.",
+  "objection": "It duplicates what the MSP already does, and I would have to get the MSP and every agency to work in it.",
+  "would_change_my_mind": "Proof it flags things the MSP misses, like that temp who has been on site two years through the same agency, and catches overbilled hours worth more than the fee.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

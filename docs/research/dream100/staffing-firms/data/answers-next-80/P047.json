@@ -1,0 +1,13 @@
+{
+  "id": "P047",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "My current setup works and I sign every run myself. Moving 150 contractors, several clients and the sub-vendor chains onto a new system mid-quarter is a project I can't take on right now.",
+  "objection": "Migration risk. If one payroll file comes out wrong during the switch, my people don't get paid right, and the spreadsheet import won't capture all our sub-vendor deals.",
+  "would_change_my_mind": "Somebody doing the migration for me and running it side by side with my current process for two pay cycles, so I can compare every number before I switch.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

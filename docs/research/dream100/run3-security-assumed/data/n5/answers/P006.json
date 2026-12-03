@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "A SOC 2 report gets you into our review queue, it does not get you through it. CIP and supply-chain review on anything holding contractor records for our sites takes months, so nothing gets bought this month whatever the pitch says.",
+  "objection": "The offer says nothing about checking TWIC, site badging or safety qualifications, or about stopping a lapsed worker who comes back through a different supplier. That is my real problem, and a generic papers check may not cover it.",
+  "would_change_my_mind": "A pilot on one site's contractor list, already through our supply-chain review, that blocks a worker with an expired TWIC whichever supplier sends him.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

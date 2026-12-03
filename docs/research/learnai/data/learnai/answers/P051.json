@@ -1,0 +1,13 @@
+{
+  "id": "P051",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I paid for an online course last year and never finished it, so I know how this goes. Seven dollars isn't much, but I'm not buying another course I won't finish, and the videos aren't even done yet.",
+  "objection": "The 'Video coming' slots make it feel half-built, and seven dollars makes me wonder if it's thrown together. I also don't trust AI courses to be anything more than hype.",
+  "would_change_my_mind": "A coworker my age telling me it helped her do one real task at her job, and letting me see the first lesson free.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

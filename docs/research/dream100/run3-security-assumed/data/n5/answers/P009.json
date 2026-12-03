@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "The pitch talks about invoices and papers in general, but it never says it holds OSHA quals, DOT drug and alcohol results, TWIC and the I-9 per person across suppliers. That is my job, and the spreadsheets do it today, ugly as they are.",
+  "objection": "I can't tell whether it tracks safety qualifications and DOT testing per crew member at the gate, or just generic onboarding documents for payroll.",
+  "would_change_my_mind": "A demo showing one crew member's OSHA cards, DOT test, TWIC and I-9 tracked across two suppliers, with an expired one blocking them before the well site.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 45
+}

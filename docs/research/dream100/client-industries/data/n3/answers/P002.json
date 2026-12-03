@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our construction ERP already does job costing and certified payroll, and I'm not the one who signs a $12,000 platform fee. Holding invoices that don't match signed weeks is nice, but I already do that matching by hand.",
+  "objection": "It doesn't say it talks to our ERP or tracks trade licenses and certified payroll, so it's another system for me to reconcile, not one less.",
+  "would_change_my_mind": "Proof it pushes matched invoices into our construction ERP and flags expiring trade licenses before a worker is on site, plus rate comparisons by trade across agencies for procurement.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

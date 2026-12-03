@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Contractor spend lives in our ERP procurement module; a separate record for rates and approvals is shadow IT to me, and our crew safety checks already run through our contractor prequalification process.",
+  "objection": "A new small vendor is a risk; nobody tells me which other producers run on it, and it doesn't say it feeds our ERP or tracks OSHA training and DOT drug tests.",
+  "would_change_my_mind": "A named peer operator using it, plus proof it posts approved invoices and POs straight into our ERP so it isn't a second system.",
+  "price_too_cheap": 2,
+  "price_cheap": 8,
+  "price_expensive": 25,
+  "price_too_expensive": 45
+}

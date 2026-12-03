@@ -1,0 +1,13 @@
+{
+  "id": "P050",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My back office is clunky but it runs payroll every two weeks without a miss, and moving 40 contractors' history mid-year scares me more than the annoyance. Free for 60 days doesn't cover the cost of my team's time switching.",
+  "objection": "Migration risk: if one payroll file or invoice goes wrong during the switch, I lose a contractor or a client's trust, and I'm not sure my outside payroll provider takes Etyme's file as-is.",
+  "would_change_my_mind": "Someone migrates my data for me and runs one payroll cycle side by side with my current system, proving the file my payroll provider gets is right.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

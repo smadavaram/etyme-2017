@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My MSP already runs the travel program and its vendor-neutral platform holds the timesheets and invoices. Adding a second record means fighting the MSP contract, and the agencies already credential their travelers.",
+  "objection": "This duplicates what my MSP and its platform are paid to do, and I'd need a BAA and an integration with our MSP before anyone here would touch it.",
+  "would_change_my_mind": "Seeing my own real traveler headcount and monthly cost across every unit, pulled without my MSP's help, in the free 60 days, plus a signed BAA.",
+  "price_too_cheap": 2,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

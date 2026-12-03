@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I just lost a client over a bad invoice, so invoices built from approved hours is exactly my pain. But I've never heard of this company, and I'm not handing my clients and payroll to an unknown right after a mistake like that.",
+  "objection": "If their system gets the hours wrong, it's my client relationship on the line, not theirs. Nobody has vouched for them, and I don't know if it works with healthcare credentialing.",
+  "would_change_my_mind": "Another healthcare staffing owner I know telling me they've run payroll and invoices on it for a few months without errors.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

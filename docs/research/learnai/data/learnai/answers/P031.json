@@ -1,0 +1,13 @@
+{
+  "id": "P031",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "I already watch AI videos on my phone for free every evening. Seven dollars is small, but I'm not paying for a course that isn't open yet and still has videos missing.",
+  "objection": "Free videos already teach this, so what am I getting for my money that I can't find myself?",
+  "would_change_my_mind": "Letting me try the first Non-IT lesson free and seeing it help with my actual job.",
+  "price_too_cheap": 1,
+  "price_cheap": 3,
+  "price_expensive": 10,
+  "price_too_expensive": 20
+}

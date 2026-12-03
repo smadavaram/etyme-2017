@@ -1,0 +1,13 @@
+{
+  "id": "P075",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven dollars is less than a snack run, and my kid keeps asking about AI, so I'd tap buy on the Kids and students track if the ad was clear. Low risk even if I'm not sure who's behind it.",
+  "objection": "I have no idea who made this or why I should trust them with my teen, and 'Video coming' makes it feel half-finished.",
+  "would_change_my_mind": "If it turned out to be an unknown outfit with no reviews or a sketchy-looking page, I'd skip it.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 20,
+  "price_too_expensive": 40
+}

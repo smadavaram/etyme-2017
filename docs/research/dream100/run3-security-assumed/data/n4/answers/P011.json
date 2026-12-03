@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP runs the program in a mandated suite, and adding a second system of record means a long change process I can't justify. Nothing here says it feeds our ERP or tracks GMP and SOP training before a tech touches a batch.",
+  "objection": "Will it feed our mandated ERP and procurement suite, or is it one more record my MSP and QA have to reconcile?",
+  "would_change_my_mind": "Proof it pushes approved timesheets and invoices into our ERP and procurement suite, and tracks GMP/SOP training as a start gate, piloted on one site without disrupting the MSP.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

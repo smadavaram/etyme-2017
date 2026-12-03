@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "We already pay an MSP to run temp labor, and adding another system on top is a fight with Procurement and the MSP I don't need. The pitch doesn't say it catches a worker who failed a drug screen at one supplier coming back through another, or holds GMP and food-safety training per person and per line.",
+  "objection": "Does it work alongside my MSP or replace it, and can it flag the same person failing screening at one supplier and showing up through another?",
+  "would_change_my_mind": "Seeing it block a do-not-return worker across all suppliers and track food-safety training by line, with the MSP agreeing to use it",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

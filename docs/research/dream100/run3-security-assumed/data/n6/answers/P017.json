@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our contractors have to live in our ERP and HR system; a separate record is a second source of truth our auditors will question. The tenure finding is real, but I fix it inside the system we already have, not by starting a year of change management.",
+  "objection": "A separate record outside our core HR/ERP, plus third-party risk onboarding of a new vendor for a bank, is more work than the problem it solves.",
+  "would_change_my_mind": "Proof it writes every contractor and tenure check back into our existing ERP/HR system so it is not a second record, with a reference from another regulated bank.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

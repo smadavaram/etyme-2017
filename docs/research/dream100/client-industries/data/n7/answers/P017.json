@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Our contractor records touch CUI and export-controlled programs, so I can't put them in a new cloud tool that says nothing about FedRAMP, CMMC or ITAR. It also never mentions SCA wage determinations, which is what actually burned us in an audit.",
+  "objection": "No FedRAMP authorization or CMMC Level 2 alignment, and nothing about US-person data handling. My CISO would stop this before a pilot.",
+  "would_change_my_mind": "A FedRAMP Moderate (or equivalent) authorization with a CMMC-aligned, US-only hosted environment, plus a check that flags pay below the SCA wage determination.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

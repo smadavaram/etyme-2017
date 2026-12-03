@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "The paper tracking and the hard stop on lapsed right-to-work speak straight to my audit pain, but nothing here says it holds GMP, food-safety or site safety orientation per person and per line. I'd take the 60-day trial at one site, but I wouldn't commit money until I see that.",
+  "objection": "It talks about licenses and right-to-work, not my line-level food-safety and safety-orientation training. And I sign timesheets, I don't own the platform budget, so the $12,000 fee goes to procurement.",
+  "would_change_my_mind": "Proof it tracks GMP and safety orientation per contractor per line, plus a tenure flag that warns me before a temp hits co-employment territory",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

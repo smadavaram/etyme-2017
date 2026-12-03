@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "We already cut agency spend and most of our travelers come through one or two staffing partners who send us their own reports. A $12,000 platform fee plus per-head charges for a problem that has shrunk is a hard sell to my CFO this year.",
+  "objection": "It doesn't say a word about nurse credentialing, licensure checks or a BAA, and those are the things that actually stop a traveler from starting here. A generic contractor record that isn't built for clinical staff means my units keep their spreadsheets anyway.",
+  "would_change_my_mind": "Proof it handles clinical credentials and license verification, signs a BAA, and a free 60-day pilot on two units that shows me a true count and cost of travelers I couldn't see before.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

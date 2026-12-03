@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My spreadsheets and email work well enough for 40 contractors, and this says 'payroll file', not that it actually talks to my accounting system or my payroll provider. Roughly $10k a year to re-key the same data into a new place isn't worth the switching pain.",
+  "objection": "Does it really connect to our accounting and payroll provider, or am I still exporting files and fixing them by hand?",
+  "would_change_my_mind": "Seeing it push approved hours straight into my payroll provider and invoices into my accounting software on a real trial, with my own data imported in an afternoon.",
+  "price_too_cheap": 5,
+  "price_cheap": 10,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The forklift cert gap is real, but I'm measured on cutting cost and consolidating suppliers, and this adds a $12,000 platform fee plus per-head charges without a single word about markup. With no SOC 2, security review would stall it anyway.",
+  "objection": "Does it actually track powered industrial truck certs and site safety training, or just licenses and right-to-work? And nothing here helps me push agencies on markup.",
+  "would_change_my_mind": "A free pilot at one site that shows forklift certs and safety training on file per temp, plus a view of tenure and markup by agency I can take into the next contract cycle.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

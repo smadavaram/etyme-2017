@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The audit pain is real and papers-before-day-one is exactly what I need, but nothing touches plant data until corporate IT clears a security questionnaire, and I see no attestation here. And my supervisors on three shifts will not log into another system to sign weeks.",
+  "objection": "No proof it passes our security review, and I doubt shift supervisors will actually sign timesheets in yet another tool.",
+  "would_change_my_mind": "A completed security questionnaire or SOC 2 report plus a way for supervisors to approve hours from email or their phone without a new login.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 45
+}

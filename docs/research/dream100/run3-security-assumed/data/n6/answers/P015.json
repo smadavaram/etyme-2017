@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "The SOC 2 gets you into my risk queue, not onto my contract. My real gap is proving every contractor touching customer data has fingerprinting, credit and criminal checks on file, and this says documents are checked but never names those checks.",
+  "objection": "Papers checked before day one is not the same as bank-grade background screening with an auditable trail I can hand an examiner; and even with the SOC 2 in hand, the third-party review still takes a quarter.",
+  "would_change_my_mind": "A demo showing per-contractor fingerprint, credit and criminal check status from each supplier, with the provider's verdict and date, exportable for our regulators.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

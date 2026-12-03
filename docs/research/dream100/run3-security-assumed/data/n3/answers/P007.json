@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Each project office runs its own spreadsheet and our construction ERP already does job costing and certified payroll. Twelve grand a year plus per-head fees for another system my supers won't open isn't happening this quarter.",
+  "objection": "It doesn't say it ties into our ERP or certified payroll, so it's a second place to keep hours and the field won't double-enter.",
+  "would_change_my_mind": "Proof it feeds our construction ERP and certified payroll, and checks OSHA cards and drug screens before badge-in, piloted free on one job.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The 60-day license chase and the start block are exactly what I need after our survey finding, but nothing here says BAA, and drug screens and immunization records are health data. Without a signed BAA and IT security's sign-off, I can't even start the free trial.",
+  "objection": "No BAA mentioned, and a Type I report only shows controls on paper at one point in time; my IT team will want Type II and proof it handles BLS, ACLS, TB and immunization tracking, not just licenses.",
+  "would_change_my_mind": "A signed BAA offered up front, plus confirmation it tracks clinical credentials like BLS/ACLS, TB and immunizations against Joint Commission requirements.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

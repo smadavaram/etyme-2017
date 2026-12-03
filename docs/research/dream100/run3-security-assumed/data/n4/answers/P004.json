@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason": "The tenure question from Legal is real pain, and the SOC 2 gets me past IT's first gate. But nothing here says it feeds our mandated ERP and procurement suite, and if it touches GxP training or qualification records I owe a computer system validation package I don't see offered.",
+  "reason_code": "other",
+  "objection": "Will this feed our mandated ERP and procurement suite, or am I running a second system my auditors and Finance will reject? And who carries the validation burden if QA says it's GxP-relevant?",
+  "would_change_my_mind": "A documented integration to our ERP/procurement suite plus a vendor-supplied validation package (IQ/OQ, audit trail, Part 11 statement) for a scoped pilot on one site.",
+  "price_too_cheap": 5,
+  "price_cheap": 15,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

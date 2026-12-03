@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Credentialing already lives in our HR and scheduling system, and I am not adding a separate tool next to it. Leadership will not approve another system outside the stack when the vendor has no SOC 2.",
+  "objection": "It sits outside our HR and timekeeping systems, and hooking it into payables will take a year. With no SOC 2, security review stops it anyway.",
+  "would_change_my_mind": "A proven connection into our existing HR and scheduling system with no IT project, plus SOC 2 Type I in hand.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

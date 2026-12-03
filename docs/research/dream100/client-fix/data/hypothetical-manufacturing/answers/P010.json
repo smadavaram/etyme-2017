@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "The papers and lapsed-license blocking is exactly my headache, but my real time sink is AP matching invoices to badge hours, and nothing here says it posts to our ERP or payroll. Without that Finance kills it before I even get a trial approved.",
+  "objection": "It has to post to our ERP and payroll and line up with badge-swipe hours, or Finance will not take it and I am left running one more system next to my spreadsheets.",
+  "would_change_my_mind": "Seeing it send approved hours and coded invoice lines into our ERP and payroll in the free 60 days at one plant.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P079",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already learn this from free videos every evening, and I have no idea who made this course or whether they know more than the people I watch for free. Seven dollars is nothing, but my time matters more, and half-finished video slots don't help.",
+  "objection": "Who made it and why should I trust them? I see no names, no credentials, and it isn't even open yet.",
+  "would_change_my_mind": "Knowing who the instructors are, plus a free sample lesson from the IT track that's better than what I already get on free video sites.",
+  "price_too_cheap": 3,
+  "price_cheap": 7,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P087",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I see AI course ads every week and I don't know who made this one or why I'd trust them. And I already have a pile of cheap courses I opened once, so $7 is easy but I know I won't finish it.",
+  "objection": "Who's behind it, and is a 'completion record' from them worth anything to an employer?",
+  "would_change_my_mind": "Knowing who made it and seeing that the completion record is recognized by real employers, or a free first lesson that actually holds my attention.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 20,
+  "price_too_expensive": 40
+}

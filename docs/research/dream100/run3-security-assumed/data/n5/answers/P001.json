@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "The SOC 2 under NDA gets you past my IT door, but my problem is crew safety papers: OSHA training, DOT drug tests, site badges. Your pitch is about invoices and signed weeks, which is Procurement's world, not mine, and I see nothing about drug test or training expiry tracking.",
+  "objection": "It reads as a billing tool; I need to know a crew cannot reach the well site with a lapsed OSHA card or a missing DOT test, and that it handles our site-by-site rules, not a generic document list.",
+  "would_change_my_mind": "A demo showing a contractor blocked at the gate for an expired OSHA or DOT record, run on one of my sites' real spreadsheets imported in a day.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 45
+}

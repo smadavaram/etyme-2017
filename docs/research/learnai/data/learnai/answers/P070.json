@@ -1,0 +1,13 @@
+{
+  "id": "P070",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "I want to use AI at my job, and the Non-IT track with a project at the end fits. For $7 I'll try it, even though a 'completion record' isn't quite the certificate I want to show my boss.",
+  "objection": "At $7 with 'Video coming' slots, I worry it's thin and the completion record won't mean anything to an employer.",
+  "would_change_my_mind": "If the completion record were clearly something an employer would recognize, I'd be more sure, and I'd even pay more.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 40,
+  "price_too_expensive": 80
+}

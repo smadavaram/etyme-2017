@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Contractor spend lives in our ERP procurement module, and a standalone record outside it is shadow IT my IT and audit people will reject. A small new vendor with no named oil and gas references is a risk I won't put my name on.",
+  "objection": "Who else in the industry uses it, and does it integrate with our ERP and track OSHA training and DOT drug tests for crews before they hit the well site?",
+  "would_change_my_mind": "Two or three peer producers or utilities running it in production, with a proven ERP integration and a SOC 2 report.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

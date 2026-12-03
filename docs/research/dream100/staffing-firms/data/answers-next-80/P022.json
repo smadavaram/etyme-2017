@@ -1,0 +1,13 @@
+{
+  "id": "P022",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "With 200-plus contractors across MSP and prime programs, I am not putting my payroll file and bank details on a new vendor's record off a short pitch. My old system is painful, but a failed migration would cost me clients.",
+  "objection": "I do not trust a new vendor with payroll and bank details, and I see nothing here about security attestations, references from firms my size, or how it fits MSP-run programs.",
+  "would_change_my_mind": "A SOC 2 report plus two reference firms of my size, and a pilot on one client program that runs beside my current system.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

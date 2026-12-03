@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "I lost a client over wrong hours on an invoice, and I spend every Monday chasing timesheets. If they import my spreadsheet and it is free for 60 days, I will try it, but I will only pay if the first invoices come out right.",
+  "objection": "I do not have time to move my data over, and I do not trust that clients will actually click the emailed link instead of ignoring it like my emails.",
+  "would_change_my_mind": "If the import came back wrong or my clients ignored the approval links in the first two weeks, I would drop it.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

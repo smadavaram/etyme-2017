@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "Chasing three clients every Monday for approved timesheets is my worst chore, and invoices drafted from approved hours would fix it. With 60 days free I'd try it on one client, but I'd drop it fast if my team ends up re-keying into accounting.",
+  "objection": "It says 'payroll file', not that it connects to our accounting system and payroll provider. If it doesn't, it's another place to type things in.",
+  "would_change_my_mind": "A peer telling me it syncs cleanly with our accounting and payroll provider, or seeing that work during the trial.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 22,
+  "price_too_expensive": 35
+}

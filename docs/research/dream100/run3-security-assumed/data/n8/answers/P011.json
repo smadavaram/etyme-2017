@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our delivery lead's shared spreadsheet already tracks subs, rates and end dates, and it works well enough. A $12,000 platform fee to replace a spreadsheet is a hard sell to my CFO when the real pain is something else.",
+  "objection": "My headache is proving each client's own background check, NDA and security training before badge access. The pitch says papers get checked, but not whether it handles a different paper set per end client.",
+  "would_change_my_mind": "Seeing it hold a separate onboarding checklist per end client and hand that client its proof pack before day one, on one of our real placements in the free 60 days.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

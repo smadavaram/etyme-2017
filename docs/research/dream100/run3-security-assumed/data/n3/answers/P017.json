@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My supers call their own agencies and hand me paper timesheets by cost code; they will not log into anything, so the signed week this depends on never exists. Security is fine, but a tool the field won't use just adds a $12,000 fee on top of my matching work.",
+  "objection": "Who checks OSHA 10/30 cards, trade licenses and TWIC, the agency or us, and will a foreman on a jobsite actually sign hours on this instead of paper?",
+  "would_change_my_mind": "A pilot on one job where the agency enters the hours by cost code, the foreman signs on his phone in under a minute, and it catches a real overbilled invoice in the first cycle.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

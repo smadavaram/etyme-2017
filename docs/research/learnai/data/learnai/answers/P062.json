@@ -1,0 +1,13 @@
+{
+  "id": "P062",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "quality",
+  "reason": "Seven dollars is nothing, but my time is not. With videos still missing and no sample, I can't tell if this is real depth for an IT person or just fluff.",
+  "objection": "At $7 with 'Video coming' placeholders, I suspect it's thin and not worth the hours I'd put in.",
+  "would_change_my_mind": "A free first chapter of the IT upgrade track so I can judge the depth myself.",
+  "price_too_cheap": 5,
+  "price_cheap": 15,
+  "price_expensive": 49,
+  "price_too_expensive": 99
+}

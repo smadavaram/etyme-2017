@@ -1,0 +1,13 @@
+{
+  "id": "P025",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven bucks is basically nothing on my salary, and a structured IT-upgrade track with hands-on try-its and a project beats piecing together random free video sites videos. I'd grab it once it opens, but only the IT track.",
+  "objection": "Free videos already teach this, and 'Video coming' slots make me worry the course is half-finished when I pay.",
+  "would_change_my_mind": "If the preview lessons were shallow or most videos still said 'Video coming' at launch, I'd skip it.",
+  "price_too_cheap": 2,
+  "price_cheap": 7,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The papers and the 60-day license chase sound useful, and so does approving from an emailed link. But nothing here says it posts to our ERP or payroll, and if it doesn't, Finance kills it and I'm just running one more spreadsheet.",
+  "objection": "It has to post to our ERP and payroll and match the badge-swipe hours, or AP is still matching invoices by hand.",
+  "would_change_my_mind": "Seeing it send approved hours and coded invoices into our ERP and payroll on a pilot at one plant.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

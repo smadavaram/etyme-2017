@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason": "The SOC 2 gets it past the first gate, but nothing here says they will sign a BAA, and traveler records touch PHI-adjacent credentialing data, so compliance will stop it. And my agency spend already runs through our MSP and its VMS; adding another system is not how I cut agency cost.",
+  "reason_code": "other",
+  "objection": "No BAA mentioned, and I would be layering a new tool on top of an MSP contract instead of cutting agencies and capping rates.",
+  "would_change_my_mind": "A signed BAA plus a pilot on one unit showing the traveler invoices that did not match our timekeeping were held and recovered real dollars in the first pay cycle.",
+  "price_too_cheap": 2,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

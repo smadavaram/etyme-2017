@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My kid and I already get AI stuff from free videos, and $7 is cheap but I doubt my teen would sit through nine chapters. Half-made videos saying 'Video coming' don't help.",
+  "objection": "Will my kid actually finish it, or will it sit unopened like every other thing I've bought them?",
+  "would_change_my_mind": "A free first lesson my teen actually finishes and enjoys, with all the videos ready.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 15,
+  "price_too_expensive": 30
+}

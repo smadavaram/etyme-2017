@@ -1,0 +1,13 @@
+{
+  "id": "P076",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our spreadsheets and email run 200-plus contractors well enough, and moving everyone and every client over is a project I don't have time for right now. At about $4,000 a month plus the platform fee, it would have to replace something, not sit beside it.",
+  "objection": "Migration pain: getting contractors, clients and their approvers to change how they file and approve, across MSP and prime programs, without breaking a pay cycle.",
+  "would_change_my_mind": "A done-for-me migration that runs alongside our current process for one pay cycle, with our payroll provider's file coming out exactly right.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

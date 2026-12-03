@@ -1,0 +1,13 @@
+{
+  "id": "P098",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already learn from free videos, and this one isn't even finished, some videos still say coming. Seven dollars is small, but I've bought cheap things before and never opened them.",
+  "objection": "Will I actually finish it, or will it sit there like the free stuff I never got through?",
+  "would_change_my_mind": "My coworker showing me how it helped them at work, and the videos all being done before I pay.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 15,
+  "price_too_expensive": 30
+}

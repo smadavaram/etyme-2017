@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My spreadsheets and the agency's word get me through peak, and a $12,000 platform fee is a corporate signature, not something I swipe for one site. The forklift cert gap worries me, but I'd push the agency to send the cards before I'd buy a new system in the middle of peak.",
+  "objection": "It talks about licenses and right-to-work, but I don't see it saying it tracks forklift operator evaluations and site safety training, and if the agency won't log in and upload them, the record is as empty as my spreadsheet.",
+  "would_change_my_mind": "Seeing my own forklift operators' certification and safety training dates pulled in for one site during the free 60 days, with the agency doing the uploading, not my team.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

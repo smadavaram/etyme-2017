@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Our timekeeping and labor charging live in the government-contract ERP because DCAA audits it; nothing here says it feeds that system or handles SCA wage determinations, clearances or ITAR US-person checks. Another system of record next to the audited one is a liability for me, not a fix.",
+  "objection": "Can it hold clearance and US-person status without touching classified or export-controlled data, and will it push signed hours into our ERP so I'm not reconciling two records in front of an auditor?",
+  "would_change_my_mind": "A proven integration into our ERP timekeeping plus SCA wage-determination checks per worker and a clearance/US-person flag field, shown on a pilot with one program.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

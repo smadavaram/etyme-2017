@@ -1,0 +1,13 @@
+{
+  "id": "P036",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The wrong-hours invoice that cost me 60 days of cash still stings, and invoices drafted from approved hours speak to that. But our current setup works, and nobody I trust has told me they run this, so I would not move 130 contractors and several sub-vendors onto it from an ad.",
+  "objection": "Moving every client, sub-vendor and contractor onto a new system is weeks of my team's time. If it adds work instead of removing it, I drop it, and I have lost the switch cost.",
+  "would_change_my_mind": "A peer running a firm my size telling me their invoices stopped bouncing after they switched.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

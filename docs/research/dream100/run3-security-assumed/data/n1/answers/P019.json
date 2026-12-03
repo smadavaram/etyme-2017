@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My mandate this year is fewer suppliers and lower markup, and this adds a new platform fee instead of cutting spend. The papers check is interesting after the forklift incident, but I'd have to drag five staffing suppliers and plant HR onto a new system for it.",
+  "objection": "Temps turn over every few weeks. Unless the suppliers actually keep certifications current in it, it's just one more record that's out of date, plus $12,000 a year on top.",
+  "would_change_my_mind": "A pilot at one plant showing it caught invoices billing unsigned hours worth more than the fee, and flagged an expired forklift cert before the temp started.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

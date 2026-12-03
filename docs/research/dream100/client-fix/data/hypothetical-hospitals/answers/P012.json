@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The price is noise next to my agency spend, and the emailed approval link answers my nurse manager problem. But nothing here says it knows healthcare: no primary-source license checks against Nursys or state boards, no Joint Commission credentialing file, so I can't take a general staffing tool to my CNO and compliance.",
+  "objection": "A tool that tracks expiry dates is not the same as verifying a nurse's license and compact status at the source, and if it misses one the survey finding is mine, not theirs.",
+  "would_change_my_mind": "Proof it verifies RN and allied licenses and compact status at the primary source and produces a Joint Commission-ready credential file, plus one other health system using it.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 40,
+  "price_too_expensive": 75
+}

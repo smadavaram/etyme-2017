@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "The three-way match and paperwork check are real pain for me, but a $12,000 platform fee plus per-contractor pricing on a headcount that swings with projects is hard to budget and harder to get past Procurement. I'd take the free 60 days to look, not commit.",
+  "objection": "Our contractor count swings with projects, so per-contractor pricing on top of a fixed yearly fee is hard to budget, and I see nothing about rate history by supplier, which is what Procurement actually asks me for.",
+  "would_change_my_mind": "A capped or banded monthly price that doesn't jump with project ramps, plus a clear supplier rate-history report I can take into rate negotiations.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

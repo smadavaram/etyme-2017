@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I've never heard of this company and I'm not handing my clients, my people's pay and my invoices to a stranger. My spreadsheet and cheap payroll are a pain, but they work and they cost me next to nothing.",
+  "objection": "With 20 guys out that's about $400 a month plus a thousand a year, close to six grand, from an outfit nobody I know uses. And my clients at the plants aren't going to click some email link, my supervisors just sign the sheet.",
+  "would_change_my_mind": "Another light industrial owner I know telling me it cut his billing time and his clients actually approve the hours from that link.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 22
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Contractor spend lives in our ERP and its procurement module; a separate record is shadow IT, and every plant and field office runs contractors its own way. The expired-TWIC welder is real pain, but I'd push our ERP and safety-qualification vendor to fix it before adding another system.",
+  "objection": "One record will not stick across plants and field offices, and it sits outside the ERP that owns our contractor spend.",
+  "would_change_my_mind": "Proof it feeds our ERP procurement module both ways and catches a returning worker's expired credential across suppliers at a single pilot plant.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

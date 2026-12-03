@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our time clock and HR system already carry the temps, and I'm not adding another tool to a site, even after peak. Holding invoices for unbadged hours is real pain, but I'd rather push the agencies to reconcile against our badge data.",
+  "objection": "It's another system next to the time clock; the emailed approval is not tied to badge-ins, so it doesn't prove who was actually on the floor.",
+  "would_change_my_mind": "If it read our time clock badge data directly and showed, in the first cycle, dollars billed for temps who never badged in.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

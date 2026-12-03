@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The expiry tracking and 60-day license chase is exactly my pain, but with no SOC 2 and no BAA mentioned, IT security won't even start a review, so I can't bring it in. I'd watch it and maybe run the free 60 days on non-PHI papers if IT allowed it.",
+  "objection": "No SOC 2 report and no BAA. Immunizations, TB and drug screens are health data, and my security team stops at that.",
+  "would_change_my_mind": "A signed BAA plus a completed penetration test report, with SOC 2 Type I on a firm date.",
+  "price_too_cheap": 2,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

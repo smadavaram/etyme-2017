@@ -1,0 +1,13 @@
+{
+  "id": "P052",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven bucks for an IT upgrade track with projects I actually build is an easy impulse tap, cheaper than lunch. If the ad shows the project I end up with, I'm in.",
+  "objection": "A completion record from a course nobody's heard of doesn't mean much on a resume, and 'Video coming' makes it feel unfinished.",
+  "would_change_my_mind": "If the ad looked vague or I couldn't see what the final project or certificate looks like, I'd scroll past.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 20,
+  "price_too_expensive": 40
+}

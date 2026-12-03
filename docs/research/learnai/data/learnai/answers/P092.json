@@ -1,0 +1,13 @@
+{
+  "id": "P092",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven bucks is less than lunch, and a Non-IT track in plain English is what I actually want for work. If the ad looks clear I'd just tap buy.",
+  "objection": "I didn't finish the last course I bought, and free videos already cover this, so I may never open it.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 2,
+  "price_cheap": 7,
+  "price_expensive": 20,
+  "price_too_expensive": 40
+}

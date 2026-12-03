@@ -1,0 +1,13 @@
+{
+  "id": "P065",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our spreadsheets and email run 200-plus contractors and the payroll file goes out every two weeks without drama. Moving every client and contractor onto a new record means retraining my team and my clients for a gain I can't see yet.",
+  "objection": "At 200 contractors this is about $4,000 a month plus the fee, and I'd need my clients to approve hours inside it. If they won't, I've paid for a second system on top of the first.",
+  "would_change_my_mind": "A client of mine requiring it, or a side-by-side trial on one program that shows fewer invoice disputes and less payroll prep time.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already learn this stuff free from short videos every evening. Seven dollars is not much, but some videos still say 'Video coming', so I'd wait and see.",
+  "objection": "Free videos already teach this, and I don't know what a paid course gives me that free video sites doesn't.",
+  "would_change_my_mind": "A free first lesson in the Non-IT track that shows me something I can use at my job the next day.",
+  "price_too_cheap": 1,
+  "price_cheap": 5,
+  "price_expensive": 15,
+  "price_too_expensive": 30
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "Recruiting is changing with AI and I already watch these videos at night, so seven dollars for a plain-English Non-IT track is an easy tap. I'd buy it if the ad looked clear, even though I don't know who's behind it.",
+  "objection": "I don't know who made this or why I should trust them, and 'Video coming' makes me think it isn't finished.",
+  "would_change_my_mind": "If the ad showed no real person or company behind it, I'd scroll past.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 20,
+  "price_too_expensive": 40
+}

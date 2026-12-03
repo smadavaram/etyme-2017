@@ -1,0 +1,13 @@
+{
+  "id": "P035",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "My coworker saves time with AI and I'm just starting out, so seven dollars for the Entry level track feels like a small bet I can afford once.",
+  "objection": "If the videos say 'Video coming' and it turns out not to be for me, can I get my seven dollars back?",
+  "would_change_my_mind": "Finding out there is no refund at all, or seeing a free first lesson that felt thin.",
+  "price_too_cheap": 1,
+  "price_cheap": 5,
+  "price_expensive": 12,
+  "price_too_expensive": 20
+}

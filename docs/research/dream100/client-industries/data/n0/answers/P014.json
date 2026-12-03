@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The pain is real, I can't tell you how many travelers we have or what they cost this month. But nothing touching clinician records gets past IT security without a SOC 2 report and a BAA, and our MSP already owns the vendor relationships.",
+  "objection": "No SOC 2 or BAA mentioned, and it says nothing about nurse licensure, primary-source verification or Joint Commission credentialing, which is what clearing a traveler to start actually means in a hospital.",
+  "would_change_my_mind": "A signed BAA and a SOC 2 Type II report, plus proof it works alongside our MSP and checks nursing licenses and competencies.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

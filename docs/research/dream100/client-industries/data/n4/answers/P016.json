@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The tenure question from Legal is exactly my pain, but in a GMP environment I cannot add a second system holding training and document records outside our validated quality system. I'd take a call, not a contract, this month.",
+  "objection": "Our quality system already holds SOP read-and-understand records; we cannot have two sources of truth, and an unvalidated tool touching GMP paperwork is an audit finding waiting to happen.",
+  "would_change_my_mind": "Proof it can read papers from our quality system instead of owning them, plus a validation package QA will sign off on.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

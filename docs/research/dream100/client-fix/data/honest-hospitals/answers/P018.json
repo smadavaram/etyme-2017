@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The 60-day license chase is exactly the gap that burned me in survey, so I'd forward it to our MSP lead. But no SOC 2 means IT and compliance stop it before it reaches my desk, and with traveler numbers down I can't argue for a $12,000 platform fee this year.",
+  "objection": "A tool with no SOC 2 holding nurse license and right-to-work records won't get past our security review, and we already pay the MSP to track credentials.",
+  "would_change_my_mind": "A SOC 2 Type I report in hand, or our MSP agreeing to run it inside their contract so it isn't a new vendor for us.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

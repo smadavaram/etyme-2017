@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The security report gets me past IT's first no, but my MSP already runs the program in our enterprise suite, and adding a second system of record means a change process, validation, and a fight over which record the auditors trust. Sixty days isn't long enough to even get it through change control.",
+  "objection": "This duplicates what my MSP and our suite are supposed to do; in a GMP setting a second record of contractor training and papers is an audit risk, not a fix, unless it replaces something.",
+  "would_change_my_mind": "Proof it can sit under my MSP and feed our existing suite, so my MSP runs it and I can pull a contractor's training record in minutes during an audit, with no second system for my team to maintain.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My spreadsheet and PDF invoices get the job done, and with about 20 people out that's roughly $480 a month plus the yearly fee for something I already do myself. Chasing signatures is annoying, but not $5,000-plus a year annoying.",
+  "objection": "I'd be paying every month to move work I've already got under control into a system my clients and my light industrial workers might not bother to use.",
+  "would_change_my_mind": "Seeing it actually cut my Monday timesheet chasing and invoice building down to minutes during the free 60 days, with my real clients clicking the approval links.",
+  "price_too_cheap": 3,
+  "price_cheap": 6,
+  "price_expensive": 12,
+  "price_too_expensive": 20
+}

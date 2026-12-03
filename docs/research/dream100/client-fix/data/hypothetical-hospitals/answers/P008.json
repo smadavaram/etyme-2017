@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I run units, not vendor software. If it isn't inside our scheduling and timekeeping system, my nurses and I won't use it, and IT won't let another tool in without a long review.",
+  "objection": "Integrating with our timekeeping and payables system will take a year, and it doesn't say it fixes the agency hours that don't match our timekeeping.",
+  "would_change_my_mind": "Proof it reads hours straight from our existing timekeeping system and flags agency invoices that don't match, with no new login for my staff.",
+  "price_too_cheap": 2,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

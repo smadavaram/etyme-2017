@@ -1,0 +1,13 @@
+{
+  "id": "P074",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I hate our back-office system, but moving 130 contractors, several clients and sub-vendors off it mid-cycle is a risk I won't take on a cold pitch. At about $2,600 a month plus the platform fee, it costs more than what I already pay to be annoyed.",
+  "objection": "Per-contractor pricing adds up as we grow, and if the switch breaks one payroll file to my provider, I lose people's trust fast.",
+  "would_change_my_mind": "A done-for-you migration that runs side by side with my current system for a full pay cycle, and a payroll file my provider accepts as-is, with pricing that steps down per contractor past 100.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

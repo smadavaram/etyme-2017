@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "convenience",
+  "reason": "Clients approving from an emailed link and invoices built from those same hours would make my shop look like a much bigger firm, and 60 days free with them importing my spreadsheet costs me almost nothing to try. At about twenty contractors it is around $400 a month plus the yearly fee, which is fine if it really replaces the chasing.",
+  "objection": "I have never heard of this company. If it breaks during a pay cycle or the payroll file doesn't load into my provider, my contractors get paid late and that's on me.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

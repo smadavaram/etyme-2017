@@ -1,0 +1,13 @@
+{
+  "id": "P060",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven dollars is less than lunch, and my coworker keeps saying AI saves him time. I'd try the Non-IT track and see if it helps me get a side business going.",
+  "objection": "I start these things and never finish them, and I'm not sure a course about how agents work actually gets me closer to a business. Missing videos make it feel half-built.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 20,
+  "price_too_expensive": 40
+}

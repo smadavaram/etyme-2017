@@ -1,0 +1,13 @@
+{
+  "id": "P059",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My spreadsheets and email have run this shop for years and my people know them. A lunch tip is not enough to make me move 150 contractors and every client onto something new.",
+  "objection": "Switching mid-cycle and getting clients and sub-vendors to approve in a new system could break payroll or billing, and at around $3,000 a month plus the fee I would be paying to take that risk.",
+  "would_change_my_mind": "A firm my size I know personally running it for a few months without a missed payroll or a client complaint, and someone doing the import for me.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

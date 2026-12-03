@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "I already reconcile agency invoices against punches by hand every month, so holding unsigned hours is real money back to me. Free for 60 days at one site after peak, with the agencies doing setup, is low enough risk that I'll run it if IT clears the SOC 2 report.",
+  "objection": "The $12,000 platform fee on top of per-head pricing feels like a new markup layer right when I'm squeezing agencies, and I need the held dollars in cycle one to beat it.",
+  "would_change_my_mind": "If the first cycle shows held dollars smaller than the platform fee, or my agencies push back and pad their markup to cover the setup work, I drop it.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My spreadsheet and laptop folders work, and I know every one of my clients by name. Moving everything over means nights I don't have, and around $5,000 a year is real money for something I already do myself.",
+  "objection": "My clients are warehouse and plant supervisors. They won't click an emailed link every week, so I'd still be chasing them, just through a new system.",
+  "would_change_my_mind": "Seeing that my actual clients approve hours from that link without me calling them, and that the payroll file drops straight into my payroll provider, during the free 60 days with my own data imported.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

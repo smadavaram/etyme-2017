@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My spreadsheets and email get timesheets approved and the payroll file to our provider every two weeks without drama. Moving 40-odd contractors, their papers and my clients onto a new system is weeks of work I don't have right now.",
+  "objection": "My clients have to change how they approve hours, and if one of them balks or an invoice goes out wrong during the switch, I eat that with the client.",
+  "would_change_my_mind": "Someone sets up my current contractors and clients for me from my existing spreadsheets, and I can run one client in parallel for a cycle without changing anything else.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

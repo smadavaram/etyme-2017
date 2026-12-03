@@ -1,0 +1,13 @@
+{
+  "id": "P032",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "An invoice built only from client-approved hours is exactly the mistake that cost me 60 days of cash, so I'll run the free 60 days on one client. I'll check every invoice and pay file myself against what I do now before I commit.",
+  "objection": "At 130-odd contractors that's about $2,600 a month plus the platform fee, and it keeps going up every time I win a placement. And if it gets a pay file wrong it's my name on the payroll.",
+  "would_change_my_mind": "If the pilot shows even one invoice or pay figure I can't trace back to a signed week, I'm out.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

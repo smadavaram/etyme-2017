@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP already runs the agencies and hands me their reports. The security review being done helps, but I'm not putting a second system next to the MSP. Corporate signed the MSP contract, not me.",
+  "objection": "At peak I carry a few hundred temps, so $20 a head plus $12,000 a year adds up fast for something that overlaps what the MSP is paid to do. The MSP and the agencies would have to agree to use it too.",
+  "would_change_my_mind": "If my MSP ran on it at no extra cost to me, and it caught agency hours that don't match our time clock punches in the first month-end close.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 12,
+  "price_too_expensive": 20
+}

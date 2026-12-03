@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I sign paper timesheets after a double shift and HR keys them into the ERP we already pay for. Unless this posts straight into that system, it's one more login my supervisors won't use.",
+  "objection": "Nothing here says it posts into our ERP and HR system; temps turn over every few weeks and I don't have time to keep another record current.",
+  "would_change_my_mind": "Proof it posts approved hours and invoices directly into our existing ERP, and a supervisor can sign a week from his phone in under a minute.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

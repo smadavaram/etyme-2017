@@ -1,0 +1,1 @@
+Source: github.com/vercel-labs/agent-skills at commit 5a37a63, skills/react-best-practices. MIT (repo README and skill frontmatter). Vendored 2026-11-29 after review: markdown only. Not vendored on purpose: deploy-to-vercel and vercel-cli-with-tokens, which deploy around our release gates.

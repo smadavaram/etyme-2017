@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I'm a nurse manager, not the person who signs a $12,000 platform contract, and our MSP already shows us our travelers. My spreadsheets work well enough, so this would be one more system for my unit to learn.",
+  "objection": "Our MSP already gives us one view of contract labor, and with no SOC 2 yet our IT and compliance people won't approve it anyway.",
+  "would_change_my_mind": "If our CNO or the MSP brought it in and it really took license and I-9 tracking off my plate without me logging in anywhere new.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

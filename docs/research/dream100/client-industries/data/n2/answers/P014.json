@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our agencies already handle the papers and the time clock, and my spreadsheets work well enough for weekend shift calls. Moving three agencies and every site onto a new system is a project I don't have time for.",
+  "objection": "Temps churn weekly, so $20 per active contractor plus a $12,000 platform fee adds up fast, and I doubt my agencies will actually log in and use it.",
+  "would_change_my_mind": "Proof that it caught invoice overbilling on unsigned hours worth more than its cost in a warehouse like ours, with the agencies already on it.",
+  "price_too_cheap": 2,
+  "price_cheap": 6,
+  "price_expensive": 12,
+  "price_too_expensive": 20
+}

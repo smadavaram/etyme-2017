@@ -1,0 +1,13 @@
+{
+  "id": "P091",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Seven bucks isn't the problem, but I see AI course ads every week and this one doesn't tell me who made it. It isn't even open yet and the videos aren't done, so I'd wait and see.",
+  "objection": "Who is behind this and why should I trust them? A 'completion record' from nobody I've heard of won't help me with a recruiting job.",
+  "would_change_my_mind": "Seeing who built it, plus a free sample lesson that shows it's useful for a recruiter like me.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 20,
+  "price_too_expensive": 40
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Every contractor at a bank has to live in our ERP and HR system so the background checks, access and audit trail sit in one place. A separate record is exactly what I spend my week trying to get rid of.",
+  "objection": "This is another system of record outside our core HR and ERP, and our third-party risk team will ask why contractor data that touches customer money sits with a new vendor that shows no SOC 2.",
+  "would_change_my_mind": "A proven two-way feed into our ERP and HR system so it is a layer on top, not a second record, plus a SOC 2 Type II report.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

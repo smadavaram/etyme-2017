@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn AI: build helpers that finish the job | Etyme</title>
+<meta name="description" content="A free course in plain English. Learn what an AI agent is, what it may do alone, and what needs a person's yes. Four tracks, three levels each.">
+<meta name="robots" content="noindex">
+<style>
+:root{--canvas:#F0EEE6;--surface:#FBFAF7;--raised:#FFFFFF;--sunk:#E7E4DA;--ink:#1F1E1D;--muted:#6B6862;--faint:#9C9891;--rule:#E3DFD5;--act:#5228FF;--act-text:#4421D6;--warm:#C0622E;--ok:#4F6F52;--danger:#B83A3A;
+--serif:"Iowan Old Style",Palatino,Georgia,serif;--sans:Inter,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:hidden}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.2;margin:0 0 .5em}
+h2{font-size:1.5rem}h3{font-size:1.1rem}
+a{color:var(--act-text)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:var(--raised);padding:8px;z-index:9}
+.proto{background:var(--sunk);color:var(--ink);font:13px/1.4 var(--mono);padding:8px 16px;text-align:center;border-bottom:1px solid var(--rule)}
+header.top{padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--rule)}
+.wordmark{display:inline-block;line-height:0}.wordmark svg{height:24px;width:auto;display:block}
+.top nav a{margin-left:16px;font-size:.95rem}
+.band{background:var(--ink);color:var(--surface);padding:32px 16px 28px}
+.band .crumbs{font-size:.85rem;color:#D9D5CB;margin-bottom:12px}
+.band h1{font-size:clamp(1.8rem,6vw,2.6rem);color:#fff}
+.band .sub{font-size:1.1rem;max-width:40rem;margin:0 0 16px;color:#EDEAE2}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.9rem;color:#D9D5CB;padding:0;margin:0;list-style:none}
+.pill{display:inline-block;background:var(--warm);color:#fff;font-size:.8rem;font-weight:600;padding:2px 10px;border-radius:999px;margin-bottom:12px}
+.wrap{max-width:1120px;margin:0 auto}
+footer .wrap{padding:0 16px}
+.grid{display:grid;gap:24px;padding:0 16px}
+main{min-width:0}
+.card{background:var(--raised);border:1px solid var(--rule);border-radius:12px;box-shadow:0 1px 2px rgba(31,30,29,.06)}
+aside .card{overflow:hidden;margin-top:-8px}
+.preview{aspect-ratio:16/9;background:var(--sunk);display:grid;place-items:center;color:var(--muted);font:14px var(--mono);border-bottom:1px solid var(--rule)}
+.preview span{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ic{width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;flex:none}
+.ic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.w{background:var(--warm)}.ic.g{background:var(--ok)}.ic.v{background:var(--act)}.ic.s{background:var(--sunk)}.ic.s svg{stroke:var(--ink)}
+.offer{padding:18px}
+.offer .price{font-family:var(--serif);font-size:1.4rem;margin:0}
+.offer .soon{color:#9E4E22;font-weight:600;margin:2px 0 12px}
+.btn{display:block;width:100%;text-align:center;background:var(--act);color:#fff;border:0;border-radius:8px;font:600 1rem var(--sans);padding:13px;cursor:pointer;min-height:44px}
+.btn:hover{background:#4421D6}
+.small{font-size:.88rem;color:var(--muted)}
+.incl{list-style:none;padding:0;margin:14px 0 0}
+.incl li{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:.95rem}
+.incl .n{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.incl .ic{width:28px;height:28px}.incl .ic svg{width:14px;height:14px}
+section{margin:32px 0}
+.learn{padding:20px}
+.learn ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.learn li{display:flex;gap:10px}.learn li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E") center/12px no-repeat}
+.tracks{display:grid;gap:12px}
+.track{padding:16px;display:flex;gap:12px;align-items:flex-start}
+.track p{margin:0;color:var(--muted);font-size:.95rem}
+.track .tag{font:12px var(--mono);color:var(--ok)}
+.track[aria-current]{border:2px solid var(--act)}
+.levelhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin:20px 0 8px}
+.levelhead h3{margin:0}
+.levelhead span{font:14px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+details{background:var(--raised);border:1px solid var(--rule);border-top:0}
+details:first-of-type{border-top:1px solid var(--rule);border-radius:10px 10px 0 0}
+details:last-of-type{border-radius:0 0 10px 10px}
+summary{cursor:pointer;padding:14px 16px;display:flex;justify-content:space-between;gap:12px;font-weight:600;background:var(--surface);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--warm);margin-right:4px}
+details[open] summary::before{content:"\2212"}
+summary .t{flex:1}
+summary .c{font:13px var(--mono);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+details ol{margin:0;padding:8px 16px 14px 40px}
+details li{padding:4px 0}
+details li small{color:var(--muted);font-family:var(--mono);margin-left:6px}
+.proj{background:#F3E6DC;border-left:4px solid var(--warm);padding:12px 16px;border-radius:0 8px 8px 0;margin-top:8px;font-size:.95rem}
+.story{padding:20px;background:var(--surface)}
+.story .ex{font:12px var(--mono);color:#9E4E22;text-transform:uppercase;letter-spacing:.05em}
+.people{display:grid;gap:12px;margin-top:12px}
+.person{display:flex;gap:12px;align-items:flex-start}
+.person p{margin:0}
+ul.plain{padding-left:20px}ul.plain li{margin:6px 0}
+.maker{padding:20px;display:flex;gap:16px;align-items:center}
+.slot{border:2px dashed var(--muted);border-radius:8px;padding:8px 12px;color:var(--muted);font-family:var(--mono);font-size:.9rem}
+.faq details summary{font-weight:600}
+.faq details p{margin:0;padding:4px 16px 16px}
+.topin{display:flex;align-items:center;justify-content:space-between}
+.wordmark svg{height:26px;width:auto;display:block}
+footer{border-top:1px solid var(--rule);background:var(--surface);padding:20px 0;margin-top:40px;font-size:.88rem;color:var(--muted)}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 8px;margin-bottom:10px}
+footer a{color:var(--muted);display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+@media (min-width:960px){
+ .grid{grid-template-columns:minmax(0,1fr) 340px;gap:40px}
+ .band .inner{padding-right:380px}
+ aside{grid-column:2;grid-row:1}
+ aside .card{position:sticky;top:16px;margin-top:-220px}
+ main{grid-column:1;grid-row:1}
+ .tracks{grid-template-columns:1fr 1fr}
+ .learn ul{grid-template-columns:1fr 1fr}
+ .people{grid-template-columns:1fr 1fr}
+}
+@media (max-width:959px){.top nav a:not(:last-child){display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the course</a>
+<div class="proto" role="note">Prototype · drawn 2026-11-30 · Demo — not a customer · buttons do nothing</div>
+<header class="top"><div class="wrap topin">
+ <a class="wordmark" href="home.html" aria-label="Etyme home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1029 340" aria-hidden="true" focusable="false">
+  <g transform="translate(0 340) scale(1 -1)">
+    <path d="M292.93 142.9 C292.93 128.4 292.24 116.66 296.72 109.4 C302.71 99.68 314.46 96.97 329.37 97.52 C339.44 97.9 347.84 89.86 347.84 79.77 C347.84 70.68 340.96 63.05 331.92 62.08 C300.54 58.73 271.16 64.53 258.74 87.3 C250.1 103.53 251.49 119.42 251.49 140.83 L251.49 209.07 L228.9 209.07 C217.46 209.07 208.18 218.35 208.18 229.79 L208.18 230.27 C208.18 241.72 217.46 250.99 228.9 250.99 L251.49 250.99 L251.49 282.07 C251.49 293.52 260.76 302.8 272.21 302.8 C283.65 302.8 292.93 293.52 292.93 282.07 L292.93 250.99 L317.65 250.99 C329.1 250.99 338.37 241.72 338.37 230.27 L338.37 229.79 C338.37 218.35 329.1 209.07 317.65 209.07 L292.93 209.07 Z" fill="#1F1E1D"/>
+    <path d="M799.91 188.14 L799.91 85.23 C799.91 73.78 790.63 64.51 779.19 64.51 C767.75 64.51 758.47 73.78 758.47 85.23 L758.47 177.78 C758.47 203.34 744.65 218.53 723.25 218.53 C703.21 218.53 688.02 204.03 688.02 179.16 L688.02 85.23 C688.02 73.78 678.74 64.51 667.3 64.51 L667.02 64.51 C655.55 64.51 646.26 73.82 646.3 85.29 L646.58 177.44 C646.58 202.99 632.76 218.53 611.01 218.53 C589.94 218.53 575.78 202.64 575.78 179.16 L575.78 85.23 C575.78 73.78 566.5 64.51 555.06 64.51 L554.72 64.51 C543.27 64.51 534 73.78 534 85.23 L534 232.52 C534 242.72 542.27 250.99 552.47 250.99 C562.68 250.99 570.95 242.72 570.95 232.52 L570.95 230.96 C583.03 246.16 602.37 255.48 624.82 255.48 C651.07 255.48 669.37 244.09 679.39 226.13 C690.78 244.43 711.85 255.48 736.02 255.48 C777.12 255.48 799.91 228.55 799.91 188.14" fill="#1F1E1D"/>
+    <path d="M879.98 177.78 L971.5 177.78 C967.7 206.79 954.23 219.91 928.68 219.91 C900.71 219.91 884.82 205.41 879.98 177.78 M926.95 98.35 C946.15 97.75 957.36 103.44 967.77 113.93 C973.04 119.23 979.23 119.89 984.05 120.14 C987.88 120.34 991.64 119.64 995.73 117.77 C1002.22 114.78 1007.94 103.72 1002.34 95.8 C985.8 72.38 958.81 59.33 929.03 59.33 C872.73 59.33 834.05 99.04 834.05 155.68 C834.05 216.81 872.04 256.18 926.95 256.18 C979.23 256.18 1011.93 220.98 1013.99 164.23 C1014.35 154.26 1006.26 146.01 996.28 146.01 L878.95 146.01 C882.06 115.27 898.65 99.24 926.95 98.35" fill="#1F1E1D"/>
+    <path d="M57.61 179.4 L149.13 179.4 C145.33 208.41 131.86 221.54 106.31 221.54 C78.33 221.54 62.45 207.03 57.61 179.4 M104.58 99.97 C123.78 99.37 134.99 105.07 145.4 115.55 C150.67 120.85 156.86 121.52 161.67 121.76 C165.5 121.96 169.27 121.26 173.35 119.39 C179.85 116.41 185.56 105.35 179.97 97.42 C163.43 74 136.44 60.95 106.65 60.95 C50.36 60.95 11.68 100.67 11.68 157.3 C11.68 218.43 49.67 257.8 104.58 257.8 C156.86 257.8 189.56 222.61 191.62 165.86 C191.98 155.89 183.88 147.63 173.91 147.63 L56.58 147.63 C59.69 116.9 76.28 100.86 104.58 99.97" fill="#1F1E1D"/>
+    <path d="M388.13 265 L388.13 265 C385.42 265 382.67 264.5 380 263.44 C368.67 258.94 363.07 245.99 367.57 234.65 L411.08 125.01 C414.52 116.33 422.92 111.02 431.75 111.02 C434.46 111.02 437.21 111.52 439.87 112.58 C451.21 117.08 456.81 130.03 452.31 141.37 L408.8 251.01 C405.36 259.69 396.96 265 388.13 265" fill="#5228FF"/>
+    <path d="M508.57 324.61 C497.25 329.16 484.27 323.63 479.72 312.31 L440.99 215.99 L464.73 156.15 L520.87 295.76 C525.42 307.08 519.88 320.06 508.57 324.61" fill="#E16400"/>
+    <path d="M431.75 94.02 C424 94.02 416.47 96.3 409.99 100.6 C406.24 103.09 403.01 106.18 400.36 109.72 L374.16 42.93 C369.82 31.87 375.27 19.39 386.33 15.05 C397.39 10.71 409.87 16.16 414.21 27.22 L440.83 95.09 C437.87 94.38 434.83 94.02 431.75 94.02" fill="#00C800"/>
+  </g>
+</svg></a>
+ <nav aria-label="Main"><a href="#content">Course content</a><a href="#faq">Questions</a><a href="#waitlist">Join the waitlist</a></nav>
+</div></header>
+
+<div class="band">
+ <div class="wrap inner">
+  <p class="crumbs">Learn AI &rsaquo; Agents at work</p>
+  <span class="pill">Opening soon</span>
+  <h1>Learn AI: build helpers that finish the job</h1>
+  <p class="sub">Learn what an AI agent is, what it may do alone, and what must wait for a person's yes.</p>
+  <ul class="meta">
+   <li>Reviews open after launch</li>
+   <li>Maker: [founder to name]</li>
+   <li>Updated Dec 2026</li>
+   <li>English</li>
+  </ul>
+ </div>
+</div>
+
+<div class="wrap grid" id="content">
+ <aside aria-label="Course offer" id="waitlist">
+  <div class="card">
+   <div class="preview" role="img" aria-label="Example: Milo at his grocery counter, asking a helper to draft a reorder. Preview video not live yet."><span><span style="display:flex;gap:10px"><span class="ic w"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><span class="ic g"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 7h16l-2 10H6z"/><path d="M9 21h6"/></svg></span></span><span style="font-family:var(--sans);color:var(--ink)">Milo asks a helper to draft his reorder</span>Preview video not live yet</span></div>
+   <div class="offer">
+    <p class="price">Free for the first 500 who finish</p>
+    <p class="soon">Opening soon</p>
+    <button class="btn" type="button">Join the waitlist</button>
+    <p class="small">We will write to you once, the day it opens. You can leave the list at any time.</p>
+    <h3 style="margin-top:14px;font-size:1rem">What is included</h3>
+    <ul class="incl">
+     <li><span class="ic v"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16"/></svg></span><span><span class="n">56</span> short lessons in your track</span></li>
+     <li><span class="ic w"><svg viewBox="0 0 24 24"><path d="M5 19l4-1 10-10-3-3L6 15z"/></svg></span>A try-it in every lesson</li>
+     <li><span class="ic g"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span>Exercises checked as you go</li>
+     <li><span class="ic w"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16V8M12 16V4M17 16v-6"/></svg></span>One project per level, <span class="n">3</span> in all</li>
+     <li><span class="ic g"><svg viewBox="0 0 24 24"><path d="M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z"/></svg></span>A completion record in your name</li>
+    </ul>
+   </div>
+  </div>
+ </aside>
+
+ <main>
+  <section aria-labelledby="learn-h">
+   <div class="card learn">
+    <h2 id="learn-h">What you will learn</h2>
+    <ul>
+     <li>Explain how a helper that finishes a job differs from a chatbot that only answers.</li>
+     <li>Write a clear request to a chatbot, and check what comes back.</li>
+     <li>Name the five parts around an agent: reading, deciding, acting, learning, passing on.</li>
+     <li>Say what an agent may do alone, and what must wait for a person's yes.</li>
+     <li>Write a skill: one job, set down as numbered steps.</li>
+     <li>Say why an agent forgets, and what fits in one request.</li>
+     <li>Say which tools an agent may use, and who owns each step.</li>
+     <li>Check that an agent works, and keeps working, week after week.</li>
+    </ul>
+   </div>
+  </section>
+
+  <section aria-labelledby="track-h">
+   <h2 id="track-h">Choose your track</h2>
+   <p>Every track teaches the same ideas. Only the examples change, so they look like your day.</p>
+   <div class="tracks">
+    <div class="card track" id="it-upgrade" aria-current="true"><span class="ic v"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg></span><div><h3>IT upgrade</h3><p>You already work in IT and want to move up to building agents.</p><span class="tag">Shown below</span></div></div>
+    <div class="card track" id="entry-level"><span class="ic w"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span><div><h3>Entry level</h3><p>You are starting your first job and want a head start.</p></div></div>
+    <div class="card track" id="non-it"><span class="ic g"><svg viewBox="0 0 24 24"><path d="M4 20V8l8-4 8 4v12M9 20v-6h6v6"/></svg></span><div><h3>Non-IT</h3><p>You work in another field, like a clinic, a plant or a store.</p></div></div>
+    <div class="card track" id="kids"><span class="ic w"><svg viewBox="0 0 24 24"><path d="M4 7l8-3 8 3-8 3zM7 9v5c3 2 7 2 10 0V9"/></svg></span><div><h3>Kids / student</h3><p>You are learning at school or at home, with a parent's yes.</p></div></div>
+   </div>
+  </section>
+
+  <section aria-labelledby="content-h">
+   <h2 id="content-h">Course content</h2>
+   <p class="small">IT upgrade track. Three levels, nine chapters, 56 lessons. The other tracks keep the same shape.</p>
+
+   <div class="levelhead"><h3>Level 1 · Simple</h3><span>3 chapters · 18 lessons</span></div>
+   <details open><summary><span class="t">Chapter 1. From answering to doing</span><span class="c">6 lessons</span></summary>
+    <ol><li>A chat that only answers<small>Video coming</small></li><li>The prompt: what Milo sends</li><li>The model: where the words come from</li><li>The reply: an answer, or a request to run something</li><li>Steps written in advance: a routine step</li><li>An agent: a helper that does the steps</li></ol></details>
+   <details><summary><span class="t">Chapter 2. What sits around an agent</span><span class="c">5 lessons</span></summary>
+    <ol><li>Five parts around an agent</li><li>Reading, and tying an answer to a number</li><li>Acting safely: steps that wait for a yes</li><li>One agent or several</li><li>A skill: one job, written down as steps</li></ol></details>
+   <details><summary><span class="t">Chapter 3. Memory, the budget, and working toward a goal</span><span class="c">7 lessons</span></summary>
+    <ol><li>Why an agent forgets</li><li>Four kinds of memory</li><li>When a fact goes missing: three checks</li><li>The context window is a budget</li><li>Spending the budget well</li><li>The same ideas at work</li><li>Agentic: step by step toward a goal</li></ol></details>
+   <p class="proj"><strong>Project:</strong> Plan one weekly job at Maple Mart.</p>
+
+   <div class="levelhead"><h3>Level 2 · Medium</h3><span>3 chapters · 16 lessons</span></div>
+   <details><summary><span class="t">Chapter 4. How an agent uses a tool</span><span class="c">6 lessons</span></summary><ol><li>Lesson list opens with the level</li></ol></details>
+   <details><summary><span class="t">Chapter 5. One way to connect, and written know-how</span><span class="c">5 lessons</span></summary><ol><li>Lesson list opens with the level</li></ol></details>
+   <details><summary><span class="t">Chapter 6. Who owns what, and one door for model calls</span><span class="c">5 lessons</span></summary><ol><li>Lesson list opens with the level</li></ol></details>
+   <p class="proj"><strong>Project:</strong> Wire Maple Mart's reorder agent, from the tool to the gateway.</p>
+
+   <div class="levelhead"><h3>Level 3 · Complex</h3><span>3 chapters · 22 lessons</span></div>
+   <details><summary><span class="t">Chapter 7. Giving an agent something to stand on</span><span class="c">7 lessons</span></summary><ol><li>Lesson list opens with the level</li></ol></details>
+   <details><summary><span class="t">Chapter 8. Where behavior comes from, and what it takes to run</span><span class="c">8 lessons</span></summary><ol><li>Lesson list opens with the level</li></ol></details>
+   <details><summary><span class="t">Chapter 9. How you know it works, and keeps working</span><span class="c">7 lessons</span></summary><ol><li>Lesson list opens with the level</li></ol></details>
+   <p class="proj"><strong>Project:</strong> Make Maple Mart's order agent ready for real work.</p>
+  </section>
+
+  <section aria-labelledby="story-h">
+   <div class="card story">
+    <p class="ex">Example characters, invented for the course</p>
+    <h2 id="story-h">Meet Milo and his grocery</h2>
+    <p>Every lesson follows one small store. Milo owns Maple Mart, a corner grocery. Each week he counts stock, orders bread and pays the baker.</p>
+    <p>You will watch a chatbot answer his questions. Then you will help him build a helper that does the weekly order. It counts, drafts the order, and waits for his yes before anybody is paid.</p>
+    <div class="people">
+     <div class="person"><span class="ic w"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><p><strong>Milo</strong>, the owner. He decides what the helper may do alone.</p></div>
+     <div class="person"><span class="ic g"><svg viewBox="0 0 24 24"><path d="M4 7h16l-2 12H6zM9 7V4h6v3"/></svg></span><p><strong>Maple Mart</strong>, the store. Its stock sheet is the record the helper reads.</p></div>
+    </div>
+   </div>
+  </section>
+
+  <section aria-labelledby="req-h">
+   <h2 id="req-h">Requirements</h2>
+   <ul class="plain"><li>None. You need a web browser and about twenty minutes at a time.</li><li>No coding is needed for the first level.</li></ul>
+  </section>
+
+  <section aria-labelledby="who-h">
+   <h2 id="who-h">Who this course is for</h2>
+   <ul class="plain">
+    <li>People in IT who want to build agents (a helper that does steps, not only answers).</li>
+    <li>People starting their first job who want to work well beside these helpers.</li>
+    <li>People in other fields who want to hand routine work to a helper safely.</li>
+    <li>Students, with a parent's or a teacher's yes.</li>
+   </ul>
+  </section>
+
+  <section aria-labelledby="maker-h">
+   <h2 id="maker-h">Maker</h2>
+   <div class="card maker"><span class="ic g" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><p>Maker: [founder to name]</p></div>
+  </section>
+
+  <section aria-labelledby="faq" class="faq">
+   <h2 id="faq">Questions people ask</h2>
+   <details><summary><span class="t">What does it cost?</span></summary><p>It is free for the first 500 people who finish. We will say what comes after that before anybody else starts.</p></details>
+   <details><summary><span class="t">Do I get a certificate?</span></summary><p>You get a completion record in your name when you finish a level. It says what you built and when.</p></details>
+   <details><summary><span class="t">Can my child take the course?</span></summary><p>Yes, on the Kids / student track. A parent or a teacher gives their yes first, and we ask only what the course needs.</p></details>
+   <details><summary><span class="t">When does it open?</span></summary><p>Soon. Join the waitlist and we will write once, on the day it opens.</p></details>
+  </section>
+ </main>
+</div>
+
+<footer><div class="wrap">
+ <nav aria-label="Footer"><a href="#">Clients</a><a href="#">MSPs</a><a href="#">Integrators</a><a href="#">Suppliers</a><a href="#">Workers</a><a href="#">Demo</a><a href="#">Documentation</a><a href="#">About</a><a href="#">Security</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">DPA</a><a href="#">Contact</a></nav>
+ <p>Security: sign-in is checked and every read of your data is logged. Next comes an outside security test, then an audit.</p>
+</div></footer>
+</body>
+</html>

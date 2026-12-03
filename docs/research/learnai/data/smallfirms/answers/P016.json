@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "convenience",
+  "reason": "If you really import my spreadsheet for me, I'll try the free 60 days, because chasing nurse timesheet signatures and checking licenses before shifts eats my week. I'm not promising to pay after that.",
+  "objection": "I do not have time to move my data over or learn a new system, and my cheap payroll provider already works well enough. At 20 contractors this is around $400 a month plus $1,000 a year, which costs a lot more than typing hours in myself.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

@@ -1,0 +1,36 @@
+{
+  "business": "Etyme: one record for every contractor a company uses, across all its staffing suppliers",
+  "target": "The person at a US warehousing and storage company (third-party logistics, distribution centers, cold storage) who owns contractor and temp labor spend",
+  "where": "United States, distribution centers and warehouses in logistics hubs",
+  "age": [30, 60],
+  "segments": [
+    {"name": "Site general manager or operations supervisor hiring temp associates and forklift operators for peak", "share": 0.45, "income": [2000000, 15000000]},
+    {"name": "HR lead tracking onboarding papers, safety training and temp-to-hire across sites", "share": 0.30, "income": [5000000, 30000000]},
+    {"name": "Procurement manager owning staffing supplier contracts and markups", "share": 0.25, "income": [10000000, 60000000]}
+  ],
+  "behaviours": [
+    {"name": "Runs it in spreadsheets", "share": 0.22, "how": "Tracks temp headcount, hours and supplier invoices per site in spreadsheets and email."},
+    {"name": "Relies on the warehouse or HR system", "share": 0.18, "how": "Expects the time clock, HR system or ERP to cover temps and resists another tool."},
+    {"name": "Has an MSP for temp labor", "share": 0.15, "how": "An MSP runs the staffing agencies at larger sites; the company sees only the MSP's reports."},
+    {"name": "Burned by a safety or co-employment problem", "share": 0.17, "how": "Had an uncertified forklift operator incident, an OSHA citation, or a temp who claimed employee rights."},
+    {"name": "Procurement-led cost cutting", "share": 0.16, "how": "Pushes agencies on markup and wants to consolidate suppliers every contract cycle."},
+    {"name": "Security review before any vendor", "share": 0.12, "how": "Corporate IT runs a security questionnaire and wants SSO before any new software touches worker data."}
+  ],
+  "objections": [
+    "Our agencies already handle the papers and the time clock",
+    "Peak season is the worst time to change anything",
+    "Our time and attendance system already captures temp punches",
+    "I cannot prove powered industrial truck certification and site safety training are on file today, but will this really fix it",
+    "Per-contractor pricing adds up when we bring on hundreds of temps for peak",
+    "Corporate IT will not approve a new vendor without a security review",
+    "Drug screen, background check and I-9 are the agency's job, not ours"
+  ],
+  "habits": [
+    "you call three agencies on Thursday to fill weekend shifts",
+    "you find out a temp's forklift certification expired only after a near-miss",
+    "you reconcile agency invoices against time clock punches at month end",
+    "an agency billed hours for temps who never badged in",
+    "you scramble before peak to confirm drug screens, background checks and I-9s for new temps",
+    "a temp has been on site through the same agency for over two years"
+  ]
+}

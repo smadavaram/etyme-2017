@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My auditor wants NERC CIP training, seven-year background checks and 24-hour access revocation proof. The pitch talks about invoices and generic papers, and never says it handles CIP, so it doesn't solve this week's problem and would sit on top of the MSP and prequal service I already pay for.",
+  "objection": "Nothing says it tracks CIP-specific evidence or access revocation timing, and I'd be adding a third system beside my MSP and prequalification vendor without knowing they'd feed it.",
+  "would_change_my_mind": "A demo showing CIP training, seven-year background check dates and revocation-within-24-hours tracked per contractor, pulled from my MSP and prequal vendor, with an audit-ready export.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

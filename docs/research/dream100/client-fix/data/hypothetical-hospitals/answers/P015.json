@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The SOC 2 Type I and pen test get me to IT security's door, but I see no BAA anywhere, and without one this never gets reviewed. It also doesn't say how it gets me fewer agencies or rate caps, which is what my board wants.",
+  "objection": "No BAA, and Type I is only a snapshot; security will ask for Type II. I also need rate caps and agency consolidation, not just papers on a record.",
+  "would_change_my_mind": "A signed BAA offered up front plus a way to enforce rate caps across agencies at one site in the free 60 days.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

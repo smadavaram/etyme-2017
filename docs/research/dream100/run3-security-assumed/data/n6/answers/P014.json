@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP runs the program in its own system and it already collects papers and matches invoices. Moving off it means a contract review and a third-party risk assessment, and nobody here is asking for that this year.",
+  "objection": "This duplicates what our MSP and its tool already do, and a bank's vendor onboarding for a new system holding contractor data takes months regardless of a SOC 2 report.",
+  "would_change_my_mind": "Our MSP contract coming up for renewal with proof from an audit that we paid hours nobody signed.",
+  "price_too_cheap": 2,
+  "price_cheap": 8,
+  "price_expensive": 25,
+  "price_too_expensive": 45
+}

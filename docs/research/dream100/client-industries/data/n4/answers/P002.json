@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The three-portal pain is real, but anything that holds GxP training records and gates who starts in a lab has to be validated, and nothing here says it is. I am not putting an unvalidated system in front of an inspector.",
+  "objection": "If it holds GxP training records it must be validated, and validation is months of work. I also see nothing about joining it to our ERP purchase orders or the quality system.",
+  "would_change_my_mind": "A validation package (IQ/OQ/PQ, Part 11 audit trail evidence) and a proven feed from our ERP purchase orders, so QA signs off without a months-long project.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 40,
+  "price_too_expensive": 75
+}

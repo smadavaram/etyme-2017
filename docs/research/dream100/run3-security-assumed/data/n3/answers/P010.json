@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Agency labor is a sliver of our spend next to subs, and my real fire this week was certified payroll wage rates on a public job, which this doesn't say it handles. A $12,000 platform fee for a small slice isn't worth a fight with my controller.",
+  "objection": "It doesn't mention prevailing wage, Davis-Bacon or certified payroll checks, or rate comparisons by trade, which are the only things I'd pay for.",
+  "would_change_my_mind": "Proof it checks agency wage rates against prevailing wage per trade and county before the certified payroll goes out, plus rate comparison across agencies by trade.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

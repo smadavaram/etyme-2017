@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "The month-end reconciliation is painful, but moving 40 contractors, our clients and our payroll file off the system we have now is a project I can't take on this quarter. Sixty free days isn't long enough to migrate and trust it.",
+  "objection": "Getting my clients to approve timesheets in a new tool, and running two systems side by side while we switch, is a lot of disruption for a small team.",
+  "would_change_my_mind": "If they did the migration for me from our current system and my clients didn't have to change how they approve hours during the switch.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

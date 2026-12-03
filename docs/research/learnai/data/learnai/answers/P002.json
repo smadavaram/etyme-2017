@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I don't know who made this or why I should trust them to teach my teenager about AI. Seven dollars is small, but I paid for a course last year and never finished it, and some videos here aren't even made yet.",
+  "objection": "No name behind it and no sign it's any good. I want to know who wrote it and see a sample lesson before my kid spends time on it.",
+  "would_change_my_mind": "A free sample lesson from the Kids and students track and a clear name of who made it and their background.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 20,
+  "price_too_expensive": 40
+}

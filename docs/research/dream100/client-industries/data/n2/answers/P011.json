@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "The expired-cert problem is real and holding unsigned invoices would save money, but we're heading into peak and I won't swap our spreadsheets for a new system and a $12,000 fee mid-season. I'd look again after peak.",
+  "objection": "Getting every temp agency at every site onto it during peak, plus $20 a head on hundreds of seasonal temps adds up fast.",
+  "would_change_my_mind": "A pilot at one site after peak, with the suppliers onboarded for me and proof it catches expired certifications before the shift starts.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

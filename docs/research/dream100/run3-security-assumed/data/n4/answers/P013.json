@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "The SOC 2 report gets you past IT, but my real gate is biosafety and chemical hygiene training before badge access, and the offer says nothing about tracking that. If papers include training records it touches GxP, and then I need a validation package before anyone uses it.",
+  "objection": "If this holds training or qualification records it becomes a GxP system, and I have seen no validation documentation, audit trail or Part 11 statement. Without that, QA will not let me put it near a GMP site.",
+  "would_change_my_mind": "A vendor validation package (IQ/OQ templates, Part 11 audit trail statement) and proof that site training currency blocks a start the same way a missing I-9 does, piloted at one R&D lab outside GMP scope first.",
+  "price_too_cheap": 5,
+  "price_cheap": 15,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

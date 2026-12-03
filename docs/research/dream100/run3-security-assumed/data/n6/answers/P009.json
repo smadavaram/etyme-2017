@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP runs the program in its own system under a contract; I can't bolt on a second record of truth without a contract review, and the tenure finding is the MSP's to fix first.",
+  "objection": "Our MSP and its system already do this, and a second platform splits the record and the accountability right after an audit finding.",
+  "would_change_my_mind": "Proof it enforces aggregate tenure limits and breaks in service across every supplier, and that it can sit on top of our MSP's data without replacing the MSP contract.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My spreadsheets and email get timesheets approved and invoices out. For 40 contractors that's about $10,600 a year for something I already do for free, and switching mid-quarter means retraining everyone and my clients.",
+  "objection": "My clients won't log into another portal to approve hours. If they keep emailing approvals, I'm still chasing them every Monday and now I'm paying for it too.",
+  "would_change_my_mind": "Seeing a client approve a timesheet straight from an email link, with no login, so my Monday chasing actually goes away.",
+  "price_too_cheap": 3,
+  "price_cheap": 7,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

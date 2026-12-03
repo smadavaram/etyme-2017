@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My clients approve hours in their own portals, not from somebody's emailed link, so the main selling point doesn't touch my week. My spreadsheets work and I see who paid in the bank every morning.",
+  "objection": "My clients use their own portals. I'd be keying the same hours twice and paying about $5,000 a year for it.",
+  "would_change_my_mind": "If it pulled the approved hours out of my clients' portals and matched payments from my bank, so I stopped doing the reconciling myself.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

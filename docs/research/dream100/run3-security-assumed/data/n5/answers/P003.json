@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Every plant and field office runs contractors its own way, and my crews' OSHA and DOT checks already live in our contractor prequalification setup. I'm told to consolidate suppliers this year, not add another platform fee.",
+  "objection": "One record will not stick across our sites, and it doesn't say it tracks OSHA training or DOT drug tests, which is what I actually check before a crew reaches the well site.",
+  "would_change_my_mind": "A pilot at one field office showing it tracks OSHA and DOT papers per crew and cuts our contract labor spend, at no cost to us.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

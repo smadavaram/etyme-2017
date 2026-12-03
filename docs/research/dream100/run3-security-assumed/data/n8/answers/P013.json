@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "The three-way match is nice, but I already do it in a spreadsheet at month end. A $12,000 fee plus per-head pricing on a contractor count that swings with projects is a budget line Procurement will fight me on.",
+  "objection": "Our contractor count goes up and down with projects, so per-contractor pricing is hard to budget, and I see nothing here about rate history by supplier, which is what Procurement actually wants.",
+  "would_change_my_mind": "A fixed or capped monthly price, and proof it shows rate history by supplier so we can squeeze rates at renewal.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

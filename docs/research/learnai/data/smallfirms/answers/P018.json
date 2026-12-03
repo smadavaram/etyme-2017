@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My spreadsheet and inbox get the job done, and Monday chasing is annoying but it's an hour, not a crisis. At around 20 guys that's close to $500 a month forever to fix one hour a week.",
+  "objection": "My clients' site supervisors won't click some new link from a company they never heard of, so I'd end up chasing them anyway and paying for it.",
+  "would_change_my_mind": "Seeing my own clients actually approve weeks through the link during the free 60 days, with my payroll file coming out right without me fixing it.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

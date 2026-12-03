@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "The license chasing and one view of every traveler is honestly the part I'd want, but we already cut agency spend and my MSP has its own tool, so I can't justify about $60,000 a year and an IT security review for something leadership thinks is a shrinking problem.",
+  "objection": "Our MSP already gives us a system and reports; adding another one means double entry for my unit managers and a fight with IT and procurement over a vendor nobody has heard of.",
+  "would_change_my_mind": "A Joint Commission survey finding or a near miss with an expired license, or proof from another health system that it caught lapsed credentials my spreadsheets missed.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

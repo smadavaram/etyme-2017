@@ -1,0 +1,13 @@
+{
+  "id": "P051",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My spreadsheets and email get timesheets approved and the payroll file out every two weeks, and nobody's complaining. Paying roughly ten grand a year to move what already works isn't something I'd do in a normal week.",
+  "objection": "Getting my clients to approve hours in yet another system, and the time it takes to switch over, for a problem I don't feel I have at 40 contractors.",
+  "would_change_my_mind": "A real compliance miss or a payment sent to bad bank details that cost me money, or proof it saves my ops person a full day every pay cycle.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

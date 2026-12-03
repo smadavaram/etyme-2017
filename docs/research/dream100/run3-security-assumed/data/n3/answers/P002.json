@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our construction ERP already does job costing and certified payroll, and my matching runs through it. A separate record for agency labor means another system to reconcile, and procurement wants rate comparisons by trade, which this doesn't promise.",
+  "objection": "It doesn't say it plugs into our construction ERP or tracks trade licenses by job, so I'd be double-keying timesheets and still missing the expired license.",
+  "would_change_my_mind": "Proof it feeds our ERP job cost codes directly and flags expiring trade licenses per worker before they hit a jobsite.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

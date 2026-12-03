@@ -1,0 +1,13 @@
+{
+  "id": "P062",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "The paper check is the part I actually want, since a missing I-9 has burned me before. But moving 100-plus contractors, several clients and sub-vendors onto a new system mid-quarter is more than my team can take on right now, and at about $2,000 a month it has to work from day one.",
+  "objection": "Moving our data and people over is too much work right now, and if the spreadsheet import misses things I end up running two systems at month end.",
+  "would_change_my_mind": "Someone doing the import for me and showing my own I-9 and insurance gaps in the first week, before the free 60 days are up.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

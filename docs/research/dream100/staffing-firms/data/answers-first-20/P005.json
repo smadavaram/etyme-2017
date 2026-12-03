@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "The invoice-from-approved-hours part is exactly the mistake that cost me 60 days once, but moving 100-plus contractors, several clients and the sub-vendor chain onto a new system right now is more disruption than I can take on. I'd also have to see every number before I trusted it to draft my invoices.",
+  "objection": "Migration is a lot of work, and I sign everything myself. I'm not trusting a new system's drafted invoices or payroll file until I've run it side by side with my own books.",
+  "would_change_my_mind": "Someone doing the import for me and letting me run one client in parallel for a full pay cycle to prove the hours and invoices match.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

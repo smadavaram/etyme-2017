@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "SOC 2 is fine for the commercial side, but our cleared and export-controlled programs carry CUI, and a cloud vendor touching them needs FedRAMP Moderate equivalency or CMMC Level 2 first. The commercial contractors already sit with our MSP, so there's no gap there for me to fill.",
+  "objection": "SOC 2 is not FedRAMP or CMMC. I can't put CUI or ITAR-related worker data on it, and the offer says nothing about SCA wage determinations, which is what I check every day.",
+  "would_change_my_mind": "A FedRAMP Moderate authorization or CMMC Level 2 assessment, plus a check of SCA wage determinations against what each worker is paid.",
+  "price_too_cheap": 3,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

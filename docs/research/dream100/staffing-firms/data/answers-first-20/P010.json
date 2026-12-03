@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "At 200-plus contractors that's about $4,000 a month on top of the back-office system I already pay for and can't easily leave. A 60-day trial doesn't cover what it would really cost me to move my clients, payroll file and month-end process onto something new.",
+  "objection": "Per-contractor pricing grows with us, and moving off our old system is the risky part. If the migration goes badly in the middle of a payroll cycle, I'm the one who answers for it.",
+  "would_change_my_mind": "A volume price for 200+ contractors that comes in below what I pay now, plus a migration done with me in parallel for one month-end close, so I can see the invoices tie to the timesheets before I switch.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 22
+}

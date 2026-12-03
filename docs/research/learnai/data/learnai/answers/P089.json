@@ -1,0 +1,13 @@
+{
+  "id": "P089",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I don't know who made this, and free videos already teach me what AI agents are. Seven dollars is nothing, but I'm not handing my card to a name I've never heard of, for a course that isn't even finished yet.",
+  "objection": "Who is behind it, and does it actually get me closer to starting a business, or is it just general AI basics I can get on free video sites?",
+  "would_change_my_mind": "Seeing who built it and a free sample lesson that shows something I couldn't easily find for free, ideally aimed at building a side business.",
+  "price_too_cheap": 2,
+  "price_cheap": 7,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

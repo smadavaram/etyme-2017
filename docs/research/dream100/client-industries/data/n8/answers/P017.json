@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My biggest client already makes us live inside its MSP's portal, so this would be one more system for my people to keep up to date. The paper checks before a start are the part I care about, but I'd be keying the same I-9s and visa papers in twice.",
+  "objection": "Our contractor count swings with projects, so per-contractor pricing on top of a $12,000 yearly fee is hard to budget, and I'd still have to use the client's MSP portal anyway.",
+  "would_change_my_mind": "If it pushed papers and approved hours straight into the client's MSP portal so we enter everything once, and the platform fee went away when our headcount was small.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

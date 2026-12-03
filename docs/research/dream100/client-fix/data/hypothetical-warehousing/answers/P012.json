@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Catching temps billed who never badged in is exactly my pain, but this doesn't say it ties hours to our badge data, and procurement wants fewer vendors, not a new one with a $12,000 fee. I'd take the 60-day trial on one site at most, not commit in a normal week.",
+  "objection": "Corporate IT and procurement will make me fight for a new vendor, and I don't see proof it stops paying for hours nobody worked at the door.",
+  "would_change_my_mind": "Showing it matches agency hours against our badge-in records and cuts phantom billing at one site during the free 60 days.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

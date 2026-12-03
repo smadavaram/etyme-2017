@@ -1,0 +1,13 @@
+{
+  "id": "P026",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "quality",
+  "reason": "A completion record from a course nobody has heard of won't mean anything to an employer, and free videos already cover how AI agents work. For $7 the money isn't the issue, it's whether I'd have anything worth showing at the end.",
+  "objection": "A 'completion record' isn't a recognized certificate, and with videos still 'coming' it feels unfinished.",
+  "would_change_my_mind": "A verifiable certificate I can put on a professional profile site, ideally recognized by employers, plus a project I could show in a portfolio.",
+  "price_too_cheap": 3,
+  "price_cheap": 7,
+  "price_expensive": 40,
+  "price_too_expensive": 100
+}

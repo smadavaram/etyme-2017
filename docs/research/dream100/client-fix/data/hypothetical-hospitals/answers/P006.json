@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "It checks more of my boxes than most, with directory sign-in, a SOC 2 Type I and approvals by emailed link so nurse managers skip another login. But nothing here mentions a BAA or the OIG and SAM exclusion checks, and those are what I live on. I would take the security packet into review, not sign this month.",
+  "objection": "Type I is a snapshot, not proof the controls work over time, and I see no BAA or exclusion screening. For travelers and per diem I need license, exclusion and background checks covered, not just dates on papers.",
+  "would_change_my_mind": "A signed BAA plus built-in monthly OIG/SAM exclusion and primary-source license checks, and a Type II on the way.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

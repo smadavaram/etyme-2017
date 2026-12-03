@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "It's peak and I'm on the phone with three agencies every Thursday just to cover weekends; I'm not rolling out new software now. The papers-before-day-one part hits home after our forklift incident, but nothing here says it checks forklift certification specifically.",
+  "objection": "My agencies won't log hours in another system mid-peak, and a $12,000 platform fee on top of per-head charges for 200 seasonal temps adds up fast for something I can't prove works yet.",
+  "would_change_my_mind": "A pilot starting after peak that shows it blocks an uncertified forklift operator from starting, with my agencies already on it.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

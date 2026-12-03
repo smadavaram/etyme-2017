@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The hold-the-invoice-until-hours-match part is exactly my pain, but I don't buy software for the hospital; my travelers come through our MSP and our timekeeping and HR systems, and a separate record I'd have to keep in sync is one more tab, not fewer.",
+  "objection": "It doesn't say it connects to our timekeeping and scheduling system or that it will sign a BAA, and without both my CNO and IT won't even look at it.",
+  "would_change_my_mind": "Seeing it pull hours straight from our timekeeping system and flag one real agency invoice mismatch from last month, with a BAA signed, at no cost to my unit budget.",
+  "price_too_cheap": 2,
+  "price_cheap": 8,
+  "price_expensive": 25,
+  "price_too_expensive": 45
+}

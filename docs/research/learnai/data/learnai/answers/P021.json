@@ -1,0 +1,13 @@
+{
+  "id": "P021",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven bucks for my kid to get a real handle on AI is an easy tap from an ad, and the small project plus a completion record answers what she gets at the end.",
+  "objection": "I didn't finish my own course last year, and my teen probably won't finish this one either, especially with videos still saying 'Video coming'.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 2,
+  "price_cheap": 7,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

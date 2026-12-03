@@ -1,0 +1,13 @@
+{
+  "id": "P066",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I hate our back-office system, but my clients make us live in their portals anyway, so this would be one more place to key hours. Moving 150 contractors and payroll off what works is a risk I won't take on a lunch tip.",
+  "objection": "My clients make us use their own systems and portals anyway, so I'd be double-entering timesheets, and a migration that breaks payroll even once costs me people.",
+  "would_change_my_mind": "Proof it pulls approved hours from my clients' portals so nobody re-enters a week, plus a peer firm my size who switched without a payroll miss.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "The tenure question from Legal is real pain, and one record would fix it. But my site incidents come from biosafety and chemical hygiene training lapsing before badge access, and this pitch talks about invoices and generic papers, not GMP training currency. I'd take a 60-day pilot conversation, not a purchase.",
+  "objection": "It doesn't say it tracks lab-specific training expiry or ties to badge access, and in a GMP environment anything touching contractor records needs validation and QA sign-off before I can roll it out.",
+  "would_change_my_mind": "Proof it blocks a start or badge request when a required training is expired, plus a validation package our QA would accept.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

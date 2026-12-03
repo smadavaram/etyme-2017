@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My supers call their own agencies and nobody in the field is going to log into another system to sign weeks. The TWIC mess was the agency's failure, and I fix that with a phone call, not a $12,000 platform.",
+  "objection": "It says papers are checked before day one, but it never mentions TWIC, OSHA cards or Davis-Bacon certified payroll, so I doubt it knows construction field labor at all.",
+  "would_change_my_mind": "Proof it blocks a worker without a valid TWIC or site cert from showing up, and that the supers can approve hours from their phone in under a minute.",
+  "price_too_cheap": 2,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

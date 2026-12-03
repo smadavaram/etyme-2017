@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP and its system already hold the contractor record and the invoice match. I'm not adding a second system of record for a pitch I just scrolled past, especially when it doesn't mention background checks or state licenses, the exact thing that got us written up.",
+  "objection": "Nothing here tells me it will satisfy an examiner: no SOC 2, no regulator-ready audit trail, no proof it tracks background checks and adjuster licenses by state. Replacing or doubling up on our MSP's tool is a third-party risk review in itself.",
+  "would_change_my_mind": "A SOC 2 report plus a demo showing it blocks a contractor's start or system access until the background check and state license are on file, with an audit export my examiners would accept.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

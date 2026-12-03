@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP and its enterprise system already hold the rates, timesheets and invoice matching. Adding a second record means validation, IT review and a change process I don't own, so I'm not starting that for something that duplicates what we have.",
+  "objection": "It doesn't say anything about GMP training records or validated-system requirements, and I can't run two systems of record for contractors in a regulated plant.",
+  "would_change_my_mind": "Our MSP adopting it themselves, or proof it tracks GMP and SOP training completion before a contractor touches a batch, with validation documentation ready.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

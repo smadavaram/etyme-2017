@@ -1,0 +1,13 @@
+{
+  "id": "P042",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven dollars is less than lunch, so even if I don't finish it like last time, I haven't lost much. The Non-IT track in plain English sounds like what I need, not hype.",
+  "objection": "I didn't finish the last course I paid for, and I don't see anything about a refund if it turns out to be fluff.",
+  "would_change_my_mind": "If the first lesson felt like AI hype or the videos were mostly 'Video coming', I'd walk away.",
+  "price_too_cheap": 2,
+  "price_cheap": 7,
+  "price_expensive": 25,
+  "price_too_expensive": 50
+}

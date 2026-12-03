@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The tenure question from Legal stung, but each lab's spreadsheet works well enough day to day, and moving every lab and supplier onto a new system is a project I won't start in a normal week. In pharma, any new system that touches who works on confidential programs has to go through QA, Legal and Procurement first.",
+  "objection": "It says papers are checked before day one, but it doesn't say it can hold our own confidentiality agreement and block a contractor from a confidential program until it is signed, with an audit trail our QA would accept. And I'd have to get five labs to give up their spreadsheets.",
+  "would_change_my_mind": "A 60-day pilot in one lab that imports our existing spreadsheets, shows the 'over two years on site' list Legal asked for within the first week, and blocks a start until our confidentiality agreement is signed, with an exportable audit trail.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

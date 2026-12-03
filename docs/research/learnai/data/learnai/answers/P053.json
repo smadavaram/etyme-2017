@@ -1,0 +1,13 @@
+{
+  "id": "P053",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "At $7 it's cheaper than lunch, and it doesn't promise to change my life, so I'd try the Non-IT track to see if I come out with something I can actually use for a side business. I'd buy it once and judge it by the project at the end.",
+  "objection": "A 'completion record' is worth nothing to me, and nothing here says I'll be able to build anything for a business. With missing videos, it could be another thin course like the ones in my feed.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 2,
+  "price_cheap": 7,
+  "price_expensive": 30,
+  "price_too_expensive": 80
+}

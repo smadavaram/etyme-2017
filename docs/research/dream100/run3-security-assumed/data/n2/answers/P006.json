@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "The phantom-hours problem I fix with badge data and a weekly reconciliation against the agency's bill. My temps come from two agencies on markup, and a $12,000 platform fee plus $20 a head across a 200-person peak is real money for something my agencies' portals sort of already do.",
+  "objection": "Screening, I-9 and forklift certs are the agency's job. I don't want a system that makes it look like we own their papers, which is the co-employment problem I got burned on.",
+  "would_change_my_mind": "If it matched the agency invoice against our badge or time-clock punches automatically and showed me the dollars it would have held last peak, with the agency carrying the papers.",
+  "price_too_cheap": 2,
+  "price_cheap": 6,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

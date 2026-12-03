@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My agencies already handle papers and the time clock, and my spreadsheets work well enough for one site. A free pilot is nice, but getting three agencies to load data into something new is more chasing for me, not less.",
+  "objection": "Will my agencies actually do the setup and keep it current, or will I end up doing it myself on Thursdays?",
+  "would_change_my_mind": "Seeing real dollars held on an unsigned agency invoice at my own site, or one temp blocked for an expired forklift card that slipped past our spreadsheet.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

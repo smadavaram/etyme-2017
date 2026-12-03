@@ -1,0 +1,35 @@
+{
+  "business": "Etyme: one record for every contractor a company uses, across all its staffing suppliers",
+  "target": "The person at a US engineering services or aerospace government contractor who owns contractor spend: the program manager, subcontracts administrator or security officer",
+  "where": "United States, defense and aerospace hubs, cleared facilities and remote engineering teams",
+  "age": [30, 63],
+  "segments": [
+    {"name": "Program managers on government contracts using contract engineers", "share": 0.40, "income": [2000000, 25000000]},
+    {"name": "Subcontracts administrators (Procurement) managing staffing suppliers", "share": 0.35, "income": [5000000, 60000000]},
+    {"name": "Facility security officer clearing contractor access", "share": 0.25, "income": [3000000, 40000000]}
+  ],
+  "behaviours": [
+    {"name": "Runs it in spreadsheets", "share": 0.20, "how": "Tracks contract engineers, clearances and labor categories in spreadsheets shared by email."},
+    {"name": "Relies on the ERP and timekeeping system", "share": 0.20, "how": "Trusts the government-contract ERP and its timekeeping module; anything new must feed it."},
+    {"name": "Security review before any vendor", "share": 0.18, "how": "No vendor touches program data until it passes a security and CUI review, which takes months."},
+    {"name": "Burned by an audit finding", "share": 0.15, "how": "Has lived through a DCAA timekeeping finding or a wage determination mistake on an SCA contract."},
+    {"name": "Procurement-led cost cutting", "share": 0.14, "how": "Pushes suppliers on rates every option year and consolidates the supplier list."},
+    {"name": "Has an MSP for contract labor", "share": 0.13, "how": "Uses an MSP for commercial-side contractors but runs cleared programs outside it."}
+  ],
+  "objections": [
+    "Our data includes CUI and export-controlled work; a new cloud vendor needs FedRAMP or CMMC first",
+    "Timekeeping must stay DCAA compliant and our ERP already does it",
+    "Every contractor needs a DCSA clearance check and an ITAR US-person check; can it hold that without seeing classified data",
+    "SCA and Davis-Bacon wage determinations change by location; who keeps them right",
+    "E-Verify under the FAR clause and I-9s are HR's job and already done",
+    "Our suppliers will not log in to one more system",
+    "Changing anything mid-contract invites an audit question"
+  ],
+  "habits": [
+    "you chase suppliers for proof that a new engineer is a US person before badge-in",
+    "you reconcile supplier invoices against charged hours by labor category before each billing cycle",
+    "a contractor once started before the clearance transfer was confirmed and it became a security incident",
+    "you check that each worker on an SCA contract is paid at least the wage determination",
+    "a peer at an industry association meeting mentioned how they track contract labor"
+  ]
+}

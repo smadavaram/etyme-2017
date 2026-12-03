@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My books, payroll and invoicing work today and I sign every one myself. Moving 60 to 200 contractors, several clients and sub-vendors onto a new system mid-year is a project I don't have time for.",
+  "objection": "The migration: moving our people, rates and client terms over is too much work right now, and one bad invoice during the switch costs me 60 days of cash.",
+  "would_change_my_mind": "If they moved our data for us and ran one client's cycle side by side with my current process, so I could check every hour and invoice before it went out.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

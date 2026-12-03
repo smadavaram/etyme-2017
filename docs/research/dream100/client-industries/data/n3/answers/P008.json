@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My project offices already run this in spreadsheets and it works well enough. Paying $12,000 a year plus per head to replace foremen's paper timesheets means retraining field people who won't touch an app.",
+  "objection": "My foremen sign paper timesheets on site, and nothing here says it handles cost codes per job or certified payroll, which is where my real headaches are.",
+  "would_change_my_mind": "Proof it matches invoices to paper timesheets by job and cost code, and catches agency overbilling we are missing today.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P054",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Seven dollars won't break me, but I don't trust AI courses, and this one isn't even open yet and has videos missing. My coworker learned what she needed for free.",
+  "objection": "A course this cheap with 'Video coming' on it feels unfinished, and I don't know who made it or if it helps me at my job.",
+  "would_change_my_mind": "Seeing a free lesson myself and having someone I know say it saved them real time at work.",
+  "price_too_cheap": 3,
+  "price_cheap": 7,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

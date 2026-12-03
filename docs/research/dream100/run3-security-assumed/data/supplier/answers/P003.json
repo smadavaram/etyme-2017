@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "We already run our back office on what we have, and our big clients make us file time and invoices in their own VMS portals anyway. A clean first cycle doesn't fix the portals I'm stuck with, and my money goes to recruiters, not back-office tools.",
+  "objection": "With 200+ contractors that's over $4,000 a month for something that duplicates work my clients' portals already force on us, and migrating payroll and papers mid-year is a risk I don't need.",
+  "would_change_my_mind": "If it pushed approved hours and invoices straight into my clients' own portals so my team stopped double entry.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 22
+}

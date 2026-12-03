@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "No SOC 2 and no mention of SSO means our IT security questionnaire stops this before it touches worker data. The papers tracking is useful, but our time and attendance system already has the temp punches.",
+  "objection": "Corporate IT will not approve a vendor holding I-9 and right-to-work data without SSO and at least a SOC 2 Type I.",
+  "would_change_my_mind": "SSO support plus a completed penetration test report I can hand to IT, and a tenure view showing temps like the one at two years with the same agency.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

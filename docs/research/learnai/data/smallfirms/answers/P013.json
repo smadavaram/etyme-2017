@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "convenience",
+  "reason": "My spreadsheet works, but I'm the one doing invoices and payroll at midnight. If clients really approve from an email link and the invoice builds itself, I'll try the free 60 days, and a few hundred a month is nothing next to my nights.",
+  "objection": "Whether my hospital clients will actually click the approval link, and whether the import gets my contractors and nurse licenses right without me redoing it all.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

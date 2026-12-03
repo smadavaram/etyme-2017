@@ -1,0 +1,13 @@
+{
+  "id": "P040",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven dollars one time is a small thing I can grab from an ad, and the Entry level track with a project and a completion record sounds like something I can show when looking for work.",
+  "objection": "What do I get at the end? A completion record from a course nobody has heard of may not mean anything to an employer, and some videos are not even made yet.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 15,
+  "price_too_expensive": 30
+}

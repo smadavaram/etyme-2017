@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our labor cost lives in the construction ERP's job costing and payroll; this is one more place to key the same hours. And it says nothing about prevailing wage or certified payroll, which is what actually burned me this week.",
+  "objection": "It doesn't push coded hours into our ERP job cost codes or check agency wage rates against the prevailing wage determination for a public job, so it fixes the wrong problem and adds double entry.",
+  "would_change_my_mind": "Proof it checks agency wage rates against the job's prevailing wage determination before I pay, and posts approved hours straight into our ERP job cost codes with no re-keying, plus our insurance carrier's sign-off.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

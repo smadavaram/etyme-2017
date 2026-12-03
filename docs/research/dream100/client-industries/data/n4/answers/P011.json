@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP already runs the program in a mandated suite, and adding another system of record means a long change process I won't start for this. The pitch never says it feeds our ERP or tracks GMP and SOP training, which is what I actually check.",
+  "objection": "Will this feed our mandated ERP and procurement suite, or is it one more record my MSP and IT have to reconcile?",
+  "would_change_my_mind": "A proven integration into our existing suite plus GMP/SOP training tracking per technician, sponsored by our MSP.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

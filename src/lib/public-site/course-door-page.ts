@@ -1,0 +1,127 @@
+/**
+ * The free training door's page: the words, the ten topic tiles and the
+ * four answers to "What are you?".
+ *
+ * Etyme's own door (owner's ruling, relayed by Pax, 2026-11-28). It is
+ * a doorway to a free course, and nothing here says Tapin sells
+ * training. Since 2026-12-02 (owner's order: open the door) each answer
+ * leads into the course on the public course tenant's learning site; the
+ * email stays for a visitor who only wants to be written to. Nothing on
+ * the page sells (owner, Dec 1: trust and a social space only).
+ *
+ * No server code here: the form on the page is a browser component and
+ * imports this file. The words that sit beside the tick, and the table
+ * that routes an answer to a track, are held by `./course-door` (which
+ * uses a server module); this file repeats them for the browser and a
+ * test holds the two copies equal.
+ */
+
+import type { TrackKey } from '@/lib/training/courses/types'
+
+/**
+ * Where the door is served: /learnai (owner, 2026-11-28, record 133). There
+ * is no /start in any form; the signed-in setup page is /setup
+ * (`START_HREF` in lib/nav-table). The door's earlier address
+ * /ai-from-zero sends everybody here.
+ */
+export const COURSE_DOOR_PATH = '/learnai'
+
+/** The door's own lead route, called as docs/course-door-lead-contract.md says. */
+export const COURSE_DOOR_ENDPOINT = '/api/market/course-door'
+
+/** Where the Learn section's button goes on the door: down to "What are you?". */
+export const WHAT_ARE_YOU_HREF = '#what-are-you'
+
+/** Where the same section's button goes on the home page: the door, with no form. */
+export const DOOR_HREF = COURSE_DOOR_PATH
+
+export const DOOR_WORDS = {
+  askHeading: 'What are you?',
+  askHint: 'Pick the closest one. It decides where you start.',
+  emailLabel: 'Your email',
+  guardianEmailLabel: 'A parent or guardian’s email',
+  itSwitch: 'I work in IT',
+  send: 'Write to me',
+  start: 'Start the course',
+  emailOnly: 'Only want us to write to you? Leave your email.',
+  trackNotLive: 'This track is not live yet. Leave your email and we write when it is.',
+  siteOff: 'The course site is switched off right now. Leave your email and we write when it is back.',
+  back: 'Change my answer',
+  doneHeading: 'You are on the list',
+  doneOpens: 'When the course opens is not set yet.',
+} as const
+
+/** Same words as `CONSENT_WORDS` and `GUARDIAN_WORDS` in `./course-door`. */
+export const CONSENT_LINE = "Email me when the course opens and about Etyme's free training. I can stop anytime."
+export const GUARDIAN_LINE = 'This is the email of a parent or guardian, not a child. We keep no name or age for a child.'
+
+export type DoorLabel = 'Worker' | 'Recruiter' | 'Fresher' | 'Kid'
+
+/** The four answers. The track is what each routes to, as `TRACK_FOR` says. */
+export const DOOR_ANSWERS: { label: DoorLabel; line: string; track: string; trackKey: TrackKey }[] = [
+  { label: 'Worker', line: 'I have a job and want to work with AI.', track: 'Non-IT', trackKey: 'non-it' },
+  { label: 'Recruiter', line: 'I find and place people.', track: 'Entry Level', trackKey: 'entry' },
+  { label: 'Fresher', line: 'I am starting my career.', track: 'Entry Level', trackKey: 'entry' },
+  { label: 'Kid', line: 'I am a student. A parent or guardian signs me up.', track: 'Kids/student', trackKey: 'kids' },
+]
+
+export const IT_TRACK_NAME = 'IT — Upgrade'
+export const IT_TRACK_KEY: TrackKey = 'it-upgrade'
+
+/**
+ * The firm whose learning site carries the public course: Etyme's own
+ * agency, slug `tapin` (as `OPEN_BEFORE_LIMITS_SLUG` in lib/model-allowance
+ * and CLAUDE.md say). Only the address uses it; the page never names it.
+ */
+export const COURSE_TENANT_SLUG = 'tapin'
+
+/** Pure. The track an answer starts on: a Worker who works in IT goes to IT — Upgrade. */
+export function trackKeyFor(who: DoorLabel, inIT: boolean): TrackKey {
+  if (who === 'Worker' && inIT) return IT_TRACK_KEY
+  return DOOR_ANSWERS.find((a) => a.label === who)!.trackKey
+}
+
+/**
+ * Pure. Where an answer leads: the track's page on the course tenant's
+ * learning site. `base` is `courseEntryHref` (lib/plugin-host): "/learn"
+ * today, the training subdomain once it shares the session.
+ */
+export function courseTrackHref(base: string, who: DoorLabel, inIT: boolean): string {
+  return `${base.replace(/\/$/, '')}/${COURSE_TENANT_SLUG}/${trackKeyFor(who, inIT)}`
+}
+
+/**
+ * What the form sends, and nothing else: the fields the route reads
+ * (docs/course-door-lead-contract.md). The track is never sent; the route
+ * decides it from the answer. A child's name, age or school has no field.
+ */
+export interface CourseDoorBody {
+  leadType: DoorLabel
+  email: string
+  consent: boolean
+  worksInIT: boolean
+  guardianEmail: boolean
+  company_website: string
+  filledInMs: number
+  /**
+   * Her answers to "Where are you starting?", only where she answered it
+   * and then sent this form with the yes ticked; never sent otherwise.
+   */
+  placementAnswers?: Record<string, number>
+}
+
+export function courseDoorBody(a: {
+  who: DoorLabel; email: string; yes: boolean; inIT: boolean; trap: string; filledInMs: number
+  placementAnswers?: Record<string, number> | null
+}): CourseDoorBody {
+  return {
+    ...(a.placementAnswers && a.yes ? { placementAnswers: a.placementAnswers } : {}),
+    leadType: a.who,
+    email: a.email,
+    consent: a.yes,
+    worksInIT: a.who === 'Worker' && a.inIT,
+    guardianEmail: a.who === 'Kid',
+    company_website: a.trap,
+    filledInMs: a.filledInMs,
+  }
+}

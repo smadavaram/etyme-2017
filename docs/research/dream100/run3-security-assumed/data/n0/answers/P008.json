@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My traveler hours live in our timekeeping and scheduling system, and that's where my reconciliation has to happen. I'm not adding a separate record outside it, even if the invoice matching sounds like exactly my problem.",
+  "objection": "Integrating with our timekeeping and payables system will take a year, and nursing staff won't use one more login on top of the scheduling system.",
+  "would_change_my_mind": "Proof that it reads our existing timekeeping hours with no IT project, plus a signed BAA and a pilot on one unit's agency invoices showing the mismatches it caught.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Holding invoices that don't match signed weeks is exactly my month-end pain, but our warehouse temps clock in on our time system, not a new tool, and IT won't onboard an unknown vendor without a security review. I'd take a demo, not a contract.",
+  "objection": "No SOC 2 or security attestation, and I don't see it pulling punches from our time clocks; my agencies also won't love another portal.",
+  "would_change_my_mind": "A security attestation plus a pilot that reconciles one agency's invoices against our existing time clock data and shows dollars caught.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our subcontractors already live in the PSA and the ERP, and the delivery lead keeps the spreadsheet current. Adding a third system plus a $12,000 platform fee for a few dozen subs is hard to justify when my real hold-up is the background check vendor, which this does not speed up.",
+  "objection": "It duplicates what our PSA and ERP already hold, and I would have to get every delivery lead and subcontractor to change how they submit hours.",
+  "would_change_my_mind": "Proof it plugs into our PSA and ERP so nothing is re-keyed, plus a clean first billing cycle showing it caught an invoice our current process would have paid.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP and its system already hold our contractor record, background checks and invoice matching. I am not putting a second system of record beside it in front of examiners.",
+  "objection": "Two systems of record is an audit finding waiting to happen, and nothing here says it checks state adjuster licenses or bank background-check rules better than what we have.",
+  "would_change_my_mind": "Proof on our own data that it catches contractors with system access and no background check on file that our MSP's system missed.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

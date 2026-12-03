@@ -1,0 +1,13 @@
+{
+  "id": "P100",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven dollars is less than lunch, and my coworker keeps saying AI saves her time, so I'd try the IT upgrade track just to see how agents actually work. It also doesn't promise to change my life, which helps.",
+  "objection": "I've bought cheap courses before and never got past chapter two, and with videos still saying 'Video coming' it might feel half-built.",
+  "would_change_my_mind": "If the first lessons were obviously beginner fluff or just hype about AI, I'd drop it and not buy another track.",
+  "price_too_cheap": 2,
+  "price_cheap": 7,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

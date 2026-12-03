@@ -1,0 +1,1 @@
+Source: github.com/alirezarezvani/claude-skills at commit d3cc4c6, product-team/skills/design-qa. MIT. Vendored 2026-11-29 after review: local Python (standard library) and a Playwright snapshot script; no network calls.

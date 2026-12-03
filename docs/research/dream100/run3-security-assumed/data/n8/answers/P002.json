@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our hours already live in our PSA, and our clients make us use their own portals for timesheets and compliance. A third system beside those is more work for my leads, not less.",
+  "objection": "It would be a second place to log the same week, and it does not replace the client portals or our PSA.",
+  "would_change_my_mind": "If it pulled hours straight from our PSA and produced the full subcontractor paperwork pack for a client audit in one click, with no double entry.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

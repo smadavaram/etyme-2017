@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our contractor hours already live in our PSA/ERP and I don't want a second system beside it. A $12,000 platform fee on top of per-head pricing is hard to justify when our headcount swings with projects.",
+  "objection": "It sits beside our ERP instead of inside it, and per-contractor pricing plus a fixed fee is hard to budget when project staffing swings.",
+  "would_change_my_mind": "A proven two-way integration with our PSA/ERP so hours and invoices flow in and out with no double entry, plus a paperwork-audit export that would have saved me that one-week client audit.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

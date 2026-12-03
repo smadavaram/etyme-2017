@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "A forklift card expiring unnoticed is a near-miss waiting to be an injury, and a free 60-day pilot where the agencies do the setup costs me almost nothing to try at one site.",
+  "objection": "Will the agencies actually load accurate, current certifications, or will I just get their spreadsheet in a nicer screen and still be blind on the floor?",
+  "would_change_my_mind": "",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

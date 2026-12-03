@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The security report helps, but I'm a plant manager, not the person who buys software. My supervisors sign paper sheets after a double shift and the spreadsheets work well enough, so I'm not starting a fight with corporate over a $12,000 fee plus per-head charges.",
+  "objection": "My supervisors won't log into one more system at 2 a.m. If the signing isn't as easy as a paper sheet, it dies in a month and I'm back to spreadsheets, now with a bill on top.",
+  "would_change_my_mind": "Our staffing supplier sets it up and runs it for us, and it shows me hours we paid that nobody signed in the last quarter, with a dollar figure. Then I'd take it to corporate.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

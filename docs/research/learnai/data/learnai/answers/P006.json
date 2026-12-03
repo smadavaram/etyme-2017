@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven dollars is less than lunch, and my coworker keeps saying AI saves her time, so I'd grab the Entry level track on impulse. Honestly I'll probably open it once like my other cheap courses.",
+  "objection": "Free videos already teach this, and half the videos here say 'Video coming', so I'm not sure what I'm paying for.",
+  "would_change_my_mind": "If the videos weren't ready yet or I saw a good free free video sites series first, I'd skip it.",
+  "price_too_cheap": 1,
+  "price_cheap": 5,
+  "price_expensive": 15,
+  "price_too_expensive": 30
+}

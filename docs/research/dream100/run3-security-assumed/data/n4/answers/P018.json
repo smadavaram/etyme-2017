@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "The tenure question from Legal stings, but my real exposure is training currency before badge access, and the pitch says papers before day one, not biosafety and chemical hygiene staying current every month. Until it tracks that, it is another record beside my lab spreadsheets, not instead of them.",
+  "objection": "It is built around invoices and onboarding papers, not GMP training status and expirations tied to site access, and my labs will not give up their own trackers for a tool that misses that.",
+  "would_change_my_mind": "Show me it tracks recurring training expirations per contractor and flags or blocks someone before their badge access lapses, plus a tenure report Legal can pull the first week.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 55
+}

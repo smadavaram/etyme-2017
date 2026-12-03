@@ -1,0 +1,13 @@
+{
+  "id": "P086",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "At $7 it costs less than lunch, and my coworker keeps saying AI saves her time, so I'd grab the Non-IT track on impulse. Honestly, I'll probably open it once like the others.",
+  "objection": "Seven dollars makes me wonder if it's thin or half-finished, especially with videos still saying 'Video coming'. And nothing here says it helps me start a business.",
+  "would_change_my_mind": "If it turned out to be mostly empty video slots, I'd skip it and not buy another track.",
+  "price_too_cheap": 3,
+  "price_cheap": 7,
+  "price_expensive": 39,
+  "price_too_expensive": 79
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My clients approve hours and take invoices in their own portals, so an emailed approval link is one more place to type the same week. I'd be doing double entry at midnight instead of less.",
+  "objection": "My clients use their own portals. If it doesn't push hours and invoices into those portals, it adds work instead of saving it.",
+  "would_change_my_mind": "Show me it sends the approved hours and invoices straight into my clients' portals and gives my payroll provider a file it takes as-is.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

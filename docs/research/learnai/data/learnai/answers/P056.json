@@ -1,0 +1,13 @@
+{
+  "id": "P056",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already learn this stuff from free free video sites videos and posts, and I see AI course ads every week. Seven bucks is cheap, but I don't pay for things I can get free, especially when some of the videos aren't even made yet.",
+  "objection": "Free videos already teach this, and half the course says 'Video coming'.",
+  "would_change_my_mind": "If the completion record or project actually helped me land a job, like an employer recognizing it.",
+  "price_too_cheap": 1,
+  "price_cheap": 3,
+  "price_expensive": 10,
+  "price_too_expensive": 20
+}

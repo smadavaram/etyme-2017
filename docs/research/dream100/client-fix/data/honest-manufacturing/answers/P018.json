@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The audit pain is real and papers with expiry dates on each record is exactly what I need. But with no SOC 2, our IT security questionnaire will stall this for months before it touches plant data.",
+  "objection": "No SOC 2 or pen test yet means corporate IT likely blocks it, and I still doubt three-shift supervisors will use emailed links consistently.",
+  "would_change_my_mind": "A completed third-party penetration test report I can hand to IT, plus a pilot at one site where supervisors approve without logging in.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

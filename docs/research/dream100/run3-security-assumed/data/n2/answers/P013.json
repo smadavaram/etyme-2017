@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "My job is to cut what we spend on temp labor, and this adds a $12,000 fee plus $20 a head on top of agency markups. I would rather push my agencies to send me forklift certs and training records as a contract term than buy a new system.",
+  "objection": "It says papers are checked, but nothing says it knows what a powered industrial truck certification is or catches one that lapses. I would pay new money to solve a problem I can push back onto the agencies for free.",
+  "would_change_my_mind": "A pilot at one distribution center where suppliers carry the cost or the platform fee is waived, and it shows me on day one which temps lack forklift certs and how long each has been on site.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

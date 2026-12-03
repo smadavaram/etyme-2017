@@ -1,0 +1,13 @@
+{
+  "id": "P041",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven bucks is less than lunch, and a Non-IT track with try-its sounds more hands-on than the free video sites stuff I watch. I'd grab it on impulse once it actually opens.",
+  "objection": "I didn't finish the last course I paid for, and with videos still 'coming' I might just drift back to free videos.",
+  "would_change_my_mind": "If it opened with lots of 'Video coming' slots, I'd wait or skip it.",
+  "price_too_cheap": 2,
+  "price_cheap": 7,
+  "price_expensive": 20,
+  "price_too_expensive": 40
+}

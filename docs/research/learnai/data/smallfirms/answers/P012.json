@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "convenience",
+  "reason": "Clients signing off from an email link and invoices built from the same hours would make my shop look like a much bigger outfit. Sixty days free and they import my spreadsheet, so I'll try it, but I keep paying only if the payroll file drops straight into my provider.",
+  "objection": "Will that payroll file actually load into my payroll provider without me retyping it? And in healthcare, 'papers checked' has to mean licenses and credentials, not just an I-9.",
+  "would_change_my_mind": "If the payroll file doesn't load cleanly into my provider on the first biweekly run, I'm out.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The SOC 2 under NDA gets me past IT's first question, but nothing here says they sign a BAA, and drug screens and immunization records are health data. Also it checks that papers are present, not that a license is primary-source verified, which is what Joint Commission actually cites us on.",
+  "objection": "No BAA mentioned, and I don't see primary-source license verification or competency checklists, so it may just be a nicer inbox for the same gaps that burned me.",
+  "would_change_my_mind": "A signed BAA plus proof it does primary-source license checks and blocks a start on an expired BLS/ACLS or missing competency checklist, shown on one of my agencies' travelers in a pilot.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

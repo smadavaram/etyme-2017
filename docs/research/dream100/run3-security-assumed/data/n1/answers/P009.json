@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Everything I run goes through the ERP and HR system we already pay for, and nothing here says it posts into them. Another separate record for temps means double entry for my team.",
+  "objection": "It says papers are checked before day one, but not whether it tracks a forklift certification's expiry or GMP and food-safety training per person and per line, and it doesn't say it feeds our ERP and HR system.",
+  "would_change_my_mind": "Proof that it syncs with our existing ERP and HR system and alerts me before a temp's OSHA forklift certification or GMP training lapses, shown on a live pilot with our suppliers.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

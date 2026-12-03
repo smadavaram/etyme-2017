@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Seven dollars is nothing, but I don't know who made this, and my kid already watches free AI videos on free video sites. Half the videos saying 'Video coming' makes it feel unfinished.",
+  "objection": "Who made it and why should I trust them to teach my teenager? Nothing tells me who is behind it or whether it's any better than free stuff.",
+  "would_change_my_mind": "Knowing who built it, with a free sample lesson my kid actually finishes and likes.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 20,
+  "price_too_expensive": 40
+}

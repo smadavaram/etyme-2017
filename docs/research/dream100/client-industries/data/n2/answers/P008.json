@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My temps come through two agencies and our time clock and WMS already track them. Another tool plus a $12,000 platform fee is a hard sell to corporate before peak.",
+  "objection": "It says papers get checked, but I don't see forklift certification or site safety training named, and I don't trust it to talk to my time clock without my team keying hours twice.",
+  "would_change_my_mind": "Proof it pulls punches from our time clock and tracks forklift certs and safety training per temp, with the agencies doing the uploading.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P023",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven dollars, one time, is less than lunch, and the Non-IT track sounds like it was made for me. Even if I only get through the Simple level, that's worth it.",
+  "objection": "I've bought courses before and never finished them, and the 'Video coming' slots make me think it isn't done yet.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 20,
+  "price_too_expensive": 40
+}

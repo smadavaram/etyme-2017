@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven dollars is like one lunch, and the Entry level track with a small project could actually help me start a side business. I'd try it once it opens, but only one track.",
+  "objection": "Seven bucks makes me wonder if it's just a thin cheap course, and the 'Video coming' parts make it feel unfinished.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 2,
+  "price_cheap": 7,
+  "price_expensive": 25,
+  "price_too_expensive": 50
+}

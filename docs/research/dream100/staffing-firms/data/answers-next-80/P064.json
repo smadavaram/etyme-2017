@@ -1,0 +1,13 @@
+{
+  "id": "P064",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My clients approve hours in their own portals, so I'd still be chasing them Mondays and rekeying into one more system. Moving off my back office is a big risk for a maybe.",
+  "objection": "My clients make us use their own systems and portals anyway, so who actually approves the timesheet in Etyme?",
+  "would_change_my_mind": "Proof it pulls approved hours from my clients' portals automatically and a migration done for me with my current system running side by side.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

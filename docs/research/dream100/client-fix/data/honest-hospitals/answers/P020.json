@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "We already pay an MSP and have a vendor-neutral platform, so this would be a third system my credentialing team has to feed. And I am not putting nurse licenses and drug screens in a tool with no SOC 2.",
+  "objection": "No SOC 2 and no sign it plugs into our HR and scheduling systems. IT and compliance would stop it before it reached my desk.",
+  "would_change_my_mind": "A SOC 2 report and a working feed into our HR and scheduling systems, with our MSP agreeing to run credentialing through it instead of email.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

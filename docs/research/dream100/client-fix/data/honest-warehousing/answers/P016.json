@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "No SOC 2 means IT kills this before I can even pilot it, and $12,000 a year plus per-head fees is new spend when my mandate is cutting cost. The emailed-link approvals and free supplier use are nice, but they don't get past a security review.",
+  "objection": "Corporate IT will not approve a vendor holding timesheet and right-to-work data with no SOC 2 and only a plan for a pen test.",
+  "would_change_my_mind": "A completed third-party penetration test report plus a SOC 2 Type I, and proof it cuts agency invoice reconciliation time or markup leakage.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

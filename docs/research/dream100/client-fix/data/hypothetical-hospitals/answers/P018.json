@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "The license-expiry chase is exactly what burned me in a survey, but we already cut agency spend and our MSP is supposed to track credentials. I'd forward it to our MSP and staffing office rather than buy another platform myself.",
+  "objection": "We already pay an MSP to track credentials and run the program; another system plus a $12,000 fee sounds like duplicate work, and nothing here says it handles nursing competency checklists or Nursys compact verification.",
+  "would_change_my_mind": "Seeing it catch a real lapsed license or missing competency checklist on our own imported spreadsheet during the free 60 days, with the MSP agreeing to use it.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

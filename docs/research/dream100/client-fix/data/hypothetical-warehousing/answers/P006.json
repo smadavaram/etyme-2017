@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My real pain is agencies billing hours for temps who never badged in, and forklift certs on the floor. This pitch is papers and timesheets, and I still think screening is the agency's job, so I'm not adding a $12,000 platform on top.",
+  "objection": "It doesn't say it checks billed hours against our badge data, and it doesn't say it tracks forklift operator certification. Without that I'm paying to file paperwork my agency should already be handling.",
+  "would_change_my_mind": "Show me it flags any billed hour with no badge-in at my site, and keeps a temp off a forklift without a current certification, at one site for the 60 free days.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

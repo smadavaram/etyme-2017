@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "I'm trying to take cost out, and this adds $12,000 a year plus $20 a head across a peak crew of a couple hundred temps. My agencies already send me hours, and my supervisors sign off on them. Paying another layer on top of the markup I'm already fighting is a hard sell to Procurement.",
+  "objection": "My real problem is temps billed who never badged in. A signed week doesn't fix that if my supervisor signs a sheet he never checked. Unless it matches hours to our badge or time-clock data, I'm paying to tidy up paperwork, not to stop the leak.",
+  "would_change_my_mind": "Match hours against our badge or time-clock data and catch unworked hours in a free pilot at one DC, and show the money it recovers is more than the fee.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

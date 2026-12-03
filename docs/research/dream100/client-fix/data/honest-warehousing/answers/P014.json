@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our agencies already handle the papers and the time clock, and my spreadsheets work well enough. A $12,000 platform fee plus per-head charges is a hard sell for temps who turn over every few weeks.",
+  "objection": "With temps cycling through weekly, $20 per active contractor adds up fast, and I'd still be chasing agencies on Thursdays for weekend shifts.",
+  "would_change_my_mind": "An incident or audit where an agency let someone start on a lapsed license or without a right-to-work check, and we got caught holding it.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

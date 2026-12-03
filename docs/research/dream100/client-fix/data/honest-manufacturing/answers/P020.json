@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The expiry-date chasing on forklift certs is exactly my pain, but with no SOC 2 our IT security review will sit on this for six months, and procurement wants fewer vendors this year, not a new one.",
+  "objection": "No SOC 2 means IT blocks it, and adding a $12,000 platform on top of the MSP looks like more cost when I'm told to cut.",
+  "would_change_my_mind": "A finished SOC 2 Type I, or procurement showing it pays for itself by cutting supplier markup.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

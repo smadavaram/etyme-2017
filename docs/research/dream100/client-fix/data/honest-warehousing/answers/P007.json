@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My temps come through the agency and get clocked in our WMS and HR system; I'm not adding another tool and a $12,000 platform fee right before peak. It talks about licenses and right-to-work, but I never saw forklift certification or site safety training named.",
+  "objection": "It doesn't say it plugs into my time clock or HR system, so it's one more place to check, and I'm not sure it tracks PIT certs at all.",
+  "would_change_my_mind": "Seeing it pull temps from my staffing agency and HR system automatically and flag an expired forklift cert at the gate, on one site, during the free 60 days.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

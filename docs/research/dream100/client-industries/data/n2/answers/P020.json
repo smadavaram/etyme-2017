@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The near-miss problem is real, but nothing here says it tracks forklift certification expiry or site safety training. It talks about papers before day one, and my problem is papers lapsing on day ninety.",
+  "objection": "Will it actually flag an expiring powered industrial truck certification per site before the shift, or is it just another place to upload documents? And $12,000 a year plus per-head fees is a budget fight for temps who churn weekly.",
+  "would_change_my_mind": "A 60-day trial showing it blocks a temp with an expired forklift cert from being scheduled at a site, with my suppliers actually uploading.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

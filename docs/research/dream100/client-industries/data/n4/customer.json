@@ -1,0 +1,36 @@
+{
+  "business": "Etyme: one record for every contractor a company uses, across all its staffing suppliers",
+  "target": "The person at a US pharmaceutical manufacturer or scientific R&D company who owns contractor spend: lab scientists, QA and validation contractors, clinical and regulatory consultants across several staffing suppliers",
+  "where": "United States, lab and plant sites in biotech and pharma hubs",
+  "age": [30, 62],
+  "segments": [
+    {"name": "Lab or R&D manager who hires contract scientists and technicians", "share": 0.40, "income": [2000000, 15000000]},
+    {"name": "Procurement lead for contingent labor across labs and GMP plants", "share": 0.35, "income": [10000000, 80000000]},
+    {"name": "Program manager or MSP lead running the contractor program", "share": 0.25, "income": [25000000, 150000000]}
+  ],
+  "behaviours": [
+    {"name": "Has an MSP and a large-suite tool", "share": 0.20, "how": "An MSP runs the program in an enterprise system; adding anything means a long change process."},
+    {"name": "Runs it in spreadsheets", "share": 0.20, "how": "Tracks contractors, rates and training status in spreadsheets kept by each lab."},
+    {"name": "Relies on the ERP and the quality system", "share": 0.15, "how": "Purchase orders live in the ERP and training records in the quality system; nothing joins them."},
+    {"name": "Burned by an audit finding", "share": 0.17, "how": "An inspector found a contractor working without a current GMP training or SOP record."},
+    {"name": "Procurement-led cost cutting", "share": 0.15, "how": "Consolidating suppliers and pressing markups after a budget cut or a failed trial."},
+    {"name": "Security and validation review before any vendor", "share": 0.13, "how": "Any new system needs IT security review and, if it touches GxP records, computer system validation."}
+  ],
+  "objections": [
+    "If it holds GxP training records it must be validated, and validation is months of work",
+    "Our quality system already holds SOP read-and-understand records; we cannot have two sources",
+    "Our MSP and its system already do this",
+    "IT security will not approve another vendor holding contractor and confidential project data",
+    "Contractors on confidential programs must sign our confidentiality agreement before day one; can it prove that",
+    "Biosafety and chemical hygiene training must be current before badge access, and a missed one is a site incident",
+    "Co-employment risk: long-tenured contract scientists worry legal",
+    "Our ERP and procurement suite are mandated; will this feed them"
+  ],
+  "habits": [
+    "you check that a contract technician finished GMP and SOP read-and-understand training before she touches a batch",
+    "you wait on the staffing supplier to confirm the background check and I-9 before the start date",
+    "an auditor once asked for a contractor's training record and it took three days to find",
+    "you approve timesheets for contract scientists from three suppliers in three portals",
+    "Legal asked how many contractors have been on site more than two years and nobody knew"
+  ]
+}

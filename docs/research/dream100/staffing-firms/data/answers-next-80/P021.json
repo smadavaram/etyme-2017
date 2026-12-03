@@ -1,0 +1,13 @@
+{
+  "id": "P021",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "We're a recruiter-first shop and my big clients make us enter hours and invoices in their own portals anyway, so another back-office record is double entry for us. The late payment was a hours mismatch in their system, not something a new tool on our side fixes.",
+  "objection": "My clients' VMS portals are the system of record that gets us paid; unless Etyme pushes into those, it's just one more place to key hours.",
+  "would_change_my_mind": "Proof that it syncs approved hours and invoices straight into the client portals we're forced to use, so nobody re-keys anything.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "The expired-cert near-miss is a real pain, and one site with my spreadsheet imported is a sane way to start. But I'm not changing how temps get onboarded in the middle of peak. I'd look at it again in January.",
+  "objection": "Peak season is the worst time to change anything. If my suppliers won't keep their papers current in yet another system, I'm left holding two records instead of one.",
+  "would_change_my_mind": "A pilot at one site after peak, with my suppliers already loading their own certs, so it costs my team no time during the rush.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

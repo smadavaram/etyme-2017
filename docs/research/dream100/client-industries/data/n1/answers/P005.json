@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Holding invoices until the signed week matches would save us real money, but I don't sign off on software. Corporate IT and procurement do, and a new cloud vendor holding worker papers means a six-month security review.",
+  "objection": "IT security review will take six months, and my supervisors sign paper timesheets on the floor after double shifts. They won't log into another portal.",
+  "would_change_my_mind": "A security packet IT already accepts, like SOC 2, plus supervisors approving a week from their phone in one tap without a new login.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My MSP already runs the supplier record and timesheets. What I'm short on is proof of NERC CIP training, background checks, TWIC and DOT testing per contractor with access, and this pitch only says 'papers' without naming any of those.",
+  "objection": "A security report gets you past IT, but it doesn't tell me it tracks CIP-specific qualifications and access per person. Replacing what my MSP already owns, with grid-adjacent data in a new cloud tool, is a lot of risk for a generic document checker.",
+  "would_change_my_mind": "A pilot on one site showing a per-contractor audit pack (CIP training dates, PRA/background check verdict, TWIC, DOT drug and alcohol, I-9) across all suppliers that my auditor accepts, layered on top of my MSP and not replacing it.",
+  "price_too_cheap": 2,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

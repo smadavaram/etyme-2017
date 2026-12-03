@@ -1,0 +1,13 @@
+{
+  "id": "P077",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already learn this stuff from free videos and posts, and I never finished the last course I paid for. Seven dollars is nothing, but it is also not a reason to switch habits, especially with videos still marked 'Video coming'.",
+  "objection": "At $7 with unfinished videos, it reads like a thin beginner course I could get on free video sites for free.",
+  "would_change_my_mind": "A free sample lesson from the IT upgrade track showing the agent project goes deeper than free tutorials.",
+  "price_too_cheap": 5,
+  "price_cheap": 15,
+  "price_expensive": 50,
+  "price_too_expensive": 100
+}

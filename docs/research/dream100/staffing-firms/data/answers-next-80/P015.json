@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My clients make us file time in their own portals anyway, so this would be one more place to key the same week. I hate my back-office system, but moving 120 contractors off it mid-year is a risk I won't take on a lunch tip.",
+  "objection": "Double entry. If my clients' portals stay the source of truth, I'm paying to retype approvals, and a bad migration could stall payroll.",
+  "would_change_my_mind": "Proof it pulls approved hours from my clients' portals so nobody re-enters them, plus a peer firm my size running payroll on it for a few months.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 45
+}

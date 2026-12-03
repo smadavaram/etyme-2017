@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP and its enterprise system already hold the orders, timesheets and invoices, and adding another tool means a months-long change process I don't own. It also says nothing about GMP or SOP training records, which is what actually keeps me up.",
+  "objection": "This duplicates what my MSP already runs, and it doesn't show it tracks GxP training before a contractor touches a batch or that it would pass our validation (Part 11) review.",
+  "would_change_my_mind": "Proof it plugs into our MSP's system and gates a contractor's start on validated GMP/SOP training records, with a validation package our QA would accept.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

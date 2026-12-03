@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The SOC 2 gets IT to open the file, but nothing here says Etyme signs a BAA, and contractor credentialing and health records touch PHI. My board wants fewer agencies and capped rates, and this pitch says nothing about cutting agency spend.",
+  "objection": "No BAA mentioned, and no proof it holds travel and per diem rates down or works with our existing MSP and credentialing.",
+  "would_change_my_mind": "A signed BAA plus a pilot on one unit showing invoices held against signed shifts saved real dollars in the first cycle.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

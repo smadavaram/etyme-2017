@@ -1,0 +1,37 @@
+{
+  "business": "Learn AI: a short, plain-English AI course with hands-on practice",
+  "target": "a US adult or a parent buying for a teen who wants to understand and use AI",
+  "where": "United States, online",
+  "age": [14, 60],
+  "segments": [
+    {"name": "Worker outside IT who wants to use AI at work", "share": 0.25, "income": [30000, 90000]},
+    {"name": "Fresher starting a career", "share": 0.20, "income": [0, 40000]},
+    {"name": "IT professional upgrading skills", "share": 0.15, "income": [70000, 180000]},
+    {"name": "Parent buying for a 12-17 year old", "share": 0.15, "income": [50000, 160000]},
+    {"name": "Recruiter or staffing person", "share": 0.10, "income": [40000, 120000]},
+    {"name": "Wants to start a company or side business with AI", "share": 0.15, "income": [30000, 150000]}
+  ],
+  "behaviours": [
+    {"name": "Already uses free videos", "share": 0.22, "how": "Learns from free videos and posts; rarely pays for a course."},
+    {"name": "Buys cheap courses and never finishes", "share": 0.18, "how": "Has several low-cost courses bought on sale and opened once."},
+    {"name": "Skeptical of AI hype", "share": 0.16, "how": "Distrusts anything that promises AI will change their life."},
+    {"name": "Wants a certificate", "share": 0.14, "how": "Buys learning that ends with something to show an employer or school."},
+    {"name": "Impulse buyer from an ad", "share": 0.15, "how": "Buys small things straight from a social media ad if it looks clear."},
+    {"name": "Budget tight", "share": 0.15, "how": "Counts every small purchase and needs to see the value first."}
+  ],
+  "objections": [
+    "Free videos already teach this",
+    "Will I actually finish it",
+    "Is $7 a sign it is low quality",
+    "What do I get at the end",
+    "Who made it and why should I trust them",
+    "Can I get a refund if it is not for me"
+  ],
+  "habits": [
+    "you watch short AI videos on your phone in the evening",
+    "you have tried a chat assistant a few times but do not use it daily",
+    "you bought an online course last year and did not finish it",
+    "you see ads for AI courses in your social feed every week",
+    "a friend or coworker said they use AI to save time at work"
+  ]
+}

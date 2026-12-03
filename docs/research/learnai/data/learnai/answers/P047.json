@@ -1,0 +1,13 @@
+{
+  "id": "P047",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "I'm in IT, and I can learn how agents work from free docs and free video sites. Seven bucks isn't the issue. I just don't see what this gives me that I can't get free, and half the videos aren't even made yet.",
+  "objection": "Free videos already teach this, and a course that hasn't opened yet with 'Video coming' slots doesn't tell me it goes deeper than they do.",
+  "would_change_my_mind": "A free sample chapter of the IT track showing hands-on agent work I'd actually use at my job, beyond what a free tutorial covers.",
+  "price_too_cheap": 3,
+  "price_cheap": 7,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

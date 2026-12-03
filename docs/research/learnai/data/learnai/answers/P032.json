@@ -1,0 +1,13 @@
+{
+  "id": "P032",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven dollars is less than lunch, and the Entry level track sounds like it's for someone like me starting out. I'd probably grab it, even knowing I might not finish it like my other courses.",
+  "objection": "Free videos already teach this, and I have a pile of cheap courses I opened once. Plus some videos aren't even made yet.",
+  "would_change_my_mind": "If the lessons were too long to do on my phone in the evening, or the videos I wanted still said 'Video coming', I'd skip it.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

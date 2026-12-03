@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Nothing touches my program data until it clears a security and CUI review, and this page doesn't mention CMMC, FedRAMP or DCAA-compliant timekeeping. Switching systems mid-contract invites an audit question I don't want.",
+  "objection": "No evidence it can hold CUI or reconcile hours by labor category the way a DCAA auditor expects; a free trial is meaningless if I can't load real data.",
+  "would_change_my_mind": "A documented security package (CMMC Level 2 or FedRAMP Moderate equivalent) plus labor-category invoice reconciliation, so I could pilot it on a new contract start rather than mid-contract.",
+  "price_too_cheap": 2,
+  "price_cheap": 10,
+  "price_expensive": 40,
+  "price_too_expensive": 80
+}

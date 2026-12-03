@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "After our CIP finding, nothing that holds contractor access or identity records near our critical sites goes in without passing supply-chain security review, and a vendor with no SOC 2 does not pass. The three-way match sounds right, but my MSP already gives me something like it.",
+  "objection": "No SOC 2 or penetration test, so it cannot clear our CIP-013 supply-chain review, and I will not risk a second finding on a new platform.",
+  "would_change_my_mind": "A SOC 2 Type II report plus a completed vendor security questionnaire, with proof it tracks OSHA training and DOT drug tests per worker before site access.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

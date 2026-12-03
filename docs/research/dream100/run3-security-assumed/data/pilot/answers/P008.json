@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My agencies and our time clock already handle temps, and after peak nobody here has time for another system even if it's free. The forklift-card block is the part I'd want, but I'd rather push the agencies harder than add a tool.",
+  "objection": "My agencies won't actually load their papers and hours on time, so I'll end up chasing them in a new place on top of the old one.",
+  "would_change_my_mind": "Seeing my two biggest agencies already loaded with our temp list, showing me which forklift operators have no valid card on file right now.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

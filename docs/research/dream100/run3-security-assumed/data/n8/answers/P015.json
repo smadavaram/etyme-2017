@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our clients make us use their own portals for timesheets and compliance, so this would be a sixth tab, not one record. The paper check before day one is the part I actually want, after getting burned.",
+  "objection": "My subs' hours already have to go into each client's portal; I would be keying them twice and reconciling two systems at month end.",
+  "would_change_my_mind": "Proof it can take approved hours out of the client portals, or feed them, so my subcontractor invoices match without double entry.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

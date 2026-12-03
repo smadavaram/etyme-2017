@@ -1,0 +1,13 @@
+{
+  "id": "P074",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven dollars is less than lunch, and the Non-IT track with small projects is close to what I want for a side business. It doesn't promise to change my life, so I'll take the risk.",
+  "objection": "I've started plenty of courses and never finished them, and the 'Video coming' slots make me think it's half-built.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 2,
+  "price_cheap": 7,
+  "price_expensive": 25,
+  "price_too_expensive": 50
+}

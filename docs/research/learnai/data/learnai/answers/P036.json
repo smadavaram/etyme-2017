@@ -1,0 +1,13 @@
+{
+  "id": "P036",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Seven dollars is not much, but I can watch free videos on this tonight and see if AI even helps me at my job. It hasn't opened yet and some videos aren't made, so I'd wait.",
+  "objection": "Free videos already teach this, so what am I paying for that I can't get on my phone for nothing?",
+  "would_change_my_mind": "A free first lesson I can try that actually saves me time at work, so I see the value before I pay.",
+  "price_too_cheap": 1,
+  "price_cheap": 3,
+  "price_expensive": 10,
+  "price_too_expensive": 20
+}

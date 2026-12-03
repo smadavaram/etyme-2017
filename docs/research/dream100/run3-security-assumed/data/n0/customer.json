@@ -1,0 +1,37 @@
+{
+  "business": "Etyme: one record for every contractor a company uses, across all its staffing suppliers",
+  "target": "The person at a US general medical and surgical hospital or health system who owns contract labor spend (travel nurses, per diem and allied staff)",
+  "where": "United States, hospitals and multi-hospital health systems",
+  "age": [34, 63],
+  "segments": [
+    {"name": "Program manager for contract labor at a health system, 200+ travelers and per diem staff", "share": 0.40, "income": [15000000, 80000000]},
+    {"name": "Nurse manager or director of nursing who requests and approves travelers for units", "share": 0.35, "income": [3000000, 20000000]},
+    {"name": "HR and credentialing lead who clears contractors to start", "share": 0.25, "income": [5000000, 40000000]}
+  ],
+  "behaviours": [
+    {"name": "Has an MSP and a vendor-neutral platform", "share": 0.22, "how": "Pays an MSP that runs the travel nurse program; sees the hospital's own data only through the MSP's reports."},
+    {"name": "Runs it in spreadsheets", "share": 0.18, "how": "Tracks travelers, agencies, end dates and credentials in spreadsheets and shared inboxes per unit."},
+    {"name": "Relies on the HR and scheduling system", "share": 0.16, "how": "Expects the HR, ERP or nurse scheduling system to cover it and wants nothing outside it."},
+    {"name": "Burned by a credentialing gap", "share": 0.16, "how": "Had a traveler work with a lapsed license or missing competency checklist found in a Joint Commission survey."},
+    {"name": "Procurement-led cost cutting", "share": 0.16, "how": "Under board pressure to cut agency spend after the pandemic rate spike; wants fewer agencies and rate caps."},
+    {"name": "Security review before any vendor", "share": 0.12, "how": "IT security and privacy questionnaire, BAA and SOC 2 report are required before any new vendor touches data."}
+  ],
+  "objections": [
+    "Our MSP already gives us one view of contract labor",
+    "Our HR and scheduling systems are where this has to live",
+    "Without a SOC 2 report and a BAA, IT security will not review it",
+    "Nurse managers will not log into one more system",
+    "Agencies already credential their travelers, why should we track it",
+    "We cut agency spend already, the problem is smaller now",
+    "Integrating with our timekeeping and payables system will take a year"
+  ],
+  "habits": [
+    "you find out a traveler's state license or compact license expires mid-assignment from the agency, a week late",
+    "credentialing chases BLS and ACLS cards, TB test, immunizations and drug screen results from five agencies by email",
+    "you run the OIG and SAM exclusion check and background check yourself because you do not trust the agency's word",
+    "a Joint Commission surveyor asked for a traveler's competency checklist and it took two days to find",
+    "agency invoices for travelers arrive with hours that do not match the timekeeping system",
+    "you do not know how many travelers you have across all units or what they cost this month",
+    "the I-9 sits with the agency and you hope it is right"
+  ]
+}

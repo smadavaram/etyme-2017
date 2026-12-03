@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My clients make my contractors file in their own portals, so an emailed approval link from Etyme is a second timesheet nobody asked for. My spreadsheet works at month end and I won't add a step for my people.",
+  "objection": "It duplicates the client portals I'm already forced into, so it adds work instead of removing it.",
+  "would_change_my_mind": "A peer firm my size showing it pulls approved hours from client portals so my team never re-keys anything.",
+  "price_too_cheap": 5,
+  "price_cheap": 10,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

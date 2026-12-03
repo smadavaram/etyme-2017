@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "The forklift-license chase is exactly what burned me, so I'm interested, but I'm not rolling out a new system in the middle of peak. I'd look at a one-site pilot after January.",
+  "objection": "Getting three agencies and my weekend approvers to actually use it during peak, and whether it really blocks an uncertified operator at the door or just shows a red flag nobody reads.",
+  "would_change_my_mind": "A pilot at one site that the agencies load themselves from my spreadsheet in a day, with proof it stops an expired forklift cert before the shift starts.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

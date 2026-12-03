@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The expired forklift cert problem is real and costs me, and the 60-day free start with one site is easy to say yes to. But I can't put contractor right-to-work data in a tool with no SOC 2 past my InfoSec review, and I'm told to cut vendors, not add a platform fee.",
+  "objection": "No SOC 2 and an unknown vendor holding I-9 and license records for my temps. Security will stop it before I can pilot, and $12,000 a year is a new line I have to defend while cutting spend.",
+  "would_change_my_mind": "A completed third-party penetration test report I can hand InfoSec, plus a pilot where my MSP does the import so it costs my team no time.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

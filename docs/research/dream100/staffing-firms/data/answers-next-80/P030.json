@@ -1,0 +1,13 @@
+{
+  "id": "P030",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "I've been burned by a missing I-9 and by a client paying 60 days late over wrong hours, and this goes straight at both. I'd start the free 60 days, and if the paper check and the invoice-from-approved-hours really work, around $900 a month for 40 contractors is cheaper than one more audit scare.",
+  "objection": "We're small, and moving everyone off our spreadsheets and onto a new system takes time I don't have. If the import is messy or my clients won't approve timesheets in it, I'm paying for a second system on top of the old one.",
+  "would_change_my_mind": "If my clients refuse to approve hours in it during the trial, I'd drop it.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 25,
+  "price_too_expensive": 40
+}

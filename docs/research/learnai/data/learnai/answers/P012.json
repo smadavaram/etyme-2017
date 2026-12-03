@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven dollars is an impulse click for me, and the IT upgrade track with hands-on try-its and a small project is roughly what I want. If it is thin, I lost the price of a sandwich.",
+  "objection": "At $7 I suspect it is shallow, and 'Video coming' makes me think it is unfinished. I doubt the completion record means anything to an employer.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 49,
+  "price_too_expensive": 120
+}

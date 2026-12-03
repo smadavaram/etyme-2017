@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The hours-versus-invoice mismatch is a real headache, but I don't buy software, my contract labor goes through our MSP and vendor contracts, and anything new has to plug into our timekeeping and HR systems. A standalone record next to Kronos and our scheduling tool is one more tab, not fewer.",
+  "objection": "It doesn't say it connects to our timekeeping, scheduling or credentialing systems, and IT and supply chain would have to approve it, not me.",
+  "would_change_my_mind": "Proof it pulls hours straight from our timekeeping system and tracks nurse licenses and compliance, with a hospital like ours already using it.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P058",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven dollars is less than lunch, and the Entry level track with small projects might actually help me sound less clueless at work. I'm not expecting it to change my life, but it's cheap enough to try.",
+  "objection": "I've started free courses before and never finished them, so I worry I'll pay and quit after chapter two, especially if the videos still say 'Video coming'.",
+  "would_change_my_mind": "If a lot of the videos were still missing when it opens, I'd wait.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 15,
+  "price_too_expensive": 30
+}

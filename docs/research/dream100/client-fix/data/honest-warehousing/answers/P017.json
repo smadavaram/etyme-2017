@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The forklift cert problem is real and the two-year temp worries me, but I'm not putting temp records into a tool with no SOC 2 and a $12,000 platform fee before peak. I'd try the free 60 days at one site at most, not commit.",
+  "objection": "No SOC 2, and I'm not sure my agencies will actually upload forklift certs and safety training, or that it tracks tenure across agencies.",
+  "would_change_my_mind": "A pilot at one site where my agency's people are loaded from my spreadsheet and it flags lapsed forklift certs and long-tenure temps in week one, with the platform fee waived for the first year.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

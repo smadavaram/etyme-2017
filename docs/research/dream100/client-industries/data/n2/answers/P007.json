@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My temps come through two staffing agencies and our time clock and WMS already track them. Another login with a $12,000 platform fee on top of per-head charges is a hard sell for peak labor that churns weekly.",
+  "objection": "It says papers are checked before day one, but nothing says it tracks forklift certification or site safety training, and I don't see it talking to my time clock.",
+  "would_change_my_mind": "Proof it holds PIT certs and safety training per temp and pulls punches from our time clock, with the platform fee waived for a peak-season pilot.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

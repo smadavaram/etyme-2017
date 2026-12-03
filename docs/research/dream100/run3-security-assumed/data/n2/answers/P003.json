@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our time and attendance system already captures temp punches and the agency invoices off that. The SOC 2 gets you past IT, but it doesn't give me a reason to rip up a process that works well enough.",
+  "objection": "It's another system on top of time and attendance, and the $12,000 platform fee is there before I've seen it catch a single wrong invoice. My bigger worry is the temp who's been on site two years, and nothing here talks about that.",
+  "would_change_my_mind": "A free pilot at one site, running off our existing punch data, that shows invoices we overpaid and flags long-tenure temps for co-employment risk, with SSO working on day one.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

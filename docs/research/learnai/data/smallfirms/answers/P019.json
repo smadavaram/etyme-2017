@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "I lost a client over wrong hours on an invoice, so invoices built straight from approved weeks hit exactly where it hurts. Sixty days free costs me nothing to see if it stops that.",
+  "objection": "My clients approve time in their own portals, not from an emailed link, so I'm not sure this fits how my biggest clients actually work.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

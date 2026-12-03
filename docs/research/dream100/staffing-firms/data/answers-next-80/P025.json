@@ -1,0 +1,13 @@
+{
+  "id": "P025",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "It says 'payroll file', not that it plugs into my accounting system and payroll provider. I hate my current system, but moving 100-plus contractors and three clients' approval habits onto something unproven is a risk I won't take on a pitch alone.",
+  "objection": "Does it actually sync with our accounting and payroll provider, or am I going to be exporting and re-keying files every cycle? And will my clients really log in to approve timesheets?",
+  "would_change_my_mind": "A live demo showing approved hours flowing straight into my accounting system and payroll provider, plus a reference from a firm my size that switched.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 22,
+  "price_too_expensive": 35
+}

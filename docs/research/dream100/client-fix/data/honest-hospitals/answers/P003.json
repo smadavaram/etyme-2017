@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Not knowing my traveler count across units is a real pain, and keeping my MSP plus importing my spreadsheet is appealing. But with no SOC 2, our IT security and compliance review would stop this before I could even run the free trial on contractor credential data.",
+  "objection": "A vendor holding license and right-to-work records for 200+ clinical contractors with no SOC 2 will not get past our security review, and we already cut agency spend so it is hard to justify about $60,000 a year.",
+  "would_change_my_mind": "A completed penetration test and SOC 2 Type I report, plus a peer health system using it for travelers.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

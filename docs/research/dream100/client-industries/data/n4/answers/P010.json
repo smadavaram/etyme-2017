@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My pain is GMP training and SOP records being current before a contractor touches the lab, and this pitch talks about papers in general, not training currency or audit retrieval. I would take a demo, but I would not sign up off this.",
+  "objection": "It reads like a staffing billing tool, not something that will stand up to an inspector asking for a contractor's current GMP training record, and validated-system questions from QA will come up.",
+  "would_change_my_mind": "Seeing it block badge access until GMP, biosafety and SOP training are current, and pull a contractor's training record for an auditor in seconds.",
+  "price_too_cheap": 3,
+  "price_cheap": 12,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

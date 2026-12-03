@@ -1,0 +1,13 @@
+{
+  "id": "P048",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven dollars is less than lunch, and recruiters are getting asked about AI all the time, so I'd grab the Non-IT track on impulse. Honestly I'll probably open it once like my other courses.",
+  "objection": "I already own courses I never finished, and I can't tell if there's a refund if it's not for me.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 15,
+  "price_too_expensive": 30
+}

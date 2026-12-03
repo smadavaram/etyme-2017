@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My agencies handle the papers and the time clock, and my spreadsheets work well enough for Thursday calls and weekend shifts. A $12,000 fee plus $20 a head for high-churn temps is a lot to change a habit that isn't broken.",
+  "objection": "With temps turning over every week, getting three agencies to use yet another system sounds like more work for me, not less.",
+  "would_change_my_mind": "A free pilot at one site where the agencies load everything and it catches a real overbilled invoice in the first month.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 12,
+  "price_too_expensive": 20
+}

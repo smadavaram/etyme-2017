@@ -1,0 +1,13 @@
+{
+  "id": "P055",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Seven bucks is less than lunch, and the Non-IT track sounds made for somebody like me. I'd get a project I built and a completion record at the end, so I'd tap buy off the ad.",
+  "objection": "It's not open yet and some videos say 'Video coming', so I might pay and then end up with half a course I never finish.",
+  "would_change_my_mind": "If I clicked and couldn't start that same day, I'd probably forget about it and not buy.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 20,
+  "price_too_expensive": 40
+}

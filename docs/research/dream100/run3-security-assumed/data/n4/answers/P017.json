@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My real pain is biosafety and chemical hygiene training being current before badge access, and that lives in our quality system. This pitch talks papers and invoices, but it doesn't say it reads my validated QMS training records, so I'd be adding a sixth tab, not closing the gap.",
+  "objection": "In a GxP site, anything that gates a start becomes a validated system. I don't see validation support or a link to our quality system's training records, and I won't take on a CSV effort for a tool that only duplicates the I-9 and background check chase.",
+  "would_change_my_mind": "Proof it pulls training completion from our quality system and blocks the start until biosafety and chemical hygiene are current, with a validation package we can file.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

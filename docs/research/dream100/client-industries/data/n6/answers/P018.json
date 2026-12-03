@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'm a hiring manager, not the budget owner, and anything holding contractor records and invoice approvals goes through third-party risk review first. An unknown vendor with no SOC report won't get past our vendor management team this quarter, however tidy it looks next to our spreadsheets.",
+  "objection": "Our regulators expect us to oversee third parties. A new platform holding contractor data and payment approvals adds exam risk, and I see no attestation or bank references here.",
+  "would_change_my_mind": "A SOC 2 Type II report and a peer bank already using it, so our third-party risk team would sign off.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 35,
+  "price_too_expensive": 60
+}

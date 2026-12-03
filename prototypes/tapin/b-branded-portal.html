@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B · Tapin's portal, branded template · prototype</title>
+<style>
+/* Static drawing only. Etyme tokens for the frame; --t-* is SAMPLE tenant branding.
+   A template is a layout, never a look: swap the --t-* values and the layout stays. */
+:root{--canvas:#F0EEE6;--ink:#1F1E1D;--muted:#6B6862;--faint:#9C9891;--rule:#E3DFD5;
+  --t-ink:#1E3A5F;      /* sample color 1: 11.6:1 on white */
+  --t-accent:#A3471C;   /* sample color 2: 5.6:1 on white, white text on it 5.6:1 */
+  --t-wash:#F6ECE6;--t-bg:#FAFAF8;--t-rule:#E2E0DA;--t-muted:#5B6470;
+  --t-head:Georgia,"Times New Roman",serif; --t-body:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}p,h1,h2,h3{margin:0}
+body{background:var(--t-bg);color:var(--ink);font:15px/1.5 var(--t-body);overflow-x:hidden}
+.proto{background:var(--ink);color:#F0EEE6;font-size:12px;padding:7px 16px;text-align:center;line-height:1.45}
+.proto b{font-weight:600}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--t-accent)}
+/* top bar */
+.top{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--t-rule);padding:10px 16px}
+.top .r1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.mark{width:32px;height:32px;border-radius:8px;background:var(--t-ink);color:#fff;display:grid;place-items:center;font:600 17px var(--t-head);flex:none}
+.name{font:600 18px var(--t-head);color:var(--t-ink)}
+.sign{margin-left:auto;font-size:13px}
+.ask{display:flex;gap:6px;margin-top:10px}
+.ask input{flex:1;min-width:0;border:1px solid var(--t-rule);border-radius:8px;padding:9px 11px;font:14px var(--t-body)}
+.btn{border:1px solid var(--t-rule);background:#fff;color:var(--t-ink);border-radius:8px;padding:8px 12px;font:500 13px var(--t-body);white-space:nowrap;cursor:default}
+.btn.fill{background:var(--t-accent);border-color:var(--t-accent);color:#fff}
+.addr{white-space:normal;overflow-wrap:anywhere;flex-basis:100%;order:3}
+@media(min-width:900px){.addr{flex-basis:auto;order:0}}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.flbl{font-size:12px;color:var(--t-muted);margin-top:10px}
+.consent{flex-basis:100%;font-size:12px;color:var(--t-muted)}
+.f{flex:none;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--t-rule);background:#fff;color:var(--t-ink)}
+.f.on{background:var(--t-ink);border-color:var(--t-ink);color:#fff}
+.f .mono{opacity:.75;margin-right:4px}
+/* shell */
+.shell{max-width:1000px;margin:0 auto;display:flex;gap:20px;padding:16px 16px calc(90px + env(safe-area-inset-bottom))}
+.rail{display:none}
+.feed{flex:1;min-width:0}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--t-rule);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+.tabs a,.rail a{color:var(--t-muted);text-decoration:none;font-size:12px}
+.tabs a.on,.rail a.on{color:var(--t-ink);font-weight:600}
+@media(min-width:760px){.rail{display:flex;flex-direction:column;gap:4px;width:150px;flex:none;position:sticky;top:150px;align-self:flex-start}
+ .rail a{font-size:14px;padding:7px 10px;border-radius:7px}.rail a.on{background:var(--t-wash)}.tabs{display:none}.shell{padding-bottom:30px}}
+/* cards */
+.lbl{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--t-muted);font-weight:600}
+.card{background:#fff;border:1px solid var(--t-rule);border-radius:10px;padding:14px;margin-top:12px}
+.card h3{font:400 19px/1.25 var(--t-head);color:var(--t-ink);margin-top:4px}
+.data{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--t-muted);background:var(--t-bg);border:1px solid var(--t-rule);border-radius:6px;padding:5px 8px;margin-top:8px;overflow-wrap:anywhere}
+.skills{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.skills span{font-size:12px;padding:2px 8px;border-radius:5px;background:var(--t-wash);color:var(--t-ink)}
+.meta{font-size:13px;color:var(--t-muted);margin-top:6px}
+.act{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.by{font-size:12px;color:var(--t-muted);margin-top:8px;border-top:1px solid var(--t-rule);padding-top:8px}
+.tile{display:flex;gap:12px;align-items:center;margin-top:6px}
+.tile .img{width:56px;height:56px;border-radius:8px;background:var(--t-wash);display:grid;place-items:center;color:var(--t-accent);font:600 13px "IBM Plex Mono",monospace;flex:none}
+.wait{font-size:11px;padding:2px 8px;border-radius:5px;background:#F6EBE3;color:#9A4E22}
+.ok{font-size:11px;padding:2px 8px;border-radius:5px;background:#EDF1ED;color:#3F5C42}
+.machine{border-style:dashed;background:var(--t-bg)}
+.state{margin-top:22px;border-top:2px solid var(--t-ink);padding-top:12px}
+.mine{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mine div{background:#fff;border:1px solid var(--t-rule);border-radius:8px;padding:10px;font-size:13px}
+.mine b{display:block;font:400 18px var(--t-head);color:var(--t-ink)}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:22px}
+</style></head>
+<body>
+<div class="proto"><b>Prototype B</b> · Tapin's portal plugin, on its own subdomain (records 133, 137) · <b>Sample branding — appears only after the Owner's branding yes (record 121)</b>: placeholder mark "T", two sample colors, Georgia with Inter · Demo — not a customer · sample people · drawn 2026-11-29 · Buttons do nothing<br>
+The plugin is off by default; only the Owner switches it on. Off, this address shows nothing and the door on Etyme (Prototype A) has no portal card.</div>
+
+<header class="top">
+  <div class="r1"><span class="mark" aria-label="Sample mark">T</span><span class="name">Tapin</span><span class="mono addr" style="font-size:11px;color:var(--t-muted)">portal.tapin.etyme.com <span style="font-family:Inter,sans-serif">(sample subdomain, record 137 decides)</span></span><a class="sign" href="#worker">Sign in</a></div>
+  <div class="ask"><input aria-label="Ask Tapin" placeholder="Who is free in January?"><span class="btn fill">Ask</span></div>
+  <p class="flbl">Industries we serve</p>
+  <div class="filters" aria-label="Filter by focus">
+    <span class="f on">All</span>
+    <span class="f">Software</span>
+    <span class="f">Staffing services</span>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail"><a class="on" href="#">Feed</a><a href="#">Jobs</a><a href="#">Bench</a><a href="#">Training</a><a href="#">Posts</a></nav>
+
+  <main class="feed">
+    <p class="lbl">Feed · newest first</p>
+
+    <article class="card">
+      <p class="lbl">Open job</p>
+      <h3>Data engineer, pipelines</h3>
+      <p class="meta">Raleigh, NC · hybrid · starts Jan 11</p>
+      <p class="data">type=job · place=Raleigh, NC · start=2027-01-11 · skills=SQL, Python, orchestration · naics=541511</p>
+      <div class="act"><span class="btn fill">Ask about this job</span></div>
+    </article>
+
+    <article class="card">
+      <p class="lbl">On the bench</p>
+      <div class="skills"><span>SQL</span><span>Data modeling</span><span>Cloud warehouses</span></div>
+      <p class="meta">Free from Dec 14 · remote, US</p>
+      <p class="data">type=bench · place=remote-US · available=2026-12-14 · skills=SQL, data modeling, cloud warehouses</p>
+      <div class="act"><span class="btn">Ask for them</span><span class="consent">Goes to Tapin. Nobody is put forward without their own yes.</span></div>
+    </article>
+
+    <article class="card">
+      <p class="lbl">Post</p>
+      <p style="margin-top:6px">One person on our bench is free from Dec 14 for data pipeline work. Ask us.</p>
+      <p class="data">type=post · date=2026-11-27 · topic=bench · naics=561320</p>
+      <p class="by">Account Manager · Nov 27 · Drafted by the firm's agent, published by the Account Manager</p>
+    </article>
+
+    <article class="card">
+      <p class="lbl">Training</p>
+      <div class="tile"><div class="img">SQL</div><div><h3 style="margin:0">SQL for data pipelines</h3><p class="meta" style="margin-top:2px">Self-paced · <span class="wait">Not live yet</span></p></div></div>
+      <p class="data">type=course · status=not-live · skills=SQL</p>
+    </article>
+
+    <article class="card">
+      <p class="lbl">Post</p>
+      <p style="margin-top:6px">Our timesheets are due Monday. If your week is not filed, file it on your own page.</p>
+      <p class="data">type=post · date=2026-11-24 · topic=workers</p>
+      <p class="by">HR · Nov 24 · Drafted by the firm's agent, published by HR</p>
+    </article>
+
+    <aside class="card machine">
+      <p class="lbl">Machine-readable</p>
+      <p style="font-size:13px;margin-top:4px">This same feed is offered as data, one record per card, with the fields in grey above. It holds what this page shows and nothing more: no names, no rates.</p>
+      <p class="data">GET /feed.json · type, place, date, skills, naics</p>
+    </aside>
+
+    <section class="state" id="worker">
+      <p class="lbl">Second state · signed in as a worker (sample person: Asha)</p>
+      <p style="font-size:13px;color:var(--t-muted);margin-top:4px">A small strip above the feed. Her own items only.</p>
+      <div class="mine">
+        <div><b>Week of Nov 22</b>Timesheet <span class="ok">Approved</span></div>
+        <div><b>Monthly</b>Pay for December, on the day the Owner set (sample)</div>
+        <div><b>1 paper</b>W-4 to sign</div>
+        <div><b>Shown</b>On the bench until Jan 31 · change</div>
+      </div>
+    </section>
+
+    <p class="foot">Runs on Etyme</p>
+  </main>
+</div>
+
+<nav class="tabs" aria-label="Sections"><a class="on" href="#">Feed</a><a href="#">Jobs</a><a href="#">Bench</a><a href="#">Training</a><a href="#">Posts</a></nav>
+</body></html>

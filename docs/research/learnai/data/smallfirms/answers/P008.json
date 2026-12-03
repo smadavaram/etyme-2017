@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "With about 20 contractors that is near $500 a month on top of the payroll provider I already pay, and typing hours by hand is annoying but it works. I might try the free 60 days, but I doubt I'd keep paying after.",
+  "objection": "Per-contractor pricing plus a yearly fee is a lot for a firm my size, and I still need my payroll provider anyway, so it's an extra bill, not a replacement.",
+  "would_change_my_mind": "If it showed me clients paying faster, so the fee pays for itself in cash I see in my bank, or a flat price under about $250 a month.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

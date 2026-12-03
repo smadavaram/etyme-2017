@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My labor comes from Friday phone calls to agencies I've used for twenty years, and they won't key data into another portal. This doesn't help me squeeze markups or compare rates by trade, and that's my job.",
+  "objection": "The agencies won't use it, so I'd be paying $12,000 plus per-head fees for a record that stays empty while my foremen keep texting timesheets.",
+  "would_change_my_mind": "Proof that my top three agencies would actually submit hours and invoices through it without pushback, plus side-by-side markup comparisons by trade I could use at bid season.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 15,
+  "price_too_expensive": 25
+}

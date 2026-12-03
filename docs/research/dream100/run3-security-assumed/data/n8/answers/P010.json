@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our biggest client already makes us work inside its MSP's portal, so hours and invoices get matched there whether I like it or not. Adding a second record means double entry for me, and a $12,000 fee is not mine to sign anyway.",
+  "objection": "It does not replace the client portals I am forced into, and it does not track each client's own background check, NDA and security training, so I would still keep my spreadsheet.",
+  "would_change_my_mind": "If it pulled approved hours from the client's MSP portal automatically and tracked each client's own onboarding papers per subcontractor, so I stop keying things twice.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

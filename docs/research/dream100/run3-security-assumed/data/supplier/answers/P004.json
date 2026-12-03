@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "With 200+ contractors my clients make us file time in their own portals and VMS, so an emailed approval link on Etyme is a second system my team has to keep in sync. The paper-check block is attractive, but I would not move my whole back office for it.",
+  "objection": "My clients won't approve hours in Etyme; their portals are the record, so I'd be double-entering every week and the invoice still has to match their system.",
+  "would_change_my_mind": "Proof that approved hours can be pulled in from my clients' own portals so Etyme drafts the invoice without re-keying, run clean on one of my real programs.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

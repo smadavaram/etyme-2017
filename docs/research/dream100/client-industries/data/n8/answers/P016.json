@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "We already track subcontractors in our PSA and ERP, and my real pain is proving the client's own security training and NDA before badge access, which this doesn't clearly cover. I'd take the free 60 days only if Procurement pushes it, not on my own.",
+  "objection": "Another system to keep in sync with our PSA and ERP, plus a $12,000 platform fee, for a problem I mostly solve with a checklist after getting burned once.",
+  "would_change_my_mind": "Proof it syncs with our PSA/ERP and tracks client-specific requirements like security training and NDAs, blocking site start until they're done.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

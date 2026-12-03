@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "The invoice matching and license tracking hit real pain, but my agencies already run through an MSP and a vendor tool, and nurse managers will not sign weeks in one more system. Nothing here says it knows nursing licenses or compacts.",
+  "objection": "Nurse managers will not log into one more system, and I can't tell if it tracks state and compact license expiry or just generic papers.",
+  "would_change_my_mind": "Proof it flags a license expiring mid-assignment from the state board itself, and timesheet approval that works without a new login for nurse managers.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

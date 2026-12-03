@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already learn this stuff from free videos and posts, and $7 is cheap but a 'completion record' from a course I've never heard of doesn't get me anything at work. Half the videos saying 'Video coming' makes me want to wait.",
+  "objection": "What do I actually get at the end that free free video sites doesn't give me? A record nobody recognizes isn't worth much.",
+  "would_change_my_mind": "A recruiting-specific track or a project I could show my manager, with all the videos actually finished.",
+  "price_too_cheap": 2,
+  "price_cheap": 5,
+  "price_expensive": 20,
+  "price_too_expensive": 40
+}

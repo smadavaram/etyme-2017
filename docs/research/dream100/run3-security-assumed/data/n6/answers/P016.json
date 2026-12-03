@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason": "The departmental spreadsheets are messy but nobody above me is asking to replace them this quarter, and any new vendor at a bank goes through our own third-party risk onboarding, which takes months even with a SOC 2 in hand. A 60-day trial does not fit how we buy.",
+  "reason_code": "habit",
+  "objection": "Getting every department to give up its own tracker, plus HR's co-employment worry that one central contractor record makes us look like the employer, and an unknown vendor holding contractor data in a regulated bank.",
+  "would_change_my_mind": "An examiner or audit finding on contractor access or offboarding that makes a single record a remediation item with a budget, plus a reference from another bank already using it.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 60
+}

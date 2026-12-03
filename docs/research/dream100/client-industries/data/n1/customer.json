@@ -1,0 +1,36 @@
+{
+  "business": "Etyme: one record for every contractor a company uses, across all its staffing suppliers",
+  "target": "The person at a US manufacturer (NAICS 31-33, such as transportation equipment or food plants) who owns contractor and temporary labor spend across several staffing suppliers",
+  "where": "United States, multi-plant manufacturers in the Midwest and South",
+  "age": [30, 62],
+  "segments": [
+    {"name": "Plant HR manager, onboards temps from three to six staffing suppliers", "share": 0.40, "income": [2000000, 15000000]},
+    {"name": "Plant manager or shift supervisor, the hiring manager who signs timesheets", "share": 0.30, "income": [1000000, 8000000]},
+    {"name": "Procurement or indirect-spend lead, owns supplier agreements and rates, sometimes through an MSP", "share": 0.30, "income": [10000000, 60000000]}
+  ],
+  "behaviours": [
+    {"name": "Has an MSP", "share": 0.18, "how": "An MSP runs temp labor at the bigger plants; Procurement wonders what it really costs."},
+    {"name": "Runs it in spreadsheets", "share": 0.22, "how": "Each plant tracks temps, hours and safety papers in its own spreadsheet and the supplier's portal."},
+    {"name": "Relies on the ERP or HR system", "share": 0.17, "how": "Wants anything new to post into the ERP and the HR system it already pays for."},
+    {"name": "Burned by a compliance or co-employment problem", "share": 0.15, "how": "Had an OSHA recordable or a temp kept two years who then claimed employee rights."},
+    {"name": "Procurement-led cost cutting", "share": 0.16, "how": "Is told to cut supplier count and bill-rate markup this year."},
+    {"name": "Security review before any vendor", "share": 0.12, "how": "Corporate IT runs a security questionnaire before any new software touches plant data."}
+  ],
+  "objections": [
+    "Our staffing suppliers already track OSHA 10, forklift certification and drug screens, why do we need it",
+    "The plant runs three shifts and supervisors will not log into another system",
+    "Our MSP already gives us a report",
+    "It has to post to our ERP and payroll, or Finance will not take it",
+    "IT security review will take six months",
+    "Temps turn over every few weeks, the record is never current",
+    "For the food plant, can it hold GMP and food-safety training per person and per line"
+  ],
+  "habits": [
+    "you find out a temp's forklift certification (OSHA 1910.178) expired only after an incident report",
+    "each supplier sends a different invoice format and AP matches them to badge-swipe hours by hand",
+    "a supervisor signs paper timesheets at the end of a double shift",
+    "you cannot say how many temps are on site today across every supplier",
+    "a temp who failed a drug screen at one supplier came back through another",
+    "an auditor asked for I-9, background check and site safety orientation proof for every contractor on the line"
+  ]
+}

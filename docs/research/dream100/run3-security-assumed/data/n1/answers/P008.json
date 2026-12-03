@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "We already have an MSP running temp labor at the bigger plants, and I'm the HR manager, not the one who picks the system. Even with the security paperwork ready, I'd be asking Procurement to put a second tool beside the MSP's, and that's a fight I don't start in a normal week.",
+  "objection": "The MSP already owns this, and my real pain is a forklift cert that lapsed without anyone telling me. Nothing here says it tracks OSHA 1910.178 cards by expiry date, so I don't see why I'd trigger a switch for it.",
+  "would_change_my_mind": "A free trial at my one plant without the MSP, where it flags every temp's expired forklift certification before the shift starts, and a one-page cost-by-supplier view I could hand to Procurement.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 20,
+  "price_too_expensive": 35
+}

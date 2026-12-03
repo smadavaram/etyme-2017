@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The three-way match is exactly my month-end pain, but nothing touching supplier invoices and client project data gets in without our security review, and the offer shows me no attestation. Sixty free days ends long before that review would.",
+  "objection": "A security review for a new vendor takes six months, and I see no SOC 2 report or client-data answers to hand my security team.",
+  "would_change_my_mind": "A SOC 2 report and a filled-in security questionnaire ready on day one, with the free period starting after our review passes.",
+  "price_too_cheap": 3,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

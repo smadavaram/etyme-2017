@@ -1,0 +1,13 @@
+{
+  "id": "P046",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "The paper checks are exactly what keeps me up at night, but moving 40 contractors, clients and approvals onto a new system mid-quarter is more than my team can take on right now. My spreadsheet is ugly but I know where everything is.",
+  "objection": "Getting my clients to approve timesheets in yet another portal, and the migration eating weeks I don't have.",
+  "would_change_my_mind": "Someone doing the import for me and proof my clients don't have to change how they approve hours.",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

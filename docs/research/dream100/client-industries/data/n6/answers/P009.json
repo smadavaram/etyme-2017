@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our MSP runs the program in its own system, and replacing it means a contract review, vendor risk assessment and audit sign-off. The audit finding was about tenure and breaks in service, and this pitch doesn't even mention tenure limits.",
+  "objection": "We already pay an MSP for this, and switching tools at a bank is a months-long third-party risk exercise with no SOC 2 report or proof shown here.",
+  "would_change_my_mind": "A SOC 2 report plus proof it tracks tenure across every supplier and blocks a start past the limit, working alongside our MSP rather than replacing it.",
+  "price_too_cheap": 2,
+  "price_cheap": 10,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

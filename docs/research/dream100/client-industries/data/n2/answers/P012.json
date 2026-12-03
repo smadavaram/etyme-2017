@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Paying for temps who never badged in hurts, but the hold-the-invoice part only works if hours tie to our gate and badge data, and nothing here says it does. And I'm not getting a new vendor through IT before peak.",
+  "objection": "Corporate IT won't approve a new vendor without a security review, and a $12,000 platform fee on top of a per-head charge is just more markup for procurement to fight.",
+  "would_change_my_mind": "Proof that it matches billed hours to our badge or timeclock records, plus a security packet IT will accept, and a pilot at one site during peak.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}

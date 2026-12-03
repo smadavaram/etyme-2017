@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "convenience",
+  "reason": "If they really import my spreadsheet and clients approve from an email link, that kills my two worst night jobs: chasing signatures and retyping hours for payroll. Free for 60 days means I can try it on a few contractors without risking anything.",
+  "objection": "I do not have time to move my data over, and if the import is half-done I end up running two systems at midnight. I also need the payroll file to actually load into my provider without fixing it by hand.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 5,
+  "price_cheap": 12,
+  "price_expensive": 30,
+  "price_too_expensive": 50
+}

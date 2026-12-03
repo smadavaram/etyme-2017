@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Our time clock and HR system already hold the temps, and I'm not rolling out another tool across sites heading into peak. The ghost-hours problem is real, but I'd rather fix it by matching badge data to agency invoices in what we have.",
+  "objection": "Does it read our badge and time clock punches, or is it one more place supervisors have to sign weeks while the floor is slammed?",
+  "would_change_my_mind": "Proof it pulls our time clock punches automatically and catches billed hours with no badge-in, piloted at one site after peak.",
+  "price_too_cheap": 3,
+  "price_cheap": 8,
+  "price_expensive": 18,
+  "price_too_expensive": 30
+}
