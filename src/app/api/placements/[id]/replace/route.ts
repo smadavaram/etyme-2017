@@ -57,17 +57,19 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   // No placement without the person's own yes (decision 151, 2026-12-02):
   // the firm employs her, she said yes to its bench and has not withdrawn
   // it, or she is the firm. One reader decides (`mayRecordFor`).
-  const [incoming, employee, listings, profile] = await Promise.all([
+  const [incoming, employee, listings, profile, firm] = await Promise.all([
     prisma.person.findUnique({ where: { id: personId }, select: { id: true, name: true } }),
     prisma.context.count({ where: { personId, companyId: old.companyId, type: 'EMPLOYEE', revokedAt: null }, take: 1 }),
     prisma.benchListing.findMany({ where: { companyId: old.companyId, consultant: { personId } }, select: { state: true, revokedAt: true } }),
     prisma.consultantProfile.findUnique({ where: { personId }, select: { ownCompanyId: true } }),
+    prisma.company.findUnique({ where: { id: old.companyId }, select: { name: true } }),
   ])
   if (!incoming) return NextResponse.json({ error: { code: 'NOT_FOUND', message: 'That person is not here.' } }, { status: 404 })
 
   const herYes = mayRecordFor(
     { employee: employee > 0, listing: listingAnswer(listings), ownCompany: profile?.ownCompanyId === old.companyId },
-    incoming.name
+    incoming.name,
+    firm?.name
   )
   if (!herYes.ok && incoming.id !== old.personId) {
     // Logged before the refusal leaves (`recordRefusal` waits for the row).

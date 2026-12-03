@@ -43,7 +43,7 @@ describe('replacing somebody on a seat needs the incoming person’s own yes', (
     const r = await call(ctx.seat, { personId: ctx.withdrawn, from: day(0).toISOString().slice(0, 10) })
     expect(r.status).toBe(409)
     expect(r.body.error.code).toBe('AWAITING_HER_YES')
-    expect(r.body.error.message).toBe('Wren Okafor left your bench, and can be placed only after saying yes to a new invitation.')
+    expect(r.body.error.message).toBe('Wren Okafor left Pinnacle Resourcing’s bench, and can be placed only after saying yes to a new invitation.')
     expect((await prisma.sellContract.findUniqueOrThrow({ where: { id: ctx.seat } })).state).toBe('IN_PROGRESS')
     expect(await prisma.sellContract.count({ where: { personId: ctx.withdrawn } })).toBe(0)
   })

@@ -72,7 +72,8 @@ export async function POST(
   /** People this import made, so a second row with the same address is still the firm's own. */
   const madeHere = new Set<string>()
   let employeeRoleId: string | undefined
-  const companyKind = (await prisma.company.findUniqueOrThrow({ where: { id: importRecord.companyId }, select: { kind: true } })).kind
+  const importer = await prisma.company.findUniqueOrThrow({ where: { id: importRecord.companyId }, select: { kind: true, name: true } })
+  const companyKind = importer.kind
   const fileName = importRecord.fileName ?? 'a file'
 
   try {
@@ -255,7 +256,7 @@ export async function POST(
             tx.benchListing.findMany({ where: { companyId: importRecord.companyId, consultantId: profile.id }, select: { state: true, revokedAt: true } }),
             Promise.resolve(profile.ownCompanyId === importRecord.companyId),
           ])
-          herYes = mayRecordFor({ employee: employed > 0, listing: listingAnswer(listings), ownCompany: own }, person.name)
+          herYes = mayRecordFor({ employee: employed > 0, listing: listingAnswer(listings), ownCompany: own }, person.name, importer.name)
           if (!herYes.ok) contractWaits.push({ personId: person.id, name: person.name, says: 'contract waits on their yes' })
         }
 
