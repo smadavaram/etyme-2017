@@ -13,7 +13,7 @@ import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import LandingPage, { metadata, viewport } from '@/app/page'
-import { homeSampleFrom } from '@/lib/public-site/home-sample'
+import { homeSample } from '@/lib/public-site/home-sample'
 import { namedCompanies, sizesTheBuyer, incumbentComparison, unverifiableClaims } from '@/lib/positioning'
 import { LEARN_WORDS, LEARN_TILES } from '@/lib/public-site/learn-tiles'
 import { FOOTER_LINKS } from '@/lib/public-site/skeleton-words'
@@ -21,24 +21,13 @@ import { HOME_TITLE, HOME_BADGE, HERO, PRICE, START_FREE, ASK, ROLES, SAMPLE_NOT
 
 const ROOT = process.cwd()
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
-// The page reads Tapin's counts from the database when it renders; here
-// the panel is drawn over a set of counts handed in, the way the reader
-// returns them, so the page renders with no database.
-const COUNTS = vi.hoisted(() => ({ bench: { ON_BENCH: 2 }, contracts: { IN_PROGRESS: 1 }, timesheets: { APPROVED: 3 }, jobs: { OPEN: 1 } }))
-vi.mock('@/lib/public-site/home-tapin-ask', async () => {
-  const { HomeAsk } = await import('@/lib/public-site/home-ask')
-  const { homeSampleFrom: from } = await import('@/lib/public-site/home-sample')
-  const { createElement: h } = await import('react')
-  return { TapinAsk: () => h(HomeAsk, { sample: from(COUNTS) }) }
-})
-// The LearnAI section reads whether the course site is on; here it is drawn as if it were off,
-// so every answer links to the door and the page renders with no database.
+// The Ask Etyme sample is Corvane, the demo company, read from the seed (record 152).
+const SAMPLE = homeSample()
 vi.mock('@/lib/public-site/home-learnai-live', async () => {
   const { HomeLearnAI } = await import('@/lib/public-site/home-learnai')
   const { createElement: h } = await import('react')
   return { LiveHomeLearnAI: () => h(HomeLearnAI, { entry: null }) }
 })
-const SAMPLE = homeSampleFrom(COUNTS)
 const HTML = renderToStaticMarkup(createElement(LandingPage))
 const text = (html: string) =>
   html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim()
@@ -111,12 +100,13 @@ describe('The homepage keeps the owner’s seven non-negotiables', () => {
     expect(read('src/app/page.tsx')).not.toContain('<footer')
   })
 
-  it('the Ask Etyme sample is labeled as our own firm’s counts, and no invented company, customer or logo is on the page', () => {
+  it('the Ask Etyme sample is Corvane, labeled "Demo — not a customer", no real firm’s count is on the page, and no customer or logo is claimed', () => {
     expect(TEXT).toContain(ASK.tag)
-    expect(ASK.tag).toBe('Counts only')
-    expect(TEXT).toContain('Tapin, our own staffing firm, running on Etyme')
+    expect(ASK.tag).toBe('Demo — not a customer')
+    expect(TEXT).toContain('Corvane Packaging, a demo company, not a customer')
+    expect(TEXT).toContain(ASK.cfoNote)
+    expect(TEXT).not.toMatch(/Tapin|our own staffing firm/)
     expect(TEXT).toContain(SAMPLE_NOTE)
-    expect(TEXT).not.toMatch(/corvane/i)
     expect(TEXT).not.toMatch(/\b(?:our customers|trusted by|used by|logos?)\b/i)
   })
 
@@ -157,7 +147,7 @@ describe('The homepage says what the approved design says', () => {
 
   it('each role card opens the Ask panel on one of its four questions', () => {
     const keys = [...HTML.matchAll(/data-q="(\w+)"/g)].map((m) => m[1])
-    expect(keys).toEqual(['bench', 'working', 'timesheets', 'jobs'])
+    expect(keys).toEqual(['pay', 'limit', 'held', 'start'])
     const asks = [...HTML.matchAll(/data-ask="(\w+)"/g)].map((m) => m[1])
     expect(asks).toEqual(ROLES.cards.map((c) => c.ask))
     for (const a of asks) expect(keys).toContain(a)
@@ -197,9 +187,10 @@ describe('The homepage says what the approved design says', () => {
     expect(t).not.toMatch(/\blive now\b|\bis live\b/i)
   })
 
-  it('there is no CFO view any more: its figures were the invented sample company’s', () => {
-    expect(HTML).not.toContain('cfoPanel')
-    expect(TEXT).not.toMatch(/CFO view/)
+  it('the CFO view is the demo company’s, closed until asked for, behind one button', () => {
+    expect(HTML).toMatch(/aria-expanded="false"[^>]*aria-controls="cfoPanel"|aria-controls="cfoPanel"[^>]*aria-expanded="false"/)
+    expect(HTML).toMatch(/id="cfoPanel" hidden=""/)
+    expect(TEXT).toContain(ASK.cfoShow)
   })
 
   it('the page’s own words are the ones the guards read', () => {

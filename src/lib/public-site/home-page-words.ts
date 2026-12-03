@@ -2,7 +2,7 @@
  * The home page's words, the owner-approved design of 2026-11-18
  * (`prototypes/homepage/approved-2026-11-18.html`). Plain data with no seed
  * in it, so a test can read every line. The sample company's figures are
- * not here: they are counts read from Tapin's record, in `./home-sample`.
+ * not here: they are the demo company's, read from the seed, in `./home-sample`.
  *
  * Where the approved file said "desk" or "req" the words here are the
  * trade's ("role" is not used either: the plain-words guard keeps it off
@@ -40,9 +40,9 @@ export const ROLES = {
   lead: 'Etyme is bought by the people who feel the mess first — not just the person who signs off at the end. Pick yours.',
   link: 'See this one',
   cards: [
-    { h: 'Hiring manager', p: "Friday's hours arrive already matched — the rate, the papers, the invoice check done. You just sign.", ask: 'timesheets' },
-    { h: 'Recruiter / supplier', p: 'Jobs arrive clear. Submissions are tracked on the record. The invoice writes itself from the signed week — no Friday timesheet chase.', ask: 'jobs' },
-    { h: 'Program manager', p: 'Every supplier, every rate, every contractor — one record, so nothing is hired off the side.', ask: 'working' },
+    { h: 'Hiring manager', p: "Friday's hours arrive already matched — the rate, the papers, the invoice check done. You just sign.", ask: 'limit' },
+    { h: 'Recruiter / supplier', p: 'Jobs arrive clear. Submissions are tracked on the record. The invoice writes itself from the signed week — no Friday timesheet chase.', ask: 'held' },
+    { h: 'Program manager', p: 'Every supplier, every rate, every contractor — one record, so nothing is hired off the side.', ask: 'pay' },
   ],
   cta: 'Get started',
   ctaLine: 'Whichever one is yours, it starts with your own contractors on the record.',
@@ -59,7 +59,9 @@ export const ASK = {
   heading: 'Ask a plain question. Get the record behind it.',
   lead: "No dashboards to learn, no report to build. Ask the question you'd ask in the hallway — and check the rows behind the answer.",
   title: 'Ask Etyme — sample',
-  tag: 'Counts only',
+  tag: 'Demo — not a customer',
+  cfoShow: 'See the CFO view',
+  cfoNote: 'The CFO view is one view of the same record — the cards above run the work day to day. Demo figures — not a customer.',
   doorsHeading: 'The same record, in the chat your firm already uses',
   doors: [
     { mark: 'T', h: 'Microsoft Teams', p: 'Approvals and alerts inside Teams, signed in through your work account.', soon: false, ready: true },
@@ -127,7 +129,7 @@ export const START = {
   panelLine: 'Sign up with your work account. It takes a minute, and the company works at once.',
 } as const
 
-export const SAMPLE_NOTE = 'The Ask Etyme sample counts our own staffing firm’s live record when the page loads. It shows counts only: never a name, a rate or a client.'
+export const SAMPLE_NOTE = 'Demo and sample companies are labeled as such. They are not customers.'
 
 /** The headline as one line, the way a reader says it. */
 export const HOME_HEADLINE = `${HERO.line1} ${HERO.line2}`
@@ -141,7 +143,7 @@ export function homeHeroLines(): string[] {
 export function homeBodyLines(sample: string[] = []): string[] {
   return [
     ROLES.kicker, ROLES.heading, ROLES.lead, ...ROLES.cards.flatMap((c) => [c.h, c.p, ROLES.link]), ROLES.cta, ROLES.ctaLine,
-    ASK.kicker, ASK.heading, ASK.lead, ASK.title, ASK.tag, ...sample,
+    ASK.kicker, ASK.heading, ASK.lead, ASK.title, ASK.tag, ...sample, ASK.cfoShow, ASK.cfoNote,
     ASK.doorsHeading, ...ASK.doors.flatMap((d) => [d.h, d.p]), ASK.doorsNote, ASK.cta, ASK.ctaLine,
     GUARANTEE.kicker, GUARANTEE.heading, GUARANTEE.sub, ...GUARANTEE.items, GUARANTEE.cta, GUARANTEE.ctaLine,
     FEATURES,

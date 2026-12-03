@@ -19,12 +19,6 @@ import { course } from '@/lib/training/courses/index'
 import { GET as syllabus } from '@/app/(site)/learnai/syllabus/route'
 import { ROLES, ASK, GUARANTEE, DOOR_READY } from '@/lib/public-site/home-page-words'
 
-vi.mock('@/lib/public-site/home-tapin-ask', async () => {
-  const { HomeAsk } = await import('@/lib/public-site/home-ask')
-  const { homeSampleFrom } = await import('@/lib/public-site/home-sample')
-  const { createElement: h } = await import('react')
-  return { TapinAsk: () => h(HomeAsk, { sample: homeSampleFrom({ bench: { ON_BENCH: 1 }, contracts: {}, timesheets: {}, jobs: {} }) }) }
-})
 vi.mock('@/lib/public-site/home-learnai-live', async () => {
   const { HomeLearnAI } = await import('@/lib/public-site/home-learnai')
   const { createElement: h } = await import('react')

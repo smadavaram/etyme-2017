@@ -1,22 +1,23 @@
 /**
  * Every word the home page shows between its header and its footer, as
  * the guards read it: the page's own lines (`./home-page-words`) and the
- * Ask Etyme sample's (`./home-sample`). The sample is read from Tapin's
- * record when the page renders, so a guard passes the sample it wants to
- * read; with none it reads every question and answer drawn over empty
- * counts, which holds all of the sample's words and no figure.
+ * sample company's (`./home-sample`, the seed's), the CFO view counted
+ * although it opens closed, because its lines are in the HTML the server
+ * sends.
+ *
+ * Server and test only: the sample reads the seed.
  */
 
 import type { Copy } from '@/lib/positioning'
 import { homeHeroLines, homeBodyLines } from './home-page-words'
-import { homeSampleFrom, homeSampleLines, type HomeSample } from './home-sample'
+import { homeSample, homeSampleLines } from './home-sample'
 
-export function copyOfHome(sample: HomeSample = homeSampleFrom({ bench: {}, contracts: {}, timesheets: {}, jobs: {} })): Copy {
-  return { hero: homeHeroLines(), body: homeBodyLines(homeSampleLines(sample)) }
+export function copyOfHome(): Copy {
+  return { hero: homeHeroLines(), body: homeBodyLines(homeSampleLines(homeSample())) }
 }
 
 /** The same, as one list of lines in the order a reader meets them. */
-export function homeLines(sample?: HomeSample): string[] {
-  const c = copyOfHome(sample)
+export function homeLines(): string[] {
+  const c = copyOfHome()
   return [...c.hero, ...c.body]
 }

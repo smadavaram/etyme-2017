@@ -80,7 +80,7 @@ import { STEPS } from '@/lib/public-site/steps'
 import { STEP_PAGES, stepEyebrow } from '@/lib/public-site/docs/process'
 import { MODULES } from '@/lib/public-site/modules'
 import { PARTY_PAGES } from '@/lib/public-site/parties'
-import { homeSampleFrom } from '@/lib/public-site/home-sample'
+import { homeSample } from '@/lib/public-site/home-sample'
 
 const ROOT = process.cwd()
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
@@ -182,15 +182,15 @@ describe('Every name and figure on the panel is the seeded demo’s', () => {
     expect(step('Job').chat[1].text).toContain(`Lucía Fernández has 14 months here across two suppliers. The limit is ${northbend.governance.tenureCapMonths}.`)
   })
 
-  it('Lucía Fernández’s 14 of 18 on the Northbend panel is her months here, counted from the seed, against Northbend’s limit; the home page reads Tapin’s counts instead, and leaves this story unchanged', () => {
+  it('Lucía Fernández’s 14 of 18 on the Northbend panel is her months here, counted from the seed, against Northbend’s limit; the home page reads Corvane Packaging, the demo company, instead, and leaves this story unchanged', () => {
     const lines = northbend.placements.filter((p) => p.person === 'Lucía Fernández')
     const months = monthsOf(daysOnSite(lines.map((p) => ({
       startDate: back(p.startedDaysAgo), endDate: p.state === 'ENDED' ? back(-p.endsInDays) : null,
     })), BORN))
     expect(cellText(step('Job').table.rows[2][3])).toBe(`${months} of ${northbend.governance.tenureCapMonths} · 2 suppliers`)
-    // Since 2026-12-02 the home page's sample is Tapin's counts (home-demo.test.ts); Northbend plays every other page.
-    const d = homeSampleFrom({ bench: { ON_BENCH: 1 }, contracts: {}, timesheets: {}, jobs: {} })
-    expect(d.context).toContain('Tapin')
+    // The home page's demo is Corvane's again since 2026-12-02 (record 152, home-demo.test.ts); Northbend plays every other page.
+    const d = homeSample()
+    expect(d.company).toBe('Corvane Packaging')
     expect(d.questions.flatMap((q) => q.rows.flat())).not.toContain('Lucía Fernández')
   })
 

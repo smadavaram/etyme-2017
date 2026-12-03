@@ -19,12 +19,6 @@ import { HomeLearnAI } from '@/lib/public-site/home-learnai'
 import { HOME_LEARNAI_WORDS, CITATIONS, citationLine, homeCourseCounts } from '@/lib/public-site/home-learnai-words'
 import { APPROVED_CITATIONS, namedCompanies, unverifiableClaims } from '@/lib/positioning'
 
-vi.mock('@/lib/public-site/home-tapin-ask', async () => {
-  const { HomeAsk } = await import('@/lib/public-site/home-ask')
-  const { homeSampleFrom } = await import('@/lib/public-site/home-sample')
-  const { createElement: h } = await import('react')
-  return { TapinAsk: () => h(HomeAsk, { sample: homeSampleFrom({ bench: { ON_BENCH: 2 }, contracts: {}, timesheets: {}, jobs: {} }) }) }
-})
 vi.mock('@/lib/public-site/home-learnai-live', async () => {
   const { HomeLearnAI: H } = await import('@/lib/public-site/home-learnai')
   const { createElement: h } = await import('react')

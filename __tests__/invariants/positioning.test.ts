@@ -620,9 +620,9 @@ describe('Below the hero, the page says what the business is', () => {
     // step page says who is involved by job title (2026-10-15).
     // The shared panel's line still names its three people by job title.
     // The home page's demo is Northbend's hiring manager asking her own
-    // question since 2026-11-13; its CFO view went with the invented sample company on 2026-12-02.
+    // question since 2026-11-13; its CFO view is the demo company's CFO's (back since 2026-12-02, record 152).
     expect(SKELETON).toContain("const ON_SCREEN = 'Three people at Northbend Athletic on one morning: a hiring manager, a contractor, an AP clerk.")
-    expect(all).not.toContain('CFO view')
+    expect(all).toContain('See the CFO view')
     const involved = MODULES.map((m) => m.lines[1]).join(' ')
     for (const job of ['hiring manager', 'Procurement', 'budget owner', 'HR', 'AP clerk']) expect(involved, job).toContain(job)
   })
@@ -1242,7 +1242,7 @@ const PANEL = readFileSync(join(process.cwd(), 'src/lib/public-site/story-panel.
 
 describe('The page shows the product before it describes it', () => {
 
-  it('shows the product before it describes it: Ask Etyme over a real firm’s counts straight under the hero, then the proof cards', () => {
+  it('shows the product before it describes it: Ask Etyme at a demo company straight under the hero, then the CFO view, then the proof cards', () => {
     // Screens before sentences (2026-09-20) still holds. Since the
     // founder's "Build it" later on 2026-10-14 the product is shown working
     // in one compact panel, from the seeded demo's own names and figures,
@@ -1252,12 +1252,11 @@ describe('The page shows the product before it describes it', () => {
     // Since the founder's brief of 2026-11-13 the product is Ask Etyme at
     // Northbend Athletic, drawn in the page straight under the hero (the
     // Northbend story's first step, read against the seed), then the CFO
-    // view, before the proof cards describe it. Since 2026-12-02 the panel
-    // is Tapin's counts, read when the page renders, and the CFO view is gone.
-    expect(PAGE).toContain('<TapinAsk />')
-    expect(PAGE.indexOf('<TapinAsk')).toBeGreaterThan(PAGE.indexOf('<h1'))
-    expect(PAGE).not.toContain('cfoShow')
-    expect(PAGE.indexOf('{GUARANTEE.heading}')).toBeGreaterThan(PAGE.indexOf('<TapinAsk'))
+    // view, before the proof cards describe it. Since 2026-12-02 (record 152)
+    // the panel is Corvane, the demo company, read from the seed.
+    expect(PAGE).toContain('<HomeAsk sample={SAMPLE} />')
+    expect(PAGE.indexOf('<HomeAsk')).toBeGreaterThan(PAGE.indexOf('<h1'))
+    expect(PAGE.indexOf('{GUARANTEE.heading}')).toBeGreaterThan(PAGE.indexOf('<HomeAsk'))
     expect(PAGE).not.toMatch(/<SampleDesk|<LiveDemo|<CorvaneMapView/)
   })
   it('draws no screenshot and no frame: the demo is the product, written into the page', () => {
@@ -1388,10 +1387,10 @@ describe('The door is a client desk, in a company nobody can sue us over', () =>
     expect(SEE_IT.href).toBe('/demo')
     // The reference page's tag reads "Demo — not a customer · <the sample company>"; since
     // 2026-11-13 the whole home page read one sample company; since Sharath's order of 2026-12-02
-    // its Ask Etyme sample is Tapin's own counts, labeled as counts only, and no invented company remains.
-    expect(all).toContain('Counts only')
-    expect(all).toContain('Tapin, our own staffing firm, running on Etyme')
-    expect(all).not.toMatch(/corvane/i)
+    // (record 152) it is Corvane Packaging again, labeled a demo, and no real firm's counts are on it.
+    expect(all).toContain('Demo — not a customer')
+    expect(all).toContain('Corvane Packaging')
+    expect(all).not.toMatch(/Tapin/)
     expect(SKELETON).toContain("{ t: 'Demo', href: '/demo' }")
     expect(CLOSE_BAND.cards.see).toContain('a demo company — not a customer')
     expect(SKELETON).toContain("const ON_SCREEN = 'Three people at Northbend Athletic on one morning: a hiring manager, a contractor, an AP clerk. All demo companies, not customers.'")
@@ -1932,7 +1931,7 @@ function band(id: string): string {
 
 describe('The home page reads as a product page, and every band leads deeper', () => {
 
-  it('the home page is the approved design’s sections and nothing else: the hero, the roles, Ask Etyme and the chat doors in one section, the guarantees, price, and the start panel, within its word ceiling', () => {
+  it('the home page is the approved design’s sections and nothing else: the hero, the roles, Ask Etyme with its CFO view and the chat doors in one section, the guarantees, price, and the start panel, within its word ceiling', () => {
     const words = readerWords()
     expect(words, `${words} words between the header and the footer`).toBeLessThanOrEqual(CEILING)
     expect(words).toBeGreaterThan(300)
@@ -2296,9 +2295,9 @@ describe('The site says what it does and shows it, and claims nothing a reader c
     expect(existsSync(join(process.cwd(), 'src/app/(site)/docs/page.tsx'))).toBe(true)
     expect(PAGE).not.toMatch(/href=\{?['"]\/ready/)
     expect(all).not.toMatch(/\b(?:certified|uptime|99\.\d+%|customers? (?:trust|use)|trusted by|testimonial)\b/i)
-    // The Ask Etyme sample is one real firm's counts since 2026-12-02, labeled as counts only.
-    expect(all).toContain('Counts only')
-    expect(all).not.toMatch(/corvane/i)
+    // The demo with no account is on the page itself: Corvane, labeled a demo (record 152).
+    expect(all).toContain('Demo — not a customer')
+    expect(all).toContain('Corvane Packaging')
   })
   it('the home page says security in one line, that SOC 2 is not held yet and is next, and sends the reader to the security page for what is done and what is next, in order', () => {
     // The honest-security sentence, kept in its newest shape: the four

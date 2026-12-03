@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import { SiteHeader } from '@/lib/public-site/frame'
 import { SkeletonFooter } from '@/lib/public-site/skeleton'
-import { RoleLink } from '@/lib/public-site/home-ask'
-import { TapinAsk } from '@/lib/public-site/home-tapin-ask'
+import { homeSample } from '@/lib/public-site/home-sample'
+import { HomeAsk, RoleLink } from '@/lib/public-site/home-ask'
 import { LiveHomeLearnAI } from '@/lib/public-site/home-learnai-live'
 import { DOOR_SOON, DOOR_READY,
   HOME_TITLE, HOME_BADGE, HOME_NAV, START_FREE, HERO, ROLES, ASK, GUARANTEE, FEATURES, PRICE, START, SAMPLE_NOTE,
@@ -17,10 +17,10 @@ import { DOOR_SOON, DOOR_READY,
  * price beside what Etyme does not do, and the start panel.
  *
  * Every word is a constant in `lib/public-site/home-page-words`. The Ask
- * Etyme sample is Tapin's counts, read from the database each time the
- * page renders (`lib/public-site/home-tapin-ask`, Sharath's order of
- * 2026-12-02); a missing tenant draws "sample not available", never a
- * figure. Light only. The header is the shared one, with the kit logo at
+ * Etyme sample is Corvane Packaging, the demo company, labeled "Demo — not
+ * a customer"; every figure is the seed's (`lib/public-site/home-sample`,
+ * Sharath's order of 2026-12-02, "Bring back Corvane", record 152). No
+ * real firm's count is on this page. Light only. The header is the shared one, with the kit logo at
  * 26px; the footer is the shared one (the 13 links and the © line), which
  * also carries the marketing pages' analytics. Every sign-up button opens
  * `/signup`.
@@ -28,6 +28,8 @@ import { DOOR_SOON, DOOR_READY,
 export const metadata: Metadata = { title: { absolute: HOME_TITLE } }
 export const viewport: Viewport = { colorScheme: 'light' }
 export const dynamic = 'force-dynamic'
+
+const SAMPLE = homeSample()
 
 const GELASIO = { fontFamily: 'var(--font-gelasio), Georgia, serif' } as const
 const WRAP = 'mx-auto max-w-6xl px-4 sm:px-6'
@@ -125,7 +127,7 @@ export default function LandingPage() {
               <h2 className={H2} style={GELASIO}>{ASK.heading}</h2>
               <p className="mt-3.5 text-[17.5px] text-etyme-ink/85">{ASK.lead}</p>
             </div>
-            <TapinAsk />
+            <HomeAsk sample={SAMPLE} />
             {/* Then the same record where the firm already talks; a door not built, or built and not yet used, says so. */}
             <h3 className="mt-10 text-[21px] font-semibold" style={GELASIO}>{ASK.doorsHeading}</h3>
             <div className="mt-4 grid gap-[18px] min-[760px]:grid-cols-3">

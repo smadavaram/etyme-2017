@@ -1,113 +1,125 @@
 /**
- * The home page's Ask Etyme sample is Tapin's own record, read when the
- * page renders (Sharath's order, 2026-12-02), and it replaced the
- * invented sample company. Counts only: never a person's name, a rate, a
- * client's name or anything else about a person. No figure is typed: a
- * number on the panel is a count the reader returned, and where the
- * tenant is missing the panel says so and shows no figure at all.
+ * The home page's Ask Etyme panel and CFO view draw one sample company,
+ * Corvane Packaging, and every figure in them is worked out from the
+ * seed, never typed. The approved design of 2026-11-18 showed figures of
+ * its own (62 contractors, $612,480); a figure no seed holds is not on
+ * the page.
+ *
+ * Brought back on 2026-12-02 (Sharath: "Bring back Corvane", record 152),
+ * after a day in which the panel read Tapin's live counts. Corvane is a
+ * demo, labeled so on every surface, and no real firm's figure is on the
+ * home page.
  */
-import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import {
-  homeSampleFrom, homeSampleLines, readTapinCounts, SAMPLE_FIRM, SAMPLE_NOT_AVAILABLE, type TapinCounts,
-} from '@/lib/public-site/home-sample'
-import { HomeAsk } from '@/lib/public-site/home-ask'
+import { homeCfoCopy } from '@/lib/public-site/home-cfo'
+import { homeLines } from '@/lib/public-site/home-copy'
+import { ASK, SAMPLE_NOTE } from '@/lib/public-site/home-page-words'
+import { describe, it, expect } from 'vitest'
+import { homeSample } from '@/lib/public-site/home-sample'
+import { corvaneContractors, CORVANE_RECEIPTS } from '@/lib/seed-corvane'
+import { corvaneDemoFacts } from '@/lib/seed-corvane/plan'
+import { spendInDollars, daysToLimit } from '@/lib/public-site/corvane-map'
+import { format, fromMinor } from '@/lib/money'
+
+const S = homeSample()
+const { onSite, onHold } = corvaneContractors()
+const f = corvaneDemoFacts()
+const usd = (m: number) => format(fromMinor(m, 'USD'), { compact: true })
+const q = (k: string) => S.questions.find((x) => x.key === k)!
+
+describe('The Ask Etyme sample on the home page is the seed’s', () => {
+  it('has four questions: what is paid, who is nearest the limit, which invoices are held, whose start is on hold', () => {
+    expect(S.questions.map((x) => x.key)).toEqual(['pay', 'limit', 'held', 'start'])
+    expect(S.company).toBe('Corvane Packaging')
+  })
+
+  it('says the contractors and suppliers of the seeded company and what they cost a month at the sample rates', () => {
+    expect(S.context).toContain(`${onSite.length} contractors through ${f.suppliers === 0 ? 0 : new Set(onSite.map((c) => c.supplier)).size} suppliers`)
+    expect(S.context).toContain(usd(spendInDollars(onSite)!))
+  })
+
+  it('the spend by supplier adds up to the month’s total, and names five suppliers with the rest on one line', () => {
+    const pay = q('pay')
+    expect(pay.total![2]).toBe(usd(spendInDollars(onSite)!))
+    expect(pay.total![1]).toBe(String(onSite.length))
+    expect(pay.rows.reduce((n, r) => n + Number(r[1]), 0)).toBe(onSite.length)
+    expect(pay.rows.length).toBeLessThanOrEqual(6)
+    expect(pay.rows.at(-1)![0]).toMatch(/^\d+ other suppliers$/)
+  })
+
+  it('the contractor nearest the time limit is the seed’s, in days, and the next two follow in order', () => {
+    const nearest = [...onSite].sort((a, b) => daysToLimit(a) - daysToLimit(b)).slice(0, 3)
+    expect(q('limit').rows.map((r) => r[0])).toEqual(nearest.map((c) => c.name))
+    expect(q('limit').lead).toBe(nearest[0].name)
+    expect(q('limit').rest).toContain(`${daysToLimit(nearest[0])} day`)
+  })
+
+  it('the held invoices are the seed’s held receipts, one row each', () => {
+    const held = CORVANE_RECEIPTS.filter((r) => r.held)
+    expect(q('held').rows).toHaveLength(held.length)
+    expect(q('held').head[1]).toBe('Hours billed of signed')
+    expect(q('held').lead).toBe(`${held.length} supplier invoices`)
+  })
+
+  it('the start on hold is the seeded contractor waiting on an I-9', () => {
+    expect(q('start').rows).toEqual([[onHold.name, onHold.plant.city, 'I-9']])
+  })
+
+  it('the CFO view’s four tiles are contractors, suppliers, sites and the month’s spend', () => {
+    expect(S.cfo.tiles).toHaveLength(4)
+    expect(S.cfo.tiles[0]).toEqual({ b: String(onSite.length), s: 'contractors' })
+  })
+})
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8')
-const COUNTS: TapinCounts = {
-  bench: { ON_BENCH: 7, INVITED: 2 },
-  contracts: { IN_PROGRESS: 4, VERIFIED: 1, ENDED: 3 },
-  timesheets: { APPROVED: 23, SUBMITTED: 5, OPEN: 2 },
-  jobs: { OPEN: 6, FILLED: 2, CANCELLED: 1 },
-}
-const S = homeSampleFrom(COUNTS)
-const q = (k: string) => S.questions.find((x) => x.key === k)!
-const text = (h: string) => h.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 
-describe('The Ask Etyme sample on the home page is Tapin’s record, counts only', () => {
-  it('has four questions: who is on the bench, contracts in progress, timesheets approved and open jobs', () => {
-    expect(S.questions.map((x) => x.key)).toEqual(['bench', 'working', 'timesheets', 'jobs'])
+describe('Corvane is the home page’s demo company, labeled and never a customer', () => {
+  it('the Ask Etyme panel is tagged "Demo — not a customer" and the CFO view’s note says demo figures, not a customer', () => {
+    expect(ASK.tag).toBe('Demo — not a customer')
+    expect(ASK.cfoNote).toContain('Demo figures — not a customer')
   })
 
-  it('names the firm as "Tapin, our own staffing firm, running on Etyme" and names no founder', () => {
-    // Pax's ruling, 2026-12-02 (record 150): the sample is labeled as our own firm on its live record.
-    expect(SAMPLE_FIRM).toBe('Tapin, our own staffing firm, running on Etyme')
-    expect(S.context.startsWith(SAMPLE_FIRM)).toBe(true)
-    const all = homeSampleLines(S).join(' ')
-    expect(all).not.toMatch(/founder|owned by/i)
+  it('the sample’s opening line says Corvane is a demo company and not a customer, before any figure', () => {
+    expect(S.context.startsWith('Corvane Packaging, a demo company, not a customer:')).toBe(true)
   })
 
-  it('each answer’s figure is the count the reader returned for that state', () => {
-    expect(`${q('bench').lead} ${q('bench').rest}`).toBe('7 people on the bench today')
-    expect(`${q('working').lead} ${q('working').rest}`).toBe('4 contracts in progress today')
-    expect(`${q('timesheets').lead} ${q('timesheets').rest}`).toBe('23 timesheets approved')
-    expect(`${q('jobs').lead} ${q('jobs').rest}`).toBe('6 open jobs on the record today')
+  it('the record set is the earlier one: 359 contractors through 25 suppliers, $3,615,443.20 this month at sample rates, all read from the seed', () => {
+    expect(onSite.length).toBe(359)
+    expect(new Set(onSite.map((c) => c.supplier)).size).toBe(25)
+    expect(usd(spendInDollars(onSite)!)).toBe('$3,615,443.20')
+    expect(S.context).toBe(`Corvane Packaging, a demo company, not a customer: 359 contractors through 25 suppliers · $3,615,443.20 this month at sample rates`)
   })
 
-  it('each table adds up to every row the reader counted, so nothing is dropped from the record behind the answer', () => {
-    const total = (k: keyof TapinCounts) => Object.values(COUNTS[k]).reduce((n, v) => n + v, 0)
-    const sum = (key: string) => q(key).rows.reduce((n, r) => n + Number(r[1]), 0)
-    expect(sum('bench')).toBe(total('bench'))
-    expect(sum('working')).toBe(total('contracts'))
-    expect(sum('timesheets')).toBe(total('timesheets'))
-    expect(sum('jobs')).toBe(total('jobs'))
+  it('every Corvane figure on the home page reads from one source: the context line, the pay total and the CFO tiles say the same count and the same spend', () => {
+    const spend = usd(spendInDollars(onSite)!)
+    expect(q('pay').total).toEqual(['All suppliers', String(onSite.length), spend])
+    expect(S.cfo.tiles[0].b).toBe(String(onSite.length))
+    expect(S.cfo.tiles[1].b).toBe(String(new Set(onSite.map((c) => c.supplier)).size))
+    expect(S.cfo.tiles[3].b).toBe(spend)
+    expect(homeCfoCopy(S.cfo).every((l) => homeLines().includes(l))).toBe(true)
   })
 
-  it('a state the page has no word for is counted under Other, never left out', () => {
-    const s = homeSampleFrom({ ...COUNTS, timesheets: { APPROVED: 1, SOMETHING_NEW: 4 } })
-    expect(s.questions.find((x) => x.key === 'timesheets')!.rows).toContainEqual(['Other', '4'])
+  it('no Corvane figure is typed on a public surface: the page and the words file hold no digit of the sample', () => {
+    for (const f of ['src/app/page.tsx', 'src/lib/public-site/home-page-words.ts', 'src/lib/public-site/home-ask.tsx']) {
+      const text = read(f)
+      for (const n of ['359', '3,615,443', '43.4', '17,344']) expect(text, `${f}: ${n}`).not.toContain(n)
+    }
   })
 
-  it('where Tapin has none of something, the answer says "none yet" in words and invents no figure', () => {
-    const s = homeSampleFrom({ bench: {}, contracts: {}, timesheets: {}, jobs: {} })
-    const lead = (k: string) => s.questions.find((x) => x.key === k)!
-    expect(`${lead('bench').lead} ${lead('bench').rest}`).toBe('Nobody on the bench today')
-    expect(lead('working').lead).toBe('No contracts yet')
-    expect(lead('timesheets').lead).toBe('No timesheets yet')
-    expect(lead('jobs').lead).toBe('No open jobs yet')
+  it('the sample reads the seed and never the database, so no real firm’s record is counted in it and it is counted in no real figure', () => {
+    const src = read('src/lib/public-site/home-sample.ts') + read('src/lib/public-site/home-cfo.ts')
+    expect(src).not.toMatch(/@\/lib\/db|prisma/)
   })
 
-  it('a missing tenant draws the honest "sample not available" line and no figure at all, never a stand-in', () => {
-    const s = homeSampleFrom(null)
-    expect(s.available).toBe(false)
-    expect(s.questions).toEqual([])
-    expect(s.context).toBe(SAMPLE_NOT_AVAILABLE)
-    const ask = renderToStaticMarkup(createElement(HomeAsk, { sample: s }))
-    const t = text(ask)
-    expect(t).toContain(SAMPLE_NOT_AVAILABLE)
-    expect(t).not.toMatch(/\d/)
-    expect(ask).not.toContain('data-q=')
-  })
-
-  it('the reader counts through the firm’s own dashboard readers: the one bench list, the asked count, the contracts scope and the jobs scope', () => {
-    const src = read('src/lib/public-site/home-sample.ts')
-    for (const reader of ['benchAt(', 'askedAt(', 'payerScope(', 'requirementScope(']) expect(src).toContain(reader)
-    // Only counts by state leave the database: no row is fetched.
-    expect(src).not.toMatch(/findMany|findFirst/)
-    expect(src.match(/groupBy\(\{ by: \['(\w+)'\]/g)!.every((g) => /'state'|'status'/.test(g))).toBe(true)
-  })
-
-  it('no figure is typed into the page, the panel or the sample: every digit on the panel comes from the record', () => {
-    const strip = (s: string) => s.replace(/\/\*\*[\s\S]*?\*\/|\/\/.*$/gm, '')
-    const sample = strip(read('src/lib/public-site/home-sample.ts'))
-    // Only the plural rule's 1 and the counting's 0 are numbers in the sample's code.
-    expect(sample.match(/\b\d+\b/g)!.every((d) => d === '0' || d === '1')).toBe(true)
-    // The words file and the panel type no count either.
-    expect(read('src/lib/public-site/home-ask.tsx')).not.toMatch(/['"`][^'"`]*\b\d+\s+(people|contracts?|timesheets?|jobs?)\b/)
-    // Every digit the panel shows changes when the counts change.
-    const other = homeSampleFrom({ bench: { ON_BENCH: 71 }, contracts: { IN_PROGRESS: 41 }, timesheets: { APPROVED: 231 }, jobs: { OPEN: 61 } })
-    expect(homeSampleLines(other).join(' ')).toContain('231 timesheets approved')
-    expect(homeSampleLines(other).join(' ')).not.toContain('23 timesheets')
-  })
-
-  it('the page reads Tapin’s counts from the database each time it renders', () => {
+  it('no real firm’s count is on the home page: Tapin is not named and no live-record reader is drawn', () => {
     const page = read('src/app/page.tsx')
-    expect(page).toContain("export const dynamic = 'force-dynamic'")
-    expect(page).toContain('<TapinAsk />')
-    expect(read('src/lib/public-site/home-tapin-ask.tsx')).toContain('readTapinCounts()')
-    expect(page).not.toMatch(/corvane/i)
+    expect(page).not.toMatch(/Tapin/)
+    for (const l of homeLines()) expect(l).not.toMatch(/Tapin|our own staffing firm/)
+    expect(page).toContain('<HomeAsk sample={SAMPLE} />')
+  })
+
+  it('the page’s closing note says demo and sample companies are labeled and are not customers', () => {
+    expect(SAMPLE_NOTE).toBe('Demo and sample companies are labeled as such. They are not customers.')
   })
 })
