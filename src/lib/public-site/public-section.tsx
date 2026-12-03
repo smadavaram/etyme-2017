@@ -27,21 +27,24 @@ export interface PublicSectionProps {
   /** A short line after the actions, in the muted color. */
   note?: ReactNode
   bare?: boolean
+  /** 1 for the page's own title (a page's first section); every other section is 2. Same scale either way. */
+  level?: 1 | 2
   children?: ReactNode
 }
 
-export function PublicSection({ id, tone = 'canvas', eyebrow, heading, lead, primary, links = [], note, bare = false, children }: PublicSectionProps) {
+export function PublicSection({ id, tone = 'canvas', eyebrow, heading, lead, primary, links = [], note, bare = false, level = 2, children }: PublicSectionProps) {
   const t = TONES[tone]
   const actions = primary || links.length > 0 || note
   // A bare band wraps a block that is its own <section>, so it is a <div>: no section inside a section.
   const Band = bare ? 'div' : 'section'
+  const H = level === 1 ? 'h1' : 'h2'
   return (
     <Band id={id} data-public-section={id ?? ''} data-tone={tone} className={`scroll-mt-20 ${t.bg} ${t.text} ${SECTION_Y}`}>
       <div data-grid-container="" className={CONTAINER}>
         {!bare && (heading || eyebrow) && (
           <div className={TYPE.measure}>
             {eyebrow && <p className={`${TYPE.eyebrow} ${t.eyebrow}`}>{eyebrow}</p>}
-            {heading && <h2 data-grid-heading="" className={TYPE.heading} style={SERIF}>{heading}</h2>}
+            {heading && <H data-grid-heading="" className={TYPE.heading} style={SERIF}>{heading}</H>}
             {lead && <p className={`${TYPE.lead} opacity-90`}>{lead}</p>}
           </div>
         )}

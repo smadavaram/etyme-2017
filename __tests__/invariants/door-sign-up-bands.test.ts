@@ -28,7 +28,7 @@ const words = (href: string) => { const v = view(href); const c = copyOfPartyPag
 describe('the sign-up band on each party door', () => {
   it('the client’s band still says "Seen enough? Set up your company.", and the home page closes on its own start panel since the approved design of 2026-11-18', () => {
     expect(BAND.heading).toBe('Seen enough? Set up your company.')
-    expect(BAND.line).toBe('Your suppliers and contractors go where the sample ones are. Free while we are testing.')
+    expect(BAND.line).toBe('Your suppliers and contractors go where the sample ones are. Free for 60 days.')
     expect(read('src/app/page.tsx')).not.toContain('<SignUpBand')
     expect(read('src/app/page.tsx')).toContain('{START.heading}')
     expect(bandWords()).toEqual(BAND)
@@ -46,15 +46,15 @@ describe('the sign-up band on each party door', () => {
     expect(band('/for/suppliers')).toEqual({
       heading: 'Seen enough? Add a client you work with.',
       // True on the day the prime signs up: a job lands only once the client sends it on Etyme.
-      line: 'When it sends a job on Etyme, it lands here. Free while we are testing.',
+      line: 'When it sends a job on Etyme, it lands here. Free for 60 days.',
     })
     expect(band('/for/suppliers?tab=sub')).toEqual({
       heading: 'Seen enough? Ask your prime to link.',
-      line: 'Add your people first. Your prime’s jobs and the weeks it approves land here. Free while we are testing.',
+      line: 'Add your people first. Your prime’s jobs and the weeks it approves land here. Free for 60 days.',
     })
     expect(band('/for/suppliers?tab=bench')).toEqual({
       heading: 'Seen enough? Put your bench on Etyme.',
-      line: 'Add your people and ask each to say yes. Jobs from the firms you sell to land here. Free while we are testing.',
+      line: 'Add your people and ask each to say yes. Jobs from the firms you sell to land here. Free for 60 days.',
     })
   })
 
@@ -130,9 +130,9 @@ describe('the sign-up band on each party door', () => {
     }
   })
 
-  it('every door that sets up a company still says it is free while we are testing, and names no price', () => {
+  it('every door that sets up a company says it is free for 60 days, and names no price', () => {
     for (const v of everyDoorView().filter((x) => x.band !== 'SELF')) {
-      expect(band(v.href).line, v.href).toContain('Free while we are testing.')
+      expect(band(v.href).line, v.href).toContain('Free for 60 days.')
     }
   })
 

@@ -1,6 +1,8 @@
 import { Ask } from '@/app/site/ask'
 import { SiteFrame } from './frame'
 import { COMPANY_PAGES, type CompanyPage } from './company'
+import { PublicSection } from './public-section'
+import { BLOCK_GAP, TYPE, SERIF } from './grid'
 
 /**
  * About, Contact and the security position share one shape: a title, a
@@ -14,22 +16,17 @@ import { COMPANY_PAGES, type CompanyPage } from './company'
 export function CompanyPageView({ p }: { p: CompanyPage }) {
   return (
     <SiteFrame>
-      <div className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
-        <div className="pt-10 md:pt-14">
-          {p.eyebrow !== p.title && <p className="eyebrow">{p.eyebrow}</p>}
-          <h1 className="mt-3 max-w-[24ch] text-balance font-serif text-[34px] leading-[1.06] tracking-[-0.025em] text-etyme-ink md:text-[42px]">
-            {p.title}
-          </h1>
-          <p className="mt-4 max-w-[64ch] text-[17px] leading-relaxed text-etyme-muted">{p.lede}</p>
-        </div>
-
+      {/* On the one public grid (Item 0, 2026-12-03): the title is a section like any
+          other, then one section holds the blocks; the close band follows on surface. */}
+      <PublicSection id="top" tone="surface" level={1} eyebrow={p.eyebrow !== p.title ? p.eyebrow : undefined} heading={p.title} lead={p.lede} />
+      <PublicSection id="body" tone="canvas">
         {p.blocks.map((b) => (
-          <section key={b.id} id={b.id} className="mt-10">
-            {b.title && <h2 className="font-serif text-[22px] leading-tight tracking-[-0.02em] text-etyme-ink">{b.title}</h2>}
+          <div key={b.id} id={b.id} data-block="" className={`${BLOCK_GAP} scroll-mt-20 ${TYPE.measure}`}>
+            {b.title && <h2 className={`${TYPE.subheading} text-etyme-ink`} style={SERIF}>{b.title}</h2>}
             {b.lines && (
-              <ul className="mt-4 max-w-[66ch] space-y-2.5">
+              <ul className={`${b.title ? 'mt-4' : ''} space-y-3`}>
                 {b.lines.map((l) => (
-                  <li key={l.t} className="flex items-baseline gap-3 text-[16px] leading-relaxed text-etyme-ink">
+                  <li key={l.t} className={`flex items-baseline gap-3 ${TYPE.body} text-etyme-ink`}>
                     <span
                       aria-hidden="true"
                       className={'inline-block h-2 w-2 shrink-0 translate-y-[-1px] rounded-full ' + (b.tone === 'no' ? 'bg-etyme-attention' : 'bg-etyme-verified')}
@@ -43,36 +40,36 @@ export function CompanyPageView({ p }: { p: CompanyPage }) {
               </ul>
             )}
             {b.ordered && (
-              <ol className="mt-4 max-w-[66ch] list-decimal space-y-1.5 pl-6 text-[16px] leading-relaxed text-etyme-ink marker:text-etyme-faint">
+              <ol className={`mt-4 list-decimal space-y-1.5 pl-6 ${TYPE.body} text-etyme-ink marker:text-etyme-muted`}>
                 {b.ordered.map((o) => <li key={o}>{o}</li>)}
               </ol>
             )}
             {b.paragraphs && (
-              <div className="mt-4 max-w-[66ch] space-y-3">
+              <div className="mt-4 space-y-3">
                 {b.paragraphs.map((t) => (
-                  <p key={t} className="text-[16px] leading-relaxed text-etyme-ink">{t}</p>
+                  <p key={t} className={`${TYPE.body} text-etyme-ink`}>{t}</p>
                 ))}
               </div>
             )}
             {b.items && (
-              <ul className="mt-5 grid gap-x-10 gap-y-5 sm:grid-cols-2">
+              <ul className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 {b.items.map((i) => (
                   <li key={i.t}>
-                    <p className="text-[15px] font-semibold text-etyme-ink">{i.t}</p>
-                    <p className="mt-1 text-[14.5px] leading-relaxed text-etyme-muted">{i.d}</p>
+                    <p className="text-[16px] font-semibold text-etyme-ink">{i.t}</p>
+                    <p className="mt-1 text-[15px] leading-relaxed text-etyme-muted">{i.d}</p>
                   </li>
                 ))}
               </ul>
             )}
-            {b.note && <p className="mt-3 text-[14px] leading-relaxed text-etyme-muted">{b.note}</p>}
+            {b.note && <p className="mt-3 text-[15px] leading-relaxed text-etyme-muted">{b.note}</p>}
             {p.route === '/contact' && b.id === 'ask' && (
               <div className="mt-6 max-w-xl">
                 <Ask source="HOME_PAGE" />
               </div>
             )}
-          </section>
+          </div>
         ))}
-      </div>
+      </PublicSection>
     </SiteFrame>
   )
 }

@@ -206,3 +206,25 @@ describe('Every public page imports the shared frame or the shared section', () 
     expect(PAGE_SRC).toContain("from '@/lib/public-site/public-section'")
   })
 })
+
+describe('About, Price, Security and Contact sit on the one grid', () => {
+  const SRC = read('src/lib/public-site/company-page.tsx')
+
+  it('a company page draws its title and its blocks as public sections, never a column of its own', () => {
+    expect(SRC).toContain("from './public-section'")
+    expect(SRC).toContain('level={1}')
+    expect(SRC).not.toContain('max-w-3xl')
+  })
+
+  it('the title section and the body section alternate surface and canvas, and the close band after them is surface', () => {
+    expect(SRC).toMatch(/id="top" tone="surface"/)
+    expect(SRC).toMatch(/id="body" tone="canvas"/)
+    expect(read('src/lib/public-site/close-band.tsx')).toContain('bg-etyme-surface')
+  })
+
+  it('the close band’s heading is on the grid’s one heading scale', () => {
+    const close = renderToStaticMarkup(createElement(CloseBand))
+    expect(close).toContain('data-grid-heading')
+    expect(read('src/lib/public-site/close-band.tsx')).toContain('TYPE.heading')
+  })
+})

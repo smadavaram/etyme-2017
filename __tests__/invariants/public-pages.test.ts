@@ -187,7 +187,8 @@ describe('No public page says what we agreed never to say', () => {
       expect(priceClaims(all(c)), `${p.route} quotes a price`).toEqual([])
     }
     expect(priceClaims(frameCopy().join(' '))).toEqual([])
-    expect(all(copyOfCompanyPage(ABOUT))).toContain('Free while we test with our first companies.')
+    expect(all(copyOfCompanyPage(ABOUT))).toContain('Enterprise is free for 60 days.')
+    expect(all(copyOfCompanyPage(ABOUT))).not.toContain('No number until we have one')
   })
 
   it('no sentence on any new page reads as aimed at a supplier', () => {
@@ -592,7 +593,7 @@ describe('Security, About and Contact say only what can be checked', () => {
     expect(offersTheProgramOffice(about)).toEqual([])
     expect(about).not.toMatch(/\bVMS\b|\bMSP\b|vendor management system/i)
     expect(about).not.toContain('paid by suppliers')
-    expect(about).toContain('Price. Free while we test with our first companies. No number until we have one.')
+    expect(about).toContain('Price. Enterprise is free for 60 days. Every edition is on the price page.')
   })
 
   it('the spend-audit landing page with invented numbers is not brought across', () => {
@@ -870,7 +871,7 @@ describe('Four doors for the parties who are not the client, reached by link and
       if (p.slug !== 'contractors') {
         expect(all(copyOfPartyPage(p))).not.toContain(BAND.heading)
         expect(all(copyOfPartyPage(p))).toContain(bandWords(p.band, p.bandSays).heading)
-        expect(all(copyOfPartyPage(p))).toContain('Free while we are testing.')
+        expect(all(copyOfPartyPage(p))).toContain('Free for 60 days.')
       }
     }
     expect(doorAt('program-offices')!.signUp.href).toBe('/signup?type=msp')
@@ -1058,8 +1059,8 @@ describe('Four doors for the parties who are not the client, reached by link and
     }
   })
 
-  it('no door promises “free forever”; the band keeps “Free while we are testing”', () => {
+  it('no door promises “free forever”; the band keeps “Free for 60 days”', () => {
     for (const v of everyDoorView()) expect(all(copyOf(v.href)!), v.href).not.toMatch(/free forever/i)
-    expect(all(copyOf('/for/suppliers?tab=bench')!)).toContain('Free while we are testing.')
+    expect(all(copyOf('/for/suppliers?tab=bench')!)).toContain('Free for 60 days.')
   })
 })

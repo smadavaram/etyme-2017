@@ -48,6 +48,10 @@ export const TYPE = {
   eyebrow: 'mb-3 text-[13px] font-bold uppercase tracking-[0.12em]',
   heading: 'text-[30px] font-semibold leading-[1.12] tracking-[-0.01em] sm:text-[40px]',
   lead: 'mt-3.5 max-w-[720px] text-[17.5px]',
+  /** A block's title inside a section: one step under the heading, the same on every page. */
+  subheading: 'text-[22px] font-semibold leading-tight tracking-[-0.01em]',
+  /** Body text inside a section. */
+  body: 'text-[16px] leading-relaxed',
   measure: 'max-w-[720px]',
 } as const
 
@@ -59,6 +63,9 @@ export const CTA_PRIMARY =
 
 /** Every other action: a plain underlined link. */
 export const CTA_LINK = 'inline-flex min-h-11 items-center text-[16px] font-semibold underline underline-offset-4 hover:opacity-90'
+
+/** The gap between blocks inside one section body. */
+export const BLOCK_GAP = 'mt-11 first:mt-0'
 
 /** The row a section's actions sit in, starting on the container's left line. */
 export const CTA_ROW = 'mt-7 flex flex-wrap items-center gap-4'

@@ -79,7 +79,7 @@ import { FIRM_NAMES } from './door-map-seed'
  * (`bandSays`): that party's next act after signing up, the same act its
  * first greeting in Ask Etyme names (app/api/conversations/twin/
  * first-act), so the page never promises a first step the first screen
- * does not offer. "Free while we are testing." stays on every company's
+ * does not offer. "Free for 60 days." stays on every company's
  * band. The home page and the step pages keep the client's band word for
  * word, because they speak to the client. And a door's Sign up opens the
  * form on its own kind (`?type=`): a prime vendor as a vendor, a
@@ -229,7 +229,7 @@ export const SUPPLIERS: PartyPage = withTabs({
     // above already says it. This tab sits at 164.
     bandSays: {
       heading: 'Seen enough? Add a client you work with.',
-      line: 'When it sends a job on Etyme, it lands here. Free while we are testing.',
+      line: 'When it sends a job on Etyme, it lands here. Free for 60 days.',
     },
   },
   {
@@ -252,7 +252,7 @@ export const SUPPLIERS: PartyPage = withTabs({
     signUp: SUB_VENDOR_SIGN_UP,
     bandSays: {
       heading: 'Seen enough? Ask your prime to link.',
-      line: 'Add your people first. Your prime’s jobs and the weeks it approves land here. Free while we are testing.',
+      line: 'Add your people first. Your prime’s jobs and the weeks it approves land here. Free for 60 days.',
     },
   },
   {
@@ -272,7 +272,7 @@ export const SUPPLIERS: PartyPage = withTabs({
     signUp: BENCH_SIGN_UP,
     bandSays: {
       heading: 'Seen enough? Put your bench on Etyme.',
-      line: 'Add your people and ask each to say yes. Jobs from the firms you sell to land here. Free while we are testing.',
+      line: 'Add your people and ask each to say yes. Jobs from the firms you sell to land here. Free for 60 days.',
     },
   },
 ])
@@ -294,7 +294,7 @@ export const PROGRAM_OFFICES: PartyPage = {
   // sits at 161 of 165 words, so its band is one word shorter than the client's.
   bandSays: {
     heading: 'Seen enough? Ask your client for a seat.',
-    line: 'Its owner or program manager grants it. Free while we are testing.',
+    line: 'Its owner or program manager grants it. Free for 60 days.',
   },
   // The founder, on this door, 2026-10-15: "use a sample MSP company".
   // The panel plays Aptiva Workforce in the seat Cavanaugh Glassworks
@@ -326,7 +326,7 @@ export const INTEGRATORS: PartyPage = {
   // An integrator's first act: its own people on the record, then who rolls off.
   bandSays: {
     heading: 'Seen enough? Put your own people on Etyme.',
-    line: 'Import them from a file, or add them one by one. Then flag who rolls off. Free while we are testing.',
+    line: 'Import them from a file, or add them one by one. Then flag who rolls off. Free for 60 days.',
   },
   demo: { target: { as: 'world-tellisford', desk: 'delivery', screen: '/dashboard/bench', seat: 'a delivery manager' } },
 }
@@ -377,7 +377,7 @@ export const CONTRACTORS: PartyPage = withTabs({
     // Her first act: the contract she already has, then her firm's papers.
     bandSays: {
       heading: 'Seen enough? Record the contract you have.',
-      line: 'Put your W-9 and insurance on file. Then file your week and bill from it. Free while we are testing.',
+      line: 'Put your W-9 and insurance on file. Then file your week and bill from it. Free for 60 days.',
     },
   },
 ])

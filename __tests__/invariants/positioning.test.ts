@@ -745,7 +745,7 @@ describe('Below the hero, the page says what the business is', () => {
     expect(onDoc('when-work-ends')).toContain('At the limit it is blocked.')
   })
 
-  it('says plainly that the price is not settled, rather than saying nothing about money', () => {
+  it('says plainly where the price is, rather than saying nothing about money', () => {
     // A page with no price makes a reader assume enterprise sales and
     // leave. Silence is worse than "we are still deciding". Since
     // 2026-10-14 the home page said it in four words in the sign-up band;
@@ -753,13 +753,15 @@ describe('Below the hero, the page says what the business is', () => {
     // line and his last call, with no number; About says it in one line.
     expect(body).toContain(PRICE.body)
     expect(priceClaims(all)).toEqual([])
-    expect(ABOUT_PAGE).toContain('Price. Free while we test with our first companies. No number until we have one.')
+    // The price was locked on 2026-11-25 (record 127), so About points at the rate card and no longer says no number exists.
+    expect(ABOUT_PAGE).toContain('Price. Enterprise is free for 60 days. Every edition is on the price page.')
+    expect(ABOUT_PAGE).not.toContain('No number until we have one')
     expect(priceClaims(ABOUT_PAGE)).toEqual([])
   })
 
-  it('says what is settled about Etyme on About: what every supplier gets alike, that it is free while testing, and where it is', () => {
+  it('says what is settled about Etyme on About: what every supplier gets alike, that Enterprise is free for 60 days, and where it is', () => {
     expect(ABOUT_PAGE).toContain('A supplier’s rates are never shown to another supplier.')
-    expect(ABOUT_PAGE).toContain('Free while we test')
+    expect(ABOUT_PAGE).toContain('free for 60 days')
     expect(ABOUT_PAGE).toContain('Durham, NC 27713')
     // The footer every public page draws, the home page's included, links
     // to the top of About — no link lands in the middle of a page (2026-09-30).

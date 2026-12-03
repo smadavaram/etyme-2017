@@ -95,7 +95,7 @@ export const FOOTER_LINKS: { t: string; href: string }[] = [
  */
 export const BAND = {
   heading: 'Seen enough? Set up your company.',
-  line: 'Your suppliers and contractors go where the sample ones are. Free while we are testing.',
+  line: 'Your suppliers and contractors go where the sample ones are. Free for 60 days.',
   doorsLead: 'Your door:',
 }
 /**

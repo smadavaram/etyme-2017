@@ -303,14 +303,14 @@ describe('No button promises what the site cannot give', () => {
     expect(said).not.toMatch(/no card and no sign-up/i)
   })
 
-  it('the line about the price says it is free while we are testing, with no number, and the menu leads to what is settled', () => {
+  it('the line about the price says Enterprise is free for 60 days, with no other number, and the menu leads to what is settled', () => {
     // "What is settled →" read as a riddle, and "None set yet. Free for
     // the first five firms →" was a row of the home page's close until
     // 2026-10-14. The founder's page says it in four words in the sign-up
     // band; the paragraph on About that says what is settled was on every
     // menu sheet's small row from 2026-10-15, and is on every footer since
     // the sheet left on 2026-10-19.
-    expect(HOME).toContain('Free while we are testing.')
+    expect(HOME).toContain('Free for 60 days.')
     expect(HOME).not.toContain('What is settled →')
     expect(priceClaims(copyFrom(HOME).join(' '))).toEqual([])
     expect(FOOTER_LINKS).toContainEqual({ t: 'About', href: '/about' })

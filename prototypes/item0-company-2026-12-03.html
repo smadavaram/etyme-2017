@@ -1,0 +1,31 @@
+<!doctype html>
+<!--
+  Item 0, group 1 (2026-12-03): /about /pricing /security /contact on the one grid.
+  The live pages' own words, with the change applied. Before: a 768px column of its own
+  (max-w-3xl), title 34/42, block titles 22px, no section bands. After: the title is a
+  section on surface (eyebrow, heading on the grid's 30/40 scale, lead), then one section
+  on canvas holds every block, block titles on the grid's 22px subheading, 44px between
+  blocks; the close band (surface) and footer follow. Everything starts on the container's
+  left line. About's price line now points at the rate card: the price was locked
+  2026-11-25, so "No number until we have one" was no longer true.
+-->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Item 0 company pages prototype</title>
+<style>
+:root{--canvas:#F0EEE6;--surface:#FBFAF7;--ink:#1F1E1D;--muted:#6B6862;--verified:#4F6F52;--attention:#C0622E}
+*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+.wrap{max-width:1152px;margin:0 auto;padding:0 16px}@media(min-width:640px){.wrap{padding:0 24px}}
+section{padding:44px 0}@media(min-width:640px){section{padding:64px 0}}.t-surface{background:var(--surface)}
+h1{margin:0;font:600 30px/1.12 Georgia,serif}@media(min-width:640px){h1{font-size:40px}}
+.lead{max-width:720px;margin:14px 0 0;font-size:17.5px}.m{max-width:720px}
+h2{margin:44px 0 0;font:600 22px/1.25 Georgia,serif}.m>h2:first-child{margin-top:0}
+li{margin:12px 0}.ok li::marker{color:var(--verified)}.no li::marker{color:var(--attention)}
+</style></head><body>
+<section class="t-surface"><div class="wrap"><p style="margin:0 0 12px;font:700 13px Inter;letter-spacing:.12em;text-transform:uppercase;color:#4421D6">About Etyme</p><h1>About Etyme</h1><p class="lead">One list of every contractor, across every supplier.</p></div></section>
+<section><div class="wrap"><div class="m"><ul class="ok">
+<li><b>What we build.</b> A system a company uses to manage contractors from all its suppliers: jobs, submissions, timesheets and invoices.</li>
+<li><b>The same for every supplier.</b> A supplier’s rates are never shown to another supplier. Every look at a person’s record is logged.</li>
+<li><b>Price.</b> Enterprise is free for 60 days. Every edition is on the price page.</li>
+<li><b>Where we are.</b> Etyme Inc., 3201 Yorktown Ave, Ste. 110B, Durham, NC 27713.</li></ul></div></div></section>
+<section class="t-surface"><div class="wrap"><h2 style="font-size:40px;margin:0">See it working before you talk to anybody</h2></div></section>
+</body></html>

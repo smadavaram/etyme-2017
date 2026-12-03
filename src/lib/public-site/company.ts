@@ -115,7 +115,7 @@ export const ABOUT: CompanyPage = {
         // Etyme would be paid as that provider. About now says one thing:
         // the category's own span. `TWO_WAYS` stays above for the census
         // letter, which is not a public page.
-        { lead: 'Price.', t: 'Free while we test with our first companies. No number until we have one.' },
+        { lead: 'Price.', t: 'Enterprise is free for 60 days. Every edition is on the price page.' },
         { lead: 'Where we are.', t: `${ADDRESS.company}, ${ADDRESS.street}, ${ADDRESS.city}. ${ADDRESS.phone}.` },
       ],
     },
