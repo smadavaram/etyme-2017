@@ -576,7 +576,7 @@ export const IT_UPGRADE_COMPLEX: Level = {
               '  before                                  9,400 for each order placed right\n' +
               '  after prompt caching and a search cap   5,100\n' +
               '  one looping task, stopped at its cap    counted in, not hidden\n\n' +
-              'From tokens to dollars, at example prices only, never a real price list\n' +
+              'From tokens to dollars. These are example prices, to show how the arithmetic works. Real prices change.\n' +
               '  input    5,000 tokens at an example price of $4 per million input tokens = $0.020\n' +
               '  output     100 tokens at an example price of $20 per million output tokens = $0.002\n' +
               '  one order at these example prices: $0.022; 1,000 orders a day: about $22\n' +

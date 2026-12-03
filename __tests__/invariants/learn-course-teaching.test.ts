@@ -212,7 +212,7 @@ describe('what a model costs, in money', () => {
     const x = building('it-upgrade', 'spend per order').example.text
     expect(x).toMatch(/at an example price of \$\d+ per million input tokens/)
     expect(x).toMatch(/at an example price of \$\d+ per million output tokens/)
-    expect(x).toMatch(/never a real price list/)
+    expect(x).toMatch(/These are example prices, to show how the arithmetic works\. Real prices change\./)
   })
   it('the worked example turns one order’s tokens into dollars, and the arithmetic adds up', () => {
     const x = building('it-upgrade', 'spend per order').example.text
