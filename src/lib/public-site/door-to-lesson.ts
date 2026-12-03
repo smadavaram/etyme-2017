@@ -13,8 +13,9 @@
 import { OPENING_CARDS } from '@/lib/training/courses/opening'
 import { trackOf, lessonsOf } from '@/lib/training/courses/index'
 import { COURSE_DOOR_PATH, COURSE_TENANT_SLUG } from './course-door-page'
+import { liveLevels, firstLessonOf } from './placement-check'
 
-export type DoorStep = 'door' | 'track' | 'lesson'
+export type DoorStep = 'door' | 'track' | 'lesson' | 'level'
 export interface DoorStepResult { step: DoorStep; track: string | null; ok: boolean; url: string; says: string }
 export interface DoorWalk { ok: boolean; steps: DoorStepResult[]; says: string }
 export type PageGet = (url: string) => Promise<{ status: number; text: string }>
@@ -85,6 +86,23 @@ export async function walkDoorToLesson(get: PageGet, origin: string, entryBase: 
       continue
     }
     steps.push({ step: 'lesson', track: key, ok: true, url: lessonUrl, says: `The ${key} first lesson shows "${first.lesson.title}".` })
+
+    // "Where are you starting?" links each level's first lesson (decision 151): every one must open.
+    for (const lv of liveLevels(t!)) {
+      const lk = firstLessonOf(t!, lv.key)!
+      if (lk === first.lesson.key) continue
+      const title = lessonsOf(t!).find((l) => l.lesson.key === lk)!.lesson.title
+      const url = new URL(`/learn/${COURSE_TENANT_SLUG}/${key}/${lk}`, trackUrl).toString()
+      const lvp = await fetchPage(get, url)
+      if ('error' in lvp || lvp.status !== 200) {
+        steps.push({ step: 'level', track: key, ok: false, url,
+          says: 'error' in lvp ? `The ${key} ${lv.title} first lesson did not answer: ${lvp.error}.` : `The ${key} ${lv.title} first lesson answered ${lvp.status}, not 200.` })
+        continue
+      }
+      const shows = lvp.text.includes(asHtml(title)) || lvp.text.includes(title)
+      steps.push({ step: 'level', track: key, ok: shows, url,
+        says: shows ? `The ${key} ${lv.title} first lesson shows "${title}".` : `The ${key} ${lv.title} first lesson answered but does not show its title, "${title}".` })
+    }
   }
   return finish(steps)
 }
@@ -95,7 +113,7 @@ function finish(steps: DoorStepResult[]): DoorWalk {
     ok: failed.length === 0,
     steps,
     says: failed.length === 0
-      ? 'A signed-out visitor can go from the door to the first lesson of every live track.'
+      ? 'A signed-out visitor can go from the door to the first lesson of every live track, and to the first lesson of every level the starting check can place her at.'
       : failed.map((f) => f.says).join(' '),
   }
 }

@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- Prototype, 2026-12-03, decision 151 (Phase 4.1): "Where are you starting?" on /learnai.
+     The live door's own words, with the check added after "What are you?". Questions shown
+     are placeholders for the track's own lesson exercises; the built page reads them from
+     the course data. One filled button per section. No price, no pitch. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototype: Where are you starting?</title>
+<style>
+body{margin:0;background:#F0EEE6;color:#1F1E1D;font-family:Inter,system-ui,sans-serif;line-height:1.55}
+main{max-width:34rem;margin:0 auto;padding:20px}
+.panel{background:#fff;border:1px solid #E3DFD5;border-radius:12px;padding:1.5rem;display:flex;flex-direction:column;gap:.75rem;margin-bottom:1rem}
+h3,legend{font-family:'Iowan Old Style',Palatino,Georgia,serif;font-weight:500;font-size:1.3rem;margin:0}
+.small{font-size:.88rem;color:#6B6862;margin:0}
+.q{border:1px solid #E3DFD5;border-radius:12px;padding:.75rem 1rem;background:#FBFAF7}
+.q p{margin:0 0 .4rem;font-weight:600}
+label{display:flex;gap:.5rem;padding:.2rem 0}
+.primary{background:#5228FF;color:#fff;border:0;border-radius:8px;padding:.85rem 1.5rem;font:inherit;font-weight:600;text-decoration:none;text-align:center}
+a.link{color:#4421D6}
+</style></head><body><main>
+<p class="small">Step 1, already answered: What are you? Worker. You start at: <strong>Non-IT</strong></p>
+<form class="panel">
+  <h3>Where are you starting?</h3>
+  <p class="small">Up to five questions from the course itself. Skip any you do not know.</p>
+  <div class="q"><p>1. [Simple lesson 1's own exercise question]</p><label><input type="radio" name="a">Choice</label><label><input type="radio" name="a">Choice</label></div>
+  <div class="q"><p>2. [Simple, last lesson]</p><label><input type="radio" name="b">Choice</label></div>
+  <div class="q"><p>3. [Medium, first lesson]</p><label><input type="radio" name="c">Choice</label></div>
+  <div class="q"><p>4. [Medium, last lesson]</p><label><input type="radio" name="d">Choice</label></div>
+  <div class="q"><p>5. [Complex, last lesson]</p><label><input type="radio" name="e">Choice</label></div>
+  <button class="primary" type="button">See where I start</button>
+  <a class="link" href="#">Skip the questions and start at the beginning</a>
+</form>
+<div class="panel" role="status">
+  <h3>You start at Medium</h3>
+  <p>You showed what Simple teaches. A Medium question was missed or skipped, so you start there.</p>
+  <a class="primary" href="#">Open the first lesson</a>
+  <a class="link" href="#">Start at an earlier level instead: Simple</a>
+  <a class="link" href="#">Move up to Complex</a>
+  <p class="small">Nothing you answered is saved unless you leave your email below.</p>
+</div>
+<div class="panel"><p>Only want us to write to you? Leave your email.</p><p class="small">[the existing email box and consent line, unchanged]</p></div>
+</main></body></html>

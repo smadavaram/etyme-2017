@@ -185,6 +185,11 @@ describe('the /learnai door: the whole syllabus, on the page and as a download',
 const ORIGIN = 'https://door.example'
 const firstOf = (key: string) => lessonsOf(course().tracks.find((t) => t.key === key)!)[0].lesson
 const live = OPENING_CARDS.filter((c) => c.live).map((c) => c.track)
+/** The first lesson of each level after the first: where "Where are you starting?" can send her. */
+const levelFirsts = (key: string) => {
+  const t = course().tracks.find((x) => x.key === key)!
+  return t.levels.slice(1).map((lv) => lv.chapters[0].lessons[0])
+}
 
 function site(over: Partial<Record<string, { status: number; text: string }>> = {}): { get: PageGet; seen: { url: string; init: unknown }[] } {
   const pages: Record<string, { status: number; text: string }> = {
@@ -193,6 +198,7 @@ function site(over: Partial<Record<string, { status: number; text: string }>> = 
   for (const k of live) {
     pages[`${ORIGIN}/learn/tapin/${k}`] = { status: 200, text: `<a href="/learn/tapin/${k}/${firstOf(k).key}">Start</a>` }
     pages[`${ORIGIN}/learn/tapin/${k}/${firstOf(k).key}`] = { status: 200, text: `<h1>${firstOf(k).title.replace(/&/g, '&amp;').replace(/'/g, '&#x27;').replace(/"/g, '&quot;')}</h1>` }
+    for (const lv of levelFirsts(k)) pages[`${ORIGIN}/learn/tapin/${k}/${lv.key}`] = { status: 200, text: `<h1>${lv.title}</h1>` }
   }
   Object.assign(pages, over)
   const seen: { url: string; init: unknown }[] = []
@@ -237,6 +243,14 @@ describe('the watchdog’s door-to-lesson check', () => {
     const w = await walkDoorToLesson(site({ [`${ORIGIN}/learn/tapin/${k}/${firstOf(k).key}`]: { status: 200, text: '<p>Something went wrong</p>' } }).get, ORIGIN, '/learn')
     expect(w.ok).toBe(false)
     expect(w.steps.find((s) => s.track === k && !s.ok)).toMatchObject({ step: 'lesson' })
+  })
+
+  it('a level the starting check can place her at, whose first lesson does not open, fails at the level step', async () => {
+    const k = live[0]
+    const lv = levelFirsts(k)[0]
+    const w = await walkDoorToLesson(site({ [`${ORIGIN}/learn/tapin/${k}/${lv.key}`]: { status: 404, text: '' } }).get, ORIGIN, '/learn')
+    expect(w.ok).toBe(false)
+    expect(w.steps.find((s) => s.track === k && !s.ok)).toMatchObject({ step: 'level' })
   })
 
   it('a page that throws is reported as not answering rather than breaking the report', async () => {

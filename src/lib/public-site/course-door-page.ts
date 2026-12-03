@@ -103,12 +103,19 @@ export interface CourseDoorBody {
   guardianEmail: boolean
   company_website: string
   filledInMs: number
+  /**
+   * Her answers to "Where are you starting?", only where she answered it
+   * and then sent this form with the yes ticked; never sent otherwise.
+   */
+  placementAnswers?: Record<string, number>
 }
 
 export function courseDoorBody(a: {
   who: DoorLabel; email: string; yes: boolean; inIT: boolean; trap: string; filledInMs: number
+  placementAnswers?: Record<string, number> | null
 }): CourseDoorBody {
   return {
+    ...(a.placementAnswers && a.yes ? { placementAnswers: a.placementAnswers } : {}),
     leadType: a.who,
     email: a.email,
     consent: a.yes,

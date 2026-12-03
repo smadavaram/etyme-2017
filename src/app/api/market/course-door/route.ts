@@ -12,6 +12,9 @@ import {
   thanksSays,
   unsubscribeToken,
 } from '@/lib/public-site/course-door'
+import { trackKeyFor } from '@/lib/public-site/course-door-page'
+import { trackOf } from '@/lib/training/courses/index'
+import { placeFrom, readAnswers } from '@/lib/public-site/placement-check'
 
 /**
  * The free course door's lead capture. Called by Etyme's own /learnai page.
@@ -42,6 +45,10 @@ export async function POST(request: NextRequest) {
   const { email, leadType, track, guardian, worksInIT } = verdict.value
   const now = new Date()
 
+  // "Where are you starting?", if she answered it: kept only here, with the
+  // lead she said yes to, and worked out again from the answers (decision 151).
+  const placed = body.placementAnswers && typeof body.placementAnswers === 'object' ? placementFor(leadType, worksInIT, body.placementAnswers) : null
+
   const asked =
     `Free course · ${leadType} · ${track} · works in IT: ${worksInIT ? 'yes' : 'no'}` +
     (guardian ? ' · parent or guardian address' : '')
@@ -60,7 +67,7 @@ export async function POST(request: NextRequest) {
       action: 'COURSE_DOOR_LEAD',
       summary: `A ${leadType} asked at the free course door and was routed to ${track}`,
       reason: 'The visitor ticked the yes and sent the form; the track follows the one table in lib/public-site/course-door',
-      payload: { leadId: lead.id, leadType, track, worksInIT, guardian, consentAt: now.toISOString(), consentWords: CONSENT_WORDS },
+      payload: { leadId: lead.id, leadType, track, worksInIT, guardian, consentAt: now.toISOString(), consentWords: CONSENT_WORDS, ...(placed ? { placement: placed } : {}) },
       reversible: false,
     },
   })
@@ -68,6 +75,14 @@ export async function POST(request: NextRequest) {
   await confirmOnce(lead.id, email, leadType)
 
   return NextResponse.json({ data: { says: thanksSays(mailLeaves()) } })
+}
+
+function placementFor(leadType: Parameters<typeof trackKeyFor>[0], worksInIT: boolean, raw: unknown) {
+  const track = trackOf(trackKeyFor(leadType, worksInIT))
+  if (!track) return null
+  const answers = readAnswers(track, raw)
+  const p = placeFrom(track, answers)
+  return { track: track.key, answers, level: p.level, firstLessonKey: p.firstLessonKey }
 }
 
 async function confirmOnce(leadId: string, email: string, leadType: Parameters<typeof confirmationLetter>[0]['leadType']) {

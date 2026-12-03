@@ -6,6 +6,8 @@ import {
   courseTrackHref, trackKeyFor,
   type DoorLabel,
 } from '@/lib/public-site/course-door-page'
+import { PlacementForm } from './placement-form'
+import type { PlacementAnswers } from '@/lib/public-site/placement-check'
 import s from './door.module.css'
 
 /**
@@ -24,6 +26,7 @@ export function DoorForm({ entry }: { entry: { base: string; live: string[] } | 
   const [busy, setBusy] = useState(false)
   const [said, setSaid] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
+  const [placed, setPlaced] = useState<PlacementAnswers | null>(null)
   const shown = useRef(Date.now())
   const trap = useRef<HTMLInputElement>(null)
 
@@ -43,6 +46,7 @@ export function DoorForm({ entry }: { entry: { base: string; live: string[] } | 
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(courseDoorBody({
           who, email, yes, inIT, trap: trap.current?.value ?? '', filledInMs: Date.now() - shown.current,
+          placementAnswers: placed,
         })),
       })
       const j = (await r.json().catch(() => null)) as { data?: { says?: string }; error?: { message?: string } } | null
@@ -83,33 +87,37 @@ export function DoorForm({ entry }: { entry: { base: string; live: string[] } | 
   }
 
   const kid = who === 'Kid'
+  const trackKey = trackKeyFor(who, inIT)
   return (
-    <form className={s.panel} onSubmit={send} noValidate>
-      <h3 className={s.h3}>{who}</h3>
-      <p className={s.p}>You start at: <strong>{track}</strong></p>
-      {who === 'Worker' && (
+    <div className={s.stack}>
+      <div className={s.panel}>
+        <h3 className={s.h3}>{who}</h3>
+        <p className={s.p}>Your track: <strong>{track}</strong></p>
+        {who === 'Worker' && (
+          <label className={s.check}>
+            <input type="checkbox" checked={inIT} onChange={(e) => { setInIT(e.target.checked); setPlaced(null) }} />
+            <span>{DOOR_WORDS.itSwitch}</span>
+          </label>
+        )}
+        <button type="button" className={s.link} onClick={() => { setWho(null); setSaid(null); setPlaced(null) }}>{DOOR_WORDS.back}</button>
+      </div>
+      {startHref && entry && <PlacementForm key={trackKey} trackKey={trackKey} base={entry.base} onAnswers={setPlaced} />}
+      <form className={s.panel} onSubmit={send} noValidate>
+        {!startHref && <p className={s.p}>{entry ? DOOR_WORDS.trackNotLive : DOOR_WORDS.siteOff}</p>}
+        {startHref && <p className={s.p}>{DOOR_WORDS.emailOnly}</p>}
+        <label className={s.label} htmlFor="door-email">{kid ? DOOR_WORDS.guardianEmailLabel : DOOR_WORDS.emailLabel}</label>
+        <input id="door-email" className={s.input} type="email" autoComplete="email" inputMode="email" required
+          value={email} onChange={(e) => setEmail(e.target.value)} />
+        {kid && <p className={s.small}>{GUARDIAN_LINE}</p>}
         <label className={s.check}>
-          <input type="checkbox" checked={inIT} onChange={(e) => setInIT(e.target.checked)} />
-          <span>{DOOR_WORDS.itSwitch}</span>
+          <input type="checkbox" checked={yes} onChange={(e) => setYes(e.target.checked)} />
+          <span>{CONSENT_LINE}</span>
         </label>
-      )}
-      {startHref
-        ? <a className={s.primary} href={startHref}>{DOOR_WORDS.start}</a>
-        : <p className={s.p}>{entry ? DOOR_WORDS.trackNotLive : DOOR_WORDS.siteOff}</p>}
-      {startHref && <p className={s.p}>{DOOR_WORDS.emailOnly}</p>}
-      <label className={s.label} htmlFor="door-email">{kid ? DOOR_WORDS.guardianEmailLabel : DOOR_WORDS.emailLabel}</label>
-      <input id="door-email" className={s.input} type="email" autoComplete="email" inputMode="email" required
-        value={email} onChange={(e) => setEmail(e.target.value)} />
-      {kid && <p className={s.small}>{GUARDIAN_LINE}</p>}
-      <label className={s.check}>
-        <input type="checkbox" checked={yes} onChange={(e) => setYes(e.target.checked)} />
-        <span>{CONSENT_LINE}</span>
-      </label>
-      {/* A box only a script fills in. */}
-      <input ref={trap} name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" className={s.trap} />
-      {said && <p className={s.said} role="alert">{said}</p>}
-      <button type="submit" className={startHref ? s.link : s.primary} disabled={busy}>{busy ? 'Sending' : DOOR_WORDS.send}</button>
-      <button type="button" className={s.link} onClick={() => { setWho(null); setSaid(null) }}>{DOOR_WORDS.back}</button>
-    </form>
+        {/* A box only a script fills in. */}
+        <input ref={trap} name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" className={s.trap} />
+        {said && <p className={s.said} role="alert">{said}</p>}
+        <button type="submit" className={startHref ? s.link : s.primary} disabled={busy}>{busy ? 'Sending' : DOOR_WORDS.send}</button>
+      </form>
+    </div>
   )
 }
