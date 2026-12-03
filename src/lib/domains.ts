@@ -364,6 +364,8 @@ export const DOMAINS: Domain[] = [
       'lib/positioning', 'lib/site-voice', 'lib/public-site', 'lib/distribution',
       // The public-page drawings the founder approves before a page is built.
       'prototypes/',
+      // Photographs of public pages at phone width, taken before a page is called built.
+      'docs/screens/',
       'app/page', 'app/site', 'app/c', 'app/api/c',
       // The census as a door: what you get, what you send, the template
       // to download, the agreement to read, the form, and the
