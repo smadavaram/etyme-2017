@@ -269,7 +269,7 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
           intro:
             'An agent needs five parts around it to be useful. ' +
             'Reading: it takes in what is in front of it. Deciding: it works out what to do next. ' +
-            'Acting: it does the step through software. Learning: it keeps notes on what worked. ' +
+            'Acting: it does the step through software. Remembering: it keeps notes on what worked. The model itself does not change. ' +
             'Passing on: it tells the next person what they need to know. ' +
             'A new worker uses the same five parts on a first shift.',
           introduces: ['five parts'],
@@ -281,7 +281,7 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
               '  Reading      Nia sees the scarf on the counter\n' +
               '  Deciding     it goes in the lost and found box\n' +
               '  Acting       she writes it in the lost and found book\n' +
-              '  Learning     most things are picked up the next day\n' +
+              '  Remembering  most things are picked up the next day\n' +
               '  Passing on   she tells the morning cashier',
           },
           tryIt: {
@@ -291,14 +291,14 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
               { kind: 'contains', value: 'reading', says: 'It starts with reading.' },
               { kind: 'contains', value: 'deciding', says: 'It has deciding.' },
               { kind: 'contains', value: 'acting', says: 'It has acting.' },
-              { kind: 'contains', value: 'learning', says: 'It has learning.' },
+              { kind: 'contains', value: 'remembering', says: 'It has remembering.' },
               { kind: 'contains', value: 'passing on', says: 'It ends with passing on.' },
             ],
-            expected: 'Yes: reading, deciding, acting, learning, passing on.',
+            expected: 'Yes: reading, deciding, acting, remembering, passing on.',
           },
           exercise: {
             question: 'Nia tells the morning cashier about the scarf. Which part is that?',
-            choices: ['Reading', 'Learning', 'Passing on'],
+            choices: ['Reading', 'Remembering', 'Passing on'],
             correctIndex: 2,
             reason: 'Telling the next person what they need to know is passing on.',
           },
@@ -728,7 +728,7 @@ export const ENTRY_SIMPLE_TRY_SAMPLES: Record<string, { right: string; wrong: st
   'entry-1-1-4': { right: 'software', wrong: 'model' },
   'entry-1-1-5': { right: 'Every night Nia wipes down the till counter.', wrong: 'Nia helps customers.' },
   'entry-1-1-6': { right: 'An agent does the steps of a small job for Nia.', wrong: 'An agent is friendly.' },
-  'entry-1-2-1': { right: 'reading, deciding, acting, learning, passing on', wrong: 'reading, deciding' },
+  'entry-1-2-1': { right: 'reading, deciding, acting, remembering, passing on', wrong: 'reading, deciding' },
   'entry-1-2-2': { right: 'We have bags: the stock list says 3 boxes.', wrong: 'We probably have bags.' },
   'entry-1-2-3': { right: 'Milo, may I swap Nia and Sam on Saturday? Say yes to go ahead.', wrong: 'Swapped the shift.' },
   'entry-1-2-4': { right: 'When the parts are separate and run at the same time.', wrong: 'More agents are always better.' },

@@ -117,7 +117,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             question: 'A reply is wrong, but the model read its chunks well. Where do you look first?',
             choices: ['At the model', 'At how the guide was cut and what the lookup found', 'At Nia'],
             correctIndex: 1,
-            reason: 'Most wrong replies like this start before the model, in the cut or the lookup.',
+            reason: 'Many wrong replies like this start before the model, in the cut or the lookup.',
           },
         }),
         lesson({
@@ -153,7 +153,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             question: 'What does a fact map do?',
             choices: ['Decides the answer by itself', 'Stores facts and the links between them', 'Counts the shelves'],
             correctIndex: 1,
-            reason: 'It holds the links, and the helper follows them to join facts.',
+            reason: 'It holds the facts and the links between them, and the helper follows the links to join facts.',
           },
         }),
         lesson({
@@ -674,7 +674,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             'The next step is testing, on purpose, for what it should not do. ' +
             'A prompt injection is a trick message, written to make the model ignore its instructions. ' +
             'It can sit in a question, or hide in a supplier’s note the helper reads. ' +
-            'It fails here because the model only proposes, and code checks every act.',
+            'It fails here because the model only proposes, and code checks every act, though code stops a harmful act, not a harmful reply.',
           introduces: ['prompt injection'],
           uses: ['model', 'agent', 'rule'],
           example: {

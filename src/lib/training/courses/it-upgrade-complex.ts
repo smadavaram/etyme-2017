@@ -86,7 +86,7 @@ export const IT_UPGRADE_COMPLEX: Level = {
             'Before retrieval, each paper is cut into short pieces, and each piece is a chunk. ' +
             'A careless cut can put a rule in one chunk and its exception in the next. ' +
             'Then the helper answers from half the rule. ' +
-            'Most wrong answers like this happen before the model reads anything. ' +
+            'Many wrong answers like this happen before the model reads anything. ' +
             'So check the lookup first: was the page loaded, current, cut whole, found and passed in?',
           introduces: ['chunk'],
           uses: ['retrieval', 'rule', 'model'],
@@ -113,7 +113,7 @@ export const IT_UPGRADE_COMPLEX: Level = {
             question: 'The helper gives a wrong answer. Where do you look first?',
             choices: ['At a bigger model', 'At the lookup: what was found and passed in', 'At the staff who asked'],
             correctIndex: 1,
-            reason: 'Most of these failures happen before the model reads anything, so the lookup is checked first.',
+            reason: 'Many of these failures happen before the model reads anything, so the lookup is checked first.',
           },
         }),
         lesson({
@@ -374,7 +374,7 @@ export const IT_UPGRADE_COMPLEX: Level = {
           key: 'it-3-8-3',
           title: 'A small add-on, not a new model',
           intro:
-            'Fine-tuning a whole model needs many copies of it held at once. ' +
+            'Fine-tuning a whole model holds its weights, the changes worked out for each, and the optimizer’s notes, several times the memory needed to run it. ' +
             'An adapter is a small add-on, taught on top of a model that stays frozen. ' +
             'One base model can carry several adapters, swapped for each job. ' +
             'Making an adapter bigger “to be safe” is a mistake, so test the size you need. ' +
@@ -690,7 +690,7 @@ export const IT_UPGRADE_COMPLEX: Level = {
           key: 'it-3-9-4',
           title: 'Why good pilots stall',
           intro:
-            'Pilots often look good, then stall, and the model is rarely why. ' +
+            'Pilots often look good, then stall, and in practitioners’ experience the model is rarely why, though nobody has counted it. ' +
             'At Maple Mart, the till counts milk in cartons and the stock sheet counts it in cases. ' +
             'One word with two meanings gives confident wrong answers. ' +
             'A shared definition fixes it: one meaning, one owner, written down. ' +

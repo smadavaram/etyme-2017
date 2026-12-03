@@ -203,6 +203,7 @@ export const KIDS_MEDIUM: Level = {
               'Maple Mart: name tags for Ayla’s class, from the order agent\n' +
               '  first send    ticket T-25   maker makes 25 tags\n' +
               '  second send   ticket T-25   maker: done before, skip\n\n' +
+              'The maker made the tags, but its answer was lost on the way back.\n' +
               'No answer came, so the program sent the order agent’s request again.\n' +
               'One ticket, so 25 tags arrive, not 50.',
           },
@@ -373,7 +374,7 @@ export const KIDS_MEDIUM: Level = {
             'Every tool note an agent loads sits in its context window, even the unused ones. ' +
             'When an agent loads too many notes, it is harder to find the one it needs. ' +
             'With too many notes, the agent slows down and picks wrong more often. ' +
-            'People call this context rot. ' +
+            'Working worse as the window fills is called context rot, and too many notes is one cause. ' +
             'The fix is to load only the notes today’s job uses.',
           introduces: ['context rot'],
           uses: ['context window', 'agent'],
@@ -399,7 +400,7 @@ export const KIDS_MEDIUM: Level = {
             question: 'Which sign shows context rot?',
             choices: ['The agent gets slower and makes more mistakes as more notes are loaded', 'The screen turns brown', 'The shelf gets more boxes'],
             correctIndex: 0,
-            reason: 'Context rot is the drop in how well an agent works when its window holds too many notes.',
+            reason: 'Context rot is an agent working worse as its window fills, and too many notes is one cause.',
           },
         }),
         lesson({
@@ -554,7 +555,8 @@ export const KIDS_MEDIUM: Level = {
           intro:
             'Each time an agent needs a model, it sends its ask to one program called an AI gateway. ' +
             'First it checks the caller and today’s budget, the amount it may still use. ' +
-            'It hides private details, chooses a model that works, and saves a receipt, a record of the ask. ' +
+            'It hides private details, like the children’s names, so no model ever sees them. ' +
+            'It chooses a model that works, and saves a receipt, a record of the ask. ' +
             'If a model does not answer, the gateway tries another one.',
           introduces: ['AI gateway'],
           uses: ['agent', 'model'],

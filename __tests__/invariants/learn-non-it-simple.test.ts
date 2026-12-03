@@ -106,7 +106,7 @@ describe('Non-IT, the Simple level: one new idea a step', () => {
   it('the level teaches the first module’s ideas: an agent works in a loop, five parts, one agent first, memory is built, and the window has a limit', () => {
     const intro = (t: string) => lessons.find((x) => x.introduces[0] === t)!.intro
     expect(intro('agent')).toMatch(/picks a step.*reads what happened.*picks again/)
-    expect(intro('five parts')).toMatch(/Reading.*Deciding.*Acting.*Learning.*Passing on/)
+    expect(intro('five parts')).toMatch(/Reading.*Deciding.*Acting.*Remembering.*Passing on/)
     expect(intro('multi-agent')).toMatch(/^Start with one agent/)
     expect(intro('memory')).toMatch(/does not happen by itself/)
     expect(intro('context window')).toMatch(/budget/)

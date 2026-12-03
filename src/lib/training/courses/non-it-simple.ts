@@ -274,7 +274,7 @@ export const NON_IT_SIMPLE: Level = {
           intro:
             'An agent needs five parts around it to be useful. ' +
             'Reading: it takes in what is in front of it. Deciding: it works out what to do next. ' +
-            'Acting: it does the step through software. Learning: it keeps notes on what worked. ' +
+            'Acting: it does the step through software. Remembering: it keeps notes on what worked. The model itself does not change. ' +
             'Passing on: it tells the next person what they need to know. ' +
             'A careful worker uses the same five parts in any job.',
           introduces: ['five parts'],
@@ -286,7 +286,7 @@ export const NON_IT_SIMPLE: Level = {
               '  Reading      Grace sees water under the salad stand\n' +
               '  Deciding     it is a leak, not a spill\n' +
               '  Acting       she puts out the wet floor sign and shuts the water off\n' +
-              '  Learning     the pipe leaks when the water is turned up high\n' +
+              '  Remembering  the pipe leaks when the water is turned up high\n' +
               '  Passing on   she tells the evening team',
           },
           tryIt: {
@@ -296,16 +296,16 @@ export const NON_IT_SIMPLE: Level = {
               { kind: 'contains', value: 'reading', says: 'It starts with reading.' },
               { kind: 'contains', value: 'deciding', says: 'It has deciding.' },
               { kind: 'contains', value: 'acting', says: 'It has acting.' },
-              { kind: 'contains', value: 'learning', says: 'It has learning.' },
+              { kind: 'contains', value: 'remembering', says: 'It has remembering.' },
               { kind: 'contains', value: 'passing on', says: 'It ends with passing on.' },
             ],
-            expected: 'Yes: reading, deciding, acting, learning, passing on.',
+            expected: 'Yes: reading, deciding, acting, remembering, passing on.',
           },
           exercise: {
             question: 'Grace notes that the pipe leaks when the water is turned up high. Which part is that?',
-            choices: ['Reading', 'Learning', 'Passing on'],
+            choices: ['Reading', 'Remembering', 'Passing on'],
             correctIndex: 1,
-            reason: 'Keeping a note of what worked, or what went wrong, is learning.',
+            reason: 'Keeping a note of what worked, or what went wrong, is remembering.',
           },
         }),
         lesson({
@@ -734,7 +734,7 @@ export const NON_IT_SIMPLE_TRY_SAMPLES: Record<string, { right: string; wrong: s
   'nonit-1-1-4': { right: 'software', wrong: 'model' },
   'nonit-1-1-5': { right: 'Every morning Grace checks the fridge thermometers.', wrong: 'Grace sells fruit.' },
   'nonit-1-1-6': { right: 'An agent does the steps of a small job for Grace.', wrong: 'An agent is helpful.' },
-  'nonit-1-2-1': { right: 'reading, deciding, acting, learning, passing on', wrong: 'reading, acting' },
+  'nonit-1-2-1': { right: 'reading, deciding, acting, remembering, passing on', wrong: 'reading, acting' },
   'nonit-1-2-2': { right: 'The fridge read 3 degrees at 7 am.', wrong: 'The fridge is probably fine.' },
   'nonit-1-2-3': { right: 'Milo, may the soft pears go to the food bank? Say yes to go ahead.', wrong: 'Threw the pears out.' },
   'nonit-1-2-4': { right: 'When the parts are separate and run at the same time.', wrong: 'More agents are always better.' },

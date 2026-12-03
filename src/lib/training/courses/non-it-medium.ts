@@ -383,7 +383,8 @@ export const NON_IT_MEDIUM: Level = {
             'Grace knows a walk-in packed to the door goes bad faster, because the cold air cannot move. ' +
             'Tool tags fill the context window the same way, before the agent even reads the task. ' +
             'With dozens loaded, it still works, but slowly and with more mistakes. ' +
-            'That slow decline is context rot, and the fix is loading only the tools this job uses.',
+            'Context rot is that slow decline as the context window fills, whatever fills it. ' +
+            'Too many tools is one cause, and the fix here is loading only the tools this job uses.',
           introduces: ['context rot'],
           uses: ['tool description', 'context window', 'agent'],
           example: {
@@ -409,7 +410,7 @@ export const NON_IT_MEDIUM: Level = {
             question: 'Milo plans to join every new server to every agent, just in case. What will Grace see?',
             choices: ['Faster answers', 'Slower answers and more wrong tools', 'No change at all'],
             correctIndex: 1,
-            reason: 'Each extra tag takes room before the task is read, which is how context rot sets in.',
+            reason: 'Each extra tag fills the window before the task is read, and a fuller window is how context rot sets in.',
           },
         }),
         lesson({

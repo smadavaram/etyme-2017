@@ -67,7 +67,7 @@ export const NON_IT_COMPLEX: Level = {
               'Lookup in Grace’s produce binder\n' +
               '  found: care sheet, sweet corn\n' +
               '  Keep at 32 to 34 degrees, husks on, sell within 3 days.\n\n' +
-              'The answer repeats the care sheet, word for word.',
+              'The model writes the answer in its own words, from the care sheet it was given.',
           },
           tryIt: {
             prompt: 'A clerk asks how long peaches sit out to ripen. Which care sheet should the lookup find? Type its name.',
@@ -164,7 +164,7 @@ export const NON_IT_COMPLEX: Level = {
             'A clerk asks: “Can we have local strawberries on the shelf for the July cookout?” ' +
             'No chunk holds that answer, because it joins three facts from three places. ' +
             'A fact map keeps facts and the links between them, so the binder agent can follow one link to the next. ' +
-            'The map only holds the links, and one wrong link spoils every answer that follows it.',
+            'The map holds the facts and the links between them, and one wrong link spoils every answer that follows it.',
           introduces: ['fact map'],
           uses: ['chunk', 'agent'],
           example: {

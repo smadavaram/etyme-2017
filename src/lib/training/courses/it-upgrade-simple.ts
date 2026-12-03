@@ -274,9 +274,11 @@ export const IT_UPGRADE_SIMPLE: Level = {
           intro:
             'An agent needs five parts around it to be useful. ' +
             'Reading: it takes in what is in front of it. Deciding: it works out what to do next. ' +
-            'Acting: it does the step through software. Learning: it keeps notes on what worked. ' +
+            'Acting: it does the step through software. Remembering: it keeps notes on what worked. The model itself does not change. ' +
             'Passing on: it hands the work or the news to the next person. ' +
-            'Diagrams often draw them as the model, its tools, saved notes, a loop that runs it, and what it is allowed to do.',
+            'Diagrams draw it this way: the model does the reading and deciding, its tools do the acting, and saved notes are the remembering. ' +
+            'A loop runs the steps and hands the work on. ' +
+            'Limits on what it is allowed to do are not a sixth part: they sit across all five.',
           introduces: ['five parts'],
           uses: ['agent', 'model'],
           example: {
@@ -286,7 +288,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
               '  reading      the stock sheet\n' +
               '  deciding     what to order\n' +
               '  acting       places the order\n' +
-              '  learning     notes that eggs ran out early\n' +
+              '  remembering  notes that eggs ran out early\n' +
               '  passing on   tells Milo what it ordered',
           },
           tryIt: {
@@ -296,16 +298,16 @@ export const IT_UPGRADE_SIMPLE: Level = {
               { kind: 'contains', value: 'reading', says: 'It names reading.' },
               { kind: 'contains', value: 'deciding', says: 'It names deciding.' },
               { kind: 'contains', value: 'acting', says: 'It names acting.' },
-              { kind: 'contains', value: 'learning', says: 'It names learning.' },
+              { kind: 'contains', value: 'remembering', says: 'It names remembering.' },
               { kind: 'contains', value: 'passing', says: 'It names passing on.' },
             ],
-            expected: 'Yes: reading, deciding, acting, learning and passing on.',
+            expected: 'Yes: reading, deciding, acting, remembering and passing on.',
           },
           exercise: {
             question: 'Milo’s agent orders the same bread twice, because it kept no note of the first order. Which part is weak?',
-            choices: ['Reading', 'Learning', 'Passing on'],
+            choices: ['Reading', 'Remembering', 'Passing on'],
             correctIndex: 1,
-            reason: 'Learning keeps notes of what it did, so it does not repeat a step.',
+            reason: 'Remembering keeps notes of what it did, so it does not repeat a step.',
           },
         }),
         lesson({
@@ -431,7 +433,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
             'A skill is one job the agent knows how to do well, written down as steps. ' +
             'Think of a recipe card: one card, one dish, the same steps each time. ' +
             'More skills mean more jobs the agent can do. ' +
-            'This is what learning means here: the agent keeps notes and saved steps while it works. ' +
+            'This is not learning: the agent keeps notes and saved steps while it works. ' +
             'The model itself is not changed or trained again.',
           introduces: ['skill'],
           uses: ['agent', 'model'],
@@ -754,7 +756,7 @@ export const SIMPLE_TRY_SAMPLES: Record<string, { right: string; wrong: string }
   'it-1-1-4': { right: 'software', wrong: 'model' },
   'it-1-1-5': { right: 'Every night Milo counts the cash in the till.', wrong: 'Milo talks to customers.' },
   'it-1-1-6': { right: 'An agent does the steps of a small job for Milo.', wrong: 'An agent is nice.' },
-  'it-1-2-1': { right: 'reading, deciding, acting, learning, passing on', wrong: 'reading, deciding, acting' },
+  'it-1-2-1': { right: 'reading, deciding, acting, remembering, passing on', wrong: 'reading, deciding, acting' },
   'it-1-2-2': { right: 'Apples are low: the stock sheet says 12 left.', wrong: 'Apples are probably fine.' },
   'it-1-2-3': { right: 'Milo, may I pay the dairy for 40 cartons? Say yes to go ahead.', wrong: 'Paid the dairy.' },
   'it-1-2-4': { right: 'The parts can run at the same time.', wrong: 'More agents are always better.' },

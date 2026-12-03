@@ -357,7 +357,8 @@ export const IT_UPGRADE_MEDIUM: Level = {
             'Milo connects six servers to his order agent, with sixty tools between them. ' +
             'At start, the agent loads every tool description before it reads the task. ' +
             'It still works, but it is slower, spends more and picks the wrong tool more often. ' +
-            'That slow loss of sharpness is context rot.',
+            'Context rot is that loss of sharpness as the context grows longer, whatever fills it. ' +
+            'Too many tools is one cause.',
           introduces: ['context rot'],
           uses: ['agent', 'tool description'],
           example: {

@@ -287,7 +287,7 @@ export const KIDS_SIMPLE: Level = {
             'Reading: it looks at what is going on. ' +
             'Deciding: it chooses what to try. ' +
             'Acting: it carries out that step. ' +
-            'Learning: it writes a note about how it went. ' +
+            'Remembering: it writes a note about how it went. ' +
             'Passing on: it lets others know. ' +
             'You use the same five parts when you do a task well.',
           introduces: ['five parts'],
@@ -299,7 +299,7 @@ export const KIDS_SIMPLE: Level = {
               '  Reading      Ayla sees the poster on the floor\n' +
               '  Deciding     the tape came loose\n' +
               '  Acting       she puts it back with new tape\n' +
-              '  Learning     tape holds better on the wall than the glass\n' +
+              '  Remembering  tape holds better on the wall than the glass\n' +
               '  Passing on   she tells Milo where the poster is now',
           },
           tryIt: {
@@ -309,16 +309,16 @@ export const KIDS_SIMPLE: Level = {
               { kind: 'contains', value: 'reading', says: 'It starts with reading.' },
               { kind: 'contains', value: 'deciding', says: 'It has deciding.' },
               { kind: 'contains', value: 'acting', says: 'It has acting.' },
-              { kind: 'contains', value: 'learning', says: 'It has learning.' },
+              { kind: 'contains', value: 'remembering', says: 'It has remembering.' },
               { kind: 'contains', value: 'passing on', says: 'It ends with passing on.' },
             ],
-            expected: 'Yes: reading, deciding, acting, learning, passing on.',
+            expected: 'Yes: reading, deciding, acting, remembering, passing on.',
           },
           exercise: {
             question: 'Ayla notes that tape holds better on the wall. Which part is that?',
-            choices: ['Reading', 'Learning', 'Passing on'],
+            choices: ['Reading', 'Remembering', 'Passing on'],
             correctIndex: 1,
-            reason: 'Keeping a note of what worked is learning.',
+            reason: 'Keeping a note of what worked is remembering.',
           },
         }),
         lesson({
@@ -721,7 +721,7 @@ export const KIDS_SIMPLE_TRY_SAMPLES: Record<string, { right: string; wrong: str
   'kids-1-1-4': { right: 'software', wrong: 'model' },
   'kids-1-1-5': { right: 'Every morning the class hangs up their coats.', wrong: 'We like art.' },
   'kids-1-1-6': { right: 'An agent does the steps of a small job.', wrong: 'An agent is nice.' },
-  'kids-1-2-1': { right: 'reading, deciding, acting, learning, passing on', wrong: 'reading, acting' },
+  'kids-1-2-1': { right: 'reading, deciding, acting, remembering, passing on', wrong: 'reading, acting' },
   'kids-1-2-2': { right: 'The shelf list says 30 packets.', wrong: 'There are lots of packets.' },
   'kids-1-2-3': { right: 'Milo, may the order agent order 40 packets? Please say yes or no.', wrong: 'Ordered the packets.' },
   'kids-1-2-4': { right: 'When the job splits into parts that can run at once.', wrong: 'More agents are always better.' },

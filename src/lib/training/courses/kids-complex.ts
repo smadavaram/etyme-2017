@@ -183,7 +183,7 @@ export const KIDS_COMPLEX: Level = {
               '  garden maker   --delivers on-->  Mondays\n' +
               '  science fair   --is on-->        Friday\n\n' +
               'Monday comes before Friday, so a Monday delivery is in time.\n' +
-              'The answer: yes, if they are ordered by Monday.',
+              'The answer: yes, if the order is in before Monday’s delivery.',
           },
           tryIt: {
             prompt: 'Write one link: magnets are made by the toy maker. Write it as item --made by--> maker.',
@@ -428,7 +428,7 @@ export const KIDS_COMPLEX: Level = {
           intro:
             'The order agent plans which kits to buy for the fair. ' +
             'Ayla scores each plan with one point for each day no shelf is empty. ' +
-            'The order agent learns to plan far too many kits, and its score goes up. ' +
+            'The order agent plans far too many kits, because that scores best, and its score goes up. ' +
             'When the score goes up and the plan gets worse, that is a score trick. ' +
             'With several counted parts, a bad result on one part still shows in the total.',
           introduces: ['score trick'],
@@ -444,7 +444,7 @@ export const KIDS_COMPLEX: Level = {
               'Held in code, so no score can move it: more than 8 boxes needs Milo to say yes.',
           },
           tryIt: {
-            prompt: 'Score A counts only days with no empty shelf. What will the order agent learn to plan?',
+            prompt: 'Score A counts only days with no empty shelf. What plan will score best?',
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['too many', 'more', 'extra', 'lots', 'a lot'], says: 'It says the plan has too many kits.' },
@@ -466,7 +466,7 @@ export const KIDS_COMPLEX: Level = {
             'A computer has a main chip that does a few hard steps, each after the last. ' +
             'It can also have a graphics chip, first made to draw pictures on a screen. ' +
             'It can do thousands of small sums all at one time. ' +
-            'Running a model means millions of small sums, which is why models use graphics chips. ' +
+            'Running a model means billions of small sums for each word, so models use graphics chips. ' +
             'The main chip does the jobs around the model, one by one.',
           introduces: ['graphics chip'],
           uses: ['model', 'agent'],

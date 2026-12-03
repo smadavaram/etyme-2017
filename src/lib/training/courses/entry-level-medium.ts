@@ -374,7 +374,8 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
           intro:
             'Every tool description takes room in the context window, before the job is even read. ' +
             'With dozens loaded, the helper still works, but slower and less sharp. ' +
-            'That slow decline is called context rot. ' +
+            'Context rot is the drop in how well a model works as its context grows longer. ' +
+            'Too many tools is one cause of it. ' +
             'More choices also mean more wrong choices.',
           introduces: ['context rot'],
           uses: ['tool description', 'context window', 'connection server'],
@@ -572,7 +573,8 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
           key: 'entry-2-6-4',
           title: 'One door for every model call',
           intro:
-            'Every agent decision is a call to a model, and at Maple Mart they add up. ' +
+            'Every judgment an agent makes is a call to a model, and at Maple Mart they add up. ' +
+            'A check written in code decides without one. ' +
             'An AI gateway is one shared door that every call goes through. ' +
             'It checks who is asking and how much budget is left, picks the model, and keeps a receipt. ' +
             'It can switch to another model provider when one is down, and hide a card number first.',

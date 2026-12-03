@@ -101,7 +101,7 @@ describe('Kids / student, the Simple level: one new idea a step', () => {
   it('the level teaches the first module’s ideas: an agent works in a loop, five parts, one agent first, memory is built, and the window has a limit', () => {
     const intro = (t: string) => lessons.find((x) => x.introduces[0] === t)!.intro
     expect(intro('agent')).toMatch(/picks a step.*reads what happened.*picks another step/)
-    expect(intro('five parts')).toMatch(/Reading.*Deciding.*Acting.*Learning.*Passing on/)
+    expect(intro('five parts')).toMatch(/Reading.*Deciding.*Acting.*Remembering.*Passing on/)
     expect(intro('multi-agent')).toMatch(/^Start with one agent/)
     expect(intro('memory')).toMatch(/does not happen by itself/)
     expect(intro('context window')).toMatch(/budget/)
@@ -186,7 +186,7 @@ describe('Kids / student, the Simple level: the words and our own examples', () 
       'a helper that does not just answer, because it does steps for you',
       'a skill is one job the agent knows how to do well, written down as steps',
       'step by step toward a goal', 'checking as you go',
-      'the only agent that places orders', 'and only counts', 'reading, deciding, acting, learning, passing on',
+      'the only agent that places orders', 'and only counts', 'reading, deciding, acting, remembering, passing on',
     ]
     const flat = (s: string) => AGREED.reduce((t, a) => t.split(a).join('\u0001'), s.toLowerCase().replace(/\s+/g, ' '))
     const theirText = others.map((t) => wordsOf(t).split('\n').map(flat).join('\u0000')).join('\u0000')
