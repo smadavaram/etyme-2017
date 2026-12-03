@@ -1,0 +1,44 @@
+<!doctype html>
+<!--
+  Item 0, step 1 (Sharath's public-pages pass, 2026-12-02; Pax's rulings).
+  The one public grid, derived from the LOCKED home hero, drawn before it is built.
+
+  Container: max 1152px (max-w-6xl), centered. Gutters: 16px under 640, 24px from 640.
+  Section rhythm: one scale, 4px steps; every section pads 44px top and bottom on a
+  phone and 64px from 640 (py-11 / sm:py-16), the hero's own band below the stats.
+  Type: eyebrow 13px bold caps; heading 30px / 40px from 640, serif (the hero's H2);
+  lead 17.5px, max 720px. CTA: one filled pill (the hero's Start free) per section,
+  every other action a plain underlined link, all starting on the container's left line.
+  Backgrounds alternate canvas / surface, with one ink band, all brand tokens.
+  Overlay: the twelve column lines of the container; every heading and CTA sits on line 0.
+-->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Item 0 grid prototype</title>
+<style>
+:root{--canvas:#F0EEE6;--surface:#FBFAF7;--raised:#FFFFFF;--ink:#1F1E1D;--muted:#6B6862;--rule:#E3DFD5;--action:#5228FF;--action-t:#4421D6}
+*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
+.wrap{max-width:1152px;margin:0 auto;padding:0 16px;position:relative}@media(min-width:640px){.wrap{padding:0 24px}}
+section{padding:44px 0}@media(min-width:640px){section{padding:64px 0}}
+.t-surface{background:var(--surface)}.t-ink{background:var(--ink);color:var(--canvas)}
+.eyebrow{margin:0 0 12px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--action-t)}
+.t-ink .eyebrow{color:rgba(240,238,230,.75)}
+h2{margin:0;font:600 30px/1.12 Georgia,serif;letter-spacing:-.01em}@media(min-width:640px){h2{font-size:40px}}
+.lead{max-width:720px;margin:14px 0 0;font-size:17.5px}
+.cta{margin-top:28px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.primary{display:inline-flex;min-height:44px;align-items:center;border-radius:999px;background:var(--action);color:#fff;padding:12px 24px;font-weight:600;text-decoration:none}
+.link{font-weight:600;color:var(--action-t);text-decoration:underline}.t-ink .link{color:var(--canvas)}
+.cards{margin-top:32px;display:grid;gap:18px}@media(min-width:860px){.cards{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--raised);border:1px solid var(--rule);border-radius:18px;padding:24px}
+.cols{position:absolute;inset:0 16px;display:grid;grid-template-columns:repeat(12,1fr);gap:18px;pointer-events:none}
+@media(min-width:640px){.cols{inset:0 24px}}.cols i{background:rgba(82,40,255,.06);border-left:1px solid rgba(82,40,255,.35)}
+</style></head><body>
+<section><div class="wrap"><div class="cols"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="eyebrow">Start where you sit</p><h2>Which one are you?</h2><p class="lead">Pick yours.</p>
+<div class="cards"><div class="card">Hiring manager</div><div class="card">Recruiter / supplier</div><div class="card">Program manager</div></div>
+<div class="cta"><a class="link" href="#">Get started</a></div></div></section>
+<section class="t-surface"><div class="wrap"><p class="eyebrow">Ask Etyme</p><h2>Ask a plain question. Get the record behind it.</h2><p class="lead">The sample sits here.</p><div class="cta"><a class="link" href="#">See it with your numbers</a></div></div></section>
+<section><div class="wrap"><p class="eyebrow">Learn AI · The course</p><h2>AI from Zero in 3 Hours. Free.</h2><div class="cta"><a class="primary" href="#">Start the course</a></div></div></section>
+<section class="t-ink"><div class="wrap"><p class="eyebrow">The guarantee</p><h2>You never pay for hours nobody signed.</h2><div class="cta"><a class="link" href="#">Get started</a></div></div></section>
+<section><div class="wrap"><p class="eyebrow">Founding firms</p><h2>Price</h2><p class="lead">Enterprise free for 60 days. No card, no contract.</p><div class="cta"><a class="primary" href="#">Claim a founding spot — Start free</a><a class="link" href="#">See the rate card</a></div></div></section>
+<section class="t-surface"><div class="wrap"><p class="eyebrow">Founding firms</p><h2>Start with your own contractors.</h2><div class="cta"><a class="primary" href="#">Start free</a><a class="link" href="#">support@etyme.com</a></div></div></section>
+</body></html>

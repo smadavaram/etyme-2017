@@ -78,6 +78,7 @@ import { settleTarget, AHEAD, BEHIND } from '@/lib/public-site/settle'
 import { EMBED_STEPS, embedStep } from '@/lib/sample-seat'
 import { STEP_PAGES } from '@/lib/public-site/docs/process'
 import { TOPICS } from '@/lib/public-site/docs/topics'
+import { CONTAINER as GRID_CONTAINER } from '@/lib/public-site/grid'
 
 /**
  * The home page as a reader meets it: the page's own question and
@@ -1578,7 +1579,7 @@ describe('The header reads as an enterprise product, not a job board', () => {
     // band is where a firm that has seen enough signs up, after the demo.
     // Since 2026-11-13 the one call is Start free (header, hero, last
     // call), and See it work scrolls to the demo in the page.
-    expect((PAGE.match(/href=\{START_FREE\.href\}/g) ?? []).length).toBeGreaterThanOrEqual(2)
+    expect((PAGE.match(/href=\{START_FREE\.href\}|href: START_FREE\.href|primary=\{START_FREE\}/g) ?? []).length).toBeGreaterThanOrEqual(2)
     expect(PAGE).toContain('<SiteHeader button={START_FREE} links={HOME_NAV} />')
     expect(PAGE).not.toContain('See it as the supplier')
     expect(PAGE).not.toContain('See it as the company')
@@ -1637,6 +1638,8 @@ describe('The home page is read on a phone', () => {
     expect(FRAME_SRC).toMatch(/max-w-6xl items-center gap-x-1 px-4/)
     for (const src of [CLOSE_SRC, FRAME_SRC]) {
       const containers = [...src.matchAll(/mx-auto max-w-[\w[\]-]+ ([^"]*)/g)].map((m) => m[1])
+      // Since Item 0 (2026-12-03) a container may be the one grid's, imported from lib/public-site/grid.
+      if (/\{CONTAINER\}|\$\{CONTAINER\}/.test(src)) containers.push(GRID_CONTAINER.replace(/^mx-auto max-w-\S+ /, ''))
       expect(containers.length).toBeGreaterThan(0)
       for (const c of containers) {
         expect(c, `a container with no phone gutter: ${c}`).toMatch(/px-4|px-6/)
@@ -1924,7 +1927,7 @@ const CEILING = 1250
 /** The source of one band, from its anchor to the next band's. */
 function band(id: string): string {
   const start = at(id)
-  const ends = ['<section', '<CloseBand', '<SiteFooter']
+  const ends = ['<section', '<PublicSection', '<CloseBand', '<SiteFooter']
     .map((tag) => PAGE.indexOf(tag, start + 1))
     .filter((i) => i > 0)
   return PAGE.slice(start, Math.min(...ends))
@@ -1937,7 +1940,7 @@ describe('The home page reads as a product page, and every band leads deeper', (
     expect(words, `${words} words between the header and the footer`).toBeLessThanOrEqual(CEILING)
     expect(words).toBeGreaterThan(300)
     expect(homeBodyLines().every((l) => homeLines().includes(l))).toBe(true)
-    const ids = [...PAGE.matchAll(/<(?:section|main)\s+id="([\w-]+)"/g)].map((m) => m[1])
+    const ids = [...PAGE.matchAll(/<(?:section|main|PublicSection)\s+id="([\w-]+)"/g)].map((m) => m[1])
     expect(ids).toEqual(['top', 'desks', 'ask', 'price', 'start'])
     expect(PAGE).not.toMatch(/<CloseBand|<SignUpBand|<LiveDemo|<WhyBelow|<CorvaneMapView|<SecurityLine/)
     for (const gone of ['problem', 'platform', 'specialist-teams', 'solutions', 'how-it-works', 'audit', 'close', 'gap', 'ways', 'join', 'steps', 'map', 'why', 'sign-up', 'doors']) {

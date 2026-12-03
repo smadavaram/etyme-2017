@@ -32,11 +32,17 @@ export interface LearnSectionProps {
   eyebrowStrong?: string
   /** What the caller adds under the call to action, inside the same section. */
   children?: ReactNode
+  /**
+   * On the one public grid (`./grid`): the stage starts on the container's
+   * left line instead of centering at 880px, and the heading and the action
+   * row carry the marks the alignment check measures. The home page sets it.
+   */
+  onGrid?: boolean
 }
 
 const REDUCED = '(prefers-reduced-motion: reduce)'
 
-export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEARN_WORDS.eyebrowStrong, children }: LearnSectionProps) {
+export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEARN_WORDS.eyebrowStrong, children, onGrid = false }: LearnSectionProps) {
   const root = useRef<HTMLElement>(null)
   const [started, setStarted] = useState(false)
   const [run, setRun] = useState(0)
@@ -76,9 +82,9 @@ export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEA
       <noscript>
         <style>{`.${s.tile},.${s.finale}{opacity:1;transform:none}.${s.fill}{width:100%}.${s.replay}{display:none}`}</style>
       </noscript>
-      <div key={run} className={`${s.stage} ${playing ? s.play : ''}`}>
+      <div key={run} className={`${s.stage} ${onGrid ? s.onGrid : ''} ${playing ? s.play : ''}`}>
         <p className={s.eyebrow}>{LEARN_WORDS.eyebrow} · <b>{eyebrowStrong}</b></p>
-        <Heading className={s.title}>{LEARN_WORDS.headline} <span className={s.free}>{LEARN_WORDS.free}</span></Heading>
+        <Heading className={s.title} data-grid-heading={onGrid ? '' : undefined}>{LEARN_WORDS.headline} <span className={s.free}>{LEARN_WORDS.free}</span></Heading>
         <p className={s.lede}>{LEARN_WORDS.lede}</p>
 
         <div className={s.track} aria-hidden="true"><div className={s.fill} /></div>
@@ -105,7 +111,7 @@ export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEA
         </div>
       </div>
 
-      <div className={s.controls}>
+      <div className={s.controls} data-grid-cta={onGrid ? '' : undefined}>
         <a className={s.cta} href={cta.href}>{cta.label}</a>
         {started && (
           <button type="button" className={s.replay} onClick={() => { setLit(0); setRun((r) => r + 1) }}>

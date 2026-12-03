@@ -101,7 +101,7 @@ export const DOOR_READY = 'Ready, not yet in use'
 export const PRICE = {
   kicker: 'Founding firms',
   heading: 'Price',
-  body: 'Free for the first five firms. Enterprise free for 60 days. No card, no contract — we set it up with you. Founding firms keep their terms when pricing starts. No cost for suppliers and contractors to join.',
+  body: 'Enterprise free for 60 days. No card, no contract — we set it up with you. Founding firms keep their terms when pricing starts. No cost for suppliers and contractors to join.',
   button: 'Claim a founding spot — Start free',
   rateCard: { t: 'See the rate card', href: '/pricing' },
   notHeading: "What Etyme doesn't do yet",
@@ -114,7 +114,7 @@ export const PRICE = {
 } as const
 
 export const START = {
-  kicker: 'Founding firms · 5 spots',
+  kicker: 'Founding firms',
   heading: 'Start with your own contractors.',
   lead: 'Tell us the shape of your firm. We set up your tenant with you — your suppliers, your rates, your door — on your real contractors, not a demo.',
   points: [

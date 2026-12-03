@@ -4,6 +4,7 @@ import { SkeletonFooter } from '@/lib/public-site/skeleton'
 import { homeSample } from '@/lib/public-site/home-sample'
 import { HomeAsk, RoleLink } from '@/lib/public-site/home-ask'
 import { LiveHomeLearnAI } from '@/lib/public-site/home-learnai-live'
+import { PublicSection } from '@/lib/public-site/public-section'
 import { DOOR_SOON, DOOR_READY,
   HOME_TITLE, HOME_BADGE, HOME_NAV, START_FREE, HERO, ROLES, ASK, GUARANTEE, FEATURES, PRICE, START, SAMPLE_NOTE,
 } from '@/lib/public-site/home-page-words'
@@ -33,25 +34,9 @@ const SAMPLE = homeSample()
 
 const GELASIO = { fontFamily: 'var(--font-gelasio), Georgia, serif' } as const
 const WRAP = 'mx-auto max-w-6xl px-4 sm:px-6'
-const H2 = 'text-[30px] font-semibold leading-[1.12] tracking-[-0.01em] sm:text-[40px]'
-const KICKER = 'mb-3 text-[13px] font-bold uppercase tracking-[0.12em] text-etyme-action-press'
 const PRIMARY = 'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-etyme-action px-6 py-3 text-[16px] font-semibold text-white shadow-[0_6px_20px_rgba(82,40,255,.22)] hover:opacity-90'
 const SECONDARY = 'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-etyme-rule px-6 py-3 text-[16px] font-semibold text-etyme-ink hover:border-etyme-ink'
 const CARD = 'rounded-[18px] border border-etyme-rule bg-etyme-raised'
-
-/**
- * A section's way on to sign-up, as a plain link. One filled action per
- * view (Pax, 2026-12-02, Phase 5 ruling a): the header's Start free and the
- * price section's are the filled ones; a section's own call is a link.
- */
-function Cta({ label, line, onInk = false }: { label: string; line: string; onInk?: boolean }) {
-  return (
-    <div className="mt-7 flex flex-wrap items-center gap-4">
-      <a href={START_FREE.href} className={`inline-flex min-h-11 items-center text-[16px] font-semibold underline underline-offset-4 hover:opacity-90 ${onInk ? 'text-etyme-canvas' : 'text-etyme-action-press'}`}>{label}</a>
-      <p className={`text-[15px] ${onInk ? 'text-etyme-canvas/75' : 'text-etyme-muted'}`}>{line}</p>
-    </div>
-  )
-}
 
 const ROLE_ICONS = [
   <path key="a" d="M20 6 9 17l-5-5" />,
@@ -93,131 +78,90 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Roles */}
-        <section id="desks" className="scroll-mt-20 py-11 sm:py-16">
-          <div className={WRAP}>
-            <div className="max-w-[720px]">
-              <p className={KICKER}>{ROLES.kicker}</p>
-              <h2 className={H2} style={GELASIO}>{ROLES.heading}</h2>
-              <p className="mt-3.5 text-[17.5px] text-etyme-ink/85">{ROLES.lead}</p>
-            </div>
-            <div className="mt-8 grid gap-[18px] min-[860px]:grid-cols-3">
-              {ROLES.cards.map((c, i) => (
-                <article key={c.h} className={`flex flex-col px-6 py-[26px] ${CARD}`}>
-                  <div className="mb-3.5 flex items-center gap-3">
-                    <div aria-hidden="true" className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-etyme-action/10 text-etyme-action-press">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ROLE_ICONS[i]}</svg>
-                    </div>
-                    <h3 className="text-[21px] font-semibold" style={GELASIO}>{c.h}</h3>
+        {/* Below the hero, every section is one block on the one public grid
+            (Item 0, Pax's rulings of 2026-12-02; lib/public-site/grid): the
+            hero's container, one padding, the hero's heading and CTA, one filled
+            primary per section, and backgrounds that alternate brand tokens. */}
+        <PublicSection id="desks" tone="surface" eyebrow={ROLES.kicker} heading={ROLES.heading} lead={ROLES.lead}
+          links={[{ t: ROLES.cta, href: START_FREE.href }]} note={ROLES.ctaLine}>
+          <div className="mt-8 grid gap-[18px] min-[860px]:grid-cols-3">
+            {ROLES.cards.map((c, i) => (
+              <article key={c.h} className={`flex flex-col px-6 py-6 ${CARD}`}>
+                <div className="mb-3 flex items-center gap-3">
+                  <div aria-hidden="true" className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-etyme-action/10 text-etyme-action-press">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ROLE_ICONS[i]}</svg>
                   </div>
-                  <p className="flex-1 text-[16px] text-etyme-ink/85">{c.p}</p>
-                  <div><RoleLink label={ROLES.link} ask={c.ask} /></div>
-                </article>
-              ))}
-            </div>
-            <Cta label={ROLES.cta} line={ROLES.ctaLine} />
+                  <h3 className="text-[21px] font-semibold" style={GELASIO}>{c.h}</h3>
+                </div>
+                <p className="flex-1 text-[16px] text-etyme-ink/85">{c.p}</p>
+                <div><RoleLink label={ROLES.link} ask={c.ask} /></div>
+              </article>
+            ))}
           </div>
-        </section>
+        </PublicSection>
 
         {/* Ask Etyme: the question, the answer, then the same record in chat */}
-        <section id="ask" className="scroll-mt-20 pb-11 sm:pb-16">
-          <div className={WRAP}>
-            <div className="max-w-[720px]">
-              <p className={KICKER}>{ASK.kicker}</p>
-              <h2 className={H2} style={GELASIO}>{ASK.heading}</h2>
-              <p className="mt-3.5 text-[17.5px] text-etyme-ink/85">{ASK.lead}</p>
-            </div>
-            <HomeAsk sample={SAMPLE} />
-            {/* Then the same record where the firm already talks; a door not built, or built and not yet used, says so. */}
-            <h3 className="mt-10 text-[21px] font-semibold" style={GELASIO}>{ASK.doorsHeading}</h3>
-            <div className="mt-4 grid gap-[18px] min-[760px]:grid-cols-3">
-              {ASK.doors.map((d, i) => (
-                <div key={d.h} className={`flex items-center gap-3.5 p-[22px] ${CARD}`}>
-                  <div aria-hidden="true" className={`flex h-[46px] w-[46px] flex-none items-center justify-center rounded-xl text-[15px] font-bold text-white ${DOOR_COLORS[i]}`}>{d.mark}</div>
-                  <div className="min-w-0"><h4 className="text-[18px] font-bold">{d.h}{d.soon || d.ready ? <>{' '}<span className="ml-2 inline-block whitespace-nowrap align-middle rounded-full border border-etyme-rule px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-etyme-muted">{d.soon ? DOOR_SOON : DOOR_READY}</span></> : null}</h4><p className="mt-0.5 text-[14.5px] text-etyme-muted">{d.p}</p></div>
-                </div>
-              ))}
-            </div>
-            <p className="mt-5 max-w-[720px] text-[16.5px] text-etyme-ink/85">{ASK.doorsNote}</p>
-            <Cta label={ASK.cta} line={ASK.ctaLine} />
+        <PublicSection id="ask" eyebrow={ASK.kicker} heading={ASK.heading} lead={ASK.lead}
+          links={[{ t: ASK.cta, href: START_FREE.href }]} note={ASK.ctaLine}>
+          <HomeAsk sample={SAMPLE} />
+          {/* Then the same record where the firm already talks; a door not built, or built and not yet used, says so. */}
+          <h3 className="mt-8 text-[21px] font-semibold" style={GELASIO}>{ASK.doorsHeading}</h3>
+          <div className="mt-4 grid gap-[18px] min-[760px]:grid-cols-3">
+            {ASK.doors.map((d, i) => (
+              <div key={d.h} className={`flex items-center gap-3 p-6 ${CARD}`}>
+                <div aria-hidden="true" className={`flex h-11 w-11 flex-none items-center justify-center rounded-xl text-[15px] font-bold text-white ${DOOR_COLORS[i]}`}>{d.mark}</div>
+                <div className="min-w-0"><h4 className="text-[18px] font-bold">{d.h}{d.soon || d.ready ? <>{' '}<span className="ml-2 inline-block whitespace-nowrap align-middle rounded-full border border-etyme-rule px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-etyme-muted">{d.soon ? DOOR_SOON : DOOR_READY}</span></> : null}</h4><p className="mt-0.5 text-[14.5px] text-etyme-muted">{d.p}</p></div>
+              </div>
+            ))}
           </div>
-        </section>
+          <p className="mt-6 max-w-[720px] text-[16.5px] text-etyme-ink/85">{ASK.doorsNote}</p>
+        </PublicSection>
 
         {/* LearnAI: the free course, the page's lead offer, right after Ask Etyme (Sharath and Pax, 2026-12-02) */}
         <LiveHomeLearnAI />
 
-        {/* Guarantees, on the kit's ink */}
-        <section className="pb-2">
-          <div className={WRAP}>
-            <div className="rounded-[20px] bg-etyme-ink px-[22px] py-8 text-etyme-canvas sm:rounded-[28px] sm:px-10 sm:py-12">
-              <p className={`${KICKER} !text-etyme-canvas/75`}>{GUARANTEE.kicker}</p>
-              <h2 className="max-w-[640px] text-[30px] font-semibold leading-[1.12] sm:text-[44px]" style={GELASIO}>{GUARANTEE.heading}</h2>
-              <p className="mt-3.5 max-w-[620px] text-[17px] opacity-80">{GUARANTEE.sub}</p>
-              <ol className="mt-9 grid">
-                {GUARANTEE.items.map((t, i) => (
-                  <li key={t} className={`grid gap-1.5 py-[22px] sm:grid-cols-[64px_1fr] sm:gap-[18px] ${i > 0 ? 'border-t border-etyme-canvas/25' : 'pt-1.5'}`}>
-                    <span className="text-[30px] leading-[1.1] text-etyme-canvas/75" style={GELASIO}>{`0${i + 1}`}</span>
-                    <p className="max-w-[680px] text-[18px] leading-[1.6]">{t}</p>
-                  </li>
-                ))}
-              </ol>
-              <Cta label={GUARANTEE.cta} line={GUARANTEE.ctaLine} onInk />
-            </div>
-          </div>
-        </section>
+        {/* Guarantees, on the kit's ink: the one dark band */}
+        <PublicSection tone="ink" eyebrow={GUARANTEE.kicker} heading={GUARANTEE.heading} lead={GUARANTEE.sub}
+          links={[{ t: GUARANTEE.cta, href: START_FREE.href }]} note={GUARANTEE.ctaLine}>
+          <ol className="mt-8 grid">
+            {GUARANTEE.items.map((t, i) => (
+              <li key={t} className={`grid gap-1.5 py-6 sm:grid-cols-[64px_1fr] sm:gap-4 ${i > 0 ? 'border-t border-etyme-canvas/25' : ''}`}>
+                <span className="text-[30px] leading-[1.1] text-etyme-canvas/75" style={GELASIO}>{`0${i + 1}`}</span>
+                <p className="max-w-[680px] text-[18px] leading-[1.6]">{t}</p>
+              </li>
+            ))}
+          </ol>
+        </PublicSection>
 
-        {/* What is in it */}
-        <div className={`${WRAP} pt-11`}>
-          <p className={`${CARD} px-[26px] py-6 text-[17px] leading-[1.7] text-etyme-ink/85`}>
-            <strong className="font-semibold text-etyme-ink">{FEATURES.slice(0, 6)}</strong>{FEATURES.slice(6)}
-          </p>
-        </div>
-
-        {/* Price, and what Etyme does not do yet */}
-        <section id="price" className="scroll-mt-20 pb-11 sm:pb-16">
-          <div className={`${WRAP} grid gap-[18px] min-[820px]:grid-cols-[1.25fr_1fr]`}>
-            <div className="rounded-[18px] bg-etyme-action px-[30px] py-8 text-white">
-              <p className={`${KICKER} !text-white/80`}>{PRICE.kicker}</p>
-              <h2 className="mb-3.5 text-[34px] font-semibold leading-[1.12]" style={GELASIO}>{PRICE.heading}</h2>
-              <p className="text-[17.5px] leading-[1.65]">{PRICE.body}</p>
-              <a href={START_FREE.href} className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-etyme-action-press hover:opacity-90">{PRICE.button}</a>
-              <a href={PRICE.rateCard.href} className="mt-4 block text-[15.5px] font-semibold text-white underline underline-offset-4 hover:opacity-90">{PRICE.rateCard.t}</a>
-            </div>
-            <div className={`px-[30px] py-7 ${CARD}`}>
+        {/* Price, what is in it, and what Etyme does not do yet */}
+        <PublicSection id="price" eyebrow={PRICE.kicker} heading={PRICE.heading} lead={PRICE.body}
+          primary={{ t: PRICE.button, href: START_FREE.href }} links={[{ t: PRICE.rateCard.t, href: PRICE.rateCard.href }]}>
+          <div className="mt-8 grid gap-[18px] min-[820px]:grid-cols-2">
+            <p className={`${CARD} px-6 py-6 text-[17px] leading-[1.7] text-etyme-ink/85`}>
+              <strong className="font-semibold text-etyme-ink">{FEATURES.slice(0, 6)}</strong>{FEATURES.slice(6)}
+            </p>
+            <div className={`px-6 py-6 ${CARD}`}>
               <h3 className="mb-3 text-[20px] font-semibold" style={GELASIO}>{PRICE.notHeading}</h3>
               <ul className="list-disc pl-5 text-[15.5px] text-etyme-ink/85 marker:text-etyme-action">
-                {PRICE.not.map((n) => <li key={n.b} className="my-[7px]"><strong className="font-semibold text-etyme-ink">{n.b}</strong> {n.t}</li>)}
+                {PRICE.not.map((n) => <li key={n.b} className="my-2"><strong className="font-semibold text-etyme-ink">{n.b}</strong> {n.t}</li>)}
               </ul>
             </div>
           </div>
-        </section>
+        </PublicSection>
 
         {/* Start */}
-        <section id="start" className="scroll-mt-20 pb-11">
-          <div className={WRAP}>
-            <div className="grid gap-9 rounded-[22px] border border-etyme-rule bg-etyme-raised px-[22px] py-[26px] min-[860px]:grid-cols-[1fr_1.15fr] sm:p-[34px]">
-              <div>
-                <p className={KICKER}>{START.kicker}</p>
-                <h2 className="text-[28px] font-semibold leading-[1.12] sm:text-[38px]" style={GELASIO}>{START.heading}</h2>
-                <p className="mt-3.5 text-[16.5px] text-etyme-ink/85">{START.lead}</p>
-                <ul className="mt-5">
-                  {START.points.map((p) => (
-                    <li key={p} className="flex items-start gap-2.5 py-[7px] text-[15.5px] text-etyme-ink/85"><b aria-hidden="true" className="flex-none text-etyme-action-press">✓</b><span>{p}</span></li>
-                  ))}
-                </ul>
-              </div>
-              <div className="flex flex-col justify-center rounded-xl border border-etyme-rule bg-etyme-surface p-6">
-                <h3 className="text-[22px] font-semibold" style={GELASIO}>{START.panelHeading}</h3>
-                <p className="mt-2 text-[15.5px] text-etyme-ink/85">{START.panelLine}</p>
-                <a href={START_FREE.href} className={`${PRIMARY} mt-5 w-full`}>{START_FREE.t}</a>
-                <p className="mt-5 text-[15.5px]">
-                  {START.talkLead} <a href={`mailto:${START.address}`} className="inline-block py-2 font-semibold text-etyme-action-press underline underline-offset-4">{START.address}</a> {START.talkTail}
-                </p>
-              </div>
-            </div>
-            <p className="mt-6 text-[13px] leading-snug text-etyme-muted">{SAMPLE_NOTE}</p>
-          </div>
-        </section>
+        <PublicSection id="start" tone="surface" eyebrow={START.kicker} heading={START.heading} lead={START.lead}
+          primary={START_FREE}
+          note={<>{START.talkLead} <a href={`mailto:${START.address}`} className="inline-block py-2 font-semibold text-etyme-action-press underline underline-offset-4">{START.address}</a> {START.talkTail}</>}>
+          <h3 className="mt-8 text-[21px] font-semibold" style={GELASIO}>{START.panelHeading}</h3>
+          <p className="mt-2 max-w-[720px] text-[15.5px] text-etyme-ink/85">{START.panelLine}</p>
+          <ul className="mt-4 max-w-[720px]">
+            {START.points.map((p) => (
+              <li key={p} className="flex items-start gap-3 py-2 text-[15.5px] text-etyme-ink/85"><b aria-hidden="true" className="flex-none text-etyme-action-press">✓</b><span>{p}</span></li>
+            ))}
+          </ul>
+          <p className="mt-6 text-[13px] leading-snug text-etyme-muted">{SAMPLE_NOTE}</p>
+        </PublicSection>
       </main>
 
       <SkeletonFooter />
