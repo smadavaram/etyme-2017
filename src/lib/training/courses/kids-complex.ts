@@ -627,7 +627,12 @@ export const KIDS_COMPLEX: Level = {
               '  J-318  card picked    craft card, written last year\n' +
               '  J-318  tool used      shelf finder, no reply\n' +
               '  J-318  reply given    “shelf 2”, the old spot\n\n' +
-              'All three lines carry J-318, so Ayla sees the old card was picked.',
+              'All three lines carry J-318, so Ayla sees the old card was picked.\n\n' +
+              'When a fix makes it worse\n' +
+              '  each line also says which version of the instructions was used\n' +
+              '  Ayla’s new instructions, version 5, give more wrong shelves\n' +
+              '  the job numbers show version 5 was used for each wrong one\n' +
+              '  she goes back to version 4, the one that worked, and fixes 5 after',
           },
           tryIt: {
             prompt: 'A helper got a wrong shelf for one question. What does Ayla search the trace by?',
@@ -799,7 +804,7 @@ export const KIDS_COMPLEX: Level = {
             'Someone sees it, finds the cause, fixes it, and makes sure it cannot happen again. ' +
             'This example uses parts from all three chapters of this level.',
           introduces: ['production-ready'],
-          uses: ['agent', 'job number', 'lookup', 'check date', 'answer sheet'],
+          uses: ['agent', 'job number', 'lookup', 'check date', 'answer sheet', 'model', 'fine-tuning', 'practice set'],
           example: {
             mono: true,
             text:
@@ -808,7 +813,11 @@ export const KIDS_COMPLEX: Level = {
               '  find it    job number J-517: the lookup used the delivery card\n' +
               '             that card’s check date was in March\n' +
               '  fix it     Milo updates the card, and code skips cards past their check date\n' +
-              '  keep it fixed  the clay question goes on the answer sheet',
+              '  keep it fixed  the clay question goes on the answer sheet\n\n' +
+              'How every model in this story was made\n' +
+              '  pre-training          it read a giant pile of books and web pages, and now it can guess what word comes next\n' +
+              '  fine-tuning           a practice set showed it one job\n' +
+              '  learning from scores  its answers got scores, and it did more of what scored well',
           },
           tryIt: {
             prompt: 'Steps: keep it fixed, fix it, see it, find it. Type them first to last, split by commas.',

@@ -596,7 +596,13 @@ export const NON_IT_MEDIUM: Level = {
               '  budget        still inside today’s amount\n' +
               '  hidden        the grower’s home phone number, now ****\n' +
               '  model         the usual one is down, so the spare one\n' +
-              '  receipt       caller, model used, time taken',
+              '  receipt       caller, model used, time taken\n\n' +
+              'Never send these to a model\n' +
+              '  personal data   a grower’s home address, a shopper’s phone number\n' +
+              '  pay details     a bank account, a card number, a worker’s pay\n' +
+              '  health notes    a worker’s sick note, a shopper’s allergy\n' +
+              '  do instead      write grower 12 or shopper 3, or leave the detail out\n' +
+              '  hiding at the gateway catches a slip; it is not the plan',
           },
           tryIt: {
             prompt: 'The label agent needs a model. Where does its request go first? Answer in a sentence.',

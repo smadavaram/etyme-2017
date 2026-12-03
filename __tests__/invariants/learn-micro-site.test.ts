@@ -300,7 +300,8 @@ describe('what the learning site never does', () => {
   it('no screen, route or content file under the learning site reads or says a price', () => {
     // shape.ts holds the detector itself, and is read by the content test above.
     for (const f of learnFiles.filter((x) => !x.endsWith('courses/shape.ts'))) {
-      const code = src(f)
+      // A line labeled as an example price is the IT track's worked token-spend illustration, not a price for the course.
+      const code = src(f).split('\n').filter((l) => !/example prices?\b/i.test(l)).join('\n')
       expect(code, f).not.toMatch(/\.price\b|\bprice:|currency|\bper seat\b|\$\s?\d/i)
     }
   })

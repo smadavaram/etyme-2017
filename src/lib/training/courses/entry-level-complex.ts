@@ -579,7 +579,12 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
               '  model        reads it as March 4\n' +
               '  reply        March 4\n\n' +
               'The supplier meant April 3. It writes the day first.\n' +
-              'Fix: the server now writes the month as a word.',
+              'Fix: the server now writes the month as a word.\n\n' +
+              'When a fix makes things worse\n' +
+              '  each step also writes the version of the instructions it used\n' +
+              '  a new version, number 8, gives more wrong replies\n' +
+              '  the request numbers show version 8 was live for each wrong one\n' +
+              '  Nia goes back to version 7, the last one that worked, then fixes 8',
           },
           tryIt: {
             prompt: 'Nia’s reply was wrong. What do you search for to see every step of her question? Answer in a few words.',
@@ -748,7 +753,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             'Every part of this level plays its part. ' +
             'The example follows one wrong order from the first sign to the fix.',
           introduces: ['production-ready'],
-          uses: ['agent', 'request number', 'answer key'],
+          uses: ['agent', 'request number', 'answer key', 'model', 'fine-tuning'],
           example: {
             mono: true,
             text:
@@ -757,7 +762,12 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
               '  find it    request number MM-Q-5240: the stock agent counted 0\n' +
               '             a new shelf label was read as a new item\n' +
               '  fix it     the new label now points to oat drink\n' +
-              '  keep it    this case goes into the answer key',
+              '  keep it    this case goes into the answer key\n\n' +
+              'How a model got its habits, drawn once\n' +
+              '  pre-training          it read a huge amount of text and learned to guess the next word\n' +
+              '  fine-tuning           worked examples taught it one job\n' +
+              '  learning from scores  its replies were scored, and it kept more of what scored well\n' +
+              '  a new model brings all three with it, so test it before it goes live',
           },
           tryIt: {
             prompt: 'Put the four steps in order, with commas: fix it, see it, keep it fixed, find it.',

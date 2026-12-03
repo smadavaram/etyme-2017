@@ -567,7 +567,10 @@ export const KIDS_MEDIUM: Level = {
               '  AI gateway    the caller is the stock agent, and budget is left\n' +
               '  hides         the class names on the list\n' +
               '  first model   not answering\n' +
-              '  next model    answers, and a receipt is kept',
+              '  next model    answers, and a receipt is kept\n\n' +
+              'Never send to a model\n' +
+              '  a child’s name, a home address, a photo of a face\n' +
+              '  write child 3 instead, and leave the photo out',
           },
           tryIt: {
             prompt: 'Name one thing the AI gateway does before an ask reaches a model.',

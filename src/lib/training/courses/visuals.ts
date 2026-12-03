@@ -17,6 +17,43 @@ export const VISUALS: Record<string, Flowchart> = {
       { label: 'Neither', detail: 'A small job the agent can already do. Add nothing.' },
     ],
   },
+  // Item 19: the pipeline, drawn once, before each track's closing lesson. Same three steps, each track's own words.
+  'it-3-9-7': {
+    title: 'Where a model’s habits come from',
+    question: 'How the model in this story was made',
+    steps: [
+      { label: 'Pre-training', detail: 'It read a huge amount of text, so it learned to guess the next word.' },
+      { label: 'Fine-tuning', detail: 'Examples of one job came next, so it learned that job’s way of answering.' },
+      { label: 'Learning from scores', detail: 'Its answers were scored, so it kept more of what scored well.' },
+    ],
+  },
+  'entry-3-9-7': {
+    title: 'How a model got its habits',
+    question: 'Three steps before a model reaches you',
+    steps: [
+      { label: 'Pre-training', detail: 'It read a huge amount of text, so it can guess the next word.' },
+      { label: 'Fine-tuning', detail: 'Worked examples followed, so it learned one job.' },
+      { label: 'Learning from scores', detail: 'Its replies were scored, so it kept more of what scored well.' },
+    ],
+  },
+  'nonit-3-9-7': {
+    title: 'Where a model’s habits come from',
+    question: 'Three steps that made the model',
+    steps: [
+      { label: 'Pre-training', detail: 'It read a great deal of text, so it learned to guess the next word.' },
+      { label: 'Fine-tuning', detail: 'Examples of one kind of work followed, so it learned that work.' },
+      { label: 'Learning from scores', detail: 'Its answers were scored, so it kept more of what scored well.' },
+    ],
+  },
+  'kids-3-9-7': {
+    title: 'How a model is made',
+    question: 'Three steps that make a model',
+    steps: [
+      { label: 'Pre-training', detail: 'It reads lots and lots of text, so it learns to guess the next word.' },
+      { label: 'Fine-tuning', detail: 'A practice set shows it one job, so it learns that job.' },
+      { label: 'Learning from scores', detail: 'Its answers get scores, so it does more of what scored well.' },
+    ],
+  },
 }
 
 export const FLOW_STEP_MS = 700

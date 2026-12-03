@@ -50,7 +50,14 @@ export const IT_UPGRADE_MEDIUM: Level = {
               'The model writes a tool call\n' +
               '  place_order(item: milk, cases: 12, supplier: dairy)\n\n' +
               'Other code sends the order to the dairy.\n' +
-              'Milo’s model only wrote the request.',
+              'Milo’s model only wrote the request.\n\n' +
+              'Two tool calls at once\n' +
+              '  check_stock(item: bread)  and  check_stock(item: eggs)\n' +
+              '  neither needs the other’s answer, so both run side by side\n\n' +
+              'What comes back is short and plain\n' +
+              '  ordered: 12 cases, arrives Wednesday\n' +
+              '  if it fails: dairy closed, try again after 6 am\n' +
+              '  never the dairy’s whole web page, which buries the one fact',
           },
           tryIt: {
             prompt: 'Milo’s agent wants 12 cases of milk from the dairy. Write the tool call: the tool’s name and its inputs.',
@@ -566,7 +573,17 @@ export const IT_UPGRADE_MEDIUM: Level = {
               'After: one request from the till helper\n' +
               '  who is asking  ->  budget left  ->  hide card numbers\n' +
               '  ->  pick a model (another provider if one is down)\n' +
-              '  ->  receipt: app, model, time taken, spend',
+              '  ->  receipt: app, model, time taken, spend\n\n' +
+              'Never sent to a model, from any app\n' +
+              '  personal data   a shopper’s name, phone number or home address\n' +
+              '  pay details     a card number, a bank account, a staff pay rate\n' +
+              '  health notes    a staff sick note, a shopper’s allergy\n' +
+              '  instead         send a reference like shopper 4471, or leave it out\n' +
+              '  hiding at the gateway is a second guard, not the first\n\n' +
+              'Answers kept at the gateway\n' +
+              '  exact match     the same request again: the saved answer, no model call\n' +
+              '  by meaning      “milk left?” and “how much milk is left?”: one saved answer\n' +
+              '  only for answers that stay true between the two asks',
           },
           tryIt: {
             prompt: 'Write where the till helper sends its model request now.',

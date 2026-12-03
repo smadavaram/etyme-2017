@@ -640,7 +640,12 @@ export const NON_IT_COMPLEX: Level = {
               '  lookup     care sheet, mangoes         0.4 seconds\n' +
               '  fact map   valley grower, pick dates   41 seconds\n' +
               '  answer     sent after 43 seconds\n\n' +
-              'The slow step is clear: the fact map.',
+              'The slow step is clear: the fact map.\n\n' +
+              'When a fix makes answers worse\n' +
+              '  Grace’s change to the instructions ships as version 8\n' +
+              '  the request tags show version 8 was live for each bad answer\n' +
+              '  she goes back to version 7, the last one that worked\n' +
+              '  then she fixes version 8 before it goes live again',
           },
           tryIt: {
             prompt: 'A clerk says one answer took a minute. What does Grace search the trace by? Answer in a few words.',
@@ -809,7 +814,7 @@ export const NON_IT_COMPLEX: Level = {
             'Every part of this level has a job in that. ' +
             'The example follows one large watermelon request from Milo’s yes card to the fix.',
           introduces: ['production-ready'],
-          uses: ['agent', 'request tag', 'fact map', 'graded set'],
+          uses: ['agent', 'request tag', 'fact map', 'graded set', 'model', 'fine-tuning'],
           example: {
             mono: true,
             text:
@@ -818,7 +823,12 @@ export const NON_IT_COMPLEX: Level = {
               '  find it    request tag MM-T-7104: the stock agent counted 4 on hand\n' +
               '             the fact map linked the cookout to the whole town fair\n' +
               '  fix it     Grace corrects the link, and the link gets an owner\n' +
-              '  keep it    this case joins the graded set',
+              '  keep it    this case joins the graded set\n\n' +
+              'Where a model’s habits come from, in one line\n' +
+              '  pre-training          it read a great deal of text and learned to guess the next word\n' +
+              '  fine-tuning           Grace’s kind of examples taught it one job\n' +
+              '  learning from scores  its answers were scored, and it kept more of what scored well\n' +
+              '  a change of model brings all three, so the graded set runs first',
           },
           tryIt: {
             prompt: 'Write the four steps in the order they happen: fix it, keep it fixed, see it, find it. Separate them with commas.',

@@ -591,7 +591,13 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
               '  budget left         yes\n' +
               '  hide                a card number becomes ****\n' +
               '  model               a general model, or another if one is down\n' +
-              '  receipt kept        helper, model, time taken',
+              '  receipt kept        helper, model, time taken\n\n' +
+              'Never put these in a request\n' +
+              '  personal data   a shopper’s name, phone number or where she lives\n' +
+              '  pay details     a card number, a bank account, what a worker is paid\n' +
+              '  health notes    a sick note, an allergy, a doctor’s letter\n' +
+              '  instead         use a reference, like shopper 2210, or leave it out\n' +
+              '  the gateway’s hiding is a second guard, not the first',
           },
           tryIt: {
             prompt: 'The order agent needs a model. Where does it send its request first? Answer in a sentence.',
