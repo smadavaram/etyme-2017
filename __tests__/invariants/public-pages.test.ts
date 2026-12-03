@@ -303,7 +303,8 @@ describe('Every product page and party door is the home page’s shape, opened a
     // the same way. The panel and the band are the home page's own.
     const STEP_VIEW = read('src/lib/public-site/module-page.tsx')
     const body = STEP_VIEW.slice(STEP_VIEW.indexOf('export function ModulePageView'), STEP_VIEW.indexOf('export function modulePage'))
-    const order = ['<SiteHeader />', 'id="top"', '<CategoryLine', '{m.eyebrow}', '<h1', 'id="pair"', '<LiveDemo', 'id="lines"', 'data-prev-next', '<SignUpBand', '<SecurityLine', '<SkeletonFooter']
+    // On the one grid (Item 0, 2026-12-03): the title section's level-1 heading, and the band closes on the security line.
+    const order = ['<SiteHeader />', 'id="top"', '<CategoryLine', '{m.eyebrow}', 'heading={m.headline}', 'id="pair"', '<LiveDemo', 'id="lines"', 'data-prev-next', '<SignUpBand', '<SkeletonFooter']
       .map((t) => body.indexOf(t))
     expect(order.every((i) => i > 0), JSON.stringify(order)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)

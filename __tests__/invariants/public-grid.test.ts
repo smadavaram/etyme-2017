@@ -242,3 +242,12 @@ describe('The party doors and segment pages sit on the one grid', () => {
     expect(SK).toContain('after={<SecurityLine />}')
   })
 })
+
+describe('The four step pages sit on the one grid', () => {
+  it('a step page draws its title, its product and its sign-up band as public sections, never a column of its own', () => {
+    const SRC = read('src/lib/public-site/module-page.tsx')
+    expect(SRC).toContain('<PublicSection')
+    expect(SRC).toContain('heading={m.headline}')
+    expect(SRC).not.toContain('<main className="mx-auto')
+  })
+})
