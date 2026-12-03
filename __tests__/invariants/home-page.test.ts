@@ -16,6 +16,7 @@ import LandingPage, { metadata, viewport } from '@/app/page'
 import { homeSample } from '@/lib/public-site/home-sample'
 import { namedCompanies, sizesTheBuyer, incumbentComparison, unverifiableClaims } from '@/lib/positioning'
 import { LEARN_WORDS, LEARN_TILES } from '@/lib/public-site/learn-tiles'
+import { CITATIONS, citationLine } from '@/lib/public-site/home-learnai-words'
 import { FOOTER_LINKS } from '@/lib/public-site/skeleton-words'
 import { HOME_TITLE, HOME_BADGE, HERO, PRICE, START_FREE, ASK, ROLES, SAMPLE_NOTE, DOOR_READY, homeBodyLines, homeHeroLines } from '@/lib/public-site/home-page-words'
 
@@ -221,7 +222,10 @@ describe('The homepage never says what it must not', () => {
   })
 
   it('promises no speed and no result', () => {
-    expect(unverifiableClaims(TEXT)).toEqual([])
+    // Pax's F3, 2026-12-03: a superlative inside an approved, attributed citation is the report's claim, not ours.
+    let ours = TEXT.replace(/ ,/g, ',')
+    for (const c of CITATIONS) ours = ours.split(citationLine(c)).join(' ')
+    expect(unverifiableClaims(ours)).toEqual([])
     // Pax's ruling, 2026-12-02: the course headline and the ten topic tiles are locked as written
     // ("in 3 Hours", "Faster, sharper answers" describe the course, not a result Etyme promises).
     let rest = TEXT.split(`${LEARN_WORDS.headline} ${LEARN_WORDS.free}`).join(' ')

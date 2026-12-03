@@ -28,7 +28,7 @@ vi.mock('@/lib/public-site/home-learnai-live', async () => {
 const ROOT = process.cwd()
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
 const HTML = renderToStaticMarkup(createElement(LandingPage))
-const text = (h: string) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ')
+const text = (h: string) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'")
   .replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim()
 const SECTIONS = [...HTML.matchAll(/<section\b[^>]*>/g)].map((m) => ({ tag: m[0], at: m.index! }))
 const LEARN_AT = HTML.lastIndexOf('<section', HTML.indexOf('id="learnai"'))
@@ -119,10 +119,11 @@ describe('"What are you?" on the home page routes into the live course', () => {
   })
 })
 
-describe('Why now is one report, attributed with their links, never our own claim', () => {
+describe('Why now is two reports, attributed with their links, never our own claim', () => {
   it('each figure is attributed to the report, with its link: "According to" the report’s title, publisher and date, then the figure, never in quotation marks', () => {
     expect(APPROVED_CITATIONS).toEqual([
       '2025 Global AI Jobs Barometer (PwC, June 2025)',
+      "the World Economic Forum's Future of Jobs Report 2025",
     ])
     for (const c of CITATIONS) {
       expect(APPROVED_CITATIONS as readonly string[]).toContain(c.source)
@@ -134,19 +135,26 @@ describe('Why now is one report, attributed with their links, never our own clai
 
   it('every citation links to the report it is attributed to', () => {
     for (const c of CITATIONS) {
-      expect(c.href).toMatch(/^https:\/\/www\.pwc\.com\//)
+      expect(c.href).toMatch(/^https:\/\/www\.(pwc\.com|weforum\.org)\//)
       expect(LEARN_HTML).toContain(`href="${c.href}"`)
     }
     expect(CITATIONS.filter((c) => c.source.includes('PwC')).every((c) => c.href.includes('pwc.com'))).toBe(true)
+    expect(CITATIONS.filter((c) => c.source.includes('World Economic Forum')).map((c) => c.href)).toEqual(['https://www.weforum.org/publications/the-future-of-jobs-report-2025/digest/'])
   })
 
-  it('only the figure that traces to its source is cited: the fifty-six percent wage premium from PwC, in the press release’s own words', () => {
-    expect(CITATIONS.map((c) => c.figure)).toEqual(['AI-skilled workers saw an average 56% wage premium in 2024'])
+  it('only claims that trace to their source are cited: the fifty-six percent wage premium from PwC, and AI and big data as the fastest-growing skills from the World Economic Forum', () => {
+    expect(CITATIONS.map((c) => c.figure)).toEqual([
+      'AI-skilled workers saw an average 56% wage premium in 2024',
+      'AI and big data are the fastest-growing skills employers ask for through 2030',
+    ])
+    expect(LEARN).toContain("According to the World Economic Forum's Future of Jobs Report 2025, AI and big data are the fastest-growing skills employers ask for through 2030.")
   })
 
-  it('the World Economic Forum is named nowhere on the home page, because its figures did not trace', () => {
-    expect(text(HTML)).not.toMatch(/World Economic Forum|weforum/i)
-    expect(HTML).not.toMatch(/weforum/i)
+  it('the World Economic Forum is named on the home page only inside its approved citation, and its three untraced figures never return', () => {
+    let left = text(HTML).replace(/ ,/g, ',')
+    for (const c of CITATIONS) left = left.split(citationLine(c)).join(' ')
+    expect(left).not.toMatch(/World Economic Forum|weforum/i)
+    expect(text(HTML)).not.toMatch(/\b(?:70|63|85)\s?%/)
   })
 
   it('no figure from a report is said outside its attributed sentence, and no line says Etyme causes any of it', () => {
@@ -161,7 +169,10 @@ describe('Why now is one report, attributed with their links, never our own clai
     expect(namedCompanies(text(HTML))).toEqual([])
     expect(namedCompanies('A study by the World Economic Forum says so.')).toEqual(['world economic forum'])
     expect(namedCompanies('PwC agrees.')).toEqual(['pwc'])
-    expect(unverifiableClaims(LEARN)).toEqual([])
+    // A superlative inside an attributed citation is the report's claim, never ours; outside it the guard still refuses.
+    let ours = LEARN
+    for (const c of CITATIONS) ours = ours.split(citationLine(c)).join(' ')
+    expect(unverifiableClaims(ours)).toEqual([])
   })
 
   it('the LearnAI section names no price for the course beyond "Free"', () => {

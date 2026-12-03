@@ -29,3 +29,24 @@ the tests. The second report's figure matched the cited press release and
 stays, in the release's own claim: AI-skilled workers saw an average 56% wage
 premium in 2024, attributed to 2025 Global AI Jobs Barometer (June 2025),
 linked. The removed publisher's name stays refused anywhere on a public page.
+
+## Changed 2026-12-03 (Pax, F3)
+
+Pax (Architect) reversed, for one claim only, the part of ruling 6 that
+refused the second publisher's name on public pages. "Why now" now carries a
+second report card beside the first, in the same style and link pattern:
+
+"According to the World Economic Forum's Future of Jobs Report 2025, AI and
+big data are the fastest-growing skills employers ask for through 2030."
+
+Linked with "Read the report" to
+https://www.weforum.org/publications/the-future-of-jobs-report-2025/digest/
+(the digest states that AI and big data top the fastest-growing skills list,
+from employer expectations through 2030). The Future of Jobs Report 2025,
+World Economic Forum, January 2025, is added to `APPROVED_CITATIONS` beside
+the first report, as the phrase the page says. The publisher's name anywhere
+else is still refused, and the three old figures (70%, 63%, 85%) stay out;
+a test refuses them. The lead line under "Why now" reads "Two reports, with
+their links. They are not Etyme's figures.", because "One report" was no
+longer true. "The fastest" is the report's attributed claim; the superlative
+guard still applies to every word on the section outside the cited sentences.

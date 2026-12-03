@@ -31,7 +31,7 @@ export const HOME_LEARNAI_WORDS = {
   askHeading: 'What are you?',
   askHint: 'Pick the closest one. It takes you to where you start.',
   whyHeading: 'Why now',
-  whyLead: 'One report, with its link. It is not Etyme’s figure.',
+  whyLead: 'Two reports, with their links. They are not Etyme’s figures.',
   readReport: 'Read the report',
   track: 'track', tracks: 'tracks',
   lesson: 'lesson', lessons: 'lessons',
@@ -47,8 +47,9 @@ export interface Citation {
   href: string
 }
 
-const [PWC] = APPROVED_CITATIONS
+const [PWC, WEF] = APPROVED_CITATIONS
 const PWC_HREF = 'https://www.pwc.com/gx/en/news-room/press-releases/2025/ai-linked-to-a-fourfold-increase-in-productivity-growth.html'
+const WEF_HREF = 'https://www.weforum.org/publications/the-future-of-jobs-report-2025/digest/'
 
 /**
  * Pax's ruling, 2026-12-02: cited by name, never ours. Ruling 6 (2026-12-03):
@@ -58,6 +59,8 @@ const PWC_HREF = 'https://www.pwc.com/gx/en/news-room/press-releases/2025/ai-lin
  */
 export const CITATIONS: readonly Citation[] = [
   { source: PWC, figure: 'AI-skilled workers saw an average 56% wage premium in 2024', href: PWC_HREF },
+  // F3 (Pax, 2026-12-03): the digest says AI and big data top the fastest-growing skills, from employer expectations through 2030.
+  { source: WEF, figure: 'AI and big data are the fastest-growing skills employers ask for through 2030', href: WEF_HREF },
 ]
 
 /** Pure. One citation as the page says it. */
