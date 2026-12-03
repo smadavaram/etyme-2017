@@ -43,6 +43,8 @@ export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEA
   const [lit, setLit] = useState(0)
   const [reduced, setReduced] = useState(false)
   const Heading = headingLevel
+  // One level under the section's heading, so no h3 comes before the page's h2 (Pax, Phase 5 ruling d).
+  const Sub = headingLevel === 'h1' ? 'h2' : 'h3'
 
   // Start once, when the section is on screen.
   useEffect(() => {
@@ -87,7 +89,7 @@ export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEA
               style={playing ? { animationDelay: `${tileDelayMs(i)}ms` } : undefined}>
               <div className={s.n}>{String(t.n).padStart(2, '0')}</div>
               <span className={s.ic}><TileGlyph name={t.key} /></span>
-              <h3 className={s.tileName}>{t.name}</h3>
+              <Sub className={s.tileName}>{t.name}</Sub>
               <p className={s.tileLine}>{t.line}</p>
             </li>
           ))}
@@ -95,7 +97,7 @@ export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEA
 
         <div className={s.finale} style={playing ? { animationDelay: `${finaleDelayMs()}ms` } : undefined}>
           <div className={s.badge}>
-            <h3>{LEARN_WORDS.finaleDoneTitle}</h3>
+            <Sub className={s.done}>{LEARN_WORDS.finaleDoneTitle}</Sub>
             <p>{LEARN_WORDS.finaleDoneLine}</p>
           </div>
         </div>

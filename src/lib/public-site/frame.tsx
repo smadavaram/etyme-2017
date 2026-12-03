@@ -141,15 +141,16 @@ function FooterRow({ links }: { links: { t: string; href: string }[] }) {
   return (
     <footer className="border-t border-etyme-rule">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <nav aria-label="Footer" className="flex flex-wrap items-baseline gap-x-5 gap-y-2 text-[13px]">
+        {/* Each link is at least 24px tall to tap, and the address line is muted, not faint, to read at 4.5:1 (Pax, Phase 5 rulings b and c). */}
+        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]">
           <span className="font-semibold text-etyme-ink">{'Etyme'}</span>
           {links.map((l) => (
-            <a key={l.href} href={l.href} className={`${LINK} ${FOCUS} rounded-sm`}>{l.t}</a>
+            <a key={l.href} href={l.href} className={`${LINK} ${FOCUS} inline-flex min-h-6 items-center rounded-sm`}>{l.t}</a>
           ))}
         </nav>
-        <p className="mt-6 font-mono text-[11px] text-etyme-faint">
+        <p className="mt-6 font-mono text-[11px] text-etyme-muted">
           {`© ${new Date().getFullYear()} ${ADDRESS.company} · ${ADDRESS.street}, ${ADDRESS.city} · `}
-          <a href={`mailto:${ADDRESS.email}`} className="hover:text-etyme-ink">{ADDRESS.email}</a>
+          <a href={`mailto:${ADDRESS.email}`} className="inline-flex min-h-6 items-center hover:text-etyme-ink">{ADDRESS.email}</a>
         </p>
       </div>
     </footer>

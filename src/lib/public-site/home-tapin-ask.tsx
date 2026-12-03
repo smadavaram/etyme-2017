@@ -1,4 +1,3 @@
-import { prisma } from '@/lib/db'
 import { HomeAsk } from './home-ask'
 import { homeSampleFrom, readTapinCounts } from './home-sample'
 
@@ -9,5 +8,5 @@ import { homeSampleFrom, readTapinCounts } from './home-sample'
  * Server only.
  */
 export async function TapinAsk() {
-  return <HomeAsk sample={homeSampleFrom(await readTapinCounts(prisma))} />
+  return <HomeAsk sample={homeSampleFrom(await readTapinCounts())} />
 }

@@ -189,7 +189,7 @@ describe('Every name and figure on the panel is the seeded demo’s', () => {
     })), BORN))
     expect(cellText(step('Job').table.rows[2][3])).toBe(`${months} of ${northbend.governance.tenureCapMonths} · 2 suppliers`)
     // Since 2026-12-02 the home page's sample is Tapin's counts (home-demo.test.ts); Northbend plays every other page.
-    const d = homeSampleFrom({ bench: { GRANTED: 1 }, contracts: {}, timesheets: {}, jobs: {} })
+    const d = homeSampleFrom({ bench: { ON_BENCH: 1 }, contracts: {}, timesheets: {}, jobs: {} })
     expect(d.context).toContain('Tapin')
     expect(d.questions.flatMap((q) => q.rows.flat())).not.toContain('Lucía Fernández')
   })

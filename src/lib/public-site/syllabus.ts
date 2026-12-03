@@ -85,9 +85,18 @@ function trackOf(t: Track): SyllabusTrack {
   }
 }
 
+/**
+ * Pure. The course's title as a public page says it: the generic title,
+ * never the firm label after a dash ("— Tapin onboarding"). A firm's name
+ * stays on that firm's own site and records (Pax, Phase 5 ruling e).
+ */
+export function publicCourseTitle(title: string): string {
+  return title.split(/\s+[—–-]\s+/)[0].trim()
+}
+
 /** Pure. The syllabus, read from the course data. Placeholder tracks are left out: they teach nothing yet. */
 export function syllabusOf(c: CourseContent): Syllabus {
-  return { title: c.title, version: c.version, tracks: c.tracks.filter((t) => !t.placeholder).map(trackOf) }
+  return { title: publicCourseTitle(c.title), version: c.version, tracks: c.tracks.filter((t) => !t.placeholder).map(trackOf) }
 }
 
 /** Pure. The one line of counts said under a track's title. */

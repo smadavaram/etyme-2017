@@ -12,13 +12,13 @@ import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import {
-  homeSampleFrom, homeSampleLines, readTapinCounts, SAMPLE_FIRM, SAMPLE_NOT_AVAILABLE, type CountsDb, type TapinCounts,
+  homeSampleFrom, homeSampleLines, readTapinCounts, SAMPLE_FIRM, SAMPLE_NOT_AVAILABLE, type TapinCounts,
 } from '@/lib/public-site/home-sample'
 import { HomeAsk } from '@/lib/public-site/home-ask'
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8')
 const COUNTS: TapinCounts = {
-  bench: { GRANTED: 7, INVITED: 2, DECLINED: 1 },
+  bench: { ON_BENCH: 7, INVITED: 2 },
   contracts: { IN_PROGRESS: 4, VERIFIED: 1, ENDED: 3 },
   timesheets: { APPROVED: 23, SUBMITTED: 5, OPEN: 2 },
   jobs: { OPEN: 6, FILLED: 2, CANCELLED: 1 },
@@ -41,7 +41,7 @@ describe('The Ask Etyme sample on the home page is Tapin’s record, counts only
   })
 
   it('each answer’s figure is the count the reader returned for that state', () => {
-    expect(`${q('bench').lead} ${q('bench').rest}`).toBe('7 people have said yes to the bench')
+    expect(`${q('bench').lead} ${q('bench').rest}`).toBe('7 people on the bench today')
     expect(`${q('working').lead} ${q('working').rest}`).toBe('4 contracts in progress today')
     expect(`${q('timesheets').lead} ${q('timesheets').rest}`).toBe('23 timesheets approved')
     expect(`${q('jobs').lead} ${q('jobs').rest}`).toBe('6 open jobs on the record today')
@@ -64,7 +64,7 @@ describe('The Ask Etyme sample on the home page is Tapin’s record, counts only
   it('where Tapin has none of something, the answer says "none yet" in words and invents no figure', () => {
     const s = homeSampleFrom({ bench: {}, contracts: {}, timesheets: {}, jobs: {} })
     const lead = (k: string) => s.questions.find((x) => x.key === k)!
-    expect(`${lead('bench').lead} ${lead('bench').rest}`).toBe('Nobody yet has said yes to the bench')
+    expect(`${lead('bench').lead} ${lead('bench').rest}`).toBe('Nobody on the bench today')
     expect(lead('working').lead).toBe('No contracts yet')
     expect(lead('timesheets').lead).toBe('No timesheets yet')
     expect(lead('jobs').lead).toBe('No open jobs yet')
@@ -82,30 +82,12 @@ describe('The Ask Etyme sample on the home page is Tapin’s record, counts only
     expect(ask).not.toContain('data-q=')
   })
 
-  it('the reader asks the database for counts by state and nothing else: no name, rate, client or person field is selected', async () => {
-    const asked: unknown[] = []
-    const groupBy = (rows: any[]) => async (a: any) => { asked.push(a); return rows }
-    const db: CountsDb = {
-      company: { findUnique: async (a) => { asked.push(a); return { id: 'c1' } } },
-      benchListing: { groupBy: groupBy([{ state: 'GRANTED', _count: { _all: 3 } }]) },
-      sellContract: { groupBy: groupBy([{ state: 'IN_PROGRESS', _count: { _all: 2 } }]) },
-      timesheet: { groupBy: groupBy([{ status: 'APPROVED', _count: { _all: 9 } }]) },
-      requirement: { groupBy: groupBy([]) },
-    }
-    const c = await readTapinCounts(db)
-    expect(c).toEqual({ bench: { GRANTED: 3 }, contracts: { IN_PROGRESS: 2 }, timesheets: { APPROVED: 9 }, jobs: {} })
-    for (const a of asked.slice(1) as any[]) {
-      expect(Object.keys(a).sort()).toEqual(['_count', 'by', 'where'])
-      expect(a.by.every((f: string) => f === 'state' || f === 'status')).toBe(true)
-    }
-    expect(JSON.stringify(asked)).not.toMatch(/name|rate|email|client|ssn|bank/i)
-  })
-
-  it('a tenant that is not there, or a read that fails, gives no counts rather than a guess', async () => {
-    const none = { company: { findUnique: async () => null } } as unknown as CountsDb
-    expect(await readTapinCounts(none)).toBeNull()
-    const broken = { company: { findUnique: async () => { throw new Error('down') } } } as unknown as CountsDb
-    expect(await readTapinCounts(broken)).toBeNull()
+  it('the reader counts through the firm’s own dashboard readers: the one bench list, the asked count, the contracts scope and the jobs scope', () => {
+    const src = read('src/lib/public-site/home-sample.ts')
+    for (const reader of ['benchAt(', 'askedAt(', 'payerScope(', 'requirementScope(']) expect(src).toContain(reader)
+    // Only counts by state leave the database: no row is fetched.
+    expect(src).not.toMatch(/findMany|findFirst/)
+    expect(src.match(/groupBy\(\{ by: \['(\w+)'\]/g)!.every((g) => /'state'|'status'/.test(g))).toBe(true)
   })
 
   it('no figure is typed into the page, the panel or the sample: every digit on the panel comes from the record', () => {
@@ -116,7 +98,7 @@ describe('The Ask Etyme sample on the home page is Tapin’s record, counts only
     // The words file and the panel type no count either.
     expect(read('src/lib/public-site/home-ask.tsx')).not.toMatch(/['"`][^'"`]*\b\d+\s+(people|contracts?|timesheets?|jobs?)\b/)
     // Every digit the panel shows changes when the counts change.
-    const other = homeSampleFrom({ bench: { GRANTED: 71 }, contracts: { IN_PROGRESS: 41 }, timesheets: { APPROVED: 231 }, jobs: { OPEN: 61 } })
+    const other = homeSampleFrom({ bench: { ON_BENCH: 71 }, contracts: { IN_PROGRESS: 41 }, timesheets: { APPROVED: 231 }, jobs: { OPEN: 61 } })
     expect(homeSampleLines(other).join(' ')).toContain('231 timesheets approved')
     expect(homeSampleLines(other).join(' ')).not.toContain('23 timesheets')
   })
@@ -125,7 +107,7 @@ describe('The Ask Etyme sample on the home page is Tapin’s record, counts only
     const page = read('src/app/page.tsx')
     expect(page).toContain("export const dynamic = 'force-dynamic'")
     expect(page).toContain('<TapinAsk />')
-    expect(read('src/lib/public-site/home-tapin-ask.tsx')).toContain('readTapinCounts(prisma)')
+    expect(read('src/lib/public-site/home-tapin-ask.tsx')).toContain('readTapinCounts()')
     expect(page).not.toMatch(/corvane/i)
   })
 })

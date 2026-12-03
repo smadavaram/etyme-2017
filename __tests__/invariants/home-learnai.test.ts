@@ -23,7 +23,7 @@ vi.mock('@/lib/public-site/home-tapin-ask', async () => {
   const { HomeAsk } = await import('@/lib/public-site/home-ask')
   const { homeSampleFrom } = await import('@/lib/public-site/home-sample')
   const { createElement: h } = await import('react')
-  return { TapinAsk: () => h(HomeAsk, { sample: homeSampleFrom({ bench: { GRANTED: 2 }, contracts: {}, timesheets: {}, jobs: {} }) }) }
+  return { TapinAsk: () => h(HomeAsk, { sample: homeSampleFrom({ bench: { ON_BENCH: 2 }, contracts: {}, timesheets: {}, jobs: {} }) }) }
 })
 vi.mock('@/lib/public-site/home-learnai-live', async () => {
   const { HomeLearnAI: H } = await import('@/lib/public-site/home-learnai')

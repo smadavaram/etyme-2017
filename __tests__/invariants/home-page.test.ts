@@ -24,7 +24,7 @@ const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
 // The page reads Tapin's counts from the database when it renders; here
 // the panel is drawn over a set of counts handed in, the way the reader
 // returns them, so the page renders with no database.
-const COUNTS = vi.hoisted(() => ({ bench: { GRANTED: 2 }, contracts: { IN_PROGRESS: 1 }, timesheets: { APPROVED: 3 }, jobs: { OPEN: 1 } }))
+const COUNTS = vi.hoisted(() => ({ bench: { ON_BENCH: 2 }, contracts: { IN_PROGRESS: 1 }, timesheets: { APPROVED: 3 }, jobs: { OPEN: 1 } }))
 vi.mock('@/lib/public-site/home-tapin-ask', async () => {
   const { HomeAsk } = await import('@/lib/public-site/home-ask')
   const { homeSampleFrom: from } = await import('@/lib/public-site/home-sample')

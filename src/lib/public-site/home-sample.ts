@@ -23,15 +23,24 @@ export const SAMPLE_NOT_AVAILABLE = 'The sample is not available right now. It r
 /** A count of rows by their state, as the database returned it. */
 export type Tally = Record<string, number>
 
-/** What the reader returns: four tallies, nothing else. */
+/**
+ * What the reader returns: four tallies, nothing else. Each is counted by
+ * the reader the firm's own dashboard uses, so the home page and the
+ * firm's Today, Contracts, Timesheets and Jobs pages say one number.
+ */
 export interface TapinCounts {
-  /** Bench listings by state (GRANTED, INVITED, DECLINED), revoked ones left out. */
+  /**
+   * ON_BENCH: who is on the bench today by the one bench list Today,
+   * Candidates and Ask Etyme read (`benchAt`): a granted listing or the
+   * firm's own employee, not placed today. INVITED: asked, no answer yet
+   * (`askedAt`, as Candidates counts it).
+   */
   bench: Tally
-  /** Tapin's sell contracts by state. */
+  /** The firm's sell contracts by state, scoped as its Contracts list scopes them (`payerScope`). */
   contracts: Tally
-  /** Timesheets on Tapin's sell contracts by status. */
+  /** Timesheets on those contracts by status, scoped as its Timesheets list scopes them. */
   timesheets: Tally
-  /** Job requests Tapin owns, by status. */
+  /** Jobs on its Jobs list by status: the jobs it raised and the jobs sent to it (`requirementScope`), never another firm's open-to-network jobs. */
   jobs: Tally
 }
 
@@ -72,17 +81,17 @@ function lead(n: number, one: string, many?: string): string {
 
 export function homeSampleFrom(c: TapinCounts | null): HomeSample {
   if (!c) return { available: false, context: SAMPLE_NOT_AVAILABLE, questions: [] }
-  const said = at(c.bench, 'GRANTED')
+  const said = at(c.bench, 'ON_BENCH')
   const working = at(c.contracts, 'IN_PROGRESS')
   const approved = at(c.timesheets, 'APPROVED')
   const open = at(c.jobs, 'OPEN')
   const questions: SampleQuestion[] = [
     {
       key: 'bench', question: 'How many people are on Tapin’s bench?',
-      lead: said === 0 ? 'Nobody yet' : plural(said, 'person', 'people'), rest: said > 1 ? 'have said yes to the bench' : 'has said yes to the bench',
-      note: 'Each person is on the bench by their own yes. Counts only: no name is shown here.',
-      head: ['Bench answer', 'People'],
-      rows: rowsOf(c.bench, [[['GRANTED'], 'Said yes'], [['INVITED'], 'Asked, no answer yet'], [['DECLINED'], 'Said no']]),
+      lead: said === 0 ? 'Nobody' : plural(said, 'person', 'people'), rest: 'on the bench today',
+      note: 'On the bench means available today: on the bench by their own yes, or employed by the firm, and not placed. Counts only: no name is shown here.',
+      head: ['Bench', 'People'],
+      rows: rowsOf(c.bench, [[['ON_BENCH'], 'On the bench today'], [['INVITED'], 'Asked, no answer yet']]),
     },
     {
       key: 'working', question: 'How many contracts are in progress?',
@@ -113,31 +122,50 @@ export function homeSampleFrom(c: TapinCounts | null): HomeSample {
   }
 }
 
-/** The minimum the reader needs from a database client, so a test can hand it one. */
-export interface CountsDb {
-  company: { findUnique(a: { where: { slug: string }; select: { id: true } }): Promise<{ id: string } | null> }
-  benchListing: { groupBy(a: any): Promise<any[]> }
-  sellContract: { groupBy(a: any): Promise<any[]> }
-  timesheet: { groupBy(a: any): Promise<any[]> }
-  requirement: { groupBy(a: any): Promise<any[]> }
+const tally = (rows: { key: string; n: number }[]): Tally => {
+  const t: Tally = {}
+  for (const r of rows) t[r.key] = (t[r.key] ?? 0) + r.n
+  return t
 }
 
-const tally = (rows: any[], key: string): Tally =>
-  Object.fromEntries(rows.map((r) => [String(r[key]), Number(r._count?._all ?? 0)]))
-
-/** Tapin's four tallies, or null where the tenant is missing or the read fails. Reads counts and nothing else. */
-export async function readTapinCounts(db: CountsDb, slug = SAMPLE_TENANT_SLUG): Promise<TapinCounts | null> {
+/**
+ * The firm's four tallies, or null where the tenant is missing or the read
+ * fails. Reads counts and nothing else, through the dashboard's own
+ * readers and scopes, so the sample can never disagree with the firm's own
+ * pages (production bug, 2026-12-03: the sample counted bench listings
+ * only, so a firm whose people are its own employees read "nobody", and
+ * jobs it owned only, so jobs sent to it by a client read zero).
+ */
+export async function readTapinCounts(slug = SAMPLE_TENANT_SLUG, now = new Date()): Promise<TapinCounts | null> {
   try {
-    const firm = await db.company.findUnique({ where: { slug }, select: { id: true } })
+    const { prisma } = await import('@/lib/db')
+    const { benchAt, askedAt } = await import('@/app/api/today/reads')
+    const { payerScope, requirementScope } = await import('@/lib/resolve-client-company')
+    const firm = await prisma.company.findUnique({
+      where: { slug },
+      select: { id: true, kind: true, outsideAccess: true, isDemo: true },
+    })
     if (!firm) return null
-    const companyId = firm.id
-    const [bench, contracts, timesheets, jobs] = await Promise.all([
-      db.benchListing.groupBy({ by: ['state'], where: { companyId, revokedAt: null }, _count: { _all: true } }),
-      db.sellContract.groupBy({ by: ['state'], where: { companyId }, _count: { _all: true } }),
-      db.timesheet.groupBy({ by: ['status'], where: { sellContract: { companyId } }, _count: { _all: true } }),
-      db.requirement.groupBy({ by: ['status'], where: { companyId }, _count: { _all: true } }),
+    // The firm reading its own book, as a company seat with no permission
+    // to look outside it: the same scope its own Contracts, Timesheets and
+    // Jobs lists use, without another firm's open jobs.
+    const asFirm = { company: { ...firm, outsideAccess: 'CLOSED' }, context: { type: 'EMPLOYEE' }, permissions: [], person: { id: '' } } as any
+    const sell = payerScope(asFirm)
+    const jobsWhere = requirementScope(asFirm)
+    if (!sell || !jobsWhere) return null
+    const [onBench, asked, contracts, timesheets, jobs] = await Promise.all([
+      benchAt(firm.id, now),
+      askedAt(firm.id),
+      prisma.sellContract.groupBy({ by: ['state'], where: sell as any, _count: { _all: true } }),
+      prisma.timesheet.groupBy({ by: ['status'], where: { sellContract: sell as any }, _count: { _all: true } }),
+      prisma.requirement.groupBy({ by: ['status'], where: jobsWhere as any, _count: { _all: true } }),
     ])
-    return { bench: tally(bench, 'state'), contracts: tally(contracts, 'state'), timesheets: tally(timesheets, 'status'), jobs: tally(jobs, 'status') }
+    return {
+      bench: { ON_BENCH: onBench.length, INVITED: asked },
+      contracts: tally(contracts.map((r) => ({ key: String(r.state), n: r._count._all }))),
+      timesheets: tally(timesheets.map((r) => ({ key: String(r.status), n: r._count._all }))),
+      jobs: tally(jobs.map((r) => ({ key: String(r.status), n: r._count._all }))),
+    }
   } catch {
     return null
   }

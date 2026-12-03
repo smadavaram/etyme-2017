@@ -37,10 +37,15 @@ const PRIMARY = 'inline-flex min-h-11 items-center justify-center whitespace-now
 const SECONDARY = 'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-etyme-rule px-6 py-3 text-[16px] font-semibold text-etyme-ink hover:border-etyme-ink'
 const CARD = 'rounded-[18px] border border-etyme-rule bg-etyme-raised'
 
+/**
+ * A section's way on to sign-up, as a plain link. One filled action per
+ * view (Pax, 2026-12-02, Phase 5 ruling a): the header's Start free and the
+ * price section's are the filled ones; a section's own call is a link.
+ */
 function Cta({ label, line, onInk = false }: { label: string; line: string; onInk?: boolean }) {
   return (
     <div className="mt-7 flex flex-wrap items-center gap-4">
-      <a href={START_FREE.href} className={PRIMARY}>{label}</a>
+      <a href={START_FREE.href} className={`inline-flex min-h-11 items-center text-[16px] font-semibold underline underline-offset-4 hover:opacity-90 ${onInk ? 'text-etyme-canvas' : 'text-etyme-action-press'}`}>{label}</a>
       <p className={`text-[15px] ${onInk ? 'text-etyme-canvas/75' : 'text-etyme-muted'}`}>{line}</p>
     </div>
   )
@@ -127,7 +132,7 @@ export default function LandingPage() {
               {ASK.doors.map((d, i) => (
                 <div key={d.h} className={`flex items-center gap-3.5 p-[22px] ${CARD}`}>
                   <div aria-hidden="true" className={`flex h-[46px] w-[46px] flex-none items-center justify-center rounded-xl text-[15px] font-bold text-white ${DOOR_COLORS[i]}`}>{d.mark}</div>
-                  <div className="min-w-0"><h4 className="text-[18px] font-bold">{d.h}{d.soon || d.ready ? <span className="ml-2 inline-block whitespace-nowrap align-middle rounded-full border border-etyme-rule px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-etyme-muted">{d.soon ? DOOR_SOON : DOOR_READY}</span> : null}</h4><p className="mt-0.5 text-[14.5px] text-etyme-muted">{d.p}</p></div>
+                  <div className="min-w-0"><h4 className="text-[18px] font-bold">{d.h}{d.soon || d.ready ? <>{' '}<span className="ml-2 inline-block whitespace-nowrap align-middle rounded-full border border-etyme-rule px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-etyme-muted">{d.soon ? DOOR_SOON : DOOR_READY}</span></> : null}</h4><p className="mt-0.5 text-[14.5px] text-etyme-muted">{d.p}</p></div>
                 </div>
               ))}
             </div>
