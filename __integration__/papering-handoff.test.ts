@@ -98,6 +98,12 @@ beforeAll(async () => {
   who.priya = priya.id
   // She signs in as herself, to agree her own terms with the supplier.
   await prisma.context.create({ data: { personId: priya.id, type: 'CONSULTANT' } })
+  // Her own yes to the firm that puts her forward: a live listing she granted.
+  // The award re-checks it (decision 151), so without it nobody is placed.
+  const profile = await prisma.consultantProfile.create({ data: { personId: priya.id } })
+  await prisma.benchListing.create({
+    data: { consultantId: profile.id, companyId: co.supplier, tier: 'MARKETING', state: 'GRANTED' },
+  })
 
   const requirement = await prisma.requirement.create({
     data: {
