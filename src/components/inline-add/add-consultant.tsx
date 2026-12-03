@@ -10,14 +10,16 @@
  */
 
 import { useEffect, useState } from 'react'
-import { invitationSays, inlineConsultantAnswer, inlineConsultantBody } from './rules'
+import { ADD_CONSULTANT_FOR, invitationSays, type AddConsultantPurpose, inlineConsultantAnswer, inlineConsultantBody } from './rules'
 
 const box = 'w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action'
 
-export function AddConsultantInline({ onClose, onChosen, layer = 'z-[60]' }: {
+export function AddConsultantInline({ onClose, onChosen, layer = 'z-[60]', purpose = 'PLACE' }: {
   onClose: () => void
   onChosen: (made: { id: string; name: string; says: string }) => void
   layer?: string
+  /** Why she is added; decides the sentence and the button. */
+  purpose?: AddConsultantPurpose
 }) {
   const [form, setForm] = useState({ name: '', email: '', headline: '', skills: '', location: '' })
   const [error, setError] = useState<string | null>(null)
@@ -33,10 +35,13 @@ export function AddConsultantInline({ onClose, onChosen, layer = 'z-[60]' }: {
       .catch(() => { if (live) setMail(false) })
     return () => { live = false }
   }, [])
-  const says = invitationSays(mail)
+  const says = invitationSays(mail, purpose)
 
   async function save(e: React.FormEvent) {
     e.preventDefault()
+    // Drawn inside the form it sits beside: React carries a submit up its
+    // own tree, so it is stopped here or it would save that form too.
+    e.stopPropagation()
     const built = inlineConsultantBody(form)
     if ('says' in built) { setError(built.says); return }
     setSubmitting(true)
@@ -77,7 +82,7 @@ export function AddConsultantInline({ onClose, onChosen, layer = 'z-[60]' }: {
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={onClose} className="px-3 py-2 text-sm text-etyme-muted">Cancel</button>
             <button type="submit" disabled={submitting} className="btn-primary disabled:opacity-50">
-              {submitting ? 'Adding…' : 'Add and choose'}
+              {submitting ? 'Adding…' : ADD_CONSULTANT_FOR[purpose].button}
             </button>
           </div>
         </form>

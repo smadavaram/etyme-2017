@@ -27,6 +27,9 @@ export function AddContactInline({ atCompanyId, atCompanyName, onClose, onChosen
 
   async function save(e: React.FormEvent) {
     e.preventDefault()
+    // Drawn inside the form it sits beside: React carries a submit up its
+    // own tree, so it is stopped here or it would save that form too.
+    e.stopPropagation()
     const built = inlineContactBody(form, atCompanyId)
     if ('says' in built) { setError(built.says); return }
     setSubmitting(true)

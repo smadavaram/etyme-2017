@@ -131,7 +131,7 @@ describe('a consultant added from a placement', () => {
     const built = inlineConsultantBody({ name: ' Priya Raman ', email: 'priya@mail.example', skills: 'Spark, dbt' })
     expect('body' in built && built.body).toEqual({ name: 'Priya Raman', email: 'priya@mail.example', skills: ['Spark', 'dbt'], forPlacement: true })
     expect(consultantDialog).toContain("fetch('/api/consultants'")
-    expect(consultantDialog).toContain('invitationSays(mail)')
+    expect(consultantDialog).toContain('invitationSays(mail, purpose)')
     expect(INVITATION_GOES).toBe('We send them an invitation to your bench. They can be placed once they say yes.')
     const out = inlineConsultantAnswer(201, { data: { consultant: { id: 'prof-1', personId: 'per-1', person: { id: 'per-1', name: 'Priya Raman' } }, message: 'Priya Raman is on your Candidates.' } })
     expect(out).toEqual({ chosen: { id: 'per-1', profileId: 'prof-1', name: 'Priya Raman', says: 'Priya Raman is on your Candidates.' } })

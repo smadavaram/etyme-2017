@@ -202,12 +202,26 @@ export const INVITATION_GOES = 'We send them an invitation to your bench. They c
 export const INVITATION_CANNOT_GO = 'No email can be sent from here yet. Add them, then send the invitation from Bench.'
 
 /**
+ * Why Add consultant was opened. Only a placement chooses her on its field;
+ * the decision queue links her, a petition and a document request name her
+ * once she says yes, so those invite and never speak of placing her.
+ */
+export type AddConsultantPurpose = 'PLACE' | 'LINK' | 'PETITION' | 'DOCUMENTS'
+
+export const ADD_CONSULTANT_FOR: Record<AddConsultantPurpose, { goes: string; button: string }> = {
+  PLACE: { goes: INVITATION_GOES, button: 'Add and choose' },
+  LINK: { goes: 'We send them an invitation to your bench. You can link them once they say yes.', button: 'Add and invite' },
+  PETITION: { goes: 'We send them an invitation to your bench. You can name them on a petition once they say yes.', button: 'Add and invite' },
+  DOCUMENTS: { goes: 'We send them an invitation to your bench. You can ask them for papers once they say yes.', button: 'Add and invite' },
+}
+
+/**
  * The line above Save on Add consultant, from GET /api/consultants'
  * `mailLeaves`. Null while that is not known: nothing promises a letter
  * before the deployment says one can leave.
  */
-export function invitationSays(mailLeaves: boolean | null | undefined): string | null {
-  if (mailLeaves === true) return INVITATION_GOES
+export function invitationSays(mailLeaves: boolean | null | undefined, purpose: AddConsultantPurpose = 'PLACE'): string | null {
+  if (mailLeaves === true) return ADD_CONSULTANT_FOR[purpose].goes
   if (mailLeaves === false) return INVITATION_CANNOT_GO
   return null
 }

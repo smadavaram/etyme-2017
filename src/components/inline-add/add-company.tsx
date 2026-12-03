@@ -106,6 +106,9 @@ export function AddCompanyModal({ onClose, onCreated, onOpenExisting, choices = 
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    // Drawn inside the form it sits beside: React carries a submit up its
+    // own tree, so it is stopped here or it would save that form too.
+    e.stopPropagation()
     setLinkable(null)
     setTwin(null)
     setDomainSays(null)

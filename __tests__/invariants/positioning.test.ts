@@ -1469,10 +1469,15 @@ describe('The claim about how much of this is a model is computed, not asserted'
     25: 'Twenty-five', 26: 'Twenty-six', 27: 'Twenty-seven', 28: 'Twenty-eight', 29: 'Twenty-nine', 30: 'Thirty',
     31: 'Thirty-one', 32: 'Thirty-two', 33: 'Thirty-three', 34: 'Thirty-four', 35: 'Thirty-five',
     36: 'Thirty-six', 37: 'Thirty-seven', 38: 'Thirty-eight', 39: 'Thirty-nine', 40: 'Forty', 41: 'Forty-one', 42: 'Forty-two',
+    43: 'Forty-three', 44: 'Forty-four', 45: 'Forty-five', 46: 'Forty-six', 47: 'Forty-seven', 48: 'Forty-eight', 49: 'Forty-nine', 50: 'Fifty',
+    51: 'Fifty-one', 52: 'Fifty-two', 53: 'Fifty-three', 54: 'Fifty-four', 55: 'Fifty-five', 56: 'Fifty-six', 57: 'Fifty-seven', 58: 'Fifty-eight', 59: 'Fifty-nine', 60: 'Sixty',
   }
 
   it('counts the things that happen without anybody asking, and says that number on the page', () => {
     expect(unprompted.length).toBeGreaterThan(0)
+    // The table of words is this test's own, kept apart from the page's
+    // speller; past its end it says so, never reads undefined.
+    expect(NUMBERS[unprompted.length], `the words table stops before ${unprompted.length}; extend it`).toBeDefined()
     expect(
       TIME_ON_SITE_DOC,
       `the automation ladder now has ${unprompted.length} unprompted actions`
