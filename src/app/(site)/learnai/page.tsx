@@ -12,6 +12,7 @@ import { LearnSection } from '@/lib/public-site/learn-section'
 import { DoorForm } from './door-form'
 import { topicOf } from '@/lib/public-site/tile-lessons'
 import s from './door.module.css'
+import { LearnReviews } from '@/lib/public-site/learn-reviews'
 import { SiteHeader, SiteFooter } from '@/lib/public-site/frame'
 import { PublicSection } from '@/lib/public-site/public-section'
 
@@ -60,6 +61,7 @@ export default async function FreeTrainingDoor({ searchParams }: { searchParams?
           links={[COMPLETION_WORDS.next]}>
           <ul className={s.list}>{COMPLETION_WORDS.points.map((p) => <li key={p}>{p}</li>)}</ul>
         </PublicSection>
+        <LearnReviews />
         <PublicSection id="next-step" tone="canvas" heading={NEXT_STEP_WORDS.heading} lead={NEXT_STEP_WORDS.lead}
           links={[NEXT_STEP_WORDS.link, NEXT_STEP_WORDS.owner.link]} note={NEXT_STEP_WORDS.owner.line} />
       </main>
