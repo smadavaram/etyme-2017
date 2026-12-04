@@ -40,5 +40,7 @@ export function ReviewList({ reviews }: { reviews: ShownReview[] }) {
 
 /** The section the page renders: nothing at all until a real review is published. */
 export async function LearnReviews() {
-  return <ReviewList reviews={await publishedReviews()} />
+  // A failed read draws no section, never a broken page: the section only ever shows real reviews.
+  const reviews = await publishedReviews().catch((e) => { console.error('[learn-reviews] could not read reviews', e); return [] as ShownReview[] })
+  return <ReviewList reviews={reviews} />
 }

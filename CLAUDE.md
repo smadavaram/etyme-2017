@@ -188,7 +188,8 @@ Full text → 03, 11, 36, 37, 59, 62, 63.
   at phone width before it is called built. A fix that changes a drawn
   page's shape goes back through the drawing.
 - **Security is said honestly**: what is done, what is not, what comes
-  next (penetration test, then SOC 2 Type I, then Type II; no date). An
+  next (penetration test, then an independent security report, then ISO
+  27001; no date; no SOC 2 copy anywhere, → 155). An
   enterprise buyer asks for the attestation before signing, so it is
   Phase 1 work.
 - **On a page for a client, never say level, rung, prime or sub, and
