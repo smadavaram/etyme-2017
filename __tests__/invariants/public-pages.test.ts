@@ -528,7 +528,7 @@ describe('Security, About and Contact say only what can be checked', () => {
 
   it('the security position claims no attestation Etyme does not hold', () => {
     const s = all(copyOfCompanyPage(SECURITY))
-    expect(s).toContain('No SOC 2 report, no ISO 27001 certificate, no penetration test.')
+    expect(s).toContain('No independent security report, no ISO 27001 certificate, no penetration test.')
     expect(s).not.toMatch(/\b(SOC 2|ISO 27001)\b[^.]*\b(certified|compliant|attested|audited)\b/i)
   })
 
@@ -539,7 +539,7 @@ describe('Security, About and Contact say only what can be checked', () => {
     expect(SECURITY.blocks.find((b) => b.id === 'done')!.lines).toHaveLength(8)
     expect(SECURITY.blocks.find((b) => b.id === 'not')!.lines).toHaveLength(6)
     const next = SECURITY.blocks.find((b) => b.id === 'next')!
-    expect(next.ordered).toEqual(['Penetration test', 'SOC 2 Type I', 'SOC 2 Type II, then ISO 27001'])
+    expect(next.ordered).toEqual(['Penetration test', 'An independent security report', 'ISO 27001'])
     const when = [...next.ordered!, next.note!].join(' ')
     expect(when).not.toMatch(/\b20\d\d\b|\b(January|February|March|April|May|June|July|August|September|October|November|December)\b|\bQ[1-4]\b/)
     expect(next.note).toBe('No dates yet, because none is contracted.')
@@ -569,7 +569,7 @@ describe('Security, About and Contact say only what can be checked', () => {
     const not = SECURITY.blocks.find((b) => b.id === 'not')!.lines!.map((l) => l.t)
     expect(not).toContain('SAML sign-in is not built.')
     expect(not).toContain('Etyme does not enforce two-step sign-in. Your directory or account does.')
-    expect(not).toContain('No SOC 2 report, no ISO 27001 certificate, no penetration test.')
+    expect(not).toContain('No independent security report, no ISO 27001 certificate, no penetration test.')
     const said = all(copyOfCompanyPage(SECURITY))
     expect(said).not.toMatch(/\bSAML\b(?! sign-in is not built)/)
     expect(said).not.toMatch(/\b(certified|accredited|government[- ]approved|FedRAMP)\b/i)

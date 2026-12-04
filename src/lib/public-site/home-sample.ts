@@ -31,7 +31,9 @@ export interface SampleQuestion {
   rows: [string, string, string][]
   total?: [string, string, string]
 }
-export interface HomeSample { context: string; company: string; questions: SampleQuestion[]; cfo: HomeCfo }
+/** The proof section's three figures, each read from the seed: never typed. */
+export interface SampleProof { contractors: string; suppliers: string; spend: string | null }
+export interface HomeSample { context: string; company: string; questions: SampleQuestion[]; cfo: HomeCfo; proof: SampleProof }
 
 /** The suppliers named in the pay table; the rest are one line. */
 const TOP = 5
@@ -99,6 +101,7 @@ export function homeSample(): HomeSample {
     context: `${f.company}, a demo company, not a customer: ${plural(onSite.length, 'contractor')} through ${plural(suppliers.length, 'supplier')}` + (total === null ? '' : ` · ${usd(total)} this month at sample rates`),
     questions,
     cfo: homeCfo(),
+    proof: { contractors: plural(onSite.length, 'contractor'), suppliers: plural(suppliers.length, 'supplier'), spend: total === null ? null : usd(total) },
   }
 }
 

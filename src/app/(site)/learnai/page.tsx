@@ -61,7 +61,7 @@ export default async function FreeTrainingDoor({ searchParams }: { searchParams?
           <ul className={s.list}>{COMPLETION_WORDS.points.map((p) => <li key={p}>{p}</li>)}</ul>
         </PublicSection>
         <PublicSection id="next-step" tone="canvas" heading={NEXT_STEP_WORDS.heading} lead={NEXT_STEP_WORDS.lead}
-          links={[NEXT_STEP_WORDS.link]} />
+          links={[NEXT_STEP_WORDS.link, NEXT_STEP_WORDS.owner.link]} note={NEXT_STEP_WORDS.owner.line} />
       </main>
       <SiteFooter />
     </div>

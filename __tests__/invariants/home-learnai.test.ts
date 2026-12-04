@@ -42,9 +42,10 @@ describe('The home page carries exactly one LearnAI section, right after Ask Ety
     expect(text(HTML).split(LEARN_WORDS.headline).length - 1).toBe(1)
   })
 
-  it('the LearnAI section is the next section after the Ask Etyme section, and the hero still comes first', () => {
+  it('the LearnAI section comes after Ask Etyme, the proof and the compliance check, and the hero still comes first', () => {
+    // Moved 2026-12-04 (the two-page conversion build): the pain, proof and the compliance check sit between them.
     const ids = SECTIONS.map((x) => (x.tag.match(/id="([^"]+)"/) ?? [])[1] ?? '')
-    expect(ids[ids.indexOf('ask') + 1]).toBe('learnai')
+    expect(ids[ids.indexOf('compliance-check') + 1]).toBe('learnai')
     expect(HTML.indexOf('<h1')).toBeLessThan(HTML.indexOf('id="ask"'))
     expect(HTML.indexOf('id="ask"')).toBeLessThan(LEARN_AT)
   })

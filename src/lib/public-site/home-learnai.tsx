@@ -2,7 +2,7 @@ import { course } from '@/lib/training/courses/index'
 import { syllabusOf, SYLLABUS_PATH, SYLLABUS_FILE } from './syllabus'
 import { LearnSection } from './learn-section'
 import { PublicSection } from './public-section'
-import { DOOR_ANSWERS, COURSE_DOOR_PATH, WHAT_ARE_YOU_HREF, courseTrackHref } from './course-door-page'
+import { DOOR_ANSWERS, COURSE_DOOR_PATH, WHAT_ARE_YOU_HREF, NEXT_STEP_WORDS, courseTrackHref } from './course-door-page'
 import { HOME_LEARNAI_ID, HOME_LEARNAI_WORDS as W, CITATIONS, homeCourseCounts } from './home-learnai-words'
 
 /**
@@ -26,8 +26,9 @@ export function HomeLearnAI({ entry }: { entry: CourseEntry | null }) {
     entry && entry.live.includes(a.trackKey) ? courseTrackHref(entry.base, a.label, false) : `${COURSE_DOOR_PATH}${WHAT_ARE_YOU_HREF}`
   return (
     <PublicSection bare tone="surface">
-      <LearnSection onGrid wide id={HOME_LEARNAI_ID} eyebrowStrong={W.eyebrowStrong} cta={{ label: W.cta, href: COURSE_DOOR_PATH }}>
+      <LearnSection onGrid wide plainCta id={HOME_LEARNAI_ID} eyebrowStrong={W.eyebrowStrong} cta={{ label: W.cta, href: COURSE_DOOR_PATH }}>
         <div className="mt-8">
+          <p data-firm-owner="" className="mb-4 max-w-[720px] text-[16.5px] text-etyme-ink/85"><strong className="font-semibold text-etyme-ink">{W.firmLead}</strong> {NEXT_STEP_WORDS.owner.line}</p>
           <p className="text-[15.5px] text-etyme-ink/85">{W.countsLead} <span className="font-mono tabular-nums">{homeCourseCounts(syl)}</span></p>
           <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[15.5px]">
             <a className={LINK} href={`${COURSE_DOOR_PATH}#syllabus`}>{W.syllabusLink}</a>

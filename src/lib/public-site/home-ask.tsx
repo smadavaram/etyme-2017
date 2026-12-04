@@ -41,7 +41,7 @@ export function HomeAsk({ sample, startOn = 'pay' }: { sample: HomeSample; start
             data-q={x.key}
             aria-pressed={x.key === q.key}
             onClick={() => setKey(x.key)}
-            className={`min-h-11 rounded-full border px-4 py-2 text-left text-[14.5px] font-semibold ${x.key === q.key ? 'border-etyme-action bg-etyme-action text-white' : 'border-etyme-rule bg-etyme-canvas text-etyme-ink hover:border-etyme-action'}`}
+            className={`min-h-11 rounded-full border px-4 py-2 text-left text-[14.5px] font-semibold ${x.key === q.key ? 'border-etyme-action bg-etyme-action/10 text-etyme-action-press' : 'border-etyme-rule bg-etyme-canvas text-etyme-ink hover:border-etyme-action'}`}
           >
             {x.question}
           </button>

@@ -1,5 +1,7 @@
 /**
- * The rate card, as data (records 126 and 127, locked 2026-11-25).
+ * The rate card, as data. Decision 155 (2026-12-04) replaced the client
+ * and Starter rates of records 126, 127 and 144: the firm that hires is
+ * free, suppliers pay on the supply side, and no supplier rate is stated.
  *
  * Every dollar figure here is read from `lib/money/pricing` and printed
  * through one formatter, so the page cannot say a number the arithmetic
@@ -10,7 +12,7 @@
  * terms are not on this page (record 129 is not built).
  */
 
-import { PRICES, USAGE_SAYS, editionCharge } from '@/lib/money/pricing'
+import { PRICES, USAGE_SAYS } from '@/lib/money/pricing'
 import type { Block } from './company'
 
 /** Consulting, in cents an hour (record 127). Not in money's module yet. */
@@ -24,9 +26,6 @@ export function dollars(cents: number): string {
   return rest === 0 ? head : `${head}.${String(rest).padStart(2, '0')}`
 }
 
-const starter15 = editionCharge('STARTER', 15)!
-const starter3 = editionCharge('STARTER', 3)!
-
 /** "About 15%", from the basis points money holds. */
 export const PREPAY_SAYS = `About ${PRICES.prepaidUsageDiscountBp / 100}% off usage when you pay a year ahead. The discount is on usage only.`
 
@@ -35,38 +34,14 @@ export const PRICING_LEDE =
 
 export const PRICING_BLOCKS: Block[] = [
   {
+    // Decision 155 (Sharath, 2026-12-04): three entries, and no supplier rate stated anywhere.
     id: 'editions',
     title: 'Editions',
     items: [
-      { t: 'User: free', d: 'A company that places nobody and issues no invoices of its own works inside another company’s record at no charge.' },
-      {
-        t: 'Starter',
-        d: `${dollars(PRICES.starterUnitCents)} per active contractor a month, never less than ${dollars(PRICES.starterFloorCents)} a month. ` +
-          `Plus a ${dollars(PRICES.starterPlatformFeeCents)} platform fee each year. ${PRICES.trialDays}-day trial.`,
-      },
-      {
-        t: 'Enterprise',
-        d: `Free for ${PRICES.trialDays} days. Then ${dollars(PRICES.enterpriseUnitCents)} per active contractor a month, ` +
-          `plus a ${dollars(PRICES.enterprisePlatformFeeCents)} platform fee each year.`,
-      },
+      { t: 'The firm that hires: free', d: 'The record is free for the firm that hires. No card, no contract — we set it up with you.' },
+      { t: 'Suppliers and contractors: free to join', d: 'A supplier or contractor joins a client’s record at no cost.' },
+      { t: 'Suppliers pay on the supply side', d: 'What a supplier pays is not on this page yet.' },
     ],
-    note: 'An active contractor is a person on site under a contract in progress, counted once however many contracts they hold.',
-  },
-  {
-    id: 'examples',
-    title: 'Starter, worked out',
-    lines: [
-      {
-        lead: '15 contractors.',
-        t: `${dollars(starter15.monthlyCents)} a month, ${dollars(starter15.yearlyContractorCents)} a year, ${dollars(starter15.yearAllInCents)} with the platform fee.`,
-      },
-      {
-        lead: '3 contractors.',
-        t: `${dollars(PRICES.starterUnitCents * 3)}, so the ${dollars(starter3.monthlyCents)} monthly floor applies. Plus ${dollars(starter3.platformFeeCents)} a year.`,
-      },
-    ],
-    tone: 'ok',
-    note: 'The floor is on the contractor charge only. The platform fee never counts toward it.',
   },
   {
     id: 'usage',

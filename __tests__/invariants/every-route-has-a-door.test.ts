@@ -67,6 +67,7 @@ const NO_SEAT_NEEDED: Readonly<Record<string, string>> = {
   'me/**': 'The session’s own person and nothing else: their page, their benches, their seats.',
   'market/leads': 'POST is the public contact form; GET and PATCH are staff only (mayReadTheList over ETYME_STAFF_EMAILS).',
   'market/course-door/**': 'POST is the free course door’s lead form, open to the public behind a ticked yes; the unsubscribe link carries a token signed for one address, and a second open changes nothing.',
+  'market/compliance-check': 'POST is the home page’s free compliance check capture, open to the public behind a ticked yes; it writes one lead and one ledger row and sends nothing.',
   'market/events': 'POST counts a public-site click under a random visit id, nothing personal; GET is staff only (mayReadTheList over ETYME_STAFF_EMAILS).',
   'requirements/parse': 'Turns the text it is sent into fields; reads and writes nothing on the record.',
   'texts/inbound': 'The email provider posting a reply; nothing is read until its signature over the raw body checks (verifyInbound in lib/texts).',

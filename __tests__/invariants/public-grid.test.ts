@@ -119,12 +119,12 @@ describe('The header, the footer and the close band sit in the grid’s containe
 describe('The home page below the hero is drawn on the grid', () => {
   it('every section below the hero is a public section, and their backgrounds alternate brand tokens', () => {
     const tones = [...HTML.matchAll(/data-tone="([a-z]+)"/g)].map((m) => m[1])
-    expect(tones).toEqual(['surface', 'canvas', 'surface', 'ink', 'canvas', 'surface'])
+    expect(tones).toEqual(['surface', 'canvas', 'surface', 'ink', 'canvas', 'surface', 'canvas', 'surface'])
     for (let i = 1; i < tones.length; i++) expect(tones[i]).not.toBe(tones[i - 1])
   })
 
   it('every section heading below the hero, the LearnAI headline included, carries the grid’s heading mark', () => {
-    expect(HTML.match(/data-grid-heading/g)?.length).toBe(6)
+    expect(HTML.match(/data-grid-heading/g)?.length).toBe(8)
   })
 
   it('no section below the hero draws two filled buttons', () => {
@@ -139,7 +139,7 @@ describe('The home page below the hero is drawn on the grid', () => {
     expect(PRICE.body).not.toMatch(/first five/i)
     expect(JSON.stringify(START)).not.toMatch(/\b5\b|five|founding/i)
     expect(JSON.stringify(PRICE)).not.toMatch(/founding/i)
-    expect(PRICE.body).toContain('Enterprise free for 60 days.')
+    expect(PRICE.body).toContain('The record is free for the firm that hires.')
   })
 
   it('the hero is not rebuilt: it still draws in its own container with its own headline', () => {
@@ -263,7 +263,7 @@ describe('/learnai sits on the one grid, with the shared header and footer', () 
   it('the course headline keeps its locked words and, on the grid, takes the grid’s one heading scale and pill', () => {
     const LS = read('src/lib/public-site/learn-section.tsx')
     expect(LS).toContain('onGrid ? `${TYPE.heading}')
-    expect(LS).toContain('onGrid ? CTA_PRIMARY : s.cta')
+    expect(LS).toContain('onGrid ? (plainCta ? `${CTA_LINK} text-etyme-action-press` : CTA_PRIMARY) : s.cta')
     expect(`${LEARN_HEAD.headline} ${LEARN_HEAD.free}`).toBe('AI from Zero in 3 Hours. Free.')
   })
   it('the earlier address only sends the reader to /learnai', () => {

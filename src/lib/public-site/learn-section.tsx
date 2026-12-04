@@ -5,7 +5,7 @@ import {
   LEARN_TILES, LEARN_WORDS, TILE_NEXT, tileDelayMs, finaleDelayMs, tileDoorHref,
 } from './learn-tiles'
 import { TileGlyph } from './learn-icons'
-import { TYPE, SERIF, CTA_PRIMARY } from './grid'
+import { TYPE, SERIF, CTA_PRIMARY, CTA_LINK } from './grid'
 import s from './learn-section.module.css'
 
 /**
@@ -25,6 +25,8 @@ import s from './learn-section.module.css'
  */
 export interface LearnSectionProps {
   cta: { label: string; href: string }
+  /** A plain link instead of the filled button, where the page's one filled button is elsewhere (the home page, 2026-12-04). */
+  plainCta?: boolean
   /** The door's own page has one h1; anywhere else the heading is an h2. */
   headingLevel?: 'h1' | 'h2'
   /** The section's anchor, where a page links to it (the home page's is "learnai"). */
@@ -47,7 +49,7 @@ export interface LearnSectionProps {
 
 const REDUCED = '(prefers-reduced-motion: reduce)'
 
-export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEARN_WORDS.eyebrowStrong, children, onGrid = false, wide = false, offerLine = null }: LearnSectionProps) {
+export function LearnSection({ cta, plainCta = false, headingLevel = 'h2', id, eyebrowStrong = LEARN_WORDS.eyebrowStrong, children, onGrid = false, wide = false, offerLine = null }: LearnSectionProps) {
   const root = useRef<HTMLElement>(null)
   const [started, setStarted] = useState(false)
   const [run, setRun] = useState(0)
@@ -119,7 +121,7 @@ export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEA
       </div>
 
       <div className={s.controls} data-grid-cta={onGrid ? '' : undefined}>
-        <a className={onGrid ? CTA_PRIMARY : s.cta} href={cta.href}>{cta.label}</a>
+        <a className={onGrid ? (plainCta ? `${CTA_LINK} text-etyme-action-press` : CTA_PRIMARY) : s.cta} href={cta.href}>{cta.label}</a>
         {started && (
           <button type="button" className={s.replay} onClick={() => { setLit(0); setRun((r) => r + 1) }}>
             {LEARN_WORDS.replay}

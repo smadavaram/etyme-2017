@@ -5,8 +5,9 @@ import { homeSample } from '@/lib/public-site/home-sample'
 import { HomeAsk, RoleLink } from '@/lib/public-site/home-ask'
 import { LiveHomeLearnAI } from '@/lib/public-site/home-learnai-live'
 import { PublicSection } from '@/lib/public-site/public-section'
+import { ComplianceCheckForm } from '@/lib/public-site/compliance-check-form'
 import { DOOR_SOON, DOOR_READY,
-  HOME_TITLE, HOME_BADGE, HOME_NAV, START_FREE, HERO, ROLES, ASK, GUARANTEE, FEATURES, PRICE, START, SAMPLE_NOTE,
+  HOME_TITLE, HOME_BADGE, HOME_NAV, START_FREE, HERO, ROLES, PAIN, ASK, GUARANTEE, CAPTURE, FEATURES, PRICE, START, SAMPLE_NOTE,
 } from '@/lib/public-site/home-page-words'
 
 /**
@@ -100,8 +101,22 @@ export default function LandingPage() {
           </div>
         </PublicSection>
 
+        {/* The pain, in the buyer's words; the plain incumbent; the fix in one line (2026-12-04) */}
+        <PublicSection id="pain" eyebrow={PAIN.kicker} heading={PAIN.heading} lead={PAIN.lead}
+          links={[{ t: PAIN.cta, href: '#ask' }]}>
+          <ul className="mt-8 grid gap-[18px] min-[760px]:grid-cols-3">
+            {PAIN.today.map((t) => (
+              <li key={t.b} className={`px-6 py-6 ${CARD}`}>
+                <h3 className="text-[20px] font-semibold" style={GELASIO}>{t.b}</h3>
+                <p className="mt-1 text-[16px] text-etyme-ink/85">{t.t}</p>
+              </li>
+            ))}
+          </ul>
+          <p data-pain-fix="" className="mt-8 max-w-[720px] text-[19px] font-semibold leading-[1.5]">{PAIN.fix}</p>
+        </PublicSection>
+
         {/* Ask Etyme: the question, the answer, then the same record in chat */}
-        <PublicSection id="ask" eyebrow={ASK.kicker} heading={ASK.heading} lead={ASK.lead}
+        <PublicSection id="ask" tone="surface" eyebrow={ASK.kicker} heading={ASK.heading} lead={ASK.lead}
           links={[{ t: ASK.cta, href: START_FREE.href }]} note={ASK.ctaLine}>
           <HomeAsk sample={SAMPLE} />
           {/* Then the same record where the firm already talks; a door not built, or built and not yet used, says so. */}
@@ -117,12 +132,18 @@ export default function LandingPage() {
           <p className="mt-6 max-w-[720px] text-[16.5px] text-etyme-ink/85">{ASK.doorsNote}</p>
         </PublicSection>
 
-        {/* LearnAI: the free course, the page's lead offer, right after Ask Etyme (Sharath and Pax, 2026-12-02) */}
-        <LiveHomeLearnAI />
-
-        {/* Guarantees, on the kit's ink: the one dark band */}
-        <PublicSection tone="ink" eyebrow={GUARANTEE.kicker} heading={GUARANTEE.heading} lead={GUARANTEE.sub}
+        {/* Proof: the demo company, labeled demo, its figures read from the seed; the guarantee; what Etyme does not do yet */}
+        <PublicSection id="proof" tone="ink" eyebrow={GUARANTEE.kicker} heading={GUARANTEE.heading} lead={GUARANTEE.sub}
           links={[{ t: GUARANTEE.cta, href: START_FREE.href }]} note={GUARANTEE.ctaLine}>
+          <div aria-label={SAMPLE.company} className="mt-8">
+            <span className="inline-block rounded-full border border-etyme-canvas/40 px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-wide">{GUARANTEE.demoTag}</span>
+            <p className="mt-3 text-[16px] text-etyme-canvas/85">{SAMPLE.company}</p>
+            <dl className="mt-3 grid gap-4 sm:grid-cols-3">
+              {[SAMPLE.proof.contractors, SAMPLE.proof.suppliers, ...(SAMPLE.proof.spend ? [SAMPLE.proof.spend] : [])].map((f) => (
+                <div key={f} data-proof-figure=""><dt className="sr-only">{GUARANTEE.demoTag}</dt><dd className="text-[26px] font-semibold leading-[1.15]" style={GELASIO}>{f}</dd></div>
+              ))}
+            </dl>
+          </div>
           <ol className="mt-8 grid">
             {GUARANTEE.items.map((t, i) => (
               <li key={t} className={`grid gap-1.5 py-6 sm:grid-cols-[64px_1fr] sm:gap-4 ${i > 0 ? 'border-t border-etyme-canvas/25' : ''}`}>
@@ -131,22 +152,28 @@ export default function LandingPage() {
               </li>
             ))}
           </ol>
+          <div className="mt-6 max-w-[720px] rounded-[18px] border border-etyme-canvas/25 px-6 py-6">
+            <h3 className="mb-3 text-[20px] font-semibold" style={GELASIO}>{GUARANTEE.notHeading}</h3>
+            <ul className="list-disc pl-5 text-[15.5px] text-etyme-canvas/85">
+              {GUARANTEE.not.map((n) => <li key={n.b} className="my-2"><strong className="font-semibold text-etyme-canvas">{n.b}</strong> {n.t}</li>)}
+            </ul>
+          </div>
         </PublicSection>
 
-        {/* Price, what is in it, and what Etyme does not do yet */}
+        {/* The free compliance check, for a firm that will not start today (decision 156): secondary, no filled button */}
+        <PublicSection id="compliance-check" tone="canvas" eyebrow={CAPTURE.kicker} heading={CAPTURE.heading} lead={CAPTURE.what}>
+          <ComplianceCheckForm />
+        </PublicSection>
+
+        {/* LearnAI: the free course, framed for the firm owner too */}
+        <LiveHomeLearnAI />
+
+        {/* Price, word for word as ruled (decision 155), and what is in it */}
         <PublicSection id="price" heading={PRICE.heading} lead={PRICE.body}
           primary={{ t: PRICE.button, href: START_FREE.href }} links={[{ t: PRICE.rateCard.t, href: PRICE.rateCard.href }]}>
-          <div className="mt-8 grid gap-[18px] min-[820px]:grid-cols-2">
-            <p className={`${CARD} px-6 py-6 text-[17px] leading-[1.7] text-etyme-ink/85`}>
-              <strong className="font-semibold text-etyme-ink">{FEATURES.slice(0, 6)}</strong>{FEATURES.slice(6)}
-            </p>
-            <div className={`px-6 py-6 ${CARD}`}>
-              <h3 className="mb-3 text-[20px] font-semibold" style={GELASIO}>{PRICE.notHeading}</h3>
-              <ul className="list-disc pl-5 text-[15.5px] text-etyme-ink/85 marker:text-etyme-action">
-                {PRICE.not.map((n) => <li key={n.b} className="my-2"><strong className="font-semibold text-etyme-ink">{n.b}</strong> {n.t}</li>)}
-              </ul>
-            </div>
-          </div>
+          <p className={`mt-8 max-w-[720px] ${CARD} px-6 py-6 text-[17px] leading-[1.7] text-etyme-ink/85`}>
+            <strong className="font-semibold text-etyme-ink">{FEATURES.slice(0, 6)}</strong>{FEATURES.slice(6)}
+          </p>
         </PublicSection>
 
         {/* Start */}

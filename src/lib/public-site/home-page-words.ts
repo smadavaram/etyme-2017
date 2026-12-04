@@ -16,6 +16,7 @@ export const HOME_BADGE = 'Enterprise contingent workforce management.'
 export const HOME_NAV: readonly { t: string; href: string }[] = [
   { t: 'Who it is for', href: '#desks' },
   { t: 'Ask Etyme', href: '#ask' },
+  { t: 'Proof', href: '#proof' },
   { t: 'Price', href: '#price' },
 ]
 export const START_FREE = { t: 'Start free', href: '/signup' } as const
@@ -73,10 +74,34 @@ export const ASK = {
   ctaLine: 'Same questions, answered from your own record.',
 } as const
 
+/**
+ * The pain, in the buyer's words (Pax relaying Sharath, 2026-12-04): what an
+ * owner running labor through three or more suppliers cannot answer, the
+ * plain incumbent, then the fix in one line. Names no real company.
+ */
+export const PAIN = {
+  kicker: 'The problem',
+  heading: "You don't know who actually worked today.",
+  lead: 'Each supplier sends its own list, in its own format. Nobody holds the whole picture.',
+  today: [
+    { b: 'Spreadsheets', t: 'Rates, start dates and papers, kept by hand and out of date by Friday.' },
+    { b: 'One portal per agency', t: 'A login for every supplier, and none of them agree with each other.' },
+    { b: 'Email', t: 'Timesheets, approvals and invoices, scattered across inboxes.' },
+  ],
+  fix: 'Etyme is one record for every contractor, supplier, timesheet and invoice.',
+  cta: 'See it on a demo company',
+} as const
+
+/**
+ * Proof (2026-12-04): the demo company, labeled demo, its figures read from
+ * the seed by `homeSample` and never typed; the guarantee; and what Etyme
+ * does not do yet.
+ */
 export const GUARANTEE = {
-  kicker: 'The guarantee',
+  kicker: 'Proof, on a demo company',
   heading: 'You never pay for hours nobody signed.',
   sub: 'Payment is not a hope that three documents agree. In Etyme, they have to — on the record, where anyone can check.',
+  demoTag: 'Demo — not a customer',
   items: [
     'The order, the signed week and the invoice must agree before anyone pays.',
     'A mismatch is flagged to the supplier with the reason, on the record — an invoice that disagrees is held and flagged, never silently paid.',
@@ -84,6 +109,26 @@ export const GUARANTEE = {
   ],
   cta: 'Get started',
   ctaLine: 'Put your next invoice through all three checks.',
+  notHeading: "What Etyme doesn't do yet",
+  not: [
+    { b: 'Not payroll.', t: 'Etyme tracks and matches the work; your suppliers still pay their people.' },
+    { b: 'Not a job board.', t: 'No marketplace of strangers — only your suppliers and your contractors.' },
+    { b: 'Not for thousands of contractors.', t: "Built for firms running contractors across many suppliers. If we are not the right fit, we'll tell you honestly." },
+  ],
+} as const
+
+/**
+ * The email capture (decision 156): for a firm that will not start today.
+ * Secondary, plain-link style. A compliance check, never the other word.
+ */
+export const CAPTURE = {
+  kicker: 'Not ready to start?',
+  heading: 'Get the free compliance check.',
+  what: "A review of your firm's own record-keeping against a standard checklist. Findings are stated as findings. Nothing is certified and nothing is attested.",
+  emailLabel: 'Work email',
+  consent: 'Email me the free compliance check and Etyme updates. I can stop anytime.',
+  send: 'Send me the compliance check',
+  later: 'Nothing is sent until a person at Etyme reads your request.',
 } as const
 
 export const FEATURES =
@@ -98,18 +143,12 @@ export const DOOR_SOON = 'Not live yet'
  */
 export const DOOR_READY = 'Ready, not yet in use'
 
+/** The price line, word for word as ruled in decision 155. */
 export const PRICE = {
   heading: 'Price',
-  body: 'Enterprise free for 60 days. No card, no contract — we set it up with you. No cost for suppliers and contractors to join.',
+  body: 'The record is free for the firm that hires. No card, no contract — we set it up with you. Suppliers and contractors join at no cost; suppliers pay on the supply side, and agent actions are metered — rates are published before metered billing begins.',
   button: 'Start free',
-  rateCard: { t: 'See the rate card', href: '/pricing' },
-  notHeading: "What Etyme doesn't do yet",
-  not: [
-    { b: 'No SOC 2 yet.', t: "We're a small team building in the open — ask us what we do today before you rely on us." },
-    { b: 'Not payroll.', t: 'Etyme tracks and matches the work; your suppliers still pay their people.' },
-    { b: 'Not a job board.', t: 'No marketplace of strangers — only your suppliers and your contractors.' },
-    { b: 'Not for thousands of contractors.', t: "Built for firms running contractors across many suppliers. If we are not the right fit, we'll tell you honestly." },
-  ],
+  rateCard: { t: 'How pricing works', href: '/pricing' },
 } as const
 
 export const START = {
@@ -137,11 +176,14 @@ export function homeHeroLines(): string[] {
 export function homeBodyLines(sample: string[] = []): string[] {
   return [
     ROLES.kicker, ROLES.heading, ROLES.lead, ...ROLES.cards.flatMap((c) => [c.h, c.p, ROLES.link]), ROLES.cta, ROLES.ctaLine,
+    PAIN.kicker, PAIN.heading, PAIN.lead, ...PAIN.today.flatMap((t) => [t.b, t.t]), PAIN.fix, PAIN.cta,
     ASK.kicker, ASK.heading, ASK.lead, ASK.title, ASK.tag, ...sample, ASK.cfoShow, ASK.cfoNote,
     ASK.doorsHeading, ...ASK.doors.flatMap((d) => [d.h, d.p]), ASK.doorsNote, ASK.cta, ASK.ctaLine,
-    GUARANTEE.kicker, GUARANTEE.heading, GUARANTEE.sub, ...GUARANTEE.items, GUARANTEE.cta, GUARANTEE.ctaLine,
+    GUARANTEE.kicker, GUARANTEE.heading, GUARANTEE.sub, GUARANTEE.demoTag, ...GUARANTEE.items, GUARANTEE.cta, GUARANTEE.ctaLine,
+    GUARANTEE.notHeading, ...GUARANTEE.not.flatMap((n) => [n.b, n.t]),
+    CAPTURE.kicker, CAPTURE.heading, CAPTURE.what, CAPTURE.emailLabel, CAPTURE.consent, CAPTURE.send, CAPTURE.later,
     FEATURES,
-    PRICE.heading, PRICE.body, PRICE.button, PRICE.rateCard.t, PRICE.notHeading, ...PRICE.not.flatMap((n) => [n.b, n.t]),
+    PRICE.heading, PRICE.body, PRICE.button, PRICE.rateCard.t,
     START.heading, START.lead, ...START.points, START.talk, START_FREE.t,
     SAMPLE_NOTE,
   ]

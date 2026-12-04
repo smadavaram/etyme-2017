@@ -191,7 +191,7 @@ export const SECURITY: CompanyPage = {
       title: 'Not done yet',
       tone: 'no',
       lines: [
-        { t: 'No SOC 2 report, no ISO 27001 certificate, no penetration test.' },
+        { t: 'No independent security report, no ISO 27001 certificate, no penetration test.' },
         { t: 'SAML sign-in is not built.' },
         { t: 'Etyme does not enforce two-step sign-in. Your directory or account does.' },
         { t: 'Restoring from backup has not been tested. No disaster recovery plan.' },
@@ -205,7 +205,8 @@ export const SECURITY: CompanyPage = {
       // written over controls nobody has attacked is the wrong way round.
       id: 'next',
       title: 'Next, in this order',
-      ordered: ['Penetration test', 'SOC 2 Type I', 'SOC 2 Type II, then ISO 27001'],
+      // No SOC 2 copy anywhere (Sharath, 2026-12-03; decision 155).
+      ordered: ['Penetration test', 'An independent security report', 'ISO 27001'],
       note: 'No dates yet, because none is contracted.',
     },
     {

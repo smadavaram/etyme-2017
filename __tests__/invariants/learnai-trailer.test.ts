@@ -44,11 +44,18 @@ describe('/learnai as the trailer', () => {
     expect(PAGE).not.toMatch(/\/credential\//)
   })
 
-  it('the door at the end is one plain link to the bench, with no filled button', () => {
-    expect(PAGE).toMatch(/id="next-step"[\s\S]*?links=\{\[NEXT_STEP_WORDS\.link\]\}/)
+  it('the closing section has two plain doors: the learner\'s bench and the owner\'s record, with no filled button', () => {
+    expect(PAGE).toMatch(/id="next-step"[\s\S]*?links=\{\[NEXT_STEP_WORDS\.link, NEXT_STEP_WORDS\.owner\.link\]\}/)
+    expect(NEXT_STEP_WORDS.owner.link.href).toBe('/signup')
+    expect(PAGE).toMatch(/note=\{NEXT_STEP_WORDS\.owner\.line\}/)
     const nextStep = PAGE.slice(PAGE.indexOf('id="next-step"'))
     expect(nextStep.slice(0, nextStep.indexOf('/>'))).not.toMatch(/primary=/)
     expect(NEXT_STEP_WORDS.lead).toMatch(/bench/)
+  })
+
+  it('the owner\'s line says only where a firm\'s people\'s completions live, and claims no yes the code does not ask', () => {
+    expect(NEXT_STEP_WORDS.owner.line).toBe("When your firm adopts the course, your people's completions are written on your firm's record.")
+    expect(NEXT_STEP_WORDS.owner.line).not.toMatch(/yes|consent|free|\$/i)
   })
 
   it('every section of the door has one job and its own next action', () => {

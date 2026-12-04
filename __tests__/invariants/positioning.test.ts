@@ -63,7 +63,7 @@ import { COVER_THAT_STOPS_WORK } from '@/lib/document-stages'
 import { MODULES, RULE_COUNT_LINE, WHAT_IS_LEFT, copyOfModule, spelled } from '@/lib/public-site/modules'
 import { STORY, storyCopy } from '@/lib/public-site/story'
 import { copyOfHome, homeLines } from '@/lib/public-site/home-copy'
-import { HOME_BADGE, HOME_HEADLINE, HOME_NAV, HERO, START_FREE, ROLES, GUARANTEE, START, PRICE, FEATURES, homeHeroLines, homeBodyLines } from '@/lib/public-site/home-page-words'
+import { HOME_BADGE, HOME_HEADLINE, HOME_NAV, HERO, START_FREE, ROLES, GUARANTEE, START, PRICE, FEATURES, PAIN, CAPTURE, homeHeroLines, homeBodyLines } from '@/lib/public-site/home-page-words'
 import { BAND, CATEGORY, OPEN_DEMO, bandWords, copyOfSkeleton, countWords, MOST_WORDS, DOORS as HOME_DOORS, FOOTER_LINKS as SKELETON_FOOTER_LINKS } from '@/lib/public-site/skeleton-words'
 import { ABOUT, COMPANY_PAGES, TWO_WAYS, copyOfCompanyPage } from '@/lib/public-site/company'
 import { copyOfDoc, copyOfDocsHome, docRoutes, TIME_AND_MONEY } from '@/lib/public-site/docs/index'
@@ -1943,13 +1943,13 @@ describe('The home page reads as a product page, and every band leads deeper', (
     expect(words).toBeGreaterThan(300)
     expect(homeBodyLines().every((l) => homeLines().includes(l))).toBe(true)
     const ids = [...PAGE.matchAll(/<(?:section|main|PublicSection)\s+id="([\w-]+)"/g)].map((m) => m[1])
-    expect(ids).toEqual(['top', 'desks', 'ask', 'price', 'start'])
+    expect(ids).toEqual(['top', 'desks', 'pain', 'ask', 'proof', 'compliance-check', 'price', 'start'])
     expect(PAGE).not.toMatch(/<CloseBand|<SignUpBand|<LiveDemo|<WhyBelow|<CorvaneMapView|<SecurityLine/)
     for (const gone of ['problem', 'platform', 'specialist-teams', 'solutions', 'how-it-works', 'audit', 'close', 'gap', 'ways', 'join', 'steps', 'map', 'why', 'sign-up', 'doors']) {
       expect(PAGE, `#${gone} is still on the home page`).not.toContain(`id="${gone}"`)
     }
-    // Security is the footer's link and the honesty card's "No SOC 2 yet"; the page has no card of its own.
-    expect(PRICE.not[0].b).toBe('No SOC 2 yet.')
+    // Security is the footer's link; the honesty card says no SOC 2 copy (decision 155, 2026-12-04).
+    expect(GUARANTEE.not.map((n) => n.b).join(' ')).not.toMatch(/SOC/)
     expect(STEPS).toHaveLength(4)
   })
   it('every section taken off the home page lives on a public page', () => {
@@ -2300,24 +2300,20 @@ describe('The site says what it does and shows it, and claims nothing a reader c
     expect(existsSync(join(process.cwd(), 'src/app/(site)/security/page.tsx'))).toBe(true)
     expect(existsSync(join(process.cwd(), 'src/app/(site)/docs/page.tsx'))).toBe(true)
     expect(PAGE).not.toMatch(/href=\{?['"]\/ready/)
-    expect(all).not.toMatch(/\b(?:certified|uptime|99\.\d+%|customers? (?:trust|use)|trusted by|testimonial)\b/i)
+    // Decision 156: the compliance check says, in its ruled words, that nothing is certified; that line is set aside by name.
+    expect(all.split(CAPTURE.what).join(' ')).not.toMatch(/\b(?:certified|uptime|99\.\d+%|customers? (?:trust|use)|trusted by|testimonial)\b/i)
     // The demo with no account is on the page itself: Corvane, labeled a demo (record 152).
     expect(all).toContain('Demo — not a customer')
     expect(all).toContain('Corvane Packaging')
   })
-  it('the home page says security in one line, that SOC 2 is not held yet and is next, and sends the reader to the security page for what is done and what is next, in order', () => {
-    // The honest-security sentence, kept in its newest shape: the four
-    // cards were cut on 2026-10-14 for one line and the link, because the
-    // reader who cares clicks it, and the security page stays whole.
-    // Since 2026-11-13, the founder's own line: "Security: no SOC 2 yet; it is next."
-    // Since 2026-11-18, the owner-approved design: the honesty card says it, the footer links the security page.
-    expect(all).toContain('No SOC 2 yet.')
+  it('no public page says SOC 2, and the security page says what is next, in order, with the penetration test first', () => {
+    // Sharath, 2026-12-03 (decision 155): no SOC 2 copy anywhere. The honesty card stays, minus that line.
+    expect(all).not.toMatch(/SOC ?2/i)
     expect(PAGE).not.toContain('const SECURITY_DONE')
     const page = COMPANY_PAGES.find((c) => c.route === '/security')!
-    // As drawn on 2026-10-15: a numbered list, the penetration test first.
     const next = page.blocks.find((b) => b.id === 'next')!
     expect(next.title).toBe('Next, in this order')
-    expect(next.ordered).toEqual(['Penetration test', 'SOC 2 Type I', 'SOC 2 Type II, then ISO 27001'])
+    expect(next.ordered).toEqual(['Penetration test', 'An independent security report', 'ISO 27001'])
     const words = copyOfCompanyPage(page)
     expect([...words.hero, ...words.body].join(' ')).toContain('No dates yet, because none is contracted.')
   })
@@ -2518,7 +2514,7 @@ describe('Plain words on public pages, defined once', () => {
     // full since the page moved to Corvane (2026-11-13), and are held to
     // the rule like every other line.
     // Since 2026-11-18 the owner-approved design's own lines that say "invoice" are set aside the same way, by name.
-    const verbatim = [HERO.sub, HERO.stats[1].s, ROLES.cards[0].p, ROLES.cards[1].p, GUARANTEE.items[0], GUARANTEE.items[1], GUARANTEE.ctaLine, FEATURES]
+    const verbatim = [HERO.sub, HERO.stats[1].s, ROLES.cards[0].p, ROLES.cards[1].p, GUARANTEE.items[0], GUARANTEE.items[1], GUARANTEE.ctaLine, FEATURES, PAIN.today[2].t, PAIN.fix]
     const setAside = (route: string, text: string) => (route === '/' ? verbatim.reduce((t, v) => t.split(v).join(' '), text) : text)
     for (const [route, text] of pages) {
       const found = supplierSide(setAside(route, text)).match(/\b(?:roles?|requisitions?|invoic\w*)\b/gi) ?? []

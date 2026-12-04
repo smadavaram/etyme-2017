@@ -26,6 +26,7 @@ export const HOME_LEARNAI_WORDS = {
   eyebrowStrong: 'The course',
   cta: 'See the course',
   countsLead: 'Counted from the course itself:',
+  firmLead: 'For a firm owner: your team can take the course too.',
   syllabusLink: 'Read the whole syllabus',
   syllabusDownload: 'Download the syllabus',
   askHeading: 'What are you?',

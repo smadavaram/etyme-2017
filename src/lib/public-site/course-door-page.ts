@@ -85,6 +85,18 @@ export const NEXT_STEP_WORDS = {
   heading: 'After the course',
   lead: 'Your completion stays on your record. The next step is a bench, if you want one.',
   link: { t: 'How a bench works for a worker', href: '/for/contractors' },
+  /**
+   * The owner's door (Pax relaying Sharath, 2026-12-04): where a firm's
+   * people's completions live, and nothing more. True to the code: an
+   * adopted course's learners live on the adopter's record
+   * (`lib/training/adoption`), and a firm reads its own cohorts'
+   * completions (`lib/training/cohort-read`). No learner's yes is claimed,
+   * because none is asked at enrollment.
+   */
+  owner: {
+    line: "When your firm adopts the course, your people's completions are written on your firm's record.",
+    link: { t: 'Start your firm on Etyme', href: '/signup' },
+  },
 } as const
 
 export type DoorLabel = 'Worker' | 'Recruiter' | 'Fresher' | 'Kid'
