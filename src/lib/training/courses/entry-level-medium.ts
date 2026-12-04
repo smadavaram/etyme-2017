@@ -101,7 +101,7 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             rules: [
               { kind: 'containsAny', values: ['order', 'supplies'], says: 'It says what the tool does.' },
               { kind: 'contains', value: 'when', says: 'It says when to use it.' },
-              { kind: 'minWords', value: 7, says: 'It is long enough to choose by.' },
+              { kind: 'minWords', value: 7, says: 'It has at least seven words.' },
             ],
             expected: 'A clear line. The model picks a tool from words like these.',
           },
@@ -137,7 +137,7 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['numbers', 'number', 'sensible'], says: 'It names the numbers check.' },
-              { kind: 'maxWords', value: 2, says: 'It is one word.' },
+              { kind: 'maxWords', value: 2, says: 'It has two words or fewer.' },
             ],
             expected: 'The numbers check. 300 boxes is far past what Maple Mart ever orders.',
           },
@@ -172,7 +172,7 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             starter: 'The order is sent by ',
             rules: [
               { kind: 'contains', value: 'code', says: 'It names the code, not the model.' },
-              { kind: 'minWords', value: 6, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 6, says: 'It has at least six words.' },
             ],
             expected: 'Yes. The model proposes, and the code does the work after the yes.',
           },
@@ -244,7 +244,7 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['check', 'stopped', 'list'], says: 'It names the stopped check.' },
-              { kind: 'maxWords', value: 8, says: 'It is a few words.' },
+              { kind: 'maxWords', value: 8, says: 'It has eight words or fewer.' },
             ],
             expected: 'Stopped by a check. The supplier was not on Milo’s list.',
           },
@@ -325,7 +325,7 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['none', 'no new', 'zero', '0'], says: 'It says no new joins are needed.' },
-              { kind: 'minWords', value: 3, says: 'It is a sentence.' },
+              { kind: 'minWords', value: 3, says: 'It has at least three words.' },
             ],
             expected: 'None. Each helper asks the new server what it offers.',
           },
@@ -361,7 +361,7 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'post_board', says: 'It gives the helper the board tool.' },
-              { kind: 'maxWords', value: 1, says: 'It holds that one tool and nothing more.' },
+              { kind: 'maxWords', value: 1, says: 'It is one word.' },
             ],
             expected: 'Only post_board. A helper holds only what its job needs.',
           },
@@ -398,13 +398,13 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['slow', 'wrong', 'less sharp', 'worse', 'mistake'], says: 'It names a sign of context rot.' },
-              { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. It still works, but slower, and it picks the wrong tool more often.',
           },
           exercise: {
             question: 'What is the best fix for context rot?',
-            choices: ['Load every tool, just in case', 'Load only the tools this job needs', 'Write longer descriptions'],
+            choices: ['Load every tool, just in case', 'Give the helper just the tools for this task', 'Write longer descriptions'],
             correctIndex: 1,
             reason: 'Fewer tools leave room for the job and leave fewer wrong choices.',
           },
@@ -439,8 +439,8 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             rules: [
               { kind: 'containsAny', values: ['flower'], says: 'It names the job.' },
               { kind: 'contains', value: 'when', says: 'It says when to use it.' },
-              { kind: 'minWords', value: 4, says: 'It has a name and a line.' },
-              { kind: 'maxWords', value: 16, says: 'It is short, because every header is read at the start.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
+              { kind: 'maxWords', value: 16, says: 'It has sixteen words or fewer.' },
             ],
             expected: 'A short header. The steps stay closed until a job needs them.',
           },
@@ -487,7 +487,7 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             rules: [
               { kind: 'contains', value: 'never', says: 'It says what the agent must not do.' },
               { kind: 'containsAny', values: ['order', 'send', 'supplier'], says: 'It keeps the stock agent away from ordering.' },
-              { kind: 'minWords', value: 4, says: 'It is a whole line.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
             ],
             expected: 'Yes. The stock agent counts, and its must-not list keeps it from ordering.',
           },
@@ -524,13 +524,13 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             starter: 'For everyone: ',
             rules: [
               { kind: 'containsAny', values: ['only', 'never', 'always'], says: 'It is a firm line, not a wish.' },
-              { kind: 'minWords', value: 6, says: 'It is a whole line.' },
+              { kind: 'minWords', value: 6, says: 'It has at least six words.' },
             ],
             expected: 'Yes. A line for everyone is kept on the map, and the permissions enforce it.',
           },
           exercise: {
             question: 'Which agent may send an order to a supplier at Maple Mart?',
-            choices: ['The stock agent', 'Only the order agent', 'Any agent that is connected'],
+            choices: ['The stock agent', 'The order agent, and no other', 'Any agent that is connected'],
             correctIndex: 1,
             reason: 'The system map names the order agent as the only one that may order.',
           },
@@ -608,7 +608,7 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['gateway', 'door'], says: 'It names the one door.' },
-              { kind: 'minWords', value: 4, says: 'It is a sentence.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
             ],
             expected: 'To the AI gateway, which checks it and then calls a model.',
           },
@@ -644,7 +644,7 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'news', says: 'It names the news helper.' },
-              { kind: 'maxWords', value: 3, says: 'It is the name only.' },
+              { kind: 'maxWords', value: 3, says: 'It has three words or fewer.' },
             ],
             expected: 'The news helper. Two long requests spent more than two hundred short ones.',
           },

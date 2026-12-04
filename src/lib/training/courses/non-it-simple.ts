@@ -102,7 +102,7 @@ export const NON_IT_SIMPLE: Level = {
             rules: [
               { kind: 'contains', value: 'van', says: 'It says what it is about: the delivery van.' },
               { kind: 'isQuestion', says: 'It is a question.' },
-              { kind: 'maxWords', value: 14, says: 'It asks one thing.' },
+              { kind: 'maxWords', value: 14, says: 'It has fourteen words or fewer.' },
             ],
             expected: 'A clear prompt: one question, about one thing.',
           },
@@ -144,7 +144,7 @@ export const NON_IT_SIMPLE: Level = {
             starter: 'A model learned from ',
             rules: [
               { kind: 'containsAny', values: ['text', 'writing', 'words', 'language', 'reading'], says: 'It names what the model learned from.' },
-              { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. A model learned from text, not from the shop where Grace works.',
           },
@@ -215,7 +215,7 @@ export const NON_IT_SIMPLE: Level = {
             starter: 'Every ',
             rules: [
               { kind: 'containsAny', values: ['every', 'each', 'always', 'daily', 'weekly'], says: 'It says how often: the same way each time.' },
-              { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. A task done the same way each time is a routine step.',
           },
@@ -257,7 +257,7 @@ export const NON_IT_SIMPLE: Level = {
             starter: 'An agent ',
             rules: [
               { kind: 'containsAny', values: ['steps', 'job'], says: 'It says the agent does steps or a job, not only an answer.' },
-              { kind: 'minWords', value: 6, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 6, says: 'It has at least six words.' },
             ],
             expected: 'Yes. An agent does the steps and finishes a small job for you.',
           },
@@ -416,7 +416,7 @@ export const NON_IT_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['same time', 'at once', 'separate'], says: 'It says the parts are separate or run at the same time.' },
-              { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. Several agents help when the parts are separate and can run at the same time.',
           },
@@ -605,7 +605,7 @@ export const NON_IT_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['start', 'end', 'first', 'last', 'beginning'], says: 'The start or the end is read best.' },
-              { kind: 'maxWords', value: 3, says: 'It is one place.' },
+              { kind: 'maxWords', value: 3, says: 'It has three words or fewer.' },
             ],
             expected: 'Yes. The start or the end is read best, and the middle is easy to miss.',
           },
@@ -642,7 +642,7 @@ export const NON_IT_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['place', 'order', 'position', 'middle', 'where'], says: 'It names where the message sat.' },
-              { kind: 'maxWords', value: 4, says: 'It is a few words.' },
+              { kind: 'maxWords', value: 4, says: 'It has four words or fewer.' },
             ],
             expected: 'Where it sat. The fact was there, but its place changed the answer.',
           },
@@ -677,7 +677,7 @@ export const NON_IT_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['record', 'facts'], says: 'It names the record or the facts.' },
-              { kind: 'minWords', value: 6, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 6, says: 'It has at least six words.' },
             ],
             expected: 'Yes. Etyme keeps one record of your work in one place.',
           },

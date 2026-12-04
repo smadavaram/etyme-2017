@@ -80,7 +80,7 @@ export const KIDS_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['poster board'], says: 'It names the poster board card.' },
-              { kind: 'maxWords', value: 6, says: 'It is a short name.' },
+              { kind: 'maxWords', value: 6, says: 'It has six words or fewer.' },
             ],
             expected: 'The poster board card. A good answer starts with the right card.',
           },
@@ -299,7 +299,7 @@ export const KIDS_COMPLEX: Level = {
             rules: [
               { kind: 'containsAny', values: ['remove', 'take out', 'takes out', 'old card'], says: 'It takes the old card out.' },
               { kind: 'containsAny', values: ['check date', 'owner'], says: 'It names the owner or the check date.' },
-              { kind: 'minWords', value: 6, says: 'It says both things.' },
+              { kind: 'minWords', value: 6, says: 'It has at least six words.' },
             ],
             expected: 'Right. The old card comes out, and its owner reads the new one by its check date.',
           },
@@ -341,7 +341,7 @@ export const KIDS_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['fix', 'remove', 'take', 'delete', 'change', 'correct'], says: 'It fixes or removes the wrong example.' },
-              { kind: 'minWords', value: 2, says: 'It is a few words.' },
+              { kind: 'minWords', value: 2, says: 'It has at least two words.' },
             ],
             expected: 'Fix it or take it out. A model learns from every example it is given.',
           },
@@ -376,7 +376,7 @@ export const KIDS_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['fine-tuning', 'fine tuning'], says: 'It names fine-tuning.' },
-              { kind: 'maxWords', value: 3, says: 'It is a short name.' },
+              { kind: 'maxWords', value: 3, says: 'It has three words or fewer.' },
             ],
             expected: 'Fine-tuning. It changes the model, so it waits until the easier fixes fail.',
           },
@@ -411,7 +411,7 @@ export const KIDS_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['5', 'five'], says: 'It says the student copies the mistake.' },
-              { kind: 'maxWords', value: 8, says: 'It is a short answer.' },
+              { kind: 'maxWords', value: 8, says: 'It has eight words or fewer.' },
             ],
             expected: 'Shelf 5. Whatever the big model got wrong, the student model repeats.',
           },
@@ -448,7 +448,7 @@ export const KIDS_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['too many', 'more', 'extra', 'lots', 'a lot'], says: 'It says the plan has too many kits.' },
-              { kind: 'minWords', value: 3, says: 'It is a short sentence.' },
+              { kind: 'minWords', value: 3, says: 'It has at least three words.' },
             ],
             expected: 'Far too many kits. Then no shelf is empty on any day.',
           },
@@ -484,7 +484,7 @@ export const KIDS_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['graphics'], says: 'It names the graphics chip.' },
-              { kind: 'maxWords', value: 3, says: 'It is a short answer.' },
+              { kind: 'maxWords', value: 3, says: 'It has three words or fewer.' },
             ],
             expected: 'Graphics. One small step done to many dots together fits it best.',
           },
@@ -519,7 +519,7 @@ export const KIDS_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['no'], says: 'It says no.' },
-              { kind: 'maxWords', value: 2, says: 'It is a short answer.' },
+              { kind: 'maxWords', value: 2, says: 'It has two words or fewer.' },
             ],
             expected: 'No. The first line changes each day, so the opening never matches.',
           },
@@ -556,7 +556,7 @@ export const KIDS_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['1400', '1,400'], says: 'It has the right total.' },
-              { kind: 'maxWords', value: 2, says: 'It is a number.' },
+              { kind: 'maxWords', value: 2, says: 'It has two words or fewer.' },
             ],
             expected: '1,400. Way A’s 1,200 is smaller, so Milo picks way A.',
           },
@@ -598,7 +598,7 @@ export const KIDS_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['yes', 'Yes'], says: 'It says yes.' },
-              { kind: 'maxWords', value: 3, says: 'It is a short answer.' },
+              { kind: 'maxWords', value: 3, says: 'It has three words or fewer.' },
             ],
             expected: 'Yes. The cause came from outside the shop.',
           },
@@ -673,7 +673,7 @@ export const KIDS_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: '-', says: 'It has a dash.' },
-              { kind: 'minWords', value: 6, says: 'It has a question and an answer.' },
+              { kind: 'minWords', value: 6, says: 'It has at least six words.' },
             ],
             expected: 'Yes. The sheet now has one more real question.',
           },
@@ -745,7 +745,7 @@ export const KIDS_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['prompt injection'], says: 'It names the group.' },
-              { kind: 'maxWords', value: 3, says: 'It is short.' },
+              { kind: 'maxWords', value: 3, says: 'It has three words or fewer.' },
             ],
             expected: 'Prompt injection. The note tried to tell the agent what to do.',
           },
@@ -783,7 +783,7 @@ export const KIDS_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['trace', 'find', 'see', 'step', 'follow', 'look'], says: 'It says the steps cannot be found.' },
-              { kind: 'minWords', value: 3, says: 'It is a short sentence.' },
+              { kind: 'minWords', value: 3, says: 'It has at least three words.' },
             ],
             expected: 'Nobody can find the steps behind that reply, so the cause stays hidden.',
           },

@@ -112,7 +112,7 @@ export const KIDS_MEDIUM: Level = {
           },
           exercise: {
             question: 'Which one of these is a tool call?',
-            choices: ['“Please get glue, thanks!”', 'order_supplies(item: glue sticks, boxes: 6)', 'A drawing of a glue stick'],
+            choices: ['“Please get glue, thanks!”', 'order_supplies(item: tape, boxes: 4)', 'A drawing of a glue stick'],
             correctIndex: 1,
             reason: 'A tool call names the tool and fills each blank, so a program can carry it.',
           },
@@ -142,7 +142,7 @@ export const KIDS_MEDIUM: Level = {
             rules: [
               { kind: 'contains', value: 'sharpen', says: 'It keeps the tool’s name.' },
               { kind: 'contains', value: 'pick it', says: 'It says the moment to pick it.' },
-              { kind: 'minWords', value: 8, says: 'The note tells the model what this tool is for.' },
+              { kind: 'minWords', value: 8, says: 'It has at least eight words.' },
             ],
             expected: 'Clear. The model can now tell the job of this tool and when it fits.',
           },
@@ -543,7 +543,7 @@ export const KIDS_MEDIUM: Level = {
             starter: 'must not ',
             rules: [
               { kind: 'containsAny', values: ['count', 'supplies', 'box', 'move', 'color', 'shelf'], says: 'It names a thing the sign agent stays away from.' },
-              { kind: 'minWords', value: 4, says: 'Write at least four words.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
             ],
             expected: 'Good. A clear must-not line means the agent does not have to guess.',
           },
@@ -652,7 +652,7 @@ export const KIDS_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['check', 'hide', 'budget', 'who', 'private'], says: 'It names a job the gateway does first.' },
-              { kind: 'minWords', value: 3, says: 'It is a short phrase.' },
+              { kind: 'minWords', value: 3, says: 'It has at least three words.' },
             ],
             expected: 'Right. The gateway checks and hides before any model sees the ask.',
           },

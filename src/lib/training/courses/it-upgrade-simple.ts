@@ -101,7 +101,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
             rules: [
               { kind: 'contains', value: 'bread', says: 'It says what it is about: the bread.' },
               { kind: 'isQuestion', says: 'It is a question.' },
-              { kind: 'maxWords', value: 14, says: 'It asks one thing.' },
+              { kind: 'maxWords', value: 14, says: 'It has fourteen words or fewer.' },
             ],
             expected: 'A clear prompt: one question, about one thing.',
           },
@@ -143,7 +143,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
             starter: 'A model learned from ',
             rules: [
               { kind: 'containsAny', values: ['text', 'writing', 'words', 'language'], says: 'It names what the model learned from.' },
-              { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. A model learned from text, not from Milo’s shop.',
           },
@@ -216,7 +216,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
             starter: 'Every ',
             rules: [
               { kind: 'containsAny', values: ['every', 'each', 'always', 'daily', 'weekly'], says: 'It says how often: the same way each time.' },
-              { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. A task done the same way each time is a routine step.',
           },
@@ -257,7 +257,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
             starter: 'An agent ',
             rules: [
               { kind: 'containsAny', values: ['steps', 'job'], says: 'It says the agent does steps or a job, not only an answer.' },
-              { kind: 'minWords', value: 6, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 6, says: 'It has at least six words.' },
             ],
             expected: 'Yes. An agent does the steps and finishes a small job for you.',
           },
@@ -424,7 +424,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['same time', 'at once', 'too big', 'check', 'parallel'], says: 'It names a real reason: parts at once, a job too big, or a separate check.' },
-              { kind: 'minWords', value: 4, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
             ],
             expected: 'Yes. Split only for parts that run at once, a job too big for one, or a separate check.',
           },
@@ -467,7 +467,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
               { kind: 'contains', value: '1', says: 'It has a step 1.' },
               { kind: 'contains', value: '2', says: 'It has a step 2.' },
               { kind: 'contains', value: '3', says: 'It has a step 3.' },
-              { kind: 'minWords', value: 10, says: 'It names the job and says each step in words.' },
+              { kind: 'minWords', value: 10, says: 'It has at least ten words.' },
             ],
             expected: 'One job, written down as steps: that is a skill.',
           },
@@ -511,7 +511,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'monday', says: 'It names Monday’s order.' },
-              { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. The agent knows Monday’s order only if the record is sent back.',
           },
@@ -623,7 +623,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['start', 'end', 'first', 'last'], says: 'The start or the end is read best.' },
-              { kind: 'maxWords', value: 3, says: 'It is one place.' },
+              { kind: 'maxWords', value: 3, says: 'It has three words or fewer.' },
             ],
             expected: 'Yes. The start or the end is read best, and the middle is easy to miss.',
           },
@@ -661,7 +661,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['place', 'order', 'position', 'middle', 'where'], says: 'It names where the note sat.' },
-              { kind: 'maxWords', value: 4, says: 'It is a few words.' },
+              { kind: 'maxWords', value: 4, says: 'It has four words or fewer.' },
             ],
             expected: 'Its place. The fact was there, but where it sat changed the answer.',
           },
@@ -696,7 +696,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['record', 'facts'], says: 'It names the record or the facts.' },
-              { kind: 'minWords', value: 6, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 6, says: 'It has at least six words.' },
             ],
             expected: 'Yes. Etyme keeps one record of the work, as Maple Mart keeps one of its stock.',
           },

@@ -104,7 +104,7 @@ export const NON_IT_MEDIUM: Level = {
             rules: [
               { kind: 'containsAny', values: ['count', 'crates'], says: 'It says what the tool does.' },
               { kind: 'contains', value: 'when', says: 'It says when the tool is used.' },
-              { kind: 'minWords', value: 7, says: 'It says enough for the model to choose.' },
+              { kind: 'minWords', value: 7, says: 'It has at least seven words.' },
             ],
             expected: 'Good. With a clear tag, the model can tell counting from buying.',
           },
@@ -140,7 +140,7 @@ export const NON_IT_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['shape', 'form'], says: 'It names the shape check.' },
-              { kind: 'maxWords', value: 2, says: 'It is one word.' },
+              { kind: 'maxWords', value: 2, says: 'It has two words or fewer.' },
             ],
             expected: 'The shape check. A crate count has to be a number before anything else is checked.',
           },
@@ -176,7 +176,7 @@ export const NON_IT_MEDIUM: Level = {
             starter: 'The corn order is placed by ',
             rules: [
               { kind: 'contains', value: 'program', says: 'It names the program, not the model.' },
-              { kind: 'minWords', value: 7, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 7, says: 'It has at least seven words.' },
             ],
             expected: 'Right. The model suggested 16, Milo decided 12, and the program placed it.',
           },
@@ -251,7 +251,7 @@ export const NON_IT_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['wrong number', 'number', 'crates: 1', 'asked for 1', 'ordered 1'], says: 'It names the wrong number.' },
-              { kind: 'maxWords', value: 8, says: 'It is a few words.' },
+              { kind: 'maxWords', value: 8, says: 'It has eight words or fewer.' },
             ],
             expected: 'A wrong number. The tool call asked for 1 crate, and the grower sent what it was asked.',
           },
@@ -328,7 +328,7 @@ export const NON_IT_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['stays', 'still', 'same', 'nothing', 'unchanged', 'not replace'], says: 'It says the thermometer stays as it was.' },
-              { kind: 'minWords', value: 4, says: 'It is a sentence.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
             ],
             expected: 'It stays as it was. The server only sits in front of it.',
           },
@@ -365,7 +365,7 @@ export const NON_IT_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'count_crates', says: 'It gives the agent the counting tool.' },
-              { kind: 'maxWords', value: 1, says: 'It holds that one tool and no buying tool.' },
+              { kind: 'maxWords', value: 1, says: 'It is one word.' },
             ],
             expected: 'count_crates. The stock agent counts, and holds nothing that buys.',
           },
@@ -402,7 +402,7 @@ export const NON_IT_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['fewer', 'only', 'remove', 'less', 'just'], says: 'It cuts the agent down to the tools it needs.' },
-              { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. Load only the tools the job uses, and the agent is quick and sharp again.',
           },
@@ -442,8 +442,8 @@ export const NON_IT_MEDIUM: Level = {
             rules: [
               { kind: 'containsAny', values: ['rotat', 'oldest'], says: 'It names the job.' },
               { kind: 'contains', value: 'when', says: 'It says when to use it.' },
-              { kind: 'minWords', value: 4, says: 'It has a name and a line.' },
-              { kind: 'maxWords', value: 16, says: 'It is short, since every header is read at the start.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
+              { kind: 'maxWords', value: 16, says: 'It has sixteen words or fewer.' },
             ],
             expected: 'A good header. The steps stay closed until a delivery needs rotating.',
           },
@@ -490,7 +490,7 @@ export const NON_IT_MEDIUM: Level = {
             rules: [
               { kind: 'contains', value: 'never', says: 'It says what the agent must not do.' },
               { kind: 'containsAny', values: ['order', 'send', 'supplier', 'buy', 'grower'], says: 'It keeps the stock agent away from buying.' },
-              { kind: 'minWords', value: 4, says: 'It is a whole line.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
             ],
             expected: 'Good. The stock agent counts, and that line keeps buying off its list.',
           },
@@ -527,7 +527,7 @@ export const NON_IT_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['only', 'never', 'always', 'no agent'], says: 'It is a firm line, not a hope.' },
-              { kind: 'minWords', value: 6, says: 'It is a whole line.' },
+              { kind: 'minWords', value: 6, says: 'It has at least six words.' },
             ],
             expected: 'Good. A line for every agent lives on the map, and the permissions hold it.',
           },
@@ -609,7 +609,7 @@ export const NON_IT_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['gateway', 'door'], says: 'It names the one door.' },
-              { kind: 'minWords', value: 4, says: 'It is a sentence.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
             ],
             expected: 'To the AI gateway first, which checks it and then picks a model.',
           },
@@ -644,7 +644,7 @@ export const NON_IT_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'stock', says: 'It names the stock agent.' },
-              { kind: 'maxWords', value: 3, says: 'It is the name only.' },
+              { kind: 'maxWords', value: 3, says: 'It has three words or fewer.' },
             ],
             expected: 'The stock agent. One long read spent more than the order agent’s forty short ones.',
           },

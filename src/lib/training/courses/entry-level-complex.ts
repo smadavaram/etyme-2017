@@ -77,7 +77,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['freezer', 'closing'], says: 'It names the freezer or closing part.' },
-              { kind: 'maxWords', value: 6, says: 'It is a short name.' },
+              { kind: 'maxWords', value: 6, says: 'It has six words or fewer.' },
             ],
             expected: 'Closing, freezers. The reply rests on what the lookup finds.',
           },
@@ -114,7 +114,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['split', 'cut', 'apart'], says: 'It names the bad cut.' },
-              { kind: 'minWords', value: 4, says: 'It is a sentence.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
             ],
             expected: 'The rule and the line that changes it landed in two chunks.',
           },
@@ -255,7 +255,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'owner', says: 'It names the page owner.' },
-              { kind: 'maxWords', value: 3, says: 'It is the role only.' },
+              { kind: 'maxWords', value: 3, says: 'It has three words or fewer.' },
             ],
             expected: 'Its page owner. Each part of the guide has one person who keeps it right.',
           },
@@ -298,7 +298,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['high', 'better', 'too good'], says: 'It says the score looks better than it is.' },
-              { kind: 'minWords', value: 4, says: 'It is a sentence.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
             ],
             expected: 'It looks better than it is, because the model already saw the answers.',
           },
@@ -332,7 +332,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'lookup', says: 'It picks the lookup.' },
-              { kind: 'maxWords', value: 2, says: 'It is one answer.' },
+              { kind: 'maxWords', value: 2, says: 'It has two words or fewer.' },
             ],
             expected: 'A lookup. Facts that change often are looked up, not taught into the model.',
           },
@@ -367,7 +367,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['large', 'big'], says: 'It names the large model.' },
-              { kind: 'maxWords', value: 2, says: 'It is one word.' },
+              { kind: 'maxWords', value: 2, says: 'It has two words or fewer.' },
             ],
             expected: 'The large one teaches, and the small one learns to copy it.',
           },
@@ -405,7 +405,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'reward trap', says: 'It names the trap.' },
-              { kind: 'maxWords', value: 3, says: 'It is the name only.' },
+              { kind: 'maxWords', value: 3, says: 'It has three words or fewer.' },
             ],
             expected: 'A reward trap. The score rewarded length, not a good reply.',
           },
@@ -439,7 +439,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'everyday', says: 'It names the everyday chip.' },
-              { kind: 'maxWords', value: 3, says: 'It is the name only.' },
+              { kind: 'maxWords', value: 3, says: 'It has three words or fewer.' },
             ],
             expected: 'The everyday chip. The graphics chip does the model’s math.',
           },
@@ -475,7 +475,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['end', 'last', 'bottom'], says: 'It puts the date at the end.' },
-              { kind: 'maxWords', value: 2, says: 'It is one word.' },
+              { kind: 'maxWords', value: 2, says: 'It has two words or fewer.' },
             ],
             expected: 'At the end. A change at the top means nothing after it can be kept.',
           },
@@ -512,7 +512,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['2000', '2,000'], says: 'Five hundred, eight hundred and seven hundred add to two thousand.' },
-              { kind: 'maxWords', value: 2, says: 'It is the number only.' },
+              { kind: 'maxWords', value: 2, says: 'It has two words or fewer.' },
             ],
             expected: '2,000 tokens. Every call for the task counts, retries too.',
           },
@@ -553,7 +553,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'drift', says: 'It names the slow change.' },
-              { kind: 'maxWords', value: 2, says: 'It is one word.' },
+              { kind: 'maxWords', value: 2, says: 'It has two words or fewer.' },
             ],
             expected: 'Drift. Things around the helper changed, so it is checked on a schedule.',
           },
@@ -629,7 +629,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             rules: [
               { kind: 'isQuestion', says: 'It is a question.' },
               { kind: 'containsAny', values: ['-', '—'], says: 'It has a right answer after a dash.' },
-              { kind: 'minWords', value: 6, says: 'It is long enough to test with.' },
+              { kind: 'minWords', value: 6, says: 'It has at least six words.' },
             ],
             expected: 'A real, hard question with its right answer. Each one makes the answer key stronger.',
           },
@@ -665,7 +665,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'owner', says: 'It names an owner.' },
-              { kind: 'minWords', value: 6, says: 'It says what the words mean.' },
+              { kind: 'minWords', value: 6, says: 'It has at least six words.' },
             ],
             expected: 'One meaning, one owner, and every system follows it.',
           },
@@ -702,7 +702,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['numbers', 'number'], says: 'It names the numbers check.' },
-              { kind: 'maxWords', value: 2, says: 'It is one word.' },
+              { kind: 'maxWords', value: 2, says: 'It has two words or fewer.' },
             ],
             expected: 'The numbers check. The note can trick the model, but not the code.',
           },
@@ -737,7 +737,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['spend', 'see', 'track', 'count'], says: 'It names what nobody could see.' },
-              { kind: 'minWords', value: 5, says: 'It is a sentence.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Its spend and its traces go unseen, so it leaves the paved road.',
           },

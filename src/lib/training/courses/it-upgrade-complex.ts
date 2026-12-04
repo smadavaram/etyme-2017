@@ -69,7 +69,7 @@ export const IT_UPGRADE_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'dairy', says: 'It names the page that matches the question.' },
-              { kind: 'maxWords', value: 4, says: 'It names one page.' },
+              { kind: 'maxWords', value: 4, says: 'It has four words or fewer.' },
             ],
             expected: 'The dairy page. Retrieval finds the piece that matches the question.',
           },
@@ -106,7 +106,7 @@ export const IT_UPGRADE_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['split', 'cut', 'separate', 'apart'], says: 'It says how the paper was cut.' },
-              { kind: 'minWords', value: 4, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
             ],
             expected: 'The cut split the rule from its exception. A better cut keeps them in one chunk.',
           },
@@ -187,7 +187,7 @@ export const IT_UPGRADE_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: '-->', says: 'It draws a link with an arrow.' },
-              { kind: 'minWords', value: 3, says: 'It names two things and the link between them.' },
+              { kind: 'minWords', value: 3, says: 'It has at least three words.' },
             ],
             expected: 'A named link between two things. Code can follow it to join facts.',
           },
@@ -257,7 +257,7 @@ export const IT_UPGRADE_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['stop', 'hand', 'milo', 'found so far'], says: 'It says the agent stops at the cap.' },
-              { kind: 'minWords', value: 3, says: 'It is a short sentence.' },
+              { kind: 'minWords', value: 3, says: 'It has at least three words.' },
             ],
             expected: 'It stops. Code holds the cap, and Milo gets what was found.',
           },
@@ -334,7 +334,7 @@ export const IT_UPGRADE_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['high', 'better', 'inflat', 'false', 'too good'], says: 'It says how the score is misled.' },
-              { kind: 'minWords', value: 3, says: 'It is a short sentence.' },
+              { kind: 'minWords', value: 3, says: 'It has at least three words.' },
             ],
             expected: 'The score looks better than it is. Test examples stay apart.',
           },
@@ -517,7 +517,7 @@ export const IT_UPGRADE_COMPLEX: Level = {
           },
           exercise: {
             question: 'On a busy Saturday, requests share each GPU pass. What is the trade?',
-            choices: ['More answers an hour, each a little slower', 'Fewer answers, each faster', 'Nothing changes'],
+            choices: ['Each answer waits a little longer, and more are served', 'Fewer answers, each faster', 'Nothing changes'],
             correctIndex: 0,
             reason: 'Sharing a pass serves more requests at once, and each one waits a little longer.',
           },
@@ -699,8 +699,8 @@ export const IT_UPGRADE_COMPLEX: Level = {
             prompt: 'Write one hard case for Maple Mart’s golden set.',
             starter: '',
             rules: [
-              { kind: 'minWords', value: 5, says: 'It describes one whole case.' },
-              { kind: 'maxWords', value: 25, says: 'It is one case, not a list.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
+              { kind: 'maxWords', value: 25, says: 'It has 25 words or fewer.' },
             ],
             expected: 'A hard case on purpose. Real mistakes are added to the set as they happen.',
           },
@@ -817,7 +817,7 @@ export const IT_UPGRADE_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['budget', 'trace', 'one door', 'gateway', 'receipt', 'see', 'spend'], says: 'It says what is lost outside the one door.' },
-              { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'The paved road keeps one door, so spend and models stay in one place.',
           },

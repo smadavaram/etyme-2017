@@ -74,7 +74,7 @@ export const NON_IT_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['peach'], says: 'It names the peach care sheet.' },
-              { kind: 'maxWords', value: 6, says: 'It is a short name.' },
+              { kind: 'maxWords', value: 6, says: 'It has six words or fewer.' },
             ],
             expected: 'The peach sheet. An answer is only as good as what the lookup finds.',
           },
@@ -111,7 +111,7 @@ export const NON_IT_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['split', 'cut', 'apart', 'separate'], says: 'It names the cut between the rule and its exception.' },
-              { kind: 'minWords', value: 4, says: 'It is a sentence.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
             ],
             expected: 'The care rule and its exception ended up in separate chunks.',
           },
@@ -289,7 +289,7 @@ export const NON_IT_COMPLEX: Level = {
             rules: [
               { kind: 'containsAny', values: ['remove', 'take out', 'takes out', 'delete', 'replace'], says: 'It takes the replaced sheet out.' },
               { kind: 'containsAny', values: ['review date', 'owner', 'check'], says: 'It names the owner or the review date.' },
-              { kind: 'minWords', value: 6, says: 'It says both things.' },
+              { kind: 'minWords', value: 6, says: 'It has at least six words.' },
             ],
             expected: 'Right. The replaced sheet leaves the binder, and the owner checks the new one by its review date.',
           },
@@ -332,7 +332,7 @@ export const NON_IT_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['already', 'seen', 'too high', 'too easy', 'score'], says: 'It says the test would be too easy.' },
-              { kind: 'minWords', value: 5, says: 'It is a sentence.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'The model has already seen those answers, so its test score looks better than it is.',
           },
@@ -433,7 +433,7 @@ export const NON_IT_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['big', 'large'], says: 'It sends the hard letter to the big model.' },
-              { kind: 'maxWords', value: 6, says: 'It is a short answer.' },
+              { kind: 'maxWords', value: 6, says: 'It has six words or fewer.' },
             ],
             expected: 'The big one. Hard or risky letters skip the student model.',
           },
@@ -467,7 +467,7 @@ export const NON_IT_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['waste', 'empty', 'full', 'sold', 'budget', 'spoil', 'markdown'], says: 'It names something you can count.' },
-              { kind: 'minWords', value: 2, says: 'It is a few words.' },
+              { kind: 'minWords', value: 2, says: 'It has at least two words.' },
             ],
             expected: 'Good. A part you can count is hard to fool.',
           },
@@ -501,7 +501,7 @@ export const NON_IT_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['graphics'], says: 'It names the graphics chip.' },
-              { kind: 'maxWords', value: 4, says: 'It is a short answer.' },
+              { kind: 'maxWords', value: 4, says: 'It has four words or fewer.' },
             ],
             expected: 'The graphics chip. Thousands of alike steps at once is its kind of work.',
           },
@@ -535,7 +535,7 @@ export const NON_IT_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['end', 'last', 'bottom'], says: 'It puts the question at the end.' },
-              { kind: 'maxWords', value: 2, says: 'It is one word.' },
+              { kind: 'maxWords', value: 2, says: 'It has two words or fewer.' },
             ],
             expected: 'The end. The part that changes goes after the part that stays.',
           },
@@ -572,7 +572,7 @@ export const NON_IT_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['worse'], says: 'It says worse.' },
-              { kind: 'maxWords', value: 4, says: 'It is a short answer.' },
+              { kind: 'maxWords', value: 4, says: 'It has four words or fewer.' },
             ],
             expected: 'Worse. The whole order takes more, even though each call is smaller.',
           },
@@ -685,13 +685,13 @@ export const NON_IT_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: ' - ', says: 'It uses the shape.' },
-              { kind: 'minWords', value: 6, says: 'It has a question and an answer.' },
+              { kind: 'minWords', value: 6, says: 'It has at least six words.' },
             ],
             expected: 'Good. One more real question with its right answer.',
           },
           exercise: {
             question: 'Which mistake does Grace count as its own number?',
-            choices: ['A short answer', 'Food left out that must be in the cooler', 'A polite answer'],
+            choices: ['A short answer', 'Food that should be cold but was left out', 'A polite answer'],
             correctIndex: 1,
             reason: 'The worst mistake gets its own number so an average never hides it.',
           },
@@ -721,7 +721,7 @@ export const NON_IT_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['owner'], says: 'It names an owner.' },
-              { kind: 'minWords', value: 6, says: 'It says what the word means.' },
+              { kind: 'minWords', value: 6, says: 'It has at least six words.' },
             ],
             expected: 'Good. One meaning, written down, with somebody who keeps it.',
           },
@@ -757,7 +757,7 @@ export const NON_IT_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['allowed'], says: 'It names the allowed check.' },
-              { kind: 'maxWords', value: 2, says: 'It is one word.' },
+              { kind: 'maxWords', value: 2, says: 'It has two words or fewer.' },
             ],
             expected: 'The allowed check. No text can give the agent a right it was never given.',
           },
@@ -794,7 +794,7 @@ export const NON_IT_COMPLEX: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['trace', 'graded', 'gateway', 'budget', 'spend', 'owner', 'check'], says: 'It names a shared part.' },
-              { kind: 'minWords', value: 3, says: 'It is a short sentence.' },
+              { kind: 'minWords', value: 3, says: 'It has at least three words.' },
             ],
             expected: 'Right. Outside the platform, nobody sees its traces, its spend or its checks.',
           },

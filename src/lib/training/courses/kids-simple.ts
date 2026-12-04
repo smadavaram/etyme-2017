@@ -72,7 +72,7 @@ export const KIDS_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'isQuestion', says: 'It is a question.' },
-              { kind: 'minWords', value: 5, says: 'It has five words or more.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. A chatbot reads your question and writes one answer.',
           },
@@ -108,7 +108,7 @@ export const KIDS_SIMPLE: Level = {
             rules: [
               { kind: 'contains', value: 'herb', says: 'It says what it is about: the herb pots.' },
               { kind: 'isQuestion', says: 'It is a question.' },
-              { kind: 'maxWords', value: 14, says: 'It asks just one thing.' },
+              { kind: 'maxWords', value: 14, says: 'It has fourteen words or fewer.' },
             ],
             expected: 'A clear prompt: one question about one thing.',
           },
@@ -150,7 +150,7 @@ export const KIDS_SIMPLE: Level = {
             starter: 'A model learned from ',
             rules: [
               { kind: 'containsAny', values: ['text', 'writing', 'words', 'reading', 'books'], says: 'It names what the model learned from.' },
-              { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. All a model has is its reading, never a visit to the shop.',
           },
@@ -222,7 +222,7 @@ export const KIDS_SIMPLE: Level = {
             starter: 'Every ',
             rules: [
               { kind: 'containsAny', values: ['every', 'each', 'always', 'daily', 'weekly'], says: 'It says how often it happens.' },
-              { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. A job that never changes is a routine step.',
           },
@@ -268,7 +268,7 @@ export const KIDS_SIMPLE: Level = {
             starter: 'An agent ',
             rules: [
               { kind: 'containsAny', values: ['steps', 'job'], says: 'It says the agent does steps or a job.' },
-              { kind: 'minWords', value: 6, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 6, says: 'It has at least six words.' },
             ],
             expected: 'Yes. The agent works through the steps until the job is done.',
           },
@@ -363,7 +363,7 @@ export const KIDS_SIMPLE: Level = {
           },
           exercise: {
             question: 'Which answer about the seed packets is grounded?',
-            choices: ['There are always plenty', 'The shelf list says 30 packets', 'Nobody has said we ran out'],
+            choices: ['There are always plenty', 'There are 30 packets on the shelf list', 'Nobody has said we ran out'],
             correctIndex: 1,
             reason: 'It names a number on a list that anybody can check.',
           },
@@ -433,7 +433,7 @@ export const KIDS_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['same time', 'at once', 'separate'], says: 'It says the pieces are apart, or run at once.' },
-              { kind: 'minWords', value: 5, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. A team helps when the pieces are apart and can run at once.',
           },
@@ -626,7 +626,7 @@ export const KIDS_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['start', 'end', 'first', 'last', 'beginning'], says: 'The start or the end is read best.' },
-              { kind: 'maxWords', value: 3, says: 'It names one place.' },
+              { kind: 'maxWords', value: 3, says: 'It has three words or fewer.' },
             ],
             expected: 'Yes. The start or the end is read best.',
           },
@@ -667,7 +667,7 @@ export const KIDS_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['place', 'order', 'position', 'middle', 'where'], says: 'It names where the note sat.' },
-              { kind: 'maxWords', value: 4, says: 'It is a few words.' },
+              { kind: 'maxWords', value: 4, says: 'It has four words or fewer.' },
             ],
             expected: 'Its spot. The fact was always there; its spot made the difference.',
           },

@@ -103,7 +103,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
             rules: [
               { kind: 'containsAny', values: ['supplier', 'dairy', 'bakery'], says: 'It says who the order goes to.' },
               { kind: 'contains', value: 'when', says: 'It says when to use the tool.' },
-              { kind: 'minWords', value: 8, says: 'It is long enough to be clear.' },
+              { kind: 'minWords', value: 8, says: 'It has at least eight words.' },
             ],
             expected: 'A clear tool description says what the tool does and when to pick it.',
           },
@@ -170,7 +170,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
             starter: 'The order is placed by ',
             rules: [
               { kind: 'containsAny', values: ['code', 'system'], says: 'It names the code around the model.' },
-              { kind: 'minWords', value: 6, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 6, says: 'It has at least six words.' },
             ],
             expected: 'Right: the model describes, and the code acts.',
           },
@@ -315,7 +315,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['none', 'no glue', 'zero', 'nothing'], says: 'It says how much glue code is needed.' },
-              { kind: 'minWords', value: 4, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
             ],
             expected: 'None. Each app reads the new server’s list the way it reads the stock server’s.',
           },
@@ -381,7 +381,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['slow', 'spend', 'wrong', 'sharp', 'mistake'], says: 'It names what gets worse.' },
-              { kind: 'minWords', value: 3, says: 'It is a short sentence.' },
+              { kind: 'minWords', value: 3, says: 'It has at least three words.' },
             ],
             expected: 'Yes. More loaded tools mean a slower agent that spends more and chooses worse.',
           },
@@ -422,8 +422,8 @@ export const IT_UPGRADE_MEDIUM: Level = {
             rules: [
               { kind: 'containsAny', values: ['bread', 'markdown', 'mark down'], says: 'It names the job.' },
               { kind: 'contains', value: 'when', says: 'It says when to use it.' },
-              { kind: 'minWords', value: 4, says: 'It has a name and a line.' },
-              { kind: 'maxWords', value: 16, says: 'It is short, because every header is read at start.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
+              { kind: 'maxWords', value: 16, says: 'It has sixteen words or fewer.' },
             ],
             expected: 'A short header. The steps stay closed until a task needs them.',
           },
@@ -467,7 +467,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'containsAny', values: ['never', 'must not', 'does not'], says: 'It says what the agent must not do.' },
-              { kind: 'minWords', value: 4, says: 'It is a whole line.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
             ],
             expected: 'A must-not line closes a gap the model would otherwise fill on its own.',
           },
@@ -504,7 +504,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
             starter: 'For all: ',
             rules: [
               { kind: 'containsAny', values: ['never', 'no ', 'only', 'always', 'must'], says: 'It sets a limit.' },
-              { kind: 'minWords', value: 5, says: 'It is a whole line.' },
+              { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'One limit for every agent, written once on the map, not four times.',
           },
@@ -590,7 +590,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'gateway', says: 'It names the one shared door.' },
-              { kind: 'minWords', value: 4, says: 'It is a whole sentence.' },
+              { kind: 'minWords', value: 4, says: 'It has at least four words.' },
             ],
             expected: 'To the AI gateway first. Only the gateway calls the model.',
           },
