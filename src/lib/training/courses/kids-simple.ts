@@ -71,7 +71,7 @@ export const KIDS_SIMPLE: Level = {
             prompt: 'Type one question Ayla could ask a chatbot about Maple Mart. Use at least five words.',
             starter: '',
             rules: [
-              { kind: 'contains', value: '?', says: 'It ends with a question mark.' },
+              { kind: 'isQuestion', says: 'It is a question.' },
               { kind: 'minWords', value: 5, says: 'It has five words or more.' },
             ],
             expected: 'Yes. A chatbot reads your question and writes one answer.',
@@ -107,7 +107,7 @@ export const KIDS_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'herb', says: 'It says what it is about: the herb pots.' },
-              { kind: 'contains', value: '?', says: 'It ends with a question mark.' },
+              { kind: 'isQuestion', says: 'It is a question.' },
               { kind: 'maxWords', value: 14, says: 'It asks just one thing.' },
             ],
             expected: 'A clear prompt: one question about one thing.',
@@ -393,7 +393,7 @@ export const KIDS_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'yes', says: 'It asks for a yes.' },
-              { kind: 'contains', value: '?', says: 'It ends with a question mark.' },
+              { kind: 'isQuestion', says: 'It is a question.' },
             ],
             expected: 'Yes. The big step waits until Milo gives his approval.',
           },

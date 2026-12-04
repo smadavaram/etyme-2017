@@ -14,6 +14,7 @@ export type LevelKey = 'simple' | 'medium' | 'complex'
  */
 export type TryRule =
   | { kind: 'contains'; value: string; says: string }
+  | { kind: 'isQuestion'; says: string }
   | { kind: 'containsAny'; values: string[]; says: string }
   | { kind: 'minWords'; value: number; says: string }
   | { kind: 'maxWords'; value: number; says: string }

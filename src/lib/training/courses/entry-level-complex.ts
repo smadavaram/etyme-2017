@@ -627,7 +627,7 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
             prompt: 'Write one hard question for Maple Mart’s answer key, with its right answer after a dash.',
             starter: '',
             rules: [
-              { kind: 'contains', value: '?', says: 'It ends with a question mark.' },
+              { kind: 'isQuestion', says: 'It is a question.' },
               { kind: 'containsAny', values: ['-', '—'], says: 'It has a right answer after a dash.' },
               { kind: 'minWords', value: 6, says: 'It is long enough to test with.' },
             ],

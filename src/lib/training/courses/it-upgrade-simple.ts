@@ -66,7 +66,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
             prompt: 'Type one question Milo could ask a chatbot about his shop. Use at least five words.',
             starter: '',
             rules: [
-              { kind: 'contains', value: '?', says: 'It ends with a question mark.' },
+              { kind: 'isQuestion', says: 'It is a question.' },
               { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. A chatbot reads a question like that and writes one answer.',
@@ -100,7 +100,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'bread', says: 'It says what it is about: the bread.' },
-              { kind: 'contains', value: '?', says: 'It ends with a question mark.' },
+              { kind: 'isQuestion', says: 'It is a question.' },
               { kind: 'maxWords', value: 14, says: 'It asks one thing.' },
             ],
             expected: 'A clear prompt: one question, about one thing.',
