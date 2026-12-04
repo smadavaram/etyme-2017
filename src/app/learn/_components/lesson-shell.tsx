@@ -8,6 +8,7 @@ import { useProgress } from './use-progress'
 import { JoinPanel } from './join-panel'
 import { VideoSlot } from './video-slot'
 import { CredentialPanel } from './credential-panel'
+import { ReviewPanel } from './review-panel'
 import { stepsOf, recapOf, termsBuiltIn, projectDone, exampleView, type Step } from '@/lib/training/courses/structure'
 import { VISUALS } from '@/lib/training/courses/visuals'
 import { HIGHER_LEVELS_HEADING, HIGHER_GOOD_AT } from '@/lib/training/courses/outcomes'
@@ -206,6 +207,7 @@ function StepPage({ step, track, progress, complete, href, tick, Nav, tenant, fi
       {complete && track.recap && <div className="mt-4"><h2 className="text-lg font-semibold">What you did</h2><ul className="list-disc pl-5">{track.recap.map((r) => <li key={r.goodAt}><strong>{r.goodAt}.</strong> {r.youDid}</li>)}</ul></div>}
       {complete && <p className="mt-4 font-semibold" data-on-record>{signedIn ? 'Course complete — on your record: badge earned, credential page live.' : 'Course complete. Sign in to keep it on your record: a badge and a credential page.'}</p>}
       {complete && signedIn && <CredentialPanel tenant={tenant} track={track.key} />}
+      {complete && signedIn && <ReviewPanel tenant={tenant} track={track.key} />}
       {complete && <JoinPanel tenant={tenant} firm={firm} signedIn={signedIn} />}
     </div>
   )

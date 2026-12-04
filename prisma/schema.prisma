@@ -96,6 +96,7 @@ model Person {
   enrollments              Enrollment[]
   learningPaths            LearningPath[]
   learnBadges              LearnBadge[]
+  courseReviews            CourseReview[]
   expenses                 Expense[]
   /// Expense acceptances this person decided for their firm (2026-10-19).
   expensesAccepted         ExpenseAcceptance[]       @relation("expenseAcceptedBy")
@@ -1100,6 +1101,7 @@ model Company {
   lessonVideos               LessonVideo[]
   learnCredentials           LearnCredential[]
   learnBadges                LearnBadge[]
+  courseReviews              CourseReview[]
   /// Door and progress (record 133, 2026-11-28). The course ids the Owner features on the tenant's door, in order. Empty draws none.
   featuredCourseIds          String[]                 @default([])
   /// Whether a learner reads her own place in her cohort. The Owner's setting, off by default; cohort only, never public.
@@ -7967,6 +7969,7 @@ model Enrollment {
   paths          LearningPath[]
   credential     LearnCredential?
   badges         LearnBadge[]
+  review         CourseReview?
   /// ISO week keys ("2026-W48") in which she did any lesson work, appended on a progress write. The streak counts runs of them; nothing is ever taken away.
   activityWeeks  String[]         @default([])
 
@@ -12448,6 +12451,33 @@ model LearnBadge {
   @@index([companyId])
   @@index([personId])
   @@index([courseId])
+}
+
+/// A learner's own review of a track she finished (Sharath via Pax,
+/// 2026-12-04). One per enrollment, so one per track. `stars` (1 to 5) and
+/// `text` are kept exactly as she wrote them: no route updates either. What a
+/// public page shows is her consent: `consentName`, `consentTrack`, and
+/// `publishedAt` as her yes to publishing at all (null by default). She
+/// withdraws with `withdrawnAt`, and it stops showing; the row stays.
+model CourseReview {
+  id           String     @id @default(cuid())
+  companyId    String
+  company      Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  personId     String
+  person       Person     @relation(fields: [personId], references: [id])
+  enrollmentId String     @unique
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  trackKey     String
+  stars        Int
+  text         String
+  consentName  Boolean    @default(false)
+  consentTrack Boolean    @default(false)
+  publishedAt  DateTime?
+  withdrawnAt  DateTime?
+  createdAt    DateTime   @default(now())
+
+  @@index([companyId, publishedAt])
+  @@index([personId])
 }
 
 // ── Advanced outreach: detection (record 135, 2026-11-28) ──────────
