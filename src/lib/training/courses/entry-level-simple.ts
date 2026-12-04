@@ -62,7 +62,7 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
             prompt: 'Type one question Nia could ask a chatbot about her first day at work. Use at least five words.',
             starter: '',
             rules: [
-              { kind: 'contains', value: '?', says: 'It is a question.' },
+              { kind: 'contains', value: '?', says: 'It ends with a question mark.' },
               { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. A chatbot reads a question like that and writes one answer.',
@@ -97,7 +97,7 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'break', says: 'It says what it is about: the lunch break.' },
-              { kind: 'contains', value: '?', says: 'It asks a question.' },
+              { kind: 'contains', value: '?', says: 'It ends with a question mark.' },
               { kind: 'maxWords', value: 14, says: 'It asks one thing.' },
             ],
             expected: 'A clear prompt: one question, about one thing.',
@@ -372,7 +372,7 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
             starter: '',
             rules: [
               { kind: 'contains', value: 'yes', says: 'It asks for a yes.' },
-              { kind: 'contains', value: '?', says: 'It is a question, so Milo can answer.' },
+              { kind: 'contains', value: '?', says: 'It ends with a question mark.' },
             ],
             expected: 'Yes. The swap waits until Milo gives his approval.',
           },
