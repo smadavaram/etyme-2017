@@ -170,3 +170,4 @@ built, every release check, every walk and every deploy.
 | 152 | Corvane is back as the demo company; the Learn AI header tab and tile links — 2026-12-02 | 471 | [152-corvane-back-learnai-tab-and-tiles-2026-12-02.md](152-corvane-back-learnai-tab-and-tiles-2026-12-02.md) |
 | 153 | Item 0: every public page on one grid, and Pax's rulings — 2026-12-03 | 329 | [153-item0-public-pages-rulings-2026-12-03.md](153-item0-public-pages-rulings-2026-12-03.md) |
 | 154 | Course QA round 1: fix it all — 2026-12-03 | 414 | [154-course-qa-round-1-2026-12-03.md](154-course-qa-round-1-2026-12-03.md) |
+| 155 | Pricing: the hiring firm's record is free, suppliers pay; Learn AI free for the first 100 — 2026-12-04 | 287 | [155-pricing-supply-side-and-learnai-offer-2026-12-04.md](155-pricing-supply-side-and-learnai-offer-2026-12-04.md) |
