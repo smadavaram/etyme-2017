@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { COURSE_TENANT_SLUG, WHAT_ARE_YOU_HREF, CONSENT_LINE, OUTCOME_WORDS, HIGHER_LEVEL_OUTCOMES } from '@/lib/public-site/course-door-page'
+import { OFFER_LINE, COMPLETION_WORDS, NEXT_STEP_WORDS, COURSE_TENANT_SLUG, WHAT_ARE_YOU_HREF, CONSENT_LINE, OUTCOME_WORDS, HIGHER_LEVEL_OUTCOMES } from '@/lib/public-site/course-door-page'
 import { course } from '@/lib/training/courses/index'
 import {
   syllabusOf, hasHigherLevels, trackFigures, levelFigures, courseFigures, SYLLABUS_WORDS, SYLLABUS_PATH, SYLLABUS_FILE,
@@ -47,7 +47,8 @@ export default async function FreeTrainingDoor({ searchParams }: { searchParams?
       <SiteHeader />
       <main className={s.page}>
         <PublicSection id="course" tone="canvas" bare>
-          <LearnSection onGrid headingLevel="h1" cta={{ label: 'Choose what you are', href: WHAT_ARE_YOU_HREF }} />
+          {/* The offer line slot: OFFER_LINE, held for the owner's exact words. */}
+          <LearnSection onGrid offerLine={OFFER_LINE} headingLevel="h1" cta={{ label: 'Choose what you are', href: WHAT_ARE_YOU_HREF }} />
         </PublicSection>
         <PublicSection id="syllabus" tone="surface">
           <Syllabus entry={entry} />
@@ -55,6 +56,12 @@ export default async function FreeTrainingDoor({ searchParams }: { searchParams?
         <PublicSection id="what-are-you" tone="canvas">
           <DoorForm entry={entry} topic={topic} />
         </PublicSection>
+        <PublicSection id="completion" tone="surface" heading={COMPLETION_WORDS.heading} lead={COMPLETION_WORDS.lead}
+          links={[COMPLETION_WORDS.next]}>
+          <ul className={s.list}>{COMPLETION_WORDS.points.map((p) => <li key={p}>{p}</li>)}</ul>
+        </PublicSection>
+        <PublicSection id="next-step" tone="canvas" heading={NEXT_STEP_WORDS.heading} lead={NEXT_STEP_WORDS.lead}
+          links={[NEXT_STEP_WORDS.link]} />
       </main>
       <SiteFooter />
     </div>

@@ -41,11 +41,13 @@ export interface LearnSectionProps {
   onGrid?: boolean
   /** On home only: the tiles and the complete bar span the whole grid column, as wide as the Ask Etyme card (F2, 2026-12-03). */
   wide?: boolean
+  /** The one factual offer line under the headline. Held for the owner's words: null draws nothing. */
+  offerLine?: string | null
 }
 
 const REDUCED = '(prefers-reduced-motion: reduce)'
 
-export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEARN_WORDS.eyebrowStrong, children, onGrid = false, wide = false }: LearnSectionProps) {
+export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEARN_WORDS.eyebrowStrong, children, onGrid = false, wide = false, offerLine = null }: LearnSectionProps) {
   const root = useRef<HTMLElement>(null)
   const [started, setStarted] = useState(false)
   const [run, setRun] = useState(0)
@@ -89,6 +91,7 @@ export function LearnSection({ cta, headingLevel = 'h2', id, eyebrowStrong = LEA
         <p className={onGrid ? `${TYPE.eyebrow} text-etyme-muted [&_b]:text-etyme-action-press` : s.eyebrow}>{LEARN_WORDS.eyebrow} · <b>{eyebrowStrong}</b></p>
         {/* On the grid the headline is the grid's one heading scale; the locked words do not move. */}
         <Heading className={onGrid ? `${TYPE.heading} mb-2 text-balance` : s.title} style={onGrid ? SERIF : undefined} data-grid-heading={onGrid ? '' : undefined}>{LEARN_WORDS.headline} <span className={s.free}>{LEARN_WORDS.free}</span></Heading>
+        {offerLine && <p data-offer-line="" className={`${TYPE.lead} mb-2`}>{offerLine}</p>}
         <p className={s.lede}>{LEARN_WORDS.lede}</p>
 
         <div className={s.track} aria-hidden="true"><div className={s.fill} /></div>

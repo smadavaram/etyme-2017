@@ -9,6 +9,7 @@ import { readFileSync } from 'fs'
 import { join } from 'path'
 import {
   DOOR_ANSWERS, DOOR_WORDS, COURSE_TENANT_SLUG, courseTrackHref, trackKeyFor,
+  OFFER_LINE,
 } from '@/lib/public-site/course-door-page'
 import { OPENING_CARDS } from '@/lib/training/courses/opening'
 import { course, lessonsOf, lessonByKey } from '@/lib/training/courses/index'
@@ -19,7 +20,7 @@ const ROOT = process.cwd()
 const read = (f: string) => readFileSync(join(ROOT, f), 'utf8')
 const page = read('src/app/(site)/learnai/page.tsx')
 const form = read('src/app/(site)/learnai/door-form.tsx')
-const pageWords = [page, form, ...Object.values(DOOR_WORDS)].join('\n')
+const pageWords = [page, form, OFFER_LINE, ...Object.values(DOOR_WORDS)].join('\n')
 
 describe('the /learnai door opens into the course', () => {
   it('the door has no paused line', () => {
@@ -75,11 +76,11 @@ describe('the /learnai door opens into the course', () => {
     expect(DOOR_WORDS.siteOff).toMatch(/switched off/)
   })
 
-  it('the page names no price and makes no pitch', () => {
+  it('the page names no price and makes no pitch, apart from the one ruled offer line', () => {
     // "placement" here is a job placement. The starting check names its own
     // code (placement-form, PLACEMENT) after the course level it places her
     // at, so code names and import paths are left out of the read.
-    const visible = pageWords.replace(/['"`][@./][^'"`]*['"`]/g, '').replace(/\b\w*[Pp]lacement\w*(?=\s*[(<:=,}.)])/g, '').replace(/\bPlacement\w*\b/g, '').replace(/\bPLACEMENT\w*\b/g, '')
+    const visible = pageWords.replace(/['"`][@./][^'"`]*['"`]/g, '').replace(/\b\w*[Pp]lacement\w*(?=\s*[(<:=,}.)])/g, '').replace(/\bPlacement\w*\b/g, '').replace(/\bPLACEMENT\w*\b/g, '').split(OFFER_LINE).join('')
     expect(visible).not.toMatch(/\$\s?\d|per month|pricing|price|join the bench|get placed|hire|placement|sign up|subscribe|upgrade now|limited/i)
   })
 

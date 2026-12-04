@@ -48,12 +48,44 @@ export const DOOR_WORDS = {
   siteOff: 'The course site is switched off right now. Leave your email and we write when it is back.',
   back: 'Change my answer',
   doneHeading: 'You are on the list',
-  doneOpens: 'When the course opens is not set yet.',
+  doneSaved: 'Thank you. You are on the list.',
 } as const
 
 /** Same words as `CONSENT_WORDS` and `GUARDIAN_WORDS` in `./course-door`. */
-export const CONSENT_LINE = "Email me when the course opens and about Etyme's free training. I can stop anytime."
+export const CONSENT_LINE = "Email me about Etyme's free training. I can stop anytime."
 export const GUARDIAN_LINE = 'This is the email of a parent or guardian, not a child. We keep no name or age for a child.'
+
+/**
+ * The one factual offer line under the locked headline, stated as plain
+ * fact: never a button, a pitch, a list price or a strike-through.
+ * Source: decision 155 (owner's ruling via Pax, 2026-12-04). This exact
+ * line is the only price the door may carry.
+ */
+export const OFFER_LINE = 'Free for the first 100 learners. $7.99 after.'
+
+/**
+ * "What a completion is": a lookup on the learner's own record, never a
+ * certification. No public sample page is linked: a completion page is
+ * shown only with the learner's own yes, and no seeded learner has given
+ * one, so there is nothing real to link to.
+ */
+export const COMPLETION_WORDS = {
+  heading: 'What a completion is',
+  lead: 'When you finish, the completion is written on your own record. Anyone you give the link to can look it up there.',
+  points: [
+    'It names the course, the track and the month you finished.',
+    'You choose whether the page is shown, and you can take it down.',
+    'Every look at the page is logged.',
+  ],
+  next: { t: 'Choose what you are', href: '#what-are-you' },
+} as const
+
+/** The quiet door at the end: one plain link, no card, no filled button. */
+export const NEXT_STEP_WORDS = {
+  heading: 'After the course',
+  lead: 'Your completion stays on your record. The next step is a bench, if you want one.',
+  link: { t: 'How a bench works for a worker', href: '/for/contractors' },
+} as const
 
 export type DoorLabel = 'Worker' | 'Recruiter' | 'Fresher' | 'Kid'
 

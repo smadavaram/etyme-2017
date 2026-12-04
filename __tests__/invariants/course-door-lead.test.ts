@@ -79,7 +79,7 @@ describe('the course door: what are you, and where does it route', () => {
 describe('the course door: no yes, no lead', () => {
   it('the yes is worded plainly, with the way out in the same sentence', () => {
     expect(CONSENT_WORDS).toBe(
-      "Email me when the course opens and about Etyme's free training. I can stop anytime."
+      "Email me about Etyme's free training. I can stop anytime."
     )
   })
 

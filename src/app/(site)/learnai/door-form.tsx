@@ -58,7 +58,7 @@ export function DoorForm({ entry, topic = null }: { entry: { base: string; live:
         })),
       })
       const j = (await r.json().catch(() => null)) as { data?: { says?: string }; error?: { message?: string } } | null
-      if (r.ok) { setDone(j?.data?.says ?? DOOR_WORDS.doneOpens); return }
+      if (r.ok) { setDone(j?.data?.says ?? DOOR_WORDS.doneSaved); return }
       setSaid(j?.error?.message ?? 'That did not go through. Nothing was saved. Try again in a minute.')
     } catch {
       setSaid('That did not go through. Nothing was saved. Try again in a minute.')
@@ -72,7 +72,6 @@ export function DoorForm({ entry, topic = null }: { entry: { base: string; live:
       <div className={s.panel} role="status">
         <h3 className={s.h3}>{DOOR_WORDS.doneHeading}</h3>
         <p className={s.p}>{done}</p>
-        <p className={s.p}>{DOOR_WORDS.doneOpens}</p>
       </div>
     )
   }

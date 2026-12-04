@@ -49,7 +49,7 @@ export const COURSE_DOOR_SOURCE = 'COURSE_DOOR'
 // ── The words beside the tick ───────────────────────────────────────
 
 export const CONSENT_WORDS =
-  "Email me when the course opens and about Etyme's free training. I can stop anytime."
+  "Email me about Etyme's free training. I can stop anytime."
 
 export const GUARDIAN_WORDS =
   'This is the email of a parent or guardian, not a child. We keep no name or age for a child.'
@@ -71,7 +71,7 @@ export const LEDGER = {
  */
 export function thanksSays(mailCanLeave: boolean): string {
   return mailCanLeave
-    ? 'Thank you. If the address is right, one confirmation is on its way, and we write again when the course opens.'
+    ? 'Thank you. If the address is right, one confirmation is on its way.'
     : 'Thank you. You are on the list. No email can be sent from here yet, so nothing will arrive until it can.'
 }
 
@@ -189,7 +189,7 @@ export function checkCourseDoorAsk(body: Record<string, unknown>): CourseDoorVer
       code: 'EMAIL_NOT_USABLE',
       says: typed
         ? `"${typed.slice(0, 80)}" is not an address we can write to. Send the whole address, like name@yourcompany.example. Nothing was saved.`
-        : 'An email address, so we can write when the course opens. Nothing was saved.',
+        : 'An email address, so we can write to you. Nothing was saved.',
     }
   }
 
