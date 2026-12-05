@@ -25,9 +25,11 @@ export const SITE_SURFACE = '#FBFAF7'
 export type SectionKey =
   | 'ask' | 'contact' | 'comingFree' | 'openPositions' | 'reputation'
   | 'track' | 'skills' | 'courses' | 'learn' | 'featured' | 'proof' | 'joinBench' | 'credentials'
+  /** Record 157: the job board and the feed. */
+  | 'board' | 'feed'
 
-const ASK_FIRST_ORDER: SectionKey[] = ['ask', 'contact', 'comingFree', 'openPositions', 'reputation', 'track', 'skills', 'courses', 'learn', 'featured', 'proof', 'joinBench', 'credentials']
-const FEED_ORDER: SectionKey[] = ['comingFree', 'openPositions', 'reputation', 'track', 'skills', 'courses', 'learn', 'featured', 'proof', 'joinBench', 'ask', 'contact', 'credentials']
+const ASK_FIRST_ORDER: SectionKey[] = ['ask', 'contact', 'board', 'comingFree', 'feed', 'openPositions', 'reputation', 'track', 'skills', 'courses', 'learn', 'featured', 'proof', 'joinBench', 'credentials']
+const FEED_ORDER: SectionKey[] = ['feed', 'board', 'comingFree', 'openPositions', 'reputation', 'track', 'skills', 'courses', 'learn', 'featured', 'proof', 'joinBench', 'ask', 'contact', 'credentials']
 
 /** The order a template reads the sections in. A template never removes one that is present. */
 export function orderFor(template: SiteTemplateKey, present: SectionKey[]): SectionKey[] {
@@ -40,7 +42,7 @@ export type Layout = { columns: 1 | 2; framed: boolean; wide: SectionKey[] }
 /** One column with rules between (Ask first, Feed) or cards in two columns (Board). */
 export function layoutOf(template: SiteTemplateKey): Layout {
   return template === 'BOARD'
-    ? { columns: 2, framed: true, wide: ['comingFree', 'openPositions', 'ask', 'joinBench'] }
+    ? { columns: 2, framed: true, wide: ['board', 'comingFree', 'feed', 'openPositions', 'ask', 'joinBench'] }
     : { columns: 1, framed: false, wide: [] }
 }
 

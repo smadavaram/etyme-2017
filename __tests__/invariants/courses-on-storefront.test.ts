@@ -22,7 +22,7 @@ vi.mock('@/lib/db', () => ({
     invoice: { findMany: async () => [] },
     benchListing: { findMany: async () => [] },
     context: { findMany: async () => [] },
-    enrollment: { groupBy: async () => { if (h.proofFails) throw new Error('table missing'); return [] } },
+    enrollment: { findMany: async () => [], groupBy: async () => { if (h.proofFails) throw new Error('table missing'); return [] } },
     learnBadge: { count: async () => 0 },
   },
 }))

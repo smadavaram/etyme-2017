@@ -27,7 +27,7 @@ vi.mock('@/lib/db', () => ({
     consultantProfile: { findMany: async () => [] },
     verification: { findMany: async () => [] },
     course: { findMany: async (a: Row) => { h.reads.push('course'); return a.where.isPublic ? h.courses : [] } },
-    enrollment: { groupBy: async () => { h.reads.push('enrollment'); return h.done } },
+    enrollment: { findMany: async () => [], groupBy: async () => { h.reads.push('enrollment'); return h.done } },
     learnBadge: { count: async () => { h.reads.push('badge'); return h.badges } },
     requirement: { findMany: async () => [] },
     submission: { findMany: async () => [] },
@@ -128,7 +128,7 @@ const approved = {
 }
 function site(over: Partial<PublicSite> = {}, stored: Row = {}): PublicSite {
   return {
-    name: 'Tapin', slug: 'tapin', does: 'supplies contract staff', kind: 'VENDOR', audience: 'TALENT_AND_BUYERS',
+    name: 'Tapin', slug: 'tapin', does: 'supplies contract staff', kind: 'VENDOR', audience: 'TALENT_AND_BUYERS', board: [], feed: [],
     locations: [], track: { placements: 0, activeNow: 0, clients: 0, isNew: true }, skills: [], credentials: [],
     verifiedDomain: null, inNetwork: false, liveSince: '2026-10-29',
     tagline: 'Data engineers.', intro: 'A small bench firm.', headings: {}, writtenBy: 'RULES',

@@ -6,6 +6,8 @@ import { formatDayLong } from '@/lib/format-date'
 import { FIRM_ASK_COPY, freeSays, telHref } from '@/lib/public-site/firm-page'
 import { orderFor, layoutOf, styleOf, type SectionKey, type SiteLook } from '@/lib/public-site/site-look'
 import { JoinBench } from './join-bench'
+import { ApplyForm, AskAboutForm } from './board-forms'
+import { BOARD_COPY, POOL_SAYS, BENCH_EMPTY, FEED_EMPTY, benchCountSays } from '@/lib/public-site/board'
 import { mailLeaves } from '@/lib/notify/mail-leaves'
 import { Ask } from '../ask'
 import type { FeaturedCourse } from '@/lib/public-site/door-proof'
@@ -177,39 +179,112 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
       )
     }
   } else {
-    // Leads with who is coming free. It is the most valuable thing a
-    // staffing firm knows and the thing it currently tells nobody.
-    if (site.comingFree.length > 0) {
-      out.comingFree = (
+    // Record 157: the job board, only what the firm marked public. A pool
+    // role says it is a pool and names nobody; a client is named only where
+    // its own job request is real on the record (`clientNamedOn`).
+    if (site.joinBench) {
+      out.board = (
         <>
-          <H2 look={look}>{site.headings.comingFree ?? 'Coming free'}</H2>
-          <p className="text-[15px] text-etyme-muted mt-1.5 max-w-xl leading-relaxed">{site.comingFreeSummary}</p>
-          <div className="mt-5 space-y-2">
-            {site.comingFree.slice(0, 8).map((c, i) => (
-              <div
-                key={i}
-                className="bg-etyme-surface border border-etyme-rule rounded-lg p-4 flex items-baseline justify-between gap-4"
-              >
-                <div className="min-w-0">
-                  {/* No name. Agreeing to be listed to buyers on the
-                      platform is not agreeing to be named on the open
-                      internet. */}
-                  <p className="text-[15px] text-etyme-ink">{c.headline ?? 'Consultant'}</p>
+          <H2 look={look}>{site.headings.board ?? BOARD_COPY.heading}</H2>
+          {site.board.length === 0 ? (
+            <p className="text-[15px] text-etyme-muted mt-3 max-w-xl leading-relaxed">{BOARD_COPY.empty(site.name)}</p>
+          ) : (
+            <div className="mt-5 space-y-3">
+              {site.board.map((j) => (
+                <div key={j.id} data-job={j.id} data-job-kind={j.kind} className="bg-etyme-surface border border-etyme-rule rounded-lg p-4">
+                  <p className="text-[16px] text-etyme-ink">{j.title}</p>
                   <p className="text-[13px] text-etyme-muted mt-0.5">
-                    {[c.location, c.provenAt].filter(Boolean).join(' · ')}
+                    {[j.type, j.location, j.client ? `for ${j.client}` : null].filter(Boolean).join(' · ')}
                   </p>
-                  {c.skills.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mt-2.5">
-                      {c.skills.slice(0, 6).map((s) => (
-                        <Chip key={s} look={look}>{s}</Chip>
+                  {j.kind === 'POOL' && <p className="text-[13px] text-etyme-ink mt-1.5">{POOL_SAYS}</p>}
+                  {j.skills.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-3">
+                      {j.skills.slice(0, 8).map((sk) => (
+                        <Chip key={sk} look={look}>{sk}</Chip>
                       ))}
                     </div>
                   )}
+                  <ApplyForm slug={site.slug} firm={site.name} job={{ id: j.id, title: j.title }} />
                 </div>
-                <span className="text-[13px] text-etyme-ink tabular-nums shrink-0">{freeSays(c)}</span>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
+        </>
+      )
+    }
+
+    // The bench as the catalog (record 157): skills first, never a name
+    // or a photo. The count is the cards drawn, from the one reader.
+    if (site.joinBench || site.comingFree.length > 0) {
+      out.comingFree = (
+        <>
+          <H2 look={look}>{site.headings.comingFree ?? 'Coming free'}</H2>
+          <p className="text-[15px] text-etyme-muted mt-1.5 max-w-xl leading-relaxed" data-bench-count={site.comingFree.length}>
+            {site.comingFree.length === 0
+              ? BENCH_EMPTY(site.name)
+              : `${benchCountSays(site.comingFree.length)} ${site.comingFreeSummary ?? ''}`.trim()}
+          </p>
+          {site.comingFree.length > 0 && (
+            <div className="mt-5 space-y-2">
+              {site.comingFree.map((c, i) => (
+                <div
+                  key={c.listingId ?? i}
+                  data-bench-card={c.listingId ?? ''}
+                  className="bg-etyme-surface border border-etyme-rule rounded-lg p-4"
+                >
+                  <div className="flex items-baseline justify-between gap-4">
+                    <div className="min-w-0">
+                      {/* No name and no photo: the record holds no yes to
+                          being named on the open internet. */}
+                      <p className="text-[15px] text-etyme-ink">{c.headline ?? 'Consultant'}</p>
+                      <p className="text-[13px] text-etyme-muted mt-0.5">
+                        {[c.location, c.provenAt].filter(Boolean).join(' · ')}
+                      </p>
+                    </div>
+                    <span className="text-[13px] text-etyme-ink tabular-nums shrink-0">{freeSays(c)}</span>
+                  </div>
+                  {c.skills.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-2.5">
+                      {c.skills.slice(0, 6).map((sk) => (
+                        <Chip key={sk} look={look}>{sk}</Chip>
+                      ))}
+                    </div>
+                  )}
+                  {site.askBox && c.listingId && (
+                    <AskAboutForm slug={site.slug} listingId={c.listingId} headline={c.headline ?? 'consultant'} />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )
+    }
+
+    // The feed (record 157): lines read from the record, newest first, each
+    // carrying the row it came from.
+    if (site.joinBench) {
+      out.feed = (
+        <>
+          <H2 look={look}>{site.headings.feed ?? 'Latest'}</H2>
+          {site.feed.length === 0 ? (
+            <p className="text-[15px] text-etyme-muted mt-3 max-w-xl leading-relaxed">{FEED_EMPTY(site.name)}</p>
+          ) : (
+            <ul className="mt-4 divide-y divide-etyme-rule">
+              {site.feed.map((f) => (
+                <li
+                  key={`${f.source.type}:${f.source.id}`}
+                  data-feed-kind={f.kind}
+                  data-source-type={f.source.type}
+                  data-source-id={f.source.id}
+                  className="flex items-baseline justify-between gap-4 py-2.5"
+                >
+                  <span className="text-[15px] text-etyme-ink">{f.says}</span>
+                  <span className="text-[13px] text-etyme-muted tabular-nums shrink-0">{formatDayLong(f.on)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )
     }

@@ -58,6 +58,12 @@ export interface PageAskInput {
   replyTo: string
   name?: string | null
   companyName?: string | null
+  /** Record 157: the job applied to, from the public board. */
+  requirementId?: string | null
+  /** Record 157: the bench card asked about. */
+  benchListingId?: string | null
+  /** Record 157: when the applicant ticked her own yes. Required with a job. */
+  consentAt?: Date | null
 }
 
 /** One submission is one record, however many seats are told. Returns its id. */
@@ -69,6 +75,9 @@ export async function writePageAsk(input: PageAskInput, db: Db = prisma): Promis
       replyTo: input.replyTo.trim().toLowerCase(),
       name: input.name?.trim() || null,
       companyName: input.companyName?.trim() || null,
+      requirementId: input.requirementId ?? null,
+      benchListingId: input.benchListingId ?? null,
+      consentAt: input.consentAt ?? null,
     },
     select: { id: true },
   })

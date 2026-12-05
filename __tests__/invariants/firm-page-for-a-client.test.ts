@@ -108,6 +108,7 @@ function tapin(over: Row = {}): Row {
 }
 
 const benchRow = (personId: string, listing: Row, profile: Row = {}) => ({
+  id: `listing-${personId}`, grantedAt: NOW,
   ...listing,
   consultant: { personId, headline: 'Data engineer', skills: ['Python', 'Spark'], location: 'San Antonio, TX', ...profile },
 })

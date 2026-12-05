@@ -60,6 +60,8 @@ export function mayShowPublicly(l: ListingConsent, now: Date, stillWorking: bool
 /** A person on the bench with no running contract. */
 export interface BenchRow {
   personId: string
+  /** The listing's own id, so "Ask about this consultant" lands on it (record 157). */
+  listingId?: string
   headline: string | null
   skills: string[]
   location: string | null
@@ -89,6 +91,7 @@ export function benchFreeNow(rows: BenchRow[], now: Date, alreadyListed: Readonl
       freeOn: today,
       daysUntilFree: 0,
       provenAt: null,
+      ...(r.listingId ? { listingId: r.listingId } : {}),
     })
   }
   return out

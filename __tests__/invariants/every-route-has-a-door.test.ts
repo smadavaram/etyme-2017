@@ -51,6 +51,7 @@ const NO_SEAT_NEEDED: Readonly<Record<string, string>> = {
   'c/[slug]': 'A consultant’s public page, published by the consultant.',
   'site/[slug]': 'A company’s public site, published by the company.',
   'site/[slug]/ask': 'A client’s question from a staffing firm’s public page: lands as a notice to the firm’s own seats that put people forward, never in Etyme’s lead list; reads nothing back.',
+  'site/[slug]/apply': 'Apply from a job on a staffing firm’s public board (record 157): writes one application at the firm for a job the page shows, with the applicant’s ticked yes, and asks her onto the bench by the Join the bench letter; one reply on every path, reads nothing back.',
   'site/[slug]/join': 'Join the bench from a staffing firm’s public page: sends the firm’s own bench invitation to the address typed, answered only from the letter’s signed link; the reply is one sentence on every path and reads nothing back.',
   'health': 'Says the deployment is up; reads no company.',
   'ready': 'The public readiness page: which edges are proven, never whose data.',

@@ -1,0 +1,222 @@
+import { describe, it, expect, beforeAll, vi } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
+import * as React from 'react'
+import { createElement } from 'react'
+import { NextRequest } from 'next/server'
+import { prisma, resetDatabase } from './harness'
+
+const h = vi.hoisted(() => ({ caller: null as any }))
+vi.mock('@/lib/api-context', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api-context')>()),
+  getCallerContext: async () => ({ caller: h.caller, error: null }),
+}))
+
+import { publicSite } from '@/lib/public-site'
+import { SiteView } from '@/app/site/[slug]/site-view'
+import { POST as apply } from '@/app/api/site/[slug]/apply/route'
+import { POST as ask } from '@/app/api/site/[slug]/ask/route'
+import { POST as join } from '@/app/api/site/[slug]/join/route'
+import { GET as boardGet, POST as boardDraft, PATCH as boardSay } from '@/app/api/settings/job-board/route'
+import { internalStateWords, POOL_SAYS } from '@/lib/public-site/board'
+
+/**
+ * Record 157: a tenant page is a job board, a bench and a feed, made from
+ * the tenant's record only. Made-up firms on reserved domains.
+ */
+
+// The integration config compiles JSX to React.createElement, so the page's
+// own components need React in scope when this file renders them.
+;(globalThis as any).React = React
+
+const SLUG = 'board-walk-staffing'
+const s: Record<string, string> = {}
+
+const post = (url: string, body: unknown) =>
+  new NextRequest(`http://x${url}`, { method: 'POST', body: JSON.stringify({ filledInMs: 6000, ...body as object }) })
+const params = { params: Promise.resolve({ slug: SLUG }) }
+const owner = () => ({
+  person: { id: s.owner, name: 'Rae Owner', primaryEmail: 'rae@board-walk.example', timezone: null },
+  company: { id: s.firm, name: 'Board Walk Staffing', kind: 'VENDOR' },
+  context: { id: 'ctx-owner', type: 'VENDOR', companyId: s.firm, roleId: s.ownerRole },
+  permissions: ['*'], isService: false,
+})
+const admin = () => ({ ...owner(), person: { ...owner().person, id: s.admin }, context: { ...owner().context, roleId: s.adminRole } })
+const settings = (method: 'POST' | 'PATCH', body: unknown) =>
+  new NextRequest('http://x/api/settings/job-board', { method, body: JSON.stringify(body) })
+const page = async () => renderToStaticMarkup(createElement(SiteView, { site: (await publicSite(SLUG))! }))
+
+beforeAll(async () => {
+  await resetDatabase()
+  process.env.NEXTAUTH_SECRET = process.env.NEXTAUTH_SECRET || 'integration-test-secret'
+  const firm = await prisma.company.create({
+    data: { name: 'Board Walk Staffing', slug: SLUG, kind: 'VENDOR', currency: 'USD', domain: 'board-walk.example', claimedAt: new Date(), siteLiveAt: new Date(), pluginsOn: ['WEBSITE'] },
+  })
+  s.firm = firm.id
+  const client = await prisma.company.create({ data: { name: 'Harlow Mills', slug: 'harlow-mills-test', kind: 'CLIENT', currency: 'USD', domain: 'harlow.example' } })
+  s.client = client.id
+  s.ownerRole = (await prisma.role.create({ data: { companyId: firm.id, name: 'Owner', permissions: ['*'] } })).id
+  s.adminRole = (await prisma.role.create({ data: { companyId: firm.id, name: 'Admin', permissions: ['company.manage'] } })).id
+  s.owner = (await prisma.person.create({ data: { name: 'Rae Owner', primaryEmail: 'rae@board-walk.example' } })).id
+  s.admin = (await prisma.person.create({ data: { name: 'Ada Admin', primaryEmail: 'ada@board-walk.example' } })).id
+  await prisma.context.create({ data: { personId: s.owner, companyId: firm.id, type: 'EMPLOYEE', roleId: s.ownerRole } })
+
+  // Jobs: one public, one never flagged, one client job mirrored from a real
+  // request at the client, one naming a client with nothing behind it.
+  s.publicJob = (await prisma.requirement.create({ data: { companyId: firm.id, title: 'Data engineer', skills: ['Spark'], openToNetwork: true, workMode: 'REMOTE' } })).id
+  s.privateJob = (await prisma.requirement.create({ data: { companyId: firm.id, title: 'Secret payroll analyst', skills: ['Payroll'] } })).id
+  const real = await prisma.requirement.create({ data: { companyId: client.id, title: 'Plant controls engineer', skills: ['PLC'] } })
+  s.clientJob = (await prisma.requirement.create({
+    data: { companyId: firm.id, title: 'Controls engineer', skills: ['PLC'], openToNetwork: true, endClientCompanyId: client.id, endClientVisible: true, mirroredFromId: real.id },
+  })).id
+  s.invented = (await prisma.requirement.create({
+    data: { companyId: firm.id, title: 'Invented client role', skills: ['Excel'], openToNetwork: true, endClientCompanyId: client.id, endClientVisible: true },
+  })).id
+
+  // Bench: one shown (yes to being shown beyond the firm), one only asked.
+  const shown = await prisma.person.create({ data: { name: 'Priya Shown', primaryEmail: 'priya@bench.example' } })
+  const sp = await prisma.consultantProfile.create({ data: { personId: shown.id, headline: 'SAP FICO consultant', skills: ['SAP FICO'], location: 'Austin, TX' } })
+  s.shownListing = (await prisma.benchListing.create({
+    data: { consultantId: sp.id, companyId: firm.id, tier: 'MARKETING', state: 'GRANTED', showInMatches: true, firmName: 'Priya S.' },
+  })).id
+  const asked = await prisma.person.create({ data: { name: 'Quinn Asked', primaryEmail: 'quinn@bench.example' } })
+  const ap = await prisma.consultantProfile.create({ data: { personId: asked.id, headline: 'Java developer', skills: ['Java'] } })
+  s.askedListing = (await prisma.benchListing.create({ data: { consultantId: ap.id, companyId: firm.id, tier: 'MARKETING', state: 'INVITED', invitedAt: new Date() } })).id
+}, 180_000)
+
+describe('the job board', () => {
+  it('a public-flagged job appears and an unflagged job does not', async () => {
+    const site = (await publicSite(SLUG))!
+    const ids = site.board.map((j) => j.id)
+    expect(ids).toContain(s.publicJob)
+    expect(ids).not.toContain(s.privateJob)
+    const html = await page()
+    expect(html).toContain('Data engineer')
+    expect(html).not.toContain('Secret payroll analyst')
+  })
+
+  it('a client-named job appears only when that client’s requirement is real', async () => {
+    const site = (await publicSite(SLUG))!
+    expect(site.board.find((j) => j.id === s.clientJob)!.client).toBe('Harlow Mills')
+    expect(site.board.find((j) => j.id === s.invented)!.client).toBeNull()
+  })
+
+  it('a drafted pipeline role is not public until the owner says yes', async () => {
+    h.caller = owner()
+    const made = await boardDraft(settings('POST', { skillFamily: 'SAP FICO' }))
+    expect(made.status).toBe(201)
+    s.pool = (await made.json()).data.id
+    expect((await publicSite(SLUG))!.board.map((j) => j.id)).not.toContain(s.pool)
+    expect(await prisma.automationLog.count({ where: { action: 'POOL_ROLE_DRAFTED', companyId: s.firm } })).toBe(1)
+
+    h.caller = admin()
+    expect((await boardSay(settings('PATCH', { id: s.pool, public: true }))).status).toBe(403)
+    expect((await publicSite(SLUG))!.board.map((j) => j.id)).not.toContain(s.pool)
+
+    h.caller = owner()
+    const yes = await boardSay(settings('PATCH', { id: s.pool, public: true }))
+    expect(yes.status).toBe(200)
+    expect((await publicSite(SLUG))!.board.map((j) => j.id)).toContain(s.pool)
+    const ev = await prisma.event.findFirst({ where: { type: 'requirement.published', subjectId: s.pool } })
+    expect(ev?.actorPersonId).toBe(s.owner)
+    const list = await (await boardGet(new NextRequest('http://x/api/settings/job-board'))).json()
+    expect(list.data.jobs.find((j: any) => j.id === s.pool)).toMatchObject({ pool: true, onPage: true })
+  })
+
+  it('a pipeline role says it is a talent pool and names no client', async () => {
+    // Even a pool role that carries a real client underneath names nobody.
+    await prisma.requirement.update({ where: { id: s.pool }, data: { endClientCompanyId: s.client, endClientVisible: true } })
+    const site = (await publicSite(SLUG))!
+    const pool = site.board.find((j) => j.id === s.pool)!
+    expect(pool).toMatchObject({ kind: 'POOL', client: null })
+    const html = await page()
+    const card = html.slice(html.indexOf(`data-job="${s.pool}"`), html.indexOf('</details>', html.indexOf(`data-job="${s.pool}"`)))
+    expect(card).toContain(POOL_SAYS)
+    expect(card).not.toContain('Harlow')
+  })
+
+  it('Apply writes the candidate to the firm’s record with their own yes', async () => {
+    const without = await apply(post(`/api/site/${SLUG}/apply`, { requirementId: s.publicJob, name: 'Lee Applicant', email: 'lee@apply.example' }), params)
+    expect(without.status).toBe(422)
+    expect(await prisma.pageAsk.count({ where: { requirementId: s.publicJob } })).toBe(0)
+
+    const res = await apply(post(`/api/site/${SLUG}/apply`, { requirementId: s.publicJob, name: 'Lee Applicant', email: 'lee@apply.example', consent: true }), params)
+    expect(res.status, JSON.stringify(await res.clone().json())).toBe(200)
+    const row = await prisma.pageAsk.findFirst({ where: { requirementId: s.publicJob } })
+    expect(row).toMatchObject({ companyId: s.firm, replyTo: 'lee@apply.example', name: 'Lee Applicant' })
+    expect(row!.consentAt).not.toBeNull()
+    // Her yes to being put forward is still the letter's: the listing waits.
+    const listing = await prisma.benchListing.findFirst({ where: { companyId: s.firm, consultant: { person: { primaryEmail: 'lee@apply.example' } } } })
+    expect(listing?.state).toBe('INVITED')
+  })
+
+  it('an unflagged job cannot be applied to', async () => {
+    const res = await apply(post(`/api/site/${SLUG}/apply`, { requirementId: s.privateJob, name: 'Lee Applicant', email: 'lee@apply.example', consent: true }), params)
+    expect(res.status).toBe(404)
+    expect(await prisma.pageAsk.count({ where: { requirementId: s.privateJob } })).toBe(0)
+  })
+})
+
+describe('the bench', () => {
+  it('a bench card without consent shows no name or photo', async () => {
+    const html = await page()
+    expect(html).toContain('SAP FICO consultant')
+    expect(html).not.toContain('Priya')
+    expect(html).not.toContain('<img')
+    expect(html).not.toContain('Quinn')
+    expect(html).not.toContain('Java developer')
+  })
+
+  it('the bench count on the page equals the record', async () => {
+    const site = (await publicSite(SLUG))!
+    const onRecord = await prisma.benchListing.count({
+      where: { companyId: s.firm, state: 'GRANTED', revokedAt: null, showInMatches: true },
+    })
+    expect(site.comingFree.length).toBe(onRecord)
+    expect(await page()).toContain(`data-bench-count="${onRecord}"`)
+  })
+
+  it('Join the bench and Ask about this consultant land on the record', async () => {
+    const before = await prisma.benchListing.count({ where: { companyId: s.firm } })
+    const j = await join(post(`/api/site/${SLUG}/join`, { name: 'Mo Joiner', email: 'mo@join.example' }), params)
+    expect(j.status).toBe(200)
+    expect(await prisma.benchListing.count({ where: { companyId: s.firm } })).toBe(before + 1)
+
+    const a = await ask(post(`/api/site/${SLUG}/ask`, { email: 'buyer@harlow.example', asked: 'Is she free in March?', benchListingId: s.shownListing }), params)
+    expect(a.status, JSON.stringify(await a.clone().json())).toBe(200)
+    expect(await prisma.pageAsk.count({ where: { benchListingId: s.shownListing } })).toBe(1)
+
+    const hidden = await ask(post(`/api/site/${SLUG}/ask`, { email: 'buyer@harlow.example', asked: 'And this one?', benchListingId: s.askedListing }), params)
+    expect(hidden.status).toBe(404)
+    expect(await prisma.pageAsk.count({ where: { benchListingId: s.askedListing } })).toBe(0)
+  })
+})
+
+describe('the feed', () => {
+  it('every feed item traces to a real ledger event', async () => {
+    const site = (await publicSite(SLUG))!
+    expect(site.feed.length).toBeGreaterThan(0)
+    for (const f of site.feed) {
+      const model = (prisma as any)[f.source.type[0].toLowerCase() + f.source.type.slice(1)]
+      const row = await model.findUnique({ where: { id: f.source.id }, select: { id: true } })
+      expect(row, `${f.source.type} ${f.source.id}`).not.toBeNull()
+    }
+    expect(site.feed.map((f) => f.source.id)).not.toContain(s.privateJob)
+    expect(site.feed.map((f) => f.source.id)).not.toContain(s.askedListing)
+    const days = site.feed.map((f) => f.on)
+    expect([...days].sort().reverse()).toEqual(days)
+  })
+})
+
+describe('the words', () => {
+  it('no tenant page carries internal-state language', async () => {
+    const text = (await page()).replace(/<[^>]+>/g, ' ')
+    expect(internalStateWords(text)).toEqual([])
+    // And empty: a firm with nothing on its board says what it is and what to do.
+    await prisma.requirement.updateMany({ where: { companyId: s.firm }, data: { openToNetwork: false } })
+    await prisma.benchListing.updateMany({ where: { companyId: s.firm }, data: { showInMatches: false } })
+    const empty = (await page()).replace(/<[^>]+>/g, ' ')
+    expect(internalStateWords(empty)).toEqual([])
+    expect(empty).toContain('Ask the firm')
+    expect(empty).toContain('join the bench')
+  })
+})

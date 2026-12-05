@@ -25,6 +25,7 @@ import { HomePagePanel } from '@/components/settings/home-page-panel'
 import { PluginsPanel } from '@/components/settings/plugins-panel'
 import { PlanPanel } from '@/components/settings/plan-panel'
 import { CoursesOnPagePanel } from '@/components/settings/courses-on-page-panel'
+import { JobBoardPanel } from '@/components/settings/job-board-panel'
 import { SendingDomainPanel } from '@/components/settings/sending-domain-panel'
 import { Chip, ErrorState, FormMessage, Lbl, LoadingState, PageHead, Panel } from '@/components/ui'
 import { SubmitButton } from '@/components/ui/form'
@@ -470,6 +471,7 @@ function CompanyTab({ data, send, busy, openModel }: { data: Settings; send: Sen
       <HomePagePanel />
       <PluginsPanel />
       <CoursesOnPagePanel />
+      <JobBoardPanel />
       <Panel
         title="Who you are"
         subtitle={howYouCameIn(c, data.joins)}

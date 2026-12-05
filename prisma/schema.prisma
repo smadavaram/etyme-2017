@@ -2951,6 +2951,8 @@ model BenchListing {
   /// The cohort she finished before her yes made this row (record 120).
   sourceCohortId String?
   sourceCohort   Cohort?   @relation(fields: [sourceCohortId], references: [id])
+  /// "Ask about this consultant" from the firm's public page (record 157).
+  pageAsks       PageAsk[]
 
   // ── The person's own terms, where the firm stated them at listing ───
   //
@@ -3879,6 +3881,20 @@ model Requirement {
   /// the role, re-check, and it still said "still wrong after 2 tries".
   /// The cap was decoration.
   qualityAttempt Int @default(0)
+
+  /// A talent-pool role, posted by skill family (record 157, amendment).
+  ///
+  /// The firm is building a pool for future work, not filling a named
+  /// opening, and its public page says so in those words. A pool role
+  /// never names or hints at a client, whatever `endClientCompanyId` or
+  /// `endClientVisible` say: `lib/public-site/board` reads this first.
+  /// It shows publicly only where `openToNetwork` is true, and that is set
+  /// only by the Owner's yes (`PATCH /api/settings/job-board`), ledgered
+  /// as `requirement.published`. Default false: every job is a real job
+  /// until somebody says it is a pool.
+  poolRole Boolean   @default(false)
+  /// The applications that came in from the firm's public page for this job.
+  pageAsks PageAsk[]
 
   @@index([companyId, status])
   @@index([openToNetwork, status])
@@ -11332,11 +11348,33 @@ model PageAsk {
   /// The notice this record was made from, set only by the backfill of
   /// questions stored before this table existed. A second run finds it.
   sourceNotificationId String?       @unique
-  createdAt            DateTime      @default(now())
+
+  // ── What the visitor asked about, on the public page (record 157) ──
+  //
+  // Null on both is the plain Ask box. A job set is an application to it,
+  // from the job board; a bench listing set is "Ask about this
+  // consultant", from the bench. Never both. SetNull: a job or a listing
+  // that goes keeps the question and its words.
+
+  /// The job applied to. Set only by POST /api/site/:slug/apply, and only
+  /// for a job on the firm's public board at the moment of applying.
+  requirementId  String?
+  requirement    Requirement?  @relation(fields: [requirementId], references: [id], onDelete: SetNull)
+  /// The bench card asked about. Set only for a card the page shows.
+  benchListingId String?
+  benchListing   BenchListing? @relation(fields: [benchListingId], references: [id], onDelete: SetNull)
+  /// When the applicant ticked her own yes to the firm keeping her name and
+  /// address for this job. Required on an application, null otherwise.
+  /// Her yes to being put forward anywhere is still the bench letter's.
+  consentAt      DateTime?
+
+  createdAt DateTime @default(now())
 
   @@index([companyId, status, createdAt])
   @@index([assigneePersonId])
   @@index([closedById])
+  @@index([requirementId])
+  @@index([benchListingId])
 }
 
 enum PageAskStatus {

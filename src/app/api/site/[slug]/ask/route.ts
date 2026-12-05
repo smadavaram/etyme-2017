@@ -113,6 +113,16 @@ export async function POST(
       return NextResponse.json({ error: { code: 'NOBODY', message: NOBODY_READS } }, { status: 409 })
     }
 
+    // "Ask about this consultant" (record 157): only a card the page shows
+    // today. Any other id is refused in one sentence, the same for every id.
+    const listingId = str('benchListingId') || null
+    if (listingId && !site.comingFree.some((c) => c.listingId === listingId)) {
+      return NextResponse.json(
+        { error: { code: 'NOT_FOUND', message: 'That consultant is not on this page now. Ask the firm instead.' } },
+        { status: 404 }
+      )
+    }
+
     const asked = str('asked').trim()
     const email = normalEmail(str('email'))!
     const notice = firmAskNotice({ email, asked, name: tidy(str('name')), companyName: tidy(str('companyName')) })
@@ -127,6 +137,7 @@ export async function POST(
         replyTo: email,
         name: tidy(str('name')),
         companyName: tidy(str('companyName')),
+        benchListingId: listingId,
       })
     } catch {
       return NextResponse.json(
