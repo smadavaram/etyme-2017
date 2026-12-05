@@ -89,32 +89,38 @@ export async function POST(request: NextRequest) {
 
   // A place on the course is held by the browser that took it, never
   // looked up by the address, so the reply is the same for every address.
-  let started = false
-  if (startTrack !== null) {
-    const holder = await learnerFrom(request.cookies.get(LEARNER_COOKIE)?.value)
-    started = holder === lead.id || !freePlaces(await learnersSoFar()).full
-  }
-
-  const already = started && (await prisma.automationLog.findMany({ where: { action: LEDGER.lead }, select: { payload: true } }))
-    .some((r: any) => r.payload?.leadId === lead!.id && r.payload?.startedTrack === startTrack)
-  if (!already) {
-    await prisma.automationLog.create({
-      data: {
-        ...(site ? { companyId: site.id } : {}),
-        action: 'COURSE_DOOR_LEAD',
-        summary: started
-          ? `A ${leadType} gave an email and started ${track} on the free course`
-          : `A ${leadType} asked at the free course door and was routed to ${track}`,
-        reason: 'The visitor ticked the yes and sent the form; the track follows the one table in lib/public-site/course-door',
-        payload: {
-          leadId: lead.id, leadType, track, worksInIT, guardian, consentAt: now.toISOString(), consentWords: CONSENT_WORDS,
-          ...(placed ? { placement: placed } : {}),
-          ...(started ? { startedTrack: startTrack, tenantSlug: site!.slug } : {}),
+  // The count and the claim run under one database lock (Pax, 2026-12-05,
+  // record 158): two starts at the same moment queue at the lock, so they
+  // cannot both read 99 and both take the last free place.
+  const holder = startTrack !== null ? await learnerFrom(request.cookies.get(LEARNER_COOKIE)?.value) : null
+  const started = await prisma.$transaction(async (tx: any) => {
+    let took = false
+    if (startTrack !== null) {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'course-door-places'}))`
+      took = holder === lead!.id || !freePlaces(await learnersSoFar(tx)).full
+    }
+    const already = took && (await tx.automationLog.findMany({ where: { action: LEDGER.lead }, select: { payload: true } }))
+      .some((r: any) => r.payload?.leadId === lead!.id && r.payload?.startedTrack === startTrack)
+    if (!already) {
+      await tx.automationLog.create({
+        data: {
+          ...(site ? { companyId: site.id } : {}),
+          action: 'COURSE_DOOR_LEAD',
+          summary: took
+            ? `A ${leadType} gave an email and started ${track} on the free course`
+            : `A ${leadType} asked at the free course door and was routed to ${track}`,
+          reason: 'The visitor ticked the yes and sent the form; the track follows the one table in lib/public-site/course-door',
+          payload: {
+            leadId: lead!.id, leadType, track, worksInIT, guardian, consentAt: now.toISOString(), consentWords: CONSENT_WORDS,
+            ...(placed ? { placement: placed } : {}),
+            ...(took ? { startedTrack: startTrack, tenantSlug: site!.slug } : {}),
+          },
+          reversible: false,
         },
-        reversible: false,
-      },
-    })
-  }
+      })
+    }
+    return took
+  })
 
   // Nothing is sent before the learner letters are approved as a pack (record 151).
   const approved = (await sequenceState().catch(() => null))?.approved ?? false

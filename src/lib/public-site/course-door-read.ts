@@ -11,8 +11,8 @@ import { prisma } from '@/lib/db'
 import { LEDGER, leadIdFromToken } from './course-door'
 
 /** Distinct leads with a ledger row that started a track. */
-export async function learnersSoFar(): Promise<number> {
-  const rows = await prisma.automationLog.findMany({ where: { action: LEDGER.lead }, select: { payload: true } })
+export async function learnersSoFar(db: { automationLog: typeof prisma.automationLog } = prisma): Promise<number> {
+  const rows = await db.automationLog.findMany({ where: { action: LEDGER.lead }, select: { payload: true } })
   const ids = new Set<string>()
   for (const r of rows) {
     const p = r.payload as { leadId?: string; startedTrack?: string } | null

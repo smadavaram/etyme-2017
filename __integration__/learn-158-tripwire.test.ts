@@ -123,6 +123,22 @@ describe('starting a track asks for an email first (decision 158)', () => {
     expect(await learnersSoFar()).toBe(before + 1)
   })
 
+  it('two learners starting at the same moment cannot both take the last free place', async () => {
+    const taken = await learnersSoFar()
+    await prisma.automationLog.createMany({
+      data: Array.from({ length: 99 - taken }, (_, i) => ({
+        action: 'COURSE_DOOR_LEAD', summary: 's', reason: 'r', reversible: false,
+        payload: { leadId: `race-filler-${i}`, startedTrack: 'non-it' },
+      })),
+    })
+    expect(await learnersSoFar()).toBe(99)
+    const replies = await Promise.all(
+      Array.from({ length: 20 }, (_, i) => start({ email: `racer-${i}@visitors-mail.org` }).then((r) => r.json())),
+    )
+    expect(replies.filter((b: any) => b.data.started === true)).toHaveLength(1)
+    expect(await learnersSoFar()).toBe(100)
+  })
+
   it('once 100 have started, a new browser is told paid places are not open and is not started', async () => {
     const taken = await learnersSoFar()
     await prisma.automationLog.createMany({
