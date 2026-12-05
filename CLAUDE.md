@@ -506,6 +506,10 @@ Full text → 40, 11, 56, 68, 72.
   storefront, three shelves: staffing, contracting, consulting. Etyme
   drafts each message and a person's yes sends it. 2017 is not a model.
   It is one tenant gateway, never the core, and never on Etyme's home page.
+- **Tenant pages are job board, bench and feed** (Sharath, 2026-12-04 →
+  157): all from the record; a job only with the firm's public flag, a
+  bench name or photo only with her consent, every feed item a ledger
+  event; no internal-state copy; built once for every tenant.
 - **A template is a layout, never a look** (→ 79). A storefront renders in
   the tenant's own branding, kept as tenant settings, adopted or created
   on the Owner's yes; Etyme's own brand is at most "Runs on Etyme". Colors
