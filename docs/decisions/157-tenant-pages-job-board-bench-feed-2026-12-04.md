@@ -76,3 +76,24 @@ record.
 them in the dashboard. Etyme may draft a role from a skill family, and
 nothing shows publicly until the owner says yes. Nothing on a tenant page is
 hand-typed by Etyme or invented.
+
+## Deploy authorised, with Amendments 2 and 3 (Sharath, "Go", 2026-12-05, relayed by Pax)
+
+- **Amendment 2:** the bench and the pipeline go live together from day one.
+- **Amendment 3 (13:51 MT):** postings and the bench are organized by each
+  firm's specialization areas: its proven strength on the record, not
+  generic demand. Tapin's proven strength is SAP (FICO/CO, RAR, BRIM, Group
+  Reporting). The second live tenant's areas are named from its own record.
+- **Scope:** record 157 alone, cut from live (production 2ce8070), with its
+  follow-ups (bench name and photo consent; the two feed fixes). Nothing
+  from 155, the conversion build, course reviews or 158 rides.
+- **What a deploy can and cannot carry:** the deploy carries the capability
+  (the board, the bench, the feed, and grouping by specialization). The
+  inventory itself is records on the live tenant: pipeline roles that the
+  firm's Owner drafts and approves (the owner-writes ruling), and bench
+  people on the firm's bench by their own yes. No deploy and no agent writes
+  either into production.
+
+On the record 158 cut (b8e1180b4): Pax accepts pieces 2, 3 and 4; piece 1
+(the first-100 cap) and the 158 deploy word wait until the 157 deploy is
+done.
