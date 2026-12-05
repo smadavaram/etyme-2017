@@ -2,7 +2,7 @@
 
 ## Ruled
 
-Every tenant page (Tapin and CloudEPA first) becomes three living surfaces,
+Every tenant page (Tapin and the second live tenant first) becomes three living surfaces,
 generated from the tenant's record only. Nothing is hand-typed or invented.
 It is built once, as the tenant-door capability, and generated for any
 tenant from its record.
