@@ -174,3 +174,4 @@ built, every release check, every walk and every deploy.
 | 156 | The free compliance check is not an audit offer — 2026-12-04 | 235 | [156-compliance-check-is-not-an-audit-offer-2026-12-04.md](156-compliance-check-is-not-an-audit-offer-2026-12-04.md) |
 | 157 | Tenant pages become job board, bench and feed — 2026-12-04 | 845 | [157-tenant-pages-job-board-bench-feed-2026-12-04.md](157-tenant-pages-job-board-bench-feed-2026-12-04.md) |
 | 158 | A professional learning site, aligned with the main site — 2026-12-05 | 619 | [158-professional-learning-site-aligned-with-the-main-site-2026-12-05.md](158-professional-learning-site-aligned-with-the-main-site-2026-12-05.md) |
+| 159 | The UI checklist, Activity as one surface, the UI process and three specialization lanes — 2026-12-05 | 545 | [159-ui-checklist-activity-one-surface-ui-process-and-lanes-2026-12-05.md](159-ui-checklist-activity-one-surface-ui-process-and-lanes-2026-12-05.md) |

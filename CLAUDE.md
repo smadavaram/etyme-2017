@@ -1369,6 +1369,16 @@ were.
 - **Fill from the work, not from data entry.** A list that is empty on
   the seeded world is a bug.
 - **Every figure on a screen has a test sentence on the seeded world.**
+- **No paragraph above a table** (Sharath, 2026-12-05 → 159): a one-line
+  heading with what and how many, and its action; status as icons, badges
+  and color, never sentences. Activity is one surface: the log on top,
+  bell-badged rows that need a person held first until read.
+- **UI work starts from a visual target** (→ 159): a positive spec in the
+  brief, a desktop and phone pair beside the target before "done", Pax
+  grades it, and every defect he catches joins the checklist.
+- **Test by doing, twice** (→ 159): the user's own clicks on the live
+  surface, replicated; a fix goes into the harness. Real data first: no
+  invented skills, jobs, names or numbers.
 - **One filled primary action per viewport or section**; the rest are plain
   links. Every public figure traces to its cited source or the live record,
   else it comes out (→ 151).
