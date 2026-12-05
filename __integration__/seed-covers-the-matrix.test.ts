@@ -61,6 +61,8 @@ import { standsAsAcceptanceSays } from '@/app/api/timesheets/chain-turn'
  * route runs. It crosses no edge with the outside world.
  */
 const RUNTIME: Record<string, string> = {
+  trainingAssignment: 'Written when an Owner assigns a track or lesson to a named person on the firm\'s record (record 137 correction); a seeded row would claim an assignment nobody made.',
+  courseReview: 'Written when a learner who finished a track writes a review and chooses what to publish; a seeded row would claim a review nobody wrote.',
   linkedSignInAddress: 'Written when a person asks to add a second sign-in address and confirms it with her own yes (record 145); a seeded row would claim a link nobody confirmed.',
   outreachOutcome: 'Written by the weekly outcome mining from a firm\'s own ledger; a seeded row would claim an outcome nobody achieved.',
   outreachSeriesEmail: 'Written when a person assembles an outcome series as one pack; a seeded row would claim a campaign nobody drafted.',

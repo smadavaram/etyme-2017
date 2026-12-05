@@ -19,7 +19,7 @@ import { unsubscribeToken } from '@/lib/public-site/course-door'
  * paused and only the door is built.
  */
 
-const YES = "Email me when the course opens and about Etyme's free training. I can stop anytime."
+const YES = "Email me about Etyme's free training. I can stop anytime."
 const ask = (body: object) => POST(req('POST', '/api/market/course-door', body))
 const leadFor = (email: string) => prisma.marketingLead.findUnique({ where: { email } })
 const ledger = async (action: string, leadId: string) =>
