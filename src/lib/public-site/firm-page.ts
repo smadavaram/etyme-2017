@@ -5,8 +5,9 @@
  *
  * Three things, each read from the record and nothing invented:
  *
- *   who is coming free — skills, place and the day, never a name or a
- *   rate, and only people who said yes to being shown beyond the firm;
+ *   who is coming free — skills, place and the day, never a rate, and
+ *   only people who said yes to being shown beyond the firm; her name
+ *   or photo only through `cardIdentity`, her own yes for this firm;
  *   an ask box — the question lands in the firm's own Ask Etyme, never
  *   in Etyme's list, because a firm's client is the firm's;
  *   the firm's contact — as the firm set it at setup: its phone, its
@@ -19,6 +20,20 @@
 import { normalEmail, tidy } from '@/lib/public-site/leads'
 import { formatDay } from '@/lib/format-date'
 import type { ComingFree } from '@/lib/public-site'
+import { cardIdentity, photoAddress, type CardIdentity, type ShowConsent } from '@/lib/consultant-portfolio/show-on-page'
+
+/**
+ * What one bench card may print of her: the one rule (`cardIdentity`),
+ * and a photo only as an https address. Anything else is no photo.
+ */
+export function benchCardIdentity(
+  pageCompanyId: string,
+  listing: ShowConsent,
+  person: { name: string | null; photoUrl: string | null }
+): CardIdentity {
+  const id = cardIdentity(pageCompanyId, listing, person)
+  return { name: id.name, photoUrl: id.photoUrl ? photoAddress(id.photoUrl) : null }
+}
 
 // ── Who may be shown on the open internet ───────────────────────────
 
@@ -41,8 +56,8 @@ export interface ListingConsent {
 }
 
 /**
- * Whether one person may appear on the firm's public page at all, with
- * no name and no rate either way.
+ * Whether one person may appear on the firm's public page at all, never
+ * with a rate. Her name and photo are a further yes (`benchCardIdentity`).
  *
  * "Nothing reaches past this firm until you say yes" is what the firm's
  * own Join the bench line promises; a page anybody can open is past the
@@ -68,6 +83,8 @@ export interface BenchRow {
   listing: ListingConsent
   /** True where any running contract has them working today. */
   working: boolean
+  /** What the card may print of her, from `benchCardIdentity` only. Absent is nothing. */
+  identity?: CardIdentity
 }
 
 /**
@@ -91,6 +108,8 @@ export function benchFreeNow(rows: BenchRow[], now: Date, alreadyListed: Readonl
       freeOn: today,
       daysUntilFree: 0,
       provenAt: null,
+      name: r.identity?.name ?? null,
+      photoUrl: r.identity?.photoUrl ?? null,
       ...(r.listingId ? { listingId: r.listingId } : {}),
     })
   }

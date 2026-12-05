@@ -52,6 +52,8 @@ vi.mock('@/lib/db', () => {
     verification: { findMany: async () => [] },
     course: { findMany: async () => h.courses },
     requirement: { findMany: async () => [] },
+    // The Owner's yes and take-downs on jobs (record 158); none here.
+    event: { findMany: async () => [] },
     submission: { findMany: async () => [] },
     invoice: { findMany: async () => [] },
     benchListing: {

@@ -6,9 +6,8 @@
  *   (`Requirement.openToNetwork`, default off). A pool role says it is a
  *   pool and never names a client. A client job names the client only
  *   where that client's own job request is real on the record.
- * - The bench is the inventory: skills first, never a name or a photo.
- *   The record carries no yes to being named on the open internet, so
- *   there is nothing that could permit one (see KNOWN-LIMITS.md).
+ * - The bench is the inventory: skills first. A name or a photo only
+ *   where her own yes for this firm allows it (`cardIdentity`, record 158).
  * - The feed is lines read from the record, each naming the row it came
  *   from (record 134: the ledger is a reader over the record).
  */
@@ -27,6 +26,8 @@ export interface BoardJobRow {
   openToNetwork: boolean
   status: string
   createdAt: Date
+  /** The Owner's latest yes to show it (a `requirement.published` event). Null where the record holds none. */
+  publishedAt?: Date | null
   endClientVisible: boolean
   endClient: { id: string; name: string } | null
   /** The job request this was mirrored from, one hop up the chain. */
@@ -43,7 +44,8 @@ export interface BoardJob {
   type: string
   /** Named only by `clientNamedOn`. Never on a pool role. */
   client: string | null
-  postedOn: string
+  /** The day of the Owner's yes, never the day the job was typed. Null where no yes is on the record. */
+  postedOn: string | null
 }
 
 export const POOL_SAYS = 'We are building a pool for future work. This is not a named opening.'
@@ -80,7 +82,7 @@ export function typeOf(workMode: string | null): string {
 export function boardJobs(rows: BoardJobRow[]): BoardJob[] {
   return rows
     .filter(onBoard)
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .sort((a, b) => (b.publishedAt ?? b.createdAt).getTime() - (a.publishedAt ?? a.createdAt).getTime())
     .map((r) => ({
       id: r.id,
       kind: r.poolRole ? 'POOL' : 'JOB',
@@ -89,7 +91,7 @@ export function boardJobs(rows: BoardJobRow[]): BoardJob[] {
       location: r.location,
       type: typeOf(r.workMode),
       client: clientNamedOn(r),
-      postedOn: r.createdAt.toISOString().slice(0, 10),
+      postedOn: r.publishedAt ? r.publishedAt.toISOString().slice(0, 10) : null,
     }))
 }
 
@@ -161,6 +163,41 @@ export function feedSays(kind: FeedKind, what: string | null): string {
     case 'PLACEMENT_MADE': return 'A placement started'
     case 'COURSE_COMPLETED': return what ? `Course completed: ${what}` : 'A course was completed'
   }
+}
+
+export const JOB_PUBLISHED = 'requirement.published'
+export const JOB_UNPUBLISHED = 'requirement.unpublished'
+
+export interface JobEvent {
+  type: string
+  subjectId: string
+  occurredAt: Date
+}
+
+/** The Owner's latest yes per job: what dates "Job posted". A take-down never re-dates it. */
+export function latestYes(events: JobEvent[]): Map<string, Date> {
+  const out = new Map<string, Date>()
+  for (const e of events) {
+    if (e.type !== JOB_PUBLISHED) continue
+    const had = out.get(e.subjectId)
+    if (!had || had < e.occurredAt) out.set(e.subjectId, e.occurredAt)
+  }
+  return out
+}
+
+/**
+ * "Job posted" lines, one per job, each dated by the Owner's latest yes.
+ * A job taken off the page keeps its line, because it was posted that day,
+ * but no longer carries its title: the page does not keep saying what the
+ * Owner took down. A job with no yes on the record has no line.
+ */
+export function jobPostedLines(events: JobEvent[], onBoardNow: ReadonlyMap<string, string>): FeedItem[] {
+  return [...latestYes(events)].map(([id, at]) => ({
+    kind: 'JOB_POSTED' as const,
+    says: feedSays('JOB_POSTED', onBoardNow.get(id) ?? null),
+    on: at.toISOString().slice(0, 10),
+    source: { type: 'Requirement' as const, id },
+  }))
 }
 
 /** Newest first, at most `limit`, and never an item without its row. */

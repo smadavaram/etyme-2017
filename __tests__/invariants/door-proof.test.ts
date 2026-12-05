@@ -30,6 +30,7 @@ vi.mock('@/lib/db', () => ({
     enrollment: { findMany: async () => [], groupBy: async () => { h.reads.push('enrollment'); return h.done } },
     learnBadge: { count: async () => { h.reads.push('badge'); return h.badges } },
     requirement: { findMany: async () => [] },
+    event: { findMany: async () => [] },
     submission: { findMany: async () => [] },
     invoice: { findMany: async () => [] },
     benchListing: { findMany: async () => [] },

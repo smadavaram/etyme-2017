@@ -39,6 +39,7 @@ export const EVENT_TYPES = [
   'requisition.approved',
   'requisition.rejected',
   'requirement.published',
+  'requirement.unpublished',
   'invitation.sent',
   'invitation.responded',
 

@@ -22,6 +22,7 @@ vi.mock('@/lib/db', () => ({
     verification: { findMany: async () => [] },
     course: { findMany: async () => [] },
     requirement: { findMany: async () => [] },
+    event: { findMany: async () => [] },
     submission: { findMany: async () => [] },
     invoice: { findMany: async () => [] },
     benchListing: { findMany: async () => [] },

@@ -126,7 +126,8 @@ export async function PATCH(request: NextRequest) {
     data: { openToNetwork: body.public, ...(body.public && job.status === 'DRAFT' ? { status: 'OPEN' } : {}) },
   })
   await emit({
-    type: body.public ? 'requirement.published' : 'site.settings_saved',
+    // A take-down is its own act on the job, never a settings change (record 158).
+    type: body.public ? 'requirement.published' : 'requirement.unpublished',
     companyId,
     subjectType: 'Requirement',
     subjectId: job.id,

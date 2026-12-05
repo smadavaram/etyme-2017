@@ -213,8 +213,9 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
       )
     }
 
-    // The bench as the catalog (record 157): skills first, never a name
-    // or a photo. The count is the cards drawn, from the one reader.
+    // The bench as the catalog (record 157): skills first. A name or a
+    // photo only as `benchCardIdentity` filled it: her own yes for this
+    // firm (record 158). The count is the cards drawn, from the one reader.
     if (site.joinBench || site.comingFree.length > 0) {
       out.comingFree = (
         <>
@@ -233,13 +234,15 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
                   className="bg-etyme-surface border border-etyme-rule rounded-lg p-4"
                 >
                   <div className="flex items-baseline justify-between gap-4">
-                    <div className="min-w-0">
-                      {/* No name and no photo: the record holds no yes to
-                          being named on the open internet. */}
+                    <div className="min-w-0 flex items-start gap-3">
+                      <BenchPhoto card={c} />
+                      <div className="min-w-0">
+                      {c.name && <p className="text-[15px] text-etyme-ink font-medium" data-bench-name>{c.name}</p>}
                       <p className="text-[15px] text-etyme-ink">{c.headline ?? 'Consultant'}</p>
                       <p className="text-[13px] text-etyme-muted mt-0.5">
                         {[c.location, c.provenAt].filter(Boolean).join(' · ')}
                       </p>
+                      </div>
                     </div>
                     <span className="text-[13px] text-etyme-ink tabular-nums shrink-0">{freeSays(c)}</span>
                   </div>
@@ -565,6 +568,26 @@ function Featured({ site, courses }: { site: PublicSite; courses: FeaturedCourse
         ))}
       </ul>
     </>
+  )
+}
+
+/**
+ * Her photo, only as `benchCardIdentity` filled it: an https address she
+ * gave, shown because she said yes for this firm. Nothing otherwise.
+ */
+export function BenchPhoto({ card }: { card: { name?: string | null; photoUrl?: string | null } }) {
+  if (!card.photoUrl || !card.photoUrl.startsWith('https://')) return null
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={card.photoUrl}
+      alt={card.name ?? 'Consultant photo'}
+      width={48}
+      height={48}
+      loading="lazy"
+      data-bench-photo
+      className="w-12 h-12 rounded-full object-cover shrink-0"
+    />
   )
 }
 

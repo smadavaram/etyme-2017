@@ -207,6 +207,85 @@ describe('the feed', () => {
   })
 })
 
+describe('her name and photo on the card (record 158)', () => {
+  beforeAll(async () => {
+    const yes = new Date()
+    const mk = async (name: string, email: string, headline: string, photoUrl: string | null, nameYes: boolean, photoYes: boolean) => {
+      const p = await prisma.person.create({ data: { name, primaryEmail: email } })
+      const c = await prisma.consultantProfile.create({ data: { personId: p.id, headline, skills: ['Python'], photoUrl } })
+      return (await prisma.benchListing.create({
+        data: {
+          consultantId: c.id, companyId: s.firm, tier: 'MARKETING', state: 'GRANTED', showInMatches: true,
+          showNameOnPageAt: nameYes ? yes : null, showPhotoOnPageAt: photoYes ? yes : null,
+        },
+      })).id
+    }
+    s.named = await mk('Nia Named', 'nia@bench.example', 'Data analyst', 'https://img.example/nia.jpg', true, true)
+    s.photoOnly = await mk('Otto Photoless', 'otto@bench.example', 'QA engineer', 'https://img.example/otto.jpg', false, true)
+    s.plainHttp = await mk('Pat Plain', 'pat@bench.example', 'Data steward', 'http://img.example/pat.jpg', false, true)
+    s.noYes = await mk('Rob Quiet', 'rob@bench.example', 'ETL developer', 'https://img.example/rob.jpg', false, false)
+  })
+
+  it('a bench card shows the name only when cardIdentity allows it', async () => {
+    const site = (await publicSite(SLUG))!
+    expect(site.comingFree.find((c) => c.listingId === s.named)!.name).toBe('Nia Named')
+    expect(site.comingFree.find((c) => c.listingId === s.photoOnly)!.name).toBeNull()
+    const html = await page()
+    expect(html).toContain('Nia Named')
+    expect(html).not.toContain('Otto')
+    expect(html).not.toContain('Rob Quiet')
+  })
+
+  it('a card without consent still shows no name or photo', async () => {
+    const html = await page()
+    expect(html).not.toContain('Priya')
+    expect(html).not.toContain('rob.jpg')
+    const site = (await publicSite(SLUG))!
+    const priya = site.comingFree.find((c) => c.listingId === s.shownListing)!
+    expect(priya).toMatchObject({ name: null, photoUrl: null })
+  })
+
+  it('a photo renders only from her consented https address', async () => {
+    const html = await page()
+    expect(html).toMatch(/<img[^>]*src="https:\/\/img\.example\/nia\.jpg"[^>]*alt="Nia Named"/)
+    expect(html).toMatch(/<img[^>]*src="https:\/\/img\.example\/otto\.jpg"[^>]*alt="Consultant photo"/)
+    expect(html).toMatch(/<img[^>]*nia\.jpg[^>]*loading="lazy"/)
+    expect(html).not.toContain('pat.jpg')
+    expect(html).not.toContain('rob.jpg')
+  })
+})
+
+describe('the feed dates and take-downs', () => {
+  it('job posted is dated by the owner’s yes', async () => {
+    await prisma.requirement.update({ where: { id: s.pool }, data: { createdAt: new Date('2026-01-05T12:00:00Z') } })
+    const ev = await prisma.event.findFirst({ where: { type: 'requirement.published', subjectId: s.pool }, orderBy: { occurredAt: 'desc' } })
+    const site = (await publicSite(SLUG))!
+    const day = ev!.occurredAt.toISOString().slice(0, 10)
+    expect(site.board.find((j) => j.id === s.pool)!.postedOn).toBe(day)
+    const line = site.feed.find((f) => f.kind === 'JOB_POSTED' && f.source.id === s.pool)!
+    expect(line.on).toBe(day)
+    expect(line.on).not.toBe('2026-01-05')
+    // A job with no yes on the record carries no posted date and no line.
+    expect(site.board.find((j) => j.id === s.publicJob)!.postedOn).toBeNull()
+    expect(site.feed.map((f) => f.source.id)).not.toContain(s.publicJob)
+  })
+
+  it('taking a job off the page writes an unpublished event, not a settings change', async () => {
+    h.caller = owner()
+    const before = (await publicSite(SLUG))!.feed.find((f) => f.source.id === s.pool)!
+    const off = await boardSay(settings('PATCH', { id: s.pool, public: false }))
+    expect(off.status).toBe(200)
+    const ev = await prisma.event.findFirst({ where: { type: 'requirement.unpublished', subjectId: s.pool } })
+    expect(ev?.actorPersonId).toBe(s.owner)
+    expect(await prisma.event.count({ where: { type: 'site.settings_saved', subjectId: s.pool } })).toBe(0)
+    const site = (await publicSite(SLUG))!
+    expect(site.board.map((j) => j.id)).not.toContain(s.pool)
+    const after = site.feed.find((f) => f.source.id === s.pool)!
+    expect(after.on).toBe(before.on)
+    expect(after.says).toBe('Job posted')
+  })
+})
+
 describe('the words', () => {
   it('no tenant page carries internal-state language', async () => {
     const text = (await page()).replace(/<[^>]+>/g, ' ')

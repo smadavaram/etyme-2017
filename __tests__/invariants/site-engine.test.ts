@@ -24,6 +24,7 @@ vi.mock('@/lib/db', () => ({
     enrollment: { findMany: async () => [], groupBy: async () => [] },
     learnBadge: { count: async () => 0 },
     requirement: { findMany: async () => [] },
+    event: { findMany: async () => [] },
     submission: { findMany: async () => [] },
     invoice: { findMany: async () => [] },
     benchListing: { findMany: async () => [] },
