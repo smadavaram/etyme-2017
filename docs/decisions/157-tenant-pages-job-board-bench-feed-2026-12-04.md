@@ -47,3 +47,27 @@ Queued after the decision 137 correction (training in the tenant's own
 space). The build starts only once the outstanding claimed builds are
 verifiably on GitHub and Reliability Test items 2 to 5 are answered. Branch
 work only; no deploy without Pax's word.
+
+## Amendment (Sharath, 2026-12-05, relayed by Pax): the board is an inventory engine first
+
+- **Its job is candidate intake.** Postings attract candidates; Apply or
+  Submit writes the candidate to the firm's record; the bench that results
+  is the sellable inventory, marketed into real client jobs.
+- **Pipeline roles.** A firm may post evergreen roles by skill family (for
+  example an SAP FICO consultant), framed honestly on the page as
+  talent-pool roles: the firm is building a pool for future work, not
+  filling a named opening. The board is stocked from day one this way.
+- **A job that names a specific client posts only when that client's
+  requirement is real on the record.** No client name is ever invented or
+  implied by a pipeline role.
+- **Consent, unchanged (record 151):** a candidate joins the record by their
+  own apply or opt-in; no placement without the person's own yes; an
+  unanswered invitation never counts as a placement.
+- **The bench is the catalogue** the sales side sells from: skills-first
+  cards, a name or photo only with consent on the record.
+- **The feed keeps the board visibly active** with real events: new
+  postings, new bench arrivals, assignments.
+
+**Acceptance, added:** live, a posting can be created, a candidate applies
+and lands on the record, and the bench count on the board equals the
+record.
