@@ -71,3 +71,8 @@ work only; no deploy without Pax's word.
 **Acceptance, added:** live, a posting can be created, a candidate applies
 and lands on the record, and the bench count on the board equals the
 record.
+
+**Who writes pipeline roles (Pax, 2026-12-05):** each firm's owner writes
+them in the dashboard. Etyme may draft a role from a skill family, and
+nothing shows publicly until the owner says yes. Nothing on a tenant page is
+hand-typed by Etyme or invented.
