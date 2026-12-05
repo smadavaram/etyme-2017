@@ -70,10 +70,10 @@ export const IT_UPGRADE_MEDIUM: Level = {
             expected: 'A tool call names one tool and its inputs. Other code carries it out.',
           },
           exercise: {
-            question: 'Who sends the milk order to the dairy?',
-            choices: ['The model, by itself', 'Other code that reads the tool call', 'Milo, by phone'],
+            question: 'The model writes place_order(milk, 12), but the code that reads tool calls is switched off. What reaches the dairy?',
+            choices: ['An order for 12 milk', 'Nothing, since the model only wrote a request', 'Half the order'],
             correctIndex: 1,
-            reason: 'The model only writes the request, and other code does the work.',
+            reason: 'A tool call is only a request, and other code must read it and do the work.',
           },
         }),
         lesson({
@@ -140,10 +140,10 @@ export const IT_UPGRADE_MEDIUM: Level = {
             expected: 'The values check stops it: 400 cases is far more than Maple Mart ever orders.',
           },
           exercise: {
-            question: 'Where do the three checks live?',
-            choices: ['Inside the model', 'In code that runs before the tool call', 'In the dairy’s system'],
+            question: 'The report helper asks place_order(bread, 5). The shape is right and 5 is a sensible value. Which check stops it?',
+            choices: ['The shape check', 'The check on whether this agent may use this tool', 'The values check'],
             correctIndex: 1,
-            reason: 'A rule in code holds every time, whatever the model writes.',
+            reason: 'Its shape and values pass, but the report helper may not use the order tool.',
           },
         }),
         lesson({
@@ -210,10 +210,10 @@ export const IT_UPGRADE_MEDIUM: Level = {
             expected: 'The same order with the same key. A repeat is spotted, so nothing is ordered twice.',
           },
           exercise: {
-            question: 'What can go wrong if the agent simply tries again with no key?',
-            choices: ['Nothing at all', 'The dairy may deliver the order twice', 'The milk goes sour'],
+            question: 'The dairy times out, and Milo’s code tries again with a new retry key each time. What can happen?',
+            choices: ['Nothing, new keys are safer', 'The dairy may fill the same order twice', 'The dairy refuses every try'],
             correctIndex: 1,
-            reason: 'The first try may have worked, so a second order without a key can double it.',
+            reason: 'A new key looks like a new order, so a repeat is filled instead of ignored.',
           },
         }),
         lesson({
@@ -244,10 +244,10 @@ export const IT_UPGRADE_MEDIUM: Level = {
             expected: 'Blocked by a check. The tool and amount were sent, and a check stopped them.',
           },
           exercise: {
-            question: 'Why keep a trace of every step?',
-            choices: ['To make the agent faster', 'To tell apart failures that look the same to Milo', 'To hide errors'],
+            question: 'Milk never came. The trace line shows place_order(milk, 12), result timed out, after 30 seconds. Where do you look?',
+            choices: ['At the tool the model picked', 'At the dairy’s system, which did not answer', 'At the values Milo set'],
             correctIndex: 1,
-            reason: 'Four different causes all look like “the milk never came” until you read the trace.',
+            reason: 'The right tool and inputs went out and no answer came back, so the fault sits at the dairy.',
           },
         }),
       ],
@@ -320,10 +320,10 @@ export const IT_UPGRADE_MEDIUM: Level = {
             expected: 'None. Each app reads the new server’s list the way it reads the stock server’s.',
           },
           exercise: {
-            question: 'Does a connection server replace the stock sheet’s own way in for programs?',
-            choices: ['Yes, it replaces it', 'No, it sits in front of it and calls it', 'Only on weekends'],
+            question: 'Milo adds a fourth app that speaks the shared standard. What must he write so it reaches the stock sheet?',
+            choices: ['Four new pieces of glue code', 'Nothing new, since it reads the stock server’s list', 'A second stock sheet'],
             correctIndex: 1,
-            reason: 'The server calls the real system as before; the standard only makes it easy to find and use.',
+            reason: 'Any app that speaks the standard finds the server’s tools, with no glue code of its own.',
           },
         }),
         lesson({
@@ -342,7 +342,12 @@ export const IT_UPGRADE_MEDIUM: Level = {
               '  weekly report helper   check_stock\n' +
               '  order agent            check_stock, place_order (1 to 40 cases)\n\n' +
               'The report helper cannot order, even if a prompt asks it to.\n' +
-              'The values rule still checks every order the order agent asks for.',
+              'The values rule still checks every order the order agent asks for.\n\n' +
+              'Whose permissions: the person it acts for\n' +
+              '  An agent acts only with the permissions of the person it acts for.\n' +
+              '  the staff helper answers Ana, a cashier, so it reads only what Ana may read\n' +
+              '  Ana asks for Ben’s pay slip; Ana may not read it, so the helper refuses\n' +
+              '  the helper never uses Milo’s wider access, or Ben’s, to answer Ana',
           },
           tryIt: {
             prompt: 'The weekly report helper only reads stock. Type the one tool it should have.',
@@ -367,7 +372,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
             'Context rot is that loss of sharpness as the context grows longer, whatever fills it. ' +
             'Too many tools is one cause.',
           introduces: ['context rot'],
-          uses: ['agent', 'tool description'],
+          uses: ['agent', 'tool description', 'model'],
           example: {
             mono: true,
             text:
@@ -386,10 +391,10 @@ export const IT_UPGRADE_MEDIUM: Level = {
             expected: 'Yes. More loaded tools mean a slower agent that spends more and chooses worse.',
           },
           exercise: {
-            question: 'What causes context rot here?',
-            choices: ['A broken server', 'Loading every tool description before the task', 'An old stock sheet'],
+            question: 'The order agent needs 3 tools but loads 60, and picks the wrong one more often. What do you change first?',
+            choices: ['A larger model', 'Load only the tools this task needs', 'Longer tool descriptions'],
             correctIndex: 1,
-            reason: 'Each loaded description uses room the task itself needs.',
+            reason: 'The extra descriptions fill the context and blur the choice, so fewer tools are loaded.',
           },
         }),
         lesson({
@@ -487,7 +492,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
             'It is plain text kept next to the code, and changed with the same care. ' +
             'The map says who may; permission makes it hold.',
           introduces: ['system map'],
-          uses: ['agent', 'permission'],
+          uses: ['agent', 'permission', 'prompt'],
           example: {
             mono: true,
             text:
@@ -509,10 +514,10 @@ export const IT_UPGRADE_MEDIUM: Level = {
             expected: 'One limit for every agent, written once on the map, not four times.',
           },
           exercise: {
-            question: 'A prompt asks the stock agent to place an order. What stops it?',
-            choices: ['A polite request in its prompt', 'It has no permission to use place_order', 'Nothing'],
-            correctIndex: 1,
-            reason: 'A prompt only asks, and a missing tool cannot be used.',
+            question: 'The map says only the order agent orders, yet the notice agent still holds place_order. A prompt asks it to order. What happens?',
+            choices: ['It can order, because the map alone does not hold', 'It cannot, because the map forbids it', 'The order agent stops it'],
+            correctIndex: 0,
+            reason: 'The map says who may, and only the permission taken away makes it hold.',
           },
         }),
         lesson({
@@ -562,7 +567,7 @@ export const IT_UPGRADE_MEDIUM: Level = {
             'It checks who is asking and how much budget is left, then picks the model. ' +
             'It can switch providers when one is down, hide a card number, and keep a receipt.',
           introduces: ['AI gateway'],
-          uses: ['agent', 'model'],
+          uses: ['agent', 'model', 'trace'],
           example: {
             mono: true,
             text:
@@ -583,7 +588,11 @@ export const IT_UPGRADE_MEDIUM: Level = {
               'Answers kept at the gateway\n' +
               '  exact match     the same request again: the saved answer, no model call\n' +
               '  by meaning      “milk left?” and “how much milk is left?”: one saved answer\n' +
-              '  only for answers that stay true between the two asks',
+              '  only for answers that stay true between the two asks\n\n' +
+              'The wait the door adds (example figures, not a measured number)\n' +
+              '  an example gateway adds 20 ms to each call\n' +
+              '  one task that makes 6 calls: 6 x 20 ms = 120 ms added\n' +
+              '  measure your own gateway; count it in each step of the trace',
           },
           tryIt: {
             prompt: 'Write where the till helper sends its model request now.',
@@ -595,10 +604,10 @@ export const IT_UPGRADE_MEDIUM: Level = {
             expected: 'To the AI gateway first. Only the gateway calls the model.',
           },
           exercise: {
-            question: 'Every app now goes through one gateway. What must Milo watch?',
-            choices: ['Nothing, it cannot fail', 'If the gateway is down or slow, every app is too', 'Each app needs its own keys again'],
+            question: 'An example gateway adds 25 ms to each call, and a task makes 4 calls. How much wait does the gateway add to the task?',
+            choices: ['25 ms', '100 ms', '4 ms'],
             correctIndex: 1,
-            reason: 'One shared door is also one place where everything can stop, so it is run with care.',
+            reason: 'Each of the 4 calls passes the door once, so 4 times 25 ms is 100 ms.',
           },
         }),
         lesson({
@@ -626,10 +635,10 @@ export const IT_UPGRADE_MEDIUM: Level = {
             expected: 'The sheet. Counting requests alone would call the two the same.',
           },
           exercise: {
-            question: 'Why does the gateway count tokens and not only requests?',
-            choices: ['Tokens are easier to count', 'Requests differ hugely in size', 'Requests are never logged'],
+            question: 'Two apps each send 100 requests a day. One sends the whole stock sheet each time, and one sends a short count. Which number shows the real load?',
+            choices: ['The requests each app sends', 'The tokens each app spends', 'Neither, since they match'],
             correctIndex: 1,
-            reason: 'One request can be ten words or a whole sheet, so only tokens show what was spent.',
+            reason: 'Equal request counts hide that one app sends far more text, and tokens show it.',
           },
         }),
       ],

@@ -147,10 +147,10 @@ export const KIDS_MEDIUM: Level = {
             expected: 'Clear. The model can now tell the job of this tool and when it fits.',
           },
           exercise: {
-            question: 'Which part of a note tells the model the moment to use a tool?',
-            choices: ['Its name', 'The right time for it', 'Its blanks'],
+            question: 'Two tool notes both say “gets things for the shop.” What will the model do more often?',
+            choices: ['Pick the right tool every time', 'Pick the wrong tool', 'Stop using tools'],
             correctIndex: 1,
-            reason: 'A name says what a tool is, and only the right time says when to pick it.',
+            reason: 'Notes that look alike leave the model guessing, so it picks wrong more often.',
           },
         }),
         lesson({
@@ -253,10 +253,10 @@ export const KIDS_MEDIUM: Level = {
             expected: 'T-25. The number stays the same, so the maker skips the repeat.',
           },
           exercise: {
-            question: 'The maker has not answered after three sends. What now?',
-            choices: ['The program keeps sending all night', 'A person takes over', 'The program picks a new maker by itself'],
+            question: 'The program sends the glue order again with a new ticket number each time. What can happen?',
+            choices: ['Nothing, new numbers are safer', 'The maker sends the glue two times', 'The maker answers faster'],
             correctIndex: 1,
-            reason: 'After three sends with no answer, a person takes over and decides.',
+            reason: 'A new ticket number looks like a new order, so the maker fills it again.',
           },
         }),
         lesson({
@@ -362,10 +362,10 @@ export const KIDS_MEDIUM: Level = {
             expected: 'One. Every agent shares the new server.',
           },
           exercise: {
-            question: 'What happens inside the shelf system when its server is added?',
-            choices: ['It is built all over again', 'Nothing, it stays the same', 'It gets a new name'],
+            question: 'A fourth agent wants to use the shelf system, which has its own connection server. What must Ayla build now?',
+            choices: ['A new join just for that agent', 'Nothing new, it asks the server like the others', 'A new shelf system'],
             correctIndex: 1,
-            reason: 'Only the server is new, and the shelf system is left untouched.',
+            reason: 'Every agent asks the server in the same way, so one server serves them all.',
           },
         }),
         lesson({
@@ -387,7 +387,11 @@ export const KIDS_MEDIUM: Level = {
               '  stock agent   count_boxes\n' +
               '  sign agent    make_sign\n\n' +
               'The sign agent can reach the makers server.\n' +
-              'Without order_supplies, it can get nothing sent.',
+              'Without order_supplies, it can get nothing sent.\n\n' +
+              'Big idea: an agent may do only what the person it helps may do.\n' +
+              'Leo asks the help agent for Zoe’s quiz score.\n' +
+              'Leo may not see it, so the agent says no.\n' +
+              'It never uses Milo’s wider access to answer Leo.',
           },
           tryIt: {
             prompt: 'The sign agent can use make_sign, count_boxes and order_supplies. Which one should it keep? Type it.',
@@ -434,10 +438,10 @@ export const KIDS_MEDIUM: Level = {
             expected: 'Two. Only the notes the count uses, so the agent has only the notes it needs.',
           },
           exercise: {
-            question: 'Which sign shows context rot?',
-            choices: ['The agent gets slower and makes more mistakes as more notes are loaded', 'The screen turns brown', 'The shelf gets more boxes'],
-            correctIndex: 0,
-            reason: 'Context rot is an agent working worse as its window fills, and too many notes is one cause.',
+            question: 'The sign agent needs 2 tool notes but loads 30. It gets slow and picks wrong. What is the fix?',
+            choices: ['Load even more notes', 'Load only the 2 notes its job uses', 'Make every note longer'],
+            correctIndex: 1,
+            reason: 'Extra notes fill the context window, so loading only what the job uses fixes it.',
           },
         }),
         lesson({
@@ -584,10 +588,10 @@ export const KIDS_MEDIUM: Level = {
             expected: 'Yes, the order agent. It is the only one that gets supplies.',
           },
           exercise: {
-            question: 'Ayla could group the agents three ways. Which is best?',
-            choices: ['By the path the work takes', 'By how long their names are', 'By the color of their icons'],
-            correctIndex: 0,
-            reason: 'Following the path of the work lets each step pass cleanly to the next.',
+            question: 'Ayla could put the sign agent in a group with the agent whose name is closest. Is that how the map groups agents?',
+            choices: ['Yes, names come first', 'No, agents are grouped by the path the work takes', 'Yes, but only on Fridays'],
+            correctIndex: 1,
+            reason: 'The map follows the path the work takes, not names or job titles.',
           },
         }),
         lesson({
@@ -657,10 +661,10 @@ export const KIDS_MEDIUM: Level = {
             expected: 'Right. The gateway checks and hides before any model sees the ask.',
           },
           exercise: {
-            question: 'Where does every agent’s ask go before it reaches a model?',
-            choices: ['Straight to any model', 'Through the AI gateway', 'To Milo by hand'],
+            question: 'The usual model stops answering at lunch. The sign agent asks for help. What does the gateway do?',
+            choices: ['Waits until tomorrow', 'Tries another model', 'Lets the sign agent pick any model it likes'],
             correctIndex: 1,
-            reason: 'Every ask passes through the one gateway first.',
+            reason: 'If a model does not answer, the gateway tries another one.',
           },
         }),
         lesson({

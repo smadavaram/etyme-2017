@@ -68,10 +68,10 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             expected: 'A tool call names one tool and what goes in it. Other code carries it out.',
           },
           exercise: {
-            question: 'Who sends the bag order to the supplier?',
-            choices: ['The model, by itself', 'Other code that reads the tool call', 'Nia, by letter'],
+            question: 'The model writes order_bags(boxes: 4), but the code that reads tool calls is turned off. Does the supplier get the order?',
+            choices: ['Yes, the model sent it', 'No, nothing reads the request, so nothing is sent', 'Only half of it'],
             correctIndex: 1,
-            reason: 'The model only writes the request, and other code does the work.',
+            reason: 'A tool call is only a request, and other code must read it and do the work.',
           },
         }),
         lesson({
@@ -142,10 +142,10 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             expected: 'The numbers check. 300 boxes is far past what Maple Mart ever orders.',
           },
           exercise: {
-            question: 'Where should “never order more than 20 boxes” be written?',
-            choices: ['Only in the prompt', 'As a rule in the code around the model', 'On a sticky note by the till'],
+            question: 'The staff news helper asks order_bags(boxes: 3). The shape is right and 3 is a sensible number. Which check stops it?',
+            choices: ['The shape check', 'The check on whether this helper is allowed this tool', 'The numbers check'],
             correctIndex: 1,
-            reason: 'A rule in code is checked every time, and a prompt can be ignored.',
+            reason: 'Its shape and numbers pass, but that helper is not allowed the order tool.',
           },
         }),
         lesson({
@@ -212,10 +212,10 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             expected: 'The same order, with the same key. A repeat is ignored, so nothing is ordered twice.',
           },
           exercise: {
-            question: 'Why send every try with the same retry key?',
-            choices: ['So the order looks new each time', 'So the supplier sees a repeat and never fills it twice', 'So the model writes less'],
+            question: 'The supplier does not answer, and the code sends each try with a new retry key. What can go wrong?',
+            choices: ['Nothing, a new key is safer', 'The supplier may fill the same order twice', 'The supplier refuses every try'],
             correctIndex: 1,
-            reason: 'The first try may have worked, and the same key stops a second order.',
+            reason: 'A new key looks like a new order, so the repeat is filled instead of ignored.',
           },
         }),
         lesson({
@@ -294,10 +294,10 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             expected: 'Twelve. Every new helper or system adds more glue code.',
           },
           exercise: {
-            question: 'Why does glue code become a problem as Maple Mart grows?',
-            choices: ['It is too short', 'Every new helper or system needs new joins by hand', 'It only works on Mondays'],
+            question: 'Maple Mart has three helpers and three systems joined by glue code. It adds a fourth system that all three helpers use. How many joins are there now?',
+            choices: ['Ten', 'Twelve', 'Nine'],
             correctIndex: 1,
-            reason: 'Each helper and each system is joined one by one, so the joins keep multiplying.',
+            reason: 'Each of the three helpers needs a join to the new system, so nine joins become twelve.',
           },
         }),
         lesson({
@@ -330,10 +330,10 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             expected: 'None. Each helper asks the new server what it offers.',
           },
           exercise: {
-            question: 'What does a connection server do?',
-            choices: ['Replaces the supplier list', 'Offers one system’s tools in one shared shape to every helper', 'Writes the helpers’ prompts'],
+            question: 'A new shift helper is added. The staff guide already has a connection server. What must be written so the helper can use it?',
+            choices: ['A new join by hand for the guide', 'Nothing new, since it asks the server what it offers', 'A new staff guide'],
             correctIndex: 1,
-            reason: 'It sits in front of one system and offers its tools in a shape every helper reads.',
+            reason: 'A connection server is built once, and every helper reads its tool descriptions with no new glue code.',
           },
         }),
         lesson({
@@ -345,7 +345,7 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             'Give each helper only what its job needs. ' +
             'Connect only servers you trust, because a careless server’s descriptions can hide instructions for the model.',
           introduces: ['permission'],
-          uses: ['connection server', 'tool description', 'rule', 'model'],
+          uses: ['connection server', 'tool description', 'rule', 'model', 'agent'],
           example: {
             mono: true,
             text:
@@ -354,7 +354,12 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
               '  shift helper        read_shifts, swap_shift (waits for Milo)\n' +
               '  order agent         count_shelf, send_order (1 to 10 boxes alone)\n\n' +
               'Every helper is connected to the same servers.\n' +
-              'The numbers rule still checks every order.',
+              'The numbers rule still checks every order.\n\n' +
+              'Whose permissions: the person the helper acts for\n' +
+              '  The rule: an agent acts only with the permissions of the person it acts for.\n' +
+              '  the shift helper answers Nia, so it reads only what Nia may read\n' +
+              '  Nia asks for Sam’s pay; Nia may not see it, so the helper says no\n' +
+              '  it never uses Milo’s wider access, or Sam’s, to answer Nia',
           },
           tryIt: {
             prompt: 'The staff news helper only writes the staff board. Which tool should its permission hold? Type the tool name.',
@@ -403,10 +408,10 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             expected: 'Yes. It still works, but slower, and it picks the wrong tool more often.',
           },
           exercise: {
-            question: 'What is the best fix for context rot?',
-            choices: ['Load every tool, just in case', 'Give the helper just the tools for this task', 'Write longer descriptions'],
+            question: 'The shift helper needs 2 tools but has 40 loaded, and it picks the wrong one more often. What do you change first?',
+            choices: ['Write longer tool descriptions', 'Load only the 2 tools its job needs', 'Add more tools, just in case'],
             correctIndex: 1,
-            reason: 'Fewer tools leave room for the job and leave fewer wrong choices.',
+            reason: 'Every extra description fills the context window and blurs the choice, so fewer tools are loaded.',
           },
         }),
         lesson({
@@ -529,10 +534,10 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
             expected: 'Yes. A line for everyone is kept on the map, and the permissions enforce it.',
           },
           exercise: {
-            question: 'Which agent may send an order to a supplier at Maple Mart?',
-            choices: ['The stock agent', 'The order agent, and no other', 'Any agent that is connected'],
-            correctIndex: 1,
-            reason: 'The system map names the order agent as the only one that may order.',
+            question: 'The system map says only the order agent orders, but the stock agent still has send_order. A note asks it to order. What happens?',
+            choices: ['It can order, because the map alone does not stop it', 'It cannot, because the map forbids it', 'The map deletes the tool'],
+            correctIndex: 0,
+            reason: 'The map says who may, and only taking the tool away from its permission makes it hold.',
           },
         }),
         lesson({
