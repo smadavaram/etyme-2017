@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext, realPersonId, type CallerContext } from '@/lib/api-context'
+import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db'
 import { emit } from '@/lib/events'
-import { draftPoolRole, onBoard, typeOf } from '@/lib/public-site/board'
+import { draftPoolRole, onBoard, typeOf, readOwnerAreas } from '@/lib/public-site/board'
+import { specializationsOf } from '@/lib/public-site'
 
 /**
  * The firm's job board, as its Owner keeps it (record 157).
@@ -12,6 +14,10 @@ import { draftPoolRole, onBoard, typeOf } from '@/lib/public-site/board'
  *        The draft is never public: it waits for the Owner's yes.
  * PATCH  { id, public }  the Owner's yes (or her taking it back). Only this
  *        puts a job on the public page, and it is ledgered as an Event.
+ * PUT    { areas: [{ name, skills[] }] }  the Owner names, renames and orders
+ *        her firm's specialization areas (record 157, Amendment 3). Her own
+ *        words on her own record; an empty list goes back to the areas the
+ *        record proves. Ledgered as `site.settings_saved`.
  *
  * Owner only, a person, never the twin or an agent: a public page is the
  * firm's word to the world.
@@ -46,8 +52,14 @@ export async function GET(request: NextRequest) {
     take: 100,
     select: { id: true, title: true, skills: true, workMode: true, poolRole: true, openToNetwork: true, status: true, createdAt: true },
   })
+  const spec = await specializationsOf(caller.company!.id)
   return NextResponse.json({
     data: {
+      areas: spec.areas,
+      named: spec.named,
+      // Etyme's reading of the evidence: a suggestion, shown to the Owner
+      // only, never on the page until she saves it as her own.
+      suggested: spec.suggested,
       jobs: rows.map((r) => ({
         id: r.id,
         title: r.title,
@@ -136,5 +148,44 @@ export async function PATCH(request: NextRequest) {
   })
   return NextResponse.json({
     data: { says: body.public ? `“${job.title}” is on your public page.` : `“${job.title}” is off your public page.` },
+  })
+}
+
+export async function PUT(request: NextRequest) {
+  const { caller, error } = await getCallerContext(request)
+  if (error) return error
+  const by = await ownerOf(caller)
+  if (!by) return refuse(caller)
+  const body = (await request.json().catch(() => ({}))) as { areas?: unknown }
+  if (!Array.isArray(body.areas)) {
+    return NextResponse.json(
+      { error: { code: 'VALIDATION', message: 'Name your areas, for example “SAP Finance” with the skills it covers.', field: 'areas' } },
+      { status: 422 }
+    )
+  }
+  const areas = readOwnerAreas(body.areas)
+  if (areas.length < body.areas.length) {
+    return NextResponse.json(
+      { error: { code: 'VALIDATION', message: 'Each area needs a name of 2 to 60 characters, used once.', field: 'areas' } },
+      { status: 422 }
+    )
+  }
+  const companyId = caller.company!.id
+  await prisma.company.update({ where: { id: companyId }, data: { siteSpecializations: areas.length > 0 ? (areas as unknown as Prisma.InputJsonValue) : Prisma.DbNull } })
+  await emit({
+    type: 'site.settings_saved',
+    companyId,
+    subjectType: 'Company',
+    subjectId: companyId,
+    actorPersonId: by,
+    payload: { specializationAreas: areas },
+  })
+  return NextResponse.json({
+    data: {
+      areas,
+      says: areas.length > 0
+        ? `Your page groups jobs and consultants under ${areas.map((a) => `“${a.name}”`).join(', ')}.`
+        : 'Your page groups jobs and consultants by what your record proves.',
+    },
   })
 }

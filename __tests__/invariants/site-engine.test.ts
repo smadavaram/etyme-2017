@@ -48,7 +48,7 @@ const PAGES = [{ slug: 'about-us', title: 'About us', body: 'We place data engin
 
 function record(look: SiteLook, over: Partial<PublicSite> = {}): PublicSite {
   return {
-    name: 'Tapin', slug: 'tapin', does: 'supplies contract staff', kind: 'VENDOR', audience: 'TALENT_AND_BUYERS', board: [], feed: [],
+    name: 'Tapin', slug: 'tapin', does: 'supplies contract staff', kind: 'VENDOR', audience: 'TALENT_AND_BUYERS', board: [], feed: [], areas: [],
     locations: ['San Antonio, TX'],
     track: { placements: 4, activeNow: 2, clients: 2, isNew: false },
     skills: [{ skill: 'Python', count: 3 }, { skill: 'Spark', count: 1 }],

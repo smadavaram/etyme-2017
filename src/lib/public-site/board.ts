@@ -221,3 +221,134 @@ export function internalStateWords(text: string): string[] {
   const t = text.toLowerCase()
   return INTERNAL_STATE_WORDS.filter((w) => new RegExp(`\\b${w.replace(/ /g, '\\s+')}\\b`).test(t))
 }
+
+// ── Specialization areas (record 157, Amendment 3) ──────────────────
+//
+// The board and the bench are organized by the firm's proven strength on
+// its own record, never by generic demand and never by a word Etyme typed.
+// An area is either a skill with evidence behind it on the record (a
+// placement started, a bench person who granted the firm her listing, an
+// engagement completed), named in the record's own spelling, or an area
+// the firm's Owner named on her own record with her yes. Etyme suggests
+// areas from the evidence in Settings; a suggestion is never an area.
+
+export type EvidenceKind = 'PLACEMENT' | 'BENCH' | 'COMPLETED'
+
+/** One row on the record that proves strength: its id and the skills it carries. */
+export interface AreaEvidence {
+  kind: EvidenceKind
+  id: string
+  skills: string[]
+}
+
+/** An area as the Owner named it: her words, her order, the skills it covers. */
+export interface OwnerArea {
+  name: string
+  skills: string[]
+}
+
+export interface SpecializationArea {
+  name: string
+  /** The skills filed under it. A job or a card carrying one of them belongs here. */
+  skills: string[]
+  /** Distinct rows on the record behind it. Zero only where the Owner named it. */
+  evidence: number
+  /** RECORD: read from the evidence. OWNER: the Owner's own naming. */
+  by: 'RECORD' | 'OWNER'
+}
+
+const key = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase()
+
+/**
+ * Areas read from the evidence alone: one per skill that at least one row
+ * proves, counted once per row, ranked by that count. The name is the
+ * record's own spelling (the first one met), never a family Etyme made up.
+ */
+export function evidenceAreas(evidence: AreaEvidence[], limit = 6): SpecializationArea[] {
+  const seen = new Map<string, { name: string; rows: Set<string> }>()
+  for (const e of evidence) {
+    for (const raw of e.skills) {
+      const k = key(raw)
+      if (k.length < 2) continue
+      const had = seen.get(k) ?? { name: raw.trim().replace(/\s+/g, ' '), rows: new Set<string>() }
+      had.rows.add(`${e.kind}:${e.id}`)
+      seen.set(k, had)
+    }
+  }
+  return [...seen.values()]
+    .map((a) => ({ name: a.name, skills: [a.name], evidence: a.rows.size, by: 'RECORD' as const }))
+    .sort((a, b) => b.evidence - a.evidence || a.name.localeCompare(b.name))
+    .slice(0, limit)
+}
+
+/** The Owner's stored areas, read defensively: anything malformed is dropped, never guessed at. */
+export function readOwnerAreas(json: unknown): OwnerArea[] {
+  if (!Array.isArray(json)) return []
+  const out: OwnerArea[] = []
+  for (const a of json) {
+    if (!a || typeof a !== 'object') continue
+    const name = typeof (a as any).name === 'string' ? (a as any).name.trim().replace(/\s+/g, ' ') : ''
+    if (name.length < 2 || name.length > 60) continue
+    const skills = Array.isArray((a as any).skills)
+      ? [...new Set(((a as any).skills as unknown[]).filter((s): s is string => typeof s === 'string').map((s) => s.trim()).filter((s) => s.length >= 2))].slice(0, 20)
+      : []
+    if (out.some((o) => key(o.name) === key(name))) continue
+    out.push({ name, skills })
+    if (out.length >= 12) break
+  }
+  return out
+}
+
+/**
+ * The firm's areas, in the order the page draws them. Where the Owner has
+ * named areas, those are the areas, in her order, each with the evidence
+ * the record holds for it (her naming is enough to show it). Where she has
+ * not, the areas are read from the evidence. With neither, there are none:
+ * no area is invented.
+ */
+export function specializationAreas(evidence: AreaEvidence[], owner: OwnerArea[]): SpecializationArea[] {
+  if (owner.length === 0) return evidenceAreas(evidence)
+  return owner.map((o) => {
+    const skills = o.skills.length > 0 ? o.skills : [o.name]
+    const ks = new Set(skills.map(key))
+    const rows = evidence.filter((e) => e.skills.some((s) => ks.has(key(s))))
+    return { name: o.name, skills, evidence: rows.length, by: 'OWNER' as const }
+  })
+}
+
+/**
+ * The area a job or a card is filed under: the first area, in the page's
+ * order, that one of its skills belongs to. A pool role drafted from a
+ * skill family carries the family as its first skill, so it files under
+ * that family's area. Null where it belongs to none.
+ */
+export function areaOf(skills: string[], areas: SpecializationArea[]): string | null {
+  const ks = new Set(skills.map(key))
+  for (const a of areas) if (a.skills.some((s) => ks.has(key(s)))) return a.name
+  return null
+}
+
+export interface AreaGroup<T> {
+  /** Null is the group of what no area holds, drawn last. */
+  area: string | null
+  items: T[]
+}
+
+/**
+ * Items grouped under the areas, in the areas' order. An area with nothing
+ * in it is not drawn. Nothing is dropped: what no area holds is its own
+ * group, last. With no areas, one group holds everything.
+ */
+export function groupByArea<T>(items: T[], areas: SpecializationArea[], skillsOf: (t: T) => string[]): AreaGroup<T>[] {
+  const by = new Map<string | null, T[]>()
+  for (const it of items) {
+    const a = areaOf(skillsOf(it), areas)
+    by.set(a, [...(by.get(a) ?? []), it])
+  }
+  const out: AreaGroup<T>[] = []
+  for (const a of areas) if (by.get(a.name)?.length) out.push({ area: a.name, items: by.get(a.name)! })
+  if (by.get(null)?.length) out.push({ area: null, items: by.get(null)! })
+  return out
+}
+
+export const AREA_OTHER = { board: 'Other jobs', bench: 'Other consultants' } as const

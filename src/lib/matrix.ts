@@ -2325,11 +2325,12 @@ export const MATRIX: L1[] = [
             'The bench is skills-first cards with no name and no photo; the count on the page is the cards drawn from the one reader; Ask about this consultant writes a PageAsk on that bench listing, only for a card the page shows',
             'The feed is newest first, each line read from a record row named on it (Requirement, BenchListing, SellContract, Enrollment, record 134): job posted, joined the bench, a placement started, a course completed where the learning door is open',
             'No tenant page carries internal-state words (internalStateWords); an empty board, bench and feed each say what the visitor can do: Ask the firm, Join the bench',
+            'The board and the bench group under the firm\u2019s specialization areas (Amendment 3, specializationsOf): skills proven on its own record by placements started or completed and bench people who granted it their listing, ranked by that evidence and named in the record\u2019s own spelling; or the areas its Owner named and ordered in Settings, ledgered as site.settings_saved. Etyme\u2019s reading is a suggestion shown in Settings only; an empty area is not drawn and nothing is dropped',
             'NOT BUILT: a name or a photo on a bench card. The record holds no yes to being named on the open internet and no photo field, so every card is anonymous until supply builds that consent on the person\u2019s own page',
             'NOT BUILT: the browser walk in production and Pax\u2019s Reliability Test; branch only, no deploy',
           ],
           implementedBy: ['src/lib/public-site/board.ts', 'src/lib/public-site.ts', 'src/app/site/[slug]/site-view.tsx', 'src/app/site/[slug]/board-forms.tsx', 'src/app/api/site/[slug]/apply/route.ts', 'src/app/api/site/[slug]/ask/route.ts', 'src/app/api/settings/job-board/route.ts', 'src/components/settings/job-board-panel.tsx', 'src/lib/page-asks.ts'],
-          testedBy: ['__tests__/invariants/tenant-page-board.test.ts', '__integration__/tenant-pages-job-board-bench-feed.test.ts'] },
+          testedBy: ['__tests__/invariants/tenant-page-board.test.ts', '__tests__/unit/specialization-areas.test.ts', '__integration__/tenant-pages-job-board-bench-feed.test.ts'] },
       ]},
       { code: 'L2.2.3', name: 'Compliance clearance', domain: 'REGULATORY', processes: [
         { code: 'L3.2.3.1', name: 'Work authorization', owner: 'Compliance', status: B,

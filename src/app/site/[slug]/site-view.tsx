@@ -7,7 +7,7 @@ import { FIRM_ASK_COPY, freeSays, telHref } from '@/lib/public-site/firm-page'
 import { orderFor, layoutOf, styleOf, type SectionKey, type SiteLook } from '@/lib/public-site/site-look'
 import { JoinBench } from './join-bench'
 import { ApplyForm, AskAboutForm } from './board-forms'
-import { BOARD_COPY, POOL_SAYS, BENCH_EMPTY, FEED_EMPTY, benchCountSays } from '@/lib/public-site/board'
+import { BOARD_COPY, POOL_SAYS, BENCH_EMPTY, FEED_EMPTY, benchCountSays, groupByArea, AREA_OTHER, type AreaGroup } from '@/lib/public-site/board'
 import { mailLeaves } from '@/lib/notify/mail-leaves'
 import { Ask } from '../ask'
 import type { FeaturedCourse } from '@/lib/public-site/door-proof'
@@ -189,8 +189,7 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
           {site.board.length === 0 ? (
             <p className="text-[15px] text-etyme-muted mt-3 max-w-xl leading-relaxed">{BOARD_COPY.empty(site.name)}</p>
           ) : (
-            <div className="mt-5 space-y-3">
-              {site.board.map((j) => (
+            <AreaGroups groups={groupByArea(site.board, site.areas, (j) => j.skills)} other={AREA_OTHER.board} kind="board" render={(j) => (
                 <div key={j.id} data-job={j.id} data-job-kind={j.kind} className="bg-etyme-surface border border-etyme-rule rounded-lg p-4">
                   <p className="text-[16px] text-etyme-ink">{j.title}</p>
                   <p className="text-[13px] text-etyme-muted mt-0.5">
@@ -206,8 +205,7 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
                   )}
                   <ApplyForm slug={site.slug} firm={site.name} job={{ id: j.id, title: j.title }} />
                 </div>
-              ))}
-            </div>
+              )} />
           )}
         </>
       )
@@ -226,8 +224,7 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
               : `${benchCountSays(site.comingFree.length)} ${site.comingFreeSummary ?? ''}`.trim()}
           </p>
           {site.comingFree.length > 0 && (
-            <div className="mt-5 space-y-2">
-              {site.comingFree.map((c, i) => (
+            <AreaGroups groups={groupByArea(site.comingFree, site.areas, (c) => c.skills)} other={AREA_OTHER.bench} kind="bench" render={(c, i) => (
                 <div
                   key={c.listingId ?? i}
                   data-bench-card={c.listingId ?? ''}
@@ -257,8 +254,7 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
                     <AskAboutForm slug={site.slug} listingId={c.listingId} headline={c.headline ?? 'consultant'} />
                   )}
                 </div>
-              ))}
-            </div>
+              )} />
           )}
         </>
       )
@@ -401,6 +397,29 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
   if (site.contact) out.contact = <Contact site={site} contact={site.contact} />
   if (site.credentials.length > 0) out.credentials = <Credentials site={site} />
   return out
+}
+
+/**
+ * The board or the bench grouped under the firm's specialization areas
+ * (record 157, Amendment 3). An area with nothing in it is not drawn.
+ * Where the firm has no areas, one plain list, with no heading.
+ */
+function AreaGroups<T>({ groups, other, kind, render }: {
+  groups: AreaGroup<T>[]; other: string; kind: 'board' | 'bench'; render: (t: T, i: number) => ReactNode
+}) {
+  const titled = groups.some((g) => Boolean(g.area))
+  return (
+    <div className="mt-5 space-y-6">
+      {groups.map((g) => (
+        <div key={g.area ?? ''} data-area={g.area ?? ''} data-area-of={kind}>
+          {titled && (
+            <h3 className="text-[13px] uppercase tracking-wide text-etyme-muted mb-2">{g.area ?? other}</h3>
+          )}
+          <div className={kind === 'board' ? 'space-y-3' : 'space-y-2'}>{g.items.map((t, i) => render(t, i))}</div>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export function SiteView({ site }: { site: PublicSite }) {

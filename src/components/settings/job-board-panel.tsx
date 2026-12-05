@@ -11,6 +11,7 @@ import { Panel } from './panel-bits'
  * family. A draft never shows until the Owner says yes here. Anybody else
  * reads no panel: the route refuses them in a sentence.
  */
+type Area = { name: string; skills: string[]; evidence?: number; by?: 'RECORD' | 'OWNER' }
 type Job = { id: string; title: string; skills: string[]; type: string; pool: boolean; onPage: boolean; drafted: boolean }
 
 export function JobBoardPanel() {
@@ -19,17 +20,23 @@ export function JobBoardPanel() {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; says: string } | null>(null)
   const [hidden, setHidden] = useState(false)
+  const [areas, setAreas] = useState<{ shown: Area[]; named: Area[]; suggested: Area[] } | null>(null)
+  // One line per area: "SAP Finance: SAP FICO, SAP CO". The Owner's own words.
+  const [areaText, setAreaText] = useState('')
 
   const load = useCallback(async () => {
     try {
-      setJobs((await readJson(await fetch('/api/settings/job-board'))).data.jobs)
+      const d = (await readJson(await fetch('/api/settings/job-board'))).data
+      setJobs(d.jobs)
+      setAreas({ shown: d.areas ?? [], named: d.named ?? [], suggested: d.suggested ?? [] })
+      setAreaText((d.named ?? []).map((a: Area) => `${a.name}: ${a.skills.join(', ')}`).join('\n'))
     } catch {
       setHidden(true)
     }
   }, [])
   useEffect(() => { load() }, [load])
 
-  async function call(method: 'POST' | 'PATCH', body: Record<string, unknown>) {
+  async function call(method: 'POST' | 'PATCH' | 'PUT', body: Record<string, unknown>) {
     setBusy(true); setMsg(null)
     try {
       const r = await readJson(await fetch('/api/settings/job-board', {
@@ -65,6 +72,47 @@ export function JobBoardPanel() {
           Draft it
         </button>
       </form>
+      {areas && (
+        <form
+          className="mt-5"
+          data-specialization-areas
+          onSubmit={(e) => {
+            e.preventDefault()
+            const lines = areaText.split('\n').map((l) => l.trim()).filter(Boolean)
+            call('PUT', {
+              areas: lines.map((l) => {
+                const [name, rest] = l.split(':')
+                return { name: name.trim(), skills: (rest ?? '').split(',').map((x) => x.trim()).filter(Boolean) }
+              }),
+            })
+          }}
+        >
+          <p className="text-[14px] text-etyme-ink">Your specialization areas</p>
+          <p className="mt-1 text-[13px] text-etyme-muted">
+            {areas.shown.length > 0
+              ? `Your page groups jobs and consultants under: ${areas.shown.map((a) => a.name).join(', ')}.`
+              : 'Your record does not show a specialization yet, so your page lists jobs and consultants without groups.'}
+          </p>
+          {areas.suggested.length > 0 && (
+            <p className="mt-1 text-[13px] text-etyme-muted" data-suggested-areas>
+              {'From your placements and bench: '}
+              {areas.suggested.map((a) => `${a.name} (${a.evidence})`).join(', ')}.
+            </p>
+          )}
+          <label className="mt-2 block text-[13px] text-etyme-muted">
+            Name your areas in your own words, one per line, in the order your page shows them, for example “SAP Finance: SAP FICO, SAP CO”. Leave it empty to group by what your record shows.
+            <textarea
+              value={areaText}
+              onChange={(e) => setAreaText(e.target.value)}
+              rows={3}
+              className="mt-1 w-full rounded-[8px] border border-etyme-rule bg-etyme-raised px-3 py-2 text-[14px] text-etyme-ink"
+            />
+          </label>
+          <button type="submit" disabled={busy} className="mt-2 rounded-[8px] border border-etyme-rule bg-etyme-raised px-3 py-2 text-[13px] text-etyme-ink disabled:opacity-50">
+            Save our areas
+          </button>
+        </form>
+      )}
       {msg && <div className="mt-3"><FormMessage tone={msg.ok ? 'ok' : 'error'}>{msg.says}</FormMessage></div>}
       {!jobs && <p className="mt-4 text-[13px] text-etyme-muted">Opening your jobs…</p>}
       {jobs && jobs.length === 0 && <p className="mt-4 text-[13px] text-etyme-muted">No open jobs yet. Draft a pool role above, or open a job request.</p>}

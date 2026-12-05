@@ -16,7 +16,7 @@ import { SiteView } from '@/app/site/[slug]/site-view'
 import { POST as apply } from '@/app/api/site/[slug]/apply/route'
 import { POST as ask } from '@/app/api/site/[slug]/ask/route'
 import { POST as join } from '@/app/api/site/[slug]/join/route'
-import { GET as boardGet, POST as boardDraft, PATCH as boardSay } from '@/app/api/settings/job-board/route'
+import { GET as boardGet, POST as boardDraft, PATCH as boardSay, PUT as boardAreas } from '@/app/api/settings/job-board/route'
 import { internalStateWords, POOL_SAYS } from '@/lib/public-site/board'
 
 /**
@@ -41,7 +41,7 @@ const owner = () => ({
   permissions: ['*'], isService: false,
 })
 const admin = () => ({ ...owner(), person: { ...owner().person, id: s.admin }, context: { ...owner().context, roleId: s.adminRole } })
-const settings = (method: 'POST' | 'PATCH', body: unknown) =>
+const settings = (method: 'POST' | 'PATCH' | 'PUT', body: unknown) =>
   new NextRequest('http://x/api/settings/job-board', { method, body: JSON.stringify(body) })
 const page = async () => renderToStaticMarkup(createElement(SiteView, { site: (await publicSite(SLUG))! }))
 
@@ -283,6 +283,63 @@ describe('the feed dates and take-downs', () => {
     const after = site.feed.find((f) => f.source.id === s.pool)!
     expect(after.on).toBe(before.on)
     expect(after.says).toBe('Job posted')
+  })
+})
+
+describe('specialization areas (Amendment 3)', () => {
+  /** The ids drawn under one area, in the order drawn: the slice between its own marker and the next. */
+  const under = (html: string, kind: string, area: string) => {
+    const mark = `data-area="${area}" data-area-of="${kind}"`
+    const at = html.indexOf(mark)
+    if (at < 0) return null
+    const next = html.indexOf('data-area-of=', at + mark.length)
+    return html.slice(at, next < 0 ? undefined : next)
+  }
+
+  it('the board groups postings by the firm’s specialization areas', async () => {
+    h.caller = owner()
+    expect((await boardSay(settings('PATCH', { id: s.pool, public: true }))).status).toBe(200)
+    const site = (await publicSite(SLUG))!
+    // The record proves SAP FICO (a person on the bench who granted the firm her listing).
+    expect(site.areas.map((a) => a.name)).toContain('SAP FICO')
+    const html = await page()
+    // The pool role drafted from the SAP FICO family is filed under its area.
+    expect(under(html, 'board', 'SAP FICO')).toContain(`data-job="${s.pool}"`)
+    // The bench card with that skill is grouped under the same area.
+    expect(under(html, 'bench', 'SAP FICO')).toContain(`data-bench-card="${s.shownListing}"`)
+    // A job with no proven area is still on the page, under the plain group.
+    expect(under(html, 'board', '')).toContain(`data-job="${s.publicJob}"`)
+  })
+
+  it('an area is shown only with evidence on the record or the owner’s own naming', async () => {
+    const site = (await publicSite(SLUG))!
+    // Java has an asked listing and no yes: not evidence, so no area.
+    expect(site.areas.map((a) => a.name)).not.toContain('Java')
+    for (const a of site.areas) expect(a.evidence).toBeGreaterThan(0)
+  })
+
+  it('the owner names, renames and orders the areas, and her yes is on the ledger', async () => {
+    h.caller = admin()
+    expect((await boardAreas(settings('PUT', { areas: [{ name: 'Made up', skills: [] }] }))).status).toBe(403)
+    h.caller = owner()
+    const r = await boardAreas(settings('PUT', { areas: [{ name: 'Data', skills: ['Spark'] }, { name: 'SAP Finance', skills: ['SAP FICO'] }] }))
+    expect(r.status).toBe(200)
+    const site = (await publicSite(SLUG))!
+    expect(site.areas.map((a) => a.name)).toEqual(['Data', 'SAP Finance'])
+    expect(site.areas.every((a) => a.by === 'OWNER')).toBe(true)
+    const html = await page()
+    expect(under(html, 'board', 'Data')).toContain(`data-job="${s.publicJob}"`)
+    expect(under(html, 'board', 'SAP Finance')).toContain(`data-job="${s.pool}"`)
+    expect(html.indexOf('data-area="Data"')).toBeLessThan(html.indexOf('data-area="SAP Finance"'))
+    const ev = await prisma.event.findFirst({ where: { type: 'site.settings_saved', companyId: s.firm, subjectType: 'Company' }, orderBy: { occurredAt: 'desc' } })
+    expect(ev?.actorPersonId).toBe(s.owner)
+    // Settings shows Etyme's suggestion beside her own naming; the suggestion is not an area.
+    const got = await (await boardGet(new NextRequest('http://x/api/settings/job-board'))).json()
+    expect(got.data.named.map((a: any) => a.name)).toEqual(['Data', 'SAP Finance'])
+    expect(got.data.suggested.map((a: any) => a.name)).toContain('SAP FICO')
+    // An empty list goes back to the areas the record proves.
+    expect((await boardAreas(settings('PUT', { areas: [] }))).status).toBe(200)
+    expect((await publicSite(SLUG))!.areas.every((a) => a.by === 'RECORD')).toBe(true)
   })
 })
 

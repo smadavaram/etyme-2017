@@ -129,7 +129,7 @@ const approved = {
 }
 function site(over: Partial<PublicSite> = {}, stored: Row = {}): PublicSite {
   return {
-    name: 'Tapin', slug: 'tapin', does: 'supplies contract staff', kind: 'VENDOR', audience: 'TALENT_AND_BUYERS', board: [], feed: [],
+    name: 'Tapin', slug: 'tapin', does: 'supplies contract staff', kind: 'VENDOR', audience: 'TALENT_AND_BUYERS', board: [], feed: [], areas: [],
     locations: [], track: { placements: 0, activeNow: 0, clients: 0, isNew: true }, skills: [], credentials: [],
     verifiedDomain: null, inNetwork: false, liveSince: '2026-10-29',
     tagline: 'Data engineers.', intro: 'A small bench firm.', headings: {}, writtenBy: 'RULES',
