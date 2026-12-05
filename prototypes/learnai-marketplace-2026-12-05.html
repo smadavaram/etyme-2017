@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>
+<title>LearnAI Marketplace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Gelasio:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a shelf, the way a learner browses. Search and topic chips on top, the free flagship course
+   as the one wide card, then a grid of training cards with loud thumbnails, then the creator's side:
+   earn money or authority. Etyme brand kit: one warm cream ground, no dark mode. */
+:root{
+  --canvas:#F0EEE6; --surface:#FBFAF7; --raised:#FFFFFF; --sunk:#E7E4DA;
+  --ink:#1F1E1D; --muted:#6B6862; --faint:#9C9891; --rule:#E3DFD5;
+  --violet:#5228FF; --violet-hover:#3F16E8; --violet-p:#4421D6; --violet-wash:#EDE9FF; --violet-line:#C7CDF5;
+  --orange:#E16400; --orange-p:#C0622E; --orange-wash:#F7EDE6;
+  --green:#00C800; --green-p:#2F7D3E; --green-wash:#EDF1ED;
+  --star:#E3A008; --on-dark:#FFFFFF;
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,Gelasio,Georgia,serif;
+  --sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --poster:Anton,'Impact','Arial Narrow Bold',sans-serif;
+  --r:8px; --r-lg:12px; --r-pill:99px;
+  --lift:0 1px 2px #1f1e1d0f, 0 6px 18px #1f1e1d14;
+  --float:0 8px 20px #1f1e1d14, 0 24px 56px #1f1e1d1a;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{background:var(--canvas)}
+body{background:var(--canvas);color:var(--ink);font:400 15px/1.5 var(--sans);padding-inline:16px;padding-block:0 56px}
+a{color:var(--violet-p)}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin-inline:auto}
+button{font:inherit;cursor:pointer}
+
+/* Prototype strip */
+.proto{max-width:1120px;margin:12px auto 0;background:var(--orange-wash);border:1px solid #E5C9B5;border-radius:var(--r);padding:8px 12px;font-size:13px;color:var(--ink)}
+.proto b{font-weight:600}
+
+/* Top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--canvas);border-bottom:1px solid var(--rule);margin-inline:-16px;padding:10px 16px}
+.top-in{max-width:1120px;margin-inline:auto;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font:600 22px/1 var(--serif);flex:none}
+.brand svg{width:12px;height:23px}
+.brand small{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--violet-p);margin-left:2px}
+.top-search{flex:1;min-width:0;max-width:420px;margin-left:auto}
+.top-search input{width:100%;height:36px;border:1px solid var(--rule);border-radius:var(--r-pill);background:var(--raised);padding:0 14px;font:inherit;color:var(--ink)}
+.top-actions{display:flex;gap:8px;align-items:center;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 16px;border-radius:var(--r);border:1px solid transparent;font:600 14px/1 var(--sans);text-decoration:none;white-space:nowrap}
+.btn-p{background:var(--violet);color:var(--on-dark)}
+.btn-p:hover{background:var(--violet-hover)}
+.btn-s{background:var(--raised);border-color:var(--rule);color:var(--ink)}
+.btn-s:hover{background:var(--sunk)}
+.btn-t{background:none;color:var(--muted);padding-inline:8px}
+.btn-t:hover{color:var(--ink)}
+@media (max-width:760px){.top-search{display:none}.top-actions .btn-t{display:none}}
+
+/* Hero */
+.hero{text-align:center;display:grid;gap:12px;justify-items:center;padding-block:44px 20px}
+.hero h1{font:600 clamp(32px,5.4vw,48px)/1.08 var(--serif);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--violet)}
+.hero .sub{color:var(--muted);font-size:16px;margin:0;max-width:56ch}
+.hero .sub a{font-weight:600}
+.search{position:relative;width:min(620px,100%);margin-top:6px}
+.search input{width:100%;height:52px;border-radius:var(--r-pill);border:1px solid var(--rule);background:var(--raised);padding:0 20px 0 50px;font:400 16px/1 var(--sans);color:var(--ink);box-shadow:var(--lift)}
+.search input:focus{outline:2px solid var(--violet);outline-offset:0;border-color:var(--violet)}
+.search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--faint)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;max-width:100%;scrollbar-width:none;justify-content:flex-start}
+.chips::-webkit-scrollbar{display:none}
+@media (min-width:980px){.chips{justify-content:center;flex-wrap:wrap}}
+.chip{flex:none;height:34px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--rule);background:var(--raised);color:var(--muted);font:500 13px/1 var(--sans)}
+.chip:hover{color:var(--ink);border-color:var(--faint)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+
+/* Flagship */
+.flag{display:grid;grid-template-columns:1.05fr 1fr;gap:0;background:var(--raised);border:1px solid var(--violet-line);border-radius:16px;overflow:hidden;box-shadow:var(--lift);margin-top:12px}
+@media (max-width:860px){.flag{grid-template-columns:1fr}}
+.flag-art{background:linear-gradient(135deg,#2B0FB8 0%,#5228FF 55%,#8A5BFF 100%);color:var(--on-dark);padding:26px;display:grid;gap:14px;align-content:space-between;min-height:260px;position:relative;overflow:hidden}
+.flag-art::after{content:"";position:absolute;right:-60px;bottom:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,#E16400 0,#E1640000 70%);opacity:.55}
+.flag-tag{display:inline-flex;gap:8px;align-items:center;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;background:#ffffff22;border:1px solid #ffffff40;padding:6px 10px;border-radius:var(--r-pill);justify-self:start;position:relative;z-index:1}
+.flag-tag i{width:8px;height:8px;border-radius:50%;background:var(--green);font-style:normal}
+.flag-art h2{font:600 clamp(28px,4vw,40px)/1.05 var(--serif);margin:0;position:relative;z-index:1}
+.flag-art h2 span{color:#7CFF8A}
+.topics{display:flex;flex-wrap:wrap;gap:6px;position:relative;z-index:1}
+.topics span{font:500 12px/1 var(--mono);background:#ffffff1c;border:1px solid #ffffff33;border-radius:6px;padding:6px 8px}
+.flag-body{padding:24px;display:grid;gap:14px;align-content:start}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fact{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);padding:10px 12px}
+.fact b{display:block;font:600 20px/1.1 var(--serif)}
+.fact span{font-size:12px;color:var(--muted)}
+.paths{display:grid;gap:8px}
+.path{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--r);background:var(--surface);text-decoration:none;color:var(--ink)}
+.path:hover{border-color:var(--violet-line);background:var(--violet-wash)}
+.path b{font-weight:600}
+.path small{color:var(--muted);font-size:12px;display:block}
+.path .go{color:var(--violet-p);font-weight:600;font-size:13px;white-space:nowrap}
+.flag-foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.cert-line{font-size:13px;color:var(--muted)}
+
+/* Shelf */
+.shelf-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:44px 0 14px}
+.shelf-head h2{font:600 26px/1.15 var(--serif);margin:0}
+.shelf-head p{margin:0;color:var(--muted);font-size:13px}
+.sample{font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;background:var(--orange-wash);color:var(--orange-p);border-radius:5px;padding:4px 6px;margin-left:6px;vertical-align:4px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;list-style:none;margin:0;padding:0}
+@media (max-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.grid{grid-template-columns:1fr}}
+.card{background:var(--raised);border:1px solid var(--rule);border-radius:var(--r-lg);overflow:hidden;display:grid;grid-template-rows:auto 1fr;transition:box-shadow .18s, transform .18s}
+.card:hover{box-shadow:var(--float);transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.card,.card:hover{transition:none;transform:none}}
+.thumb{position:relative;aspect-ratio:16/9;max-width:100%;overflow:hidden;display:grid;padding:14px 16px;color:var(--on-dark)}
+.thumb .big{font:400 clamp(26px,3vw,32px)/.98 var(--poster);text-transform:uppercase;letter-spacing:.01em;max-width:68%;align-self:center;text-shadow:0 2px 0 #00000026;position:relative;z-index:1}
+.thumb .big em{font-style:normal;color:var(--hl,#FFE14D)}
+.thumb .face{position:absolute;right:12px;bottom:0;width:38%;aspect-ratio:3/4;border-radius:999px 999px 0 0;background:var(--face,#ffffff2b);display:grid;place-items:center;font:600 34px/1 var(--serif);color:#ffffffdd;box-shadow:inset 0 -10px 30px #00000022}
+.thumb .badge{position:absolute;left:12px;top:12px;font:700 11px/1 var(--mono);letter-spacing:.06em;background:#ffffffe6;color:var(--ink);padding:5px 7px;border-radius:5px;z-index:2}
+.thumb .badge.free{background:var(--green);color:#06210A}
+.body{padding:12px 14px 14px;display:grid;gap:8px;align-content:start}
+.by{display:flex;gap:9px;align-items:center;min-width:0}
+.av{width:26px;height:26px;border-radius:7px;flex:none;display:grid;place-items:center;font:700 11px/1 var(--sans);color:var(--on-dark)}
+.by b{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desc{margin:0;color:var(--muted);font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
+.meta{display:flex;gap:14px;align-items:center;font:500 12.5px/1 var(--sans);color:var(--muted);flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.meta .star{color:var(--star)}
+.meta .price{margin-left:auto;color:var(--ink);font-weight:700}
+.meta .price.free{color:var(--green-p)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font:500 11px/1 var(--sans);padding:5px 7px;border-radius:5px;background:var(--sunk);color:var(--muted)}
+.tag.v{background:var(--violet-wash);color:var(--violet-p)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+.more{display:flex;justify-content:center;margin-top:22px}
+
+/* Creators */
+.creators{margin-top:64px;background:var(--ink);color:var(--surface);border-radius:20px;padding:clamp(22px,4vw,40px);display:grid;gap:24px}
+.creators h2{font:600 clamp(26px,4vw,36px)/1.1 var(--serif);margin:0;text-wrap:balance}
+.creators h2 span{color:#B9A6FF}
+.creators .lede{margin:0;color:#CFCBC2;max-width:62ch;font-size:16px}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:700px){.ways{grid-template-columns:1fr}}
+.way{background:#2A2926;border:1px solid #3A3834;border-radius:14px;padding:18px;display:grid;gap:10px;align-content:start}
+.way h3{margin:0;font:600 20px/1.2 var(--serif)}
+.way ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.way li{display:grid;grid-template-columns:18px 1fr;gap:8px;color:#E3DFD5;font-size:14.5px}
+.way li::before{content:"";width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--c,#B9A6FF)}
+.proposed{font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#FFC79A;border:1px solid #6A4A30;border-radius:5px;padding:3px 5px;margin-left:6px;vertical-align:2px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none;counter-reset:st}
+@media (max-width:700px){.steps{grid-template-columns:1fr}}
+.steps li{counter-increment:st;display:grid;gap:4px;padding:14px;border-radius:12px;border:1px dashed #4A4843}
+.steps li::before{content:"Step " counter(st);font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#B9A6FF}
+.steps b{font:600 16px/1.3 var(--sans)}
+.steps span{color:#CFCBC2;font-size:14px}
+.creators .btn-p{justify-self:start;height:44px;padding:0 20px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:800px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.leader{background:#2A2926;border-radius:12px;padding:12px;display:grid;gap:6px;border:1px solid #3A3834}
+.leader .row{display:flex;gap:8px;align-items:center}
+.leader b{font-size:14px}
+.leader small{color:#B7B2A8;font-size:12px}
+.leader .rank{font:600 12px/1 var(--mono);color:#FFC79A}
+.board-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.board-head h3{margin:0;font:600 18px/1.2 var(--serif)}
+
+/* Trust band */
+.trust{margin-top:44px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.trust{grid-template-columns:1fr}}
+.trust div{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-lg);padding:16px;display:grid;gap:6px}
+.trust b{font:600 17px/1.25 var(--serif)}
+.trust span{color:var(--muted);font-size:14px}
+
+footer{max-width:1120px;margin:48px auto 0;border-top:1px solid var(--rule);padding-top:16px;display:flex;gap:16px;flex-wrap:wrap;color:var(--faint);font-size:13px}
+footer a{color:var(--muted);text-decoration:none}
+
+/* Create dialog */
+.veil{position:fixed;inset:0;background:#1f1e1d5c;z-index:50;display:grid;place-items:center;padding:16px}
+.sheet{background:var(--raised);border-radius:16px;box-shadow:var(--float);width:min(860px,100%);max-height:calc(100% - 32px);overflow:auto;display:grid;grid-template-columns:1fr 300px;gap:0}
+@media (max-width:760px){.sheet{grid-template-columns:1fr}}
+.sheet-form{padding:22px;display:grid;gap:14px;align-content:start}
+.sheet-form h2{margin:0;font:600 24px/1.15 var(--serif)}
+.sheet-form p{margin:0;color:var(--muted);font-size:14px}
+.field{display:grid;gap:6px}
+.field label,.field legend{font:600 13px/1.2 var(--sans);color:var(--ink)}
+.field input,.field textarea,.field select{font:inherit;border:1px solid var(--rule);border-radius:var(--r);padding:10px 12px;background:var(--raised);color:var(--ink);width:100%}
+.field textarea{min-height:84px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid var(--violet);outline-offset:0;border-color:var(--violet)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{height:34px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--rule);background:var(--raised);color:var(--muted);font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+fieldset{border:0;margin:0;padding:0}
+.hint{font-size:12.5px;color:var(--faint)}
+.sheet-side{background:var(--surface);border-left:1px solid var(--rule);padding:22px;display:grid;gap:10px;align-content:start}
+@media (max-width:760px){.sheet-side{border-left:0;border-top:1px solid var(--rule)}}
+.sheet-side .lbl{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.sheet-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--green-p);font-weight:500}
+.sheet-side .thumb .big{font-size:22px}
+</style>
+
+<div class="proto"><b>Prototype.</b> Every training, creator, count, rating and price below is a made-up example to show the layout. The flagship course is real. Fees marked "proposed" wait for the owner's yes.</div>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#" aria-label="Etyme LearnAI"><svg viewBox="0 0 172 327" aria-hidden="true"><g transform="translate(0 327) scale(1 -1)"><path d="M30.13 259 L30.13 259 C27.42 259 24.67 258.5 22 257.44 C10.67 252.94 5.07 239.99 9.57 228.65 L53.08 119.01 C56.52 110.33 64.92 105.02 73.75 105.02 C76.46 105.02 79.21 105.52 81.87 106.58 C93.21 111.08 98.81 124.03 94.31 135.37 L50.8 245.01 C47.36 253.69 38.96 259 30.13 259" fill="#5228FF"/><path d="M150.57 318.61 C139.25 323.16 126.27 317.63 121.72 306.31 L82.99 209.99 L106.73 150.15 L162.87 289.76 C167.42 301.08 161.88 314.06 150.57 318.61" fill="#E16400"/><path d="M73.75 88.02 C66 88.02 58.47 90.3 51.99 94.6 C48.24 97.09 45.01 100.18 42.36 103.72 L16.16 36.93 C11.82 25.87 17.27 13.39 28.33 9.05 C39.39 4.71 51.87 10.16 56.21 21.22 L82.83 89.09 C79.87 88.38 76.83 88.02 73.75 88.02" fill="#00C800"/></g></svg>Etyme <small>LearnAI</small></a>
+    <div class="top-search"><input id="top-q" type="search" placeholder="Search trainings" aria-label="Search trainings"></div>
+    <div class="top-actions">
+      <a class="btn btn-t" href="#">Log in</a>
+      <button class="btn btn-p" id="create-top" type="button">Create a training</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="hero-h">
+    <h1 id="hero-h">Learn AI from people <em>who use it at work</em></h1>
+    <p class="sub">Free and paid trainings. Every finish is a certificate on your Etyme record. Or <a href="#create" id="create-link">create your own</a> and earn.</p>
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search for anything: agents, recruiting, prompts, data" aria-label="Search trainings">
+    </label>
+    <div class="chips" role="group" aria-label="Topics" id="chips"></div>
+  </section>
+
+  <section class="flag" aria-labelledby="flag-h">
+    <div class="flag-art">
+      <span class="flag-tag"><i></i>Free · Start here</span>
+      <h2 id="flag-h">AI from Zero in 3 Hours. <span>Free.</span></h2>
+      <div class="topics" aria-label="Ten topics">
+        <span>01 LLMs</span><span>02 Agents</span><span>03 Tools</span><span>04 RAG + Data</span><span>05 Training</span>
+        <span>06 Compute</span><span>07 Cloud</span><span>08 Cost</span><span>09 Performance</span><span>10 Deploy</span>
+      </div>
+    </div>
+    <div class="flag-body">
+      <div class="facts">
+        <div class="fact"><b>3 hrs</b><span>start to finish</span></div>
+        <div class="fact"><b>0</b><span>coding needed</span></div>
+        <div class="fact"><b>1</b><span>certificate you can share</span></div>
+      </div>
+      <div class="paths" role="list" aria-label="Pick your path">
+        <a class="path" role="listitem" href="#"><span><b>I work in IT</b><small>IT Upgrade: chatbot, then your documents, then an agent</small></span><span class="go">Start →</span></a>
+        <a class="path" role="listitem" href="#"><span><b>I work outside IT</b><small>Non-IT: AI for your everyday job</small></span><span class="go">Start →</span></a>
+        <a class="path" role="listitem" href="#"><span><b>I'm starting out or I recruit</b><small>Entry Level: the words, the tools, the first wins</small></span><span class="go">Start →</span></a>
+        <a class="path" role="listitem" href="#"><span><b>I'm a student</b><small>Kids and students, with a parent's yes</small></span><span class="go">Start →</span></a>
+      </div>
+      <p class="cert-line">One choice, one path. A short check places you at the right level.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="shelf-h">
+    <div class="shelf-head">
+      <h2 id="shelf-h">Trainings <span class="sample">Examples</span></h2>
+      <p id="count"></p>
+    </div>
+    <ul class="grid" id="grid"></ul>
+    <div class="more"><button class="btn btn-s" type="button" id="more">Show more trainings</button></div>
+  </section>
+
+  <section class="trust" aria-label="Why learners trust it">
+    <div><b>Certificates you can check</b><span>Each finish is written to your Etyme record. An employer can verify it with one link.</span></div>
+    <div><b>Real reviews only</b><span>Only people who took the training can rate it, and only with their yes to show it.</span></div>
+    <div><b>A path to work, if you want it</b><span>Finish, then choose to join a firm's bench. Your profile is shown only with your consent.</span></div>
+  </section>
+
+  <section class="creators" id="create" aria-labelledby="cr-h">
+    <h2 id="cr-h">Teach what you know. <span>Earn money or authority.</span></h2>
+    <p class="lede">Turn a video, a document or one sentence into a training with lessons, exercises and a certificate. Keep it free to build your name, or set a price.</p>
+    <div class="ways">
+      <div class="way">
+        <h3>Earn money</h3>
+        <ul>
+          <li>Charge once, or monthly for a community with live calls.</li>
+          <li><span>Keep every dollar until March 2027 <span class="proposed">Proposed</span></span></li>
+          <li><span>Then Etyme keeps 20% of each sale <span class="proposed">Proposed</span></span></li>
+          <li>Companies can buy seats for their whole team.</li>
+        </ul>
+      </div>
+      <div class="way" style="--c:#7CFF8A">
+        <h3>Earn authority</h3>
+        <ul style="--c:#7CFF8A">
+          <li>Your name on every certificate your learners earn.</li>
+          <li>Learners taught, ratings and finish rate on your profile.</li>
+          <li>Top creators are featured on the shelf each month.</li>
+          <li>Firms find you, and the people you trained, through the record.</li>
+        </ul>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><b>Describe it, or paste a video</b><span>Etyme drafts the lessons, exercises and quiz. You edit.</span></li>
+      <li><b>Choose free or paid</b><span>Set a price, or keep it free to grow learners.</span></li>
+      <li><b>Publish to the shelf</b><span>Share your link. Watch learners, finishes and reviews.</span></li>
+    </ol>
+    <button class="btn btn-p" type="button" id="create-mid">Create a training</button>
+    <div>
+      <div class="board-head"><h3>Top creators this month</h3><span class="sample">Examples</span></div>
+      <div class="board" id="board" style="margin-top:10px"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© Etyme</span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Creator terms</a><a href="#">Contact</a>
+</footer>
+
+<div class="veil" id="veil" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
+    <form class="sheet-form" id="sheet-form">
+      <h2 id="sheet-h">Create a training</h2>
+      <p>Tell Etyme what people will learn. It drafts the lessons; you decide everything.</p>
+      <div class="field">
+        <label for="f-title">Title</label>
+        <input id="f-title" maxlength="60" placeholder="Build your first AI agent">
+      </div>
+      <div class="field">
+        <label for="f-what">What will people be able to do at the end?</label>
+        <textarea id="f-what" maxlength="200" placeholder="Set up an agent that reads a job request and drafts a shortlist."></textarea>
+      </div>
+      <div class="field">
+        <label for="f-video">Start from a video (optional)</label>
+        <input id="f-video" type="url" placeholder="Paste a link to your recording">
+      </div>
+      <div class="field">
+        <label for="f-topic">Topic</label>
+        <select id="f-topic"></select>
+      </div>
+      <fieldset class="field">
+        <legend>Price</legend>
+        <div class="seg" id="f-price-kind">
+          <button type="button" data-k="free" aria-pressed="true">Free</button>
+          <button type="button" data-k="once" aria-pressed="false">One-time</button>
+          <button type="button" data-k="month" aria-pressed="false">Monthly</button>
+        </div>
+        <input id="f-price" type="number" min="1" step="1" placeholder="Price in US dollars" hidden aria-label="Price in US dollars">
+        <span class="hint">Free trainings grow your learners and your name. Paid ones pay you.</span>
+      </fieldset>
+      <div class="sheet-actions">
+        <button class="btn btn-p" type="submit">Draft my training</button>
+        <button class="btn btn-t" type="button" id="close">Cancel</button>
+        <span class="note" id="drafted" hidden>Prototype: nothing was saved. In the product, Etyme drafts the lessons here.</span>
+      </div>
+    </form>
+    <aside class="sheet-side" aria-label="Card preview">
+      <span class="lbl">How it looks on the shelf</span>
+      <div id="preview"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TOPICS=['Trending','Free','AI agents','AI for recruiting','Prompting','Automation','Data & analytics','Sales & outreach','HR & compliance','IT upgrade','Kids & students'];
+  var PAL={
+    violet:['#3A16D9','#6B45FF','#FFE14D'], orange:['#B84A00','#F07A1A','#FFF1A8'], green:['#0B5D1E','#22A33A','#D8FF6B'],
+    ink:['#141313','#3B3934','#B9A6FF'], blue:['#0B3B8C','#2D6BFF','#9CF2FF'], rose:['#8C1B4A','#E0457B','#FFE14D'], teal:['#05524F','#13A39B','#FFE14D']
+  };
+  var T=[
+    {t:'Build Your First AI Agent', big:'Build an AI agent in <em>7 days</em>', by:'Maya Okafor', d:'From zero to an agent that reads a job request, searches your bench and drafts a shortlist.', n:1940, r:4.9, rc:212, p:49, k:'once', pal:'violet', topics:['AI agents','Trending'], tags:['Certificate','Mentor-reviewed']},
+    {t:'AI for Recruiters', big:'Source in <em>half</em> the time', by:'Daniel Reyes', d:'Search, screen and write outreach with AI, without losing the human touch candidates trust.', n:3310, r:4.8, rc:401, p:29, k:'once', pal:'orange', topics:['AI for recruiting','Trending'], tags:['Certificate']},
+    {t:'Prompts That Work', big:'Prompts that <em>work</em>', by:'Lena Fischer', d:'The five habits behind good answers: context, examples, format, checks and follow-ups.', n:8120, r:4.9, rc:960, p:0, k:'free', pal:'blue', topics:['Prompting','Free','Trending'], tags:['Certificate','Free']},
+    {t:'Timesheets on Autopilot', big:'Timesheets on <em>autopilot</em>', by:'Arjun Mehta', d:'Let an assistant chase missing weeks, flag odd hours and prepare approvals for one tap.', n:640, r:4.7, rc:58, p:19, k:'month', pal:'teal', topics:['Automation'], tags:['Community','Live calls']},
+    {t:'Spreadsheets to AI Dashboards', big:'From sheets to <em>answers</em>', by:'Grace Liu', d:'Turn the spreadsheet you already keep into a dashboard you can ask questions in plain words.', n:1205, r:4.8, rc:133, p:39, k:'once', pal:'green', topics:['Data & analytics'], tags:['Certificate']},
+    {t:'AI Interview Prep', big:'Ace the <em>interview</em>', by:'Samuel Adeyemi', d:'Practice with an AI interviewer, get feedback on each answer and walk in ready.', n:5480, r:4.9, rc:702, p:0, k:'free', pal:'rose', topics:['Free','AI for recruiting'], tags:['Free']},
+    {t:'HR Compliance with AI', big:'I-9, visas, <em>audits</em>', by:'Rachel Kim', d:'Use AI to track documents, deadlines and audit trails, and know where a person must decide.', n:470, r:4.8, rc:41, p:59, k:'once', pal:'ink', topics:['HR & compliance'], tags:['Certificate','Mentor-reviewed']},
+    {t:'Data Engineering Bootcamp', big:'SQL to <em>pipelines</em>', by:'Vikram Rao', d:'Eight weeks from SQL basics to production data pipelines, with weekly reviews from a mentor.', n:890, r:4.9, rc:97, p:79, k:'month', pal:'blue', topics:['Data & analytics','IT upgrade'], tags:['Community','Mentor-reviewed']},
+    {t:'Sell Staffing with AI Outreach', big:'Win clients with <em>AI outreach</em>', by:'Chloe Martin', d:'Find the right buyers, write honest first emails and follow up without sounding like a robot.', n:760, r:4.6, rc:88, p:59, k:'month', pal:'orange', topics:['Sales & outreach'], tags:['Community','Live calls']},
+    {t:'Make a Story with AI', big:'Make a story <em>with AI</em>', by:'Nora Hughes', d:'A playful first project for students: plan a story, draw it with AI, and learn what AI gets wrong.', n:2210, r:5.0, rc:186, p:0, k:'free', pal:'green', topics:['Kids & students','Free'], tags:['Free','Parent approved']},
+    {t:'Write a Statement of Work with AI', big:'A clear SOW in <em>an hour</em>', by:'Owen Park', d:'Scope, milestones and acceptance terms drafted with AI, then checked line by line by you.', n:310, r:4.7, rc:26, p:25, k:'once', pal:'violet', topics:['Sales & outreach','Automation'], tags:['Certificate']},
+    {t:'IT Upgrade: Your First Agent at Work', big:'Chatbot to <em>agent</em>', by:'Priya Nair', d:'For IT people: from a chatbot, to answers from your own documents, to an agent with tools.', n:1630, r:4.8, rc:174, p:0, k:'free', pal:'teal', topics:['IT upgrade','AI agents','Free'], tags:['Certificate','Free']}
+  ];
+  var MORE=[
+    {t:'Automate Your Inbox', big:'Inbox <em>zero</em>, for real', by:'Ben Carter', d:'Sort, draft and schedule with an assistant, and keep a person on every send.', n:2050, r:4.7, rc:220, p:15, k:'once', pal:'rose', topics:['Automation'], tags:['Certificate']},
+    {t:'AI Ethics at Work', big:'Use AI <em>safely</em>', by:'Amira Haddad', d:'Privacy, bias and what never to paste into a chat. Short, practical and free.', n:4120, r:4.9, rc:388, p:0, k:'free', pal:'ink', topics:['Free','HR & compliance'], tags:['Free','Certificate']},
+    {t:'Agents That Check Their Work', big:'Agents that <em>check</em>', by:'Tom Becker', d:'Rules, hooks and helpers: build an agent your business can trust with real jobs.', n:540, r:4.9, rc:61, p:99, k:'once', pal:'violet', topics:['AI agents','IT upgrade'], tags:['Mentor-reviewed']}
+  ];
+  var BOARD=[['Lena Fischer','8,120 learners','4.9 rating'],['Samuel Adeyemi','5,480 learners','4.9 rating'],['Daniel Reyes','3,310 learners','4.8 rating'],['Nora Hughes','2,210 learners','5.0 rating']];
+
+  var state={topic:'Trending', q:'', list:T.slice()};
+  var $=function(id){return document.getElementById(id);};
+  function initials(n){return n.split(' ').map(function(w){return w[0];}).join('').slice(0,2);}
+  function fmt(n){return n>=1000?(n/1000).toFixed(n>=10000?0:1).replace(/\.0$/,'')+'k':String(n);}
+  function priceText(x){return x.k==='free'||!x.p?'Free':'$'+x.p+(x.k==='month'?'/month':'');}
+  function el(tag,cls,html){var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e;}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+  function card(x, preview){
+    var c=PAL[x.pal]||PAL.violet;
+    var li=el(preview?'div':'li','card');
+    var th=el('div','thumb');
+    th.style.background='linear-gradient(135deg,'+c[0]+' 0%,'+c[1]+' 100%)';
+    th.style.setProperty('--hl',c[2]);
+    th.style.setProperty('--face','linear-gradient(180deg,#ffffff38,#ffffff12)');
+    var free=x.k==='free'||!x.p;
+    th.appendChild(el('span','badge'+(free?' free':''), free?'FREE':(x.k==='month'?'COMMUNITY':'COURSE')));
+    th.appendChild(el('div','big', x.big||esc(x.t)));
+    th.appendChild(el('div','face', esc(initials(x.by||'You'))));
+    li.appendChild(th);
+    var b=el('div','body');
+    var by=el('div','by');
+    var av=el('span','av', esc(initials(x.by||'You'))); av.style.background=c[1];
+    by.appendChild(av); by.appendChild(el('b',null,esc(x.t||'Your training')));
+    b.appendChild(by);
+    b.appendChild(el('p','desc', esc(x.d||'What people will be able to do at the end.')));
+    var tg=el('div','tags'); (x.tags||[]).forEach(function(t,i){ tg.appendChild(el('span','tag'+(i===0?' v':''), esc(t))); }); if((x.tags||[]).length) b.appendChild(tg);
+    var m=el('div','meta');
+    if(x.n!=null){ m.appendChild(el('span',null,'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg> '+fmt(x.n))); }
+    if(x.r!=null){ m.appendChild(el('span',null,'<span class="star">★</span> '+x.r.toFixed(1)+' ('+x.rc+')')); }
+    else { m.appendChild(el('span',null,'New')); }
+    m.appendChild(el('span','price'+(free?' free':''), priceText(x)));
+    b.appendChild(m);
+    li.appendChild(b);
+    return li;
+  }
+
+  function render(){
+    var g=$('grid'); g.textContent='';
+    var q=state.q.trim().toLowerCase();
+    var shown=state.list.filter(function(x){
+      var inTopic = state.topic==='Trending' || x.topics.indexOf(state.topic)>-1;
+      var inQ = !q || (x.t+' '+x.d+' '+x.by+' '+x.topics.join(' ')).toLowerCase().indexOf(q)>-1;
+      return inTopic && inQ;
+    });
+    shown.forEach(function(x){ g.appendChild(card(x)); });
+    if(!shown.length){ g.appendChild(el('li','empty','No trainings match yet. <a href="#create">Be the first to create one</a>.')); }
+    $('count').textContent=shown.length+' shown · sorted by learners this month';
+  }
+
+  var chips=$('chips');
+  TOPICS.forEach(function(t){
+    var b=el('button','chip',esc(t)); b.type='button'; b.setAttribute('aria-pressed', String(t===state.topic));
+    b.addEventListener('click',function(){ state.topic=t; [].forEach.call(chips.children,function(c){ c.setAttribute('aria-pressed', String(c===b)); }); render(); });
+    chips.appendChild(b);
+  });
+  function onSearch(e){ state.q=e.target.value; if(e.target.id==='q') $('top-q').value=state.q; else $('q').value=state.q; render(); }
+  $('q').addEventListener('input',onSearch); $('top-q').addEventListener('input',onSearch);
+  $('more').addEventListener('click',function(){ state.list=T.concat(MORE); this.hidden=true; render(); });
+
+  var board=$('board');
+  BOARD.forEach(function(r,i){
+    var d=el('div','leader');
+    var row=el('div','row'); var av=el('span','av',esc(initials(r[0]))); av.style.background=['#6B45FF','#E0457B','#F07A1A','#22A33A'][i];
+    row.appendChild(av); row.appendChild(el('b',null,esc(r[0])));
+    d.appendChild(el('span','rank','#'+(i+1)));
+    d.appendChild(row);
+    d.appendChild(el('small',null,esc(r[1])+' · '+esc(r[2])));
+    board.appendChild(d);
+  });
+
+  // Create a training
+  var veil=$('veil'), kind='free', last=null;
+  var sel=$('f-topic'); TOPICS.slice(2).forEach(function(t){ var o=el('option',null,esc(t)); o.value=t; sel.appendChild(o); });
+  function draft(){
+    var title=$('f-title').value.trim();
+    var x={t:title||'Your training', big: title? esc(title).replace(/(\S+)$/,'<em>$1</em>') : 'Your training <em>here</em>',
+      by:'You', d:$('f-what').value.trim(), n:null, r:null, p:Number($('f-price').value)||0, k:kind, pal:['violet','orange','green','blue','rose','teal'][sel.selectedIndex%6], tags:['Certificate'], topics:[sel.value]};
+    var pv=$('preview'); pv.textContent=''; pv.appendChild(card(x,true));
+  }
+  function open(e){ if(e) e.preventDefault(); last=document.activeElement; veil.hidden=false; $('drafted').hidden=true; draft(); $('f-title').focus(); }
+  function close(){ veil.hidden=true; if(last&&last.focus) last.focus(); }
+  ['create-top','create-mid','create-link'].forEach(function(id){ $(id).addEventListener('click',open); });
+  $('close').addEventListener('click',close);
+  veil.addEventListener('click',function(e){ if(e.target===veil) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!veil.hidden) close(); });
+  ['f-title','f-what','f-price','f-topic'].forEach(function(id){ $(id).addEventListener('input',draft); });
+  [].forEach.call($('f-price-kind').children,function(b){
+    b.addEventListener('click',function(){
+      kind=b.dataset.k; [].forEach.call($('f-price-kind').children,function(c){ c.setAttribute('aria-pressed',String(c===b)); });
+      $('f-price').hidden = kind==='free'; draft();
+    });
+  });
+  $('sheet-form').addEventListener('submit',function(e){ e.preventDefault(); $('drafted').hidden=false; });
+
+  render();
+})();
+</script>
+
+</body></html>
