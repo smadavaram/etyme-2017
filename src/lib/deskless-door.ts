@@ -89,6 +89,7 @@ export const ANSWERS_BY_ID: Readonly<Record<string, string>> = {
   'learn/*/progress': 'A seat that sees only its own work reads and saves its own progress and path at a learning site, and no other.',
   'learn/*/credential': 'A seat that sees only its own work asks for the credential it earned, and no other.',
   'learn/*/join': 'A seat that sees only its own work says it would like to be asked onto the firm’s bench, and nothing more.',
+  'learn/*/assignments': 'A seat that sees only its own work reads the training its firm assigned to it by name, and assigns none.',
 }
 
 /**

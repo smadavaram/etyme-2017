@@ -34,11 +34,11 @@ describe('the /learnai door opens into the course', () => {
   })
 
   it('each answer links to its own track’s address', () => {
-    expect(courseTrackHref('/learn', 'Worker', false)).toBe('/learn/tapin/non-it')
-    expect(courseTrackHref('/learn', 'Worker', true)).toBe('/learn/tapin/it-upgrade')
-    expect(courseTrackHref('/learn', 'Recruiter', false)).toBe('/learn/tapin/recruiters')
-    expect(courseTrackHref('/learn', 'Fresher', false)).toBe('/learn/tapin/entry')
-    expect(courseTrackHref('/learn', 'Kid', false)).toBe('/learn/tapin/kids')
+    expect(courseTrackHref('/learn/tapin', 'Worker', false)).toBe('/learn/tapin/non-it')
+    expect(courseTrackHref('/learn/tapin', 'Worker', true)).toBe('/learn/tapin/it-upgrade')
+    expect(courseTrackHref('/learn/tapin', 'Recruiter', false)).toBe('/learn/tapin/recruiters')
+    expect(courseTrackHref('/learn/tapin', 'Fresher', false)).toBe('/learn/tapin/entry')
+    expect(courseTrackHref('/learn/tapin', 'Kid', false)).toBe('/learn/tapin/kids')
   })
 
   it('only a Worker’s IT switch changes the track', () => {
@@ -46,9 +46,9 @@ describe('the /learnai door opens into the course', () => {
     expect(trackKeyFor('Kid', true)).toBe('kids')
   })
 
-  it('on today’s production address the links stay on /learn, and on etyme.com they use the training subdomain', () => {
+  it('on today’s production address the links stay on /learn/tapin, and on etyme.com they use tapin.etyme.com/learn', () => {
     expect(courseTrackHref(courseEntryHref('https://etyme2040.vercel.app', 'etyme.com'), 'Fresher', false)).toBe('/learn/tapin/entry')
-    expect(courseTrackHref(courseEntryHref('https://etyme.com', 'etyme.com'), 'Fresher', false)).toBe('https://learn.etyme.com/tapin/entry')
+    expect(courseTrackHref(courseEntryHref('https://etyme.com', 'etyme.com'), 'Fresher', false)).toBe('https://tapin.etyme.com/learn/entry')
   })
 
   it('every track an answer leads to is a track the course has', () => {

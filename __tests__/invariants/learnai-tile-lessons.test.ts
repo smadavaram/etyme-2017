@@ -95,7 +95,7 @@ describe('The tile’s link goes through the door, so the track is chosen before
     expect(form).toContain('tileLessonIn(trackKeyFor(who, inIT), tile.key)')
     // Only on a live track: no link where the track is not live or the course site is off.
     expect(form).toContain('who && tile && startHref ?')
-    expect(form).toContain('href={lessonHref(entry.base, COURSE_TENANT_SLUG, trackKey, topicLesson.key)}')
+    expect(form).toContain('href={lessonHref(entry.base, trackKey, topicLesson.key)}')
   })
 })
 
@@ -119,27 +119,27 @@ function site(over: Record<string, { status: number; text: string }> = {}): Page
 
 describe('the door-to-lesson check walks every tile link', () => {
   it('with every tile’s lesson opening on every live track, the walk passes and reports one tile step per tile and track', async () => {
-    const w = await walkDoorToLesson(site(), ORIGIN, '/learn', { tiles: true })
+    const w = await walkDoorToLesson(site(), ORIGIN, '/learn/tapin', { tiles: true })
     expect(w.ok, w.says).toBe(true)
     expect(w.steps.filter((s) => s.step === 'tile' && s.track)).toHaveLength(LEARN_TILES.length * LIVE.length)
   })
 
   it('a tile whose lesson does not open fails at the tile step, naming the tile and the track', async () => {
     const l = lessonFor('kids', 'cost')
-    const w = await walkDoorToLesson(site({ [`${ORIGIN}/learn/tapin/kids/${l.key}`]: { status: 404, text: '' } }), ORIGIN, '/learn', { tiles: true })
+    const w = await walkDoorToLesson(site({ [`${ORIGIN}/learn/tapin/kids/${l.key}`]: { status: 404, text: '' } }), ORIGIN, '/learn/tapin', { tiles: true })
     expect(w.ok).toBe(false)
     expect(w.says).toContain("The Cost tile's lesson on the kids track answered 404, not 200.")
   })
 
   it('a door that does not draw a tile’s link fails at the tile step for that tile', async () => {
     const plain = LIVE.map((k) => `<a href="/learn/tapin/${k}">x</a>`).join('')
-    const w = await walkDoorToLesson(site({ [`${ORIGIN}/learnai`]: { status: 200, text: plain } }), ORIGIN, '/learn', { tiles: true })
+    const w = await walkDoorToLesson(site({ [`${ORIGIN}/learnai`]: { status: 200, text: plain } }), ORIGIN, '/learn/tapin', { tiles: true })
     expect(w.ok).toBe(false)
     expect(w.says).toContain(`The door does not draw the LLMs tile's link (${tileDoorHref('llm')}).`)
   })
 
   it('the health page’s short walk leaves the tiles out, and the course door’s own check walks them', async () => {
-    const w = await walkDoorToLesson(site(), ORIGIN, '/learn')
+    const w = await walkDoorToLesson(site(), ORIGIN, '/learn/tapin')
     expect(w.steps.some((s) => s.step === 'tile')).toBe(false)
     expect(read('src/app/api/market/course-door/check/route.ts')).toContain('{ tiles: true }')
   })

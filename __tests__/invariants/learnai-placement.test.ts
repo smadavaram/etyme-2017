@@ -91,7 +91,7 @@ describe('where it sends her', () => {
   })
 
   it('the result links the lesson on the course site, the same address the lesson page is served at', () => {
-    expect(lessonHref('/learn/', 'tapin', 'kids', 'k1')).toBe('/learn/tapin/kids/k1')
+    expect(lessonHref('/learn/tapin/', 'kids', 'k1')).toBe('/learn/tapin/kids/k1')
   })
 
   it('the result says "You start at" the level, offers an earlier level and a move up, and names no price', () => {

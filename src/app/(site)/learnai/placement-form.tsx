@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { trackOf } from '@/lib/training/courses/index'
-import { COURSE_TENANT_SLUG } from '@/lib/public-site/course-door-page'
 import {
   PLACEMENT_WORDS as W, firstLessonOf, lessonHref, liveLevels, placeFrom, placementQuestions,
   type Placement, type PlacementAnswers,
@@ -29,7 +28,7 @@ export function PlacementForm({ trackKey, base, onAnswers }: {
   if (!track) return null
   const questions = placementQuestions(track)
   const levels = liveLevels(track)
-  const href = (level: (typeof levels)[number]['key']) => lessonHref(base, COURSE_TENANT_SLUG, track.key, firstLessonOf(track, level)!)
+  const href = (level: (typeof levels)[number]['key']) => lessonHref(base, track.key, firstLessonOf(track, level)!)
 
   function see(e: React.FormEvent) {
     e.preventDefault()

@@ -92,7 +92,7 @@ function Syllabus({ entry }: { entry: { base: string; live: string[] } | null })
             <span className={s.answerLine}>{trackFigures(t)}</span>
           </summary>
           {entry && entry.live.includes(t.key) && (
-            <p className={s.p}><a className={s.link} href={`${entry.base.replace(/\/$/, '')}/${COURSE_TENANT_SLUG}/${t.key}`}>{W.startTrack}</a></p>
+            <p className={s.p}><a className={s.link} href={`${entry.base.replace(/\/$/, '')}/${t.key}`}>{W.startTrack}</a></p>
           )}
           <p className={s.label}>{W.goodAt}</p>
           <ul className={s.list}>{t.goodAt.map((g) => <li key={g}>{g}</li>)}</ul>

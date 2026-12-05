@@ -15,7 +15,8 @@ export interface LearnTenant { id: string; name: string; slug: string; look: Sit
  */
 export async function learnTenant(slug: string): Promise<LearnTenant | null> {
   const c = await prisma.company.findFirst({
-    where: { OR: [{ slug }, { subdomainAliases: { some: { subdomain: slug } } }] },
+    // A firm's own verified domain reads the same site (record 137 correction).
+    where: { OR: [{ slug }, { subdomainAliases: { some: { subdomain: slug } } }, { customDomains: { some: { domain: slug, state: 'VERIFIED' } } }] },
     select: {
       id: true, name: true, slug: true, pluginsOn: true,
       siteTemplate: true, siteLogoRef: true, sitePrimaryColor: true, siteSecondaryColor: true, siteFontPairing: true,

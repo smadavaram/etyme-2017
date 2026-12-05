@@ -4,6 +4,7 @@ import { readProgress, markDone, setTick, isComplete, type LearnProgress } from 
 import { pathNext } from './paths/state'
 import { recordWeek } from './progress/streak'
 import { badgesEarned } from './progress/badges'
+import { completeAssignments } from './assignment-db'
 
 export const courseSlugFor = (track: string): string => `${COURSE_SLUG}:${track}`
 
@@ -67,6 +68,8 @@ export async function saveProgress(o: { tenantId: string; tenantName: string; tr
       if (fin.ok) await prisma.learningPath.update({ where: { id: path.id }, data: { state: fin.state, completedAt: now } })
     }
   }
+  // Training an Owner assigned to her here: finished lessons close it on the firm's record (record 137 correction).
+  await completeAssignments({ companyId: o.tenantId, personId: o.personId, personName: o.personName, trackKey: o.trackKey, done: progress.done })
   if (complete && !wasComplete) {
     await prisma.automationLog.create({
       data: {

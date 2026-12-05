@@ -46,3 +46,30 @@ Nothing above changes production until these are taken. No agent takes them.
    `*.tapin.etyme.com`). Check mail records first.
 3. Each firm with its own domain adds its own DNS records for
    `learn.`, `pods.` and `proposals.` under that domain.
+
+## Correction, 2026-12-05 (Sharath; ruled by Pax)
+
+Training lives in the tenant's own space, not on one central host.
+
+- A tenant's training is `<slug>.etyme.com/learn` (Tapin:
+  `tapin.etyme.com/learn`), and `<domain>/learn` on its own verified
+  domain. The one `*.etyme.com` wildcard covers it; the two-level
+  `learn.<slug>.etyme.com` form is not used.
+- `learn.etyme.com/<slug>/<rest>` moves permanently (301) to
+  `<slug>.etyme.com/learn/<rest>`; the bare host moves to
+  `etyme.com/learnai`, which stays the public sales door only.
+- An Owner assigns tracks or lessons to named people on the firm's record
+  from the tenant's learning site; each assignment and its completion is a
+  row on the record (`TrainingAssignment`) and a ledger row.
+
+### What was built (etyme-architect)
+
+- `src/lib/plugin-host.ts`: `tenantLearnHref`, `tenantLearnPath`,
+  `legacyLearnRedirect`; `courseEntryHref` now names the course firm's own
+  site (`/learn/tapin` where the session cannot reach the firm's address).
+- `src/middleware.ts`: the rewrite and the permanent moves above. A firm's
+  own domain sends `/learn` to `/learn/<domain>` on the app's address,
+  because the session never reaches a firm's own domain.
+- Assignment: `lib/training/assignment(-db)`,
+  `/api/learn/[tenant]/assignments`, the Manage, Cohorts page and
+  "Assigned to you" on the learner home. No email is sent.

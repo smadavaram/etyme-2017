@@ -3,9 +3,13 @@ import { PLUGIN_REGISTRY, PUBLIC_MICRO_SITES, type PluginKey } from './plugin-re
 /**
  * Plugin sites live on subdomains (record 137, extending 133 and 134).
  *
- *   learn.etyme.com/tapin/x         Etyme's own training subdomain  -> /learn/tapin/x
- *   learn.tapin.etyme.com/x         a tenant's plugin subdomain     -> /learn/tapin/x
- *   learn.talent.firm.example/x     the same label on a tenant's own domain
+ *   tapin.etyme.com/learn/x         a tenant's training, in its own space -> /learn/tapin/x
+ *   learn.etyme.com/tapin/x         the old central host: 301 to tapin.etyme.com/learn/x
+ *   pods.tapin.etyme.com/x          a tenant's plugin subdomain     -> /pods/tapin/x
+ *
+ * Training was corrected on 2026-12-05 (Sharath, ruled by Pax): it lives in
+ * the tenant's own space, never on one central host nor on the two-level
+ * learn.<slug> form, which needs a certificate per firm.
  *
  * The label is the plugin's micro-site root in the registry ('/learn' ->
  * 'learn'), never a second list. Only the signed-in micro-sites get a label:
@@ -92,6 +96,8 @@ export function pluginSiteUrl(
   const plugin = pluginLabels().find((p) => p.key === key)
   if (!plugin) return null
   const under = tenant ? (tenant.customDomain ? bare(tenant.customDomain) : `${tenant.slug}.${bare(platformHost)}`) : bare(platformHost)
+  // Training is a path on the firm's own address (record 137 correction), and Etyme's own is the sales door.
+  if (key === 'TRAIN_TO_BENCH') return tenant ? `https://${under}/learn` : `https://${under}/learnai`
   return `https://${plugin.label}.${under}`
 }
 
@@ -117,8 +123,52 @@ export function sessionCookieDomain(appUrl: string, platformHost: string): strin
   return subdomainsShareSession(appUrl, platformHost) ? `.${bare(platformHost)}` : undefined
 }
 
-/** Where /learnai's links into the course point: the training subdomain once it shares the session, else today's path. */
-export function courseEntryHref(appUrl: string, platformHost: string): string {
-  const root = pluginLabels().find((p) => p.key === 'TRAIN_TO_BENCH')?.root ?? '/learn'
-  return subdomainsShareSession(appUrl, platformHost) ? (pluginSiteUrl('TRAIN_TO_BENCH', null, platformHost) as string) : root
+/**
+ * The firm whose learning site carries the public course (Etyme's own agency).
+ * Kept equal to COURSE_TENANT_SLUG in lib/public-site/course-door-page by a test.
+ */
+export const COURSE_TENANT = 'tapin'
+
+/**
+ * A tenant's own learning site (record 137 correction, Sharath 2026-12-05,
+ * ruled by Pax): training lives in the tenant's own space,
+ * <slug>.etyme.com/learn, never on one central host. Where the session
+ * cannot reach the tenant's address (production on etyme2040.vercel.app,
+ * localhost) the same site is the path /learn/<slug> on the app's address.
+ * `rest` is the part after the site's root ("" or "entry/lesson-1").
+ */
+export function tenantLearnHref(slug: string, rest: string, appUrl: string, platformHost: string): string {
+  const tail = rest.replace(/^\/+|\/+$/g, '')
+  if (subdomainsShareSession(appUrl, platformHost)) return `https://${slug}.${bare(platformHost)}/learn${tail ? `/${tail}` : ''}`
+  return `/learn/${encodeURIComponent(slug)}${tail ? `/${tail}` : ''}`
+}
+
+/** Where /learnai's links into the course point: the course tenant's own learning site. */
+export function courseEntryHref(appUrl: string, platformHost: string, slug: string = COURSE_TENANT): string {
+  return tenantLearnHref(slug, '', appUrl, platformHost)
+}
+
+/**
+ * The path a tenant's address serves for /learn: tapin.etyme.com/learn/x is
+ * /learn/tapin/x. A path that already names the firm's site is kept, never
+ * doubled. Null for a path that is not under /learn.
+ */
+export function tenantLearnPath(slug: string, path: string): string | null {
+  if (path !== '/learn' && !path.startsWith('/learn/')) return null
+  const own = `/learn/${encodeURIComponent(slug)}`
+  if (path === own || path.startsWith(`${own}/`)) return path
+  return `${own}${path.slice('/learn'.length).replace(/\/$/, '')}`
+}
+
+/**
+ * The old central training host, learn.etyme.com, moves permanently: a
+ * firm's page to the same page on the firm's own address, the bare host to
+ * the public sales door. A saved credential link keeps working.
+ */
+export function legacyLearnRedirect(path: string, platformHost: string): string {
+  const p = bare(platformHost)
+  const parts = path.split('/').filter(Boolean)
+  if (parts.length === 0) return `https://${p}/learnai`
+  const [slug, ...rest] = parts
+  return `https://${slug.toLowerCase()}.${p}/learn${rest.length ? `/${rest.join('/')}` : ''}`
 }

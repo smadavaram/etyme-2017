@@ -127,13 +127,14 @@ export function trackKeyFor(who: DoorLabel, inIT: boolean): TrackKey {
 
 /**
  * Pure. Where an answer leads: the track's page on the course tenant's
- * learning site. `base` is `courseEntryHref` (lib/plugin-host): "/learn"
- * today, the training subdomain once it shares the session.
+ * learning site. `base` is `courseEntryHref` (lib/plugin-host), the course
+ * firm's own site: "/learn/tapin" today, https://tapin.etyme.com/learn once
+ * the session reaches it (record 137 correction).
  */
 export function courseTrackHref(base: string, who: DoorLabel, inIT: boolean): string {
   // A recruiter opens the recruiter page first (course QA item 25), which leads on to Entry Level.
   const tail = who === 'Recruiter' ? 'recruiters' : trackKeyFor(who, inIT)
-  return `${base.replace(/\/$/, '')}/${COURSE_TENANT_SLUG}/${tail}`
+  return `${base.replace(/\/$/, '')}/${tail}`
 }
 
 /**

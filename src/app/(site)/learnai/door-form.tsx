@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import {
   COURSE_DOOR_ENDPOINT, DOOR_ANSWERS, DOOR_WORDS, CONSENT_LINE, GUARDIAN_LINE, IT_TRACK_NAME, courseDoorBody,
-  courseTrackHref, trackKeyFor, COURSE_TENANT_SLUG,
+  courseTrackHref, trackKeyFor,
   type DoorLabel,
 } from '@/lib/public-site/course-door-page'
 import { PlacementForm } from './placement-form'
@@ -111,7 +111,7 @@ export function DoorForm({ entry, topic = null }: { entry: { base: string; live:
       {topicLesson && tile && entry && (
         <div className={s.panel} data-topic-lesson={tile.key}>
           <p className={s.p}>{tile.name}: the first lesson on your track is <strong>{topicLesson.title}</strong>.</p>
-          <a className={startHref ? s.link : s.primary} href={lessonHref(entry.base, COURSE_TENANT_SLUG, trackKey, topicLesson.key)}>Open this lesson</a>
+          <a className={startHref ? s.link : s.primary} href={lessonHref(entry.base, trackKey, topicLesson.key)}>Open this lesson</a>
         </div>
       )}
       {startHref && entry && <PlacementForm key={trackKey} trackKey={trackKey} base={entry.base} onAnswers={setPlaced} />}

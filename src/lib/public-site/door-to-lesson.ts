@@ -34,7 +34,7 @@ async function fetchPage(get: PageGet, url: string): Promise<{ status: number; t
 /**
  * Walks the door for every track whose card is live. `origin` is the
  * deployment's own address; `entryBase` is where the door's links lead
- * (`courseEntryHref`), "/learn" today.
+ * (`courseEntryHref`), the course firm's own site: "/learn/tapin" today.
  *
  * With `tiles`, it also walks every Learn AI tile's link (Sharath,
  * 2026-12-02, ruling 3): the door draws the tile's link, the door answers
@@ -56,7 +56,7 @@ export async function walkDoorToLesson(get: PageGet, origin: string, entryBase: 
   steps.push({ step: 'door', track: null, ok: true, url: doorUrl, says: `The door at ${COURSE_DOOR_PATH} answered.` })
 
   for (const key of live) {
-    const href = `${entryBase.replace(/\/$/, '')}/${COURSE_TENANT_SLUG}/${key}`
+    const href = `${entryBase.replace(/\/$/, '')}/${key}`
     if (!door.text.includes(`href="${href}"`)) {
       steps.push({ step: 'door', track: key, ok: false, url: doorUrl,
         says: `The door does not link to the ${key} track (${href}). The course site may be switched off for the course firm.` })
@@ -138,7 +138,7 @@ async function walkTiles(get: PageGet, origin: string, entryBase: string, doorHt
         steps.push({ step: 'tile', track: key, ok: false, url, says: `The ${key} track has no lesson for the ${tile.name} tile.` })
         continue
       }
-      const lessonUrl = new URL(`${entryBase.replace(/\/$/, '')}/${COURSE_TENANT_SLUG}/${key}/${lesson.key}`, origin).toString()
+      const lessonUrl = new URL(`${entryBase.replace(/\/$/, '')}/${key}/${lesson.key}`, origin).toString()
       let shows = seen.get(lessonUrl)
       let says = ''
       if (shows === undefined) {

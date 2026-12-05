@@ -763,6 +763,9 @@ ATTRIBUTED.LEARNING_COMPLETED = { basis: 'RECORDED' }
 ATTRIBUTED.CREDENTIAL_SHARED = { basis: 'RECORDED' }
 ATTRIBUTED.LEARNING_PATH_ADJUSTED = { basis: 'RECORDED' }
 ATTRIBUTED.LEARNING_PATH_APPROVED = { basis: 'RECORDED' }
+// An Owner assigning a track or a lesson to a named person on the firm's record, and her finishing it (record 137 correction, 2026-12-05). Each is a person's act. Not reversible.
+ATTRIBUTED.TRAINING_ASSIGNED = { basis: 'RECORDED' }
+ATTRIBUTED.TRAINING_ASSIGNMENT_COMPLETED = { basis: 'RECORDED' }
 
 // A person withdrew a draft bill nobody had sent — usually the supplier's
 // twin's draft — with a reason (lib/money/bill-withdraw, 2026-10-18). A

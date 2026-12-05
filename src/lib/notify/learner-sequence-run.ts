@@ -27,7 +27,7 @@ import { COURSE_TENANT_SLUG } from '@/lib/public-site/course-door-page'
 import { OPENING_CARDS, trackIsOpen } from '@/lib/training/courses/opening'
 import { trackOf, lessonsOf } from '@/lib/training/courses/index'
 import { readProgress, nextLessonKey } from '@/lib/training/learn-progress'
-import { credentialPath } from '@/lib/training/credential'
+import { tenantLearnHref } from '@/lib/plugin-host'
 import {
   SAYS, STAGES, dueStage, packFingerprint, packOnRecord, sequenceBlock, trackKeyForLabel, writeLetter,
   type Stage,
@@ -118,6 +118,8 @@ export async function runLearnerSequence(now: Date = new Date()): Promise<RunRes
   }
   const leads = await prisma.marketingLead.findMany({ where: { source: 'COURSE_DOOR' }, select: { id: true, email: true, consentAt: true } })
   const leadByEmail = new Map(leads.map((l) => [l.email.toLowerCase(), l]))
+  // Every course link is the course firm's own learning site (record 137 correction): its address once the session reaches it, else /learn/<slug> on ours.
+  const learnAt = (rest: string) => { const h = tenantLearnHref(COURSE_TENANT_SLUG, rest, base, process.env.NEXT_PUBLIC_PLATFORM_HOST ?? 'etyme.com'); return h.startsWith('http') ? h : `${base}${h}` }
   const doorStop = (email: string) => (secret ? `${base}${DOOR_PATH}/unsubscribe?email=${encodeURIComponent(email)}&token=${unsubscribeToken(email, secret)}` : null)
 
   let nSent = 0
@@ -151,10 +153,10 @@ export async function runLearnerSequence(now: Date = new Date()): Promise<RunRes
     const stopUrl = lead ? doorStop(email) : stopUpdatesUrlFor(e.personId)
     if (!stopUrl) continue
     const next = nextLessonKey(progress, keys)
-    const shown = e.credential && e.credential.shownAt && !e.credential.revokedAt ? `${base}${credentialPath(COURSE_TENANT_SLUG, e.credential.verificationCode)}` : null
+    const shown = e.credential && e.credential.shownAt && !e.credential.revokedAt ? learnAt(`credential/${e.credential.verificationCode}`) : null
     const letter = writeLetter(stage, {
-      firm: t.name, postal, stopUrl, track: track.title, trackUrl: `${base}/learn/${COURSE_TENANT_SLUG}/${track.key}`, firstLesson: lessonsOf(track)[0]?.lesson.title ?? '',
-      learner: { done, total: keys.length, nextLesson: lessonsOf(track).find((l) => l.lesson.key === next)?.lesson.title ?? null, homeUrl: `${base}/learn/${COURSE_TENANT_SLUG}/home`, completionUrl: shown },
+      firm: t.name, postal, stopUrl, track: track.title, trackUrl: learnAt(track.key), firstLesson: lessonsOf(track)[0]?.lesson.title ?? '',
+      learner: { done, total: keys.length, nextLesson: lessonsOf(track).find((l) => l.lesson.key === next)?.lesson.title ?? null, homeUrl: learnAt('home'), completionUrl: shown },
     })
     await send(email, stage, e.personId, lead?.id ?? null, letter)
   }
@@ -168,7 +170,7 @@ export async function runLearnerSequence(now: Date = new Date()): Promise<RunRes
     const stage = dueStage({ kind: 'DOOR', consentAt: lead.consentAt, unsubscribed: stopped.has(lead.id), bounced: bounced.has(email), sent: sent[email] ?? {}, trackOpen: !!track && trackIsOpen(track.key) }, now)
     const stopUrl = doorStop(email)
     if (!stage || !track || !stopUrl) continue
-    const letter = writeLetter(stage, { firm: t.name, postal, stopUrl, track: track.title, trackUrl: `${base}/learn/${COURSE_TENANT_SLUG}/${track.key}`, firstLesson: lessonsOf(track)[0]?.lesson.title ?? '' })
+    const letter = writeLetter(stage, { firm: t.name, postal, stopUrl, track: track.title, trackUrl: learnAt(track.key), firstLesson: lessonsOf(track)[0]?.lesson.title ?? '' })
     await send(email, stage, null, lead.id, letter)
   }
 

@@ -95,6 +95,7 @@ model Person {
   verifications            Verification[]
   enrollments              Enrollment[]
   learningPaths            LearningPath[]
+  trainingAssignments      TrainingAssignment[]
   learnBadges              LearnBadge[]
   courseReviews            CourseReview[]
   expenses                 Expense[]
@@ -1098,6 +1099,7 @@ model Company {
   enrollmentsHere            Enrollment[]
   courseAdoptions            CourseAdoption[]
   learningPaths              LearningPath[]
+  trainingAssignments        TrainingAssignment[]
   lessonVideos               LessonVideo[]
   learnCredentials           LearnCredential[]
   learnBadges                LearnBadge[]
@@ -8045,6 +8047,29 @@ model LearningPath {
   @@index([courseId])
   @@index([enrollmentId])
   @@index([personId, dueOn])
+}
+
+/// An Owner's assignment of a track, or one lesson of it, to a named person
+/// on the firm's record (record 137 correction, 2026-12-05). Live at once:
+/// no mentor's yes. completedAt is written when her progress at this firm
+/// holds every lesson the assignment names. assignedById is the assigning
+/// person, kept as history.
+model TrainingAssignment {
+  id           String    @id @default(cuid())
+  companyId    String
+  company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  personId     String
+  person       Person    @relation(fields: [personId], references: [id])
+  trackKey     String
+  /// Null means the whole track.
+  lessonKey    String?
+  assignedById String
+  assignedAt   DateTime  @default(now())
+  completedAt  DateTime?
+
+  @@index([companyId, completedAt])
+  @@index([personId, companyId])
+  @@index([assignedById])
 }
 
 /// A group taking one course together (record 120, train-to-bench).

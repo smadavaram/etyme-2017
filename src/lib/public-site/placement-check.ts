@@ -105,9 +105,9 @@ export function placeFrom(track: Track, answers: PlacementAnswers): Placement {
   return { level: at.key, levelTitle: at.title, firstLessonKey: firstLessonOf(track, at.key)!, why, right, asked: scored.length }
 }
 
-/** Pure. The address of a lesson on the course tenant's learning site. */
-export function lessonHref(base: string, tenantSlug: string, trackKey: string, lessonKey: string): string {
-  return `${base.replace(/\/$/, '')}/${tenantSlug}/${trackKey}/${lessonKey}`
+/** Pure. The address of a lesson on the course tenant's learning site; `base` is that site (courseEntryHref: "/learn/tapin" or https://tapin.etyme.com/learn). */
+export function lessonHref(base: string, trackKey: string, lessonKey: string): string {
+  return `${base.replace(/\/$/, '')}/${trackKey}/${lessonKey}`
 }
 
 /** Pure. Answers as they arrive in a request: only known question keys, only whole numbers. */

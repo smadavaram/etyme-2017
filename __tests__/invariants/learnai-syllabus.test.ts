@@ -213,13 +213,13 @@ function site(over: Partial<Record<string, { status: number; text: string }>> = 
 
 describe('the watchdog’s door-to-lesson check', () => {
   it('a signed-out visitor reaching lesson one of every live track reads as passing', async () => {
-    const w = await walkDoorToLesson(site().get, ORIGIN, '/learn')
+    const w = await walkDoorToLesson(site().get, ORIGIN, '/learn/tapin')
     expect(w.ok, w.says).toBe(true)
     expect(w.steps.filter((s) => s.step === 'lesson' && s.ok).length).toBe(live.length)
   })
 
   it('a door that does not answer fails at the door step and goes no further', async () => {
-    const w = await walkDoorToLesson(site({ [`${ORIGIN}/learnai`]: { status: 500, text: '' } }).get, ORIGIN, '/learn')
+    const w = await walkDoorToLesson(site({ [`${ORIGIN}/learnai`]: { status: 500, text: '' } }).get, ORIGIN, '/learn/tapin')
     expect(w.ok).toBe(false)
     expect(w.steps).toHaveLength(1)
     expect(w.steps[0]).toMatchObject({ step: 'door', ok: false })
@@ -227,7 +227,7 @@ describe('the watchdog’s door-to-lesson check', () => {
   })
 
   it('a door that cannot link to a track fails at the door step for that track, in a sentence', async () => {
-    const w = await walkDoorToLesson(site({ [`${ORIGIN}/learnai`]: { status: 200, text: '<p>switched off</p>' } }).get, ORIGIN, '/learn')
+    const w = await walkDoorToLesson(site({ [`${ORIGIN}/learnai`]: { status: 200, text: '<p>switched off</p>' } }).get, ORIGIN, '/learn/tapin')
     expect(w.ok).toBe(false)
     expect(w.steps.filter((s) => s.step === 'door' && !s.ok).map((s) => s.track)).toEqual(live)
     expect(w.says).toContain('does not link to the')
@@ -235,14 +235,14 @@ describe('the watchdog’s door-to-lesson check', () => {
 
   it('a track page that is not found fails at the track step', async () => {
     const k = live[0]
-    const w = await walkDoorToLesson(site({ [`${ORIGIN}/learn/tapin/${k}`]: { status: 404, text: '' } }).get, ORIGIN, '/learn')
+    const w = await walkDoorToLesson(site({ [`${ORIGIN}/learn/tapin/${k}`]: { status: 404, text: '' } }).get, ORIGIN, '/learn/tapin')
     expect(w.ok).toBe(false)
     expect(w.steps.find((s) => s.track === k && !s.ok)).toMatchObject({ step: 'track' })
   })
 
   it('a first lesson that does not render its title fails at the lesson step', async () => {
     const k = live[0]
-    const w = await walkDoorToLesson(site({ [`${ORIGIN}/learn/tapin/${k}/${firstOf(k).key}`]: { status: 200, text: '<p>Something went wrong</p>' } }).get, ORIGIN, '/learn')
+    const w = await walkDoorToLesson(site({ [`${ORIGIN}/learn/tapin/${k}/${firstOf(k).key}`]: { status: 200, text: '<p>Something went wrong</p>' } }).get, ORIGIN, '/learn/tapin')
     expect(w.ok).toBe(false)
     expect(w.steps.find((s) => s.track === k && !s.ok)).toMatchObject({ step: 'lesson' })
   })
@@ -250,20 +250,20 @@ describe('the watchdog’s door-to-lesson check', () => {
   it('a level the starting check can place her at, whose first lesson does not open, fails at the level step', async () => {
     const k = live[0]
     const lv = levelFirsts(k)[0]
-    const w = await walkDoorToLesson(site({ [`${ORIGIN}/learn/tapin/${k}/${lv.key}`]: { status: 404, text: '' } }).get, ORIGIN, '/learn')
+    const w = await walkDoorToLesson(site({ [`${ORIGIN}/learn/tapin/${k}/${lv.key}`]: { status: 404, text: '' } }).get, ORIGIN, '/learn/tapin')
     expect(w.ok).toBe(false)
     expect(w.steps.find((s) => s.track === k && !s.ok)).toMatchObject({ step: 'level' })
   })
 
   it('a page that throws is reported as not answering rather than breaking the report', async () => {
-    const w = await walkDoorToLesson(async () => { throw new Error('timed out') }, ORIGIN, '/learn')
+    const w = await walkDoorToLesson(async () => { throw new Error('timed out') }, ORIGIN, '/learn/tapin')
     expect(w.ok).toBe(false)
     expect(w.says).toContain('did not answer: timed out')
   })
 
   it('the check only reads pages: it sends no body, no cookie and no form', async () => {
     const s = site()
-    await walkDoorToLesson(s.get, ORIGIN, '/learn')
+    await walkDoorToLesson(s.get, ORIGIN, '/learn/tapin')
     expect(s.seen.every((x) => x.init === undefined)).toBe(true)
     const route = read('src/app/api/market/course-door/check/route.ts').replace(/\/\*[\s\S]*?\*\//g, '')
     expect(route).not.toMatch(/method:\s*'POST'|cookie|prisma|headers:\s*\{/i)
@@ -271,13 +271,13 @@ describe('the watchdog’s door-to-lesson check', () => {
     expect(route).not.toMatch(/export async function (POST|PUT|PATCH|DELETE)/)
   })
 
-  it('on etyme.com, where the course is on its own subdomain, the walk follows the absolute link', async () => {
-    const base = 'https://learn.etyme.example'
+  it('on etyme.com, where the course is on the course firm’s own address, the walk follows the absolute link', async () => {
+    const base = 'https://tapin.etyme.example/learn'
     const k = live[0]
     const pages = {
-      [`${ORIGIN}/learnai`]: { status: 200, text: `<a href="${base}/tapin/${k}">x</a>` },
-      [`${base}/tapin/${k}`]: { status: 200, text: `<a href="/learn/tapin/${k}/${firstOf(k).key}">s</a>` },
-      [`${base}/learn/tapin/${k}/${firstOf(k).key}`]: { status: 200, text: firstOf(k).title },
+      [`${ORIGIN}/learnai`]: { status: 200, text: `<a href="${base}/${k}">x</a>` },
+      [`${base}/${k}`]: { status: 200, text: `<a href="/learn/tapin/${k}/${firstOf(k).key}">s</a>` },
+      [`https://tapin.etyme.example/learn/tapin/${k}/${firstOf(k).key}`]: { status: 200, text: firstOf(k).title },
     }
     const w = await walkDoorToLesson(async (u) => pages[u] ?? { status: 404, text: '' }, ORIGIN, base)
     expect(w.steps.find((s) => s.track === k && s.step === 'lesson')).toMatchObject({ ok: true })

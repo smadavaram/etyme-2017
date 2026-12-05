@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { appUrl } from '@/lib/app-url'
 import { sessionMicroSites } from '@/lib/plugin-registry'
-import { pluginSiteOfHost, pluginSitePath, subdomainsShareSession } from '@/lib/plugin-host'
+import { pluginSiteOfHost, pluginSitePath, subdomainsShareSession, legacyLearnRedirect, tenantLearnPath } from '@/lib/plugin-host'
 import { MAP_COOKIE, keyOpens } from '@/lib/map-gate'
 import {
   EMBED_FRAME_HEADERS, SAMPLE_COOKIE, SAMPLE_COOKIE_VALUE, SAMPLE_COOKIE_PATHS, SAMPLE_COOKIE_SECONDS,
@@ -49,8 +49,9 @@ const PLATFORM_SUBDOMAINS = new Set([
   // Where a supplier answers a role without an account. Every
   // invitation email points at this address.
   'answer',
-  // A plugin's own subdomain (record 137): learn.<slug>.etyme.com, and
-  // learn.etyme.com for Etyme's own training site. Read from the plugin
+  // A plugin's own subdomain (record 137). learn.etyme.com is kept back so
+  // its old links can move to the firm's own address (record 137
+  // correction: training is <slug>.etyme.com/learn). Read from the plugin
   // registry by lib/plugin-host; a test keeps these in step with it.
   'learn', 'pods', 'proposals',
 ])
@@ -173,6 +174,18 @@ export async function middleware(request: NextRequest) {
   // own address instead, so nobody signs in twice.
   const plugin = pluginSiteOfHost(host, PLATFORM_HOST)
   const onPath = request.nextUrl.pathname
+
+  // Training lives in the tenant's own space, <slug>.etyme.com/learn (record
+  // 137 correction, 2026-12-05). The old central host moves permanently:
+  // learn.etyme.com/<slug>/x to <slug>.etyme.com/learn/x, the bare host to
+  // the sales door. The two-level learn.<slug>.etyme.com form is never
+  // served (it needs a certificate per firm); it moves the same way.
+  if (plugin && plugin.key === 'TRAIN_TO_BENCH' && plugin.tenant.kind !== 'CUSTOM') {
+    const to = plugin.tenant.kind === 'PLATFORM'
+      ? legacyLearnRedirect(onPath, PLATFORM_HOST)
+      : legacyLearnRedirect(`/${plugin.tenant.slug}${onPath === '/' ? '' : onPath}`, PLATFORM_HOST)
+    return NextResponse.redirect(`${to}${request.nextUrl.search}`, 301)
+  }
   if (plugin && plugin.tenant.kind !== 'CUSTOM' && !onPath.startsWith('/api/') && !onPath.startsWith('/_next/') &&
       !(plugin.tenant.kind === 'SUBDOMAIN' && PLATFORM_SUBDOMAINS.has(plugin.tenant.slug))) {
     if (isAppPath(onPath) && !isMicroSitePath(onPath)) {
@@ -239,6 +252,22 @@ export async function middleware(request: NextRequest) {
   // (lib/app-url, NEXTAUTH_URL), never the request's own host, so a
   // person lands on the host their session cookie lives on, in one hop
   // (fault 4, 2026-11-12).
+  // A firm's learning site is its own address plus /learn: tapin.etyme.com/learn/x
+  // is served from /learn/tapin/x, the address bar kept, where the session
+  // reaches the firm's address; otherwise the same page on the app's
+  // address, so nobody signs in twice. A firm's own domain never shares the
+  // session, so its /learn goes to /learn/<domain> on the app's address,
+  // which reads the firm by its verified domain.
+  const learnAt = kind === 'SUBDOMAIN' || kind === 'CUSTOM' ? tenantLearnPath(value, path) : null
+  if (learnAt) {
+    if (kind === 'SUBDOMAIN' && subdomainsShareSession(appUrl(), PLATFORM_HOST)) {
+      const url = request.nextUrl.clone()
+      url.pathname = learnAt
+      return NextResponse.rewrite(url, { request: { headers } })
+    }
+    return NextResponse.redirect(new URL(`${learnAt}${request.nextUrl.search}`, appUrl()))
+  }
+
   if ((kind === 'SUBDOMAIN' && isAppPath(path)) || (kind === 'CUSTOM' && isMicroSitePath(path))) {
     return NextResponse.redirect(new URL(`${path}${request.nextUrl.search}`, appUrl()))
   }
