@@ -5,15 +5,23 @@
 .learn-card:hover, .learn-card:focus-visible { border-color: var(--learn-accent, var(--violet)); background: var(--raised); }
 .learn-example { background: var(--sunk); border-radius: 10px; padding: 14px 16px; }
 .learn-mono { font-family: var(--mono); font-size: 14px; white-space: pre-wrap; }
-.learn-try { background: var(--green-wash); border: 1px solid var(--green-line); border-radius: 10px; padding: 16px; }
-.learn-try textarea { width: 100%; min-height: 96px; border: 1px solid var(--green-line); border-radius: 8px; padding: 10px; background: var(--raised); font: inherit; }
+.learn-try { background: var(--surface); border: 1px solid var(--learn-rule); border-radius: 10px; padding: 16px; }
+.learn-try textarea { display: block; width: 100%; height: 96px; min-height: 96px; resize: vertical; border: 1px solid var(--learn-rule); border-radius: 8px; padding: 10px; background: var(--raised); font: inherit; }
 .learn-run { background: theme('colors.etyme.verified'); color: var(--raised); border-radius: 8px; padding: 8px 18px; font-weight: 600; transition: opacity 150ms ease-out; }
 .learn-run:hover { opacity: 0.9; }
-.learn-out { min-height: 72px; transition: opacity 200ms ease-out; }
+.learn-run { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 120px; justify-content: center; }
+.learn-run[data-run="busy"] { opacity: 0.7; cursor: progress; }
+.learn-run:focus-visible, .learn-choice:focus-visible, .learn-chapter:focus-visible, .learn-toggle:focus-visible { outline: 2px solid var(--learn-accent, var(--violet)); outline-offset: 2px; }
+.learn-out { min-height: 48px; padding: 12px 0 0; border-top: 1px solid var(--learn-rule); transition: opacity 200ms ease-out; }
 .learn-ok { color: theme('colors.etyme.verified'); background: var(--green-wash); border-radius: 8px; padding: 8px 10px; }
 .learn-no { color: var(--danger); background: var(--danger-wash); border-radius: 8px; padding: 8px 10px; }
-.learn-choice { display: block; width: 100%; text-align: left; border: 1px solid var(--learn-rule); border-radius: 8px; padding: 10px 12px; background: var(--surface); margin-top: 8px; transition: border-color 150ms ease-out, background-color 150ms ease-out; }
+.learn-choice { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; border: 1px solid var(--learn-rule); border-radius: 8px; padding: 10px 12px; background: var(--surface); margin-top: 8px; transition: border-color 150ms ease-out, background-color 150ms ease-out; }
 .learn-choice:hover { border-color: var(--learn-accent, var(--violet)); }
+.learn-choice-icon { flex: none; width: 1.2em; text-align: center; font-weight: 700; }
+.learn-choice[data-state="right"] { border: 2px solid theme('colors.etyme.verified'); background: var(--green-wash); }
+.learn-choice[data-state="right"] .learn-choice-icon { color: theme('colors.etyme.verified'); }
+.learn-choice[data-state="wrong"] { border: 2px solid var(--danger); background: var(--danger-wash); }
+.learn-choice[data-state="wrong"] .learn-choice-icon { color: var(--danger); }
 .learn-bar { height: 6px; background: var(--sunk); border-radius: 3px; overflow: hidden; }
 .learn-bar > span { display: block; height: 100%; background: var(--learn-accent, var(--violet)); transition: width 250ms ease-out; }
 .learn-fade { animation: learn-in 200ms ease-out; }
@@ -22,7 +30,20 @@
 @media (prefers-reduced-motion: reduce) {
   .learn-root *, .learn-root *::before, .learn-root *::after { animation: none !important; transition: none !important; }
 }
-.learn-drawing { white-space: pre; overflow-x: auto; margin: 0; }
+.learn-example { min-width: 0; max-width: 100%; overflow-wrap: break-word; }
+/* A drawing reflows (decision 158, item 6): each line keeps its indent as a hanging indent and wraps between words; a word longer than the box breaks rather than scrolls. */
+.learn-drawing { white-space: normal; margin: 0; }
+.learn-line { white-space: pre-wrap; overflow-wrap: anywhere; text-indent: 0; }
+.learn-gap { height: 0.8em; }
+.learn-pairs td, .learn-pairs th { overflow-wrap: anywhere; }
+/* The sidebar (item 5): one copy, folding chapters, long titles cut with the full title on hover and focus. */
+.learn-toggle { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; font-weight: 600; }
+.learn-chapter { display: flex; width: 100%; gap: 6px; align-items: center; text-align: left; color: var(--learn-muted); padding: 4px 0; min-height: 32px; }
+.learn-side-link { display: flex; gap: 6px; align-items: center; padding: 2px 0; min-width: 0; }
+.learn-side-link.is-current { font-weight: 600; color: var(--learn-accent, var(--violet)); }
+.learn-side-icon { flex: none; width: 1em; text-align: center; }
+.learn-side-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.learn-chapter:focus-visible .learn-side-title, .learn-chapter:hover .learn-side-title, .learn-side-link:focus-visible .learn-side-title, .learn-side-link:hover .learn-side-title { white-space: normal; overflow: visible; }
 .learn-pairs { width: 100%; border-collapse: collapse; font-size: 15px; }
 .learn-pairs th { text-align: left; font-weight: 600; padding: 4px 8px 6px 0; border-bottom: 1px solid var(--rule); }
 .learn-pairs td { vertical-align: top; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--rule); }
@@ -40,3 +61,4 @@
 .learn-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .learn-start .learn-run { min-height: 44px; align-self: flex-start; }
 .learn-band { border-bottom: 1px solid var(--learn-rule); background: var(--surface); }
+@media (min-width: 768px) { .learn-toggle { display: none; } }

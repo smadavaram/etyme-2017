@@ -7,6 +7,7 @@ import { cookies } from 'next/headers'
 import { LEARNER_COOKIE, freePlaces } from '@/lib/public-site/course-door'
 import { learnerFrom, learnersSoFar } from '@/lib/public-site/course-door-read'
 import { StartTrack } from '../../_components/start-track'
+import { TrackProgress } from '../../_components/track-progress'
 
 /** Who holds a place is read on every visit. */
 export const dynamic = 'force-dynamic'
@@ -32,15 +33,16 @@ export default async function TrackPage({ params }: { params: Promise<{ tenant: 
   const holder = !!(await learnerFrom((await cookies()).get(LEARNER_COOKIE)?.value))
   const places = freePlaces(await learnersSoFar())
   return (
-    <section>
-      <p className="text-sm tabular-nums text-etyme-muted">{VERSION}</p>
+    <section data-track-page={t.key}>
+      <p className="text-sm tabular-nums text-etyme-muted" data-furniture="version">{VERSION}</p>
       <h1 data-grid-heading="" className={`${TYPE.heading} mt-1 mb-4`} style={SERIF}>{t.title}</h1>
-      <h2 className="text-lg font-semibold mb-2">{FIRST_LEVEL_HEADING}</h2>
+      <TrackProgress tenant={tenant} track={t.key} lessonKeys={lessons.map((l) => l.lesson.key)} />
+      <h2 className="text-lg font-semibold mt-4 mb-2" data-furniture="good-at">{FIRST_LEVEL_HEADING}</h2>
       <ul className="list-disc pl-5 space-y-1">{t.goodAt.map((g) => <li key={g}>{g}</li>)}</ul>
-      <h2 className="text-lg font-semibold mt-4 mb-2" data-higher-levels>{HIGHER_LEVELS_HEADING}</h2>
+      <h2 className="text-lg font-semibold mt-4 mb-2" data-higher-levels data-furniture="higher">{HIGHER_LEVELS_HEADING}</h2>
       <ul className="list-disc pl-5 space-y-1">{HIGHER_GOOD_AT.map((o) => <li key={o.line}>{o.line}</li>)}</ul>
       {first && (
-        <div data-grid-cta="" className={CTA_ROW}>
+        <div data-grid-cta="" className={CTA_ROW} data-furniture="start">
           <StartTrack tenant={tenant} track={t.key} lessonKeys={lessons.map((l) => l.lesson.key)} holder={holder}
             placesLeft={places.left} kid={t.key === 'kids'} />
         </div>
