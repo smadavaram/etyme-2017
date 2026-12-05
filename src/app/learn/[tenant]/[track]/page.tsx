@@ -8,6 +8,7 @@ import { LEARNER_COOKIE, freePlaces } from '@/lib/public-site/course-door'
 import { learnerFrom, learnersSoFar } from '@/lib/public-site/course-door-read'
 import { StartTrack } from '../../_components/start-track'
 import { TrackProgress } from '../../_components/track-progress'
+import { lookOf } from '@/lib/training/courses/lesson-ui'
 
 /** Who holds a place is read on every visit. */
 export const dynamic = 'force-dynamic'
@@ -33,7 +34,7 @@ export default async function TrackPage({ params }: { params: Promise<{ tenant: 
   const holder = !!(await learnerFrom((await cookies()).get(LEARNER_COOKIE)?.value))
   const places = freePlaces(await learnersSoFar())
   return (
-    <section data-track-page={t.key}>
+    <section data-track-page={t.key} data-look={lookOf(t)}>
       <p className="text-sm tabular-nums text-etyme-muted" data-furniture="version">{VERSION}</p>
       <h1 data-grid-heading="" className={`${TYPE.heading} mt-1 mb-4`} style={SERIF}>{t.title}</h1>
       <TrackProgress tenant={tenant} track={t.key} lessonKeys={lessons.map((l) => l.lesson.key)} />

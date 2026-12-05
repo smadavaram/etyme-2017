@@ -47,11 +47,32 @@
 .learn-pairs { width: 100%; border-collapse: collapse; font-size: 15px; }
 .learn-pairs th { text-align: left; font-weight: 600; padding: 4px 8px 6px 0; border-bottom: 1px solid var(--rule); }
 .learn-pairs td { vertical-align: top; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--rule); }
-.learn-flow { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
-.learn-flow-q { font-weight: 600; text-align: center; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--raised); max-width: 260px; margin: 0 auto; }
-.learn-flow-branches { display: grid; gap: 10px; margin-top: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-.learn-flow-step { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--raised); opacity: 0.35; transition: opacity 200ms ease-out, border-color 200ms ease-out; }
-.learn-flow-step.is-lit { opacity: 1; border-color: #4F6F52; }
+/* A flowchart (decision 158, item 9): full ink on raised and surface, never faint; real arrows; lighting adds a border and a tint and never fades a word. */
+.learn-flow { container-type: inline-size; background: var(--raised); border: 1px solid var(--rule); border-radius: var(--r-lg); padding: 16px; color: var(--ink); }
+.learn-flow-title { font-size: 13px; font-weight: 600; color: var(--ink); letter-spacing: 0.02em; text-transform: uppercase; margin-bottom: 10px; }
+.learn-flow-q { font-weight: 600; text-align: center; padding: 8px 12px; border: 1.5px solid var(--ink); border-radius: var(--r); background: var(--surface); color: var(--ink); max-width: 320px; margin: 0 auto; }
+.learn-flow-lead { display: flex; justify-content: center; }
+.learn-flow-arrow { flex: none; display: block; margin: 4px auto; color: var(--ink); }
+.learn-flow-seq { display: flex; flex-direction: column; align-items: stretch; }
+.learn-flow-branches { display: grid; gap: 12px; margin-top: 4px; grid-template-columns: 1fr; }
+.learn-flow-branch { display: flex; flex-direction: column; }
+.learn-flow-step { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1.5px solid var(--rule); border-radius: var(--r); background: var(--surface); color: var(--ink); transition: border-color 200ms ease-out, background-color 200ms ease-out; }
+.learn-flow-step strong { color: var(--ink); }
+.learn-flow-step.is-lit { border-color: var(--green-p); background: var(--green-wash); }
+@container (min-width: 520px) { .learn-flow-branches { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
+@container (min-width: 560px) {
+  .learn-flow[data-steps="2"] .learn-flow-seq, .learn-flow[data-steps="3"] .learn-flow-seq { flex-direction: row; align-items: center; }
+  .learn-flow[data-steps="2"] .learn-flow-seq .learn-flow-arrow, .learn-flow[data-steps="3"] .learn-flow-seq .learn-flow-arrow { transform: rotate(-90deg); margin: 0 4px; }
+  .learn-flow[data-steps="2"] .learn-flow-step, .learn-flow[data-steps="3"] .learn-flow-step { align-self: stretch; }
+}
+@container (min-width: 740px) {
+  .learn-flow-seq { flex-direction: row; align-items: center; }
+  .learn-flow-seq .learn-flow-arrow { transform: rotate(-90deg); margin: 0 2px; }
+  .learn-flow-seq .learn-flow-step { align-self: stretch; }
+}
+.learn-replay { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 12px; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: var(--r); background: var(--raised); color: var(--ink); font-size: 14px; font-weight: 600; transition: background-color 150ms ease-out; }
+.learn-replay:hover { background: var(--sunk); }
+.learn-replay:focus-visible { outline: 2px solid var(--learn-accent, var(--violet)); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .learn-flow-step { transition: none; } }
 /* The email box that starts a track (decision 158): on the grid line (Item 0), full width on a phone, never wider than a reading column. */
 .learn-start { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 520px; border-top: 1px solid var(--learn-rule); padding-top: 20px; }
@@ -62,3 +83,25 @@
 .learn-start .learn-run { min-height: 44px; align-self: flex-start; }
 .learn-band { border-bottom: 1px solid var(--learn-rule); background: var(--surface); }
 @media (min-width: 768px) { .learn-toggle { display: none; } }
+/* The phone row under the site header (item 0): Chapters, the bar and the figure in one sticky row, held just below the 69px header. */
+@media (max-width: 767px) { .learn-phone-bar { position: sticky; top: 69px; z-index: 10; display: flex; align-items: center; gap: 12px; background: var(--canvas); border-bottom: 1px solid var(--learn-rule); margin: -28px 0 0; padding: 0 0 4px; } }
+/* The lesson column (item 12): prose keeps a readable measure; examples, drawings, try-it and flowcharts take the column's full width. */
+.learn-prose { max-width: 68ch; }
+@media (min-width: 1024px) { .learn-lesson article { font-size: 17px; } }
+/* A chapter done (item 13): one calm line with a tick, faded in once; reduced motion shows it still. */
+.learn-moment { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; padding: 14px 16px; border: 1.5px solid var(--green-p); border-radius: var(--r-lg); background: var(--green-wash); color: var(--ink); }
+.learn-moment-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 99px; background: var(--green-p); color: var(--raised); font-weight: 700; }
+/* A project page (item 11). */
+.learn-project-steps { display: flex; flex-direction: column; gap: 8px; max-width: 68ch; }
+.learn-project-steps .learn-check { padding: 10px 12px; border: 1px solid var(--learn-rule); border-radius: var(--r); background: var(--surface); }
+/* The friendly look (item 10), set by the track's own flag: larger type, rounder corners, the brand kit's warm orange on panels. The firm's accent still colors links and the bar. */
+[data-look="friendly"] { --learn-kid-line: var(--orange-line); --learn-kid-wash: var(--orange-wash); --learn-kid-ink: var(--orange-p); font-size: 18px; line-height: 1.6; }
+[data-look="friendly"] h1 { font-size: 2rem; line-height: 1.2; }
+[data-look="friendly"] .learn-example, [data-look="friendly"] .learn-try, [data-look="friendly"] .learn-flow, [data-look="friendly"] .learn-moment, [data-look="friendly"] .learn-card { border-radius: 22px; }
+[data-look="friendly"] .learn-choice, [data-look="friendly"] .learn-flow-step, [data-look="friendly"] .learn-flow-q, [data-look="friendly"] .learn-replay, [data-look="friendly"] .learn-run, [data-look="friendly"] .learn-try textarea, [data-look="friendly"] .learn-project-steps .learn-check { border-radius: 16px; }
+[data-look="friendly"] .learn-try, [data-look="friendly"] .learn-flow { border: 2px solid var(--learn-kid-line); }
+[data-look="friendly"] .learn-example { background: var(--learn-kid-wash); }
+[data-look="friendly"] .learn-flow-q { border-color: var(--learn-kid-ink); background: var(--learn-kid-wash); }
+[data-look="friendly"] .learn-bar { height: 10px; border-radius: 99px; }
+[data-look="friendly"] .learn-bar > span { border-radius: 99px; }
+[data-look="friendly"] .learn-choice { padding: 14px 16px; }

@@ -15,4 +15,5 @@ export const KIDS: Track = {
   goodAt: KIDS_GOOD_AT,
   levels: [KIDS_SIMPLE, KIDS_MEDIUM, KIDS_COMPLEX],
   recap: KIDS_RECAP,
+  look: 'friendly',
 }

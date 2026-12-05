@@ -64,6 +64,7 @@ describe('item 28: the remaining flowcharts', () => {
   it('no lesson carries two flowcharts: each new one sits on a lesson that had none', () => {
     const keys = Object.keys(VISUALS)
     expect(new Set(keys).size).toBe(keys.length)
-    expect(keys.length).toBe(6 + 19)
+    // Decision 158, item 9, adds three: the Kids server path and tool, skill or neither on Entry Level and Non-IT.
+    expect(keys.length).toBe(6 + 19 + 3)
   })
 })

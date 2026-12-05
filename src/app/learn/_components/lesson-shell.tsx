@@ -9,11 +9,11 @@ import { JoinPanel } from './join-panel'
 import { VideoSlot } from './video-slot'
 import { CredentialPanel } from './credential-panel'
 import { ReviewPanel } from './review-panel'
-import { stepsOf, recapOf, termsBuiltIn, projectDone, exampleView, type Step } from '@/lib/training/courses/structure'
+import { stepsOf, recapOf, termsBuiltIn, projectDone, exampleView, recapKey, type Step } from '@/lib/training/courses/structure'
 import { VISUALS } from '@/lib/training/courses/visuals'
 import { HIGHER_LEVELS_HEADING, HIGHER_GOOD_AT } from '@/lib/training/courses/outcomes'
 import { Flowchart } from './flowchart'
-import { sidebarOf, choiceState, CHOICE_MARK, RUN_LABEL, TRY_IT_WAITING, drawingLines, type RunState } from '@/lib/training/courses/lesson-ui'
+import { sidebarOf, choiceState, CHOICE_MARK, RUN_LABEL, TRY_IT_WAITING, drawingLines, lookOf, chapterDone, finishesChapter, chapterDoneSays, projectBrief, type RunState } from '@/lib/training/courses/lesson-ui'
 import type { LearnProgress } from '@/lib/training/learn-progress'
 
 type Props = { tenant: string; firm: string; version: string; track: Track; lessonKey: string; video?: LessonVideoView | null }
@@ -33,6 +33,18 @@ export function LessonShell({ tenant, firm, version, track, lessonKey, video = n
   const href = (k: string) => `/learn/${tenant}/${track.key}/${k}`
   const complete = keys.length > 0 && keys.every((k) => progress.done.includes(k))
   const [drawer, setDrawer] = useState(false)
+  // The chapter a right answer just finished (item 13): said once, calmly, on the lesson that finished it.
+  const [finished, setFinished] = useState<string | null>(null)
+  const chapters = track.levels.flatMap((lv) => lv.chapters)
+  const onRight = (key: string) => {
+    const ch = chapters.find((c) => c.lessons.some((l) => l.key === key))
+    if (ch && finishesChapter(progress.done, key, ch)) setFinished(ch.key)
+    finish(key)
+  }
+  const moment = (() => {
+    const i = chapters.findIndex((c) => c.key === finished)
+    return i < 0 ? null : { says: chapterDoneSays(i + 1, chapters[i]), recap: href(recapKey(chapters[i])) }
+  })()
 
   const Nav = ({ pos }: { pos: string }) => (
     <div className="flex justify-between my-4" data-pos={pos}>
@@ -44,25 +56,27 @@ export function LessonShell({ tenant, firm, version, track, lessonKey, video = n
   const side = <Sidebar track={track} lessonKey={lessonKey} pct={pct} version={version} progress={progress} complete={complete} href={href} />
 
   return (
-    <div className="grid gap-6 md:grid-cols-[260px_1fr]">
-      <div className="md:hidden sticky top-0 z-10 bg-etyme-canvas py-2" aria-label="Progress">
-        <div className="learn-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${pct}%` }} /></div>
-      </div>
-      <aside className="text-sm min-w-0">
-        <button type="button" className="md:hidden learn-toggle" aria-expanded={drawer} aria-controls="learn-side" onClick={() => setDrawer(!drawer)}>
+    <div className="learn-lesson grid md:grid-cols-[240px_minmax(0,1fr)] lg:grid-cols-[260px_minmax(0,1fr)] gap-x-10 gap-y-4" data-look={lookOf(track)}>
+      {/* On a phone: one row under the site header, the Chapters drawer and the bar together (item 0), so no empty band sits above the lesson. */}
+      <div className="learn-phone-bar md:hidden">
+        <button type="button" className="learn-toggle" aria-expanded={drawer} aria-controls="learn-side" onClick={() => setDrawer(!drawer)}>
           <span aria-hidden="true">{drawer ? '▾' : '▸'}</span> Chapters
         </button>
-        <nav id="learn-side" aria-label="Chapters" className={drawer ? 'block' : 'hidden md:block'}>{side}</nav>
+        <div className="learn-bar flex-1" role="progressbar" aria-label="Progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${pct}%` }} /></div>
+        <span className="text-sm tabular-nums text-etyme-muted">{pct}%</span>
+      </div>
+      <aside className="text-sm min-w-0">
+        <nav id="learn-side" aria-label="Chapters" className={drawer ? 'block pb-4' : 'hidden md:block'}>{side}</nav>
       </aside>
       <article className="min-w-0">
-        {cur && step?.kind === 'lesson' && <Lesson key={cur.l.key} video={video} lesson={cur.l} label={positionOf(track, step)} Nav={Nav} onRight={() => finish(cur.l.key)} done={progress.done.includes(cur.l.key)} />}
+        {cur && step?.kind === 'lesson' && <Lesson key={cur.l.key} video={video} lesson={cur.l} label={positionOf(track, step)} Nav={Nav} onRight={() => onRight(cur.l.key)} done={progress.done.includes(cur.l.key)} moment={moment} />}
         {step && step.kind !== 'lesson' && <StepPage step={step} track={track} progress={progress} complete={complete} href={href} tick={tick} Nav={Nav} tenant={tenant} firm={firm} signedIn={signedIn} />}
       </article>
     </div>
   )
 }
 
-function Lesson({ lesson: l, label, Nav, onRight, done, video }: { video: LessonVideoView | null; lesson: Track['levels'][0]['chapters'][0]['lessons'][0]; label: string; Nav: (p: { pos: string }) => JSX.Element; onRight: () => void; done: boolean }) {
+function Lesson({ lesson: l, label, Nav, onRight, done, video, moment }: { video: LessonVideoView | null; lesson: Track['levels'][0]['chapters'][0]['lessons'][0]; label: string; Nav: (p: { pos: string }) => JSX.Element; onRight: () => void; done: boolean; moment: { says: string; recap: string } | null }) {
   const [input, setInput] = useState(l.tryIt.starter)
   const [result, setResult] = useState<TryResult | null>(null)
   const [picked, setPicked] = useState<number | null>(null)
@@ -74,7 +88,7 @@ function Lesson({ lesson: l, label, Nav, onRight, done, video }: { video: Lesson
       <Nav pos="top" />
       <h1 className="text-2xl mb-2 font-serif">{l.title}</h1>
       {VISUALS[l.key] && <Flowchart chart={VISUALS[l.key]} />}
-      <p className="max-w-prose mt-3">{l.intro}</p>
+      <p className="learn-prose mt-3">{l.intro}</p>
       <VideoSlot video={video} />
       <h2 className="text-lg font-semibold mt-6 mb-2">Example</h2>
       <Example example={l.example} />
@@ -113,6 +127,12 @@ function Lesson({ lesson: l, label, Nav, onRight, done, video }: { video: Lesson
       <div className="mt-3 min-h-[44px]" aria-live="polite">
         {ex && <p className={`learn-fade ${ex.right ? 'learn-ok' : 'learn-no'}`}><span aria-hidden="true">{ex.right ? '✓ ' : '✗ '}</span>{ex.right ? 'Right. ' : 'Not quite. '}{ex.reason}</p>}
       </div>
+      {moment && (
+        <div className="learn-moment learn-fade" role="status" data-chapter-done="">
+          <span aria-hidden="true" className="learn-moment-mark">✓</span>
+          <div><p className="font-semibold">{moment.says}</p><p className="mt-1"><a className="underline" href={moment.recap}>Read the chapter recap</a></p></div>
+        </div>
+      )}
       <Nav pos="bottom" />
     </div>
   )
@@ -142,21 +162,33 @@ function StepPage({ step, track, progress, complete, href, tick, Nav, tenant, fi
       <p className="text-sm text-etyme-muted">{step.level.title} · {step.chapter.title}</p>
       <Nav pos="top" />
       <h1 className="text-2xl mb-2 font-serif">Chapter recap: {step.chapter.title}</h1>
-      <ul className="space-y-2 max-w-prose">{recapOf(step.chapter).map((r) => <li key={r.title}><strong>{r.title}.</strong> {r.point}</li>)}</ul>
+      {chapterDone(progress.done, step.chapter) && <p className="learn-ok mb-3 learn-prose" data-chapter-done=""><span aria-hidden="true">✓ </span>Chapter done. You finished every lesson in it.</p>}
+      <ul className="space-y-2 learn-prose">{recapOf(step.chapter).map((r) => <li key={r.title}><strong>{r.title}.</strong> {r.point}</li>)}</ul>
       <Nav pos="bottom" />
     </div>
   )
   if (step.kind === 'project') {
     const lv = step.level
     const on = progress.ticks[lv.project.key] ?? []
+    const b = projectBrief(track, lv)
+    const count = b.steps.filter((i) => on.includes(i)).length
     return (
       <div data-step="project">
         <p className="text-sm text-etyme-muted">{lv.title} · Project</p>
         <Nav pos="top" />
-        <h1 className="text-2xl mb-2 font-serif">Project: {lv.project.title}</h1>
-        <p className="max-w-prose mb-3">Tick each item as you finish it. The project is done when every item is ticked.</p>
-        <ul className="space-y-1">{lv.project.checklist.map((item) => <li key={item}><label><input type="checkbox" checked={on.includes(item)} onChange={(e) => tick(lv.project.key, item, e.target.checked)} /> {item}</label></li>)}</ul>
-        <p className="mt-3 tabular-nums" aria-live="polite">{projectDone(progress, lv) ? 'Project done.' : `${lv.project.checklist.filter((i) => on.includes(i)).length} of ${lv.project.checklist.length} done.`}</p>
+        <h1 className="text-2xl mb-2 font-serif">Project: {b.title}</h1>
+        <p className="learn-prose text-etyme-muted" data-project="place">{b.place}</p>
+        <h2 className="text-lg font-semibold mt-6 mb-2">What you build</h2>
+        <p className="learn-prose" data-project="builds">{b.builds}</p>
+        <h2 className="text-lg font-semibold mt-6 mb-2">Steps</h2>
+        <p className="learn-prose mb-2">Tick each step as you finish it. {signedIn ? 'Your ticks are kept on your record.' : 'Your ticks are kept in this browser.'}</p>
+        <ol className="learn-project-steps" data-project="steps">{b.steps.map((item, i) => (
+          <li key={item}><label className="learn-check"><input type="checkbox" checked={on.includes(item)} onChange={(e) => tick(lv.project.key, item, e.target.checked)} /><span><span className="tabular-nums text-etyme-muted">{i + 1}. </span>{item}</span></label></li>
+        ))}</ol>
+        <p className="mt-3 tabular-nums" aria-live="polite">{projectDone(progress, lv) ? '✓ Project done.' : `${count} of ${b.steps.length} done.`}</p>
+        <h2 className="text-lg font-semibold mt-6 mb-2">What done looks like</h2>
+        <p className="learn-prose" data-project="done">{b.done}</p>
+        <p className="mt-6" data-project="next"><a className="underline font-semibold" href={href(b.next.key)}>{b.next.label}</a></p>
         <Nav pos="bottom" />
       </div>
     )
@@ -214,6 +246,7 @@ function Sidebar({ track, lessonKey, pct, version, progress, complete, href }: S
   const levels = sidebarOf(track, lessonKey)
   const [open, setOpen] = useState<Set<string>>(() => new Set(levels.flatMap((lv) => lv.chapters.filter((c) => c.open).map((c) => c.key))))
   const flip = (k: string) => setOpen((o) => { const n = new Set(o); if (n.has(k)) n.delete(k); else n.add(k); return n })
+  const chapterOf = (key: string) => track.levels.flatMap((x) => x.chapters).find((c) => c.key === key)!
   const mark = (k: string) => (progress.done.includes(k) ? '✓' : k === lessonKey ? '●' : '○')
   const Item = ({ k, label, icon }: { k: string; label: string; icon: string }) => (
     <a href={href(k)} title={label} aria-current={k === lessonKey ? 'page' : undefined} className={`learn-side-link${k === lessonKey ? ' is-current' : ''}`}>
@@ -238,7 +271,7 @@ function Sidebar({ track, lessonKey, pct, version, progress, complete, href }: S
                 </button>
                 <ul id={`ch-${ch.key}`} hidden={!isOpen} className="pl-4">
                   {ch.lessons.map((l) => <li key={l.key}><Item k={l.key} label={l.title} icon={mark(l.key)} /></li>)}
-                  <li><Item k={ch.recap} label="Chapter recap" icon={ch.recap === lessonKey ? '●' : '○'} /></li>
+                  <li data-recap-done={chapterDone(progress.done, chapterOf(ch.key)) ? 'yes' : 'no'}><Item k={ch.recap} label="Chapter recap" icon={chapterDone(progress.done, chapterOf(ch.key)) ? '✓' : ch.recap === lessonKey ? '●' : '○'} /></li>
                 </ul>
               </div>
             )

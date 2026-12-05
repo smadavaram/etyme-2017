@@ -1,5 +1,5 @@
-import type { Track } from './types'
-import { recapKey } from './structure'
+import type { Chapter, Level, Track } from './types'
+import { recapKey, wrapKey } from './structure'
 
 /**
  * Pure. What the lesson screen draws for each control (decision 158, items
@@ -61,3 +61,47 @@ export function drawingLines(text: string): { indent: number; text: string }[] {
     return { indent, text: line.trim() }
   })
 }
+
+/** The look a track's pages carry (item 10): read off the track's own flag, so one set of pages draws both. */
+export const lookOf = (track: Track): 'friendly' | 'standard' => track.look ?? 'standard'
+
+/** A chapter is done when every one of its lessons is done (item 13). A chapter with no lessons is never done. */
+export const chapterDone = (done: readonly string[], ch: Chapter): boolean =>
+  ch.lessons.length > 0 && ch.lessons.every((l) => done.includes(l.key))
+
+/**
+ * Whether finishing this lesson is the one that completes its chapter: the
+ * chapter was not done before and is done after. It fires once, on that
+ * lesson; a lesson already done, or one in another chapter, never fires it.
+ */
+export const finishesChapter = (doneBefore: readonly string[], lessonKey: string, ch: Chapter): boolean =>
+  ch.lessons.some((l) => l.key === lessonKey) && !chapterDone(doneBefore, ch) && chapterDone([...doneBefore, lessonKey], ch)
+
+/** The calm line the learner reads when a chapter is done. Words only: no animation beyond a fade, which reduced motion turns off. */
+export const chapterDoneSays = (n: number, ch: Chapter): string =>
+  `Chapter ${n} done: ${ch.title}. You finished all ${ch.lessons.length} lessons.`
+
+/** What a project page says (item 11), read off the level: nothing here is invented beyond the level's own words. */
+export interface ProjectBrief {
+  title: string
+  builds: string
+  steps: string[]
+  done: string
+  place: string
+  next: { key: string; label: string }
+}
+
+export function projectBrief(track: Track, level: Level): ProjectBrief {
+  const n = level.chapters.length
+  const items = level.project.checklist.length
+  return {
+    title: level.project.title,
+    builds: `You build one piece of work: ${lowerFirst(level.project.title)}. It uses what the ${n} chapters of the ${level.title} level taught: ${level.chapters.map((c) => c.title).join('; ')}.`,
+    steps: level.project.checklist,
+    done: `Done looks like: all ${items} steps are ticked, and you have the written work each one names.`,
+    place: `This project closes the ${level.title} level, after its ${n} chapters. The level wrap-up comes next.`,
+    next: { key: wrapKey(track, level), label: `Next: the ${level.title} level wrap-up` },
+  }
+}
+
+const lowerFirst = (s: string): string => (s ? s[0].toLowerCase() + s.slice(1) : s)

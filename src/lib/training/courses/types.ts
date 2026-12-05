@@ -64,6 +64,12 @@ export interface Track {
   recap?: { goodAt: string; youDid: string }[]
   /** True while the content writers have not filled the track. Shape tests skip a placeholder's counts, never its term order. */
   placeholder?: boolean
+  /**
+   * How the track's pages look (decision 158, item 10). 'friendly' draws the
+   * same pages with larger type, rounder corners and the brand kit's warm
+   * accent; absent is the standard look. A flag, never a fork of the pages.
+   */
+  look?: 'friendly'
 }
 
 export interface CourseContent {

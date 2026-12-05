@@ -4,13 +4,19 @@
  * text does not already say: the text stays complete without it.
  */
 export interface FlowStep { label: string; detail: string }
-export interface Flowchart { title: string; question: string; steps: FlowStep[] }
+/**
+ * `branch`: the steps are choices out of the question, each with its own
+ * arrow from it. Otherwise the steps are a sequence, one arrow between each
+ * step and the next.
+ */
+export interface Flowchart { title: string; question: string; steps: FlowStep[]; branch?: true }
 
 export const VISUALS: Record<string, Flowchart> = {
   // IT — Upgrade, chapter 5: tool, skill, or neither.
   'it-2-5-5': {
     title: 'Tool, skill, or neither',
     question: 'A job for the agent',
+    branch: true,
     steps: [
       { label: 'Tool', detail: 'It must reach a system it cannot reach today. A connection server gives the way in.' },
       { label: 'Skill', detail: 'It must follow the firm’s own way of doing the job. A skill holds that know-how.' },
@@ -124,6 +130,37 @@ Object.assign(VISUALS, {
   'nonit-3-7-1': lookup('How cold should the cooler be for sweet corn?', ['Lookup', 'Care sheet', 'Answer'], ['The binder agent looks in Grace’s produce binder first.', 'It finds the sweet corn care sheet: 32°F to 34°F.', 'The answer comes from Grace’s own sheet.']),
   'kids-3-7-1': lookup('Where do the magnets go?', ['Lookup', 'How-to card', 'Answer'], ['The help agent searches the how-to cards first.', 'It finds the card for magnets.', 'The answer uses the card’s own words.']),
 })
+
+// Item 28, visual 3 (decision 158, item 9): tool, skill or neither, on every track that teaches the choice. Kids does not teach it.
+const toolSkillNeither = (question: string, d: [string, string, string]): Flowchart => ({
+  title: 'Tool, skill, or neither',
+  question,
+  branch: true,
+  steps: ['Tool', 'Skill', 'Neither'].map((label, i) => ({ label, detail: d[i] })),
+})
+
+Object.assign(VISUALS, {
+  'kids-2-5-2': throughServer('The order agent needs the makers system', ['The order agent asks the makers server what it can do.', 'The connection server answers with its tools: order_supplies, check_arrival.', 'The system behind it does not change.']),
+  'entry-2-5-5': toolSkillNeither('A job for a helper', ['A new system needs a tool, so the helper can reach it.', 'A repeated job needs a skill: Maple Mart’s way of doing it.', 'A small one-job helper may need neither.']),
+  'nonit-2-5-5': toolSkillNeither('A job for an agent', ['A new system needs a tool, so the agent can reach it.', 'A job done again and again needs a skill: the way Grace does it.', 'A tiny one-job agent may need neither.']),
+})
+
+/**
+ * The priority visuals of course QA round 1, item 28, and where each sits
+ * on every track that teaches its idea (decision 158, item 9). A track that
+ * does not teach an idea has no entry for it, and says why here.
+ * Kids does not teach "tool, skill or neither"; the consolidation is Kids only.
+ */
+export const PRIORITY_VISUALS: Record<string, Partial<Record<'it-upgrade' | 'entry' | 'non-it' | 'kids', string>>> = {
+  'the five parts around an agent': { 'it-upgrade': 'it-1-2-1', entry: 'entry-1-2-1', 'non-it': 'nonit-1-2-1', kids: 'kids-1-2-1' },
+  'one request through the connection server': { 'it-upgrade': 'it-2-5-2', entry: 'entry-2-5-2', 'non-it': 'nonit-2-5-2', kids: 'kids-2-5-2' },
+  'tool, skill or neither': { 'it-upgrade': 'it-2-5-5', entry: 'entry-2-5-5', 'non-it': 'nonit-2-5-5' },
+  'a handoff between two agents': { 'it-upgrade': 'it-2-6-3', entry: 'entry-2-6-3', 'non-it': 'nonit-2-6-3', kids: 'kids-2-6-3' },
+  'one request through the AI gateway': { 'it-upgrade': 'it-2-6-4', entry: 'entry-2-6-4', 'non-it': 'nonit-2-6-4', kids: 'kids-2-6-4' },
+  'looking it up before answering': { 'it-upgrade': 'it-3-7-1', entry: 'entry-3-7-1', 'non-it': 'nonit-3-7-1', kids: 'kids-3-7-1' },
+  'where a model’s habits come from': { 'it-upgrade': 'it-3-9-7', entry: 'entry-3-9-7', 'non-it': 'nonit-3-9-7', kids: 'kids-3-9-7' },
+  'the Kids consolidation': { kids: 'kids-2-5-6' },
+}
 
 export const FLOW_STEP_MS = 700
 
