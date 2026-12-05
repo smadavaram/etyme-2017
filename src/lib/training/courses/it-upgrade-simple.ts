@@ -231,12 +231,12 @@ export const IT_UPGRADE_SIMPLE: Level = {
           key: 'it-1-1-6',
           title: 'An agent: a helper that does the steps',
           intro:
-            'A chatbot only answers. An agent is a helper that does not just answer: it does steps for you. ' +
+            'A chatbot answers you and stops. An agent is a helper that does not just answer: it does steps for you. ' +
             'It looks things up, uses tools, and finishes a small job. ' +
-            'It decides a step, the software runs it, it reads the result, and it decides again. ' +
-            'Agents have limits: a cap on the number of steps, and a person’s yes before anything risky. ' +
-            'Three questions tell you if something is an agent. Does it really act? ' +
-            'Does it pick its own steps while it works? Does a result change what it does next?',
+            'It works in a loop: it picks a step, a tool carries the step out, it reads what happened, and it picks again. ' +
+            'An agent has limits: a cap on how many steps it may take, and a person’s yes before anything risky. ' +
+            'To tell if something is an agent, ask three questions. Does it act, not just answer? ' +
+            'Does it pick its own next step? Does what happened change what it does next? If all three answers are yes, it is an agent.',
           introduces: ['agent'],
           uses: ['chatbot', 'reply', 'routine step'],
           example: {
@@ -253,7 +253,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
               '  the small job is finished',
           },
           tryIt: {
-            prompt: 'In one sentence, say what an agent does that a plain answer does not. Use the word steps or the word job.',
+            prompt: 'In one sentence of at least six words, say what an agent does that a plain answer does not.',
             starter: 'An agent ',
             rules: [
               { kind: 'containsAny', values: ['steps', 'job'], says: 'It says the agent does steps or a job, not only an answer.' },
@@ -265,7 +265,8 @@ export const IT_UPGRADE_SIMPLE: Level = {
             question: 'Use the three questions. Which of these is an agent?',
             choices: ['A screen that shows the milk count', 'A helper that checks the milk, orders more and tells the baker', 'A chat that writes one answer'],
             correctIndex: 1,
-            reason: 'It acts, picks its own steps and changes course on a result, so all three answers are yes.',
+            reason: 'It acts, picks its own next steps and changes course on what happened, so all three answers are yes and it is an agent.',
+            whyNot: ['A screen only shows a number. It does not act, so the first question is already no.', '', 'A chat writes one answer and stops. It takes no steps, so the first question is already no.'],
           },
         }),
       ],

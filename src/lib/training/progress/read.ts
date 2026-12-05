@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db'
 import { trackOf } from '../courses/index'
-import { readProgress } from '../learn-progress'
+import { readProgress, percentDone } from '../learn-progress'
+import { lessonsOf } from '../courses/index'
 import { pointsOf } from './points'
 import { streakOf, streakSays } from './streak'
 import { badgeWords } from './badges'
@@ -14,12 +15,11 @@ import { cohortBoard, myPlace, mayReadRanking, type BoardRow } from './board'
 const rowOf = (e: { person: { id: string; name: string }; trackKey: string | null; progress: unknown; activityWeeks: string[]; _count?: { badges: number } }, badges: number, now: Date): BoardRow => {
   const track = e.trackKey ? trackOf(e.trackKey) : null
   const p = readProgress(e.progress)
-  const total = track ? track.levels.reduce((n, lv) => n + lv.chapters.reduce((m, c) => m + c.lessons.length, 0), 0) : 0
   return {
     personId: e.person.id, name: e.person.name,
     points: track ? pointsOf(track, p).total : 0,
     weeks: streakOf(e.activityWeeks, now).current, badges,
-    percent: total ? Math.round((p.done.length / total) * 100) : 0,
+    percent: track ? percentDone(p, lessonsOf(track).map((l) => l.lesson.key)) : 0,
   }
 }
 

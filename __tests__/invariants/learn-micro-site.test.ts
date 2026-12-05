@@ -190,7 +190,7 @@ describe('the try-it panel and the exercise', () => {
     expect(code).not.toMatch(/\beval\(|new Function|callModel|fetch\(|child_process/)
   })
   it('an exercise answer is right or wrong at once, with the one-line reason', () => {
-    expect(checkExercise(l, 1)).toEqual({ right: true, reason: 'Because b.' })
+    expect(checkExercise(l, 1)).toEqual({ right: true, reason: 'Because b.', says: 'Right. Because b.' })
     expect(checkExercise(l, 0).right).toBe(false)
   })
 })

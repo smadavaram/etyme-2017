@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/db'
 import { trackOf, lessonsOf, course, COURSE_SLUG } from './courses/index'
-import { readProgress, markDone, setTick, isComplete, type LearnProgress } from './learn-progress'
+import { readProgress, markDone, markPart, setTick, isComplete, type LearnProgress, type LessonPart } from './learn-progress'
 import { pathNext } from './paths/state'
 import { recordWeek } from './progress/streak'
 import { badgesEarned } from './progress/badges'
@@ -21,7 +21,8 @@ export async function ensureCourse(tenantId: string, trackKey: string) {
   })
 }
 
-export type ProgressMove = { lessonKey?: string; tick?: { project: string; item: string; on: boolean } }
+/** A lesson move: with a part, one half passed; without one, she marked the lesson done herself (item 14). */
+export type ProgressMove = { lessonKey?: string; part?: LessonPart; tick?: { project: string; item: string; on: boolean } }
 
 /**
  * A signed-in worker's progress, written to her own enrollment at the firm
@@ -36,7 +37,7 @@ export async function saveProgress(o: { tenantId: string; tenantName: string; tr
   const keys = lessonsOf(track).map((l) => l.lesson.key)
   const existing = await prisma.enrollment.findUnique({ where: { courseId_personId: { courseId: c.id, personId: o.personId } } })
   let progress: LearnProgress = readProgress(existing?.progress)
-  if (o.move.lessonKey) progress = markDone(progress, o.move.lessonKey, keys)
+  if (o.move.lessonKey) progress = o.move.part ? markPart(progress, o.move.lessonKey, o.move.part, keys) : markDone(progress, o.move.lessonKey, keys)
   if (o.move.tick) progress = setTick(progress, o.move.tick.project, o.move.tick.item, o.move.tick.on)
   const complete = isComplete(progress, keys)
   const wasComplete = existing?.status === 'COMPLETED'

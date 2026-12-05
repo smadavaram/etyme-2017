@@ -18,7 +18,7 @@ export function JoinPanel({ tenant, firm, signedIn }: { tenant: string; firm: st
           {says ? <p className="mt-2 learn-ok learn-fade">{says}</p> : <button className="learn-run mt-3" onClick={ask}>Yes, ask me</button>}
         </>
       ) : (
-        <p className="mt-1">Sign in to keep your result and to ask {firm} to consider you. <a className="underline" href="/login">Sign in</a></p>
+        <p className="mt-1">Sign in to ask {firm} to consider you. <a className="underline" href="/login">Sign in</a></p>
       )}
     </div>
   )

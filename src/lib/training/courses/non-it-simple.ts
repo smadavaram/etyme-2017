@@ -230,12 +230,12 @@ export const NON_IT_SIMPLE: Level = {
           key: 'nonit-1-1-6',
           title: 'An agent: a helper that does the steps',
           intro:
-            'A chatbot only answers. An agent is a helper that does not just answer: it does steps for you. ' +
+            'A chatbot answers you and stops. An agent is a helper that does not just answer: it does steps for you. ' +
             'It looks things up, uses tools, and finishes a small job. ' +
-            'It picks a step, the software does it, it reads what happened, and it picks again. ' +
-            'Agents have limits: a limit on steps, and a person’s yes before anything risky. ' +
-            'Three questions tell you if something is an agent. Does it really act? ' +
-            'Does it pick its own steps? Does what happened change what it does next? ' +
+            'It works in a loop: it picks a step, a tool carries the step out, it reads what happened, and it picks again. ' +
+            'An agent has limits: a cap on how many steps it may take, and a person’s yes before anything risky. ' +
+            'To tell if something is an agent, ask three questions. Does it act, not just answer? ' +
+            'Does it pick its own next step? Does what happened change what it does next? If all three answers are yes, it is an agent. ' +
             'In a shop, an office or a care home, the test is the same.',
           introduces: ['agent'],
           uses: ['chatbot', 'reply', 'routine step'],
@@ -253,7 +253,7 @@ export const NON_IT_SIMPLE: Level = {
               '  done: nothing frozen is left in the warm freezer',
           },
           tryIt: {
-            prompt: 'In one sentence, say what an agent does that a plain answer does not. Use the word steps or the word job.',
+            prompt: 'In one sentence of at least six words, say what an agent does that a plain answer does not.',
             starter: 'An agent ',
             rules: [
               { kind: 'containsAny', values: ['steps', 'job'], says: 'It says the agent does steps or a job, not only an answer.' },
@@ -265,7 +265,8 @@ export const NON_IT_SIMPLE: Level = {
             question: 'Ask the three questions about the back freezer. Which one is an agent?',
             choices: ['A screen that shows the freezer reading', 'A helper that reads the freezer, moves the stock and books a repair', 'A chat that writes one answer'],
             correctIndex: 1,
-            reason: 'It acts, picks its own steps and changes course on what happened, so all three answers are yes.',
+            reason: 'It acts, picks its own next steps and changes course on what happened, so all three answers are yes and it is an agent.',
+            whyNot: ['A screen only shows the reading. It does not act, so the first question is already no.', '', 'A chat writes one answer and stops. It takes no steps, so the first question is already no.'],
           },
         }),
       ],

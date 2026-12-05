@@ -13,9 +13,9 @@ export type LevelKey = 'simple' | 'medium' | 'complex'
  * here runs code, and no model is ever called for a visitor.
  */
 export type TryRule =
-  | { kind: 'contains'; value: string; says: string }
+  | { kind: 'contains'; value: string; says: string; also?: string[] }
   | { kind: 'isQuestion'; says: string }
-  | { kind: 'containsAny'; values: string[]; says: string }
+  | { kind: 'containsAny'; values: string[]; says: string; also?: string[] }
   | { kind: 'minWords'; value: number; says: string }
   | { kind: 'maxWords'; value: number; says: string }
   | { kind: 'equals'; value: string; says: string }
@@ -45,7 +45,8 @@ export interface Lesson {
   uses: string[]
   example: { text: string; mono?: boolean }
   tryIt: { prompt: string; starter: string; rules: TryRule[]; expected: string }
-  exercise: { question: string; choices: string[]; correctIndex: number; reason: string }
+  /** `whyNot`, where written, says per choice why that choice is wrong (index-aligned; the right choice's slot is unused). */
+  exercise: { question: string; choices: string[]; correctIndex: number; reason: string; whyNot?: string[] }
   /** Null or absent: the slot reads "Video coming" and the lesson works without it. */
   video?: VideoAnchor | null
 }

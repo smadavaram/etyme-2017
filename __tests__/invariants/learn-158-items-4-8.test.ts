@@ -102,7 +102,7 @@ describe('item 5: the sidebar folds by chapter', () => {
     expect(css).toMatch(/\.learn-side-link:focus-visible \.learn-side-title/)
     const t = tracks[0]
     const html = render(t, lessonsOf(t)[0].lesson.key)
-    for (const ch of t.levels[0].chapters) expect(html).toContain(`title="${ch.title.replace(/&/g, '&amp;')}"`)
+    t.levels[0].chapters.forEach((ch, i) => expect(html).toContain(`title="${i + 1}. ${ch.title.replace(/&/g, '&amp;')}"`))
   })
 })
 

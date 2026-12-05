@@ -10,7 +10,8 @@
 import { describe, it, expect } from 'vitest'
 import { writeFileSync } from 'node:fs'
 import { course, lessonsOf } from '@/lib/training/courses/index'
-import { evaluateTryIt, checkExercise } from '@/lib/training/courses/try-it'
+import { evaluateTryIt, checkExercise, stem, formsOf } from '@/lib/training/courses/try-it'
+import { NAMED } from '@/lib/training/courses/synonyms'
 import type { Lesson, TryRule } from '@/lib/training/courses/types'
 import * as itS from '@/lib/training/courses/it-upgrade-simple'
 import * as itM from '@/lib/training/courses/it-upgrade-medium'
@@ -200,5 +201,117 @@ describe('the audit covers the whole course', () => {
       `| All | ${rows.length} | ${rows.length * 2} | ${rows.reduce((n, r) => n + r.failures.length, 0)} |`,
       '', '## Per lesson', '', ...lines, '',
     ].join('\n'))
+  })
+})
+
+/**
+ * Paraphrases (decision 158, item 15). Canonical-only clearance is not
+ * enough: for every try-it, two right answers that use none of the
+ * canonical sample's keywords must pass, and a wrong one must fail.
+ *
+ * How the paraphrases are made, said plainly: each keyword the canonical
+ * right sample uses is swapped for a different plain word of the same
+ * meaning (the first and the second such word give paraphrase one and two),
+ * and nothing else changes. The wrong answer swaps every keyword for
+ * "thing", so the sentence keeps its length and loses its meaning. A
+ * try-it is exempt only for a reason this file computes: it wants one exact
+ * answer, or a code or symbol typed as written, or it checks no keyword at
+ * all. A few lessons also carry hand-written paraphrases in plain words.
+ */
+const HAND: Record<string, { right: string[]; wrong: string }> = {
+  'it-1-1-6': { right: ['An agent carries out the tasks of a small chore for you, not only a reply.', 'Unlike a reply, an agent takes action after action until the errand is finished.'], wrong: 'An agent gives you a nicer answer.' },
+  'entry-1-1-6': { right: ['An agent carries out the tasks of a small chore for you, not only a reply.', 'Unlike a reply, an agent takes action after action until the errand is finished.'], wrong: 'An agent gives you a nicer answer.' },
+  'nonit-1-1-6': { right: ['An agent carries out the tasks of a small chore for you, not only a reply.', 'Unlike a reply, an agent takes action after action until the errand is finished.'], wrong: 'An agent gives you a nicer answer.' },
+  'it-1-1-5': { right: ['Each night Milo counts the cash in the till.', 'Routinely, at closing, Milo tallies the till.'], wrong: 'Milo talks to customers.' },
+}
+
+type Para = { key: string; track: string; state: 'accepts' | 'exempt' | 'fails'; why: string; inputs: string[] }
+const paras: Para[] = []
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const wordLikeV = (v: string) => /^[\p{L}' -]+$/u.test(v.trim()) && /\p{L}/u.test(v)
+const named = (v: string) => NAMED.has(v.trim().toLowerCase()) || NUM.includes(v.trim().toLowerCase())
+
+/** Swap every surface form of `value` in `text` (any ending) for `to`. Null when the text does not use the value as a word. */
+function swap(text: string, value: string, to: string): string | null {
+  const v = value.trim()
+  if (v.includes(' ')) {
+    const re = new RegExp(`\\b${escapeRe(v)}\\b`, 'gi')
+    return re.test(text) ? text.replace(re, to) : null
+  }
+  let hit = false
+  const out = text.replace(/[\p{L}'’-]+/gu, (w) => (stem(w) === stem(v) ? ((hit = true), to) : w))
+  return hit ? out : null
+}
+
+function paraphrasesOf(l: Lesson, sample: string): Omit<Para, 'key' | 'track'> {
+  const rules = l.tryIt.rules
+  if (rules.some((r) => r.kind === 'equals')) return { state: 'exempt', why: 'it wants one exact answer', inputs: [] }
+  const kw = rules.filter((r): r is Extract<TryRule, { kind: 'contains' | 'containsAny' }> => r.kind === 'contains' || r.kind === 'containsAny')
+  if (!kw.length) return { state: 'exempt', why: 'it checks no keyword, so any wording passes', inputs: [] }
+  const values = kw.flatMap((r) => (r.kind === 'contains' ? [r.value] : r.values))
+  const hits: { v: string; also: string[] }[] = []
+  for (const r of kw) for (const v of r.kind === 'contains' ? [r.value] : r.values) if (swap(sample, v, '') !== null && wordLikeV(v)) hits.push({ v, also: r.also ?? [] })
+  const codeOnly = kw.every((r) => (r.kind === 'contains' ? [r.value] : r.values).every((v) => !wordLikeV(v) || NUM.includes(v.trim().toLowerCase())))
+  if (codeOnly) return { state: 'exempt', why: `it asks for ${values.slice(0, 3).map((v) => `"${v}"`).join(', ')} typed as written (a number, code or symbol)`, inputs: [] }
+  const plain = hits.filter((h) => !named(h.v))
+  if (hits.length && !plain.length) return { state: 'exempt', why: `it asks for ${hits.map((h) => `"${h.v}"`).join(', ')} by name: a person, a day, a thing or the term the lesson teaches`, inputs: [] }
+  if (!hits.length) return { state: 'fails', why: 'the canonical sample uses no keyword as a word', inputs: [] }
+  const usesWord = (t: string) => values.some((v) => wordLikeV(v) && !named(v) && swap(t, v, '') !== null)
+  const make = (k: number): string | null => {
+    let t = sample
+    for (const h of plain) {
+      const alts = formsOf(h.v, h.also).slice(1).filter((a) => !values.some((v) => wordLikeV(v) && !named(v) && swap(a, v, '') !== null))
+      const a = alts[k]
+      if (!a) return null
+      t = swap(t, h.v, a) ?? t
+    }
+    return t
+  }
+  const inputs = [make(0), make(1)].filter((x): x is string => !!x)
+  if (inputs.length < 2 || new Set(inputs).size < 2) return { state: 'fails', why: `no second plain word is listed for ${plain.map((h) => `"${h.v}"`).join(', ') || 'its keyword'}`, inputs }
+  if (inputs.some(usesWord)) return { state: 'fails', why: 'a paraphrase still uses a canonical keyword', inputs }
+  const bad = inputs.filter((x) => !evaluateTryIt(l, x).passed)
+  if (bad.length) return { state: 'fails', why: `a fair paraphrase is refused: "${bad[0]}"`, inputs }
+  return { state: 'accepts', why: '', inputs }
+}
+
+for (const track of course().tracks) {
+  describe(`every try-it in the ${track.title} track accepts a right answer said in other words, and still refuses a wrong one`, () => {
+    for (const { lesson } of lessonsOf(track)) {
+      const s = SAMPLES[lesson.key]
+      it(`${lesson.key}: two paraphrases with none of the sample's keywords pass, and a wrong answer fails`, () => {
+        const p = paraphrasesOf(lesson, s.right)
+        paras.push({ key: lesson.key, track: track.title, ...p })
+        expect(p.state === 'fails' ? `${lesson.key}: ${p.why} | ${p.inputs.join(' | ')}` : '').toBe('')
+        const hand = HAND[lesson.key]
+        if (hand) {
+          for (const r of hand.right) expect(evaluateTryIt(lesson, r).passed, r).toBe(true)
+          expect(evaluateTryIt(lesson, hand.wrong).passed).toBe(false)
+        }
+        // The wrong answer: the canonical sentence with every keyword swapped for "thing".
+        const kw = lesson.tryIt.rules.flatMap((r) => (r.kind === 'contains' ? [r.value] : r.kind === 'containsAny' ? r.values : []))
+        if (p.state === 'accepts') {
+          let wrong = s.right
+          for (const v of kw) for (const f of formsOf(v)) wrong = wrong.replace(new RegExp(wordLikeV(f) ? `[\\p{L}'’-]*${escapeRe(f)}[\\p{L}'’-]*` : escapeRe(f), 'giu'), 'thing')
+          expect(evaluateTryIt(lesson, wrong).passed, `${lesson.key}: ${wrong}`).toBe(false)
+        }
+        expect(evaluateTryIt(lesson, s.wrong).passed).toBe(false)
+      })
+    }
+  })
+}
+
+describe('the paraphrase count is reported per track', () => {
+  it('every lesson was read for paraphrases, and the count is written when asked for', () => {
+    expect(paras.length).toBe(course().tracks.reduce((n, t) => n + lessonsOf(t).length, 0))
+    const path = process.env.LEARN_PARAPHRASE_REPORT
+    if (!path) return
+    const per = course().tracks.map((t) => {
+      const m = paras.filter((p) => p.track === t.title)
+      return `| ${t.title} | ${m.length} | ${m.filter((p) => p.state === 'accepts').length} | ${m.filter((p) => p.state === 'exempt').length} | ${m.filter((p) => p.state === 'fails').length} |`
+    })
+    const ex = paras.filter((p) => p.state !== 'accepts').map((p) => `| ${p.key} | ${p.state} | ${p.why.replace(/\|/g, '/')} |`)
+    writeFileSync(path, ['| Track | Try-its | Accept paraphrases | Exempt | Fail |', '|---|---|---|---|---|', ...per, '', '| Lesson | State | Why |', '|---|---|---|', ...ex, ''].join('\n'))
   })
 })

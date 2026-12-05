@@ -124,7 +124,7 @@ describe('item 11: a project is a real page', () => {
     for (const h of ['What you build', 'Steps', 'What done looks like']) expect(html).toContain(`>${h}</h2>`)
     for (const p of ['place', 'builds', 'steps', 'done', 'next']) expect(html).toContain(`data-project="${p}"`)
     expect(html).toContain(`href="/learn/t/it-upgrade/${wrapKey(t, lv)}"`)
-    expect(html).toContain('Your ticks are kept in this browser.')
+    expect(html).toContain('Your ticks are kept in this browser only.')
   })
 })
 

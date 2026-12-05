@@ -105,3 +105,28 @@ export function projectBrief(track: Track, level: Level): ProjectBrief {
 }
 
 const lowerFirst = (s: string): string => (s ? s[0].toLowerCase() + s.slice(1) : s)
+
+/** A chapter as the sidebar names it (item 19): its number across the whole track, then its title. */
+export const chapterLabel = (n: number, title: string): string => `${n}. ${title}`
+
+/**
+ * A lesson's number inside its chapter (item 19). A bridge lesson carries
+ * the learner across a jump between levels and teaches no new term, so it is
+ * not numbered: the lessons after it count from 1, which is the number their
+ * own keys carry (kids-2-4-1 is lesson 1 of chapter 4). Null for a bridge.
+ */
+export function lessonNumber(ch: Chapter, lessonKey: string): { n: number; of: number } | null {
+  const numbered = ch.lessons.filter((l) => l.kind !== 'bridge')
+  const i = numbered.findIndex((l) => l.key === lessonKey)
+  return i < 0 ? null : { n: i + 1, of: numbered.length }
+}
+
+/**
+ * What a project page says happens to the work (item 18). No review path
+ * reaches a level project today: a mentor approves learning paths, not
+ * project work. So the page says so, plainly, and promises nothing more.
+ */
+export const PROJECT_HONEST = {
+  signedIn: 'Your ticks are kept on your record. Nobody reviews this project yet: it is for your own practice, and no mark or grade comes back.',
+  visitor: 'Your ticks are kept in this browser only. Nobody reviews this project yet: it is for your own practice, and no mark or grade comes back.',
+} as const

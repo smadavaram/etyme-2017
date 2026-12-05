@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
-import { EMPTY_PROGRESS, markDone, readProgress, setTick, storageKey, type LearnProgress } from '@/lib/training/learn-progress'
+import { EMPTY_PROGRESS, markDone, markPart, readProgress, setTick, storageKey, type LearnProgress, type LessonPart } from '@/lib/training/learn-progress'
 
 /**
  * Progress for one track. A visitor's lives in this browser only. A
@@ -42,7 +42,10 @@ export function useProgress(tenant: string, track: string, lessonKeys: string[])
 
   return {
     progress, signedIn, ready,
-    finish: (lessonKey: string) => save(markDone(progress, lessonKey, lessonKeys), { lessonKey }),
+    /** One half of a lesson passed; returns the progress after it, so the screen can tell a lesson (and a chapter) just finished. */
+    pass: (lessonKey: string, part: LessonPart): LearnProgress => { const next = markPart(progress, lessonKey, part, lessonKeys); if (next !== progress) save(next, { lessonKey, part }); return next },
+    /** She marked the lesson done herself. */
+    finish: (lessonKey: string): LearnProgress => { const next = markDone(progress, lessonKey, lessonKeys); if (next !== progress) save(next, { lessonKey }); return next },
     tick: (project: string, item: string, on: boolean) => save(setTick(progress, project, item, on), { tick: { project, item, on } }),
   }
 }

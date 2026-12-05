@@ -61,8 +61,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const body = await request.json().catch(() => ({}))
   const tick = body.tick && typeof body.tick.project === 'string' && typeof body.tick.item === 'string' ? { project: body.tick.project, item: body.tick.item, on: body.tick.on !== false } : undefined
   const lessonKey = typeof body.lessonKey === 'string' ? body.lessonKey : undefined
+  // A half of a lesson (its try-it passed, or its exercise right); with no part, she marked the lesson done herself.
+  const part = body.part === 'try' || body.part === 'exercise' ? body.part as 'try' | 'exercise' : undefined
   if (!lessonKey && !tick) return NextResponse.json({ error: { code: 'VALIDATION', message: 'Send the lesson finished or the item ticked.' } }, { status: 422 })
-  const r = await saveProgress({ tenantId: t.id, tenantName: t.name, trackKey: String(body.track ?? ''), personId: caller.person.id, personName: caller.person.name, move: { lessonKey, tick } })
+  const r = await saveProgress({ tenantId: t.id, tenantName: t.name, trackKey: String(body.track ?? ''), personId: caller.person.id, personName: caller.person.name, move: { lessonKey, part, tick } })
   if (!r.ok) return NextResponse.json({ error: { code: 'NO_TRACK', message: r.message } }, { status: 404 })
   return NextResponse.json({ data: { progress: r.progress, complete: r.complete } })
 }

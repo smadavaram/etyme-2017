@@ -28,7 +28,7 @@ export function MicroHome({ tenant, tracks }: { tenant: string; tracks: T[] }) {
     return () => { alive = false }
   }, [tenant, tracks])
 
-  if (!rows) return <p style={{ color: '#6B6862' }}>One moment.</p>
+  if (!rows) return <p style={{ color: '#6B6862' }} aria-live="polite">Reading your progress.</p>
   const started = rows.filter((r) => r.p.done.length > 0 || r.path)
   const focus = started[0] ?? rows[0]
   const keys = focus.t.lessons.map((l) => l.key)
@@ -54,8 +54,9 @@ export function MicroHome({ tenant, tracks }: { tenant: string; tracks: T[] }) {
           </div>
         ))}
       </div>
-      <p><span style={{ color: '#6B6862' }}>Your mentor: </span>{focus.path?.mentorName ?? 'Not named yet'}{focus.path && !focus.path.live ? ' (your path waits for their yes)' : ''}</p>
-      <p><span style={{ color: '#6B6862' }}>Due: </span><span className={due.overdue ? 'learn-no' : ''} data-due>{due.text}</span></p>
+      {/* Item 19: a line is drawn only when it says something real; no "not named yet" or "nothing is due" filler. */}
+      {focus.path?.mentorName && <p data-mentor><span style={{ color: '#6B6862' }}>Your mentor: </span>{focus.path.mentorName}{!focus.path.live ? ' (your path waits for their yes)' : ''}</p>}
+      {due.on && <p><span style={{ color: '#6B6862' }}>Due: </span><span className={due.overdue ? 'learn-no' : ''} data-due>{due.text}</span></p>}
       {rows.some((r) => r.finished) && (
         <div>
           <h2 className="text-lg font-semibold mb-2">Finished</h2>

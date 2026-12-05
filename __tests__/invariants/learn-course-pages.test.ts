@@ -137,10 +137,13 @@ describe('where a learner is, and what finishing gives her (Pax, item 27)', () =
   it('every lesson page has a title and says its chapter of nine and its lesson of the chapter', () => {
     for (const t of tracks) {
       const chapters = t.levels.flatMap((lv) => lv.chapters)
-      chapters.forEach((ch, c) => ch.lessons.forEach((l, n) => {
+      chapters.forEach((ch, c) => ch.lessons.forEach((l) => {
         expect(l.title.trim(), l.key).not.toBe('')
         const page = text(render(t, l.key))
-        expect(page, l.key).toContain(`Chapter ${c + 1} of ${chapters.length} · Lesson ${n + 1} of ${ch.lessons.length}`)
+        // A bridge lesson is not numbered (decision 158, item 19); the rest count from 1 without it.
+        const numbered = ch.lessons.filter((x) => x.kind !== 'bridge')
+        const n = numbered.indexOf(l)
+        expect(page, l.key).toContain(n < 0 ? `Chapter ${c + 1} of ${chapters.length} · Bridge into this chapter` : `Chapter ${c + 1} of ${chapters.length} · Lesson ${n + 1} of ${numbered.length}`)
         expect(page).toContain(l.title)
       }))
     }
@@ -158,7 +161,7 @@ describe('where a learner is, and what finishing gives her (Pax, item 27)', () =
     const t = tracks[0]
     expect(text(render(t, COMPLETE_KEY))).toContain('Finish every lesson to tick these off')
     const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../src/app/learn/_components/lesson-shell.tsx'), 'utf8')
-    expect(src).toContain('Course complete — on your record: badge earned, credential page live.')
+    expect(src).toContain('Your completion is written on your own record.')
     expect(src).toMatch(/complete \? '✓ ' : '○ '\}\{g\}/)
   })
 })
