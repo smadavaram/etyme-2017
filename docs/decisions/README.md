@@ -173,3 +173,4 @@ built, every release check, every walk and every deploy.
 | 155 | Pricing: the hiring firm's record is free, suppliers pay; Learn AI free for the first 100 — 2026-12-04 | 287 | [155-pricing-supply-side-and-learnai-offer-2026-12-04.md](155-pricing-supply-side-and-learnai-offer-2026-12-04.md) |
 | 156 | The free compliance check is not an audit offer — 2026-12-04 | 235 | [156-compliance-check-is-not-an-audit-offer-2026-12-04.md](156-compliance-check-is-not-an-audit-offer-2026-12-04.md) |
 | 157 | Tenant pages become job board, bench and feed — 2026-12-04 | 644 | [157-tenant-pages-job-board-bench-feed-2026-12-04.md](157-tenant-pages-job-board-bench-feed-2026-12-04.md) |
+| 158 | A professional learning site, aligned with the main site — 2026-12-05 | 484 | [158-professional-learning-site-aligned-with-the-main-site-2026-12-05.md](158-professional-learning-site-aligned-with-the-main-site-2026-12-05.md) |

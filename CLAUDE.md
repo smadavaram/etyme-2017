@@ -537,6 +537,9 @@ Full text → 40, 11, 56, 68, 72.
   the core gets a door only; each user has a micro dashboard there; the
   one record underneath, never forked. Courses are adopted across tenants,
   owned by their creator, free through the learning window, never priced.
+- **The learning site is professional and one with the main site** (Sharath,
+  2026-12-05 → 158): one shared chrome; the tripwire email capture first
+  (the lead on the record, nothing sent without an approved pack); 19 items.
 - **Plugin sites live on subdomains** (→ 137); the door stays
   etyme.com/learnai and carries the session.
 - **Basic outreach is core, advanced outreach is a plugin** (→ 135):
