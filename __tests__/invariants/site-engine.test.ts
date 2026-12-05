@@ -84,7 +84,7 @@ describe('the same record drawn by each template', () => {
   it('every template prints the same facts: the firm, who is free, the contact, the skills, the courses and the credentials', () => {
     for (const t of SITE_TEMPLATES) {
       const html = draw(record(lookOf(t)))
-      for (const fact of ['Tapin', 'Data engineers, ready when you are.', '1 person free now.', '(415) 555-0142', 'accounts@tapin.example', 'Python', 'Spark basics', 'General liability insurance', 'Join the bench']) {
+      for (const fact of ['Tapin', 'Data engineers, ready when you are.', 'Bench · 1 available', '(415) 555-0142', 'accounts@tapin.example', 'Python', 'Spark basics', 'General liability insurance', 'Join the bench']) {
         expect(html, `${t}: ${fact}`).toContain(fact)
       }
     }

@@ -144,6 +144,35 @@ export const BENCH_EMPTY = (firm: string) =>
 
 export const ASK_ABOUT = 'Ask about this consultant'
 
+/**
+ * The bench's one-line heading (record 159 a): what it is and how many,
+ * counted from the cards drawn. No paragraph sits above the list.
+ */
+export function benchHeading(name: string, n: number): string {
+  return `${name} · ${n} available`
+}
+
+/** The action beside the heading: the bench's own ask, never a filled button. */
+export const JOIN_BENCH_LINK = 'Join the bench'
+
+/** Said on a card whose record holds no skills. Nothing is invented (record 159 e). */
+export const NO_SKILLS = 'Skills not added yet'
+
+export type AvailabilityTone = 'now' | 'later'
+
+/**
+ * Availability as a badge (record 159 a), never a sentence: a green dot
+ * and "Free now", or an amber dot and "Free from <day>".
+ */
+export function availabilityBadge(
+  c: { daysUntilFree: number; freeOn: string },
+  dayOf: (iso: string) => string,
+): { tone: AvailabilityTone; label: string } {
+  return c.daysUntilFree <= 0
+    ? { tone: 'now', label: 'Free now' }
+    : { tone: 'later', label: `Free from ${dayOf(c.freeOn)}` }
+}
+
 // ── Feed ────────────────────────────────────────────────────────────
 
 export type FeedKind = 'JOB_POSTED' | 'BENCH_ADDED' | 'PLACEMENT_MADE' | 'COURSE_COMPLETED'

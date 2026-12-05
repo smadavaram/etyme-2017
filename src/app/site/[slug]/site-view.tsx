@@ -3,11 +3,12 @@ import type { PublicSite } from '@/lib/public-site'
 import type { Measure } from '@/lib/buyer-reputation'
 import { JOIN_BENCH_COPY } from '@/lib/public-site/join-bench'
 import { formatDayLong } from '@/lib/format-date'
-import { FIRM_ASK_COPY, freeSays, telHref } from '@/lib/public-site/firm-page'
+import { FIRM_ASK_COPY, telHref } from '@/lib/public-site/firm-page'
+import { formatDay } from '@/lib/format-date'
 import { orderFor, layoutOf, styleOf, type SectionKey, type SiteLook } from '@/lib/public-site/site-look'
 import { JoinBench } from './join-bench'
 import { ApplyForm, AskAboutForm } from './board-forms'
-import { BOARD_COPY, POOL_SAYS, BENCH_EMPTY, FEED_EMPTY, benchCountSays, groupByArea, AREA_OTHER, type AreaGroup } from '@/lib/public-site/board'
+import { BOARD_COPY, POOL_SAYS, BENCH_EMPTY, FEED_EMPTY, benchHeading, JOIN_BENCH_LINK, NO_SKILLS, availabilityBadge, groupByArea, AREA_OTHER, type AreaGroup } from '@/lib/public-site/board'
 import { mailLeaves } from '@/lib/notify/mail-leaves'
 import { Ask } from '../ask'
 import type { FeaturedCourse } from '@/lib/public-site/door-proof'
@@ -215,40 +216,52 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
     // photo only as `benchCardIdentity` filled it: her own yes for this
     // firm (record 158). The count is the cards drawn, from the one reader.
     if (site.joinBench || site.comingFree.length > 0) {
+      const n = site.comingFree.length
       out.comingFree = (
         <>
-          <H2 look={look}>{site.headings.comingFree ?? 'Coming free'}</H2>
-          <p className="text-[15px] text-etyme-muted mt-1.5 max-w-xl leading-relaxed" data-bench-count={site.comingFree.length}>
-            {site.comingFree.length === 0
-              ? BENCH_EMPTY(site.name)
-              : `${benchCountSays(site.comingFree.length)} ${site.comingFreeSummary ?? ''}`.trim()}
-          </p>
-          {site.comingFree.length > 0 && (
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <H2 look={look}>
+              <span data-bench-count={n}>{benchHeading('Bench', n)}</span>
+            </H2>
+            {site.joinBench && (
+              <a href="#join-bench" data-bench-join className="inline-flex min-h-11 items-center text-[14px] font-semibold text-etyme-action-press underline underline-offset-4">
+                {JOIN_BENCH_LINK}
+              </a>
+            )}
+          </div>
+          {n === 0 && (
+            <p className="text-[15px] text-etyme-muted mt-3 max-w-xl">{BENCH_EMPTY(site.name)}</p>
+          )}
+          {n > 0 && (
             <AreaGroups groups={groupByArea(site.comingFree, site.areas, (c) => c.skills)} other={AREA_OTHER.bench} kind="bench" render={(c, i) => (
                 <div
                   key={c.listingId ?? i}
                   data-bench-card={c.listingId ?? ''}
                   className="bg-etyme-surface border border-etyme-rule rounded-lg p-4"
                 >
-                  <div className="flex items-baseline justify-between gap-4">
+                  <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex items-start gap-3">
                       <BenchPhoto card={c} />
                       <div className="min-w-0">
-                      {c.name && <p className="text-[15px] text-etyme-ink font-medium" data-bench-name>{c.name}</p>}
-                      <p className="text-[15px] text-etyme-ink">{c.headline ?? 'Consultant'}</p>
-                      <p className="text-[13px] text-etyme-muted mt-0.5">
-                        {[c.location, c.provenAt].filter(Boolean).join(' · ')}
-                      </p>
+                        {c.name && <p className="text-[15px] text-etyme-ink font-medium" data-bench-name>{c.name}</p>}
+                        {c.headline && <p className="text-[15px] text-etyme-ink" data-bench-role>{c.headline}</p>}
                       </div>
                     </div>
-                    <span className="text-[13px] text-etyme-ink tabular-nums shrink-0">{freeSays(c)}</span>
+                    <AvailabilityBadge c={c} />
                   </div>
-                  {c.skills.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mt-2.5">
+                  {c.skills.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5 mt-2.5" data-bench-skills>
                       {c.skills.slice(0, 6).map((sk) => (
-                        <Chip key={sk} look={look}>{sk}</Chip>
+                        <SkillBadge key={sk}>{sk}</SkillBadge>
                       ))}
                     </div>
+                  ) : (
+                    <p className="mt-2.5 text-[13px] text-etyme-faint" data-bench-no-skills>{NO_SKILLS}</p>
+                  )}
+                  {(c.location || c.provenAt) && (
+                    <p className="text-[13px] text-etyme-muted mt-2">
+                      {[c.location, c.provenAt].filter(Boolean).join(' · ')}
+                    </p>
                   )}
                   {site.askBox && c.listingId && (
                     <AskAboutForm slug={site.slug} listingId={c.listingId} headline={c.headline ?? 'consultant'} />
@@ -385,11 +398,11 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
     // bench's own ask, answered from the letter it sends.
     if (site.joinBench) {
       out.joinBench = (
-        <>
+        <div id="join-bench" className="scroll-mt-6">
           <H2 look={look}>{JOIN_BENCH_COPY.heading}</H2>
           <p className="text-[15px] text-etyme-muted mt-1.5 max-w-xl leading-relaxed">{JOIN_BENCH_COPY.means}</p>
           <JoinBench slug={site.slug} letterCanLeave={mailLeaves()} />
-        </>
+        </div>
       )
     }
   }
@@ -587,6 +600,35 @@ function Featured({ site, courses }: { site: PublicSite; courses: FeaturedCourse
         ))}
       </ul>
     </>
+  )
+}
+
+/**
+ * Availability as a badge (record 159 a): a green dot for free now, an
+ * amber dot for a day ahead. Never a sentence.
+ */
+function AvailabilityBadge({ c }: { c: { daysUntilFree: number; freeOn: string } }) {
+  const b = availabilityBadge(c, (d) => formatDay(d))
+  const now = b.tone === 'now'
+  return (
+    <span
+      data-bench-free={b.tone}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium tabular-nums ${
+        now ? 'border-etyme-verified/30 bg-etyme-verified-wash text-etyme-verified' : 'border-etyme-attention-line bg-etyme-attention-wash text-etyme-attention'
+      }`}
+    >
+      <span aria-hidden className={`h-2 w-2 rounded-full ${now ? 'bg-etyme-verified' : 'bg-etyme-attention'}`} />
+      {b.label}
+    </span>
+  )
+}
+
+/** A skill as a badge on a bench card. */
+function SkillBadge({ children }: { children: ReactNode }) {
+  return (
+    <span data-skill-badge className="rounded-full border border-etyme-rule bg-etyme-raised px-2.5 py-0.5 text-[12px] text-etyme-ink">
+      {children}
+    </span>
   )
 }
 
