@@ -200,3 +200,27 @@ export const HIGHER_LEVEL_OUTCOMES: { level: 'Medium' | 'Complex'; line: string 
   { level: 'Complex', line: 'Explain where a model’s habits come from, and what it takes to run one' },
   { level: 'Complex', line: 'Test that a system of agents works, and keeps working week after week' },
 ]
+
+/**
+ * Pure. The answer a track page's email box records, since the track was
+ * already chosen (decision 158, item 2). The inverse of `trackKeyFor`; the
+ * Entry Level box records a Fresher, because a recruiter who came by the
+ * door already answered there.
+ */
+export function doorAnswerForTrack(trackKey: string): { who: DoorLabel; inIT: boolean } | null {
+  if (trackKey === IT_TRACK_KEY) return { who: 'Worker', inIT: true }
+  if (trackKey === 'non-it') return { who: 'Worker', inIT: false }
+  if (trackKey === 'entry') return { who: 'Fresher', inIT: false }
+  if (trackKey === 'kids') return { who: 'Kid', inIT: false }
+  return null
+}
+
+/** The words of the email box that starts a track (decision 158, item 2). */
+export const START_WORDS = {
+  heading: 'Start with your email',
+  lead: 'Your email starts the course here and keeps your place in it.',
+  send: 'Start the first lesson',
+  continue: 'Continue where you left off',
+  /** Read from the record: `left` free places of 100. */
+  placesLeft: (left: number) => `${left} of the 100 free places are still open.`,
+} as const

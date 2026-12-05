@@ -12,6 +12,7 @@ vi.mock('@/lib/senders', () => ({
 import { POST } from '@/app/api/market/course-door/route'
 import { GET as unsubGet, POST as unsubPost } from '@/app/api/market/course-door/unsubscribe/route'
 import { unsubscribeToken } from '@/lib/public-site/course-door'
+import { packOnRecord } from '@/lib/notify/learner-sequence'
 
 /**
  * The free course door's lead capture, through the real routes on the
@@ -28,6 +29,13 @@ const ledger = async (action: string, leadId: string) =>
 beforeAll(async () => {
   await freshWorld()
   process.env.NEXTAUTH_SECRET = 'door-test-secret'
+  // The confirmation leaves only once the learner letters are approved as a
+  // pack (record 151, decision 158). One seeded supplier stands in as the
+  // course firm, and its Owner's approval is on the record.
+  const firm = await prisma.company.update({ where: { slug: 'world-tecwyn' }, data: { slug: 'tapin' }, select: { id: true } })
+  await prisma.automationLog.create({
+    data: { companyId: firm.id, action: 'LEARNER_PACK_APPROVED', summary: 's', reason: 'r', payload: { fingerprint: packOnRecord().fingerprint }, reversible: false },
+  })
 })
 beforeEach(() => {
   sent.length = 0

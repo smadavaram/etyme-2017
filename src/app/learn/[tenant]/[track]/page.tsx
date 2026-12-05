@@ -3,6 +3,13 @@ import { notFound } from 'next/navigation'
 import { trackOf, lessonsOf, VERSION } from '@/lib/training/courses/index'
 import { FIRST_LEVEL_HEADING, HIGHER_LEVELS_HEADING, HIGHER_GOOD_AT } from '@/lib/training/courses/outcomes'
 import { OPENING_CARDS, NOT_LIVE_YET, trackIsOpen } from '@/lib/training/courses/opening'
+import { cookies } from 'next/headers'
+import { LEARNER_COOKIE, freePlaces } from '@/lib/public-site/course-door'
+import { learnerFrom, learnersSoFar } from '@/lib/public-site/course-door-read'
+import { StartTrack } from '../../_components/start-track'
+
+/** Who holds a place is read on every visit. */
+export const dynamic = 'force-dynamic'
 
 /** A track's own page: what you will be good at, and the first lesson. */
 export default async function TrackPage({ params }: { params: Promise<{ tenant: string; track: string }> }) {
@@ -19,7 +26,11 @@ export default async function TrackPage({ params }: { params: Promise<{ tenant: 
       </section>
     )
   }
-  const first = lessonsOf(t)[0]
+  const lessons = lessonsOf(t)
+  const first = lessons[0]
+  // Starting asks for an email first (decision 158): a browser that holds a place goes straight on.
+  const holder = !!(await learnerFrom((await cookies()).get(LEARNER_COOKIE)?.value))
+  const places = freePlaces(await learnersSoFar())
   return (
     <section>
       <p className="text-sm tabular-nums text-etyme-muted">{VERSION}</p>
@@ -28,7 +39,12 @@ export default async function TrackPage({ params }: { params: Promise<{ tenant: 
       <ul className="list-disc pl-5 space-y-1">{t.goodAt.map((g) => <li key={g}>{g}</li>)}</ul>
       <h2 className="text-lg font-semibold mt-4 mb-2" data-higher-levels>{HIGHER_LEVELS_HEADING}</h2>
       <ul className="list-disc pl-5 space-y-1">{HIGHER_GOOD_AT.map((o) => <li key={o.line}>{o.line}</li>)}</ul>
-      {first && <div data-grid-cta="" className={CTA_ROW}><a className="learn-run inline-block" href={`/learn/${tenant}/${t.key}/${first.lesson.key}`}>Start the first lesson</a></div>}
+      {first && (
+        <div data-grid-cta="" className={CTA_ROW}>
+          <StartTrack tenant={tenant} track={t.key} lessonKeys={lessons.map((l) => l.lesson.key)} holder={holder}
+            placesLeft={places.left} kid={t.key === 'kids'} />
+        </div>
+      )}
     </section>
   )
 }

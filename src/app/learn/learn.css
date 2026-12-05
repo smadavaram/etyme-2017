@@ -32,3 +32,11 @@
 .learn-flow-step { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--raised); opacity: 0.35; transition: opacity 200ms ease-out, border-color 200ms ease-out; }
 .learn-flow-step.is-lit { opacity: 1; border-color: #4F6F52; }
 @media (prefers-reduced-motion: reduce) { .learn-flow-step { transition: none; } }
+/* The email box that starts a track (decision 158): on the grid line (Item 0), full width on a phone, never wider than a reading column. */
+.learn-start { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 520px; border-top: 1px solid var(--learn-rule); padding-top: 20px; }
+.learn-input { width: 100%; min-height: 44px; border: 1px solid var(--learn-rule); border-radius: 8px; padding: 8px 12px; background: var(--raised); font: inherit; }
+.learn-check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+.learn-check input { margin-top: 4px; min-width: 18px; min-height: 18px; }
+.learn-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.learn-start .learn-run { min-height: 44px; align-self: flex-start; }
+.learn-band { border-bottom: 1px solid var(--learn-rule); background: var(--surface); }
