@@ -4,6 +4,7 @@ import { readJson } from '@/lib/read-response'
 import { Lbl, Panel, LoadingState, ErrorState } from '@/components/ui'
 
 import { useEffect, useState, useCallback } from 'react'
+import { ShowOnPagePanel } from './show-on-page-panel'
 import type { EducationShown } from '@/lib/consultant-portfolio/education'
 
 /**
@@ -428,6 +429,8 @@ export default function MyPagePage() {
             )}
           </Panel>
         )}
+
+        <ShowOnPagePanel />
       </div>
     </div>
   )

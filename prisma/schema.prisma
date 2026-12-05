@@ -2733,6 +2733,9 @@ model ConsultantProfile {
   personId               String    @unique
   person                 Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
   headline               String?
+  /// Her own photo, as an https address she gave on her own page
+  /// (record 158). Shown on a firm's page only with showPhotoOnPageAt.
+  photoUrl               String?
   skills                 String[]
   location               String?
   /// The country the person works from, ISO 3166 alpha-2 ("US", "IN").
@@ -2932,6 +2935,14 @@ model BenchListing {
   /// Off by default, because it reaches strangers; only the person turns
   /// it on, from their own page or the invitation (`lib/match-pool`).
   showInMatches Boolean @default(false)
+
+  /// Her yes to her name on THIS firm's public page (record 158, "Also
+  /// ruled"; record 151). Null is no: the default, and what withdrawing
+  /// writes back. Only she sets it, from her own page
+  /// (`/api/me/show-on-page`); every change is a BENCH_CONSENT_* row.
+  showNameOnPageAt  DateTime?
+  /// Her separate yes to her photo on THIS firm's public page. Null is no.
+  showPhotoOnPageAt DateTime?
 
   /// How long the person chose to stay on this bench, in days: 5 · 7 ·
   /// 15 · 25 · 50 · 60 · 500. Null is "until I cancel", the default.
