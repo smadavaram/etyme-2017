@@ -54,3 +54,17 @@ window, after a green full release check and Pax's word.
   and a real "unpublished" event type replaces the settings-change row.
 - The record 157 deploy is not authorised: branch only, waiting on Pax's
   Reliability Test and Sharath's word, and it needs its own cut from live.
+
+## Rulings on the open choices (Pax, 2026-12-05)
+
+- A job taken off the page keeps its dated feed line without the job name;
+  the line is never removed, and the ledger history stays.
+- No email wall in front of every lesson; capture stays at track start.
+- Past 100, no recognition that would reveal which addresses already
+  started; the plain places-taken message stays.
+- The place-100 race is closed: an atomic claim so two starts at the same
+  moment cannot both take the last free place, covered by a test.
+- The 158 deploy is cut from what is live (production 2ce8070). The decision
+  155 pricing change and course reviews do not ride; a conversion /learnai
+  piece rides only where 158 directly depends on it, each listed for Pax's
+  ruling before any deploy.
