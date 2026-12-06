@@ -556,6 +556,9 @@ Full text → 40, 11, 56, 68, 72.
 - **LearnAI is a free, complete course** (Sharath, 2026-12-06 → 168): any tenant
   assigns it; learners sign in; text-first workbooks made from the videos he
   shares; projects scored with a pass mark, agents draft the grade, a person confirms.
+- **The founder course is an engine** (Pax, 2026-12-06 → 171): "Start Your AI
+  Agency Tonight", free; seven workbook sections write to her record and set up
+  her portal on her yes; no invented number, no promised income; setup never blocked.
 - **Plugin sites live on subdomains** (→ 137); the door stays
   etyme.com/learnai and carries the session.
 - **Basic outreach is core, advanced outreach is a plugin** (→ 135):
