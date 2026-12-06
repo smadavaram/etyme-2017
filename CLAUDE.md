@@ -1623,4 +1623,5 @@ knowledge about the business lives in `.claude/context/etyme-business.md`
 
 When the owner corrects you, add the lesson here as one line so it is not repeated.
 
-- (none yet)
+- Every new page or template starts from the newest design the owner approved
+  (now the prototype sales page, decision 162), never from an older live page.
