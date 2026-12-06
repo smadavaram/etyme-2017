@@ -58,3 +58,14 @@ Settled scope, Sharath, 2026-12-05, relayed by Pax, Architect.
 ## Design (Sharath, 2026-12-06)
 
 "Even those subdomain templates should look our template page." All six layouts are drawn in the approved sales page's design (record 162): its type scale, hero, record card, in-page bar, cards, close band and footer (`src/app/site/[slug]/layouts.css`). The tenant's colors, fonts, logo and name stand in for Etyme's; without an approved look the page is neutral ink, never Etyme's violet.
+
+## Amendment — Sharath, 2026-12-06
+
+> "By the way subdomain templates have no requirement for Etyme brand works
+> - they can have any branding and color they want"
+
+| Rule | Now |
+|---|---|
+| Etyme's brand on a tenant site | Not required. The tenant's branding only. |
+| Colors | Any color the tenant chooses. Contrast still warns, never changes it. |
+| The design from the prototype | Layout and craft only (spacing, type scale, sections), never Etyme's colors or logo. |

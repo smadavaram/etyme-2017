@@ -547,6 +547,7 @@ Full text → 40, 11, 56, 68, 72.
 - **A tenant's home page is one of six layouts** (Sharath, 2026-12-05 →
   164): pages (default), profile feed, ranked list, timeline, marketplace,
   job board; one record, its own branding, never a clone; Pax accepts each.
+  Etyme's brand is not required on them: any branding and color the tenant wants.
 - **Plugin sites live on subdomains** (→ 137); the door stays
   etyme.com/learnai and carries the session.
 - **Basic outreach is core, advanced outreach is a plugin** (→ 135):
