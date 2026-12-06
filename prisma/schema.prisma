@@ -13024,6 +13024,101 @@ model AffiliatePayoutItem {
   @@index([affiliateId])
 }
 
+// ── Pricing, the complete flow (decision 169) ───────────────────────────
+//
+// Seats, the 2% + 2% flow charge and prepaid credits, each issued as a
+// payment link (no card on file), paid into a ledgered receipt. Money
+// moves only where a person switched that charge type live. Plain ids, no
+// relations, as the affiliate ledger is: a charge outlives any seat.
+
+enum BillingChargeKind {
+  SEATS
+  CREDIT_PACK
+  FLOW_BUYER
+  FLOW_SELLER
+}
+
+enum BillingChargeStatus {
+  /// No payment key is set: recorded, never shown as payable.
+  NOT_LIVE
+  /// The key is set but a person has not switched this charge type live.
+  AWAITING_APPROVAL
+  LINK_ISSUED
+  PAID
+  VOID
+}
+
+/// One charge to one firm, issued as one payment link.
+model BillingCharge {
+  id                String              @id @default(cuid())
+  tenantCompanyId   String
+  kind              BillingChargeKind
+  amountCents       Int
+  currency          String              @default("USD")
+  periodStart       DateTime?
+  periodEnd         DateTime?
+  seatCount         Int?
+  /// The settled amount a flow charge is taken on, and its rate in basis points.
+  basisCents        Int?
+  rateBp            Int?
+  /// What the charge is for, once: a seat month, a pack purchase, a settlement side.
+  sourceKey         String              @unique
+  status            BillingChargeStatus @default(NOT_LIVE)
+  linkId            String?
+  linkUrl           String?
+  issuedAt          DateTime?
+  paidAt            DateTime?
+  receiptRef        String?
+  createdByPersonId String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([tenantCompanyId, createdAt])
+  @@index([status])
+}
+
+enum CreditEntryKind {
+  PURCHASE
+  PACKAGE
+  DRAW
+}
+
+/// The prepaid credit balance, as entries: a purchase adds, an agent action draws.
+model CreditLedgerEntry {
+  id              String          @id @default(cuid())
+  tenantCompanyId String
+  kind            CreditEntryKind
+  /// Positive for a purchase or package, negative for a draw, in cents.
+  cents           Int
+  /// The model that served the action a draw paid for.
+  servingModel    String?
+  skillKey        String?
+  agentRunId      String?
+  chargeId        String?
+  sourceKey       String          @unique
+  createdAt       DateTime        @default(now())
+
+  @@index([tenantCompanyId, createdAt])
+}
+
+/// A person's switch, per charge type: off by default, so no money moves until it is on.
+model ChargeTypeSwitch {
+  id            String            @id @default(cuid())
+  kind          BillingChargeKind @unique
+  live          Boolean           @default(false)
+  setByPersonId String?
+  setAt         DateTime?
+  reason        String?
+}
+
+/// Each payment provider event, once: a repeat is a no-op.
+model PaymentWebhookEvent {
+  id         String   @id
+  type       String
+  chargeId   String?
+  receivedAt DateTime @default(now())
+}
+
 // ---------------------------------------------------------------------------
 // Advanced outreach remainder (2026-11-28): the outcome series, Track B data,
 // the recruiter attestation and the publish layer. Learning mode: nothing here

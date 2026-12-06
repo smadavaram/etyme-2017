@@ -144,6 +144,8 @@ export const DELETE_ORDER = [
   'Affiliate', 'AffiliateAttribution', 'AffiliateAttributionCorrection', 'SubscriptionReceipt', 'SubscriptionReceiptReversal', 'AffiliateCommissionEntry', 'AffiliateStatement', 'AffiliatePayoutBatch', 'AffiliatePayoutItem',
   // The recruiter's attestation and the Track B meter (2026-11-28): append-only, kept the same way.
   'AffiliateAttestation', 'CreatorMeterEvent',
+  // Pricing, the complete flow (decision 169): charges, credits, the live switches and payment events, kept the same way.
+  'BillingCharge', 'CreditLedgerEntry', 'ChargeTypeSwitch', 'PaymentWebhookEvent',
   // Layer 9 (record 87): a line's message names the run, the receipt, its
   // line and the payer; the payer's coding settings name the payer.
   'BillFeedMessage', 'CompanyCoding',
@@ -226,7 +228,7 @@ export const DELETE_ORDER = [
  * stops here. A demo row that points at one of them is not a thread to
  * the real world: deleting the demo row takes nothing real away.
  */
-export const KEPT = ['JobRun', 'Incident', 'MarketingLead', 'SecurityEvent', 'Affiliate', 'AffiliateAttribution', 'AffiliateAttributionCorrection', 'SubscriptionReceipt', 'SubscriptionReceiptReversal', 'AffiliateCommissionEntry', 'AffiliateStatement', 'AffiliatePayoutBatch', 'AffiliatePayoutItem', 'AffiliateAttestation', 'CreatorMeterEvent'] as const
+export const KEPT = ['JobRun', 'Incident', 'MarketingLead', 'SecurityEvent', 'Affiliate', 'AffiliateAttribution', 'AffiliateAttributionCorrection', 'SubscriptionReceipt', 'SubscriptionReceiptReversal', 'AffiliateCommissionEntry', 'AffiliateStatement', 'AffiliatePayoutBatch', 'AffiliatePayoutItem', 'AffiliateAttestation', 'CreatorMeterEvent', 'BillingCharge', 'CreditLedgerEntry', 'ChargeTypeSwitch', 'PaymentWebhookEvent'] as const
 
 /**
  * Parents with no owner of their own, deleted once the demo world was
@@ -287,6 +289,15 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'AffiliatePayoutItem.batchId': { as: 'RECORD' },
   'AffiliatePayoutItem.affiliateId': { as: 'RECORD' },
   'AffiliatePayoutItem.statementId': { as: 'RECORD' },
+  // Pricing (decision 169): money history, kept whatever it names.
+  'BillingCharge.tenantCompanyId': { as: 'RECORD' },
+  'BillingCharge.linkId': { as: 'RECORD' },
+  'BillingCharge.createdByPersonId': { as: 'RECORD' },
+  'CreditLedgerEntry.tenantCompanyId': { as: 'RECORD' },
+  'CreditLedgerEntry.agentRunId': { as: 'RECORD' },
+  'CreditLedgerEntry.chargeId': { as: 'RECORD' },
+  'ChargeTypeSwitch.setByPersonId': { as: 'RECORD' },
+  'PaymentWebhookEvent.chargeId': { as: 'RECORD' },
   // The twin's ledger is history: who acted and about what, kept as it was.
   // The actor is a person's id or the twin's kind, so it is no row's key.
   'RecordAction.recordId': { as: 'RECORD' },
