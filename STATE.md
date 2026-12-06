@@ -2,14 +2,14 @@
 
 ## NOW — 2026-12-06 (read this first; older sections below are history)
 
-**Production:** `1ca6c24` (cut `fc057f99a`): the combined ship plus the prototype home page (162), Dec 6.
+**Production:** `8b76679` (cut `0b2c8f140`): LearnAI complete course (168) on top of the prototype home page, Dec 6.
 
 | In flight | Where | Gate |
 |---|---|---|
 | Home page in the prototype layout (162) | LIVE 1ca6c24 | Pax's visual pass |
 | Tenant pages: agency-first skins + AI edits on the firm's own key (164, 167) | branch only; docs/screens/agency-skins/ | Pax's visual pass, then deploy |
 | LearnAI step 1 (content fixes): done on branch | docs/screens/learnai-step1/ | Pax's review; 1-2-4 line from the tester |
-| LearnAI complete course (168): steps 1–3 done on branch (content fixes; course page; sign-in, submit, agent draft, staff confirm) | docs/screens/learnai-step3/ | Pax's review; deploy on Pax's word |
+| LearnAI complete course (168) | LIVE 8b76679 | A signed-in read of the new table |
 | Business course from one video (queued) | docs/learnai/video-sources.md | After AI from Zero is complete; needs the transcript |
 | About page with the mission (165) | prototype: claude.ai/artifact/Npuxf5umAH4rkAeCSGgv3e | Sharath's yes, then build |
 

@@ -73,3 +73,18 @@ Enrollments completed before this rule stay completed: nothing earned is taken b
 | The 3-hour headline | "AI from Zero in 3 Hours" = Beginner + Intermediate (164–177 min per track, computed). Advanced shows apart as "Advanced: after the 3 hours" on the course page and in the certificate wording. The headline is unchanged. |
 | AI edits on Etyme's AI (fallback) | Kept where the firm enabled it, and only on purchased, prepaid credits, metered on the ledger with the serving model recorded. Never free or unmetered. A firm's own key runs on its own key. |
 | "Free, no sign-in" | Fixed: the public listing and trailer stay public; sign-in is for tracked completion and certificates. A guard test fails on any "no sign-in" course claim. |
+
+## Deploy — 2026-12-06 (Sharath's launch word, deploy-when-green)
+
+| Item | Value |
+|---|---|
+| Cut | `cut-learnai` 0b2c8f140, from production cut fc057f99a |
+| In | step 1 (7aa8cda91), step 2 (93a1f7640), schema (d6a21f016, +82 lines, 0 removed), step 3 (b3abde4eb), 3-hour split + sign-in line (edcdc3869), release fixes (0b2c8f140) |
+| Out | subdomain layouts and agency skins (164/167), one-login (161), usage (160), lane tagging |
+| Adapted | Step 3's sign-in return lived in the reverted one-login module; in the cut it is `src/lib/learn-return.ts` (lesson → `/login?next=` → back to the lesson, else `/setup`) |
+| Release check | type check pass · unit 21,396/21,396 · integration 5,320/5,320 · build pass |
+| Gates | no Ruby · brand kit · code identical · 0 schema lines removed |
+| Production | 1ca6c24 → 8b76679 |
+| Smoke | every page 200; the 5 doors never built 404; inbound email 404 |
+| Retest, twice, 1440 + 390, signed out | /learnai public, no "no sign-in" · course page public, "AI from Zero in 3 Hours · levels 1–2 · about 2 h 50 min" + "Advanced: after the 3 hours · about 1 h 51 min", 56 lesson lengths · lesson URL → `/login?next=/learn/…` · home page hero and LearnAI headline unchanged — all pass |
+| New table read | No signed-out route reads ProjectSubmission (every reader needs a seat); the build's additive schema sync succeeded. A signed-in read is still owed. |
