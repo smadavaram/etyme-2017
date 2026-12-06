@@ -102,10 +102,10 @@ Full text → 03, 11, 36, 37, 59, 62, 63.
   not the motivation. **Tenure is the moat, never the wedge**: keep the
   tenure ledger correct and do not lead with it. What the wedge is, is not
   decided. A buyer says it; no agent derives it.
-- **The problem statement** (Sharath, 2026-12-06 → 165): contractor work runs
-  on spreadsheets and email; Etyme is the one record the whole chain shares,
-  with an agent doing the work on it. Internal text; "AI-first" stays off
-  public pages.
+- **The mission** (Sharath, 2026-12-06 → 165): "Contractor work runs on
+  spreadsheets and email, so no one agrees on what is true. Etyme is the one
+  record the whole chain shares, with an agent doing the work on it." The
+  longer problem statement is internal; "AI-first" stays off public pages.
 - **Never lead with AI.** Ask Etyme is met in use, never sold. A
   tenant's own storefront may open on its Ask box when it picks that
   template (→ 79).

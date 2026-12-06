@@ -42,7 +42,10 @@ is the compliance trail**: the proof that survives an audit.
 Etyme takes contingent work **from spreadsheets and email, to one record
 that works.**
 
-## One line
+## The mission
+
+Sharath, 2026-12-06: "This should be our mission." The one line below is
+Etyme's mission.
 
 *Contractor work runs on spreadsheets and email, so no one agrees on what
 is true. Etyme is the one record the whole chain shares, with an agent
