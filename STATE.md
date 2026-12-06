@@ -9,7 +9,7 @@
 | Home page in the prototype layout (162) | LIVE 1ca6c24 | Pax's visual pass |
 | Tenant pages: beautiful, any branding, AI editor (167) | branch only | Pax accepts each layout pair |
 | LearnAI step 1 (content fixes): done on branch | docs/screens/learnai-step1/ | Pax's review; 1-2-4 line from the tester |
-| LearnAI complete course (168): gap map done, answers in | docs/learnai/gap-map-2026-12-06.md | Pax's build order |
+| LearnAI complete course (168): steps 1–2 done on branch (content fixes; course page with lesson lengths) | docs/learnai/gap-map-2026-12-06.md | Step 3 (grading + sign-in) next; deploy on Pax's word |
 | Business course from one video (queued) | docs/learnai/video-sources.md | After AI from Zero is complete; needs the transcript |
 | About page with the mission (165) | prototype: claude.ai/artifact/Npuxf5umAH4rkAeCSGgv3e | Sharath's yes, then build |
 

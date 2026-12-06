@@ -9,6 +9,7 @@ import { learnerFrom, learnersSoFar } from '@/lib/public-site/course-door-read'
 import { StartTrack } from '../../_components/start-track'
 import { TrackProgress } from '../../_components/track-progress'
 import { lookOf } from '@/lib/training/courses/lesson-ui'
+import { Curriculum } from '../../_components/curriculum'
 
 /** Who holds a place is read on every visit. */
 export const dynamic = 'force-dynamic'
@@ -48,6 +49,7 @@ export default async function TrackPage({ params }: { params: Promise<{ tenant: 
             placesLeft={places.left} kid={t.key === 'kids'} />
         </div>
       )}
+      <Curriculum tenant={tenant} track={t} />
     </section>
   )
 }
