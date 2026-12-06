@@ -35,9 +35,9 @@ describe('a tenant saves its template and branding, and the Owner’s yes is tie
     await prisma.context.create({ data: { personId: c.id, type: 'CONSULTANT' } })
   }, 240_000)
 
-  it('a new firm starts on the Ask first template with no branding stored', async () => {
+  it('a new firm starts on the Pages layout (record 164) with no branding stored', async () => {
     const c = await row()
-    expect(c.siteTemplate).toBe('ASK_FIRST')
+    expect(c.siteTemplate).toBe('STATIC')
     expect(c.sitePrimaryColor).toBeNull()
     expect(c.sitePages).toBeNull()
   })
@@ -45,9 +45,9 @@ describe('a tenant saves its template and branding, and the Owner’s yes is tie
   it('an Admin can read the site settings but cannot save them', async () => {
     as(ADMIN)
     expect((await json(await readSite(req('GET', '/api/settings/site-branding')))).body.data.canSet).toBe(false)
-    const r = await save(ADMIN, { template: 'FEED' })
+    const r = await save(ADMIN, { template: 'PROFILE_FEED' })
     expect(r.status).toBe(403)
-    expect((await row()).siteTemplate).toBe('ASK_FIRST')
+    expect((await row()).siteTemplate).toBe('STATIC')
   })
 
   it('a colour that is not six hex digits is refused in a sentence and nothing is saved', async () => {
@@ -57,7 +57,7 @@ describe('a tenant saves its template and branding, and the Owner’s yes is tie
     expect((await row()).sitePrimaryColor).toBeNull()
   })
 
-  it('a template that is not one of the three is refused', async () => {
+  it('a template that is not one of the six layouts is refused', async () => {
     expect((await save(OWNER, { template: 'GRID' })).status).toBe(422)
   })
 
@@ -77,7 +77,7 @@ describe('a tenant saves its template and branding, and the Owner’s yes is tie
   })
 
   it('switching the template keeps the branding and keeps the yes', async () => {
-    const r = await save(OWNER, { template: 'BOARD' })
+    const r = await save(OWNER, { template: 'JOB_BOARD' })
     expect(r.status).toBe(200)
     expect(r.body.data.approvalCleared).toBe(false)
     expect((await row()).siteBrandingApprovedAt).toBeInstanceOf(Date)

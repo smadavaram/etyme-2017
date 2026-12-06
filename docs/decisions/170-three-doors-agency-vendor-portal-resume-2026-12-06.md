@@ -56,3 +56,20 @@ under the same rules, on the one record.
 - A worker's page has no colors of her own yet: it draws in neutral graphite
   with her own photo.
 - Branding in the screenshots is local sample branding.
+
+
+## Deploy — 2026-12-06 (Pax's word, Sunday window)
+
+| Item | Value |
+|---|---|
+| Cut | cut-doors 364160b95 on 0b2c8f140 (production 8b76679) |
+| Production | 8b76679 → cc86ecf |
+| In | 164 layouts + screenshots, 167 tenant pages + AI editor, agency skins (BYOK-only edits), three doors (170) |
+| Out | pricing (169), founder course (171), one-login (161), usage page (160), lane tagging |
+| Cut around | one-login brand file (161) dropped; lane tagging left out of the skills and evals registries; the usage-page assertion dropped from the AI-edit test (160 not shipped) |
+| Release check | type check pass · unit 21,439/21,439 · integration 5,327/5,327 · build pass (first run: 1 tsc + 1 unit + 3 integration fails, fixed: tests updated to 164's layouts, posture 131 of 523) |
+| Gates | no Ruby · brand kit · file lists and content identical · 1 schema line changed in place (siteTemplate default ASK_FIRST → STATIC), no column removed |
+| Retest, twice, 1440 + 390, signed out | tapin and the second live tenant: 200 on their stored layout (ASK_FIRST, grandfathered), no "Runs on Etyme", no sideways scroll · /site/tapin 200 · /portal/tapin 200 · Settings asks for sign-in · the AI editor route answers 401 signed out |
+| Verify (production, --commit) | 53 pass; pricing check 4 fail as expected (169 not shipped); 2 skip (no live site on a new skin yet) |
+| Not proven | a signed-in look at the layout picker, branding and AI editor needs a person; no worker resume page is published, so /c has nothing to show |
+| Screenshots | docs/screens/ship-doors-2026-12-06/ (tapin, site-tapin, portal-tapin; the second live tenant's kept out of the repo) |

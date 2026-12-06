@@ -2,7 +2,7 @@
 
 ## NOW — 2026-12-06 (read this first; older sections below are history)
 
-**Production:** `8b76679` (cut `0b2c8f140`): LearnAI complete course (168) on top of the prototype home page, Dec 6.
+**Production:** `cc86ecf` (cut `364160b95`): LearnAI, tenant layouts + agency skins, AI site editor, three doors. Dec 6.
 
 | In flight | Where | Gate |
 |---|---|---|
