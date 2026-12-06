@@ -26,6 +26,6 @@ Answers to the gap map's open questions (docs/learnai/gap-map-2026-12-06.md).
 | Rule | Effect |
 |---|---|
 | Sign-in required | /learnai stays a public trailer; lessons, progress and certificates need an account |
-| Video to workbook | Each video's ideas are rewritten as Etyme's own lessons (try-it, exercise, quiz), in Etyme's examples; never a copy of the speaker's words, and the source is credited |
+| Video to workbook | Each video's ideas are rewritten as Etyme's own lessons (try-it, exercise, quiz), in Etyme's examples; never a copy of the speaker's words, examples or structure. No credit to the video (Sharath, 2026-12-06: "Never credit video at this point") |
 | Agent grades | Draft only; the certificate waits for a person's confirm (agents never decide about a person) |
 | Assignment | A tenant assigns the course to people and teams; it stays free (155, 133) |
