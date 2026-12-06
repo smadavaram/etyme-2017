@@ -2756,6 +2756,12 @@ model ConsultantProfile {
   /// Her own photo, as an https address she gave on her own page
   /// (record 158). Shown on a firm's page only with showPhotoOnPageAt.
   photoUrl               String?
+  /// Decision 170, the resume portal: each section of her own page is shown
+  /// only while she said yes to it, stamped with the day. Null is private,
+  /// and private is the default.
+  showSkillsAt           DateTime?
+  showCompletionsAt      DateTime?
+  showPlacementsAt       DateTime?
   skills                 String[]
   location               String?
   /// The country the person works from, ISO 3166 alpha-2 ("US", "IN").
@@ -12194,6 +12200,10 @@ model Pod {
   sprintWeeks      Int?
   currency         String    @default("USD")
   archivedAt       DateTime?
+  /// Decision 170: the firm's yes to list this team on its public page
+  /// (name, what it does, the skills its roles need, open seats; never a
+  /// member's name or a rate). Null is not listed.
+  publicListedAt   DateTime?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
