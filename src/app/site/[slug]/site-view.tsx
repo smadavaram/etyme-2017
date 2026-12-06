@@ -14,6 +14,7 @@ import { Ask } from '../ask'
 import type { FeaturedCourse } from '@/lib/public-site/door-proof'
 import { LearnDoor } from '@/app/learn/_components/learn-door'
 import { CONTAINER, SECTION_Y, TYPE } from '@/lib/public-site/grid'
+import { LAYOUT_FRAMES } from './layouts'
 
 /**
  * A company's public page, drawn by the one engine (record 111).
@@ -410,7 +411,8 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
     }
   }
 
-  if (site.contact) out.contact = <Contact site={site} contact={site.contact} />
+  // The Owner may hide the contact block (record 164). Hiding takes the block away and nothing else.
+  if (site.contact && site.look.showContact) out.contact = <Contact site={site} contact={site.contact} />
   if (site.credentials.length > 0) out.credentials = <Credentials site={site} />
   return out
 }
@@ -444,6 +446,12 @@ export function SiteView({ site }: { site: PublicSite }) {
   const nodes = sectionsOf(site)
   const keys = orderFor(look.template, Object.keys(nodes) as SectionKey[])
   const style = styleOf(look)
+
+  // Record 164: the six layouts, each a frame over the same sections.
+  if (look.template in LAYOUT_FRAMES) {
+    const Frame = LAYOUT_FRAMES[look.template as keyof typeof LAYOUT_FRAMES]
+    return <Frame site={site} nodes={nodes} keys={keys} />
+  }
 
   return (
     <div className="min-h-screen bg-etyme-canvas" style={style.page} data-template={look.template}>
@@ -610,7 +618,7 @@ function Featured({ site, courses }: { site: PublicSite; courses: FeaturedCourse
  * Availability as a badge (record 159 a): a green dot for free now, an
  * amber dot for a day ahead. Never a sentence.
  */
-function AvailabilityBadge({ c }: { c: { daysUntilFree: number; freeOn: string } }) {
+export function AvailabilityBadge({ c }: { c: { daysUntilFree: number; freeOn: string } }) {
   const b = availabilityBadge(c, (d) => formatDay(d))
   const now = b.tone === 'now'
   return (
@@ -632,7 +640,7 @@ function benchCardHasIdentity(c: { name?: string | null; headline: string | null
 }
 
 /** A card's skills as badges, or the plain words that none were added. */
-function BenchSkills({ skills }: { skills: string[] }) {
+export function BenchSkills({ skills }: { skills: string[] }) {
   return skills.length > 0 ? (
     <div className="flex flex-wrap gap-1.5" data-bench-skills>
       {skills.slice(0, 6).map((sk) => (

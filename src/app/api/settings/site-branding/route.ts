@@ -4,8 +4,8 @@ import { prisma } from '@/lib/db'
 import { emit } from '@/lib/events'
 import { maySwitchPlugin, pluginsOfferedTo, notOfferedSays } from '@/lib/plugins'
 import {
-  SITE_TEMPLATES, SITE_TEMPLATE_NAMES, FONT_PAIRINGS, isSiteTemplate, checkBranding, checkPages, brandingChanged,
-  contrastWarnings, approvalHolds, type Branding, type SitePage,
+  SITE_LAYOUTS, SITE_LAYOUT_SAYS, SITE_TEMPLATE_NAMES, FONT_PAIRINGS, isOfferedLayout, checkBranding, checkPages, brandingChanged,
+  contrastWarnings, approvalHolds, brandingFromRow, brandingColumns, SITE_BRANDING_SELECT, type Branding, type BrandingRow, type SitePage,
 } from '@/lib/site-settings'
 
 /**
@@ -24,19 +24,22 @@ import {
  */
 
 const SELECT = {
-  siteTemplate: true, siteLogoRef: true, sitePrimaryColor: true, siteSecondaryColor: true, siteFontPairing: true, sitePages: true,
+  siteTemplate: true, ...SITE_BRANDING_SELECT, sitePages: true, siteTagline: true,
   siteBrandingApprovedAt: true, siteBrandingApprovedHash: true,
 } as const
 
-type Row = { siteTemplate: string; siteLogoRef: string | null; sitePrimaryColor: string | null; siteSecondaryColor: string | null; siteFontPairing: string | null; sitePages: unknown; siteBrandingApprovedAt: Date | null; siteBrandingApprovedHash: string | null }
+type Row = NonNullable<BrandingRow> & { siteTemplate: string; sitePages: unknown; siteTagline: string | null; siteBrandingApprovedAt: Date | null; siteBrandingApprovedHash: string | null }
 
-const brandingOf = (c: Row): Branding => ({ logoRef: c.siteLogoRef, primaryColor: c.sitePrimaryColor, secondaryColor: c.siteSecondaryColor, fontPairing: c.siteFontPairing })
+const brandingOf = (c: Row): Branding => brandingFromRow(c)
 
 function screen(c: Row) {
   const branding = brandingOf(c)
   return {
     template: c.siteTemplate,
-    templates: SITE_TEMPLATES.map((k) => ({ key: k, name: SITE_TEMPLATE_NAMES[k] })),
+    // Record 164: the six layouts on offer. A stored earlier template still reads, and is named, but is not offered again.
+    templateName: SITE_TEMPLATE_NAMES[c.siteTemplate as keyof typeof SITE_TEMPLATE_NAMES] ?? c.siteTemplate,
+    templates: SITE_LAYOUTS.map((k) => ({ key: k, name: SITE_TEMPLATE_NAMES[k], says: SITE_LAYOUT_SAYS[k] })),
+    tagline: c.siteTagline,
     branding,
     fontPairings: Object.entries(FONT_PAIRINGS).map(([key, name]) => ({ key, name })),
     contrastWarnings: contrastWarnings(branding),
@@ -75,8 +78,8 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: { code: 'NOT_OFFERED', message: notOfferedSays() } }, { status: 403 })
   }
   const companyId = caller.company!.id
-  const body = await request.json().catch(() => null) as { template?: unknown; branding?: unknown; pages?: unknown } | null
-  if (!body || (body.template === undefined && body.branding === undefined && body.pages === undefined)) {
+  const body = await request.json().catch(() => null) as { template?: unknown; branding?: unknown; pages?: unknown; tagline?: unknown } | null
+  if (!body || (body.template === undefined && body.branding === undefined && body.pages === undefined && body.tagline === undefined)) {
     return NextResponse.json({ error: { code: 'VALIDATION', message: 'Send a template, the branding or the pages to save.' } }, { status: 422 })
   }
   const before = await prisma.company.findUnique({ where: { id: companyId }, select: SELECT }) as Row | null
@@ -85,18 +88,15 @@ export async function PATCH(request: NextRequest) {
   const data: Record<string, unknown> = {}
   let approvalCleared = false
   if (body.template !== undefined) {
-    if (!isSiteTemplate(body.template)) {
-      return NextResponse.json({ error: { code: 'VALIDATION', message: `Pick a template: ${SITE_TEMPLATES.map((k) => SITE_TEMPLATE_NAMES[k]).join(', ')}.` } }, { status: 422 })
+    if (!isOfferedLayout(body.template)) {
+      return NextResponse.json({ error: { code: 'VALIDATION', message: `Pick a layout: ${SITE_LAYOUTS.map((k) => SITE_TEMPLATE_NAMES[k]).join(', ')}.` } }, { status: 422 })
     }
     data.siteTemplate = body.template
   }
   if (body.branding !== undefined) {
     const b = checkBranding(body.branding)
     if (!b.ok) return NextResponse.json({ error: { code: 'VALIDATION', message: b.says } }, { status: 422 })
-    data.siteLogoRef = b.value.logoRef
-    data.sitePrimaryColor = b.value.primaryColor
-    data.siteSecondaryColor = b.value.secondaryColor
-    data.siteFontPairing = b.value.fontPairing
+    Object.assign(data, brandingColumns(b.value))
     // A changed stored value clears the yes in the same write (record 111).
     if (brandingChanged(brandingOf(before), b.value) && (before.siteBrandingApprovedAt || before.siteBrandingApprovedHash)) {
       data.siteBrandingApprovedAt = null
@@ -105,13 +105,20 @@ export async function PATCH(request: NextRequest) {
       approvalCleared = true
     }
   }
+  // The tagline is the firm's own words under its name (record 164). Words, like the pages: not part of the yes.
+  if (body.tagline !== undefined) {
+    if (body.tagline !== null && (typeof body.tagline !== 'string' || body.tagline.trim().length > 140)) {
+      return NextResponse.json({ error: { code: 'VALIDATION', message: 'The tagline is up to 140 characters.' } }, { status: 422 })
+    }
+    data.siteTagline = typeof body.tagline === 'string' && body.tagline.trim() ? body.tagline.trim() : null
+  }
   if (body.pages !== undefined) {
     const p = checkPages(body.pages)
     if (!p.ok) return NextResponse.json({ error: { code: 'VALIDATION', message: p.says } }, { status: 422 })
     data.sitePages = p.value
   }
   const after = await prisma.company.update({ where: { id: companyId }, data, select: SELECT }) as Row
-  await emit({ type: 'site.settings_saved', companyId, subjectType: 'Company', subjectId: companyId, actorPersonId: by, payload: { template: body.template !== undefined, branding: body.branding !== undefined, pages: body.pages !== undefined, approvalCleared } })
+  await emit({ type: 'site.settings_saved', companyId, subjectType: 'Company', subjectId: companyId, actorPersonId: by, payload: { template: body.template !== undefined, branding: body.branding !== undefined, pages: body.pages !== undefined, tagline: body.tagline !== undefined, approvalCleared } })
   if (approvalCleared) await emit({ type: 'site.branding_withdrawn', companyId, subjectType: 'Company', subjectId: companyId, actorPersonId: by, payload: { because: 'a stored branding value changed' } })
   return NextResponse.json({
     data: {

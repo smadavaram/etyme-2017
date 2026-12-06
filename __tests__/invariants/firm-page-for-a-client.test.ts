@@ -164,7 +164,8 @@ describe('a bench firm’s page, read by a client', () => {
 
     const page = readFileSync(join(process.cwd(), 'src/app/site/[slug]/site-view.tsx'), 'utf8')
     expect(page).toContain('<Ask source="GENERATED_SITE" firm={{ slug: site.slug, name: site.name }} />')
-    expect(page).toMatch(/if \(site\.contact\) out\.contact = <Contact/)
+    // Record 164: the Owner may hide the block; otherwise it is drawn whenever the firm set a contact.
+    expect(page).toMatch(/if \(site\.contact && site\.look\.showContact\) out\.contact = <Contact/)
     // The date reads as a date, never the ISO string.
     expect(page).toContain('{formatDayLong(site.liveSince)}')
   })

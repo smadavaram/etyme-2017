@@ -1,4 +1,5 @@
 import { coursesShown } from '@/lib/training/courses-shown'
+import { SITE_BRANDING_SELECT } from '@/lib/site-settings'
 import { learnOpen } from '@/lib/training/learn-gate'
 import { readDoorLearn } from '@/lib/public-site/door-proof-read'
 import type { DoorLearn } from '@/lib/public-site/door-proof'
@@ -314,8 +315,7 @@ export async function publicSite(slug: string): Promise<PublicSite | null> {
       phone: true, accountsEmail: true,
       // The Owner's choice, same column `showsPeople` reads (decisions/92).
       showPeopleOnPage: true,
-      siteTemplate: true, siteLogoRef: true, sitePrimaryColor: true, siteSecondaryColor: true,
-      siteFontPairing: true, sitePages: true, siteBrandingApprovedAt: true, siteBrandingApprovedHash: true,
+      siteTemplate: true, ...SITE_BRANDING_SELECT, sitePages: true, siteBrandingApprovedAt: true, siteBrandingApprovedHash: true,
       peopleInCharge: { select: { duty: true, name: true, personId: true } },
       locations: {
         where: { isRemote: false },

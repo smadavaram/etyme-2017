@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/db'
 import { needsVerifiedOwnerAt } from '@/lib/owner-proof'
-import { approvalHolds } from '@/lib/site-settings'
+import { approvalHolds, brandingFromRow, SITE_BRANDING_SELECT } from '@/lib/site-settings'
 import { PLUGIN_REGISTRY, declOf, isOfferedTo, type PluginKey } from '@/lib/plugin-registry'
 
 /**
@@ -121,12 +121,12 @@ export function websiteChecklist(f: WebsiteFacts): { missing: { check: WebsiteCh
 /** Reads the three facts for a firm. */
 export async function websiteFacts(companyId: string): Promise<WebsiteFacts> {
   const [c, domain, pass] = await Promise.all([
-    prisma.company.findUnique({ where: { id: companyId }, select: { siteBrandingApprovedAt: true, siteBrandingApprovedHash: true, siteLogoRef: true, sitePrimaryColor: true, siteSecondaryColor: true, siteFontPairing: true, siteCompliancePassRequired: true } }),
+    prisma.company.findUnique({ where: { id: companyId }, select: { siteBrandingApprovedAt: true, siteBrandingApprovedHash: true, ...SITE_BRANDING_SELECT, siteCompliancePassRequired: true } }),
     prisma.customDomain.findFirst({ where: { companyId, isPrimary: true, state: 'VERIFIED' }, select: { id: true } }),
     prisma.siteCompliancePass.findFirst({ where: { companyId }, select: { id: true } }),
   ])
   // The yes counts only over the values stored now (record 111): a changed value clears it.
-  const holds = approvalHolds(c?.siteBrandingApprovedAt, c?.siteBrandingApprovedHash, { logoRef: c?.siteLogoRef ?? null, primaryColor: c?.sitePrimaryColor ?? null, secondaryColor: c?.siteSecondaryColor ?? null, fontPairing: c?.siteFontPairing ?? null })
+  const holds = approvalHolds(c?.siteBrandingApprovedAt, c?.siteBrandingApprovedHash, brandingFromRow(c))
   return { brandingApprovedAt: holds ? c!.siteBrandingApprovedAt : null, brandingApprovalStale: Boolean(c?.siteBrandingApprovedAt && c.siteBrandingApprovedHash) && !holds, domainVerified: Boolean(domain), compliancePassRequired: Boolean(c?.siteCompliancePassRequired), compliancePassRecorded: Boolean(pass) }
 }
 

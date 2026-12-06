@@ -8,14 +8,42 @@ import { createHash } from 'crypto'
  * Pure. The routes read and write; this file decides.
  */
 
-export const SITE_TEMPLATES = ['ASK_FIRST', 'FEED', 'BOARD'] as const
+export const SITE_TEMPLATES = ['ASK_FIRST', 'FEED', 'BOARD', 'STATIC', 'PROFILE_FEED', 'RANKED_FEED', 'TIMELINE_FEED', 'MARKETPLACE', 'JOB_BOARD'] as const
 export type SiteTemplateKey = (typeof SITE_TEMPLATES)[number]
 
-/** Plain names an Owner reads, never the machine key. */
+/**
+ * Record 164: the six layouts a tenant is offered, the default first. The
+ * three earlier templates still read for a tenant that stored one, and are
+ * not offered again.
+ */
+export const SITE_LAYOUTS = ['STATIC', 'PROFILE_FEED', 'RANKED_FEED', 'TIMELINE_FEED', 'MARKETPLACE', 'JOB_BOARD'] as const satisfies readonly SiteTemplateKey[]
+export const DEFAULT_SITE_TEMPLATE: SiteTemplateKey = 'STATIC'
+
+/** Plain names an Owner reads, never the machine key. A layout is named by its shape, never by another product. */
 export const SITE_TEMPLATE_NAMES: Record<SiteTemplateKey, string> = {
   ASK_FIRST: 'Ask first',
   FEED: 'Feed',
   BOARD: 'Board',
+  STATIC: 'Pages',
+  PROFILE_FEED: 'Profile feed',
+  RANKED_FEED: 'Ranked list',
+  TIMELINE_FEED: 'Timeline',
+  MARKETPLACE: 'Marketplace',
+  JOB_BOARD: 'Job board',
+}
+
+/** One line under each layout's name in the picker. */
+export const SITE_LAYOUT_SAYS: Record<(typeof SITE_LAYOUTS)[number], string> = {
+  STATIC: 'Your pages and sections, one after another.',
+  PROFILE_FEED: 'A cover, your profile, then updates as cards.',
+  RANKED_FEED: 'A dense numbered list, with a side column.',
+  TIMELINE_FEED: 'One narrow column of short updates.',
+  MARKETPLACE: 'Jobs and people as tiles in a grid.',
+  JOB_BOARD: 'Your open jobs first, grouped by area.',
+}
+
+export function isOfferedLayout(v: unknown): v is (typeof SITE_LAYOUTS)[number] {
+  return (SITE_LAYOUTS as readonly unknown[]).includes(v)
 }
 
 /** The font pairings on offer: a headline face and a body face. The list is the whole choice. */
@@ -26,14 +54,64 @@ export const FONT_PAIRINGS = {
 } as const
 export type FontPairingKey = keyof typeof FONT_PAIRINGS
 
+export type SocialLink = { label: string; url: string }
+
+/**
+ * The visual identity. Record 164 adds the display name, the cover, the
+ * favicon, whether the contact block shows, and social links; they are
+ * optional so a row stored before them reads unchanged. The secondary color
+ * is the accent. Branding never edits record content or the honesty lines.
+ */
 export type Branding = {
   logoRef: string | null
   primaryColor: string | null
   secondaryColor: string | null
   fontPairing: string | null
+  displayName?: string | null
+  coverRef?: string | null
+  faviconRef?: string | null
+  showContact?: boolean
+  socialLinks?: SocialLink[]
 }
 
 export const NO_BRANDING: Branding = { logoRef: null, primaryColor: null, secondaryColor: null, fontPairing: null }
+
+/** Every column the branding reads, for a `select`. One list, so every reader of the yes reads the same values. */
+export const SITE_BRANDING_SELECT = {
+  siteLogoRef: true, sitePrimaryColor: true, siteSecondaryColor: true, siteFontPairing: true,
+  siteDisplayName: true, siteCoverRef: true, siteFaviconRef: true, siteShowContact: true, siteSocialLinks: true,
+} as const
+
+export type BrandingRow = {
+  siteLogoRef?: string | null; sitePrimaryColor?: string | null; siteSecondaryColor?: string | null; siteFontPairing?: string | null
+  siteDisplayName?: string | null; siteCoverRef?: string | null; siteFaviconRef?: string | null; siteShowContact?: boolean | null; siteSocialLinks?: unknown
+} | null | undefined
+
+/** Pure: the branding a stored row carries. */
+export function brandingFromRow(c: BrandingRow): Branding {
+  return {
+    logoRef: c?.siteLogoRef ?? null, primaryColor: c?.sitePrimaryColor ?? null, secondaryColor: c?.siteSecondaryColor ?? null, fontPairing: c?.siteFontPairing ?? null,
+    displayName: c?.siteDisplayName ?? null, coverRef: c?.siteCoverRef ?? null, faviconRef: c?.siteFaviconRef ?? null,
+    showContact: c?.siteShowContact ?? true, socialLinks: socialOf(c?.siteSocialLinks),
+  }
+}
+
+function socialOf(v: unknown): SocialLink[] {
+  if (!Array.isArray(v)) return []
+  return v.flatMap((x) => {
+    const r = x as Record<string, unknown>
+    return typeof r?.label === 'string' && typeof r?.url === 'string' && /^https:\/\//i.test(r.url) ? [{ label: r.label, url: r.url }] : []
+  })
+}
+
+/** Pure: the columns a checked branding writes. */
+export function brandingColumns(b: Branding) {
+  return {
+    siteLogoRef: b.logoRef, sitePrimaryColor: b.primaryColor, siteSecondaryColor: b.secondaryColor, siteFontPairing: b.fontPairing,
+    siteDisplayName: b.displayName ?? null, siteCoverRef: b.coverRef ?? null, siteFaviconRef: b.faviconRef ?? null,
+    siteShowContact: b.showContact ?? true, siteSocialLinks: b.socialLinks ?? [],
+  }
+}
 
 export function isSiteTemplate(v: unknown): v is SiteTemplateKey {
   return (SITE_TEMPLATES as readonly unknown[]).includes(v)
@@ -47,14 +125,14 @@ function colorOf(v: unknown, label: string): { value: string | null; error?: str
   return { value: v.trim().toUpperCase() }
 }
 
-/** A logo is an https address or the id of a file already stored; nothing else is accepted. */
-function logoOf(v: unknown): { value: string | null; error?: string } {
+/** A logo (or a cover, or a favicon) is an https address or the id of a file already stored; nothing else is accepted. */
+function logoOf(v: unknown, what = 'logo'): { value: string | null; error?: string } {
   if (v == null || v === '') return { value: null }
-  if (typeof v !== 'string') return { value: null, error: 'The logo is an https address.' }
+  if (typeof v !== 'string') return { value: null, error: `The ${what} is an https address.` }
   const t = v.trim()
-  if (t.length > 500) return { value: null, error: 'The logo address is too long.' }
+  if (t.length > 500) return { value: null, error: `The ${what} address is too long.` }
   if (/^https:\/\/[^\s]+$/i.test(t) || /^[a-z0-9]{20,40}$/i.test(t)) return { value: t }
-  return { value: null, error: 'The logo is an https address.' }
+  return { value: null, error: `The ${what} is an https address.` }
 }
 
 /** Pure: the branding as typed, checked. Every field is optional; null is the neutral default. */
@@ -70,13 +148,39 @@ export function checkBranding(input: unknown): { ok: true; value: Branding } | {
     if (typeof i.fontPairing === 'string' && i.fontPairing in FONT_PAIRINGS) font = i.fontPairing
     else errors.push(`Pick a font pairing from the list: ${Object.values(FONT_PAIRINGS).join('; ')}.`)
   }
+  const cover = logoOf(i.coverRef, 'cover image')
+  const fav = logoOf(i.faviconRef, 'favicon')
+  for (const r of [cover, fav]) if (r.error) errors.push(r.error)
+  let displayName: string | null = null
+  if (i.displayName != null && i.displayName !== '') {
+    if (typeof i.displayName !== 'string' || i.displayName.trim().length > 80) errors.push('The display name is up to 80 characters.')
+    else displayName = i.displayName.trim()
+  }
+  const socialLinks: SocialLink[] = []
+  if (i.socialLinks != null) {
+    if (!Array.isArray(i.socialLinks) || i.socialLinks.length > 6) errors.push('Add at most six social links.')
+    else for (const l of i.socialLinks as Array<Record<string, unknown>>) {
+      const label = typeof l?.label === 'string' ? l.label.trim() : ''
+      const url = typeof l?.url === 'string' ? l.url.trim() : ''
+      if (!label && !url) continue
+      if (!label || label.length > 30) { errors.push('Each social link needs a label of up to 30 characters.'); break }
+      if (!/^https:\/\/[^\s]+$/i.test(url) || url.length > 500) { errors.push(`The link for ${label} is an https address.`); break }
+      socialLinks.push({ label, url })
+    }
+  }
+  const showContact = i.showContact === false ? false : true
   if (errors.length) return { ok: false, says: errors.join(' ') }
-  return { ok: true, value: { logoRef: logo.value, primaryColor: p.value, secondaryColor: s.value, fontPairing: font } }
+  return { ok: true, value: { logoRef: logo.value, primaryColor: p.value, secondaryColor: s.value, fontPairing: font, displayName, coverRef: cover.value, faviconRef: fav.value, showContact, socialLinks } }
 }
 
 /** Pure: the fingerprint the Owner's yes is tied to. Same values, same fingerprint; any change, a new one. */
 export function brandingFingerprint(b: Branding): string {
-  const norm = [b.logoRef ?? '', (b.primaryColor ?? '').toUpperCase(), (b.secondaryColor ?? '').toUpperCase(), b.fontPairing ?? ''].join('\u0001')
+  const parts = [b.logoRef ?? '', (b.primaryColor ?? '').toUpperCase(), (b.secondaryColor ?? '').toUpperCase(), b.fontPairing ?? '']
+  // Record 164's fields join the fingerprint only once one is set, so a yes
+  // given before they existed still covers the same four values.
+  const more = [b.displayName ?? '', b.coverRef ?? '', b.faviconRef ?? '', b.showContact === false ? 'hide-contact' : '', JSON.stringify(b.socialLinks ?? [])]
+  if (more.some((m, n) => (n === 4 ? m !== '[]' : m !== ''))) parts.push(...more)
+  const norm = parts.join('\u0001')
   return createHash('sha256').update(norm).digest('hex').slice(0, 32)
 }
 

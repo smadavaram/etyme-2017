@@ -1,4 +1,5 @@
 import { lookFor, type StoredSite } from '@/lib/public-site/site-look'
+import { SITE_BRANDING_SELECT } from '@/lib/site-settings'
 import { prisma } from '@/lib/db'
 import { isStaffAddress } from '@/lib/api-context'
 import { seatsToOffer, managersWherePastDate } from '@/app/api/me/seats-on-offer'
@@ -18,7 +19,7 @@ export function doorBrandOf(firm: (StoredSite & { name: string }) | null | undef
 }
 
 const LOOK = {
-  siteLogoRef: true, sitePrimaryColor: true, siteSecondaryColor: true, siteFontPairing: true,
+  ...SITE_BRANDING_SELECT,
   siteBrandingApprovedAt: true, siteBrandingApprovedHash: true,
 } as const
 

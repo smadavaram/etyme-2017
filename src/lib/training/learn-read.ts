@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db'
+import { SITE_BRANDING_SELECT } from '@/lib/site-settings'
 import { logAccess, recordRefusal } from '@/lib/access-log'
 import { lookFor, type SiteLook } from '@/lib/public-site/site-look'
 import { trackOf } from './courses/index'
@@ -19,7 +20,7 @@ export async function learnTenant(slug: string): Promise<LearnTenant | null> {
     where: { OR: [{ slug }, { subdomainAliases: { some: { subdomain: slug } } }, { customDomains: { some: { domain: slug, state: 'VERIFIED' } } }] },
     select: {
       id: true, name: true, slug: true, pluginsOn: true,
-      siteTemplate: true, siteLogoRef: true, sitePrimaryColor: true, siteSecondaryColor: true, siteFontPairing: true,
+      siteTemplate: true, ...SITE_BRANDING_SELECT,
       sitePages: true, siteBrandingApprovedAt: true, siteBrandingApprovedHash: true,
     },
   })

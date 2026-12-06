@@ -9,8 +9,8 @@ const B = { logoRef: 'https://x.example/l.png', primaryColor: '#1B2A4A', seconda
 const d = (s: string) => new Date(s)
 
 describe('the template choice', () => {
-  it('a template is one of three layouts and nothing else', () => {
-    expect([...SITE_TEMPLATES]).toEqual(['ASK_FIRST', 'FEED', 'BOARD'])
+  it('a template is one of the three earlier layouts or the six of record 164, and nothing else', () => {
+    expect([...SITE_TEMPLATES]).toEqual(['ASK_FIRST', 'FEED', 'BOARD', 'STATIC', 'PROFILE_FEED', 'RANKED_FEED', 'TIMELINE_FEED', 'MARKETPLACE', 'JOB_BOARD'])
     expect(isSiteTemplate('FEED')).toBe(true)
     expect(isSiteTemplate('GRID')).toBe(false)
   })
@@ -32,7 +32,7 @@ describe('the branding as typed', () => {
     if (!r.ok) expect(r.says).toContain('Serif headlines')
   })
   it('empty branding is the neutral default, every field null', () => {
-    expect(checkBranding({})).toEqual({ ok: true, value: NO_BRANDING })
+    expect(checkBranding({})).toEqual({ ok: true, value: { ...NO_BRANDING, displayName: null, coverRef: null, faviconRef: null, showContact: true, socialLinks: [] } })
   })
 })
 

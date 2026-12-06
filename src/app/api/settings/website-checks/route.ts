@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db'
 import { emit } from '@/lib/events'
 import { maySwitchPlugin, pluginsOfferedTo, notOfferedSays, websiteChecklist, websiteFacts } from '@/lib/plugins'
 import { momentFor } from '@/lib/when'
-import { approvalHolds, brandingFingerprint, brandingIsStored, type Branding } from '@/lib/site-settings'
+import { approvalHolds, brandingFingerprint, brandingFromRow, brandingIsStored, SITE_BRANDING_SELECT, type Branding, type BrandingRow } from '@/lib/site-settings'
 
 /**
  * The Owner's two stored checks for the Website switch (records 121, 123).
@@ -21,13 +21,13 @@ import { approvalHolds, brandingFingerprint, brandingIsStored, type Branding } f
 const MAX_BYTES = 5 * 1024 * 1024
 const PASS_TEMPLATE = 'Site compliance pass'
 
-function storedOf(c: { siteLogoRef: string | null; sitePrimaryColor: string | null; siteSecondaryColor: string | null; siteFontPairing: string | null }): Branding {
-  return { logoRef: c.siteLogoRef, primaryColor: c.sitePrimaryColor, secondaryColor: c.siteSecondaryColor, fontPairing: c.siteFontPairing }
+function storedOf(c: BrandingRow): Branding {
+  return brandingFromRow(c)
 }
 
 async function readScreen(companyId: string) {
   const [c, passes, facts] = await Promise.all([
-    prisma.company.findUnique({ where: { id: companyId }, select: { siteBrandingApprovedAt: true, siteBrandingApprovedById: true, siteBrandingApprovedHash: true, siteLogoRef: true, sitePrimaryColor: true, siteSecondaryColor: true, siteFontPairing: true, siteCompliancePassRequired: true } }),
+    prisma.company.findUnique({ where: { id: companyId }, select: { siteBrandingApprovedAt: true, siteBrandingApprovedById: true, siteBrandingApprovedHash: true, ...SITE_BRANDING_SELECT, siteCompliancePassRequired: true } }),
     prisma.siteCompliancePass.findMany({ where: { companyId }, orderBy: { passedAt: 'desc' }, take: 50, include: { document: { select: { fileName: true } } } }),
     websiteFacts(companyId),
   ])
@@ -90,7 +90,7 @@ export async function PATCH(request: NextRequest) {
     let hash: string | null = null
     if (approved) {
       // The yes is over the values stored now (record 111), so there must be some.
-      const stored = await prisma.company.findUnique({ where: { id: companyId }, select: { siteLogoRef: true, sitePrimaryColor: true, siteSecondaryColor: true, siteFontPairing: true } })
+      const stored = await prisma.company.findUnique({ where: { id: companyId }, select: SITE_BRANDING_SELECT })
       const b = stored ? storedOf(stored) : null
       if (!b || !brandingIsStored(b)) {
         return NextResponse.json({ error: { code: 'BRANDING_NOT_STORED', message: 'Save your branding first: at least the primary color. The yes is over what is saved.' } }, { status: 422 })

@@ -30,7 +30,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   // Read from the record and never empty: a firm with nothing coming
   // free and nothing open still reads as "<name> <does>.".
-  return { title: titleOf(site), description: describeSite(site) }
+  // The favicon the Owner approved (record 164), else the default.
+  return { title: titleOf(site), description: describeSite(site), ...(site.look.faviconUrl ? { icons: { icon: site.look.faviconUrl } } : {}) }
 }
 
 export default async function CompanySite({ params }: { params: Promise<{ slug: string }> }) {

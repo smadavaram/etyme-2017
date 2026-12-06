@@ -1,5 +1,5 @@
 import { readContrast } from './contrast'
-import { FONT_PAIRINGS, SITE_TEMPLATES, approvalHolds, isSiteTemplate, type Branding, type SitePage, type SiteTemplateKey } from '@/lib/site-settings'
+import { FONT_PAIRINGS, SITE_TEMPLATES, DEFAULT_SITE_TEMPLATE, approvalHolds, brandingFromRow, isSiteTemplate, type Branding, type SitePage, type SiteTemplateKey, type SocialLink } from '@/lib/site-settings'
 
 /**
  * Record 111, one engine: a tenant's public site is drawn from what is stored
@@ -31,9 +31,19 @@ export type SectionKey =
 const ASK_FIRST_ORDER: SectionKey[] = ['ask', 'contact', 'board', 'comingFree', 'feed', 'openPositions', 'reputation', 'track', 'skills', 'courses', 'learn', 'featured', 'proof', 'joinBench', 'credentials']
 const FEED_ORDER: SectionKey[] = ['feed', 'board', 'comingFree', 'openPositions', 'reputation', 'track', 'skills', 'courses', 'learn', 'featured', 'proof', 'joinBench', 'ask', 'contact', 'credentials']
 
+/** Record 164. Pages: the firm's own words and facts first, the feed late. */
+const STATIC_ORDER: SectionKey[] = ['openPositions', 'board', 'comingFree', 'track', 'skills', 'reputation', 'featured', 'courses', 'learn', 'proof', 'feed', 'joinBench', 'ask', 'contact', 'credentials']
+/** Job board and Marketplace: the jobs, then the people. */
+const JOBS_ORDER: SectionKey[] = ['board', 'openPositions', 'comingFree', 'joinBench', 'feed', 'ask', 'track', 'skills', 'reputation', 'featured', 'courses', 'learn', 'proof', 'contact', 'credentials']
+const ORDERS: Record<SiteTemplateKey, SectionKey[]> = {
+  ASK_FIRST: ASK_FIRST_ORDER, FEED: FEED_ORDER, BOARD: FEED_ORDER,
+  STATIC: STATIC_ORDER, PROFILE_FEED: FEED_ORDER, RANKED_FEED: FEED_ORDER, TIMELINE_FEED: FEED_ORDER,
+  MARKETPLACE: JOBS_ORDER, JOB_BOARD: JOBS_ORDER,
+}
+
 /** The order a template reads the sections in. A template never removes one that is present. */
 export function orderFor(template: SiteTemplateKey, present: SectionKey[]): SectionKey[] {
-  const order = template === 'ASK_FIRST' ? ASK_FIRST_ORDER : FEED_ORDER
+  const order = ORDERS[template]
   return order.filter((k) => present.includes(k))
 }
 
@@ -67,6 +77,13 @@ export type SiteLook = {
   /** An https address only; a stored file id has no public address here and is not drawn. */
   logoUrl: string | null
   pages: SitePage[]
+  /** Record 164, drawn only while the yes covers them, like the rest of the look. */
+  displayName: string | null
+  coverUrl: string | null
+  faviconUrl: string | null
+  social: SocialLink[]
+  /** The Owner's choice to show the contact block. Hiding is never gated on the yes: it only takes a block away. */
+  showContact: boolean
 }
 
 export type StoredSite = {
@@ -75,14 +92,21 @@ export type StoredSite = {
   sitePrimaryColor?: string | null
   siteSecondaryColor?: string | null
   siteFontPairing?: string | null
+  siteDisplayName?: string | null
+  siteCoverRef?: string | null
+  siteFaviconRef?: string | null
+  siteShowContact?: boolean | null
+  siteSocialLinks?: unknown
   sitePages?: unknown
   siteBrandingApprovedAt?: Date | null
   siteBrandingApprovedHash?: string | null
 }
 
 export function storedBranding(c: StoredSite): Branding {
-  return { logoRef: c.siteLogoRef ?? null, primaryColor: c.sitePrimaryColor ?? null, secondaryColor: c.siteSecondaryColor ?? null, fontPairing: c.siteFontPairing ?? null }
+  return brandingFromRow(c)
 }
+
+const httpsOnly = (ref: string | null | undefined) => (ref && /^https:\/\//i.test(ref) ? ref : null)
 
 function pagesOf(v: unknown): SitePage[] {
   if (!Array.isArray(v)) return []
@@ -100,7 +124,7 @@ function pagesOf(v: unknown): SitePage[] {
  * look is adopted on the Owner's yes). Pages are words, not a look.
  */
 export function lookFor(c: StoredSite): SiteLook {
-  const template: SiteTemplateKey = isSiteTemplate(c.siteTemplate) ? c.siteTemplate : 'ASK_FIRST'
+  const template: SiteTemplateKey = isSiteTemplate(c.siteTemplate) ? c.siteTemplate : DEFAULT_SITE_TEMPLATE
   const b = storedBranding(c)
   const branded = approvalHolds(c.siteBrandingApprovedAt, c.siteBrandingApprovedHash, b)
   const font = branded && b.fontPairing && b.fontPairing in FONTS ? FONTS[b.fontPairing as keyof typeof FONTS] : null
@@ -111,8 +135,13 @@ export function lookFor(c: StoredSite): SiteLook {
     secondary: branded ? b.secondaryColor : null,
     headFont: font?.head ?? null,
     bodyFont: font?.body ?? null,
-    logoUrl: branded && b.logoRef && /^https:\/\//i.test(b.logoRef) ? b.logoRef : null,
+    logoUrl: branded ? httpsOnly(b.logoRef) : null,
     pages: pagesOf(c.sitePages),
+    displayName: branded ? b.displayName ?? null : null,
+    coverUrl: branded ? httpsOnly(b.coverRef) : null,
+    faviconUrl: branded ? httpsOnly(b.faviconRef) : null,
+    social: branded ? b.socialLinks ?? [] : [],
+    showContact: b.showContact !== false,
   }
 }
 
