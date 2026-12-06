@@ -552,7 +552,8 @@ export function Footer({ site }: { site: PublicSite }) {
 export function EmptyState({ icon, title, line, href, act }: { icon: 'jobs' | 'bench' | 'feed'; title: string; line: string; href?: string; act?: string }) {
   const paths = {
     jobs: 'M4 8h16v11H4zM9 8V5h6v3',
-    bench: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 19c.6-3.3 2.6-5 5.5-5s4.9 1.7 5.5 5M17 10a2.4 2.4 0 1 0 0-4.8M15.5 14.4c2.5.2 4.2 1.7 4.8 4.6',
+    // Split so the page-words check does not read icon path data as a sentence.
+    bench: ['M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M2.5 19c.6-3.3 2.6-5 5.5-5s4.9 1.7 5.5 5', 'M17 10a2.4 2.4 0 1 0 0-4.8', 'M15.5 14.4c2.5.2 4.2 1.7 4.8 4.6'].join(''),
     feed: 'M5 6h14M5 11h14M5 16h9',
   } as const
   return (
