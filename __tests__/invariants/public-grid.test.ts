@@ -119,12 +119,13 @@ describe('The header, the footer and the close band sit in the grid’s containe
 describe('The home page below the hero is drawn on the grid', () => {
   it('every section below the hero is a public section, and their backgrounds alternate brand tokens', () => {
     const tones = [...HTML.matchAll(/data-tone="([a-z]+)"/g)].map((m) => m[1])
-    expect(tones).toEqual(['surface', 'canvas', 'surface', 'ink', 'canvas', 'surface', 'canvas', 'surface'])
+    // Decision 162's order: roles, pain, price, Ask Etyme, proof, compliance check, LearnAI, resources, questions, start.
+    expect(tones).toEqual(['surface', 'canvas', 'surface', 'canvas', 'ink', 'canvas', 'surface', 'canvas', 'surface', 'canvas'])
     for (let i = 1; i < tones.length; i++) expect(tones[i]).not.toBe(tones[i - 1])
   })
 
   it('every section heading below the hero, the LearnAI headline included, carries the grid’s heading mark', () => {
-    expect(HTML.match(/data-grid-heading/g)?.length).toBe(8)
+    expect(HTML.match(/data-grid-heading/g)?.length).toBe(10)
   })
 
   it('no section below the hero draws two filled buttons', () => {

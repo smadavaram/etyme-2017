@@ -164,6 +164,84 @@ export const START = {
 
 export const SAMPLE_NOTE = 'Demo and sample companies are labeled as such. They are not customers.'
 
+
+/**
+ * Decision 162 (Sharath, 2026-12-06): the prototype's layout, with the
+ * ruled words. The in-page bar under the header, the plans in three
+ * audience tabs inside the price section (every price word is decision
+ * 155's, with the 60-day trial Pax published on 2026-12-06; no rate card,
+ * no platform fee, decision 163), resources, and the numbered questions.
+ */
+export const PAGE_BAR: readonly { t: string; href: string }[] = [
+  { t: 'Overview', href: '#top' },
+  { t: 'Who it is for', href: '#desks' },
+  { t: 'Price', href: '#price' },
+  { t: 'Ask Etyme', href: '#ask' },
+  { t: 'Proof', href: '#proof' },
+  { t: 'Resources', href: '#resources' },
+  { t: 'Questions', href: '#faq' },
+]
+
+/** The product preview on the hero: the demo company's own rows, labeled demo. */
+export const PREVIEW = {
+  bar: 'Ask Etyme · this month',
+  contractors: 'Contractors',
+  suppliers: 'Suppliers',
+  spend: 'This month',
+  tag: 'Demo — not a customer',
+} as const
+
+export interface PlanCard { h: string; who: string; price: string; unit?: string; terms: string; items: readonly string[]; feat?: boolean; link?: { t: string; href: string } }
+
+export const PLANS = {
+  tabsLabel: 'Who is buying',
+  tabs: [
+    {
+      key: 'clients', t: 'For the firm that hires',
+      cards: [
+        { h: 'The firm that hires', who: 'Every site, every supplier.', price: 'Free', terms: 'The record is free for the firm that hires. No card, no contract — we set it up with you.', feat: true,
+          items: ['Every supplier and contractor on one record', 'Papers checked before day one', 'Signs in with your work account'] },
+        { h: 'Agent actions', who: 'The work agents do on the record.', price: 'Metered', terms: 'Metered per action; rates published before metered billing begins.', items: [] },
+        { h: 'Consulting', who: 'Setup and import help.', price: '$200', unit: 'an hour', terms: 'Only if you want it.', items: [] },
+      ],
+    },
+    {
+      key: 'suppliers', t: 'For suppliers',
+      cards: [
+        { h: 'Join a client’s record', who: 'Your client runs on Etyme.', price: 'Free', terms: 'A supplier or contractor joins a client’s record at no cost.', items: [] },
+        { h: 'Suppliers pay on the supply side', who: 'Your own firm on Etyme.', price: 'Free', unit: 'for 60 days', terms: 'What a supplier pays after that is not on this page yet.', feat: true, items: [] },
+        { h: 'Consulting', who: 'Setup and import help.', price: '$200', unit: 'an hour', terms: 'Only if you want it.', items: [] },
+      ],
+    },
+    {
+      key: 'contractors', t: 'For contractors',
+      cards: [
+        { h: 'Contractor', who: 'You work through a firm on Etyme.', price: 'Free', terms: 'A supplier or contractor joins a client’s record at no cost.', feat: true, items: [] },
+      ],
+    },
+  ] as const satisfies readonly { key: string; t: string; cards: readonly PlanCard[] }[],
+} as const
+
+export const RESOURCES = {
+  kicker: 'Resources',
+  heading: 'Explore Etyme before you talk to anyone',
+  cards: [
+    { h: 'The demo', p: 'Walk the four steps on a demo company.', t: 'Open the demo', href: '/demo' },
+    { h: 'Security', p: 'What is done today, and what is not, said plainly.', t: 'Read the security page', href: '/security' },
+    { h: 'Documentation', p: 'The whole process, step by step, from job request to pay.', t: 'Read the docs', href: '/docs' },
+  ],
+} as const
+
+export const FAQ = {
+  heading: 'Questions buyers ask',
+  items: [
+    { q: 'Do our suppliers or contractors pay to join?', a: 'No. Suppliers and contractors join at no cost. Suppliers pay on the supply side after their first 60 days.' },
+    { q: 'Is there a contract or a card to start?', a: 'No card and no contract. We set it up with you, on your real contractors.' },
+    { q: 'Is Etyme payroll?', a: 'No. Etyme tracks and matches the work. Your suppliers still pay their people.' },
+  ],
+  more: 'How pricing works',
+} as const
+
 /** The headline as one line, the way a reader says it. */
 export const HOME_HEADLINE = `${HERO.line1} ${HERO.line2}`
 
@@ -177,13 +255,14 @@ export function homeBodyLines(sample: string[] = []): string[] {
   return [
     ROLES.kicker, ROLES.heading, ROLES.lead, ...ROLES.cards.flatMap((c) => [c.h, c.p, ROLES.link]), ROLES.cta, ROLES.ctaLine,
     PAIN.kicker, PAIN.heading, PAIN.lead, ...PAIN.today.flatMap((t) => [t.b, t.t]), PAIN.fix, PAIN.cta,
+    PRICE.heading, PRICE.body, ...PLANS.tabs.flatMap((tab) => [tab.t, ...tab.cards.flatMap((c: PlanCard) => [c.h, c.who, c.price, ...(c.unit ? [c.unit] : []), c.terms, ...c.items, ...(c.link ? [c.link.t] : [])])]), FEATURES, PRICE.button, PRICE.rateCard.t,
     ASK.kicker, ASK.heading, ASK.lead, ASK.title, ASK.tag, ...sample, ASK.cfoShow, ASK.cfoNote,
     ASK.doorsHeading, ...ASK.doors.flatMap((d) => [d.h, d.p]), ASK.doorsNote, ASK.cta, ASK.ctaLine,
     GUARANTEE.kicker, GUARANTEE.heading, GUARANTEE.sub, GUARANTEE.demoTag, ...GUARANTEE.items, GUARANTEE.cta, GUARANTEE.ctaLine,
     GUARANTEE.notHeading, ...GUARANTEE.not.flatMap((n) => [n.b, n.t]),
     CAPTURE.kicker, CAPTURE.heading, CAPTURE.what, CAPTURE.emailLabel, CAPTURE.consent, CAPTURE.send, CAPTURE.later,
-    FEATURES,
-    PRICE.heading, PRICE.body, PRICE.button, PRICE.rateCard.t,
+    RESOURCES.kicker, RESOURCES.heading, ...RESOURCES.cards.flatMap((c) => [c.h, c.p, c.t]),
+    FAQ.heading, ...FAQ.items.flatMap((f) => [f.q, f.a]), FAQ.more,
     START.heading, START.lead, ...START.points, START.talk, START_FREE.t,
     SAMPLE_NOTE,
   ]

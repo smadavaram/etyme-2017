@@ -54,9 +54,11 @@ describe('The homepage keeps the owner’s seven non-negotiables', () => {
 
   it('the homepage says free only in the hero offer, the price section and the start buttons', () => {
     // Take away the three places it may stand; nothing else may say it.
+    // Since decision 162 the price section holds the plans, so the whole section is taken away.
     // Pax's ruling, 2026-12-02: the course headline "AI from Zero in 3 Hours. Free." is locked and
     // carries the word, so the LearnAI headline is the fourth place, and only its headline.
-    const rest = TEXT.split(HERO.offer).join(' ').split(PRICE.body).join(' ').split(PRICE.button).join(' ').split(START_FREE.t).join(' ')
+    const priceHtml = HTML.slice(HTML.indexOf('data-public-section="price"'), HTML.indexOf('data-public-section="ask"'))
+    const rest = text(HTML.replace(priceHtml, ' ')).split(HERO.offer).join(' ').split(PRICE.body).join(' ').split(PRICE.button).join(' ').split(START_FREE.t).join(' ')
       .split(`${LEARN_WORDS.headline} ${LEARN_WORDS.free}`).join(' ')
       // Decision 156: the compliance check is the free offer by its ruled name, and its consent line is word for word.
       .split(CAPTURE.heading).join(' ').split(CAPTURE.consent).join(' ')

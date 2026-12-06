@@ -1924,7 +1924,8 @@ function readerWords(): number {
  * drawings' 189) is in git, with the page they measured.
  */
 // Since 2026-11-18 it is the approved design's own words plus the seed's sample, measured at the build and rounded up.
-const CEILING = 1250
+// Since 2026-12-06 it is decision 162's layout (plans, resources, questions, the product preview), measured at 1438 and rounded up.
+const CEILING = 1450
 
 /** The source of one band, from its anchor to the next band's. */
 function band(id: string): string {
@@ -1943,7 +1944,7 @@ describe('The home page reads as a product page, and every band leads deeper', (
     expect(words).toBeGreaterThan(300)
     expect(homeBodyLines().every((l) => homeLines().includes(l))).toBe(true)
     const ids = [...PAGE.matchAll(/<(?:section|main|PublicSection)\s+id="([\w-]+)"/g)].map((m) => m[1])
-    expect(ids).toEqual(['top', 'desks', 'pain', 'ask', 'proof', 'compliance-check', 'price', 'start'])
+    expect(ids).toEqual(['top', 'desks', 'pain', 'price', 'ask', 'proof', 'compliance-check', 'resources', 'faq', 'start'])
     expect(PAGE).not.toMatch(/<CloseBand|<SignUpBand|<LiveDemo|<WhyBelow|<CorvaneMapView|<SecurityLine/)
     for (const gone of ['problem', 'platform', 'specialist-teams', 'solutions', 'how-it-works', 'audit', 'close', 'gap', 'ways', 'join', 'steps', 'map', 'why', 'sign-up', 'doors']) {
       expect(PAGE, `#${gone} is still on the home page`).not.toContain(`id="${gone}"`)

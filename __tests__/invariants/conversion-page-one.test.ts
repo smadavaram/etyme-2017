@@ -37,13 +37,13 @@ const walk = (dir: string): string[] => readdirSync(join(ROOT, dir)).flatMap((n)
 })
 
 describe('The home page below the hero converts a firm owner, one job per section', () => {
-  it('the sections run in the ruled order: who you are, the pain, Ask Etyme, proof, the compliance check, LearnAI, price, start', () => {
-    const order = ['desks', 'pain', 'ask', 'proof', 'compliance-check', 'price', 'start'].map((id) => ids.indexOf(id))
+  it('the sections run in the ruled order: who you are, the pain, price with its plans, Ask Etyme, proof, the compliance check, LearnAI, resources, questions, start (decision 162)', () => {
+    const order = ['desks', 'pain', 'price', 'ask', 'proof', 'compliance-check', 'resources', 'faq', 'start'].map((id) => ids.indexOf(id))
     expect(order.every((i) => i >= 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
     const learn = HTML.indexOf('id="learnai"')
     expect(learn).toBeGreaterThan(HTML.indexOf('data-public-section="compliance-check"'))
-    expect(learn).toBeLessThan(HTML.indexOf('data-public-section="price"'))
+    expect(learn).toBeLessThan(HTML.indexOf('data-public-section="resources"'))
   })
 
   it('the hero is untouched: the locked line, offer and first-five-firms promise are as before', () => {
