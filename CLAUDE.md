@@ -548,6 +548,8 @@ Full text → 40, 11, 56, 68, 72.
   164): pages (default), profile feed, ranked list, timeline, marketplace,
   job board; one record, its own branding, never a clone; Pax accepts each.
   Etyme's brand is not required on them: any branding and color the tenant wants.
+  Any Google font; an Owner asks Etyme to change the site, sees Now beside
+  Proposed, and only her yes saves it; the record never changes (→ 167).
 - **Plugin sites live on subdomains** (→ 137); the door stays
   etyme.com/learnai and carries the session.
 - **Basic outreach is core, advanced outreach is a plugin** (→ 135):
