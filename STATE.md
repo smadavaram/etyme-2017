@@ -10,12 +10,14 @@
 | Tenant pages: agency-first skins + AI edits on the firm's own key (164, 167) | branch only; docs/screens/agency-skins/ | Pax's visual pass, then deploy |
 | LearnAI step 1 (content fixes): done on branch | docs/screens/learnai-step1/ | Pax's review; 1-2-4 line from the tester |
 | LearnAI complete course (168) | LIVE 8b76679 | A signed-in read of the new table |
+| Pricing, the complete flow (169): seats, 2% + 2%, credits, pay by link, affiliates | branch only; docs/screens/pricing-169/ | The owner's payment key, a person's yes per charge type, Pax's visual pass |
 | Business course from one video (queued) | docs/learnai/video-sources.md | After AI from Zero is complete; needs the transcript |
 | About page with the mission (165) | prototype: claude.ai/artifact/Npuxf5umAH4rkAeCSGgv3e | Sharath's yes, then build |
 
 | Waiting on a person | Who |
 |---|---|
-| 60-day trial wording on home and /pricing; /about's old price line | Pax |
+| /about's old price line (the home and /pricing lines now follow 169) | Pax |
+| Payment key in Vercel (owner pastes) and the first live charge | Owner / Pax |
 | 161 one-login seating (needs production access) | Sharath / Pax |
 | Harness pricing panel (60 simulated buyers) — run or not | Sharath |
 | Bake-off labels and spend; tripwire inbox proof; P-005 screenshot | Sharath / tester |
@@ -26,6 +28,7 @@
 - Internal pages and reports: less text, drawn first, real data only (166).
 - Mission (165): "Contractor work runs on spreadsheets and email, so no one agrees on what is true. Etyme is the one record the whole chain shares, with an agent doing the work on it."
 - Deployed builds: 155 prices + 60-day trial; 163 no platform fee; no real company names anywhere.
+- On the branch: 169 supersedes 155's copy and 163. Pages say "credits", never "tokens".
 
 ---
 

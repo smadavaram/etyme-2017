@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pricing prototype</title>
+<style>
+:root{--canvas:#F0EEE6;--surface:#FBFAF7;--raised:#fff;--ink:#1F1E1D;--muted:#6B6862;--rule:#E3DFD5;--violet:#5228FF;--violet-p:#4421D6;--wash:#EDE9FF;--green:#4F6F52}
+*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+.in{max-width:1120px;margin:0 auto;padding:48px 16px}
+.k{font:600 11px/1 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#9C9891}
+h2{font:600 clamp(28px,4vw,36px)/1.1 Georgia,serif;margin:6px 0 18px}
+.tabs{display:inline-flex;gap:4px;background:#E7E4DA;border-radius:99px;padding:4px;margin-bottom:18px;flex-wrap:wrap}
+.tabs b{padding:8px 14px;border-radius:99px;font-size:13px;color:var(--muted)}.tabs b.on{background:var(--violet);color:#fff}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:860px){.g{grid-template-columns:1fr}}
+.c{background:var(--raised);border:1px solid var(--rule);border-radius:14px;padding:18px;display:grid;gap:8px;align-content:start}
+.c.f{border:2px solid var(--violet)}
+.ic{width:34px;height:34px;border-radius:9px;background:var(--wash);display:grid;place-items:center;color:var(--violet);font-weight:700}
+.p{font:600 32px/1 Georgia,serif}.p small{font:500 13px Inter,sans-serif;color:var(--muted);margin-left:6px}
+.t{color:var(--muted);font-size:13.5px;margin:0}
+ul{margin:6px 0 0;padding:10px 0 0;border-top:1px solid var(--rule);list-style:none;display:grid;gap:6px;font-size:13.5px}
+li::before{content:"✓ ";color:var(--green);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.pill{background:var(--raised);border:1px solid var(--rule);border-radius:99px;padding:6px 12px;font-size:13px}
+.btn{display:inline-block;background:var(--violet);color:#fff;border-radius:8px;padding:10px 16px;font-weight:600;text-decoration:none;margin-top:16px}
+hr{border:0;border-top:1px solid var(--rule);margin:40px 0}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}@media(max-width:860px){.flow{grid-template-columns:1fr 1fr}}
+.flow div{background:var(--raised);border:1px solid var(--rule);border-radius:12px;padding:14px}.flow b{display:block;font:600 22px Georgia,serif}.flow span{font-size:12.5px;color:var(--muted)}
+</style></head><body>
+<div class="in" id="home-price">
+<div class="k">Price · home page section</div>
+<h2>Price</h2>
+<div class="tabs"><b class="on">For the firm that hires</b><b>For suppliers</b><b>For contractors</b></div>
+<div class="g">
+ <div class="c f"><span class="ic">👥</span><b>Team seats</b><div class="p">$10<small>per seat a month</small></div><p class="t">Free for 60 days. Admins and users only.</p><ul><li>Every supplier and contractor on one record</li><li>Papers checked before day one</li><li>Signs in with your work account</li></ul></div>
+ <div class="c"><span class="ic">%</span><b>Flow charge</b><div class="p">2%<small>buyer side</small></div><p class="t">On money paid through Etyme. The seller pays 2% too.</p></div>
+ <div class="c"><span class="ic">⚡</span><b>Agent credits</b><div class="p">$20<small>minimum top-up</small></div><p class="t">Prepaid. Empty stops the agent. Or use your own AI key.</p></div>
+</div>
+<div class="row"><span class="pill">Workers never pay</span><span class="pill">Paid by link · no card kept</span><span class="pill">60 days free</span></div>
+<a class="btn" href="#">Start free</a>
+</div>
+<hr>
+<div class="in" id="pricing-page">
+<div class="k">/pricing</div>
+<h2>Price</h2>
+<div class="flow">
+ <div><span>Seats</span><b>$10</b><span>per admin or user a month, after 60 free days</span></div>
+ <div><span>Buyer</span><b>2%</b><span>on money paid through Etyme</span></div>
+ <div><span>Seller</span><b>2%</b><span>on money received through Etyme</span></div>
+ <div><span>Credits</span><b>$20+</b><span>prepaid; or a package; or your own AI key</span></div>
+ <div><span>Workers</span><b>$0</b><span>never seats, never charged</span></div>
+</div>
+<div class="row"><span class="pill">🔗 Every charge is a payment link</span><span class="pill">🧾 Paid → a receipt on your record</span><span class="pill">⛔ Empty credits stop the agent, with a top-up link</span></div>
+<div class="row"><span class="pill">🤝 Affiliates: 40% of a referred firm’s subscription for 12 paid months, then 20%</span><span class="pill">Paid out from $50</span></div>
+</div>
+</body></html>

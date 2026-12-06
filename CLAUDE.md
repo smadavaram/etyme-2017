@@ -1432,17 +1432,25 @@ AI is free until 500 finishers (first 500 free for good), then $7 vs $15 is
 tested; a review form is emailed after 30 minutes in the course; no
 lifetime deal yet. Goal $50,000 a month, users above revenue.
 
-**Public pricing changed 2026-12-04 (Sharath via Pax → 155):** the hiring
+**Public pricing changed 2026-12-04 (Sharath via Pax → 155; its copy superseded by 169):** the hiring
 firm's record is free; suppliers and contractors join free; suppliers pay on
 the supply side; agent actions metered, rates published before billing;
 consulting $200 an hour. No client or supplier rate, platform fee or 60-day
 trial is shown. Learn AI: "Free for the first 100 learners. $7.99 after.",
 no list price. No SOC 2 copy anywhere.
 
-**No platform fee (Sharath, 2026-12-06 → 163):** the $12,000 and $1,000
+**No platform fee (Sharath, 2026-12-06 → 163; superseded by 169):** the $12,000 and $1,000
 yearly fees are dropped; $20 per active contractor a month for a client,
 first site free; everything a customer pays stays within 1–2% of its
 contractor spend. Supplier rates still unpublished.
+
+**The complete flow (Sharath via Pax, 2026-12-06 → 169; supersedes 155's
+copy and 163):** seats $10 a month for admins and users after 60 free days;
+consultants and workers are never seats and never charged; 2% to the buyer
+plus 2% to the seller on money through Etyme; prepaid credits ($20 minimum),
+a package, or BYOK, an empty balance stops and offers a top-up link; every
+charge is a payment link, no card on file; each charge type stays off until
+a person switches it live. Pages say "credits", never "tokens".
 
 **Free while testing; the price is set after five real vendors are using
 it.** Founding firms keep the terms agreed with them, in writing, when a

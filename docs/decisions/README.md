@@ -184,3 +184,4 @@ built, every release check, every walk and every deploy.
 | 166 | Internal pages: less text, drawn first, real data — 2026-12-06 | 274 | [166-internal-pages-less-text-drawn-first-real-data-2026-12-06.md](166-internal-pages-less-text-drawn-first-real-data-2026-12-06.md) |
 | 167 | Tenant pages: beautiful, any branding, editable with AI — 2026-12-06 | 349 | [167-tenant-pages-beautiful-any-branding-editable-with-ai-2026-12-06.md](167-tenant-pages-beautiful-any-branding-editable-with-ai-2026-12-06.md) |
 | 168 | LearnAI as a complete course: Sharath's answers — 2026-12-06 | 322 | [168-learnai-complete-course-answers-2026-12-06.md](168-learnai-complete-course-answers-2026-12-06.md) |
+| 169 | Pricing: the complete flow (supersedes 155's copy and 163) — 2026-12-06 | 836 | [169-pricing-complete-flow-2026-12-06.md](169-pricing-complete-flow-2026-12-06.md) |
