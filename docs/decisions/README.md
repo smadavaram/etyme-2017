@@ -187,3 +187,4 @@ built, every release check, every walk and every deploy.
 | 169 | Pricing: the complete flow (supersedes 155's copy and 163) — 2026-12-06 | 836 | [169-pricing-complete-flow-2026-12-06.md](169-pricing-complete-flow-2026-12-06.md) |
 | 170 | Three doors: agency, vendor portal, resume portal — 2026-12-06 | 520 | [170-three-doors-agency-vendor-portal-resume-2026-12-06.md](170-three-doors-agency-vendor-portal-resume-2026-12-06.md) |
 | 171 | Founder course: the workbook engine and three doors — 2026-12-06 | 276 | [171-founder-course-workbook-engine-2026-12-06.md](171-founder-course-workbook-engine-2026-12-06.md) |
+| 172 | Feature map, saved checks, and the defect rule — 2026-12-06 | 349 | [172-feature-map-saved-checks-defect-rule-2026-12-06.md](172-feature-map-saved-checks-defect-rule-2026-12-06.md) |

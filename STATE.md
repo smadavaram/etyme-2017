@@ -6,6 +6,7 @@
 
 | In flight | Where | Gate |
 |---|---|---|
+| Item E: feature map (307 surfaces, 26 checked) + saved read-only checks + defect rule (172) | branch; `npm run verify` | Run after every deploy |
 | Home page in the prototype layout (162) | LIVE 1ca6c24 | Pax's visual pass |
 | Tenant pages: agency-first skins + AI edits on the firm's own key (164, 167) | branch only; docs/screens/agency-skins/ | Pax's visual pass, then deploy |
 | LearnAI step 1 (content fixes): done on branch | docs/screens/learnai-step1/ | Pax's review; 1-2-4 line from the tester |

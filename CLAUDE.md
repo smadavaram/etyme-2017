@@ -1259,6 +1259,11 @@ Full text → 33, 34, 17, 20, 52, 57, 41, 65, 67, 71, 73, 74, 75, 76, 77.
   page does not. Seeded companies hold only reserved
   domains (.example, .invalid, .local), never a real verified one,
   because joining by domain beats creating.
+- **A defect closes on a saved check** (Pax, 2026-12-06 → 172): the report
+  names the behavior-level check that would have caught it, and that check
+  joins the release gate. A verify walk that worked is saved in
+  `scripts/verify/`; after every deploy `npm run verify` runs read-only against
+  production. `docs/feature-map.md` is generated, never hand-written. Report proof, not claims.
 - **The hardest things**: cycle generation; field-level permissions
   (every read path filters by context from the first commit);
   cross-vendor identity resolution (deterministic on consented
