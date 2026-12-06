@@ -30,3 +30,29 @@ sold at $299.
 
 The owner was asked on 2026-12-04 to choose between this copy and the
 Nov 30 prices; he declined the question. The relayed ruling is applied.
+
+## Deployed — 2026-12-06 (Pax: "Let's ship it all together")
+
+| | |
+|---|---|
+| Production before | a65543c (cut 49285cfe3) |
+| Production after | 54305c8 (cut d6c8a6a3d) |
+| Cut | branch 478b881bc, minus reverts of 161, 164, 160 code and the bake-off |
+| In | Item 0 chrome · conversion build · 155 prices + 60-day trial · /learnai with reviews · 159 bench pair + 4 dashboard headings |
+| Schema | +1 table (CourseReview), 0 lines removed |
+
+| Release check | Result |
+|---|---|
+| Type check | pass |
+| Unit | 21,366 / 21,366 |
+| Integration | 5,311 / 5,311 |
+| Build | pass |
+| Replay gates | no Ruby · brand kit · src/prisma identical |
+| Smoke | 200 on every page; /msps /integrators /suppliers /workers /documentation 404 (never routes); inbound email 404 |
+| Live retest ×2 | 10 pages × 2 widths: 200, no side scroll, trial line on / and /pricing, "Free for the first 100 learners. $7.99 after." on /learnai, no rate card or platform fee, no reviews section (none published) |
+
+Trial wording, for Pax's check (no ruled words existed): home "suppliers pay on
+the supply side after 60 days free"; /pricing "Free for 60 days. What a
+supplier pays after that is not on this page yet."
+
+Screens for the visual pass: `docs/screens/ship-2026-12-06/`.
