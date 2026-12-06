@@ -119,6 +119,7 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
             'It has never seen the staff room at Maple Mart. ' +
             'It knows only what it learned, and what your prompt tells it. ' +
             'When it does not know, it still answers in a sure voice, and it may make the answer up. ' +
+            'A made-up answer like this is called a hallucination. ' +
             'So check what it says against the real list before you act on it.',
           introduces: ['model'],
           uses: ['chatbot', 'prompt'],
@@ -133,7 +134,7 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
               'Nia asks: Who covers my shift on Saturday?\n' +
               '  the model: “Sam covers your Saturday shift.”\n' +
               '  It sounds sure. The shift list says Jo.\n' +
-              '  The model made the name up. Check the shift list first.',
+              '  The model made the name up. That is a hallucination. Check the shift list first.',
           },
           tryIt: {
             prompt: 'Finish the sentence: say what a model learned from.',
@@ -145,10 +146,10 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
             expected: 'Yes. A model learned from text, not from the shop where Nia works.',
           },
           exercise: {
-            question: 'Does the model know when Nia’s break is today?',
-            choices: ['Yes, it knows every shop', 'No, unless Nia puts it in her prompt', 'Only on weekends'],
+            question: 'The model says Sam covers Nia’s Saturday shift. The shift list says Jo. What is the model’s answer called?',
+            choices: ['A prompt', 'A hallucination', 'The shift list’s name'],
             correctIndex: 1,
-            reason: 'A model knows what it learned and what the prompt says, and nothing else.',
+            reason: 'That is a hallucination: the model made the name up and said it in a sure voice.',
           },
         }),
         lesson({

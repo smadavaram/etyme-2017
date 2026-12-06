@@ -123,6 +123,7 @@ export const NON_IT_SIMPLE: Level = {
             'It has never stood in the Maple Mart walk-in fridge. ' +
             'It knows only what it learned, and what your prompt tells it. ' +
             'When it does not know, it still answers in a sure voice, and it may make the answer up. ' +
+            'A made-up answer like this is called a hallucination. ' +
             'So check any number it gives against the real reading before you act on it.',
           introduces: ['model'],
           uses: ['chatbot', 'prompt'],
@@ -135,9 +136,9 @@ export const NON_IT_SIMPLE: Level = {
               'The model has never seen the Maple Mart fridge thermometer.\n' +
               'It knows today’s reading only if Grace puts it in her prompt.\n\n' +
               'Grace asks: What did the walk-in fridge read at 7 am?\n' +
-              '  the model: “It read 38°F at 7 am.”\n' +
-              '  It sounds sure. The thermometer list says 45°F, too warm.\n' +
-              '  The model made the number up. Check the list first.',
+              '  the model: “It read 41°F at 7 am.”\n' +
+              '  It sounds sure. The thermometer list says 37°F, inside the safe range.\n' +
+              '  The model made the number up. That is a hallucination. Check the list first.',
           },
           tryIt: {
             prompt: 'Finish the sentence: say what a model learned from.',
@@ -149,10 +150,10 @@ export const NON_IT_SIMPLE: Level = {
             expected: 'Yes. A model learned from text, not from the shop where Grace works.',
           },
           exercise: {
-            question: 'Does the model know today’s reading on the walk-in fridge?',
-            choices: ['Yes, it knows every fridge', 'No, unless Grace puts it in her prompt', 'Only in summer'],
+            question: 'The model says the walk-in fridge read 41°F at 7 am. The thermometer list says 37°F. What is the model’s answer called?',
+            choices: ['A prompt', 'A hallucination', 'A reading from the thermometer'],
             correctIndex: 1,
-            reason: 'A model knows what it learned and what the prompt says, and nothing else.',
+            reason: 'That is a hallucination: the model made the number up and said it in a sure voice.',
           },
         }),
         lesson({

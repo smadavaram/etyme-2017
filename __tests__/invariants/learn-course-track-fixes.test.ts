@@ -33,10 +33,10 @@ describe('item 21: Non-IT temperatures', () => {
     expect(words).toMatch(/every cooler temperature is from 32°F to 40°F/)
     for (const n of (words.match(/(\d+)°F, inside the safe range/g) ?? []).map((m) => parseInt(m))) expect(n >= 34 && n <= 40).toBe(true)
   })
-  it('the invented fridge reading and the true one sit on the same scale, and the true one is too warm', () => {
+  it('the invented fridge reading and the true one sit on the same scale, and the true one matches every other lesson’s 7 am reading', () => {
     const ex = byKey('non-it', 'nonit-1-1-3').example.text
-    expect(ex).toMatch(/It read 38°F/)
-    expect(ex).toMatch(/says 45°F, too warm/)
+    expect(ex).toMatch(/It read 41°F at 7 am/)
+    expect(ex).toMatch(/says 37°F, inside the safe range/)
   })
   it('the one-agent-or-several lesson says to use several only when the parts are separate, and its order line has its verb', () => {
     for (const t of ['non-it', 'entry'] as TrackKey[]) {

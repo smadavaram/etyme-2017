@@ -90,3 +90,26 @@ describe('the kids track says exactly what happens', () => {
     expect(km).toMatch(/like the children’s names, so no model ever sees them/)
   })
 })
+
+describe('LearnAI step 1 content fixes (decision 168, gap map 2026-12-06)', () => {
+  it('every beginner level names a made-up answer a hallucination and asks the learner to recognize one', () => {
+    for (const f of SIMPLE) {
+      const s = file(f)
+      expect(s, f).toMatch(/A made-up answer like (this|that) is called a hallucination\./)
+      expect(s, f).toMatch(/question: '[^']*(What is the model’s answer called|What do we call the model’s answer)\?',\s*choices: \['A prompt', 'A hallucination'/)
+    }
+  })
+  it('the walk-in thermometer gives one reading per track, so no two lessons disagree', () => {
+    for (const f of FILES.filter((x) => x.endsWith('.ts'))) {
+      const s = file(f)
+      const readings = new Set<string>()
+      for (const m of s.matchAll(/thermometer(?: list)?(?: says| shows| reads|:)[^0-9\n]{0,12}(\d+)°F/g)) readings.add(m[1])
+      expect([...readings].length, `${f} gives the thermometer readings ${[...readings].join(', ')}`).toBeLessThanOrEqual(1)
+    }
+  })
+  it('the five-parts flowchart labels the fourth part Remembering, never Learning', () => {
+    const v = file('visuals.ts')
+    expect(v).toMatch(/\['Reading', 'Deciding', 'Acting', 'Remembering', 'Passing on'\]/)
+    expect(v).not.toMatch(/'Acting', 'Learning'/)
+  })
+})

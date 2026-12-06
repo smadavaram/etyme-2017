@@ -122,6 +122,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
             'It has never seen the shelves at Maple Mart. ' +
             'It knows only what it learned and what the prompt tells it. ' +
             'When it does not know, it still writes a fluent answer in a confident voice, and it may make the answer up. ' +
+            'A made-up answer like this is called a hallucination. ' +
             'So check any figure it gives against the stock sheet before you use it.',
           introduces: ['model'],
           uses: ['chatbot', 'prompt'],
@@ -136,7 +137,7 @@ export const IT_UPGRADE_SIMPLE: Level = {
               'Milo asks: How many cartons of milk came on Tuesday?\n' +
               '  the model: “Twelve cartons of milk arrived on Tuesday.”\n' +
               '  It sounds sure. The delivery note says 8.\n' +
-              '  The model made the number up. Check the note first.',
+              '  The model made the number up. That is a hallucination. Check the note first.',
           },
           tryIt: {
             prompt: 'Finish the sentence: say what a model learned from.',
@@ -148,10 +149,10 @@ export const IT_UPGRADE_SIMPLE: Level = {
             expected: 'Yes. A model learned from text, not from Milo’s shop.',
           },
           exercise: {
-            question: 'Does the model know how much milk Maple Mart has today?',
-            choices: ['Yes, it knows every shop', 'No, unless Milo puts it in the prompt', 'Only on Tuesdays'],
+            question: 'The model says 12 cartons of milk came on Tuesday. The delivery note says 8. What is the model’s answer called?',
+            choices: ['A prompt', 'A hallucination', 'The stock sheet’s count'],
             correctIndex: 1,
-            reason: 'A model knows its learning text and the prompt, and nothing else.',
+            reason: 'That is a hallucination: the model made the number up and said it in a sure voice.',
           },
         }),
         lesson({

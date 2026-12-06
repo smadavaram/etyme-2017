@@ -130,6 +130,7 @@ export const KIDS_SIMPLE: Level = {
             'It only knows its reading, plus what you put in your prompt. ' +
             'When it is stuck, it does not say so. ' +
             'It answers anyway, sure of itself, and can make up a number that sounds right. ' +
+            'A made-up answer like that is called a hallucination. ' +
             'So always check what it says.',
           introduces: ['model'],
           uses: ['chatbot', 'prompt'],
@@ -143,7 +144,7 @@ export const KIDS_SIMPLE: Level = {
               'It knows the number only if Ayla types it in.\n\n' +
               'Ayla asks again, and the model says: “There are 24 seed packets.”\n' +
               '  It sounds sure. Ayla counts the shelf: 30 packets.\n' +
-              '  The model made the number up. Count first, then trust.',
+              '  The model made the number up. Grown-ups call that a hallucination. Count first, then trust.',
           },
           tryIt: {
             prompt: 'Finish the sentence. Say what a model learned from.',
@@ -155,10 +156,10 @@ export const KIDS_SIMPLE: Level = {
             expected: 'Yes. All a model has is its reading, never a visit to the shop.',
           },
           exercise: {
-            question: 'Does the model know how many seed packets are on the shelf today?',
-            choices: ['Yes, it knows every shelf', 'No, not unless Ayla tells it', 'Only on Mondays'],
+            question: 'The model says there are 24 seed packets. Ayla counts 30. What do we call the model’s answer?',
+            choices: ['A prompt', 'A hallucination', 'Ayla’s own count'],
             correctIndex: 1,
-            reason: 'A model knows what it learned and what you tell it, and nothing more.',
+            reason: 'A number the model made up, said as if it were true, is a hallucination.',
           },
         }),
         lesson({
