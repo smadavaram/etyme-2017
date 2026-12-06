@@ -1380,6 +1380,10 @@ were.
   heading with what and how many, and its action; status as icons, badges
   and color, never sentences. Activity is one surface: the log on top,
   bell-badged rows that need a person held first until read.
+- **Internal pages, reports and documents too** (Sharath, 2026-12-06 →
+  166): less text, short lines; the process drawn first (stages as a diagram,
+  money as a table with numbers), words after; real counts and a verified
+  sample of real rows, never an invented number; "no evidence yet" where none.
 - **UI work starts from a visual target** (→ 159): a positive spec in the
   brief, a desktop and phone pair beside the target before "done", Pax
   grades it, and every defect he catches joins the checklist.
