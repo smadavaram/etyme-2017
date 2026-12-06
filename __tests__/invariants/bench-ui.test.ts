@@ -82,7 +82,7 @@ describe('the bench section on a tenant page', () => {
   })
 
   it('no paragraph sits above the bench list', () => {
-    const html = bench(draw(record(lookOf('FEED'), { comingFree: [card({ skills: ['SAP FICO'] })] })))
+    const html = bench(draw(record(lookOf('FEED'), { comingFree: [card({ skills: ['Databricks'] })] })))
     const list = html.indexOf('data-bench-card')
     expect(html.slice(0, list)).not.toContain('<p')
     expect(html).not.toContain('agreed to be shown here')
@@ -101,9 +101,9 @@ describe('the bench section on a tenant page', () => {
   })
 
   it('skills show as badges', () => {
-    const html = bench(draw(record(lookOf('FEED'), { comingFree: [card({ headline: 'SAP FICO consultant', skills: ['SAP FICO', 'SAP CO'] })] })))
+    const html = bench(draw(record(lookOf('FEED'), { comingFree: [card({ headline: 'BI developer', skills: ['Tableau', 'Power BI'] })] })))
     expect(html.match(/data-skill-badge/g)).toHaveLength(2)
-    expect(html).toContain('SAP FICO consultant')
+    expect(html).toContain('BI developer')
     expect(html).not.toContain(NO_SKILLS)
   })
 
@@ -127,16 +127,31 @@ describe('the bench section on a tenant page', () => {
   })
 
   it('cards group under the firm\u2019s specialization areas only where the record has them', () => {
-    const cards = [card({ skills: ['SAP FICO'] }), card({ listingId: 'l2', skills: ['Databricks'] }), card({ listingId: 'l3' })]
+    const cards = [card({ skills: ['Databricks', 'Spark'] }), card({ listingId: 'l2', skills: ['Tableau'] }), card({ listingId: 'l3' })]
     const plain = bench(draw(record(lookOf('FEED'), { comingFree: cards })))
     expect(plain).not.toContain('<h3')
     const grouped = bench(draw(record(lookOf('FEED'), {
       comingFree: cards,
-      areas: [{ name: 'SAP', skills: ['SAP FICO'] }, { name: 'Data Engineering', skills: ['Databricks'] }] as PublicSite['areas'],
+      areas: [{ name: 'Data Engineering', skills: ['Databricks', 'Spark', 'dbt'] }, { name: 'BI & Analytics', skills: ['Tableau', 'Power BI'] }] as PublicSite['areas'],
     })))
-    expect([...grouped.matchAll(/data-area="([^"]*)"/g)].map((m) => m[1])).toEqual(['SAP', 'Data Engineering', ''])
+    expect([...grouped.matchAll(/data-area="([^"]*)"/g)].map((m) => m[1].replace('&amp;', '&'))).toEqual(['Data Engineering', 'BI & Analytics', ''])
     expect(grouped).toContain('Other consultants')
     expect(grouped).not.toContain('>AI<')
+  })
+
+  it('a card without a role still opens with content on its first line', () => {
+    const first = (html: string) => {
+      const at = html.indexOf('data-bench-first')
+      return html.slice(at, html.indexOf('data-bench-free', at))
+    }
+    const bare = bench(draw(record(lookOf('FEED'), { comingFree: [card()] })))
+    expect(first(bare)).toContain(NO_SKILLS)
+    const skilled = bench(draw(record(lookOf('FEED'), { comingFree: [card({ skills: ['Databricks', 'Spark'], location: 'Remote, US' })] })))
+    expect(first(skilled)).toContain('data-skill-badge')
+    expect(first(skilled)).toContain('Remote, US')
+    expect(skilled.match(/data-bench-skills/g)).toHaveLength(1)
+    const withRole = bench(draw(record(lookOf('FEED'), { comingFree: [card({ headline: 'Data engineer', skills: ['dbt'] })] })))
+    expect(first(withRole)).toContain('Data engineer')
   })
 
   it('an empty bench says what a visitor can do and carries no internal-state words', () => {

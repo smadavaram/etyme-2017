@@ -239,29 +239,32 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
                   data-bench-card={c.listingId ?? ''}
                   className="bg-etyme-surface border border-etyme-rule rounded-lg p-4"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex items-start gap-3">
-                      <BenchPhoto card={c} />
-                      <div className="min-w-0">
-                        {c.name && <p className="text-[15px] text-etyme-ink font-medium" data-bench-name>{c.name}</p>}
-                        {c.headline && <p className="text-[15px] text-etyme-ink" data-bench-role>{c.headline}</p>}
+                  {/* The first line always carries content (record 159): a card
+                      with no name, photo or role leads with its skills and place,
+                      never a blank corner beside the badge. */}
+                  {benchCardHasIdentity(c) ? (
+                    <>
+                      <div className="flex items-start justify-between gap-3" data-bench-first>
+                        <div className="min-w-0 flex items-start gap-3">
+                          <BenchPhoto card={c} />
+                          <div className="min-w-0">
+                            {c.name && <p className="text-[15px] text-etyme-ink font-medium" data-bench-name>{c.name}</p>}
+                            {c.headline && <p className="text-[15px] text-etyme-ink" data-bench-role>{c.headline}</p>}
+                          </div>
+                        </div>
+                        <AvailabilityBadge c={c} />
                       </div>
-                    </div>
-                    <AvailabilityBadge c={c} />
-                  </div>
-                  {c.skills.length > 0 ? (
-                    <div className="flex flex-wrap gap-1.5 mt-2.5" data-bench-skills>
-                      {c.skills.slice(0, 6).map((sk) => (
-                        <SkillBadge key={sk}>{sk}</SkillBadge>
-                      ))}
-                    </div>
+                      <div className="mt-2.5"><BenchSkills skills={c.skills} /></div>
+                      <BenchPlace c={c} className="mt-2" />
+                    </>
                   ) : (
-                    <p className="mt-2.5 text-[13px] text-etyme-faint" data-bench-no-skills>{NO_SKILLS}</p>
-                  )}
-                  {(c.location || c.provenAt) && (
-                    <p className="text-[13px] text-etyme-muted mt-2">
-                      {[c.location, c.provenAt].filter(Boolean).join(' · ')}
-                    </p>
+                    <div className="flex items-start justify-between gap-3" data-bench-first>
+                      <div className="min-w-0">
+                        <BenchSkills skills={c.skills} />
+                        <BenchPlace c={c} className="mt-1.5" />
+                      </div>
+                      <AvailabilityBadge c={c} />
+                    </div>
                   )}
                   {site.askBox && c.listingId && (
                     <AskAboutForm slug={site.slug} listingId={c.listingId} headline={c.headline ?? 'consultant'} />
@@ -621,6 +624,30 @@ function AvailabilityBadge({ c }: { c: { daysUntilFree: number; freeOn: string }
       {b.label}
     </span>
   )
+}
+
+/** True where a card has a photo, a name or a role to lead with. */
+function benchCardHasIdentity(c: { name?: string | null; headline: string | null; photoUrl?: string | null }): boolean {
+  return Boolean(c.name || c.headline || (c.photoUrl && c.photoUrl.startsWith('https://')))
+}
+
+/** A card's skills as badges, or the plain words that none were added. */
+function BenchSkills({ skills }: { skills: string[] }) {
+  return skills.length > 0 ? (
+    <div className="flex flex-wrap gap-1.5" data-bench-skills>
+      {skills.slice(0, 6).map((sk) => (
+        <SkillBadge key={sk}>{sk}</SkillBadge>
+      ))}
+    </div>
+  ) : (
+    <p className="text-[13px] text-etyme-faint" data-bench-no-skills>{NO_SKILLS}</p>
+  )
+}
+
+/** Where she is, and where she proved herself, where the record says. */
+function BenchPlace({ c, className }: { c: { location: string | null; provenAt: string | null }; className: string }) {
+  if (!c.location && !c.provenAt) return null
+  return <p className={`text-[13px] text-etyme-muted ${className}`}>{[c.location, c.provenAt].filter(Boolean).join(' · ')}</p>
 }
 
 /** A skill as a badge on a bench card. */
