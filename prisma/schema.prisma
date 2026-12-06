@@ -8019,6 +8019,7 @@ model Enrollment {
   credential     LearnCredential?
   badges         LearnBadge[]
   review         CourseReview?
+  projectSubmissions ProjectSubmission[]
   /// ISO week keys ("2026-W48") in which she did any lesson work, appended on a progress write. The streak counts runs of them; nothing is ever taken away.
   activityWeeks  String[]         @default([])
 
@@ -12579,6 +12580,87 @@ model CourseReview {
 
   @@index([companyId, publishedAt])
   @@index([personId])
+}
+
+/// A learner's work on one level project, submitted for a grade (decision
+/// 168, 2026-12-06). It replaces self-ticking as the proof of a project.
+/// `answers` holds her text per checklist step ({ "0": "...", ... }) and an
+/// optional `link`. An agent drafts `agentScore` and `agentFeedback`; only a
+/// person sets `score` and CONFIRMED (or RETURNED with `returnedReason`), so
+/// an agent's grade alone never completes a course. One row per project per
+/// enrollment: a returned project is resubmitted on the same row
+/// (`attempts` counts).
+model ProjectSubmission {
+  id             String                  @id @default(cuid())
+  companyId      String
+  personId       String
+  enrollmentId   String
+  enrollment     Enrollment              @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  trackKey       String
+  levelKey       String
+  projectKey     String
+  answers        Json
+  link           String?
+  status         ProjectSubmissionStatus @default(DRAFT)
+  submittedAt    DateTime?
+  attempts       Int                     @default(0)
+  passMark       Int                     @default(70)
+  agentScore     Int?
+  agentFeedback  String?
+  agentModel     String?
+  agentGradedAt  DateTime?
+  score          Int?
+  feedback       String?
+  confirmedById  String?
+  confirmedAt    DateTime?
+  returnedReason String?
+  returnedAt     DateTime?
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+
+  @@unique([enrollmentId, projectKey])
+  @@index([status, submittedAt])
+  @@index([companyId])
+  @@index([personId])
+}
+
+enum ProjectSubmissionStatus {
+  DRAFT
+  SUBMITTED
+  AGENT_GRADED
+  CONFIRMED
+  RETURNED
+}
+
+/// A source video a LearnAI chapter was written from (decision 168
+/// amendment). Internal only: never shown to a learner and never credited;
+/// read by Etyme staff, the course owner. No model reads the list.
+model VideoSource {
+  id        String           @id @default(cuid())
+  url       String
+  title     String?
+  addedById String?
+  addedAt   DateTime         @default(now())
+  notes     String?
+  uses      VideoSourceUse[]
+
+  @@index([url])
+}
+
+/// Where a source video was used: one video feeds many chapters or lessons,
+/// and a chapter may merge two or three videos.
+model VideoSourceUse {
+  id         String      @id @default(cuid())
+  sourceId   String
+  source     VideoSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  trackKey   String
+  levelKey   String?
+  chapterKey String?
+  lessonKey  String?
+  createdAt  DateTime    @default(now())
+
+  @@index([sourceId])
+  @@index([trackKey, chapterKey])
 }
 
 // ── Advanced outreach: detection (record 135, 2026-11-28) ──────────
