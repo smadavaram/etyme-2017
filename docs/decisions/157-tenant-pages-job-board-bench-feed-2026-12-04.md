@@ -97,3 +97,12 @@ hand-typed by Etyme or invented.
 On the record 158 cut (b8e1180b4): Pax accepts pieces 2, 3 and 4; piece 1
 (the first-100 cap) and the 158 deploy word wait until the 157 deploy is
 done.
+
+## Correction to Amendment 3 (Sharath, 2026-12-05, relayed by Pax 2026-12-06)
+
+SAP is not Tapin's. Tapin's lanes, read from its own record, are: Data
+Engineering; BI & Analytics (Tableau-led); AI Data Readiness; and
+Trainee-to-bench. SAP (FICO/CO, RAR, BRIM, Group Reporting) belongs to the
+second live tenant only and is never shown, grouped or used as an example
+under Tapin's name. The line above saying "Tapin's proven strength is SAP"
+is withdrawn.

@@ -64,3 +64,11 @@ bench skills added per lane.
   Sharath's pricing call) stay held.
 - The first UI assignment is the bench surface: the before-and-after pair
   goes to Sharath before any deploy.
+
+## Correction to (f) (Sharath, 2026-12-05, relayed by Pax 2026-12-06)
+
+Lanes are each firm's own, read from its record, never one list for every
+tenant. Tapin's are Data Engineering; BI & Analytics (Tableau-led); AI Data
+Readiness; and Trainee-to-bench. SAP belongs to the second live tenant only,
+never under Tapin's name. The record 158 email-to-first-lesson retest stays
+open until it passes with a real inbox.
