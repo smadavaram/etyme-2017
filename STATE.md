@@ -2,11 +2,11 @@
 
 ## NOW — 2026-12-06 (read this first; older sections below are history)
 
-**Production:** `54305c8` (cut `d6c8a6a3d`), live since the Dec 6 combined ship.
+**Production:** `1ca6c24` (cut `fc057f99a`): the combined ship plus the prototype home page (162), Dec 6.
 
 | In flight | Where | Gate |
 |---|---|---|
-| Home page rebuilt from the approved prototype (162) | cut-ship → deploy today | Release check green, then Pax's visual pass |
+| Home page in the prototype layout (162) | LIVE 1ca6c24 | Pax's visual pass |
 | Tenant pages: beautiful, any branding, AI editor (167) | branch only | Pax accepts each layout pair |
 | About page with the mission (165) | prototype: claude.ai/artifact/Npuxf5umAH4rkAeCSGgv3e | Sharath's yes, then build |
 
