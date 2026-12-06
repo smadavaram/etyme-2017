@@ -1,5 +1,32 @@
 # STATE.md
 
+## NOW — 2026-12-06 (read this first; older sections below are history)
+
+**Production:** `54305c8` (cut `d6c8a6a3d`), live since the Dec 6 combined ship.
+
+| In flight | Where | Gate |
+|---|---|---|
+| Home page rebuilt from the approved prototype (162) | cut-ship → deploy today | Release check green, then Pax's visual pass |
+| Tenant pages: beautiful, any branding, AI editor (167) | branch only | Pax accepts each layout pair |
+| About page with the mission (165) | prototype: claude.ai/artifact/Npuxf5umAH4rkAeCSGgv3e | Sharath's yes, then build |
+
+| Waiting on a person | Who |
+|---|---|
+| 60-day trial wording on home and /pricing; /about's old price line | Pax |
+| 161 one-login seating (needs production access) | Sharath / Pax |
+| Harness pricing panel (60 simulated buyers) — run or not | Sharath |
+| Bake-off labels and spend; tripwire inbox proof; P-005 screenshot | Sharath / tester |
+
+**Standing rules learned today (do not lose):**
+- New pages start from the newest approved design (the prototype, 162), never a stale live page.
+- Tenant sites: any branding and color; Etyme's brand not required (164 amendment).
+- Internal pages and reports: less text, drawn first, real data only (166).
+- Mission (165): "Contractor work runs on spreadsheets and email, so no one agrees on what is true. Etyme is the one record the whole chain shares, with an agent doing the work on it."
+- Deployed builds: 155 prices + 60-day trial; 163 no platform fee; no real company names anywhere.
+
+---
+
+
 The state of every item in the handover of 2026-11-21
 (`docs/decisions/104-the-full-pending-work-list-handed-over-2026-11-21.md`).
 A fresh session reads CLAUDE.md, that handover and this file, and
