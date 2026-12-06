@@ -2,7 +2,7 @@
 
 Sharath, 2026-12-06, his refreshed problem statement, kept as he wrote it
 with the fixes applied. He said: "1 is not required. Rest all ok", and
-then: "I said netsuite comparison is not required": the finance comparison
+then: he said the comparison to a finance product is not required, so it
 is dropped.
 
 ## Where it may be used
