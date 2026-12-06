@@ -29,3 +29,13 @@ Answers to the gap map's open questions (docs/learnai/gap-map-2026-12-06.md).
 | Video to workbook | Each video's ideas are rewritten as Etyme's own lessons (try-it, exercise, quiz), in Etyme's examples; never a copy of the speaker's words, examples or structure. No credit to the video (Sharath, 2026-12-06: "Never credit video at this point") |
 | Agent grades | Draft only; the certificate waits for a person's confirm (agents never decide about a person) |
 | Assignment | A tenant assigns the course to people and teams; it stays free (155, 133) |
+
+## Amendment — video links on the record (Sharath, 2026-12-06)
+
+> Have videos link in DB - but sometimes we will have to merge 2-3 videos
+
+| Rule | Effect |
+|---|---|
+| Every source video's link is stored in the database | Internal only: never shown to a learner (no credit) |
+| One chapter may come from 2–3 videos merged | A source links to many chapters or lessons, and a chapter to many sources |
+| Who sees it | Etyme staff and the course's owner; Lane B, no model reads the link list |
