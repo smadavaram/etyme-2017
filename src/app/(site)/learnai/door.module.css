@@ -43,3 +43,9 @@
 .stack { display: flex; flex-direction: column; gap: 1rem; max-width: 34rem; }
 .question { border: 1px solid var(--rule); border-radius: 12px; padding: .75rem 1rem; background: var(--surface); margin: 0; display: flex; flex-direction: column; gap: .25rem; }
 .question legend { float: left; width: 100%; margin-bottom: .25rem; }
+.topRow { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.topLink { color: var(--violet-p); font-weight: 600; text-decoration: none; min-height: 2.75rem; display: inline-flex; align-items: center; }
+.topLink:hover { text-decoration: underline; }
+.eyebrow { margin: 0 0 .4rem; font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--violet-p); }
+.h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.08; letter-spacing: -.015em; margin: 0; text-wrap: balance; }
+.lede { margin: .6rem 0 1.25rem; color: var(--muted); font-size: 1.05rem; max-width: 40rem; }

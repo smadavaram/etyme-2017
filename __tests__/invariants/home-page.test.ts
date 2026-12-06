@@ -17,7 +17,7 @@ import { homeSampleFrom } from '@/lib/public-site/home-sample'
 import { namedCompanies, sizesTheBuyer, incumbentComparison, unverifiableClaims } from '@/lib/positioning'
 import { LEARN_WORDS, LEARN_TILES } from '@/lib/public-site/learn-tiles'
 import { FOOTER_LINKS } from '@/lib/public-site/skeleton-words'
-import { HOME_TITLE, HOME_BADGE, HERO, PRICE, START_FREE, ASK, ROLES, SAMPLE_NOTE, DOOR_READY, homeBodyLines, homeHeroLines } from '@/lib/public-site/home-page-words'
+import { HOME_TITLE, HOME_BADGE, HERO, PRICE, START_FREE, ASK, ROLES, SAMPLE_NOTE, DOOR_READY, homeBodyLines, homeHeroLines, planLines } from '@/lib/public-site/home-page-words'
 
 const ROOT = process.cwd()
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
@@ -62,12 +62,14 @@ describe('The homepage keeps the owner’s seven non-negotiables', () => {
     expect(HTML).toMatch(/<h1[^>]*>Every contractor\. Every supplier\. <em[^>]*>One record\.<\/em><\/h1>/)
   })
 
-  it('the homepage says free only in the hero offer, the price section and the start buttons', () => {
-    // Take away the three places it may stand; nothing else may say it.
+  it('the homepage says free only in the hero offer, the plans and price section and the start buttons', () => {
+    // Take away the places it may stand; nothing else may say it.
     // Pax's ruling, 2026-12-02: the course headline "AI from Zero in 3 Hours. Free." is locked and
     // carries the word, so the LearnAI headline is the fourth place, and only its headline.
-    const rest = TEXT.split(HERO.offer).join(' ').split(PRICE.body).join(' ').split(PRICE.button).join(' ').split(START_FREE.t).join(' ')
+    // Record 152, 2026-12-06: the plans are the price section's, so their words may say it too.
+    let rest = TEXT.split(HERO.offer).join(' ').split(PRICE.body).join(' ').split(PRICE.button).join(' ').split(START_FREE.t).join(' ')
       .split(`${LEARN_WORDS.headline} ${LEARN_WORDS.free}`).join(' ')
+    for (const line of planLines().filter((l) => /\bfree\b/i.test(l))) rest = rest.split(line).join(' ')
     expect(TEXT.split(`${LEARN_WORDS.headline} ${LEARN_WORDS.free}`).length - 1).toBe(1)
     expect(rest).not.toMatch(/\bfree\b/i)
     // And each of the three places is really there.
@@ -151,7 +153,9 @@ describe('The homepage says what the approved design says', () => {
     expect(read('src/app/(auth)/signup/page.tsx')).toContain('export default')
     const signUpLinks = [...HTML.matchAll(/href="(\/signup[^"]*)"/g)].map((m) => m[1])
     // Seven since 2026-12-02: the doors' own call went when they joined the Ask section.
-    expect(signUpLinks.length).toBe(7)
+    // Ten since record 152 (2026-12-06): the price card's button moved into the plans,
+    // which add the pilot, Enterprise, Starter and one-person company starts.
+    expect(signUpLinks.length).toBe(10)
     expect(new Set(signUpLinks)).toEqual(new Set(['/signup']))
   })
 

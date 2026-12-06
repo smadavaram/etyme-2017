@@ -4,8 +4,10 @@ import { SkeletonFooter } from '@/lib/public-site/skeleton'
 import { RoleLink } from '@/lib/public-site/home-ask'
 import { TapinAsk } from '@/lib/public-site/home-tapin-ask'
 import { LiveHomeLearnAI } from '@/lib/public-site/home-learnai-live'
+import { HomePlans } from '@/lib/public-site/home-plans'
 import { DOOR_SOON, DOOR_READY,
   HOME_TITLE, HOME_BADGE, HOME_NAV, START_FREE, HERO, ROLES, ASK, GUARANTEE, FEATURES, PRICE, START, SAMPLE_NOTE,
+  PLANS, RESOURCES, FAQ,
 } from '@/lib/public-site/home-page-words'
 
 /**
@@ -171,15 +173,22 @@ export default function LandingPage() {
           </p>
         </div>
 
-        {/* Price, and what Etyme does not do yet */}
-        <section id="price" className="scroll-mt-20 pb-11 sm:pb-16">
-          <div className={`${WRAP} grid gap-[18px] min-[820px]:grid-cols-[1.25fr_1fr]`}>
+        {/* Plans and price (record 152: the home page is a sales page), then founding firms and what Etyme does not do yet */}
+        <section id="price" className="scroll-mt-20 py-11 sm:py-16">
+          <div className={WRAP}>
+            <div className="max-w-[720px]">
+              <p className={KICKER}>{PLANS.kicker}</p>
+              <h2 className={H2} style={GELASIO}>{PLANS.heading}</h2>
+            </div>
+            <HomePlans />
+            <p className="mt-5 max-w-[720px] text-[14.5px] text-etyme-muted">{PLANS.note}</p>
+          </div>
+          <div className={`${WRAP} mt-9 grid gap-[18px] min-[820px]:grid-cols-[1.25fr_1fr]`}>
             <div className="rounded-[18px] bg-etyme-action px-[30px] py-8 text-white">
               <p className={`${KICKER} !text-white/80`}>{PRICE.kicker}</p>
-              <h2 className="mb-3.5 text-[34px] font-semibold leading-[1.12]" style={GELASIO}>{PRICE.heading}</h2>
+              <h3 className="mb-3.5 text-[28px] font-semibold leading-[1.12]" style={GELASIO}>{PRICE.heading}</h3>
               <p className="text-[17.5px] leading-[1.65]">{PRICE.body}</p>
-              <a href={START_FREE.href} className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-white px-6 py-3 text-[16px] font-semibold text-etyme-action-press hover:opacity-90">{PRICE.button}</a>
-              <a href={PRICE.rateCard.href} className="mt-4 block text-[15.5px] font-semibold text-white underline underline-offset-4 hover:opacity-90">{PRICE.rateCard.t}</a>
+              <a href={PRICE.rateCard.href} className="mt-4 inline-flex min-h-11 items-center text-[15.5px] font-semibold text-white underline underline-offset-4 hover:opacity-90">{PRICE.rateCard.t}</a>
             </div>
             <div className={`px-[30px] py-7 ${CARD}`}>
               <h3 className="mb-3 text-[20px] font-semibold" style={GELASIO}>{PRICE.notHeading}</h3>
@@ -187,6 +196,45 @@ export default function LandingPage() {
                 {PRICE.not.map((n) => <li key={n.b} className="my-[7px]"><strong className="font-semibold text-etyme-ink">{n.b}</strong> {n.t}</li>)}
               </ul>
             </div>
+          </div>
+        </section>
+
+        {/* Resources: what a buyer can check before talking to anyone */}
+        <section id="resources" className="scroll-mt-20 pb-11 sm:pb-16">
+          <div className={WRAP}>
+            <p className={KICKER}>{RESOURCES.kicker}</p>
+            <h2 className={H2} style={GELASIO}>{RESOURCES.heading}</h2>
+            <div className="mt-8 grid gap-[18px] min-[860px]:grid-cols-3">
+              {RESOURCES.cards.map((c) => (
+                <article key={c.h} className={`flex flex-col gap-2 px-6 py-[26px] ${CARD}`}>
+                  <h3 className="text-[21px] font-semibold" style={GELASIO}>{c.h}</h3>
+                  <p className="flex-1 text-[16px] text-etyme-ink/85">{c.p}</p>
+                  <a href={c.href} className="inline-flex min-h-11 items-center text-[16px] font-semibold text-etyme-action-press underline underline-offset-4 hover:opacity-90">{c.link}</a>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Questions buyers ask, then the plans' fine print */}
+        <section id="faq" className="scroll-mt-20 pb-11 sm:pb-16">
+          <div className={WRAP}>
+            <p className={KICKER}>{FAQ.kicker}</p>
+            <h2 className={H2} style={GELASIO}>{FAQ.heading}</h2>
+            <div className="mt-6 border-t border-etyme-rule">
+              {FAQ.items.map((it, i) => (
+                <details key={it.q} className="border-b border-etyme-rule">
+                  <summary className="flex min-h-11 cursor-pointer items-center gap-4 py-4 text-[17px] font-semibold">
+                    <span aria-hidden="true" className="w-8 flex-none text-[13px] font-medium text-etyme-muted">{`0${i + 1}`}</span>
+                    <span>{it.q}</span>
+                  </summary>
+                  <p className="pb-5 pl-12 text-[16px] text-etyme-ink/85">{it.a}</p>
+                </details>
+              ))}
+            </div>
+            <ul className="mt-8 grid gap-2 text-[13.5px] text-etyme-muted">
+              {PLANS.fine.map((t) => <li key={t}>{t}</li>)}
+            </ul>
           </div>
         </section>
 

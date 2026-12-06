@@ -1919,7 +1919,10 @@ function readerWords(): number {
  * drawings' 189) is in git, with the page they measured.
  */
 // Since 2026-11-18 it is the approved design's own words plus the seed's sample, measured at the build and rounded up.
-const CEILING = 1250
+// Record 152 (2026-12-06): the home page is a sales page that scrolls and
+// carries the plans, resources and questions, so the ceiling rose from
+// 1,250. It still has one.
+const CEILING = 1800
 
 /** The source of one band, from its anchor to the next band's. */
 function band(id: string): string {
@@ -1932,13 +1935,13 @@ function band(id: string): string {
 
 describe('The home page reads as a product page, and every band leads deeper', () => {
 
-  it('the home page is the approved design’s sections and nothing else: the hero, the roles, Ask Etyme and the chat doors in one section, the guarantees, price, and the start panel, within its word ceiling', () => {
+  it('the home page is the sales page’s sections and nothing else: the hero, the roles, Ask Etyme and the chat doors in one section, the guarantees, the plans and price, resources, questions, and the start panel, within its word ceiling', () => {
     const words = readerWords()
     expect(words, `${words} words between the header and the footer`).toBeLessThanOrEqual(CEILING)
     expect(words).toBeGreaterThan(300)
     expect(homeBodyLines().every((l) => homeLines().includes(l))).toBe(true)
     const ids = [...PAGE.matchAll(/<(?:section|main)\s+id="([\w-]+)"/g)].map((m) => m[1])
-    expect(ids).toEqual(['top', 'desks', 'ask', 'price', 'start'])
+    expect(ids).toEqual(['top', 'desks', 'ask', 'price', 'resources', 'faq', 'start'])
     expect(PAGE).not.toMatch(/<CloseBand|<SignUpBand|<LiveDemo|<WhyBelow|<CorvaneMapView|<SecurityLine/)
     for (const gone of ['problem', 'platform', 'specialist-teams', 'solutions', 'how-it-works', 'audit', 'close', 'gap', 'ways', 'join', 'steps', 'map', 'why', 'sign-up', 'doors']) {
       expect(PAGE, `#${gone} is still on the home page`).not.toContain(`id="${gone}"`)

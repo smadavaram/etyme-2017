@@ -10,12 +10,16 @@ import { OPENING_CARDS } from '@/lib/training/courses/opening'
 import { courseEntryHref } from '@/lib/plugin-host'
 import { appUrl } from '@/lib/app-url'
 import { LearnSection } from '@/lib/public-site/learn-section'
+import { MarketShelf } from '@/lib/public-site/market-shelf'
+import { MarketPublish } from '@/lib/public-site/market-publish'
+import { marketShelf } from '@/lib/public-site/market-shelf-read'
+import { MARKET } from '@/lib/public-site/market-words'
 import { DoorForm } from './door-form'
 import s from './door.module.css'
 
 export const metadata: Metadata = {
-  title: 'AI from Zero in 3 Hours. Free.',
-  description: 'A free course that starts from zero. Tell us who you are and start where it fits you.',
+  title: 'AI trainings, free and paid',
+  description: 'AI trainings from companies on Etyme, and AI from Zero in 3 Hours, the free course that starts from zero.',
 }
 
 /** The course site's switch is read on every visit, so the Owner's yes opens the door at once. */
@@ -35,22 +39,41 @@ async function courseEntry(): Promise<{ base: string; live: string[] } | null> {
   }
 }
 
+/**
+ * The AI training marketplace (record 152). Its own heading and the shelf
+ * first; the free course is the shelf's first card and the section under
+ * it, and both lead to the one way in, "What are you?", straight after it.
+ * Then how a company publishes its own training, and the whole syllabus
+ * last, for whoever wants every chapter.
+ */
 export default async function FreeTrainingDoor() {
-  const entry = await courseEntry()
+  const [entry, cards] = await Promise.all([courseEntry(), marketShelf()])
   return (
     <div className={s.page}>
       <header className={s.top}>
-        <Link href="/" className={s.brand}>Etyme</Link>
+        <div className={s.topRow}>
+          <Link href="/" className={s.brand}>Etyme</Link>
+          <a href="#publish" className={s.topLink}>{MARKET.publishLink}</a>
+        </div>
       </header>
       <main>
-        <div className={s.hero}>
-          <LearnSection headingLevel="h1" cta={{ label: 'Choose what you are', href: WHAT_ARE_YOU_HREF }} />
-        </div>
-        <section id="syllabus" className={s.section} aria-labelledby="syllabus-heading">
-          <Syllabus entry={entry} />
+        <section className={s.section} aria-labelledby="market-heading">
+          <p className={s.eyebrow}>{MARKET.eyebrow}</p>
+          <h1 id="market-heading" className={s.h1}>{MARKET.heading}</h1>
+          <p className={s.lede}>{MARKET.lede}</p>
+          <MarketShelf cards={cards} />
         </section>
+        <div className={s.hero}>
+          <LearnSection cta={{ label: 'Choose what you are', href: WHAT_ARE_YOU_HREF }} />
+        </div>
         <section id="what-are-you" className={s.section}>
           <DoorForm entry={entry} />
+        </section>
+        <section id="publish" className={s.section}>
+          <MarketPublish />
+        </section>
+        <section id="syllabus" className={s.section} aria-labelledby="syllabus-heading">
+          <Syllabus entry={entry} />
         </section>
       </main>
       <footer className={s.foot}>

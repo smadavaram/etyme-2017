@@ -1,0 +1,66 @@
+/* The training shelf on /learnai (record 152), in Etyme's own brand kit:
+   cream canvas, serif headings, Inter, violet, 12px corners. The card
+   pictures are the kit's own colors as washes, never a photograph. */
+.shelf { --canvas: #F0EEE6; --surface: #FBFAF7; --raised: #FFFFFF; --sunk: #E7E4DA; --ink: #1F1E1D; --muted: #6B6862; --faint: #9C9891; --rule: #E3DFD5;
+  --violet: #5228FF; --violet-p: #4421D6; --violet-wash: #EDE9FF; --violet-line: #C7CDF5; --attention: #C0622E; --verified: #4F6F52;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, var(--font-gelasio), serif;
+  display: flex; flex-direction: column; gap: 1rem; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.search { position: relative; display: block; max-width: 40rem; }
+.glass { position: absolute; left: 1rem; top: 50%; width: 1.1rem; height: 1.1rem; transform: translateY(-50%); fill: none; stroke: var(--faint); stroke-width: 2; stroke-linecap: round; }
+.input { width: 100%; min-height: 3.25rem; padding: 0 1rem 0 2.75rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--raised); font: inherit; color: var(--ink); box-shadow: 0 1px 2px #1f1e1d0f, 0 6px 18px #1f1e1d10; }
+.input:focus-visible { outline: 3px solid var(--violet-p); outline-offset: 2px; }
+.chips { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .25rem; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--rule); background: var(--raised); color: var(--muted); font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer; }
+.chip:hover { color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.chip:focus-visible { outline: 3px solid var(--violet-p); outline-offset: 2px; }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
+.h2 { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; letter-spacing: -.01em; margin: 0; }
+.count { margin: 0; color: var(--muted); font-size: .9rem; }
+.grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 980px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.card { background: var(--raised); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; transition: box-shadow .18s, transform .18s; min-width: 0; }
+.card:hover { box-shadow: 0 8px 20px #1f1e1d14, 0 24px 56px #1f1e1d1a; transform: translateY(-2px); }
+.flag { border: 2px solid var(--violet); }
+@media (min-width: 980px) { .flag { grid-column: span 2; } }
+.cardLink { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
+.cardLink:focus-visible { outline: 3px solid var(--violet-p); outline-offset: -3px; }
+.thumb { position: relative; aspect-ratio: 16 / 8; max-width: 100%; display: flex; align-items: flex-end; padding: 1rem; color: #FFFFFF; overflow: hidden; }
+.thumb::after { content: ""; position: absolute; right: -2.5rem; top: -2.5rem; width: 10rem; height: 10rem; border-radius: 50%; border: 1.4rem solid #ffffff26; }
+.tFlag { background: linear-gradient(135deg, #2A10B5, #5228FF 60%, #8C73FF); }
+.t0 { background: linear-gradient(135deg, #3512C4, #5228FF); }
+.t1 { background: linear-gradient(135deg, #8A3A12, #C0622E); }
+.t2 { background: linear-gradient(135deg, #2F4A33, #4F6F52); }
+.t3 { background: linear-gradient(135deg, #1F1E1D, #4A4843); }
+.t4 { background: linear-gradient(135deg, #4421D6, #C0622E); }
+.badge { position: absolute; left: .8rem; top: .8rem; z-index: 1; font-size: .75rem; font-weight: 700; letter-spacing: .04em; background: #FFFFFFE6; color: var(--ink); padding: .3rem .5rem; border-radius: 6px; }
+.badgeFree { background: #E9F2E9; color: var(--verified); }
+.big { position: relative; z-index: 1; font-family: var(--serif); font-weight: 600; font-size: 1.35rem; line-height: 1.15; max-width: 85%; text-wrap: balance; }
+.flag .big { font-size: 1.7rem; }
+.body { padding: .9rem 1rem 1rem; display: flex; flex-direction: column; gap: .4rem; flex: 1; }
+.by { margin: 0; font-size: .85rem; color: var(--muted); }
+.line { margin: 0; font-size: .95rem; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.meta { margin: 0; display: flex; gap: .9rem; flex-wrap: wrap; font-size: .85rem; color: var(--muted); align-items: baseline; }
+.price { margin-left: auto; font-weight: 700; color: var(--ink); }
+.priceFree { color: var(--verified); }
+.go { margin-top: auto; padding-top: .4rem; color: var(--violet-p); font-weight: 600; font-size: .95rem; }
+.empty { margin: 0; color: var(--muted); }
+.empty a { color: var(--violet-p); }
+@media (prefers-reduced-motion: reduce) { .card, .card:hover { transition: none; transform: none; } }
+/* How to publish: on the kit's ink, the one filled button in its section. */
+.publish { background: var(--ink); color: var(--canvas); border-radius: 20px; padding: 1.75rem 1.25rem; gap: 1rem; }
+@media (min-width: 640px) { .publish { padding: 2.5rem; } }
+.pubH2 { font-family: var(--serif); font-weight: 500; font-size: 1.9rem; line-height: 1.15; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+.pubLede { margin: 0; color: #CFCBC2; max-width: 40rem; }
+.ways { display: grid; gap: .9rem; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.way { background: #2A2926; border: 1px solid #3A3834; border-radius: 12px; padding: 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.wayH3 { font-family: var(--serif); font-weight: 500; font-size: 1.2rem; margin: 0; }
+.wayList { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .35rem; color: #E3DFD5; }
+.steps { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; color: #E3DFD5; }
+.pubButton { align-self: flex-start; display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.4rem; border-radius: 8px; background: var(--violet); color: #FFFFFF; font-weight: 600; text-decoration: none; }
+.pubButton:hover { background: #3F16E8; }
+.pubButton:focus-visible { outline: 3px solid var(--violet-line); outline-offset: 2px; }

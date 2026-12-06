@@ -104,7 +104,8 @@ Full text → 03, 11, 36, 37, 59, 62, 63.
   decided. A buyer says it; no agent derives it.
 - **Never lead with AI.** Ask Etyme is met in use, never sold. A
   tenant's own storefront may open on its Ask box when it picks that
-  template (→ 79).
+  template (→ 79). /learnai, the AI training marketplace, is the one
+  exception (→ 152).
 - **Never name an enterprise incumbent, or any real company, anywhere**:
   page, document, screen, test name, code comment, commit message, reply
   to the founder. A rule stands on its own reason. The one exception is an
@@ -157,7 +158,9 @@ Full text → 03, 11, 36, 37, 59, 62, 63.
   three chat doors are named; right after Ask Etyme comes the one LearnAI
   section, the lead offer under the locked "AI from Zero in 3 Hours.
   Free." (→ 150); Teams, built and unconnected, reads "Ready,
-  not yet in use" (Pax, 2026-12-02); one not built says "Not live yet". The price lines are his words and no agent adds a number.
+  not yet in use" (Pax, 2026-12-02); one not built says "Not live yet". The home page is a sales page that
+  scrolls and shows the plans, priced from `lib/money/pricing` (→ 152);
+  no agent types a number.
   Never on the page: a size range, or a hint that Etyme pays invoices
   on its own. Page analytics runs on public marketing pages only.
 - **The home page shows no invented company** (Sharath, 2026-12-02 →
@@ -174,7 +177,7 @@ Full text → 03, 11, 36, 37, 59, 62, 63.
   MSPs · Integrators · Suppliers · Workers · Demo · Documentation · About
   · Security · Privacy · Terms · DPA · Contact). Four doors: MSPs,
   Integrators, Suppliers (Prime, Sub-vendor, Bench tabs), Workers (Worker,
-  Solopreneur tabs). No price on a door. Every public page fits one
+  Solopreneur tabs). No price on a door. Every public page but the home page (→ 152) fits one
   screen and a test caps its words; the legal pages show their whole
   text. Every name and figure on a panel is read against the seed by a
   test.
@@ -526,7 +529,9 @@ Full text → 40, 11, 56, 68, 72.
 - **Every plugin lives on its own micro-site** (owner, 2026-11-27 → 133):
   the core gets a door only; each user has a micro dashboard there; the
   one record underneath, never forked. Courses are adopted across tenants,
-  owned by their creator, free through the learning window, never priced.
+  owned by their creator. /learnai is their marketplace (→ 152): a course
+  may be free or priced, creators keep 100% until 2027-03-01, then Etyme
+  keeps 20%; paid enrollment waits for a payment service, the owner's call.
 - **Plugin sites live on subdomains** (→ 137); the door stays
   etyme.com/learnai and carries the session.
 - **Basic outreach is core, advanced outreach is a plugin** (→ 135):
@@ -1389,8 +1394,8 @@ Affiliates earn 40% of a referred tenant's subscription for 12 paid
 months, then 20% for as long as it pays (→ 140).
 Sharath, 2026-11-30 (→ 144): the Enterprise platform fee starts only past
 the one-site pilot; founding firms' $1,000 fee is waived in year one; Learn
-AI is free until 500 finishers (first 500 free for good), then $7 vs $15 is
-tested; a review form is emailed after 30 minutes in the course; no
+AI from Zero is free for good (→ 152, replacing the paid test after 500
+finishers); a review form is emailed after 30 minutes in the course; no
 lifetime deal yet. Goal $50,000 a month, users above revenue.
 
 **Free while testing; the price is set after five real vendors are using

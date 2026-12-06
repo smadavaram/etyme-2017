@@ -23,6 +23,17 @@ export const PRICES = {
   prepaidUsageDiscountBp: 1500,
 } as const
 
+/**
+ * A priced training on /learnai (record 152). The company that publishes it
+ * keeps every dollar of a sale until the date; after it, Etyme keeps this
+ * share. Paid enrollment is not live until a payment service is chosen, so
+ * nothing is charged yet.
+ */
+export const COURSE_SALE = {
+  sellerKeepsAllUntil: '2027-03-01',
+  etymeShareBp: 2000,
+} as const
+
 /** The sentence the rate card and the statement print where usage would be priced. */
 export const USAGE_SAYS = 'Metered per action; rates published before metered billing begins.'
 
