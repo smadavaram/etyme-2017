@@ -175,3 +175,4 @@ built, every release check, every walk and every deploy.
 | 157 | Tenant pages become job board, bench and feed — 2026-12-04 | 916 | [157-tenant-pages-job-board-bench-feed-2026-12-04.md](157-tenant-pages-job-board-bench-feed-2026-12-04.md) |
 | 158 | A professional learning site, aligned with the main site — 2026-12-05 | 619 | [158-professional-learning-site-aligned-with-the-main-site-2026-12-05.md](158-professional-learning-site-aligned-with-the-main-site-2026-12-05.md) |
 | 159 | The UI checklist, Activity as one surface, the UI process and three specialization lanes — 2026-12-05 | 609 | [159-ui-checklist-activity-one-surface-ui-process-and-lanes-2026-12-05.md](159-ui-checklist-activity-one-surface-ui-process-and-lanes-2026-12-05.md) |
+| 160 | Each tenant pays for itself; its owner sees its usage — 2026-12-06 | 129 | [160-each-tenant-pays-for-itself-usage-shown-to-its-owner-2026-12-06.md](160-each-tenant-pays-for-itself-usage-shown-to-its-owner-2026-12-06.md) |
