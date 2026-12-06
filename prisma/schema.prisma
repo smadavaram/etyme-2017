@@ -12673,6 +12673,30 @@ model VideoSourceUse {
   @@index([trackKey, chapterKey])
 }
 
+/// Decision 171: the founder course's workbook. One per person per firm, the
+/// learner's own structured answers, section by section. Living data (market
+/// alignment, buy signals) refreshes only inside Etyme; the snapshot export is hers.
+model FounderWorkbook {
+  id            String    @id @default(cuid())
+  personId      String
+  companyId     String
+  /// EMPLOYED (an employed consultant starting out) or OWNER (an existing owner).
+  branch        String    @default("EMPLOYED")
+  /// { [section]: { answers, result, doneAt } } for the seven sections.
+  sections      Json      @default("{}")
+  /// The service-depth step the founder approved from the agent's recommendation.
+  approvedDepth String?
+  /// When the workbook's outcomes were written into the firm's own site (portal-from-workbook).
+  appliedAt     DateTime?
+  /// The founder chose to skip the course; setup is never blocked.
+  skippedAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([personId, companyId])
+  @@index([companyId])
+}
+
 // ── Advanced outreach: detection (record 135, 2026-11-28) ──────────
 // Detection only. Campaigns beyond the pack, the outcome series, the
 // affiliate engine and the publish layer wait for the design document.

@@ -182,7 +182,7 @@ export const DELETE_ORDER = [
   'VerificationDoc', 'DocumentEdition', 'DocumentBacking', 'GovernanceEvaluation',
   // Training micro-site (record 133): a path names its enrollment and an adoption names its course, so they go before both.
   // Train-to-bench (record 120): a score, a certification and the ask name an enrollment, so they go before it; a cohort after its enrollments and before its course.
-  'Assessment', 'Certification', 'BenchAsk', 'TrainingAssignment', 'LearningPath', 'LearnCredential', 'LearnBadge', 'LessonVideo', 'CourseReview', 'ProjectSubmission', 'VideoSourceUse', 'VideoSource', 'Enrollment', 'CourseAdoption',
+  'Assessment', 'Certification', 'BenchAsk', 'TrainingAssignment', 'LearningPath', 'LearnCredential', 'LearnBadge', 'LessonVideo', 'CourseReview', 'FounderWorkbook', 'ProjectSubmission', 'VideoSourceUse', 'VideoSource', 'Enrollment', 'CourseAdoption',
   // Project teams (record 120): a deliverable names its project and milestone, a project its team and order, a member its role; all before the milestone, the order, the person and the firm.
   'PodDeliverable', 'PodProject', 'PodMember', 'PodRole', 'Pod',
   // Public-sector proposals (record 124): a piece names its proposal, so it goes first.
