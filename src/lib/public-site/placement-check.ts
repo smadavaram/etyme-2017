@@ -131,7 +131,7 @@ export const PLACEMENT_WORDS = {
   moveUp: 'Move up to',
   skip: 'Skip the questions and start at the beginning',
   kept: 'Your answers and where you start are saved to your course record.',
-  notKept: 'Nothing you answered is saved unless you leave your email below.',
+  notKept: 'Nothing you answered is saved unless you leave your email.',
 } as const
 
 /** The ledger action for a placement, on her record or with her lead. */

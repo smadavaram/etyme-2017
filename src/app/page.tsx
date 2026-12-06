@@ -95,7 +95,7 @@ export default function LandingPage() {
                   <h3 className="text-[21px] font-semibold" style={GELASIO}>{c.h}</h3>
                 </div>
                 <p className="flex-1 text-[16px] text-etyme-ink/85">{c.p}</p>
-                <div><RoleLink label={ROLES.link} ask={c.ask} /></div>
+                <div><RoleLink label={ROLES.link} ask={c.ask} href={c.href} /></div>
               </article>
             ))}
           </div>

@@ -102,13 +102,19 @@ export function HomeAsk({ sample, startOn = 'pay' }: { sample: HomeSample; start
   )
 }
 
-/** A role card's link: opens the question that role cares about, then scrolls to the panel. */
-export function RoleLink({ label, ask }: { label: string; ask: string }) {
+/**
+ * A role card's link. Each card leads to its own place (tester P-004): a
+ * link to this page's #ask opens the question that role cares about and
+ * scrolls to the panel; any other is the section on this page that card
+ * speaks to. Never another party's page: the home page is the client's.
+ */
+export function RoleLink({ label, ask, href = '#ask' }: { label: string; ask: string; href?: string }) {
+  const onPage = href === '#ask'
   return (
     <a
-      href="#ask"
-      data-ask={ask}
-      onClick={() => window.dispatchEvent(new CustomEvent('etyme:ask', { detail: ask }))}
+      href={href}
+      data-ask={onPage ? ask : undefined}
+      onClick={onPage ? () => window.dispatchEvent(new CustomEvent('etyme:ask', { detail: ask })) : undefined}
       className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-etyme-action-press hover:underline"
     >
       {label} <span aria-hidden="true">→</span>

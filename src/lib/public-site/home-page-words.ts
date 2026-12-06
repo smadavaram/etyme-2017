@@ -41,9 +41,9 @@ export const ROLES = {
   lead: 'Etyme is bought by the people who feel the mess first — not just the person who signs off at the end. Pick yours.',
   link: 'See this one',
   cards: [
-    { h: 'Hiring manager', p: "Friday's hours arrive already matched — the rate, the papers, the invoice check done. You just sign.", ask: 'limit' },
-    { h: 'Recruiter / supplier', p: 'Jobs arrive clear. Submissions are tracked on the record. The invoice writes itself from the signed week — no Friday timesheet chase.', ask: 'held' },
-    { h: 'Program manager', p: 'Every supplier, every rate, every contractor — one record, so nothing is hired off the side.', ask: 'pay' },
+    { h: 'Hiring manager', p: "Friday's hours arrive already matched — the rate, the papers, the invoice check done. You just sign.", ask: 'limit', href: '#ask' },
+    { h: 'Recruiter / supplier', p: 'Jobs arrive clear. Submissions are tracked on the record. The invoice writes itself from the signed week — no Friday timesheet chase.', ask: 'held', href: '#proof' },
+    { h: 'Program manager', p: 'Every supplier, every rate, every contractor — one record, so nothing is hired off the side.', ask: 'pay', href: '#pain' },
   ],
   cta: 'Get started',
   ctaLine: 'Whichever one is yours, it starts with your own contractors on the record.',

@@ -150,11 +150,13 @@ describe('The homepage says what the approved design says', () => {
     expect(new Set(signUpLinks)).toEqual(new Set(['/signup']))
   })
 
-  it('each role card opens the Ask panel on one of its four questions', () => {
+  it('a role card that leads to the Ask panel opens it on one of its four questions', () => {
+    // Since tester P-004 (2026-12-06) each card leads to its own section; only those on #ask carry a question.
     const keys = [...HTML.matchAll(/data-q="(\w+)"/g)].map((m) => m[1])
     expect(keys).toEqual(['pay', 'limit', 'held', 'start'])
     const asks = [...HTML.matchAll(/data-ask="(\w+)"/g)].map((m) => m[1])
-    expect(asks).toEqual(ROLES.cards.map((c) => c.ask))
+    expect(asks).toEqual(ROLES.cards.filter((c) => c.href === '#ask').map((c) => c.ask))
+    expect(asks.length).toBeGreaterThan(0)
     for (const a of asks) expect(keys).toContain(a)
   })
 

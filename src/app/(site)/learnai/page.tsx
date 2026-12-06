@@ -115,7 +115,8 @@ function Syllabus({ entry }: { entry: { base: string; live: string[] } | null })
           ))}
         </details>
       ))}
-      <p className={s.small}>To be written to, leave your email below. The box you tick says: “{CONSENT_LINE}”</p>
+      {/* A pointer to the email form links straight to it (tester P-002): the form sits under "What are you?". */}
+      <p className={s.small}>To be written to, <a className={s.link} href="#what-are-you">choose what you are and leave your email</a>. The box you tick says: “{CONSENT_LINE}”</p>
     </div>
   )
 }
