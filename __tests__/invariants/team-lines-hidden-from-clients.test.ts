@@ -25,6 +25,7 @@ const SEED = 'seed, demo or simulation data, never a request'
 
 /** [one file, the reason it is not a client reader]. A whole folder is never named: a new file in it must say which side it reads. */
 const NOT_A_CLIENT_READER: [string, string][] = [
+  ['src/lib/training/founder-db.ts', 'counts the founder’s own firm’s sell lines (does she already staff?) for the workbook; never a client’s reader, never a line’s contents'],
   ['src/app/api/access/[contextId]/route.ts', DEAL],
   ['src/app/api/ap/bills/route.ts', DEAL],
   ['src/app/api/ar/collections/route.ts', SELLER],

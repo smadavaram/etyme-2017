@@ -15,6 +15,7 @@ import s from './door.module.css'
 import { LearnReviews } from '@/lib/public-site/learn-reviews'
 import { SiteHeader, SiteFooter } from '@/lib/public-site/frame'
 import { PublicSection } from '@/lib/public-site/public-section'
+import { FOUNDER_COURSE, SECTIONS, SECTION_TITLE } from '@/lib/training/founder-workbook'
 
 export const metadata: Metadata = {
   title: 'AI from Zero in 3 Hours. Free.',
@@ -115,6 +116,16 @@ function Syllabus({ entry }: { entry: { base: string; live: string[] } | null })
           ))}
         </details>
       ))}
+      {/* Decision 171: the founder course, listed beside the AI tracks. Public listing; taking it needs sign-in. */}
+      <details id="founder-course" className={s.track}>
+        <summary>
+          <span className={s.answerName}>{FOUNDER_COURSE.title}</span>
+          <span className={s.answerLine}>Free · {SECTIONS.length} workbook sections</span>
+        </summary>
+        <p className={s.p}>{FOUNDER_COURSE.line}</p>
+        <ol className={s.list}>{SECTIONS.map((k) => <li key={k}>{SECTION_TITLE[k]}</li>)}</ol>
+        <p className={s.p}><a className={s.link} href="/login?next=/dashboard/founder">Sign in to start the workbook</a></p>
+      </details>
       {/* A pointer to the email form links straight to it (tester P-002): the form sits under "What are you?". */}
       <p className={s.small}>To be written to, <a className={s.link} href="#what-are-you">choose what you are and leave your email</a>. The box you tick says: “{CONSENT_LINE}”</p>
     </div>

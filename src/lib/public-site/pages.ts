@@ -115,6 +115,8 @@ export const PUBLIC_PAGES: PublicPage[] = [
   { route: '/about', title: 'About Etyme', kind: 'COMPANY', routeFile: `${SITE_GROUP}/about/page.tsx` },
   { route: '/pricing', title: 'Price', kind: 'COMPANY', routeFile: `${SITE_GROUP}/pricing/page.tsx` },
   { route: '/contact', title: 'Contact', kind: 'COMPANY', routeFile: `${SITE_GROUP}/contact/page.tsx` },
+  // Decision 171: the three doors (agency, vendor portal, resume portal).
+  { route: '/get-started', title: 'Start where you sit', kind: 'DOOR', routeFile: `${SITE_GROUP}/get-started/page.tsx` },
 
   ...PARTY_PAGES.map((p) => ({
     route: p.route,

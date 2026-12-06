@@ -310,6 +310,8 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'BenchAsk.askedByPersonId': { as: 'RECORD' },
   'BenchAsk.companyId': { as: 'OWNED', to: ['Company'] },
   // LearnAI projects (decision 168): her work goes with her and her firm; who confirmed it is history.
+  'FounderWorkbook.companyId': { as: 'OWNED', to: ['Company'] },
+  'FounderWorkbook.personId': { as: 'OWNED', to: ['Person'] },
   'ProjectSubmission.companyId': { as: 'OWNED', to: ['Company'] },
   'ProjectSubmission.personId': { as: 'OWNED', to: ['Person'] },
   'ProjectSubmission.confirmedById': { as: 'RECORD' },

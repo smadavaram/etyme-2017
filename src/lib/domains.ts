@@ -315,6 +315,8 @@ export const DOMAINS: Domain[] = [
       'scripts/simulate/stages/supply',
       'app/dashboard/alumni', 'app/dashboard/my-benches', 'app/dashboard/my-page',
       'app/dashboard/training', 'app/api/training',
+      // The founder course's workbook (decision 171): the learner's own answers, and the portal they set up.
+      'app/dashboard/founder', 'app/api/founder',
       // Training that starts, finishes or stops.
       'lib/training',
       // The training micro-site (record 133): its own route tree and its own routes, under the plugin switch.
