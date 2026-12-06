@@ -278,8 +278,7 @@ export function OurBench({ firmName, drawsSignIn = false }: {
 
       {manager && (
         <section>
-          <h2 className="headline-serif text-[18px] text-etyme-ink mb-1">Your project team</h2>
-          <p className="text-[12px] text-etyme-muted mb-3">People on the projects you manage, and the firm&rsquo;s own people with no project line recorded yet. Flag who comes off, and when; they appear on Our bench for the firm&rsquo;s other managers.</p>
+          <h2 className="headline-serif text-[18px] text-etyme-ink mb-3">Your project team · {data?.team?.length ?? 0}</h2>
           <ListSurface
             name="our-bench-team"
             columns={teamColumns}

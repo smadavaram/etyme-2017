@@ -1298,13 +1298,9 @@ function ContractorsTab({ contractors }: { contractors: ProgramData['contractors
   const toStart = contractors.length - onSite
   return (
     <div>
-      <h2 className="text-lg font-serif font-semibold mb-1">
+      <h2 className="text-lg font-serif font-semibold mb-4">
         {onSite} on site{toStart > 0 ? `, ${toStart} yet to start` : ''}
       </h2>
-      <p className="text-sm text-etyme-muted mb-6">
-        Everyone placed here, their vendor, rate, and contract status.
-        {toStart > 0 && ' Somebody who has not started counts on this list and not in the headline.'}
-      </p>
       <ListSurface
         columns={CONTRACTOR_COLUMNS}
         data={contractors}

@@ -303,13 +303,9 @@ export default function MyDataPage() {
 
       <section className="mt-10">
         <h2 className="font-serif text-lg text-etyme-ink">What is held about you</h2>
-        <p className="text-sm text-etyme-muted mt-1 mb-3 max-w-2xl">
-          These are the privacy notice&rsquo;s own categories, in its own words, so what you read
-          here and what the notice promises cannot drift apart.{' '}
-          {aboutYou.length > 0 && (
-            <>The ones that apply to you are {aboutYou.join(', ')}.</>
-          )}
-        </p>
+        {aboutYou.length > 0 && (
+          <p className="text-sm text-etyme-muted mt-1 mb-3">Applies to you: {aboutYou.join(', ')}</p>
+        )}
         <ListSurface
           columns={columns}
           data={held}

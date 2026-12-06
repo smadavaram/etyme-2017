@@ -447,11 +447,10 @@ function Customers({ book }: { book: any }) {
 
   return (
     <div className="space-y-3">
-      <p className="text-[13px] text-etyme-muted">
-        Exposure is not the unpaid bills. It is those plus work delivered and not
-        yet billed plus what is committed for the rest of every running assignment —
-        which is why a client owing a little can be the riskiest name on the list.
-      </p>
+      <h2 className="text-[15px] font-semibold text-etyme-ink">
+        {book.customers.length} {book.customers.length === 1 ? 'customer' : 'customers'} by exposure
+        <span className="ml-2 text-[12px] font-normal text-etyme-muted">unpaid + unbilled + committed</span>
+      </h2>
       <ListSurface
         columns={columns}
         data={book.customers}
