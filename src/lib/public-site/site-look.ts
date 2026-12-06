@@ -27,14 +27,16 @@ export type SectionKey =
   | 'track' | 'skills' | 'courses' | 'learn' | 'featured' | 'proof' | 'joinBench' | 'credentials'
   /** Record 157: the job board and the feed. */
   | 'board' | 'feed'
+  /** Decision 170: the firm's listed teams. */
+  | 'pods'
 
-const ASK_FIRST_ORDER: SectionKey[] = ['ask', 'contact', 'board', 'comingFree', 'feed', 'openPositions', 'reputation', 'track', 'skills', 'courses', 'learn', 'featured', 'proof', 'joinBench', 'credentials']
-const FEED_ORDER: SectionKey[] = ['feed', 'board', 'comingFree', 'openPositions', 'reputation', 'track', 'skills', 'courses', 'learn', 'featured', 'proof', 'joinBench', 'ask', 'contact', 'credentials']
+const ASK_FIRST_ORDER: SectionKey[] = ['ask', 'contact', 'board', 'comingFree', 'pods', 'feed', 'openPositions', 'reputation', 'track', 'skills', 'courses', 'learn', 'featured', 'proof', 'joinBench', 'credentials']
+const FEED_ORDER: SectionKey[] = ['feed', 'board', 'comingFree', 'pods', 'openPositions', 'reputation', 'track', 'skills', 'courses', 'learn', 'featured', 'proof', 'joinBench', 'ask', 'contact', 'credentials']
 
 /** Record 164. Pages: the firm's own words and facts first, the feed late. */
-const STATIC_ORDER: SectionKey[] = ['openPositions', 'board', 'comingFree', 'track', 'skills', 'reputation', 'featured', 'courses', 'learn', 'proof', 'feed', 'joinBench', 'ask', 'contact', 'credentials']
+const STATIC_ORDER: SectionKey[] = ['openPositions', 'board', 'comingFree', 'pods', 'track', 'skills', 'reputation', 'featured', 'courses', 'learn', 'proof', 'feed', 'joinBench', 'ask', 'contact', 'credentials']
 /** Job board and Marketplace: the jobs, then the people. */
-const JOBS_ORDER: SectionKey[] = ['board', 'openPositions', 'comingFree', 'joinBench', 'feed', 'ask', 'track', 'skills', 'reputation', 'featured', 'courses', 'learn', 'proof', 'contact', 'credentials']
+const JOBS_ORDER: SectionKey[] = ['board', 'openPositions', 'comingFree', 'pods', 'joinBench', 'feed', 'ask', 'track', 'skills', 'reputation', 'featured', 'courses', 'learn', 'proof', 'contact', 'credentials']
 const ORDERS: Record<SiteTemplateKey, SectionKey[]> = {
   ASK_FIRST: ASK_FIRST_ORDER, FEED: FEED_ORDER, BOARD: FEED_ORDER,
   STATIC: STATIC_ORDER, PROFILE_FEED: FEED_ORDER, RANKED_FEED: FEED_ORDER, TIMELINE_FEED: FEED_ORDER,

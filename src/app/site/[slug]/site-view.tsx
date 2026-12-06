@@ -305,6 +305,32 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
       )
     }
 
+    // Decision 170: the teams the firm listed. What a team does and the
+    // skills its roles need, with open seats; never a member or a rate.
+    if (site.pods && site.pods.length > 0) {
+      out.pods = (
+        <div className="grid gap-4 sm:grid-cols-2 mt-2" data-pods>
+          {site.pods.map((p) => (
+            <article key={p.name} data-pod={p.name} className="bg-etyme-raised border border-etyme-rule rounded-lg p-5">
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="text-[18px] font-semibold text-etyme-ink">{p.name}</h3>
+                <span className="text-[12px] text-etyme-muted tabular-nums shrink-0">
+                  {p.openSeats > 0 ? `${p.openSeats} open of ${p.teamSize}` : `Team of ${p.teamSize}`}
+                </span>
+              </div>
+              {p.description && <p className="text-[14px] text-etyme-muted mt-1">{p.description}</p>}
+              {p.skills.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-3">{p.skills.map((s) => <Chip key={s} look={look}>{s}</Chip>)}</div>
+              )}
+              <ul className="mt-3 space-y-1 text-[13px] text-etyme-muted">
+                {p.roles.map((r) => <li key={r.title}>{r.title}{r.open > 0 ? ` · ${r.open} open` : ''}</li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+      )
+    }
+
     // For a client: a question that lands in the firm's own Ask Etyme.
     if (site.askBox) {
       out.ask = (

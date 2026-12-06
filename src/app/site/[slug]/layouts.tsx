@@ -32,7 +32,7 @@ const nameOf = (site: PublicSite) => site.look.displayName ?? site.name
 const LABEL: Record<SectionKey, string> = {
   board: 'Jobs', openPositions: 'Positions', comingFree: 'Bench', feed: 'Updates', ask: 'Ask',
   contact: 'Contact', track: 'Track record', skills: 'Skills', credentials: 'Credentials', courses: 'Courses',
-  learn: 'Learn', featured: 'Featured', proof: 'Proof', reputation: 'Reputation', joinBench: 'Join the bench',
+  learn: 'Learn', featured: 'Featured', proof: 'Proof', reputation: 'Reputation', joinBench: 'Join the bench', pods: 'Teams',
 }
 
 /** The tenant's look as the stylesheet's variables. Empty where nothing is branded: the page draws in neutral graphite. */
@@ -62,6 +62,8 @@ export function proofOf(site: PublicSite): { label: string; value: number }[] {
     { label: 'On the bench', value: site.comingFree.length },
     { label: site.track.placements === 1 ? 'Placement' : 'Placements', value: site.track.placements },
     { label: site.courses.length === 1 ? 'Course' : 'Courses', value: site.learnOpen ? site.courses.length : 0 },
+    // Decision 170: seats open on the teams the firm listed.
+    { label: 'Open team seats', value: (site.pods ?? []).reduce((n, p) => n + p.openSeats, 0) },
   ]
   return all.filter((f) => f.value > 0)
 }

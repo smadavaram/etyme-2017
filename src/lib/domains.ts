@@ -368,7 +368,7 @@ export const DOMAINS: Domain[] = [
       'prototypes/',
       // Photographs of public pages at phone width, taken before a page is called built.
       'docs/screens/',
-      'app/page', 'app/site', 'app/c', 'app/api/c',
+      'app/page', 'app/site', 'app/c', 'app/api/c', 'app/portal', 'app/api/portal',
       // The census as a door: what you get, what you send, the template
       // to download, the agreement to read, the form, and the
       // confirmation. The words on it are the market's by the same rule

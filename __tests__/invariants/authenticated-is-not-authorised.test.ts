@@ -249,6 +249,8 @@ const SELF_SCOPED = [
   'me/benches/route.ts',
   // Her own yes to her name and photo on a firm's page (record 158): only her own listings.
   'me/show-on-page/route.ts',
+  // Which sections of her own page show (decision 170): only her own page.
+  'me/page-sections/route.ts',
   'me/context/route.ts',
   'me/portfolio/route.ts',
   'me/portfolio/write/route.ts',

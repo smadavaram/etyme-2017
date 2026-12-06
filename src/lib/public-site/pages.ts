@@ -150,6 +150,7 @@ export const NOT_MARKETING: { prefix: string; why: string }[] = [
   { prefix: 'src/app/ready', why: 'The deployment’s own readiness board, for staff.' },
   { prefix: 'src/app/site/', why: 'A company’s own generated site, held to lib/site-voice rather than to Etyme’s positioning.' },
   { prefix: 'src/app/c/', why: 'A consultant’s own page, in their words.' },
+  { prefix: 'src/app/portal/', why: 'A client’s own vendor portal (decision 170), in its own branding, held to the site rules rather than to Etyme’s positioning.' },
   { prefix: 'src/app/apply/', why: 'A supplier’s private onboarding link.' },
   { prefix: 'src/app/packet/', why: 'A private document request link.' },
   { prefix: 'src/app/answer/', why: 'A private reply link.' },

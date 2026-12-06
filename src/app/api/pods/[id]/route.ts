@@ -102,6 +102,13 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
     data.sprintWeeks = pricing === 'SPRINT_PRICE' ? sprintWeeks : null
     said.push('price set')
   }
+  // Decision 170: the firm's yes to list this team on its public page
+  // (name, skills, open seats; never a member or a rate).
+  if (body.listed !== undefined) {
+    if (typeof body.listed !== 'boolean') return fail(422, 'VALIDATION', 'Say whether the team is listed on your page.', 'listed')
+    data.publicListedAt = body.listed ? new Date() : null
+    said.push(body.listed ? 'listed on your page' : 'taken off your page')
+  }
   if (body.archived !== undefined) {
     data.archivedAt = body.archived === true ? new Date() : null
     said.push(body.archived === true ? 'archived, with everything kept' : 'restored')

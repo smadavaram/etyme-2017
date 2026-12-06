@@ -270,3 +270,8 @@
 .empty-state{border-color:#D6D2C8;background:#F7F5EF}
 .empty-state .empty-icon,.empty-state .empty-act{color:#2B2A28}
 .tsite[data-skin="timeline"] a.underline,.tsite[data-skin="timeline"] .sec-body a{color:var(--k-link)}
+
+/* Decision 170, the resume portal: her own photo as the hero's portrait. */
+.tsite .hero-agency .in{position:relative}
+.tsite .portrait{position:absolute;right:20px;top:50%;transform:translateY(-50%);width:280px;height:340px;object-fit:cover;border-radius:var(--r-xl);box-shadow:var(--float);border:4px solid #ffffff26}
+@media (max-width:860px){.tsite .portrait{position:static;transform:none;display:block;width:112px;height:112px;border-radius:999px;margin-bottom:18px}}

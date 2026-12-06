@@ -9,7 +9,7 @@ export async function readPods(companyId: string, podId?: string) {
     where: { companyId, ...(podId ? { id: podId } : {}) },
     orderBy: [{ archivedAt: 'asc' }, { name: 'asc' }],
     select: {
-      id: true, name: true, description: true, pricing: true, sprintPriceCents: true, sprintWeeks: true, currency: true, archivedAt: true,
+      id: true, name: true, description: true, pricing: true, sprintPriceCents: true, sprintWeeks: true, currency: true, archivedAt: true, publicListedAt: true,
       roles: {
         orderBy: [{ sortOrder: 'asc' }, { title: 'asc' }],
         select: { id: true, title: true, headcount: true, rateCents: true, members: { orderBy: { addedAt: 'asc' }, select: { id: true, person: { select: { id: true, name: true, primaryEmail: true } } } } },
@@ -19,6 +19,7 @@ export async function readPods(companyId: string, podId?: string) {
   return pods.map((p) => ({
     ...p,
     archivedAt: p.archivedAt?.toISOString() ?? null,
+    listed: p.publicListedAt !== null,
     headcount: p.roles.reduce((n, r) => n + r.headcount, 0),
     filled: p.roles.reduce((n, r) => n + r.members.length, 0),
     roles: p.roles.map((r) => ({

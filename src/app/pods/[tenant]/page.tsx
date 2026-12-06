@@ -22,7 +22,7 @@ interface Role { id: string; title: string; headcount: number; rateCents: number
 interface Team {
   id: string; name: string; description: string | null; pricing: string
   sprintPriceCents: number | null; sprintWeeks: number | null; currency: string
-  archivedAt: string | null; headcount: number; filled: number; roles: Role[]
+  archivedAt: string | null; listed?: boolean; headcount: number; filled: number; roles: Role[]
 }
 interface Project { id: string; podId: string; name: string; clientName: string | null; open: boolean; deliverables: { id: string; name: string; state: string | null }[] }
 interface MarginRead { marginCents: number | null; earnedRevenueCents: number; unknownSays: string[]; currency: string }
@@ -374,7 +374,12 @@ export default function ProjectTeamsPage() {
                     }}
                     className="btn-secondary"
                   >Add role</button>
-                  <button onClick={() => send('PATCH', `/api/pods/${t.id}`, { archived: !t.archivedAt })} className="ml-auto text-xs text-etyme-action hover:underline">
+                  {!t.archivedAt && (
+                    <button onClick={() => send('PATCH', `/api/pods/${t.id}`, { listed: !t.listed })} className="ml-auto text-xs text-etyme-action hover:underline" data-list-team>
+                      {t.listed ? 'Take off our page' : 'List on our page'}
+                    </button>
+                  )}
+                  <button onClick={() => send('PATCH', `/api/pods/${t.id}`, { archived: !t.archivedAt })} className={`${t.archivedAt ? 'ml-auto ' : ''}text-xs text-etyme-action hover:underline`}>
                     {t.archivedAt ? 'Restore team' : 'Archive team'}
                   </button>
                 </div>
