@@ -540,6 +540,9 @@ Full text → 40, 11, 56, 68, 72.
 - **The learning site is professional and one with the main site** (Sharath,
   2026-12-05 → 158): one shared chrome; the tripwire email capture first
   (the lead on the record, nothing sent without an approved pack); 19 items.
+- **A tenant's home page is one of six layouts** (Sharath, 2026-12-05 →
+  164): pages (default), profile feed, ranked list, timeline, marketplace,
+  job board; one record, its own branding, never a clone; Pax accepts each.
 - **Plugin sites live on subdomains** (→ 137); the door stays
   etyme.com/learnai and carries the session.
 - **Basic outreach is core, advanced outreach is a plugin** (→ 135):
