@@ -93,7 +93,7 @@ export function ManagePage({ tenant }: { tenant: string }) {
       const gate = await fetch('/api/training')
       if (gate.status === 401) {
         // A visitor to the public learning site: managing training is for a signed-in seat.
-        setRefused('Sign in to your firm’s seat to manage training. Taking the course needs no sign-in.')
+        setRefused('Sign in to your firm’s seat to manage training. Learners sign in to take the course.')
         return
       }
       if (gate.status === 403) {

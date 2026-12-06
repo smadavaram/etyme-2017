@@ -39,3 +39,14 @@ export function aboutTime(min: number): string {
   const m = min % 60
   return m === 0 ? `about ${h} h` : `about ${h} h ${m} min`
 }
+
+/**
+ * Pax, 2026-12-06 (decision 168): "AI from Zero in 3 Hours" is the first two
+ * levels (Beginner + Intermediate). The third level is shown apart, after the
+ * 3 hours. The headline is locked; this split keeps it true.
+ */
+export const THREE_HOUR_LEVELS = 2
+export const THREE_HOUR_LABEL = 'AI from Zero in 3 Hours'
+export const ADVANCED_LABEL = 'Advanced: after the 3 hours'
+export const threeHourMinutes = (t: Track): number => t.levels.slice(0, THREE_HOUR_LEVELS).reduce((n, lv) => n + levelMinutes(lv), 0)
+export const advancedMinutes = (t: Track): number => t.levels.slice(THREE_HOUR_LEVELS).reduce((n, lv) => n + levelMinutes(lv), 0)

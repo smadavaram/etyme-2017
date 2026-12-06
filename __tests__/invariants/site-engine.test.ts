@@ -305,7 +305,7 @@ describe('the door into the learning site on a firm\u2019s public page', () => {
 
   it('the door is free to take, says so, and names no price', () => {
     const html = draw(record(lookOf('ASK_FIRST'), { learnOpen: true }))
-    expect(html).toContain('Free, no sign-in')
+    expect(html).toContain('Free; sign in to track your progress')
     expect(html).not.toMatch(/\$\d|per month|\/month/i)
   })
 })

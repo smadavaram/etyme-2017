@@ -65,3 +65,11 @@ learner signs in ─▶ answers each step ─▶ Submit ─▶ agent drafts (gat
 | Source video links stored internally | `VideoSource`, `VideoSourceUse` (no screen yet) |
 
 Enrollments completed before this rule stay completed: nothing earned is taken back.
+
+## Pax's answers — 2026-12-06
+
+| Question | Ruling |
+|---|---|
+| The 3-hour headline | "AI from Zero in 3 Hours" = Beginner + Intermediate (164–177 min per track, computed). Advanced shows apart as "Advanced: after the 3 hours" on the course page and in the certificate wording. The headline is unchanged. |
+| AI edits on Etyme's AI (fallback) | Kept where the firm enabled it, and only on purchased, prepaid credits, metered on the ledger with the serving model recorded. Never free or unmetered. A firm's own key runs on its own key. |
+| "Free, no sign-in" | Fixed: the public listing and trailer stay public; sign-in is for tracked completion and certificates. A guard test fails on any "no sign-in" course claim. |
