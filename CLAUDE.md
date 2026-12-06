@@ -1631,3 +1631,5 @@ When the owner corrects you, add the lesson here as one line so it is not repeat
 
 - Every new page or template starts from the newest design the owner approved
   (now the prototype sales page, decision 162), never from an older live page.
+- Any instruction to build a course or lessons from a video (YouTube or other)
+  always uses the `video-to-workbook` skill in `.claude/skills/` (Sharath, 2026-12-06).

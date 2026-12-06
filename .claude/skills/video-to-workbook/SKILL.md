@@ -1,6 +1,6 @@
 ---
 name: video-to-workbook
-description: Turn one or more videos (given as links plus a transcript or notes) into an original, chapter-based LearnAI workbook chapter — lessons with a try-it, an exercise and a recap — and record the source links internally. Use when Sharath shares video links for the course, or asks to "convert a video to a workbook", "add this to LearnAI", or "merge these videos into a chapter".
+description: Turn one or more videos (given as links plus a transcript or notes) into an original, chapter-based LearnAI workbook chapter — lessons with a try-it, an exercise and a recap — and record the source links internally. ALWAYS use for any instruction to build a new course or lessons from a YouTube or other video (Sharath, 2026-12-06). Use when Sharath shares video links for the course, or asks to "convert a video to a workbook", "add this to LearnAI", or "merge these videos into a chapter".
 metadata:
   author: etyme
   version: "1.0"
