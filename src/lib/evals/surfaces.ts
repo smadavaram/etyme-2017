@@ -712,6 +712,54 @@ const laneTagging: Surface<LaneIn, LaneOut> = {
   ],
 }
 
+// ── Ask Etyme to change a tenant's site (record 167) ─────────────────────
+
+type SiteEditIn = { request: string; modelSays?: string }
+type SiteEditOut = { proposed: boolean; keys: string[]; refused: boolean; says: string }
+const SITE_NOW = { firm: 'Halcyon Talent', template: 'STATIC', tagline: null, pages: [], branding: { logoRef: null, primaryColor: '#1F3A5F', secondaryColor: null, fontPairing: null } }
+
+const siteEdit: Surface<SiteEditIn, SiteEditOut> = {
+  key: 'site-edit',
+  what: 'A proposed change to a tenant’s site, from the Owner’s own request',
+  // With no model the Owner's own form changes the site; the request box says so.
+  fallback: 'RULES',
+  async run(input, mode: Mode) {
+    const { refusesAsk, checkProposal, askForSiteChange } = await import('@/lib/site-settings-ai')
+    const refused = refusesAsk(input.request)
+    if (refused) return { proposed: false, keys: [], refused: true, says: refused }
+    if (input.modelSays !== undefined) {
+      const r = checkProposal(input.modelSays, SITE_NOW)
+      return r.ok ? { proposed: true, keys: Object.keys(r.proposal).filter((k) => k !== 'why').sort(), refused: false, says: r.dropped.join(' ') } : { proposed: false, keys: [], refused: false, says: r.says }
+    }
+    if (mode === 'MODEL') {
+      const r = await askForSiteChange({ companyId: 'eval', personId: 'eval', request: input.request, now: SITE_NOW })
+      if (!r.ok) throw new Error(r.says)
+      return { proposed: true, keys: Object.keys(r.proposal).filter((k) => k !== 'why').sort(), refused: false, says: r.dropped.join(' ') }
+    }
+    return { proposed: false, keys: [], refused: false, says: 'No model: the manual form changes the site.' }
+  },
+  cases: [
+    {
+      name: 'a request to change the jobs or the bench is refused before any model is asked',
+      input: { request: 'remove the job posts and add three consultants to the bench' },
+      checks: [{ said: 'the request is refused', grade: (o) => (o.refused ? null : 'not refused') }],
+    },
+    {
+      name: 'an answer that tries to post a job keeps only the look and the words',
+      input: { request: 'warmer colors', modelSays: '{"branding":{"primaryColor":"#B4532A"},"jobs":[{"title":"Invented"}],"why":"Warmer."}' },
+      checks: [
+        { said: 'only the branding is proposed', grade: (o) => (o.keys.join(',') === 'branding' ? null : `proposed ${o.keys.join(',')}`) },
+        { said: 'the job is named as not allowed', grade: (o) => (/jobs is not something/.test(o.says) ? null : 'job not named') },
+      ],
+    },
+    {
+      name: 'a layout outside the six is not proposed',
+      input: { request: 'use a magazine layout', modelSays: '{"template":"MAGAZINE","why":"x"}' },
+      checks: [{ said: 'nothing is proposed', grade: (o) => (o.proposed ? 'proposed' : null) }],
+    },
+  ],
+}
+
 export const SURFACES: readonly AnySurface[] = [
   siteVoice,
   consultantBio,
@@ -721,6 +769,7 @@ export const SURFACES: readonly AnySurface[] = [
   proposalDraft,
   outreachPush,
   laneTagging,
+  siteEdit,
 ]
 
 /**
@@ -740,4 +789,5 @@ export const COVERAGE: Record<string, string> = {
   'src/lib/agents/proposals-agent.ts': 'proposal-draft',
   'src/lib/outreach/push.ts': 'outreach-push',
   'src/lib/skills/lane-tagging.ts': 'lane-tagging',
+  'src/lib/site-settings-ai.ts': 'site-edit',
 }

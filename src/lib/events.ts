@@ -106,6 +106,7 @@ export const EVENT_TYPES = [
   'site.compliance_pass_required_set',
   'site.compliance_pass_recorded',
   'site.settings_saved',
+  'site.change_asked',
 
   // A person's own yes to updates (record 117)
   'person.updates_yes_given',

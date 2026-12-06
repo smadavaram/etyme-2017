@@ -132,6 +132,8 @@ export const SKILLS: readonly Skill[] = [
     answerKey: { checker: 'document.read', says: 'every value has its quote on the page; no Lane C pattern in the sent or returned text' } }),
   model({ key: 'site.voice', name: 'Storefront wording', unit: 'draft', inputs: ['facts'], output: 'a storefront draft', mayEscalate: false, usedBy: ['storefront'],
     answerKey: { checker: 'site.voice', says: 'every number, proper noun and email appears in the facts handed over; no currency figure; no Person.name' } }),
+  model({ key: 'site.edit', name: 'Site change from a request', unit: 'proposal', inputs: ['request', 'layout', 'branding', 'pages'], output: 'a proposal for the layout, branding, fonts and page words only', mayEscalate: false, usedBy: ['site AI editor'],
+    answerKey: { checker: 'site.edit', says: 'the proposal holds only the layout, branding fields, fonts and page words, each passing the manual save rules; nothing is written before the Owner says yes' } }),
   model({ key: 'bio.write', name: 'Consultant bio', unit: 'bio', inputs: ['personId'], output: 'a bio from her own record', mayEscalate: false, usedBy: ['consultant-portfolio'],
     answerKey: { checker: 'bio.write', says: 'every number and proper noun appears on her own record; no currency; no company outside her own placements' } }),
   model({ key: 'ask.answer', name: 'Ask Etyme answer', unit: 'answer', inputs: ['question', 'data'], output: 'an answer from the data beside it', usedBy: ['twin read'],

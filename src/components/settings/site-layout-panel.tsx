@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { readJson } from '@/lib/read-response'
 import { FormMessage } from '@/components/ui'
 import { LookWarnings } from '@/lib/public-site/site-look-panel'
+import { SiteAiPanel } from './site-ai-panel'
 
 /**
  * Settings → the site's layout and branding (record 164). One picker for the
@@ -27,6 +28,7 @@ type View = {
   fontPairings: { key: string; name: string }[]
   brandingApproved: boolean
   canSet: boolean
+  pages?: { slug: string; title: string; body: string }[]
   says?: string
 }
 
@@ -35,13 +37,14 @@ const label = 'block text-[12px] font-medium text-etyme-muted'
 
 export function SiteLayoutPanel({ onChanged }: { onChanged?: () => void }) {
   const [v, setV] = useState<View | null>(null)
-  const [form, setForm] = useState<View['branding'] & { tagline: string }>({ logoRef: null, primaryColor: null, secondaryColor: null, fontPairing: null, tagline: '' })
+  const [form, setForm] = useState<View['branding'] & { tagline: string; headFont?: string; bodyFont?: string }>({ logoRef: null, primaryColor: null, secondaryColor: null, fontPairing: null, tagline: '' })
   const [msg, setMsg] = useState<{ tone: 'error' | 'ok'; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
 
   const take = (d: View) => {
     setV(d)
-    setForm({ ...d.branding, socialLinks: d.branding.socialLinks ?? [], showContact: d.branding.showContact !== false, tagline: d.tagline ?? '' })
+    const gf = d.branding.fontPairing?.startsWith('gf:') ? d.branding.fontPairing.slice(3).split('|') : null
+    setForm({ ...d.branding, socialLinks: d.branding.socialLinks ?? [], showContact: d.branding.showContact !== false, tagline: d.tagline ?? '', headFont: gf?.[0] ?? '', bodyFont: gf?.[1] ?? '' })
   }
   const load = useCallback(async () => {
     try { take((await readJson(await fetch('/api/settings/site-branding'))).data) } catch (e: any) { setMsg({ tone: 'error', text: e.message }) }
@@ -63,8 +66,10 @@ export function SiteLayoutPanel({ onChanged }: { onChanged?: () => void }) {
   const social = form.socialLinks ?? []
   const { tagline, ...branding } = form
 
+  const empty = !v.tagline && !v.branding.primaryColor && (v.pages ?? []).length === 0
   return (
     <div className="mt-4 space-y-5 border-t border-etyme-rule pt-3" aria-label="Layout and branding">
+      <SiteAiPanel canSet={v.canSet} empty={empty} onApplied={() => { load(); onChanged?.() }} />
       <fieldset>
         <legend className="text-[14px] font-medium text-etyme-ink">Layout · {v.templateName}</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -94,12 +99,14 @@ export function SiteLayoutPanel({ onChanged }: { onChanged?: () => void }) {
           <label className={label}>Logo (https address)<input className={input} value={form.logoRef ?? ''} onChange={(e) => set('logoRef', e.target.value)} disabled={!v.canSet} /></label>
           <label className={label}>Cover image (https address)<input className={input} value={form.coverRef ?? ''} onChange={(e) => set('coverRef', e.target.value)} disabled={!v.canSet} /></label>
           <label className={label}>Favicon (https address)<input className={input} value={form.faviconRef ?? ''} onChange={(e) => set('faviconRef', e.target.value)} disabled={!v.canSet} /></label>
-          <label className={label}>Font pairing
-            <select className={input} value={form.fontPairing ?? ''} onChange={(e) => set('fontPairing', e.target.value || null)} disabled={!v.canSet}>
-              <option value="">Default</option>
+          <label className={label}>Font pairing (quick pick)
+            <select className={input} value={form.fontPairing && !form.fontPairing.startsWith('gf:') ? form.fontPairing : ''} onChange={(e) => setForm((f) => ({ ...f, fontPairing: e.target.value || null, headFont: '', bodyFont: '' }))} disabled={!v.canSet}>
+              <option value="">{form.headFont ? 'Your own fonts below' : 'Default'}</option>
               {v.fontPairings.map((f) => <option key={f.key} value={f.key}>{f.name}</option>)}
             </select>
           </label>
+          <label className={label}>Heading font (any Google Fonts name)<input className={input} placeholder="Playfair Display" value={form.headFont ?? ''} onChange={(e) => set('headFont', e.target.value)} disabled={!v.canSet} /></label>
+          <label className={label}>Body font (any Google Fonts name)<input className={input} placeholder="Source Sans 3" value={form.bodyFont ?? ''} onChange={(e) => set('bodyFont', e.target.value)} disabled={!v.canSet} /></label>
           <label className={label}>Primary color<input className={input} placeholder="#1F3A5F" value={form.primaryColor ?? ''} onChange={(e) => set('primaryColor', e.target.value)} disabled={!v.canSet} /></label>
           <label className={label}>Accent color<input className={input} placeholder="#C0622E" value={form.secondaryColor ?? ''} onChange={(e) => set('secondaryColor', e.target.value)} disabled={!v.canSet} /></label>
         </div>
