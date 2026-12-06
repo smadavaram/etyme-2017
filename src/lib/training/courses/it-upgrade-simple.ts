@@ -758,6 +758,8 @@ export const IT_UPGRADE_SIMPLE: Level = {
       'Put the pieces of one request in order, strongest first and last',
       'Named every step where Milo must say yes before it runs',
     ],
+    /** The chapter of this level each step uses, counted from 0: a step opens once that chapter's lessons are done. */
+    stepChapters: [0, 0, 1, 1, 2, 2, 1],
   },
 }
 

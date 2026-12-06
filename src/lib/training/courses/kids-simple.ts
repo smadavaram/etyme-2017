@@ -728,6 +728,8 @@ export const KIDS_SIMPLE: Level = {
       'Circled each step where a person has to say yes first',
       'Checked that a class log for the job adds up',
     ],
+    /** The chapter of this level each step uses, counted from 0: a step opens once that chapter's lessons are done. */
+    stepChapters: [0, 0, 1, 1, 2, 1, 2],
   },
 }
 

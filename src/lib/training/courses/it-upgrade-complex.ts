@@ -923,6 +923,8 @@ export const IT_UPGRADE_COMPLEX: Level = {
       'Tried one prompt injection attack and wrote the test that keeps it fixed',
       'Pulled one request’s whole story by its request ID',
     ],
+    /** The chapter of this level each step uses, counted from 0: a step opens once that chapter's lessons are done. */
+    stepChapters: [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2],
   },
 }
 

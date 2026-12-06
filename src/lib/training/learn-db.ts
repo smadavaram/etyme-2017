@@ -5,6 +5,7 @@ import { pathNext } from './paths/state'
 import { recordWeek } from './progress/streak'
 import { badgesEarned } from './progress/badges'
 import { completeAssignments } from './assignment-db'
+import { mayTick } from './courses/lesson-ui'
 
 export const courseSlugFor = (track: string): string => `${COURSE_SLUG}:${track}`
 
@@ -38,7 +39,8 @@ export async function saveProgress(o: { tenantId: string; tenantName: string; tr
   const existing = await prisma.enrollment.findUnique({ where: { courseId_personId: { courseId: c.id, personId: o.personId } } })
   let progress: LearnProgress = readProgress(existing?.progress)
   if (o.move.lessonKey) progress = o.move.part ? markPart(progress, o.move.lessonKey, o.move.part, keys) : markDone(progress, o.move.lessonKey, keys)
-  if (o.move.tick) progress = setTick(progress, o.move.tick.project, o.move.tick.item, o.move.tick.on)
+  // A step whose chapter is not done yet cannot be ticked here either (P-006): the screen's lock is not the only door.
+  if (o.move.tick && mayTick(track, o.move.tick.project, o.move.tick.item, o.move.tick.on, progress.done)) progress = setTick(progress, o.move.tick.project, o.move.tick.item, o.move.tick.on)
   const complete = isComplete(progress, keys)
   const wasComplete = existing?.status === 'COMPLETED'
   const status = wasComplete || complete ? 'COMPLETED' : 'IN_PROGRESS'

@@ -682,6 +682,8 @@ export const NON_IT_MEDIUM: Level = {
       'Listed what the AI gateway checks, hides and keeps for one call',
       'Named the five places to look when a produce order fails',
     ],
+    /** The chapter of this level each step uses, counted from 0: a step opens once that chapter's lessons are done. */
+    stepChapters: [0, 0, 0, 0, 0, 1, 2, 2, 2, 2],
   },
 }
 

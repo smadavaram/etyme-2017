@@ -863,6 +863,8 @@ export const KIDS_COMPLEX: Level = {
       'Sorted three shopper notes and named the one that gave orders',
       'Used J-318 to see each step behind one wrong shelf reply',
     ],
+    /** The chapter of this level each step uses, counted from 0: a step opens once that chapter's lessons are done. */
+    stepChapters: [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2],
   },
 }
 

@@ -51,7 +51,13 @@ export interface Lesson {
   video?: VideoAnchor | null
 }
 
-export interface Project { key: string; title: string; checklist: string[] }
+export interface Project {
+  key: string
+  title: string
+  checklist: string[]
+  /** One entry per checklist step: the chapter of the level (from 0) the step uses. The step opens once that chapter is done. */
+  stepChapters: number[]
+}
 export interface Chapter { key: string; title: string; lessons: Lesson[] }
 export interface Level { key: LevelKey; title: string; chapters: Chapter[]; project: Project }
 

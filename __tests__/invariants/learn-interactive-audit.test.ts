@@ -315,3 +315,44 @@ describe('the paraphrase count is reported per track', () => {
     writeFileSync(path, ['| Track | Try-its | Accept paraphrases | Exempt | Fail |', '|---|---|---|---|---|', ...per, '', '| Lesson | State | Why |', '|---|---|---|', ...ex, ''].join('\n'))
   })
 })
+
+/**
+ * No repeats inside a track (P-005, decision 159 (d)). A learner who meets
+ * the same question, the same right answer or the same try-it prompt twice
+ * learns nothing the second time. Compared word for word, ignoring case,
+ * spacing and punctuation. The same words in two different tracks are
+ * allowed: a learner reads one track.
+ */
+const sameWords = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim()
+
+function repeatsIn(lessons: Lesson[]): string[] {
+  const out: string[] = []
+  const seen = { question: new Map<string, string>(), 'right answer': new Map<string, string>(), 'try-it prompt': new Map<string, string>() }
+  for (const l of lessons) {
+    const parts: [keyof typeof seen, string][] = [['question', l.exercise.question], ['right answer', l.exercise.choices[l.exercise.correctIndex] ?? ''], ['try-it prompt', l.tryIt.prompt]]
+    for (const [what, text] of parts) {
+      const k = sameWords(text)
+      if (!k) continue
+      const first = seen[what].get(k)
+      if (first) out.push(`${l.key} repeats the ${what} of ${first}: "${text}"`)
+      else seen[what].set(k, l.key)
+    }
+  }
+  return out
+}
+
+describe('no two exercises in a track share a question or the same right answer word for word, and no two try-its share a prompt', () => {
+  for (const track of course().tracks) {
+    it(`the ${track.title} track has no repeated exercise question, right answer or try-it prompt`, () => {
+      expect(repeatsIn(lessonsOf(track).map((x) => x.lesson))).toEqual([])
+    })
+  }
+  it('the check itself catches a later lesson that copies an earlier one word for word', () => {
+    const [a, b] = lessonsOf(course().tracks[0]).map((x) => x.lesson)
+    const copy: Lesson = { ...b, exercise: { ...a.exercise, question: `  ${a.exercise.question.toUpperCase()} ` }, tryIt: { ...b.tryIt, prompt: a.tryIt.prompt } }
+    const found = repeatsIn([a, copy])
+    expect(found.some((x) => x.includes('question'))).toBe(true)
+    expect(found.some((x) => x.includes('right answer'))).toBe(true)
+    expect(found.some((x) => x.includes('try-it prompt'))).toBe(true)
+  })
+})

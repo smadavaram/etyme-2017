@@ -826,6 +826,8 @@ export const ENTRY_LEVEL_COMPLEX: Level = {
       'Tried one prompt injection and added a test that runs it on every change',
       'Pulled one question’s whole story by its request number',
     ],
+    /** The chapter of this level each step uses, counted from 0: a step opens once that chapter's lessons are done. */
+    stepChapters: [0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2],
   },
 }
 

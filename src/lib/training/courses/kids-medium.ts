@@ -722,6 +722,8 @@ export const KIDS_MEDIUM: Level = {
       'Wrote one map line so only the order agent can order',
       'Named three jobs of the AI gateway for one ask',
     ],
+    /** The chapter of this level each step uses, counted from 0: a step opens once that chapter's lessons are done. */
+    stepChapters: [0, 0, 0, 0, 0, 1, 2, 2, 2],
   },
 }
 

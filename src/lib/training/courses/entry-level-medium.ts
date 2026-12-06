@@ -682,6 +682,8 @@ export const ENTRY_LEVEL_MEDIUM: Level = {
       'Named what the AI gateway checks and keeps for one request',
       'Listed the five places to look when an order fails',
     ],
+    /** The chapter of this level each step uses, counted from 0: a step opens once that chapter's lessons are done. */
+    stepChapters: [0, 0, 0, 0, 0, 1, 2, 2, 2, 2],
   },
 }
 

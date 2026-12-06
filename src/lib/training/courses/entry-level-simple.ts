@@ -733,6 +733,8 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
       'Marked every step that waits for a person’s yes',
       'Checked one week of hours adds up on a timesheet',
     ],
+    /** The chapter of this level each step uses, counted from 0: a step opens once that chapter's lessons are done. */
+    stepChapters: [0, 0, 1, 1, 2, 1, 2],
   },
 }
 

@@ -130,3 +130,35 @@ export const PROJECT_HONEST = {
   signedIn: 'Your ticks are kept on your record. Nobody reviews this project yet: it is for your own practice, and no mark or grade comes back.',
   visitor: 'Your ticks are kept in this browser only. Nobody reviews this project yet: it is for your own practice, and no mark or grade comes back.',
 } as const
+
+/**
+ * Whether a project step may be ticked yet (P-006). A step is tied to one
+ * chapter of its level, and it opens only once every lesson of that chapter
+ * is done, read from the same `done` list the chapter-done line reads. A
+ * locked step names the chapter by its number across the whole track, the
+ * number the sidebar shows. Nothing here grades the work.
+ */
+export type StepLock = { open: true } | { open: false; chapter: number; says: string }
+
+export function projectStepLock(track: Track, level: Level, stepIndex: number, done: readonly string[]): StepLock {
+  const ci = level.project.stepChapters[stepIndex]
+  const ch = level.chapters[ci]
+  if (!ch) return { open: false, chapter: 0, says: 'This step is not tied to a chapter yet' }
+  if (chapterDone(done, ch)) return { open: true }
+  const before = track.levels.slice(0, track.levels.indexOf(level)).reduce((n, lv) => n + lv.chapters.length, 0)
+  const n = before + ci + 1
+  return { open: false, chapter: n, says: `Finish Chapter ${n} first` }
+}
+
+/**
+ * The one gate a tick passes, on the screen and at the route alike. Taking a
+ * tick off is always allowed; putting one on needs the step's chapter done.
+ * An item that is not a step of the named project is refused.
+ */
+export function mayTick(track: Track, projectKey: string, item: string, on: boolean, done: readonly string[]): boolean {
+  const level = track.levels.find((lv) => lv.project.key === projectKey)
+  if (!level) return false
+  const i = level.project.checklist.indexOf(item)
+  if (i < 0) return false
+  return !on || projectStepLock(track, level, i, done).open
+}

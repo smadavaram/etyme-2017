@@ -37,7 +37,7 @@ const lesson = (key: string, over: Partial<Lesson> = {}): Lesson => ({
 const fullTrack = (): Track => ({
   key: 'it-upgrade', title: 'Full', goodAt: ['Write', 'Read', 'Check'],
   levels: (['simple', 'medium', 'complex'] as const).map((k) => ({
-    key: k, title: k, project: { key: `p-${k}`, title: 'Project', checklist: ['one'] },
+    key: k, title: k, project: { key: `p-${k}`, title: 'Project', checklist: ['one'], stepChapters: [0] },
     chapters: [1, 2, 3].map((c) => ({ key: `${k}${c}`, title: `Chapter ${c}`, lessons: [lesson(`${k}-${c}`)] })),
   })),
 })

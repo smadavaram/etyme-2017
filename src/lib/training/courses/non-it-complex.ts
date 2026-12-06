@@ -884,6 +884,8 @@ export const NON_IT_COMPLEX: Level = {
       'Tried one prompt injection on a grower’s sheet and kept it as a test',
       'Pulled one answer’s whole story by its request tag',
     ],
+    /** The chapter of this level each step uses, counted from 0: a step opens once that chapter's lessons are done. */
+    stepChapters: [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2],
   },
 }
 

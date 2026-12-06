@@ -659,6 +659,8 @@ export const IT_UPGRADE_MEDIUM: Level = {
       'Named what the gateway checks and records for one request',
       'Listed the five places to look when an order fails: the model’s choice, the checks, the server, the real system, the gateway',
     ],
+    /** The chapter of this level each step uses, counted from 0: a step opens once that chapter's lessons are done. */
+    stepChapters: [0, 0, 0, 0, 0, 1, 2, 2, 2, 2],
   },
 }
 

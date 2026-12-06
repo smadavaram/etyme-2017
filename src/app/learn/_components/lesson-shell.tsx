@@ -13,7 +13,7 @@ import { stepsOf, recapOf, termsBuiltIn, projectDone, exampleView, recapKey, typ
 import { VISUALS } from '@/lib/training/courses/visuals'
 import { HIGHER_LEVELS_HEADING, HIGHER_GOOD_AT } from '@/lib/training/courses/outcomes'
 import { Flowchart } from './flowchart'
-import { sidebarOf, choiceState, CHOICE_MARK, RUN_LABEL, TRY_IT_WAITING, drawingLines, lookOf, chapterDone, finishesChapter, chapterDoneSays, projectBrief, chapterLabel, lessonNumber, PROJECT_HONEST, type RunState } from '@/lib/training/courses/lesson-ui'
+import { sidebarOf, choiceState, CHOICE_MARK, RUN_LABEL, TRY_IT_WAITING, drawingLines, lookOf, chapterDone, finishesChapter, chapterDoneSays, projectBrief, chapterLabel, lessonNumber, PROJECT_HONEST, projectStepLock, type RunState } from '@/lib/training/courses/lesson-ui'
 import type { LearnProgress } from '@/lib/training/learn-progress'
 
 type Props = { tenant: string; firm: string; version: string; track: Track; lessonKey: string; video?: LessonVideoView | null }
@@ -196,7 +196,11 @@ function StepPage({ step, track, progress, complete, href, tick, Nav, tenant, fi
         <h2 className="text-lg font-semibold mt-6 mb-2">Steps</h2>
         <p className="learn-prose mb-2" data-project="honest">Tick each step as you finish it. {signedIn ? PROJECT_HONEST.signedIn : PROJECT_HONEST.visitor}</p>
         <ol className="learn-project-steps" data-project="steps">{b.steps.map((item, i) => (
-          <li key={item}><label className="learn-check"><input type="checkbox" checked={on.includes(item)} onChange={(e) => tick(lv.project.key, item, e.target.checked)} /><span><span className="tabular-nums text-etyme-muted">{i + 1}. </span>{item}</span></label></li>
+          <li key={item}>{(() => {
+            const lock = projectStepLock(track, lv, i, progress.done)
+            if (!lock.open) return <span className="learn-check" data-step-locked={lock.chapter}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" className="mt-1 shrink-0"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor" /><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg><span><span className="tabular-nums text-etyme-muted">{i + 1}. </span>{item} <span className="learn-badge text-etyme-muted" data-lock-says="">{lock.says}</span></span></span>
+            return <label className="learn-check"><input type="checkbox" checked={on.includes(item)} onChange={(e) => tick(lv.project.key, item, e.target.checked)} /><span><span className="tabular-nums text-etyme-muted">{i + 1}. </span>{item}</span></label>
+          })()}</li>
         ))}</ol>
         <p className="mt-3 tabular-nums" aria-live="polite">{projectDone(progress, lv) ? '✓ Project done.' : `${count} of ${b.steps.length} done.`}</p>
         <h2 className="text-lg font-semibold mt-6 mb-2">What done looks like</h2>

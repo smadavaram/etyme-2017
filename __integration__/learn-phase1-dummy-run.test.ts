@@ -26,7 +26,7 @@ const PLACEHOLDER: Track = {
   key: 'kids', title: 'Placeholder track', goodAt: ['Check the plumbing'], placeholder: true,
   levels: [{
     key: 'simple', title: 'Placeholder level',
-    project: { key: 'p', title: 'Placeholder project', checklist: ['One item'] },
+    project: { key: 'p', title: 'Placeholder project', checklist: ['One item'], stepChapters: [0] },
     chapters: [{
       key: 'c1', title: 'Placeholder chapter',
       lessons: [{

@@ -12,6 +12,8 @@ export function shapeGaps(t: Track): string[] {
   for (const lv of t.levels) {
     if (lv.chapters.length !== 3) gaps.push(`${t.title} / ${lv.title}: has ${lv.chapters.length} chapters, not three.`)
     if (!lv.project.checklist.length) gaps.push(`${t.title} / ${lv.title}: its project has no checklist.`)
+    if (lv.project.stepChapters.length !== lv.project.checklist.length || lv.project.stepChapters.some((c) => !Number.isInteger(c) || c < 0 || c >= lv.chapters.length))
+      gaps.push(`${t.title} / ${lv.title}: every project step must name one of the level's chapters.`)
     for (const ch of lv.chapters) if (!ch.lessons.length) gaps.push(`${t.title} / ${ch.title}: has no lessons.`)
   }
   return gaps
