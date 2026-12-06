@@ -124,6 +124,8 @@ export const SKILLS: readonly Skill[] = [
     answerKey: { checker: 'payroll.draft', says: 'people, hours and gross equal a fresh runPayroll dry run; no pay day marked; no run logged' } }),
   model({ key: 'match.rank', name: 'Match ranking', unit: 'row', inputs: ['requirementId', 'candidates'], output: 'ranked rows with factors, basis, confidence and unknowns', usedBy: ['match-ranker'],
     answerKey: { checker: 'match.rank', says: 'every row has factors, basis, confidence and unknowns; scoredBy equals the AgentRun model' } }),
+  model({ key: 'lane.tag', name: 'Specialization lane tag', unit: 'consultant', inputs: ['skills', 'title', 'lanes'], output: 'one of the firm\u2019s own lanes, or none', mayEscalate: false, bulk: true, usedBy: ['lane-tagging bake-off'],
+    answerKey: { checker: 'lane.tag', says: 'the answer is one of the firm\u2019s own lanes or none, and agrees with the label a person gave' } }),
   model({ key: 'skills.evidence', name: 'CV skill evidence', unit: 'quote', inputs: ['submissionId', 'cvText'], output: 'quotes that support each skill', usedBy: ['submission check'],
     answerKey: { checker: 'skills.evidence', says: 'every returned quote appears verbatim in the source' } }),
   model({ key: 'document.read', name: 'Read a paper into fields', unit: 'paper', inputs: ['documentType', 'pages'], output: 'fields with the quote behind each', usedBy: ['extract callers'],

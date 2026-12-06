@@ -665,6 +665,53 @@ const outreachPush: Surface<PushEvalInput, PushEvalOutput> = {
   ],
 }
 
+const TAPIN_LANES = ['Data Engineering', 'BI & Analytics (Tableau-led)', 'AI Data Readiness', 'Trainee-to-bench']
+type LaneIn = { skills: string[]; title: string | null; lanes: string[]; modelSays?: string }
+type LaneOut = { lane: string; valid: boolean; by: 'RULES' | 'MODEL' }
+const inLanes: Grader<LaneOut, LaneIn> = (o, i) => (o.lane === 'none' || (i?.lanes ?? []).includes(o.lane) ? null : `answered ${o.lane}, which is not one of the firm’s lanes`)
+
+/** The lane-tagging step (records 125, 159). With no model it files nobody: the answer is none. */
+const laneTagging: Surface<LaneIn, LaneOut> = {
+  key: 'lane-tagging',
+  what: 'Filing a consultant under one of the firm’s own lanes',
+  fallback: 'RULES',
+  async run(input, mode: Mode) {
+    const { readLaneAnswer, tagLane } = await import('@/lib/skills/lane-tagging')
+    if (input.modelSays !== undefined) return { ...readLaneAnswer(input.modelSays, input.lanes), by: 'MODEL' }
+    if (mode === 'MODEL') {
+      const r = await tagLane({ skills: input.skills, title: input.title, lanes: input.lanes }, { companyId: 'eval', personId: 'eval', recordId: 'eval' })
+      if (!r.ok) throw new Error(r.says)
+      return { ...r.answer, by: 'MODEL' }
+    }
+    return { lane: 'none', valid: true, by: 'RULES' }
+  },
+  cases: [
+    {
+      name: 'with no model a consultant is filed under no lane, never guessed into one',
+      input: { skills: ['Snowflake', 'dbt', 'Python', 'Airflow'], title: 'Data Engineer — Snowflake', lanes: TAPIN_LANES },
+      checks: [
+        { said: 'the answer is one of the firm’s lanes or none', grade: inLanes },
+      ],
+    },
+    {
+      name: 'a model answer naming a lane the firm does not have is read as none',
+      input: { skills: ['SAP SD', 'SAP MM'], title: 'SAP MM / SD Consultant', lanes: TAPIN_LANES, modelSays: '{"lane": "SAP"}' },
+      checks: [
+        { said: 'the answer is none', grade: (o) => (o.lane === 'none' ? null : `answered ${o.lane}`) },
+        { said: 'the answer is marked as outside the lanes', grade: (o) => (o.valid ? 'marked valid' : null) },
+      ],
+    },
+    {
+      name: 'a model answer naming one of the firm’s lanes is kept as said',
+      input: { skills: ['Snowflake', 'Python', 'dbt'], title: 'Data Engineer', lanes: TAPIN_LANES, modelSays: '{"lane": "Data Engineering"}' },
+      checks: [
+        { said: 'the answer is one of the firm’s lanes or none', grade: inLanes },
+        { said: 'the lane is the one the model named', grade: (o) => (o.lane === 'Data Engineering' ? null : `answered ${o.lane}`) },
+      ],
+    },
+  ],
+}
+
 export const SURFACES: readonly AnySurface[] = [
   siteVoice,
   consultantBio,
@@ -673,6 +720,7 @@ export const SURFACES: readonly AnySurface[] = [
   skillEvidence,
   proposalDraft,
   outreachPush,
+  laneTagging,
 ]
 
 /**
@@ -691,4 +739,5 @@ export const COVERAGE: Record<string, string> = {
   'src/lib/checks/skill-evidence.ts': 'skill-evidence',
   'src/lib/agents/proposals-agent.ts': 'proposal-draft',
   'src/lib/outreach/push.ts': 'outreach-push',
+  'src/lib/skills/lane-tagging.ts': 'lane-tagging',
 }

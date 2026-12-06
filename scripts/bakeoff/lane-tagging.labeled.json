@@ -1,0 +1,972 @@
+{
+  "about": "Lane-tagging bake-off set (records 125, 159). Skills and titles are copied as recorded from the seeded demo world only, never from production or from any real firm. Names, rates and every other field were left behind.",
+  "lanesSource": "The four lane names are Tapin’s, as Sharath named them in docs/decisions/159 (correction to (f), 2026-12-05). SAP is never one of Tapin’s lanes. The consultants are not Tapin’s.",
+  "howToLabel": "A person fills this, never an agent. For each item set \"label\" to exactly one string from its \"lanes\", or to \"none\" where no lane fits, and \"labeledBy\" to your name. Leave both null where unsure; unlabeled items are left out of the accuracy.",
+  "items": [
+    {
+      "id": "seed-01",
+      "source": "prisma/seed.ts:807",
+      "title": "Senior SAP BRIM Consultant",
+      "skills": [
+        "SAP BRIM",
+        "Revenue Accounting",
+        "S/4HANA",
+        "ABAP"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-02",
+      "source": "prisma/seed.ts:808",
+      "title": "Azure Cloud Architect",
+      "skills": [
+        "Azure",
+        ".NET",
+        "Terraform",
+        "Kubernetes"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-03",
+      "source": "prisma/seed.ts:809",
+      "title": "SAP SD/MM Functional Lead",
+      "skills": [
+        "SAP SD",
+        "SAP MM",
+        "SAP S/4HANA",
+        "Integration"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-04",
+      "source": "prisma/seed.ts:810",
+      "title": "Full Stack Developer",
+      "skills": [
+        "React",
+        "TypeScript",
+        "Node.js",
+        "PostgreSQL"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-05",
+      "source": "prisma/seed.ts:811",
+      "title": "Data Engineer — Snowflake",
+      "skills": [
+        "Snowflake",
+        "dbt",
+        "Python",
+        "Airflow"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-06",
+      "source": "prisma/seed.ts:812",
+      "title": "ServiceNow Developer",
+      "skills": [
+        "ServiceNow",
+        "ITSM",
+        "JavaScript",
+        "REST APIs"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-07",
+      "source": "prisma/seed.ts:813",
+      "title": "SAP SuccessFactors Consultant",
+      "skills": [
+        "SuccessFactors",
+        "SAP HCM",
+        "Employee Central"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-08",
+      "source": "prisma/seed.ts:814",
+      "title": "DevOps / SRE Lead",
+      "skills": [
+        "AWS",
+        "Docker",
+        "Kubernetes",
+        "CI/CD",
+        "Prometheus"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-09",
+      "source": "prisma/seed.ts:1608",
+      "title": "SAP MM / SD Consultant",
+      "skills": [
+        "SAP MM",
+        "SAP SD",
+        "S/4HANA"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-10",
+      "source": "prisma/seed.ts:1609",
+      "title": "Data Engineer",
+      "skills": [
+        "Snowflake",
+        "Python",
+        "dbt"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-11",
+      "source": "prisma/seed.ts:1610",
+      "title": "Cloud Platform Engineer",
+      "skills": [
+        "AWS",
+        "Kubernetes",
+        "Terraform"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-12",
+      "source": "prisma/seed.ts:1611",
+      "title": "Validation / CSV Lead",
+      "skills": [
+        "CSV",
+        "Process Validation",
+        "FDA"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-13",
+      "source": "prisma/seed.ts:2827",
+      "title": "SAP FICO · CO-PA",
+      "skills": [
+        "SAP FICO",
+        "CO-PA",
+        "Product Costing"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-14",
+      "source": "prisma/seed.ts:2828",
+      "title": "Regulatory Affairs",
+      "skills": [
+        "Regulatory Affairs",
+        "FDA",
+        "ISO 13485"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-15",
+      "source": "prisma/seed.ts:2829",
+      "title": "Automation · PLC",
+      "skills": [
+        "PLC",
+        "Automation",
+        "SCADA",
+        "MES"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-16",
+      "source": "src/lib/seed-doors.ts:668",
+      "title": "ICU travel nurse — 13 weeks",
+      "skills": [
+        "ICU nursing",
+        "ACLS",
+        "Epic"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-17",
+      "source": "src/lib/seed-doors.ts:1024",
+      "title": "Avionics software assurance engineer",
+      "skills": [
+        "DO-178C",
+        "LDRA",
+        "Embedded C"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-18",
+      "source": "src/lib/seed-doors.ts:1249",
+      "title": "Vendor management analyst",
+      "skills": [
+        "Vendor management",
+        "VMS",
+        "Spend reporting"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-19",
+      "source": "src/lib/seed-internal-moves.ts:72",
+      "title": "Retail finance systems consultant",
+      "skills": [
+        "ERP finance",
+        "General ledger",
+        "Retail"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-20",
+      "source": "src/lib/seed-internal-moves.ts:77",
+      "title": "Retail data engineer",
+      "skills": [
+        "Data pipelines",
+        "SQL",
+        "Retail analytics"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-21",
+      "source": "src/lib/seed-internal-moves.ts:82",
+      "title": "ERP finance migration — integration architect",
+      "skills": [
+        "Integration architecture",
+        "ERP finance",
+        "APIs"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-22",
+      "source": "src/lib/seed-programmes.ts:257",
+      "title": "ERP finance lead",
+      "skills": [
+        "ERP finance",
+        "General ledger",
+        "Central finance"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-23",
+      "source": "src/lib/seed-programmes.ts:269",
+      "title": "Commerce platform architect",
+      "skills": [
+        "Commerce platform",
+        "Node.js"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-24",
+      "source": "src/lib/seed-programmes.ts:274",
+      "title": "Supply chain planning analyst",
+      "skills": [
+        "Supply planning",
+        "Demand planning"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-25",
+      "source": "src/lib/seed-programmes.ts:282",
+      "title": "Demand planner",
+      "skills": [
+        "Demand planning",
+        "Excel"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-26",
+      "source": "src/lib/seed-programmes.ts:286",
+      "title": "Data engineer",
+      "skills": [
+        "Cloud data warehouse",
+        "dbt",
+        "Python"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-27",
+      "source": "src/lib/seed-programmes.ts:297",
+      "title": "Integration test analyst",
+      "skills": [
+        "Test automation",
+        "Node.js"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-28",
+      "source": "src/lib/seed-programmes.ts:303",
+      "title": "Reporting analyst",
+      "skills": [
+        "Reporting",
+        "SQL"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-29",
+      "source": "src/lib/seed-programmes.ts:307",
+      "title": "Cybersecurity analyst",
+      "skills": [
+        "SIEM",
+        "Log analytics",
+        "Incident response"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-30",
+      "source": "src/lib/seed-programmes.ts:346",
+      "title": "Process validation engineer",
+      "skills": [
+        "Process validation",
+        "Glass forming",
+        "Minitab"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-31",
+      "source": "src/lib/seed-programmes.ts:350",
+      "title": "MES specialist",
+      "skills": [
+        "Rockwell FactoryTalk",
+        "MES",
+        "OPC UA"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-32",
+      "source": "src/lib/seed-programmes.ts:354",
+      "title": "Quality systems auditor",
+      "skills": [
+        "ISO 9001",
+        "IATF 16949",
+        "CAPA"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-33",
+      "source": "src/lib/seed-programmes.ts:358",
+      "title": "Supplier quality engineer",
+      "skills": [
+        "PPAP",
+        "CAPA"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-34",
+      "source": "src/lib/seed-programmes.ts:362",
+      "title": "Optical test technician",
+      "skills": [
+        "Optical metrology",
+        "LabVIEW"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-35",
+      "source": "src/lib/seed-programmes.ts:365",
+      "title": "Controls engineer",
+      "skills": [
+        "Allen-Bradley PLC",
+        "Studio 5000"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-36",
+      "source": "src/lib/seed-programmes.ts:395",
+      "title": "Furnace controls technician",
+      "skills": [
+        "Furnace controls",
+        "Siemens PCS 7",
+        "Thermocouples"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-37",
+      "source": "src/lib/seed-programmes.ts:417",
+      "title": "Billing systems consultant",
+      "skills": [
+        "Convergent invoicing",
+        "Billing systems",
+        "Revenue accounting"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-38",
+      "source": "src/lib/seed-programmes.ts:421",
+      "title": "ERP finance analyst",
+      "skills": [
+        "ERP finance",
+        "Cost accounting"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-39",
+      "source": "src/lib/seed-programmes.ts:424",
+      "title": "Computer system validation engineer",
+      "skills": [
+        "CSV",
+        "GAMP 5",
+        "21 CFR Part 11"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-40",
+      "source": "src/lib/seed-programmes.ts:428",
+      "title": "Data platform engineer",
+      "skills": [
+        "Databricks",
+        "Azure",
+        "Python"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-41",
+      "source": "src/lib/seed-programmes.ts:436",
+      "title": "Quality systems analyst",
+      "skills": [
+        "QMS",
+        "TrackWise",
+        "CAPA"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-42",
+      "source": "src/lib/seed-programmes.ts:439",
+      "title": "Regulatory affairs specialist",
+      "skills": [
+        "510(k)",
+        "EU MDR",
+        "Technical files"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-43",
+      "source": "src/lib/seed-sector-suppliers.ts:118",
+      "title": "Occupational health nurse",
+      "skills": [
+        "Occupational health",
+        "Employee health screening",
+        "OSHA recordkeeping"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-44",
+      "source": "src/lib/seed-sector-suppliers.ts:135",
+      "title": "Forming line maintenance technician",
+      "skills": [
+        "Industrial maintenance",
+        "Hydraulics",
+        "Preventive maintenance"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-45",
+      "source": "src/lib/seed-world.ts:224",
+      "title": "ERP finance consultant",
+      "skills": [
+        "ERP finance",
+        "General ledger"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-46",
+      "source": "src/lib/seed-world.ts:226",
+      "title": "Ambulatory systems analyst",
+      "skills": [
+        "Epic",
+        "Ambulatory"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-47",
+      "source": "src/lib/seed-world.ts:228",
+      "title": "Java microservices engineer",
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "AWS"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-48",
+      "source": "src/lib/seed-world.ts:230",
+      "title": "Avionics test engineer",
+      "skills": [
+        "DO-178C",
+        "Embedded C"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-49",
+      "source": "src/lib/seed-world.ts:232",
+      "title": "Retail systems consultant",
+      "skills": [
+        "Retail merchandising",
+        "PL/SQL"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-50",
+      "source": "src/lib/seed-world.ts:234",
+      "title": "Murex support analyst",
+      "skills": [
+        "Murex",
+        "FX"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-51",
+      "source": "src/lib/seed-world.ts:236",
+      "title": "PLM systems engineer",
+      "skills": [
+        "Teamcenter",
+        "PLM"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-52",
+      "source": "src/lib/seed-world.ts:238",
+      "title": "HCM integration lead",
+      "skills": [
+        "HCM integration",
+        "Payroll interfaces"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-53",
+      "source": "src/lib/seed-world.ts:533",
+      "title": "Laboratory systems analyst",
+      "skills": [
+        "LIS",
+        "Laboratory workflows",
+        "HL7"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    },
+    {
+      "id": "seed-54",
+      "source": "src/lib/seed-world.ts:545",
+      "title": "Python market risk developer",
+      "skills": [
+        "Python",
+        "Pandas",
+        "Market risk"
+      ],
+      "lanes": [
+        "Data Engineering",
+        "BI & Analytics (Tableau-led)",
+        "AI Data Readiness",
+        "Trainee-to-bench"
+      ],
+      "label": null,
+      "labeledBy": null
+    }
+  ]
+}
