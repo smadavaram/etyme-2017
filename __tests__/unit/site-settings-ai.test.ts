@@ -62,7 +62,7 @@ describe('Ask Etyme to change your site (record 167)', () => {
   it('a missing model key degrades to the manual form: the reply says so and proposes nothing', async () => {
     const r = await askForSiteChange({ companyId: 'co1', personId: 'p1', request: 'warmer colors', now }, { env: {}, models: [], modelOn: async () => true, recordRun: (async () => null) as any })
     expect(r.ok).toBe(false)
-    if (!r.ok) expect(['NOT_CONFIGURED', 'OFF', 'FAILED']).toContain(r.status)
+    if (!r.ok) expect(['NOT_CONFIGURED', 'OFF', 'FAILED', 'AI_OFF']).toContain(r.status)
   })
 
   it('the gateway is the only model path for the site editor', () => {
@@ -103,5 +103,44 @@ describe('any branding and any Google font (record 164 amended, record 167)', ()
   it('a changed font clears the Owner’s yes, like any branding change', () => {
     const a = { ...NO_BRANDING, primaryColor: '#0A7E8C', fontPairing: 'gf:Lora|Inter' }
     expect(brandingFingerprint(a)).not.toBe(brandingFingerprint({ ...a, fontPairing: 'gf:Lora|Rubik' }))
+  })
+})
+
+// Pax, 2026-12-06: AI edits run on the firm's own AI key, metered on its ledger.
+import { aiEditsOn, AI_EDITS_OFF_SAYS } from '@/lib/site-settings-ai'
+import { routeAsModel, type RouteRow } from '@/lib/model-gateway/tenant-routes'
+import type { RegisteredModel } from '@/lib/model-gateway/register'
+import { summarizeUsage } from '@/lib/usage/tenant-usage'
+
+describe('AI edits on the firm’s own key (agency-first skins)', () => {
+  const own: RouteRow = { tier: 'LOW', label: 'Own', adapter: 'fake', modelId: 'own-1', region: 'US', dpaSignedOn: '2026-11-01', keyRef: 'ETYME_TM_CO1_LOW', allowPlatformFallback: false, enabled: true }
+  const deps = (rows: RouteRow[], call: () => Promise<{ text: string; usage: any }>, runs: any[]) => ({
+    env: { ETYME_TM_CO1_LOW: 'y' }, models: [] as RegisteredModel[], adapters: { fake: { call } }, timeoutMs: 200, modelOn: async () => true,
+    tenantRoutes: async () => ({ rows, models: rows.map(routeAsModel).filter((m): m is RegisteredModel => !!m) }),
+    recordRun: (async (r: any) => { runs.push(r); return `run${runs.length}` }) as any,
+    logPrompt: (async () => ({ ok: true, id: 'mp', withheld: false })) as any,
+  })
+
+  it('with no key of its own and no credits, a firm gets no AI edit and no model is called, while a manual branding change still passes', async () => {
+    let called = false
+    const runs: any[] = []
+    const r = await askForSiteChange({ companyId: 'co1', personId: 'p1', request: 'warmer colors', now }, deps([], async () => { called = true; return { text: '{}', usage: null } }, runs))
+    expect(r).toEqual({ ok: false, status: 'AI_OFF', says: AI_EDITS_OFF_SAYS })
+    expect(called).toBe(false)
+    expect(runs).toHaveLength(0)
+    expect(aiEditsOn([])).toBe(false)
+    expect(AI_EDITS_OFF_SAYS).not.toMatch(/token/i)
+    expect(checkBranding({ primaryColor: '#0E7490', secondaryColor: '#F59E0B' }).ok).toBe(true)
+  })
+
+  it('an AI edit runs on the firm’s own key and writes a usage row on the firm’s ledger, shown on its usage page', async () => {
+    const runs: any[] = []
+    const proposal = JSON.stringify({ branding: { ...NO_BRANDING, primaryColor: '#0E7490', secondaryColor: '#F59E0B' }, why: 'Warmer colors, as asked.' })
+    const r = await askForSiteChange({ companyId: 'co1', personId: 'p1', request: 'warmer colors', now }, deps([own], async () => ({ text: proposal, usage: { input_tokens: 120, output_tokens: 40 } }), runs))
+    expect(r.ok).toBe(true)
+    expect(runs).toHaveLength(1)
+    expect(runs[0]).toMatchObject({ companyId: 'co1', skillKey: 'site.edit', model: 'own-1', byTenantModel: true })
+    const usage = summarizeUsage({ month: '2026-12', runs: [{ agent: 'site.edit', skillKey: 'site.edit', model: 'own-1', inputTokens: 120, outputTokens: 40, costMicros: null }], emailsSent: 0, files: { count: 0, bytes: 0 } })
+    expect(usage.rows[0]).toMatchObject({ key: 'site.edit', label: 'Site change from a request', actions: 1 })
   })
 })

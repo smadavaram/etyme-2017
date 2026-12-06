@@ -13,6 +13,8 @@
  * in one sentence before anything is sent.
  */
 import { callModel, type ModelDeps } from '@/lib/model-gateway/call'
+import { readTenantRoutes } from '@/lib/model-gateway/tenant-routes-db'
+import type { RouteRow } from '@/lib/model-gateway/tenant-routes'
 import {
   SITE_LAYOUTS, SITE_TEMPLATE_NAMES, FONT_PAIRINGS, isOfferedLayout, checkBranding, checkPages, customFontsOf,
   type Branding, type SitePage,
@@ -126,7 +128,33 @@ export function patchFor(p: Proposal): Record<string, unknown> {
 
 export type AskResult =
   | { ok: true; proposal: Proposal; dropped: string[]; model: string }
-  | { ok: false; status: 'REFUSED' | 'NOT_CONFIGURED' | 'OFF' | 'FAILED' | 'UNREADABLE'; says: string }
+  | { ok: false; status: 'REFUSED' | 'NOT_CONFIGURED' | 'OFF' | 'FAILED' | 'UNREADABLE' | 'AI_OFF'; says: string }
+
+/**
+ * Pax, 2026-12-06 (record 164): AI edits to a firm's site run on the firm's
+ * own AI, never on Etyme's. Today that is the company's own model key
+ * (record 125). Bought credits would be the other way; no balance exists on
+ * the record yet and buying is not built, so it is the key alone. Each call
+ * is ledgered on the firm (an AgentRun under its company) and shows on the
+ * Owner's usage page (record 160) as "Site change from a request".
+ */
+export const AI_EDITS_OFF_SAYS =
+  'AI edits are off for your site. They run on your company’s own AI model key, which an Owner adds on the Enterprise edition. Every change below still works by hand.'
+export const AI_EDITS_ON_SAYS = 'AI edits run on your company’s own AI model key and show on your usage page.'
+
+/** The site editor's model calls are LOW tier; the firm needs its own route there. */
+export function aiEditsOn(rows: readonly Pick<RouteRow, 'tier' | 'enabled'>[]): boolean {
+  return rows.some((r) => r.tier === 'LOW' && r.enabled)
+}
+
+/** Whether this firm may ask for AI edits now, and the sentence the screen shows. */
+export async function aiEditsFor(companyId: string, deps: Pick<ModelDeps, 'tenantRoutes' | 'models'> = {}): Promise<{ on: boolean; says: string }> {
+  const own = deps.tenantRoutes
+    ? await deps.tenantRoutes(companyId).catch(() => ({ rows: [] as RouteRow[] }))
+    : deps.models ? { rows: [] as RouteRow[] } : await readTenantRoutes(companyId).catch(() => ({ rows: [] as RouteRow[] }))
+  const on = aiEditsOn(own.rows)
+  return { on, says: on ? AI_EDITS_ON_SAYS : AI_EDITS_OFF_SAYS }
+}
 
 /** The one model path: the gateway. Nothing is written. */
 export async function askForSiteChange(
@@ -135,6 +163,8 @@ export async function askForSiteChange(
 ): Promise<AskResult> {
   const refused = refusesAsk(a.request)
   if (refused) return { ok: false, status: 'REFUSED', says: refused }
+  const edits = await aiEditsFor(a.companyId, deps)
+  if (!edits.on) return { ok: false, status: 'AI_OFF', says: edits.says }
   const { system, prompt } = editPrompt(a.request, a.now, Boolean(a.draft))
   const res = await callModel({
     companyId: a.companyId, personId: a.personId, skillKey: SITE_EDIT_SKILL, purpose: SITE_EDIT_PURPOSE,

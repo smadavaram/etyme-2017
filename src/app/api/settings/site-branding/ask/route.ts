@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db'
 import { emit } from '@/lib/events'
 import { maySwitchPlugin, pluginsOfferedTo, notOfferedSays } from '@/lib/plugins'
 import { brandingFromRow, SITE_BRANDING_SELECT, type SitePage } from '@/lib/site-settings'
-import { askForSiteChange, patchFor } from '@/lib/site-settings-ai'
+import { askForSiteChange, aiEditsFor, patchFor } from '@/lib/site-settings-ai'
 
 /**
  * POST /api/settings/site-branding/ask { request, draft? }
@@ -15,6 +15,15 @@ import { askForSiteChange, patchFor } from '@/lib/site-settings-ai'
  * as the PATCH is. The model is reached only through the gateway; with none
  * configured, the reply says so and the manual form still works.
  */
+/** GET: whether AI edits are on for this firm, and the sentence the panel shows before anyone asks. */
+export async function GET(request: NextRequest) {
+  const { caller, error } = await getCallerContext(request)
+  if (error) return error
+  const may = await maySwitchPlugin({ ...caller, twin: Boolean((caller as any).twin) })
+  if (!may.ok) return NextResponse.json({ error: { code: 'FORBIDDEN', message: may.says } }, { status: 403 })
+  return NextResponse.json({ data: await aiEditsFor(caller.company!.id) })
+}
+
 export async function POST(request: NextRequest) {
   const { caller, error } = await getCallerContext(request)
   if (error) return error

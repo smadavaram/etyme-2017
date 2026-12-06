@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { readJson } from '@/lib/read-response'
 import { FormMessage } from '@/components/ui'
 
@@ -57,6 +57,13 @@ export function SiteAiPanel({ canSet, empty, onApplied }: { canSet: boolean; emp
   const [busy, setBusy] = useState(false)
   const [ask, setAsk] = useState<Ask | null>(null)
   const [msg, setMsg] = useState<{ tone: 'error' | 'ok'; text: string } | null>(null)
+  // AI edits run on the firm's own AI key (Pax, 2026-12-06). Off: the box says so; the form below still works.
+  const [edits, setEdits] = useState<{ on: boolean; says: string } | null>(null)
+  useEffect(() => {
+    if (!canSet) return
+    fetch('/api/settings/site-branding/ask').then((r) => r.json()).then((j) => { if (j?.data) setEdits(j.data) }).catch(() => {})
+  }, [canSet])
+  const off = edits !== null && !edits.on
 
   async function send(draft: boolean) {
     setBusy(true); setMsg(null); setAsk(null)
@@ -85,15 +92,16 @@ export function SiteAiPanel({ canSet, empty, onApplied }: { canSet: boolean; emp
     <section className="mt-4 rounded-[12px] border border-etyme-rule bg-etyme-surface p-4" aria-label="Ask Etyme to change your site" data-site-ai>
       <div className="flex items-center justify-between gap-3">
         <h3 className="m-0 text-[15px] font-semibold text-etyme-ink">Ask Etyme to change your site</h3>
-        <span className="rounded-full bg-etyme-sunk px-2.5 py-0.5 text-[12px] text-etyme-muted">Nothing saves without your yes</span>
+        <span className="rounded-full bg-etyme-sunk px-2.5 py-0.5 text-[12px] text-etyme-muted" data-ai-edits={off ? 'off' : 'on'}>{off ? 'AI edits off' : 'Nothing saves without your yes'}</span>
       </div>
+      {edits && <p className="mt-2 text-[13px] text-etyme-muted" data-ai-edits-says>{edits.says}</p>}
       <form className="mt-3 flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); send(false) }}>
         <label className="sr-only" htmlFor="site-ask">What should change</label>
-        <input id="site-ask" className="min-w-0 flex-1 rounded-[8px] border border-etyme-rule bg-etyme-raised px-3 py-2 text-[14px] text-etyme-ink" placeholder="Warmer colors, add our tagline, use the job board layout" value={text} maxLength={600} onChange={(e) => setText(e.target.value)} disabled={busy} />
-        <button type="submit" disabled={busy || !text.trim()} className="rounded-[8px] bg-etyme-action px-4 py-2 text-[14px] font-medium text-white disabled:opacity-60">{busy ? 'Asking…' : 'Ask'}</button>
+        <input id="site-ask" className="min-w-0 flex-1 rounded-[8px] border border-etyme-rule bg-etyme-raised px-3 py-2 text-[14px] text-etyme-ink" placeholder="Warmer colors, add our tagline, use the job board layout" value={text} maxLength={600} onChange={(e) => setText(e.target.value)} disabled={busy || off} />
+        <button type="submit" disabled={busy || off || !text.trim()} className="rounded-[8px] bg-etyme-action px-4 py-2 text-[14px] font-medium text-white disabled:opacity-60">{busy ? 'Asking…' : 'Ask'}</button>
       </form>
       {empty && (
-        <button type="button" className="mt-2 text-[13px] text-etyme-action-press underline" disabled={busy || !text.trim()} onClick={() => send(true)}>Draft my site from this one sentence</button>
+        <button type="button" className="mt-2 text-[13px] text-etyme-action-press underline" disabled={busy || off || !text.trim()} onClick={() => send(true)}>Draft my site from this one sentence</button>
       )}
       {ask && after && (
         <div className="mt-4" data-site-proposal>
