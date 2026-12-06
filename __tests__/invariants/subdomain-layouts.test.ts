@@ -16,6 +16,7 @@ import type { PublicSite } from '@/lib/public-site'
 import { lookFor, lookWarnings, type SiteLook } from '@/lib/public-site/site-look'
 import { boardJobs, type BoardJobRow } from '@/lib/public-site/board'
 import { benchCardIdentity } from '@/lib/public-site/firm-page'
+import { proofOf } from '@/app/site/[slug]/layouts'
 import { SITE_LAYOUTS, DEFAULT_SITE_TEMPLATE, brandingFingerprint, checkBranding, SITE_TEMPLATE_NAMES } from '@/lib/site-settings'
 
 const FIRM = 'firm-1'
@@ -160,22 +161,42 @@ describe('six layouts over the one record (record 164)', () => {
     expect(checkBranding({ socialLinks: Array.from({ length: 7 }, () => ({ label: 'a', url: 'https://a.example' })) }).ok).toBe(false)
   })
 
-  it('every layout draws in the prototype\'s type scale and the tenant\'s colors', () => {
+  // Pax, 2026-12-06: agency-first skins. The firm's branding drives the whole look; Etyme is invisible.
+  const ETYME_PALETTE = /#F0EEE6|#FBFAF7|#E7E4DA|#1F1E1D|#6B6862|#9C9891|#E3DFD5|#5228FF|#4421D6|#3F16E8|#EDE9FF|#C7CDF5|#4F6F52|#B83A3A|#00C800|Iowan|Gelasio|Palatino|IBM Plex|\bInter\b/i
+
+  it('no Etyme palette value, cream canvas or house font appears in a tenant skin', () => {
     const css = readFileSync(join(process.cwd(), 'src/app/site/[slug]/layouts.css'), 'utf8')
-    // The approved sales page's scale (record 162): the hero headline, the section heading, the eyebrow.
-    expect(css).toContain('clamp(38px,6vw,62px)')
-    expect(css).toContain('clamp(26px,4vw,36px)')
-    expect(css).toMatch(/\.eyebrow\{font:600 11px\/1\.3 var\(--mono\);letter-spacing:\.14em/)
-    // Never Etyme's own violet: the tenant's color or neutral ink.
-    expect(css).not.toMatch(/#5228FF|#4421D6/i)
+    expect(css).not.toMatch(ETYME_PALETTE)
+    for (const t of SITE_LAYOUTS) {
+      const plain = draw(layout(t))
+      expect(plain.match(ETYME_PALETTE)?.[0] ?? null, t).toBeNull()
+    }
+  })
+
+  it('every skin draws only from the tenant\'s own tokens, and unbranded it sets none', () => {
     for (const t of SITE_LAYOUTS) {
       const branded = draw(layout(t, stored()))
-      expect(branded, t).toContain('data-type-scale="prototype-162"')
+      expect(branded, t).toContain('data-agency-first')
       expect(branded, t).toContain('--t-primary:#1F3A5F')
       expect(branded, t).toContain('--t-accent:#C0622E')
+      expect(branded, t).toContain('https://cdn.example/cover.jpg')
       const plain = draw(layout(t))
       expect(plain, t).toContain('class="tsite"')
       expect(plain, t).not.toContain('--t-primary')
+    }
+  })
+
+  it('every proof-band figure equals a count on the record, and a zero is left off', () => {
+    const site = layout('STATIC')
+    expect(proofOf(site)).toEqual([
+      { label: 'Open job', value: 1 },
+      { label: 'On the bench', value: 2 },
+      { label: 'Placements', value: 3 },
+    ])
+    for (const t of SITE_LAYOUTS) {
+      const html = draw(layout(t))
+      expect(html, t).toContain('data-proof-figure="Placements"')
+      expect(html, t).not.toContain('data-proof-figure="Courses"')
     }
   })
 
