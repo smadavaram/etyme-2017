@@ -101,6 +101,8 @@ export type ModelResult =
       escalatedFrom: ModelTier | null
       runId: string | null
       promptLogged: boolean
+      /** True where the firm's own key answered (decision 169: an own-key call draws no credits). */
+      byTenantModel?: boolean
     }
   | { ok: false; status: ModelStatus; says: string }
 
@@ -303,7 +305,7 @@ async function signedIn(req: ModelRequest & { companyId: string; personId: strin
       keyFailed: verdict && !verdict.ok ? verdict.reason : null,
       result: {
         ok: true, text: g.text, model: g.m.id, tier: g.m.tier, usage: g.usage, costMicros,
-        fallbackFrom: g.fallbackFrom, escalatedFrom, runId, promptLogged: g.logged,
+        fallbackFrom: g.fallbackFrom, escalatedFrom, runId, promptLogged: g.logged, byTenantModel: g.m.byTenant === true,
       },
     }
   }

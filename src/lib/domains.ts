@@ -170,6 +170,8 @@ export const DOMAINS: Domain[] = [
       'lib/pay-model', 'lib/bench-policy', 'lib/money', 'lib/money-display',
       // What a sold team bills and earns (record 120, pods).
       'lib/money/pod-sale', 'lib/money/pod-margin',
+      // Pricing, the complete flow (decision 169): the provider's paid report, credits, and an affiliate's own earnings.
+      'app/api/billing', 'app/api/settings/billing', 'app/api/affiliate', 'app/dashboard/affiliate',
       // The generated world's rates: the pure bands and pairs the other three import, then the rows.
       'lib/seed-scale/rates',
       'lib/periods', 'lib/recurring', 'lib/cycle-generator', 'lib/cycle-kinds', 'lib/contract-cycles', 'lib/cycle-complete', 'lib/expense-billing', 'lib/commission', 'app/dashboard/payroll/commissions', 'lib/holidays',

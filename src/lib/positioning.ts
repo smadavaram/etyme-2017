@@ -645,10 +645,22 @@ const PRICE_UNITS: { pattern: RegExp; says: string }[] = [
  * Each hit carries the words that triggered it, so somebody can go and
  * look rather than guess which sentence is the problem.
  */
+/**
+ * Decision 169 (Sharath via Pax, 2026-12-06): the price is settled. The
+ * ruled lines may name their unit, exactly as ruled, and nothing else may:
+ * a seat at $10 a month. They are taken out before the units are looked
+ * for, the way the approved citation is, so any other price still trips.
+ */
+export const RULED_PRICE_PHRASES: readonly string[] = [
+  '$10 per seat a month', 'per seat a month', 'Team seats $10 a month',
+]
+
 export function priceClaims(text: string): string[] {
   const out: string[] = []
+  let rest = text
+  for (const ruled of RULED_PRICE_PHRASES) rest = rest.split(ruled).join(' ')
   for (const { pattern, says } of PRICE_UNITS) {
-    const m = text.match(pattern)
+    const m = rest.match(pattern)
     if (m) out.push(`${m[0].trim()} — ${says}`)
   }
   return out

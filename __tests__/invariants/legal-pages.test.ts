@@ -335,6 +335,10 @@ describe('What the three documents say is what the code does', () => {
       // A tenant's own Google Fonts (record 167): the visitor's browser loads the stylesheet
       // from Google only where the tenant's Owner chose a Google font and approved it.
       [/^fonts\.googleapis\.com$/, 'Google'],
+      // Payment links (decision 169): Etyme sends the provider an amount, a currency and a charge id,
+      // never a person's details; the payer types card details into the provider's own page. Not
+      // configured until the owner pastes the key. Naming the provider in the notice is the owner's wording.
+      [/^api\.stripe\.com$/, 'Payment provider (where set up)'],
       [/etyme\.com/, 'Etyme'],
     ]
     const hosts = new Set(

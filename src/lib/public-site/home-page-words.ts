@@ -10,6 +10,8 @@
  * section's id stays `desks`, a machine name.
  */
 
+import { PRICING } from '@/lib/money/pricing-flow'
+
 export const HOME_TITLE = 'Etyme | Enterprise contingent workforce management'
 export const HOME_BADGE = 'Enterprise contingent workforce management.'
 
@@ -143,10 +145,18 @@ export const DOOR_SOON = 'Not live yet'
  */
 export const DOOR_READY = 'Ready, not yet in use'
 
-/** The price line as ruled in decision 155, with the 60-day free trial Pax published on 2026-12-06 ("WITH the 60-day free trial"). */
+/**
+ * The price line (decision 169, Sharath via Pax, 2026-12-06): seats after 60
+ * free days, 2% + 2% on money through Etyme, prepaid credits, workers never
+ * charged, every charge a payment link. Supersedes decision 155's copy and
+ * decision 163. Every figure is read from `lib/money/pricing-flow`.
+ */
+const seatPrice = `$${PRICING.seatCentsPerMonth / 100}`
+const creditMin = `$${PRICING.creditMinimumCents / 100}`
+
 export const PRICE = {
   heading: 'Price',
-  body: 'The record is free for the firm that hires. No card, no contract — we set it up with you. Suppliers and contractors join at no cost; suppliers pay on the supply side after 60 days free, and agent actions are metered — rates are published before metered billing begins.',
+  body: `Team seats ${seatPrice} a month after ${PRICING.freeDays} days free. ${PRICING.flowBuyerBp / 100}% to the buyer and ${PRICING.flowSellerBp / 100}% to the seller on money through Etyme. Prepaid credits for agents, or your own AI key. Workers never pay.`,
   button: 'Start free',
   rateCard: { t: 'How pricing works', href: '/pricing' },
 } as const
@@ -199,24 +209,24 @@ export const PLANS = {
     {
       key: 'clients', t: 'For the firm that hires',
       cards: [
-        { h: 'The firm that hires', who: 'Every site, every supplier.', price: 'Free', terms: 'The record is free for the firm that hires. No card, no contract — we set it up with you.', feat: true,
+        { h: 'Team seats', who: 'Admins and users.', price: seatPrice, unit: 'per seat a month', terms: `Free for ${PRICING.freeDays} days. Workers are never seats.`, feat: true,
           items: ['Every supplier and contractor on one record', 'Papers checked before day one', 'Signs in with your work account'] },
-        { h: 'Agent actions', who: 'The work agents do on the record.', price: 'Metered', terms: 'Metered per action; rates published before metered billing begins.', items: [] },
-        { h: 'Consulting', who: 'Setup and import help.', price: '$200', unit: 'an hour', terms: 'Only if you want it.', items: [] },
+        { h: 'Flow charge', who: 'Money paid through Etyme.', price: `${PRICING.flowBuyerBp / 100}%`, unit: 'buyer side', terms: `The seller pays ${PRICING.flowSellerBp / 100}% too.`, items: [] },
+        { h: 'Agent credits', who: 'The work agents do.', price: creditMin, unit: 'minimum top-up', terms: 'Prepaid. Empty stops the agent. Or use your own AI key.', items: [] },
       ],
     },
     {
       key: 'suppliers', t: 'For suppliers',
       cards: [
-        { h: 'Join a client’s record', who: 'Your client runs on Etyme.', price: 'Free', terms: 'A supplier or contractor joins a client’s record at no cost.', items: [] },
-        { h: 'Suppliers pay on the supply side', who: 'Your own firm on Etyme.', price: 'Free', unit: 'for 60 days', terms: 'What a supplier pays after that is not on this page yet.', feat: true, items: [] },
-        { h: 'Consulting', who: 'Setup and import help.', price: '$200', unit: 'an hour', terms: 'Only if you want it.', items: [] },
+        { h: 'Team seats', who: 'Admins and users.', price: seatPrice, unit: 'per seat a month', terms: `Free for ${PRICING.freeDays} days. Workers are never seats.`, feat: true, items: [] },
+        { h: 'Flow charge', who: 'Money you are paid through Etyme.', price: `${PRICING.flowSellerBp / 100}%`, unit: 'seller side', terms: `The buyer pays ${PRICING.flowBuyerBp / 100}% too.`, items: [] },
+        { h: 'Agent credits', who: 'The work agents do.', price: creditMin, unit: 'minimum top-up', terms: 'Prepaid. Empty stops the agent. Or use your own AI key.', items: [] },
       ],
     },
     {
       key: 'contractors', t: 'For contractors',
       cards: [
-        { h: 'Contractor', who: 'You work through a firm on Etyme.', price: 'Free', terms: 'A supplier or contractor joins a client’s record at no cost.', feat: true, items: [] },
+        { h: 'Contractor', who: 'You work through a firm on Etyme.', price: 'Free', terms: 'Workers are never charged.', feat: true, items: [] },
       ],
     },
   ] as const satisfies readonly { key: string; t: string; cards: readonly PlanCard[] }[],
@@ -235,8 +245,8 @@ export const RESOURCES = {
 export const FAQ = {
   heading: 'Questions buyers ask',
   items: [
-    { q: 'Do our suppliers or contractors pay to join?', a: 'No. Suppliers and contractors join at no cost. Suppliers pay on the supply side after their first 60 days.' },
-    { q: 'Is there a contract or a card to start?', a: 'No card and no contract. We set it up with you, on your real contractors.' },
+    { q: 'Do contractors pay anything?', a: 'No. Workers are never charged and are never seats. Team seats start after the first 60 days.' },
+    { q: 'Is there a contract or a card to start?', a: 'No card and no contract. Every charge is a payment link; no card is kept.' },
     { q: 'Is Etyme payroll?', a: 'No. Etyme tracks and matches the work. Your suppliers still pay their people.' },
   ],
   more: 'How pricing works',

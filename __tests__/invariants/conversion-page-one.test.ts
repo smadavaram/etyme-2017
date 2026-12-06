@@ -160,29 +160,28 @@ describe('The free compliance check (decision 156)', () => {
   })
 })
 
-describe('Price, on the home page and /pricing (decision 155)', () => {
+describe('Price, on the home page and /pricing (decision 169, superseding 155’s copy and 163)', () => {
   it('the home page price line reads exactly as ruled, and links "How pricing works"', () => {
-    expect(PRICE.body).toBe('The record is free for the firm that hires. No card, no contract — we set it up with you. Suppliers and contractors join at no cost; suppliers pay on the supply side after 60 days free, and agent actions are metered — rates are published before metered billing begins.')
+    expect(PRICE.body).toBe('Team seats $10 a month after 60 days free. 2% to the buyer and 2% to the seller on money through Etyme. Prepaid credits for agents, or your own AI key. Workers never pay.')
     expect(PRICE.rateCard).toEqual({ t: 'How pricing works', href: '/pricing' })
     expect(TEXT).toContain(PRICE.body)
     expect(HTML).toContain('href="/pricing"')
   })
 
-  it('/pricing has three editions: the firm that hires is free, suppliers and contractors are free to join, suppliers pay on the supply side', () => {
-    const ed = PRICING.blocks.find((b) => b.id === 'editions')!
-    expect(ed.items!.map((i) => i.t)).toEqual(['The firm that hires: free', 'Suppliers and contractors: free to join', 'Suppliers pay on the supply side'])
+  it('/pricing says what you pay, how you pay, and the affiliate terms, in that order', () => {
+    expect(PRICING.blocks.map((b) => b.id)).toEqual(['flow', 'paying', 'affiliates'])
+    expect(PRICING.blocks.find((b) => b.id === 'flow')!.items!.map((i) => i.t)).toEqual([
+      'Team seats: $10 a month each', 'Buyer: 2%', 'Seller: 2%', 'Credits: $20 minimum', 'Workers: never charged',
+    ])
   })
 
-  it('/pricing states no Starter or Enterprise rate, no worked example and no platform fee, and gives suppliers 60 days free (Pax, 2026-12-06)', () => {
-    expect(PRICING_TEXT).toContain('Free for 60 days.')
-    expect(PRICING_TEXT).not.toMatch(/\$19\.99|\$20 per|\$199|\$1,000|\$12,000|Starter|worked out|platform fee/i)
-    expect(PRICING.blocks.map((b) => b.id)).toEqual(['editions', 'usage', 'consulting'])
+  it('/pricing states no edition rate, no platform fee and no decision-155 line, and gives 60 days free', () => {
+    expect(PRICING_TEXT).toContain('after 60 days free')
+    expect(PRICING_TEXT).not.toMatch(/\$19\.99|\$20 per|\$199|\$1,000|\$12,000|Starter|worked out|platform fee|supply side|\$200 an hour/i)
   })
 
-  it('/pricing keeps agent actions and consulting at $200 an hour, and its only dollar figure is consulting', () => {
-    expect(PRICING.blocks.find((b) => b.id === 'usage')!.title).toBe('Agent actions')
-    expect(PRICING_TEXT).toContain('$200 an hour.')
-    expect(PRICING_TEXT.match(/\$[\d,.]+/g)).toEqual(['$200'])
+  it('/pricing’s dollar figures are the seat, the credit minimum and the payout minimum, and nothing else', () => {
+    expect([...new Set(PRICING_TEXT.match(/\$[\d,.]+/g))].sort()).toEqual(['$10', '$20', '$50'])
   })
 
   it('"first five firms" appears only in the locked hero', () => {

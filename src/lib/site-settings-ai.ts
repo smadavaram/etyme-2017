@@ -13,6 +13,7 @@
  * in one sentence before anything is sent.
  */
 import { callModel, type ModelDeps } from '@/lib/model-gateway/call'
+import { mayActOnCredits, TOP_UP_PATH } from '@/lib/money/pricing-flow'
 import { readTenantRoutes } from '@/lib/model-gateway/tenant-routes-db'
 import type { RouteRow } from '@/lib/model-gateway/tenant-routes'
 import {
@@ -131,35 +132,52 @@ export type AskResult =
   | { ok: false; status: 'REFUSED' | 'NOT_CONFIGURED' | 'OFF' | 'FAILED' | 'UNREADABLE' | 'AI_OFF'; says: string }
 
 /**
- * Pax, 2026-12-06 (record 164): AI edits to a firm's site run on the firm's
- * own AI, never on Etyme's. Today that is the company's own model key
- * (record 125). Bought credits would be the other way; no balance exists on
- * the record yet and buying is not built, so it is the key alone. Each call
- * is ledgered on the firm (an AgentRun under its company) and shows on the
- * Owner's usage page (record 160) as "Site change from a request".
+ * Who pays for an AI edit (records 164 and 169). The firm's own model key
+ * first (record 125): it draws nothing from Etyme. Otherwise Etyme's AI, and
+ * only on the firm's prepaid credits: each edit draws its cost from the
+ * balance, with the serving model recorded, and an empty balance stops the
+ * edit and offers a top-up. Never free and never unmetered. Each call is
+ * ledgered on the firm (an AgentRun) and shows on the Owner's usage page.
  */
 export const AI_EDITS_OFF_SAYS =
-  'AI edits are off for your site. They run on your company’s own AI model key, which an Owner adds on the Enterprise edition. Every change below still works by hand.'
+  'AI edits are off for your site. Add your company’s own AI key, or buy credits on your usage page. Every change below still works by hand.'
 export const AI_EDITS_ON_SAYS = 'AI edits run on your company’s own AI model key and show on your usage page.'
+export const AI_EDITS_ON_CREDITS_SAYS = 'AI edits run on your credits. Each one draws from your balance and shows on your usage page.'
 
 /** The site editor's model calls are LOW tier; the firm needs its own route there. */
 export function aiEditsOn(rows: readonly Pick<RouteRow, 'tier' | 'enabled'>[]): boolean {
   return rows.some((r) => r.tier === 'LOW' && r.enabled)
 }
 
-/** Whether this firm may ask for AI edits now, and the sentence the screen shows. */
-export async function aiEditsFor(companyId: string, deps: Pick<ModelDeps, 'tenantRoutes' | 'models'> = {}): Promise<{ on: boolean; says: string }> {
+/** How an edit is paid: the firm's own key, Etyme's AI on credits, or not at all. */
+export type EditPaidBy = 'OWN_KEY' | 'CREDITS' | 'OFF'
+
+/** Reads and writes the credit balance; injected so a test needs no database. */
+export interface CreditDeps {
+  balance?: (companyId: string) => Promise<number>
+  draw?: (i: { companyId: string; costMicros: number | null; servingModel: string; skillKey: string; agentRunId: string | null; key: string }) => Promise<unknown>
+}
+type EditDeps = Pick<ModelDeps, 'tenantRoutes' | 'models'> & CreditDeps
+
+const dbBalance = async (companyId: string) => (await import('@/lib/money/billing-db')).creditBalance(companyId)
+const dbDraw: NonNullable<CreditDeps['draw']> = async (i) => (await import('@/lib/money/billing-db')).drawCredits(i)
+
+/** Whether this firm may ask for AI edits now, how it is paid, and the sentence the screen shows. */
+export async function aiEditsFor(companyId: string, deps: EditDeps = {}): Promise<{ on: boolean; says: string; paidBy: EditPaidBy; topUp?: string }> {
   const own = deps.tenantRoutes
     ? await deps.tenantRoutes(companyId).catch(() => ({ rows: [] as RouteRow[] }))
     : deps.models ? { rows: [] as RouteRow[] } : await readTenantRoutes(companyId).catch(() => ({ rows: [] as RouteRow[] }))
-  const on = aiEditsOn(own.rows)
-  return { on, says: on ? AI_EDITS_ON_SAYS : AI_EDITS_OFF_SAYS }
+  if (aiEditsOn(own.rows)) return { on: true, says: AI_EDITS_ON_SAYS, paidBy: 'OWN_KEY' }
+  const balance = await (deps.balance ?? (deps.models || deps.tenantRoutes ? async () => 0 : dbBalance))(companyId).catch(() => 0)
+  const gate = mayActOnCredits({ ownKey: false, balanceCents: balance })
+  if (gate.ok) return { on: true, says: AI_EDITS_ON_CREDITS_SAYS, paidBy: 'CREDITS' }
+  return { on: false, says: AI_EDITS_OFF_SAYS, paidBy: 'OFF', topUp: TOP_UP_PATH }
 }
 
 /** The one model path: the gateway. Nothing is written. */
 export async function askForSiteChange(
   a: { companyId: string; personId: string; request: string; now: SiteNow; draft?: boolean },
-  deps: ModelDeps = {},
+  deps: ModelDeps & CreditDeps = {},
 ): Promise<AskResult> {
   const refused = refusesAsk(a.request)
   if (refused) return { ok: false, status: 'REFUSED', says: refused }
@@ -176,6 +194,12 @@ export async function askForSiteChange(
   if (!res.ok) {
     const status = res.status === 'NOT_CONFIGURED' || res.status === 'OFF' ? res.status : res.status === 'REFUSED' || res.status === 'LANE_C' ? 'REFUSED' : 'FAILED'
     return { ok: false, status, says: res.says }
+  }
+  // Decision 169: an answer from Etyme's AI draws its cost from the credits, with the serving model; an own-key answer draws nothing.
+  if (res.byTenantModel !== true) {
+    await (deps.draw ?? (deps.models || deps.tenantRoutes ? async () => null : dbDraw))({
+      companyId: a.companyId, costMicros: res.costMicros, servingModel: res.model, skillKey: SITE_EDIT_SKILL, agentRunId: res.runId, key: `${a.companyId}:${Date.now()}`,
+    })
   }
   const checked = checkProposal(res.text, a.now)
   if (!checked.ok) return { ok: false, status: 'UNREADABLE', says: checked.says }

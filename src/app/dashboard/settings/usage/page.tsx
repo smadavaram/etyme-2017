@@ -5,6 +5,8 @@ import { usePageSection } from '@/components/page-section'
 import { Chip, ErrorState, LoadingState, PageHead, RefusedState } from '@/components/ui'
 import { readJson, isRefusal } from '@/lib/read-response'
 import { bytesWords, costWords, monthOf, monthWords, type TenantUsage } from '@/lib/usage/tenant-usage'
+import { BillingPanel } from '@/components/settings/billing-panel'
+import type { BillingView } from '@/lib/money/pricing-flow'
 
 /**
  * Settings → Usage (record 160): the firm's own work this month by kind,
@@ -17,15 +19,17 @@ export default function UsagePage() {
   const eyebrow = usePageSection('/dashboard/settings')
   const [month, setMonth] = useState(() => monthOf(new Date()))
   const [u, setU] = useState<TenantUsage | null>(null)
+  const [b, setB] = useState<BillingView | null>(null)
+  const [tick, setTick] = useState(0)
   const [refused, setRefused] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     setU(null); setError(null)
-    fetch(`/api/settings/usage?month=${month}`).then((res) => readJson<{ data: TenantUsage }>(res))
-      .then((b) => setU(b.data))
+    fetch(`/api/settings/usage?month=${month}`).then((res) => readJson<{ data: TenantUsage; billing?: BillingView }>(res))
+      .then((r) => { setU(r.data); setB(r.billing ?? null) })
       .catch((e: unknown) => { if (isRefusal(e)) setRefused((e as Error).message); else setError((e as Error)?.message || 'Usage could not be read. Try again.') })
-  }, [month])
+  }, [month, tick])
 
   if (refused) return <RefusedState says={refused} />
   return (
@@ -73,6 +77,7 @@ export default function UsagePage() {
           </table>
         </div>
       )}
+      {b && <BillingPanel b={b} onChange={() => setTick((t) => t + 1)} />}
     </div>
   )
 }

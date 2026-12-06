@@ -108,6 +108,11 @@ export const EVENT_TYPES = [
   'site.settings_saved',
   'site.change_asked',
 
+  // Pricing, the complete flow (decision 169): a charge recorded, paid, and a person's live switch
+  'billing.charge_recorded',
+  'billing.charge_paid',
+  'billing.charge_type_switched',
+
   // A person's own yes to updates (record 117)
   'person.updates_yes_given',
   'person.updates_yes_revoked',

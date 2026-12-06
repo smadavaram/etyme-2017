@@ -58,7 +58,7 @@ export function SiteAiPanel({ canSet, empty, onApplied }: { canSet: boolean; emp
   const [ask, setAsk] = useState<Ask | null>(null)
   const [msg, setMsg] = useState<{ tone: 'error' | 'ok'; text: string } | null>(null)
   // AI edits run on the firm's own AI key (Pax, 2026-12-06). Off: the box says so; the form below still works.
-  const [edits, setEdits] = useState<{ on: boolean; says: string } | null>(null)
+  const [edits, setEdits] = useState<{ on: boolean; says: string; topUp?: string } | null>(null)
   useEffect(() => {
     if (!canSet) return
     fetch('/api/settings/site-branding/ask').then((r) => r.json()).then((j) => { if (j?.data) setEdits(j.data) }).catch(() => {})
@@ -94,7 +94,7 @@ export function SiteAiPanel({ canSet, empty, onApplied }: { canSet: boolean; emp
         <h3 className="m-0 text-[15px] font-semibold text-etyme-ink">Ask Etyme to change your site</h3>
         <span className="rounded-full bg-etyme-sunk px-2.5 py-0.5 text-[12px] text-etyme-muted" data-ai-edits={off ? 'off' : 'on'}>{off ? 'AI edits off' : 'Nothing saves without your yes'}</span>
       </div>
-      {edits && <p className="mt-2 text-[13px] text-etyme-muted" data-ai-edits-says>{edits.says}</p>}
+      {edits && <p className="mt-2 text-[13px] text-etyme-muted" data-ai-edits-says>{edits.says}{edits.topUp && <> <a className="underline" href={edits.topUp} data-top-up>Buy credits</a></>}</p>}
       <form className="mt-3 flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); send(false) }}>
         <label className="sr-only" htmlFor="site-ask">What should change</label>
         <input id="site-ask" className="min-w-0 flex-1 rounded-[8px] border border-etyme-rule bg-etyme-raised px-3 py-2 text-[14px] text-etyme-ink" placeholder="Warmer colors, add our tagline, use the job board layout" value={text} maxLength={600} onChange={(e) => setText(e.target.value)} disabled={busy || off} />

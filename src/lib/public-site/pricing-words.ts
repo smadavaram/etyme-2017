@@ -1,22 +1,15 @@
 /**
- * The rate card, as data. Decision 155 (2026-12-04) replaced the client
- * and Starter rates of records 126, 127 and 144: the firm that hires is
- * free, suppliers pay on the supply side, and no supplier rate is stated.
- *
- * Every dollar figure here is read from `lib/money/pricing` and printed
- * through one formatter, so the page cannot say a number the arithmetic
- * does not. The one figure money's module does not hold is consulting
- * at $200 an hour (record 127); it is written once, below, and the
- * test pins it. Usage has no price until the per-tier rates are
- * approved, so the page says that and nothing else about it. Affiliate
- * terms are not on this page (record 129 is not built).
+ * The /pricing page, as data. Decision 169 (2026-12-06) replaced decision
+ * 155's copy and decision 163: seats after 60 free days, 2% + 2% on money
+ * through Etyme, prepaid credits, workers never charged, every charge a
+ * payment link, affiliates active. Every figure is read from the money
+ * modules and printed through one formatter, so the page cannot say a
+ * number the arithmetic does not.
  */
 
-import { PRICES, USAGE_SAYS } from '@/lib/money/pricing'
+import { PRICING as P } from '@/lib/money/pricing-flow'
+import { AFFILIATE_TERMS, PAYOUT_MINIMUM_CENTS } from '@/lib/money/affiliate-commission'
 import type { Block } from './company'
-
-/** Consulting, in cents an hour (record 127). Not in money's module yet. */
-export const CONSULTING_HOURLY_CENTS = 20000
 
 /** The one formatter: whole dollars print without cents, every other amount prints both places. Never rounded. */
 export function dollars(cents: number): string {
@@ -26,32 +19,43 @@ export function dollars(cents: number): string {
   return rest === 0 ? head : `${head}.${String(rest).padStart(2, '0')}`
 }
 
-/** "About 15%", from the basis points money holds. */
-export const PREPAY_SAYS = `About ${PRICES.prepaidUsageDiscountBp / 100}% off usage when you pay a year ahead. The discount is on usage only.`
+export const PRICING_LEDE = 'What Enterprise contingent workforce management costs: seats, a flow charge and prepaid credits. Workers never pay.'
 
-export const PRICING_LEDE =
-  'What Enterprise contingent workforce management costs, by edition, and what is not priced yet.'
+const pct = (bp: number) => `${bp / 100}%`
 
+/**
+ * Decision 169 (Sharath via Pax, 2026-12-06): the complete flow, as short
+ * lines. Supersedes decision 155's copy and decision 163. Every figure is
+ * read from `lib/money/pricing-flow` and printed through `dollars`.
+ */
 export const PRICING_BLOCKS: Block[] = [
   {
-    // Decision 155 (Sharath, 2026-12-04): three entries, and no supplier rate stated anywhere.
-    // The 60-day free trial rides with it (Pax, 2026-12-06: "publish these prices WITH the 60-day free trial").
-    id: 'editions',
-    title: 'Editions',
+    id: 'flow',
+    title: 'What you pay',
     items: [
-      { t: 'The firm that hires: free', d: 'The record is free for the firm that hires. No card, no contract — we set it up with you.' },
-      { t: 'Suppliers and contractors: free to join', d: 'A supplier or contractor joins a client’s record at no cost.' },
-      { t: 'Suppliers pay on the supply side', d: 'Free for 60 days. What a supplier pays after that is not on this page yet.' },
+      { t: `Team seats: ${dollars(P.seatCentsPerMonth)} a month each`, d: `Admins and users only, after ${P.freeDays} days free.` },
+      { t: `Buyer: ${pct(P.flowBuyerBp)}`, d: 'On money paid through Etyme.' },
+      { t: `Seller: ${pct(P.flowSellerBp)}`, d: 'On money received through Etyme.' },
+      { t: `Credits: ${dollars(P.creditMinimumCents)} minimum`, d: 'Prepaid, for agent actions. Or a package, or your own AI key.' },
+      { t: 'Workers: never charged', d: 'Consultants and workers are never seats.' },
     ],
   },
   {
-    id: 'usage',
-    title: 'Agent actions',
-    paragraphs: [USAGE_SAYS, PREPAY_SAYS],
+    id: 'paying',
+    title: 'How you pay',
+    items: [
+      { t: 'A payment link for every charge', d: 'No card is kept on file.' },
+      { t: 'A receipt on your record', d: 'Every payment lands on your usage page.' },
+      { t: 'Empty credits stop the agent', d: 'You get a top-up link. Nothing is billed afterward.' },
+    ],
   },
   {
-    id: 'consulting',
-    title: 'Consulting',
-    paragraphs: [`${dollars(CONSULTING_HOURLY_CENTS)} an hour.`],
+    id: 'affiliates',
+    title: 'Affiliates',
+    items: [
+      { t: `${AFFILIATE_TERMS.firstYearBp / 100}% for ${AFFILIATE_TERMS.firstYearMonths} paid months`, d: 'Of a referred firm’s subscription.' },
+      { t: `${AFFILIATE_TERMS.afterBp / 100}% after that`, d: 'For as long as the firm pays.' },
+      { t: `Paid out from ${dollars(PAYOUT_MINIMUM_CENTS)}`, d: 'One referral per firm. The first valid one counts.' },
+    ],
   },
 ]

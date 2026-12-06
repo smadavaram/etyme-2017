@@ -140,7 +140,8 @@ describe('The home page below the hero is drawn on the grid', () => {
     expect(PRICE.body).not.toMatch(/first five/i)
     expect(JSON.stringify(START)).not.toMatch(/\b5\b|five|founding/i)
     expect(JSON.stringify(PRICE)).not.toMatch(/founding/i)
-    expect(PRICE.body).toContain('The record is free for the firm that hires.')
+    // Decision 169 replaced decision 155's line: the price section now opens on seats after the free days.
+    expect(PRICE.body).toContain('Team seats $10 a month after 60 days free.')
   })
 
   it('the hero is not rebuilt: it still draws in its own container with its own headline', () => {

@@ -54,6 +54,7 @@ const NO_SEAT_NEEDED: Readonly<Record<string, string>> = {
   'site/[slug]/apply': 'Apply from a job on a staffing firm’s public board (record 157): writes one application at the firm for a job the page shows, with the applicant’s ticked yes, and asks her onto the bench by the Join the bench letter; one reply on every path, reads nothing back.',
   'site/[slug]/join': 'Join the bench from a staffing firm’s public page: sends the firm’s own bench invitation to the address typed, answered only from the letter’s signed link; the reply is one sentence on every path and reads nothing back.',
   'health': 'Says the deployment is up; reads no company.',
+  'billing/webhook': 'The payment provider’s signed report that a link was paid (decision 169): the signature on the raw body is the credential, checked before anything is read; a bad signature writes nothing; each event once; nothing is paid out.',
   'ready': 'The public readiness page: which edges are proven, never whose data.',
   'demo': 'The demo door: seats a visitor in the seeded demo world, never a real company.',
   'demo/sign-out': 'Ends a visitor’s demo seat by clearing its cookie; reads nothing.',

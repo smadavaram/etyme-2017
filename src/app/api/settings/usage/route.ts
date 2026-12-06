@@ -5,6 +5,7 @@ import { prisma } from '@/lib/db'
 import { OWNER_ROLE } from '@/lib/owner-rules'
 import { monthBounds, monthOf } from '@/lib/usage/tenant-usage'
 import { readTenantUsage } from '@/lib/usage/tenant-usage-db'
+import { readBilling } from '@/lib/money/billing-db'
 
 /**
  * GET /api/settings/usage?month=2026-12 — the caller's own firm's usage for
@@ -41,5 +42,7 @@ export async function GET(request: NextRequest) {
   const month = url.searchParams.get('month') ?? monthOf(new Date())
   const b = monthBounds(month)
   if (!b) return NextResponse.json({ error: { code: 'VALIDATION', message: 'Say the month like 2026-12.' } }, { status: 400, headers: NO_STORE })
-  return NextResponse.json({ data: await readTenantUsage(companyId, month, b.from, b.to) }, { headers: NO_STORE })
+  // Decision 169: the same page shows every figure the firm is charged — seats, credits and their draws, charges and their links.
+  const [data, billing] = await Promise.all([readTenantUsage(companyId, month, b.from, b.to), readBilling(companyId, b.from, b.to)])
+  return NextResponse.json({ data, billing }, { headers: NO_STORE })
 }
