@@ -182,9 +182,9 @@ describe('a tenant’s own branding', () => {
 })
 
 describe('what Etyme and the people on the page may show', () => {
-  it('Etyme’s own brand on a tenant’s page is “Runs on Etyme” and nothing larger', () => {
+  it('a tenant’s page carries no Etyme brand line: the tenant’s own branding only (record 164, amended 2026-12-06)', () => {
     const html = draw(record(lookOf('ASK_FIRST', approved()), { locations: [] }))
-    expect(html).toContain('Runs on Etyme')
+    expect(html).not.toContain('Runs on Etyme')
     expect(html).not.toMatch(/Powered by|Built with/)
     // With no place to name, the small label over the firm's name is left out rather than printing Etyme there.
     expect(html).not.toMatch(/tracking-\[0\.12em\][^>]*>Etyme</)
@@ -211,7 +211,7 @@ describe('a tenant’s own pages', () => {
     expect(page).toContain('About us')
     expect(page).toContain('We started in 2021.')
     expect(page).toContain('#1F3A5F')
-    expect(page).toContain('Runs on Etyme')
+    expect(page).not.toContain('Runs on Etyme')
   })
 
   it('a page body is printed as words, never as markup', () => {

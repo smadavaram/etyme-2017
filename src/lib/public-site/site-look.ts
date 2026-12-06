@@ -1,5 +1,5 @@
 import { readContrast } from './contrast'
-import { FONT_PAIRINGS, SITE_TEMPLATES, DEFAULT_SITE_TEMPLATE, approvalHolds, brandingFromRow, isSiteTemplate, type Branding, type SitePage, type SiteTemplateKey, type SocialLink } from '@/lib/site-settings'
+import { FONT_PAIRINGS, SITE_TEMPLATES, DEFAULT_SITE_TEMPLATE, approvalHolds, brandingFromRow, isSiteTemplate, customFontsOf, googleFontsHref, type Branding, type SitePage, type SiteTemplateKey, type SocialLink } from '@/lib/site-settings'
 
 /**
  * Record 111, one engine: a tenant's public site is drawn from what is stored
@@ -74,6 +74,8 @@ export type SiteLook = {
   secondary: string | null
   headFont: string | null
   bodyFont: string | null
+  /** Record 167: the Google Fonts stylesheet for the tenant's own families, or null. fonts.googleapis.com only. */
+  fontHref: string | null
   /** An https address only; a stored file id has no public address here and is not drawn. */
   logoUrl: string | null
   pages: SitePage[]
@@ -127,7 +129,10 @@ export function lookFor(c: StoredSite): SiteLook {
   const template: SiteTemplateKey = isSiteTemplate(c.siteTemplate) ? c.siteTemplate : DEFAULT_SITE_TEMPLATE
   const b = storedBranding(c)
   const branded = approvalHolds(c.siteBrandingApprovedAt, c.siteBrandingApprovedHash, b)
-  const font = branded && b.fontPairing && b.fontPairing in FONTS ? FONTS[b.fontPairing as keyof typeof FONTS] : null
+  const custom = branded ? customFontsOf(b.fontPairing) : null
+  const font = custom
+    ? { head: `'${custom.head}', ${STACKS.serif}`, body: `'${custom.body}', ${STACKS.sans}` }
+    : branded && b.fontPairing && b.fontPairing in FONTS ? FONTS[b.fontPairing as keyof typeof FONTS] : null
   return {
     template,
     branded,
@@ -135,6 +140,7 @@ export function lookFor(c: StoredSite): SiteLook {
     secondary: branded ? b.secondaryColor : null,
     headFont: font?.head ?? null,
     bodyFont: font?.body ?? null,
+    fontHref: custom ? googleFontsHref(custom) : null,
     logoUrl: branded ? httpsOnly(b.logoRef) : null,
     pages: pagesOf(c.sitePages),
     displayName: branded ? b.displayName ?? null : null,

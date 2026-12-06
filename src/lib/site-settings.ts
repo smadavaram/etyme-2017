@@ -54,6 +54,32 @@ export const FONT_PAIRINGS = {
 } as const
 export type FontPairingKey = keyof typeof FONT_PAIRINGS
 
+/**
+ * Record 167: any Google Fonts family, by name, for headings and for body.
+ * Stored in the one font field as `gf:<heading>|<body>`, so the fingerprint the
+ * Owner's yes covers already includes it. The three pairings stay as quick picks.
+ */
+const FAMILY = /^[A-Za-z0-9][A-Za-z0-9 ]{0,39}$/
+export function isFontFamily(v: unknown): v is string {
+  return typeof v === 'string' && FAMILY.test(v.trim()) && !/\s{2}/.test(v)
+}
+export type CustomFonts = { head: string; body: string }
+/** Pure: the two family names a stored font value carries, or null for a quick pick or nothing. */
+export function customFontsOf(v: string | null | undefined): CustomFonts | null {
+  if (!v || !v.startsWith('gf:')) return null
+  const [head, body] = v.slice(3).split('|')
+  return isFontFamily(head) && isFontFamily(body) ? { head: head.trim(), body: body.trim() } : null
+}
+export function customFontsValue(f: CustomFonts): string {
+  return `gf:${f.head.trim()}|${f.body.trim()}`
+}
+/** Pure: the one stylesheet address that loads the two families, from fonts.googleapis.com only. */
+export function googleFontsHref(f: CustomFonts): string {
+  const fam = (n: string) => `family=${encodeURIComponent(n).replace(/%20/g, '+')}:wght@400;600;700`
+  const names = [...new Set([f.head, f.body])]
+  return `https://fonts.googleapis.com/css2?${names.map(fam).join('&')}&display=swap`
+}
+
 export type SocialLink = { label: string; url: string }
 
 /**
@@ -144,9 +170,17 @@ export function checkBranding(input: unknown): { ok: true; value: Branding } | {
   const s = colorOf(i.secondaryColor, 'secondary')
   for (const r of [logo, p, s]) if (r.error) errors.push(r.error)
   let font: string | null = null
-  if (i.fontPairing != null && i.fontPairing !== '') {
-    if (typeof i.fontPairing === 'string' && i.fontPairing in FONT_PAIRINGS) font = i.fontPairing
-    else errors.push(`Pick a font pairing from the list: ${Object.values(FONT_PAIRINGS).join('; ')}.`)
+  const headIn = typeof i.headFont === 'string' ? i.headFont.trim() : ''
+  const bodyIn = typeof i.bodyFont === 'string' ? i.bodyFont.trim() : ''
+  if (headIn || bodyIn) {
+    // Any Google Fonts family by name (record 167). One given, the other follows it.
+    const head = headIn || bodyIn
+    const body = bodyIn || headIn
+    if (!isFontFamily(head) || !isFontFamily(body)) errors.push('A font is a Google Fonts family name of letters, digits and spaces, like Playfair Display.')
+    else font = customFontsValue({ head, body })
+  } else if (i.fontPairing != null && i.fontPairing !== '') {
+    if (typeof i.fontPairing === 'string' && (i.fontPairing in FONT_PAIRINGS || customFontsOf(i.fontPairing))) font = i.fontPairing
+    else errors.push(`Pick a font pairing from the list (${Object.values(FONT_PAIRINGS).join('; ')}), or type a Google Fonts family name.`)
   }
   const cover = logoOf(i.coverRef, 'cover image')
   const fav = logoOf(i.faviconRef, 'favicon')

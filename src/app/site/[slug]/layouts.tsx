@@ -3,7 +3,7 @@ import type { PublicSite } from '@/lib/public-site'
 import type { SectionKey } from '@/lib/public-site/site-look'
 import { FEED_EMPTY } from '@/lib/public-site/board'
 import { formatDayLong } from '@/lib/format-date'
-import { AvailabilityBadge, BenchSkills } from './site-view'
+import { AvailabilityBadge, BenchSkills, EmptyState } from './site-view'
 import './layouts.css'
 
 /**
@@ -70,7 +70,9 @@ function secondAct(site: PublicSite, keys: SectionKey[], first: string | undefin
     { href: '#comingFree', label: 'See the bench', k: 'comingFree' },
     { href: '#feed', label: 'See updates', k: 'feed' },
   ]
-  return options.find((o) => keys.includes(o.k) && o.href !== first) ?? null
+  // Never point at a section that is empty today (record 167): it would lead to "none".
+  const has = (k: SectionKey) => (k === 'board' ? site.board.length > 0 : k === 'comingFree' ? site.comingFree.length > 0 : site.feed.length > 0)
+  return options.find((o) => keys.includes(o.k) && o.href !== first && has(o.k)) ?? null
 }
 
 function TopBar({ site, keys }: { site: PublicSite; keys: SectionKey[] }) {
@@ -252,8 +254,6 @@ function Close({ site, keys }: { site: PublicSite; keys: SectionKey[] }) {
             <p>{site.name} has been on Etyme since {formatDayLong(site.liveSince)}.</p>
             {/* Being here is not a recommendation from us. */}
             <p>Everything counted on this page comes from work recorded on Etyme. It is not a recommendation from Etyme.</p>
-            {/* Etyme's own brand on a tenant's page is this and nothing more. */}
-            <p><a href="https://etyme.com">Runs on Etyme</a></p>
           </div>
         </div>
       </footer>
@@ -264,6 +264,7 @@ function Close({ site, keys }: { site: PublicSite; keys: SectionKey[] }) {
 function Shell({ site, keys, children }: { site: PublicSite; keys: SectionKey[]; children: ReactNode }) {
   return (
     <div className="tsite" style={varsOf(site)} data-template={site.look.template} data-type-scale="prototype-162">
+      {site.look.fontHref && <link rel="stylesheet" href={site.look.fontHref} data-tenant-fonts />}
       <TopBar site={site} keys={keys} />
       {children}
       <Close site={site} keys={keys} />
@@ -275,7 +276,7 @@ const FEED_KIND_LABEL: Record<string, string> = { JOB_POSTED: 'Job', BENCH_ADDED
 
 /** The feed's lines, each carrying the row it is read from, in the frame's grammar. */
 function FeedLines({ site, grammar }: { site: PublicSite; grammar: 'cards' | 'ranked' | 'timeline' }) {
-  if (site.feed.length === 0) return <p className="note" style={{ margin: 0 }}>{FEED_EMPTY(site.name)}</p>
+  if (site.feed.length === 0) return <EmptyState icon="feed" title="No updates yet" line={FEED_EMPTY(site.name)} />
   return (
     <ol className={`feed${grammar === 'cards' ? '' : ` ${grammar}`}`}>
       {site.feed.map((f, n) => {

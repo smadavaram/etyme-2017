@@ -82,7 +82,7 @@ describe('six layouts over the one record (record 164)', () => {
       expect(ids(html, 'data-job'), SITE_LAYOUTS[n]).toEqual(['job-public'])
       expect(ids(html, 'data-bench-card'), SITE_LAYOUTS[n]).toEqual(['bl-1', 'bl-2'])
       expect(ids(html, 'data-source-id'), SITE_LAYOUTS[n]).toEqual(['bl-1', 'job-public'])
-      for (const fact of ['Data people, ready when you are.', 'Posted a job: Data engineer.', 'Join the bench', '(415) 555-0142', 'General liability insurance', 'It is not a recommendation from Etyme', 'Runs on Etyme']) {
+      for (const fact of ['Data people, ready when you are.', 'Posted a job: Data engineer.', 'Join the bench', '(415) 555-0142', 'General liability insurance', 'It is not a recommendation from Etyme']) {
         expect(html, `${SITE_LAYOUTS[n]}: ${fact}`).toContain(fact)
       }
     }

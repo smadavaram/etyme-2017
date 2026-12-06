@@ -178,3 +178,7 @@
 .tsite .panel a[data-bench-join]{color:var(--t-deep)}
 .tsite section.block.band{margin-top:56px;padding-block:56px;background:var(--t-wash)}
 .tsite section.block.band .panel{box-shadow:var(--float);border-color:transparent}
+
+/* Record 167: a designed empty state, drawn in the tenant's color where branded, neutral ink otherwise. */
+.empty-state{border-color:var(--t-soft,#D6D2C8);background:var(--t-wash,#F7F5EF)}
+.empty-state .empty-icon,.empty-state .empty-act{color:var(--t-primary,#1F1E1D)}

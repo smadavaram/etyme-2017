@@ -332,6 +332,9 @@ describe('What the three documents say is what the code does', () => {
       // address. Off until ETYME_DIRECTORY_LIVE=1, which waits for the
       // founder's yes on the privacy and DPA line for a directory read.
       [/^accounts\.google\.com$|^oauth2\.googleapis\.com$|^www\.googleapis\.com$/, 'Google'],
+      // A tenant's own Google Fonts (record 167): the visitor's browser loads the stylesheet
+      // from Google only where the tenant's Owner chose a Google font and approved it.
+      [/^fonts\.googleapis\.com$/, 'Google'],
       [/etyme\.com/, 'Etyme'],
     ]
     const hosts = new Set(
