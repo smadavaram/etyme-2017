@@ -550,6 +550,9 @@ Full text → 40, 11, 56, 68, 72.
   Etyme's brand is not required on them: any branding and color the tenant wants.
   Any Google font; an Owner asks Etyme to change the site, sees Now beside
   Proposed, and only her yes saves it; the record never changes (→ 167).
+- **LearnAI is a free, complete course** (Sharath, 2026-12-06 → 168): any tenant
+  assigns it; learners sign in; text-first workbooks made from the videos he
+  shares; projects scored with a pass mark, agents draft the grade, a person confirms.
 - **Plugin sites live on subdomains** (→ 137); the door stays
   etyme.com/learnai and carries the session.
 - **Basic outreach is core, advanced outreach is a plugin** (→ 135):

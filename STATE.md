@@ -8,6 +8,7 @@
 |---|---|---|
 | Home page in the prototype layout (162) | LIVE 1ca6c24 | Pax's visual pass |
 | Tenant pages: beautiful, any branding, AI editor (167) | branch only | Pax accepts each layout pair |
+| LearnAI complete course (168): gap map done, answers in | docs/learnai/gap-map-2026-12-06.md | Pax's build order |
 | About page with the mission (165) | prototype: claude.ai/artifact/Npuxf5umAH4rkAeCSGgv3e | Sharath's yes, then build |
 
 | Waiting on a person | Who |
