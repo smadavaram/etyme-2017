@@ -60,7 +60,8 @@ describe('item 14: progress counts lessons actually completed', () => {
     for (const f of ['src/app/learn/_components/lesson-shell.tsx', 'src/app/learn/_components/track-progress.tsx', 'src/app/learn/_components/micro-home.tsx', 'src/lib/training/progress/read.ts']) {
       expect(src(f), f).not.toMatch(/progress\.done\.includes|p\.done\.length \//)
     }
-    expect(src('src/app/learn/_components/lesson-shell.tsx')).toMatch(/isComplete\(progress, keys\)/)
+    // Decision 168: finishing reads the one finishing rule (lessons, and every project a person confirmed as passed).
+    expect(src('src/app/learn/_components/lesson-shell.tsx')).toMatch(/trackFinished\(track, progress, passed\)/)
   })
   it('a signed-in learner sends which half she passed, and the server applies the same rule', () => {
     expect(src('src/app/api/learn/[tenant]/progress/route.ts')).toMatch(/body\.part === 'try' \|\| body\.part === 'exercise'/)
@@ -154,9 +155,9 @@ describe('item 17: the track-complete page keeps the door\'s promise', () => {
     expect(shell).toMatch(/complete && signedIn && <CredentialPanel/)
     expect(src('src/app/learn/_components/credential-panel.tsx')).toContain('Share on LinkedIn')
   })
-  it('signed out, the page says honestly that nothing is on a record and how to get there', () => {
-    expect(shell).toContain('You finished every lesson. Nothing is on a record yet.')
-    expect(shell).toContain('your progress lives in this browser only and is not moved anywhere')
+  it('signed out, the page says to sign in to finish, and that lessons done in this browser are kept (decision 168)', () => {
+    expect(shell).toContain('Sign in to finish the track.')
+    expect(shell).toContain('Lessons you finished in this browser are kept when you sign in.')
   })
   it('the complete page never calls it a certification or a certificate, and never says the page is live before her yes', () => {
     expect(shell).not.toMatch(/certif/i)
@@ -164,12 +165,12 @@ describe('item 17: the track-complete page keeps the door\'s promise', () => {
   })
 })
 
-describe('item 18: a project page says honestly what happens to the work', () => {
-  it('no review path reaches a level project, and the page says nobody reviews it yet', () => {
-    expect(PROJECT_HONEST.signedIn).toBe('Your ticks are kept on your record. Nobody reviews this project yet: it is for your own practice, and no mark or grade comes back.')
+describe('item 18: a project page says honestly what happens to the work (superseded by decision 168: graded)', () => {
+  it('the page says the project is submitted, an agent drafts a grade and a person confirms it', () => {
+    expect(PROJECT_HONEST.signedIn).toBe('Answer each step from your own work, then submit it. An agent drafts a grade, and a person confirms it. The project counts once a person confirms a passing grade.')
     const h = render('it-upgrade', it1.levels[0].project.key)
-    expect(h).toContain('Nobody reviews this project yet')
-    // The mentor route approves learning paths; nothing in it reads a project.
+    expect(h).toContain('a person confirms it')
+    // The mentor route approves learning paths; grading lives in the Superadmin queue, not here.
     expect(src('src/app/learn/[tenant]/mentor/page.tsx')).not.toMatch(/project/i)
   })
 })

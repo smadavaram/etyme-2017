@@ -127,3 +127,32 @@ export async function freshWorld() {
 }
 
 export { prisma }
+
+/**
+ * Decision 168: a track is finished only when every lesson is done and every
+ * level project was confirmed by a person with a passing score. A test about
+ * something after finishing (badges, credentials, reviews) stands in for
+ * that person here, once, before the last lesson: every level project of the
+ * track is written as CONFIRMED at 100. The grading path itself is proved in
+ * learn-project-grading.test.ts.
+ */
+export async function projectsPassedByAPerson(tenantId: string, personId: string, trackKey: string) {
+  const { ensureCourse } = await import('@/lib/training/learn-db')
+  const { trackOf } = await import('@/lib/training/courses/index')
+  const track = trackOf(trackKey)
+  const c = await ensureCourse(tenantId, trackKey)
+  if (!track || !c) throw new Error(`No track ${trackKey}`)
+  const e = await prisma.enrollment.upsert({
+    where: { courseId_personId: { courseId: c.id, personId } },
+    create: { courseId: c.id, personId, companyId: tenantId, trackKey, status: 'IN_PROGRESS', progress: { done: [], ticks: {}, parts: {} } },
+    update: {},
+    select: { id: true },
+  })
+  for (const lv of track.levels) {
+    await prisma.projectSubmission.upsert({
+      where: { enrollmentId_projectKey: { enrollmentId: e.id, projectKey: lv.project.key } },
+      create: { companyId: tenantId, personId, enrollmentId: e.id, trackKey, levelKey: lv.key, projectKey: lv.project.key, answers: {}, status: 'CONFIRMED', submittedAt: new Date(), attempts: 1, score: 100, confirmedAt: new Date() },
+      update: { status: 'CONFIRMED', score: 100, confirmedAt: new Date() },
+    })
+  }
+}

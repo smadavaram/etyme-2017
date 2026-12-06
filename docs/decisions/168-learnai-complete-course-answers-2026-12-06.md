@@ -39,3 +39,29 @@ Answers to the gap map's open questions (docs/learnai/gap-map-2026-12-06.md).
 | Every source video's link is stored in the database | Internal only: never shown to a learner (no credit) |
 | One chapter may come from 2–3 videos merged | A source links to many chapters or lessons, and a chapter to many sources |
 | Who sees it | Etyme staff and the course's owner; Lane B, no model reads the link list |
+
+## Step 3 built — 2026-12-06 (branch only, not deployed)
+
+```
+learner signs in ─▶ answers each step ─▶ Submit ─▶ agent drafts (gateway, learn.grade)
+                                                        │  no model: waits
+                                                        ▼
+                         Etyme staff: Confirm (score) or Return (reason)
+                                                        │
+              every lesson done + every project CONFIRMED ≥ 70 ─▶ track finished,
+              course badge, completion page, review allowed
+```
+
+| Rule | Where it holds |
+|---|---|
+| A lesson, project or completion page needs sign-in; the course page does not | `app/learn/[tenant]/[track]/[lesson]/page.tsx`; sign-in returns to the lesson (`learnReturnPath`) |
+| Lessons finished in the browser before sign-in are merged, never lost | `mergeProgress`, the progress route's `merge` |
+| Submitting replaces ticking; a step opens when its chapter is done | `checkSubmission`, `project-form.tsx` |
+| Pass mark 70, in one place | `PASS_MARK`, `lib/training/grading.ts` |
+| An agent's draft never finishes a course | `projectPassed` needs CONFIRMED; only the staff route writes it |
+| Graded blind: the firm and the work, never the learner's name | `gradingQueue` |
+| Finishing = every lesson + every project confirmed and passing | `trackFinished`, read by the writer, the screen, badges, credentials and reviews |
+| The door's promise is true | "Every lesson done and every project passed, graded by a person: a completion on your record, and a link you choose to share." |
+| Source video links stored internally | `VideoSource`, `VideoSourceUse` (no screen yet) |
+
+Enrollments completed before this rule stay completed: nothing earned is taken back.

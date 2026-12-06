@@ -112,7 +112,7 @@ describe('item 11: a project is a real page', () => {
       expect(b.builds).toContain(lv.title)
       for (const c of lv.chapters) expect(b.builds).toContain(c.title)
       expect(b.steps).toEqual(lv.project.checklist)
-      expect(b.done).toContain(`all ${lv.project.checklist.length} steps are ticked`)
+      expect(b.done).toContain(`all ${lv.project.checklist.length} steps answered in your own words, submitted, and a passing grade a person confirmed`)
       expect(b.place).toContain(`closes the ${lv.title} level`)
       expect(b.next.key).toBe(wrapKey(t, lv))
     }
@@ -124,7 +124,7 @@ describe('item 11: a project is a real page', () => {
     for (const h of ['What you build', 'Steps', 'What done looks like']) expect(html).toContain(`>${h}</h2>`)
     for (const p of ['place', 'builds', 'steps', 'done', 'next']) expect(html).toContain(`data-project="${p}"`)
     expect(html).toContain(`href="/learn/t/it-upgrade/${wrapKey(t, lv)}"`)
-    expect(html).toContain('Your ticks are kept in this browser only.')
+    expect(html).toContain('Sign in to submit this project.')
   })
 })
 

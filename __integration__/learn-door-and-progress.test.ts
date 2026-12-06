@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest'
 
 vi.mock('next-auth/next', () => ({ getServerSession: async () => null }))
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, projectsPassedByAPerson } from './harness'
 import { POST as progressPost } from '@/app/api/learn/[tenant]/progress/route'
 import { GET as mineGet } from '@/app/api/learn/[tenant]/mine/route'
 import { POST as badgesPost } from '@/app/api/learn/[tenant]/badges/route'
@@ -187,6 +187,8 @@ describe('the door and the progress mechanics, on the one record', () => {
     await learn(WREN, LEVEL0)
     let b = await prisma.learnBadge.findMany({ where: { personId: s.wren }, orderBy: { kind: 'asc' } })
     expect(b.map((x) => `${x.kind}:${x.levelKey}`)).toEqual(['LEVEL:simple'])
+    // Decision 168: the course badge also needs every project confirmed by a person with a passing score.
+    await projectsPassedByAPerson(s.id, s.wren, 'it-upgrade')
     await learn(WREN, KEYS)
     await learn(WREN, [KEYS[0]])
     b = await prisma.learnBadge.findMany({ where: { personId: s.wren } })

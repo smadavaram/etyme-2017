@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
 
 vi.mock('next-auth/next', () => ({ getServerSession: async () => null }))
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, projectsPassedByAPerson } from './harness'
 import { POST as progressPost, GET as progressGet } from '@/app/api/learn/[tenant]/progress/route'
 import { POST as credentialPost } from '@/app/api/learn/[tenant]/credential/route'
 import { POST as pathPost } from '@/app/api/learn/paths/route'
@@ -141,6 +141,8 @@ describe('Phase 1 dummy run: door, routing, generated path, placeholder lesson, 
     expect(await videoFor(s.maker.id, TRACK, LESSON)).toMatchObject({ sourceUrl: 'https://videos.example/placeholder.mp4' })
 
     // Completion as a signed-in worker writes the record, her path and the ledger.
+    // Decision 168: her project confirmed by a person with a passing score first.
+    await projectsPassedByAPerson(s.maker.id, s.worker, TRACK)
     as(WORKER)
     const done = await route(progressPost, 'POST', '/x', { tenant: s.maker.slug }, { track: TRACK, lessonKey: LESSON })
     expect(done.body.data.complete).toBe(true)

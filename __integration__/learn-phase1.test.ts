@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest'
 
 vi.mock('next-auth/next', () => ({ getServerSession: async () => null }))
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, projectsPassedByAPerson } from './harness'
 import { POST as progressPost, GET as progressGet } from '@/app/api/learn/[tenant]/progress/route'
 import { POST as credentialPost } from '@/app/api/learn/[tenant]/credential/route'
 import { POST as sharePost } from '@/app/api/learn/[tenant]/credential/share/route'
@@ -181,6 +181,8 @@ describe('Phase 1 of the training plugin, door to record', () => {
   })
 
   it('finishing the placeholder run lands the completion on her record, her path and the ledger', async () => {
+    // Decision 168: every project confirmed by a person with a passing score, then the lessons.
+    await projectsPassedByAPerson(s.maker.id, s.worker, 'it-upgrade')
     as(WORKER)
     let r: any
     for (const lessonKey of KEYS) r = await route(progressPost, 'POST', '/x', { tenant: s.maker.slug }, { track: 'it-upgrade', lessonKey })

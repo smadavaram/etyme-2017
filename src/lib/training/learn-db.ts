@@ -1,11 +1,12 @@
 import { prisma } from '@/lib/db'
 import { trackOf, lessonsOf, course, COURSE_SLUG } from './courses/index'
-import { readProgress, markDone, markPart, setTick, isComplete, type LearnProgress, type LessonPart } from './learn-progress'
+import { readProgress, markDone, markPart, setTick, mergeProgress, type LearnProgress, type LessonPart } from './learn-progress'
 import { pathNext } from './paths/state'
 import { recordWeek } from './progress/streak'
 import { badgesEarned } from './progress/badges'
 import { completeAssignments } from './assignment-db'
 import { mayTick } from './courses/lesson-ui'
+import { trackFinished, projectPassed, type SubmissionStatus } from './grading'
 
 export const courseSlugFor = (track: string): string => `${COURSE_SLUG}:${track}`
 
@@ -23,7 +24,7 @@ export async function ensureCourse(tenantId: string, trackKey: string) {
 }
 
 /** A lesson move: with a part, one half passed; without one, she marked the lesson done herself (item 14). */
-export type ProgressMove = { lessonKey?: string; part?: LessonPart; tick?: { project: string; item: string; on: boolean } }
+export type ProgressMove = { lessonKey?: string; part?: LessonPart; tick?: { project: string; item: string; on: boolean }; merge?: LearnProgress }
 
 /**
  * A signed-in worker's progress, written to her own enrollment at the firm
@@ -41,7 +42,12 @@ export async function saveProgress(o: { tenantId: string; tenantName: string; tr
   if (o.move.lessonKey) progress = o.move.part ? markPart(progress, o.move.lessonKey, o.move.part, keys) : markDone(progress, o.move.lessonKey, keys)
   // A step whose chapter is not done yet cannot be ticked here either (P-006): the screen's lock is not the only door.
   if (o.move.tick && mayTick(track, o.move.tick.project, o.move.tick.item, o.move.tick.on, progress.done)) progress = setTick(progress, o.move.tick.project, o.move.tick.item, o.move.tick.on)
-  const complete = isComplete(progress, keys)
+  // Progress kept in her browser before she signed in (decision 168): merged in, never lost silently.
+  if (o.move.merge) progress = mergeProgress(progress, o.move.merge, keys)
+  // Finishing (decision 168): every lesson done and every level project confirmed by a person with a passing score.
+  const subs = existing ? await prisma.projectSubmission.findMany({ where: { enrollmentId: existing.id, status: 'CONFIRMED' }, select: { projectKey: true, status: true, score: true, passMark: true } }) : []
+  const passed = new Set(subs.filter((s) => projectPassed({ status: s.status as SubmissionStatus, score: s.score, passMark: s.passMark })).map((s) => s.projectKey))
+  const complete = trackFinished(track, progress, passed)
   const wasComplete = existing?.status === 'COMPLETED'
   const status = wasComplete || complete ? 'COMPLETED' : 'IN_PROGRESS'
   const now = new Date()
@@ -52,7 +58,7 @@ export async function saveProgress(o: { tenantId: string; tenantName: string; tr
     select: { id: true, status: true },
   })
   // Badges: one per level and one for the course, written once to her own record; a second write finds the row and changes nothing.
-  for (const b of badgesEarned(track, progress)) {
+  for (const b of badgesEarned(track, progress, complete || wasComplete)) {
     await prisma.learnBadge.upsert({
       where: { enrollmentId_kind_levelKey: { enrollmentId: row.id, kind: b.kind, levelKey: b.levelKey } },
       create: { companyId: o.tenantId, personId: o.personId, enrollmentId: row.id, courseId: c.id, kind: b.kind, levelKey: b.levelKey },
@@ -78,10 +84,11 @@ export async function saveProgress(o: { tenantId: string; tenantName: string; tr
       data: {
         companyId: o.tenantId, action: 'LEARNING_COMPLETED',
         summary: `${o.personName} finished ${c.title}. It is on her record at ${o.tenantName}.`,
-        reason: 'A signed-in worker finished every lesson of a track, so the completion is written to her own enrollment.',
+        reason: 'A signed-in worker finished every lesson of a track and a person confirmed a passing grade on every project, so the completion is written to her own enrollment.',
         payload: { enrollmentId: row.id, personId: o.personId, trackKey: o.trackKey }, reversible: false,
       },
     })
   }
   return { ok: true as const, progress, complete, enrollmentId: row.id, courseId: c.id }
 }
+

@@ -63,8 +63,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const lessonKey = typeof body.lessonKey === 'string' ? body.lessonKey : undefined
   // A half of a lesson (its try-it passed, or its exercise right); with no part, she marked the lesson done herself.
   const part = body.part === 'try' || body.part === 'exercise' ? body.part as 'try' | 'exercise' : undefined
-  if (!lessonKey && !tick) return NextResponse.json({ error: { code: 'VALIDATION', message: 'Send the lesson finished or the item ticked.' } }, { status: 422 })
-  const r = await saveProgress({ tenantId: t.id, tenantName: t.name, trackKey: String(body.track ?? ''), personId: caller.person.id, personName: caller.person.name, move: { lessonKey, part, tick } })
+  // Progress from her browser before she signed in (decision 168): merged once, never lost silently.
+  const merge = body.merge && typeof body.merge === 'object' ? readProgress(body.merge) : undefined
+  if (!lessonKey && !tick && !merge) return NextResponse.json({ error: { code: 'VALIDATION', message: 'Send the lesson finished or the item ticked.' } }, { status: 422 })
+  const r = await saveProgress({ tenantId: t.id, tenantName: t.name, trackKey: String(body.track ?? ''), personId: caller.person.id, personName: caller.person.name, move: { lessonKey, part, tick, merge } })
   if (!r.ok) return NextResponse.json({ error: { code: 'NO_TRACK', message: r.message } }, { status: 404 })
   return NextResponse.json({ data: { progress: r.progress, complete: r.complete } })
 }

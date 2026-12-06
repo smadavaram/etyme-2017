@@ -181,6 +181,10 @@ export default function SuperadminPage() {
         )}
       </Panel>
 
+      <Panel title="LearnAI projects to grade" subtitle="An agent drafts each grade; you confirm it or return the work.">
+        <Link href={'/dashboard/superadmin/grading' as Route} className="text-[14px] text-etyme-action-press underline">Open the grading queue</Link>
+      </Panel>
+
       <Panel title="Old bank checks" subtitle="Which suppliers would be held once the per-customer bank rule goes on. Read only.">
         <Link href={'/dashboard/superadmin/bank-checks' as Route} className="text-[14px] text-etyme-action-press underline">Open the old bank checks report</Link>
       </Panel>

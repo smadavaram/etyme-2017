@@ -101,3 +101,23 @@ export function chooserHref(from: string | null): string {
   const at = tenantFromLink(from)
   return at ? `/choose?from=${encodeURIComponent(at)}` : '/choose'
 }
+
+/**
+ * A LearnAI lesson to come back to after sign-in (decision 168), or null.
+ * Only a path on this site under /learn/ is taken, never another address.
+ */
+export function learnReturnPath(raw: string | null): string | null {
+  if (!raw) return null
+  if (!/^\/learn\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9-]+$/i.test(raw)) return null
+  return raw
+}
+
+/** Where a sign-in lands: back to the lesson she asked for, else the chooser. */
+export function afterSignInHref(from: string | null, next: string | null): string {
+  return learnReturnPath(next) ?? chooserHref(from)
+}
+
+/** The sign-in address for a lesson: her firm's door, and back to the lesson after. */
+export function lessonSignInHref(tenant: string, path: string): string {
+  return `/login?from=${encodeURIComponent(tenant)}&next=${encodeURIComponent(path)}`
+}

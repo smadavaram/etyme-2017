@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { NextRequest } from 'next/server'
 import { middleware } from '@/middleware'
-import { chooserFor, seatAt, tenantFromLink, chooserHref, type SeatBrand } from '@/lib/one-login'
+import { chooserFor, seatAt, tenantFromLink, chooserHref, afterSignInHref, learnReturnPath, type SeatBrand } from '@/lib/one-login'
 import { doorBrandOf } from '@/lib/one-login/brand'
 import { brandingFingerprint } from '@/lib/site-settings'
 import { roleWords } from '@/lib/access-grant'
@@ -97,7 +97,9 @@ describe('after sign-in, a person with several companies chooses one', () => {
   it('every sign-in door on the page lands on the chooser', () => {
     const page = read('src/app/(auth)/login/page.tsx')
     expect(page).not.toMatch(/callbackUrl="\/setup"|router\.push\('\/setup'\)|href="\/setup"/)
-    expect((page.match(/chooserHref\(from\)/g) ?? []).length).toBeGreaterThanOrEqual(4)
+    // Decision 168: each door lands on the chooser, or back on the LearnAI lesson she was sent from.
+    expect((page.match(/afterSignInHref\(from, next\)/g) ?? []).length).toBeGreaterThanOrEqual(4)
+    expect(afterSignInHref('northwind-demo', null)).toBe(chooserHref('northwind-demo'))
   })
 })
 
@@ -127,5 +129,15 @@ describe('a firm’s own address knows its own people', () => {
     expect(seatAt(twoFirms, 'someone-else')).toBeNull()
     // Her own worker seat is not a seat at the firm.
     expect(seatAt([seat({ type: 'CONSULTANT', companySlug: 'tapin' })], 'tapin')).toBeNull()
+  })
+})
+
+describe('a LearnAI lesson sends a signed-out learner to sign in and back (decision 168)', () => {
+  it('after sign-in she lands on the lesson she asked for, and only a /learn/ lesson address is taken', () => {
+    expect(afterSignInHref('tapin', '/learn/tapin/non-it/nonit-1-1-2')).toBe('/learn/tapin/non-it/nonit-1-1-2')
+    expect(learnReturnPath('https://elsewhere.example/learn/a/b/c')).toBeNull()
+    expect(learnReturnPath('//elsewhere.example/learn/a/b/c')).toBeNull()
+    expect(learnReturnPath('/dashboard/settings')).toBeNull()
+    expect(afterSignInHref('tapin', '/dashboard')).toBe('/choose?from=tapin')
   })
 })

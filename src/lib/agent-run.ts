@@ -49,6 +49,8 @@ export type RecordType =
   | 'LEAD'
   /** Ask Etyme reading the twin's ledger (app/api/conversations/twin). */
   | 'TWIN_LEDGER'
+  /** A learner's project submitted for a grade (decision 168). */
+  | 'LEARN_PROJECT'
 
 /**
  * Prices are the register's (`ETYME_MODEL_REGISTER`, dollars per million

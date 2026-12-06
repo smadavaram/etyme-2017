@@ -98,7 +98,7 @@ export function projectBrief(track: Track, level: Level): ProjectBrief {
     title: level.project.title,
     builds: `You build one piece of work: ${lowerFirst(level.project.title)}. It uses what the ${n} chapters of the ${level.title} level taught: ${level.chapters.map((c) => c.title).join('; ')}.`,
     steps: level.project.checklist,
-    done: `Done looks like: all ${items} steps are ticked, and you have the written work each one names.`,
+    done: `Done looks like: all ${items} steps answered in your own words, submitted, and a passing grade a person confirmed.`,
     place: `This project closes the ${level.title} level, after its ${n} chapters. The level wrap-up comes next.`,
     next: { key: wrapKey(track, level), label: `Next: the ${level.title} level wrap-up` },
   }
@@ -127,8 +127,8 @@ export function lessonNumber(ch: Chapter, lessonKey: string): { n: number; of: n
  * project work. So the page says so, plainly, and promises nothing more.
  */
 export const PROJECT_HONEST = {
-  signedIn: 'Your ticks are kept on your record. Nobody reviews this project yet: it is for your own practice, and no mark or grade comes back.',
-  visitor: 'Your ticks are kept in this browser only. Nobody reviews this project yet: it is for your own practice, and no mark or grade comes back.',
+  signedIn: 'Answer each step from your own work, then submit it. An agent drafts a grade, and a person confirms it. The project counts once a person confirms a passing grade.',
+  visitor: 'Sign in to submit this project. An agent drafts a grade, and a person confirms it. The project counts once a person confirms a passing grade.',
 } as const
 
 /**

@@ -159,7 +159,7 @@ describe('where a learner is, and what finishing gives her (Pax, item 27)', () =
 
   it('the completion page ticks off the promised outcomes and names the badge and credential page once every lesson is done', () => {
     const t = tracks[0]
-    expect(text(render(t, COMPLETE_KEY))).toContain('Finish every lesson to tick these off')
+    expect(text(render(t, COMPLETE_KEY))).toContain('Finish every lesson and pass every project (a person confirms the grade, pass mark 70) to tick these off')
     const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../src/app/learn/_components/lesson-shell.tsx'), 'utf8')
     expect(src).toContain('Your completion is written on your own record.')
     expect(src).toMatch(/complete \? '✓ ' : '○ '\}\{g\}/)

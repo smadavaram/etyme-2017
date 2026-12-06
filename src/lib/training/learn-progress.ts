@@ -84,3 +84,17 @@ export const nextLessonKey = (p: LearnProgress, lessonKeys: string[]): string | 
 export const isComplete = (p: LearnProgress, lessonKeys: string[]): boolean => lessonKeys.length > 0 && nextLessonKey(p, lessonKeys) === null
 
 export const storageKey = (tenant: string, track: string): string => `learn:${tenant}:${track}`
+
+/**
+ * Two copies of her progress made one: every lesson done in either is done,
+ * and halves passed in either are kept. Only lessons of this track count.
+ * Ticks are not merged: projects are submitted now, not ticked.
+ */
+export function mergeProgress(into: LearnProgress, from: LearnProgress, keys: readonly string[]): LearnProgress {
+  const known = new Set(keys)
+  const f = readProgress(from)
+  let out = into
+  for (const k of f.done) if (known.has(k)) out = markDone(out, k, [...keys])
+  for (const [k, ps] of Object.entries(f.parts ?? {})) if (known.has(k)) for (const part of ps) out = markPart(out, k, part, [...keys])
+  return out
+}

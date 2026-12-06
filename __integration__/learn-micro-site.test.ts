@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, vi } from 'vitest'
 
 // A visitor has no session: the lookup answers nobody, as it does for a person who never signed in.
 vi.mock('next-auth/next', () => ({ getServerSession: async () => null }))
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, projectsPassedByAPerson } from './harness'
 import { POST as progressPost, GET as progressGet } from '@/app/api/learn/[tenant]/progress/route'
 import { POST as joinPost } from '@/app/api/learn/[tenant]/join/route'
 import { POST as pathPost } from '@/app/api/learn/paths/route'
@@ -122,6 +122,8 @@ describe('the learning micro-site on the one record', () => {
   it('a signed-in worker finishing the track writes her enrollment, completes her path and the ledger', async () => {
     as(WORKER)
     const before = await ledger(s.maker.id, 'LEARNING_COMPLETED')
+    // Decision 168: every project confirmed by a person with a passing score, then every lesson; only the last lesson completes it.
+    await projectsPassedByAPerson(s.maker.id, s.worker, 'it-upgrade')
     // Every lesson of the track as it is written today; only the last one completes it.
     let r: any
     for (const lessonKey of KEYS) {

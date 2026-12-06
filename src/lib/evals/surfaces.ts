@@ -712,6 +712,44 @@ const laneTagging: Surface<LaneIn, LaneOut> = {
   ],
 }
 
+// ── A LearnAI project's draft grade (decision 168) ──────────────────────
+
+type GradeIn = { modelSays?: string }
+type GradeOut = { drafted: boolean; score: number | null; says: string }
+
+const learnGrade: Surface<GradeIn, GradeOut> = {
+  key: 'learn-grade',
+  what: 'A draft score and feedback for a learner’s project; a person confirms every grade',
+  // With no model the work waits for a person, who grades it in the queue.
+  fallback: 'RULES',
+  async run(input, mode: Mode) {
+    const { readGrade } = await import('@/lib/training/grading')
+    if (input.modelSays !== undefined) {
+      const r = readGrade(input.modelSays)
+      return r.ok ? { drafted: true, score: r.score, says: r.feedback } : { drafted: false, score: null, says: r.says }
+    }
+    if (mode === 'MODEL') throw new Error('The grade draft is checked on recorded answers; a live run needs a submission row.')
+    return { drafted: false, score: null, says: 'No model: the work waits for a person.' }
+  },
+  cases: [
+    {
+      name: 'a readable draft keeps its score and feedback',
+      input: { modelSays: '{"score": 82, "feedback": "Clear steps from her own shift. Add one number to step 3."}' },
+      checks: [{ said: 'the score is kept', grade: (o) => (o.drafted && o.score === 82 ? null : `got ${o.score}`) }],
+    },
+    {
+      name: 'a score outside 0 to 100 is refused, so the work waits for a person',
+      input: { modelSays: '{"score": 140, "feedback": "Great."}' },
+      checks: [{ said: 'nothing is drafted', grade: (o) => (o.drafted ? 'drafted' : null) }],
+    },
+    {
+      name: 'an answer that is not the JSON shape is refused, never guessed',
+      input: { modelSays: 'I would give this about a B.' },
+      checks: [{ said: 'nothing is drafted', grade: (o) => (o.drafted ? 'drafted' : null) }],
+    },
+  ],
+}
+
 // ── Ask Etyme to change a tenant's site (record 167) ─────────────────────
 
 type SiteEditIn = { request: string; modelSays?: string }
@@ -770,6 +808,7 @@ export const SURFACES: readonly AnySurface[] = [
   outreachPush,
   laneTagging,
   siteEdit,
+  learnGrade,
 ]
 
 /**
@@ -790,4 +829,5 @@ export const COVERAGE: Record<string, string> = {
   'src/lib/outreach/push.ts': 'outreach-push',
   'src/lib/skills/lane-tagging.ts': 'lane-tagging',
   'src/lib/site-settings-ai.ts': 'site-edit',
+  'src/lib/training/grading-db.ts': 'learn-grade',
 }

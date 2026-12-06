@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest'
 
 vi.mock('next-auth/next', () => ({ getServerSession: async () => null }))
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, projectsPassedByAPerson } from './harness'
 import { POST as progressPost } from '@/app/api/learn/[tenant]/progress/route'
 import { POST as reviewPost, DELETE as reviewDelete } from '@/app/api/learn/[tenant]/review/route'
 import { POST as addConsultant } from '@/app/api/consultants/route'
@@ -30,6 +30,8 @@ describe('course reviews on LearnAI, on the learner’s own record', () => {
     }
     s.done = (await prisma.person.findFirstOrThrow({ where: { primaryEmail: DONE } })).id
     s.half = (await prisma.person.findFirstOrThrow({ where: { primaryEmail: HALF } })).id
+    // Decision 168: a completer has every project confirmed by a person with a passing score.
+    await projectsPassedByAPerson(s.id, s.done, 'it-upgrade')
     as(DONE)
     for (const lessonKey of KEYS) expect((await route(progressPost, 'POST', '/x', { track: 'it-upgrade', lessonKey })).status).toBe(200)
     as(HALF)

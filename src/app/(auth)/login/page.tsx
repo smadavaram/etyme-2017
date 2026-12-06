@@ -15,7 +15,7 @@ import {
 } from '@/lib/login-doors'
 import { AccountButtons, AccountDoorButton, useKnownDoors } from '../account-doors'
 import { useSwitchAccount } from '../another-account'
-import { chooserHref, tenantFromLink, type DoorBrand } from '@/lib/one-login'
+import { afterSignInHref, tenantFromLink, type DoorBrand } from '@/lib/one-login'
 import { FirmMark } from '@/components/shell/firm-mark'
 
 /**
@@ -69,6 +69,8 @@ export default function LoginPage() {
   // The firm whose own address sent her here, and its look (decision 161,
   // Amendment 1). Look only: the same for every address typed.
   const [from, setFrom] = useState<string | null>(null)
+  // A LearnAI lesson she was sent here from (decision 168): back there after sign-in.
+  const [next, setNext] = useState<string | null>(null)
   const [brand, setBrand] = useState<DoorBrand | null>(null)
 
   const [email, setEmail] = useState('')
@@ -95,6 +97,7 @@ export default function LoginPage() {
     setAnother(params.get('another') === '1')
     const firm = tenantFromLink(params.get('from'))
     setFrom(firm)
+    setNext(params.get('next'))
     if (firm) {
       fetch(`/api/auth/doors?from=${encodeURIComponent(firm)}`)
         .then((r) => r.json())
@@ -172,7 +175,7 @@ export default function LoginPage() {
     setBusy(false)
     if (res?.ok && !res.error) {
       rememberDoor('password')
-      router.push(chooserHref(from) as any)
+      router.push(afterSignInHref(from, next) as any)
       return
     }
     const said = res?.error ?? 'That email and password do not match.'
@@ -214,7 +217,7 @@ export default function LoginPage() {
     /* Already signed in: one filled button, and /setup decides the seat. */
     screen = (
       <div data-signed-in className="space-y-3">
-        <a href={chooserHref(from)} aria-label={`${CONTINUE} as ${signedIn}`} className={`${doorButton} block text-center`}>
+        <a href={afterSignInHref(from, next)} aria-label={`${CONTINUE} as ${signedIn}`} className={`${doorButton} block text-center`}>
           <span className="block">{CONTINUE}</span>
           <span className="block text-xs font-normal text-white/80 [overflow-wrap:anywhere]">{signedIn}</span>
         </a>
@@ -268,7 +271,7 @@ export default function LoginPage() {
         ) : (
           <div className="space-y-3">
             {buttonsOnly.map((d, i) => (
-              <AccountDoorButton key={d} door={d} callbackUrl={chooserHref(from)} email={email.trim()} autoFocus={i === 0} />
+              <AccountDoorButton key={d} door={d} callbackUrl={afterSignInHref(from, next)} email={email.trim()} autoFocus={i === 0} />
             ))}
           </div>
         )}
@@ -289,7 +292,7 @@ export default function LoginPage() {
             </Link>
           </div>
         )}
-        <AccountButtons available={available} callbackUrl={chooserHref(from)} email={email.trim()} retry={retried} />
+        <AccountButtons available={available} callbackUrl={afterSignInHref(from, next)} email={email.trim()} retry={retried} />
         {/* While the list of providers is not known, nothing above the email is drawn, and no divider either. */}
         <AccountDividerWhen available={available} />
         <form className="space-y-3" onSubmit={askDoors} noValidate>

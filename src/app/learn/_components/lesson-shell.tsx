@@ -3,17 +3,20 @@ import { useState } from 'react'
 import type { Track } from '@/lib/training/courses/types'
 import { evaluateTryIt, checkExercise, type TryResult } from '@/lib/training/courses/try-it'
 import type { LessonVideoView } from '@/lib/training/video'
-import { percentDone, isComplete, lessonDone, lessonsDone, partsOf, DONE_RULE, type LessonPart } from '@/lib/training/learn-progress'
+import { percentDone, lessonDone, lessonsDone, partsOf, DONE_RULE, type LessonPart } from '@/lib/training/learn-progress'
 import { useProgress } from './use-progress'
+import { useSubmissions } from './use-submissions'
+import { ProjectForm } from './project-form'
+import { trackFinished, projectPassed, PASS_MARK } from '@/lib/training/grading'
 import { JoinPanel } from './join-panel'
 import { VideoSlot } from './video-slot'
 import { CredentialPanel } from './credential-panel'
 import { ReviewPanel } from './review-panel'
-import { stepsOf, recapOf, termsBuiltIn, projectDone, exampleView, recapKey, type Step } from '@/lib/training/courses/structure'
+import { stepsOf, recapOf, termsBuiltIn, exampleView, recapKey, type Step } from '@/lib/training/courses/structure'
 import { VISUALS } from '@/lib/training/courses/visuals'
 import { HIGHER_LEVELS_HEADING, HIGHER_GOOD_AT } from '@/lib/training/courses/outcomes'
 import { Flowchart } from './flowchart'
-import { sidebarOf, choiceState, CHOICE_MARK, RUN_LABEL, TRY_IT_WAITING, drawingLines, lookOf, chapterDone, finishesChapter, chapterDoneSays, projectBrief, chapterLabel, lessonNumber, PROJECT_HONEST, projectStepLock, type RunState } from '@/lib/training/courses/lesson-ui'
+import { sidebarOf, choiceState, CHOICE_MARK, RUN_LABEL, TRY_IT_WAITING, drawingLines, lookOf, chapterDone, finishesChapter, chapterDoneSays, projectBrief, chapterLabel, lessonNumber, PROJECT_HONEST, type RunState } from '@/lib/training/courses/lesson-ui'
 import type { LearnProgress } from '@/lib/training/learn-progress'
 
 type Props = { tenant: string; firm: string; version: string; track: Track; lessonKey: string; video?: LessonVideoView | null }
@@ -26,12 +29,15 @@ export function LessonShell({ tenant, firm, version, track, lessonKey, video = n
   const si = steps.findIndex((s) => s.key === lessonKey)
   const step = steps[si]
   const cur = flat[keys.indexOf(lessonKey)]
-  const { progress, signedIn, pass, finish, tick } = useProgress(tenant, track.key, keys)
+  const { progress, signedIn, pass, finish, kept } = useProgress(tenant, track.key, keys)
+  const submissions = useSubmissions(tenant, track.key)
+  // A project counts once a person confirmed a passing grade (decision 168); an agent's draft never does.
+  const passed = new Set(submissions.subs.filter((x) => projectPassed(x)).map((x) => x.projectKey))
   const pct = percentDone(progress, keys)
   const prev = si > 0 ? steps[si - 1].key : null
   const next = si < steps.length - 1 ? steps[si + 1].key : null
   const href = (k: string) => `/learn/${tenant}/${track.key}/${k}`
-  const complete = isComplete(progress, keys)
+  const complete = trackFinished(track, progress, passed)
   const [drawer, setDrawer] = useState(false)
   // The chapter a right answer just finished (item 13): said once, calmly, on the lesson that finished it.
   const [finished, setFinished] = useState<string | null>(null)
@@ -54,7 +60,7 @@ export function LessonShell({ tenant, firm, version, track, lessonKey, video = n
     </div>
   )
 
-  const side = <Sidebar track={track} lessonKey={lessonKey} pct={pct} version={version} progress={progress} complete={complete} href={href} />
+  const side = <Sidebar track={track} lessonKey={lessonKey} pct={pct} version={version} progress={progress} complete={complete} href={href} passed={passed} />
 
   return (
     <div className="learn-lesson grid md:grid-cols-[240px_minmax(0,1fr)] lg:grid-cols-[260px_minmax(0,1fr)] gap-x-10 gap-y-4" data-look={lookOf(track)}>
@@ -70,8 +76,9 @@ export function LessonShell({ tenant, firm, version, track, lessonKey, video = n
         <nav id="learn-side" aria-label="Chapters" className={drawer ? 'block pb-4' : 'hidden md:block'}>{side}</nav>
       </aside>
       <article className="min-w-0">
+        {kept !== null && <p className="learn-ok learn-prose mb-3" role="status" data-kept="">We kept {kept} {kept === 1 ? 'lesson' : 'lessons'} you finished before you signed in. They are on your record now.</p>}
         {cur && step?.kind === 'lesson' && <Lesson key={cur.l.key} video={video} lesson={cur.l} label={positionOf(track, step)} Nav={Nav} onMove={(part) => onMove(cur.l.key, part)} done={lessonDone(progress, cur.l.key)} parts={partsOf(progress, cur.l.key)} moment={moment} />}
-        {step && step.kind !== 'lesson' && <StepPage step={step} track={track} progress={progress} complete={complete} href={href} tick={tick} Nav={Nav} tenant={tenant} firm={firm} signedIn={signedIn} />}
+        {step && step.kind !== 'lesson' && <StepPage step={step} track={track} progress={progress} complete={complete} href={href} Nav={Nav} tenant={tenant} firm={firm} signedIn={signedIn} passed={passed} submissions={submissions} />}
       </article>
     </div>
   )
@@ -166,10 +173,10 @@ function Example({ example }: { example: { text: string; mono?: boolean } }) {
   )
 }
 
-type StepProps = { step: Exclude<Step, { kind: 'lesson' }>; track: Track; progress: LearnProgress; complete: boolean; href: (k: string) => string; tick: (p: string, i: string, on: boolean) => void; Nav: (p: { pos: string }) => JSX.Element; tenant: string; firm: string; signedIn: boolean }
+type StepProps = { step: Exclude<Step, { kind: 'lesson' }>; track: Track; progress: LearnProgress; complete: boolean; href: (k: string) => string; Nav: (p: { pos: string }) => JSX.Element; tenant: string; firm: string; signedIn: boolean; passed: ReadonlySet<string>; submissions: ReturnType<typeof useSubmissions> }
 
 /** A chapter recap, a level project, a level wrap-up or the track's completion page. */
-function StepPage({ step, track, progress, complete, href, tick, Nav, tenant, firm, signedIn }: StepProps) {
+function StepPage({ step, track, progress, complete, href, Nav, tenant, firm, signedIn, passed, submissions }: StepProps) {
   if (step.kind === 'recap') return (
     <div data-step="recap">
       <p className="text-sm text-etyme-muted">{step.level.title} · {step.chapter.title}</p>
@@ -182,9 +189,7 @@ function StepPage({ step, track, progress, complete, href, tick, Nav, tenant, fi
   )
   if (step.kind === 'project') {
     const lv = step.level
-    const on = progress.ticks[lv.project.key] ?? []
     const b = projectBrief(track, lv)
-    const count = b.steps.filter((i) => on.includes(i)).length
     return (
       <div data-step="project">
         <p className="text-sm text-etyme-muted">{lv.title} · Project</p>
@@ -194,15 +199,10 @@ function StepPage({ step, track, progress, complete, href, tick, Nav, tenant, fi
         <h2 className="text-lg font-semibold mt-6 mb-2">What you build</h2>
         <p className="learn-prose" data-project="builds">{b.builds}</p>
         <h2 className="text-lg font-semibold mt-6 mb-2">Steps</h2>
-        <p className="learn-prose mb-2" data-project="honest">Tick each step as you finish it. {signedIn ? PROJECT_HONEST.signedIn : PROJECT_HONEST.visitor}</p>
-        <ol className="learn-project-steps" data-project="steps">{b.steps.map((item, i) => (
-          <li key={item}>{(() => {
-            const lock = projectStepLock(track, lv, i, progress.done)
-            if (!lock.open) return <span className="learn-check" data-step-locked={lock.chapter}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" className="mt-1 shrink-0"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor" /><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg><span><span className="tabular-nums text-etyme-muted">{i + 1}. </span>{item} <span className="learn-badge text-etyme-muted" data-lock-says="">{lock.says}</span></span></span>
-            return <label className="learn-check"><input type="checkbox" checked={on.includes(item)} onChange={(e) => tick(lv.project.key, item, e.target.checked)} /><span><span className="tabular-nums text-etyme-muted">{i + 1}. </span>{item}</span></label>
-          })()}</li>
-        ))}</ol>
-        <p className="mt-3 tabular-nums" aria-live="polite">{projectDone(progress, lv) ? '✓ Project done.' : `${count} of ${b.steps.length} done.`}</p>
+        <p className="learn-prose mb-2" data-project="honest">{signedIn ? PROJECT_HONEST.signedIn : PROJECT_HONEST.visitor}</p>
+        {submissions.loaded || !signedIn
+          ? <ProjectForm key={submissions.of(lv.project.key)?.status ?? 'none'} tenant={tenant} track={track} level={lv} done={progress.done} sub={submissions.of(lv.project.key)} onSaved={submissions.reload} />
+          : <p className="text-etyme-muted">Loading your project…</p>}
         <h2 className="text-lg font-semibold mt-6 mb-2">What done looks like</h2>
         <p className="learn-prose" data-project="done">{b.done}</p>
         <p className="mt-6" data-project="next"><a className="underline font-semibold" href={href(b.next.key)}>{b.next.label}</a></p>
@@ -220,12 +220,12 @@ function StepPage({ step, track, progress, complete, href, tick, Nav, tenant, fi
         <Nav pos="top" />
         <h1 className="text-2xl mb-2 font-serif">{lv.title} level: wrap-up</h1>
         {(() => { const nx = track.levels[track.levels.indexOf(lv) + 1]; return <p className="mb-2" data-bridge>{nx ? `You finished the ${lv.title} level. Next comes the ${nx.title} level, which builds on these words.` : 'You finished the last level. Next is the end of the track.'}</p> })()}
-        <p className="tabular-nums">{done} of {lessonKeys.length} lessons done. Project {projectDone(progress, lv) ? 'done' : 'not done yet'}.</p>
+        <p className="tabular-nums">{done} of {lessonKeys.length} lessons done. Project {passed.has(lv.project.key) ? 'passed' : 'not passed yet'}.</p>
         <h2 className="text-lg font-semibold mt-4 mb-1">The chapters</h2>
         <ul className="list-disc pl-5">{lv.chapters.map((c) => <li key={c.key}><a className="underline" href={href(`${c.key}-recap`)}>{c.title}</a></li>)}</ul>
         <h2 className="text-lg font-semibold mt-4 mb-1">Words you can now use</h2>
         <p>{termsBuiltIn(lv).join(', ')}</p>
-        {!projectDone(progress, lv) && <p className="mt-3"><a className="underline" href={href(lv.project.key)}>Finish the project</a></p>}
+        {!passed.has(lv.project.key) && <p className="mt-3"><a className="underline" href={href(lv.project.key)}>Submit the project</a></p>}
         <Nav pos="bottom" />
       </div>
     )
@@ -234,7 +234,7 @@ function StepPage({ step, track, progress, complete, href, tick, Nav, tenant, fi
     <div data-step="complete">
       <Nav pos="top" />
       <h1 className="text-2xl mb-2 font-serif">{complete ? `You finished ${track.title}` : `${track.title}: the end of the track`}</h1>
-      {!complete && <p className="mb-2">Finish every lesson to tick these off.</p>}
+      {!complete && <p className="mb-2">Finish every lesson and pass every project (a person confirms the grade, pass mark {PASS_MARK}) to tick these off.</p>}
       <h2 className="text-lg font-semibold mt-4">What you are now good at</h2>
       <ul className="mt-1 space-y-1">{track.goodAt.map((g) => <li key={g}>{complete ? '✓ ' : '○ '}{g}</li>)}</ul>
       <p className="mt-3" data-higher-levels>{HIGHER_LEVELS_HEADING}</p>
@@ -242,7 +242,7 @@ function StepPage({ step, track, progress, complete, href, tick, Nav, tenant, fi
       {complete && track.recap && <div className="mt-4"><h2 className="text-lg font-semibold">What you did</h2><ul className="list-disc pl-5">{track.recap.map((r) => <li key={r.goodAt}><strong>{r.goodAt}.</strong> {r.youDid}</li>)}</ul></div>}
       {complete && (signedIn
         ? <p className="mt-4 font-semibold" data-on-record="yes">Your completion is written on your own record. It names the course, the track and the month you finished. Below, you choose whether its page is shown, and you get a link you can share.</p>
-        : <div className="mt-4" data-on-record="no"><p className="font-semibold">You finished every lesson. Nothing is on a record yet.</p><p className="mt-1">You took the track without signing in, so your progress lives in this browser only and is not moved anywhere. A completion on your own record, with a page and a link you can share, is written for a signed-in learner who finishes the track. <a className="underline" href="/login">Sign in</a>, then finish the lessons there.</p></div>)}
+        : <div className="mt-4" data-on-record="no"><p className="font-semibold">Sign in to finish the track.</p><p className="mt-1">Lessons, projects and your completion are kept on your own record. Lessons you finished in this browser are kept when you sign in. <a className="underline" href="/login">Sign in</a>.</p></div>)}
       {complete && signedIn && <CredentialPanel tenant={tenant} track={track.key} />}
       {complete && signedIn && <ReviewPanel tenant={tenant} track={track.key} />}
       {complete && <JoinPanel tenant={tenant} firm={firm} signedIn={signedIn} />}
@@ -259,10 +259,10 @@ export function positionOf(track: Track, step: Extract<Step, { kind: 'lesson' }>
   return `${step.level.title} · Chapter ${c + 1} of ${chapters.length} · ${where} · ${step.chapter.title}`
 }
 
-type SidebarProps = { track: Track; lessonKey: string; pct: number; version: string; progress: LearnProgress; complete: boolean; href: (k: string) => string }
+type SidebarProps = { track: Track; lessonKey: string; pct: number; version: string; progress: LearnProgress; complete: boolean; href: (k: string) => string; passed: ReadonlySet<string> }
 
 /** The chapters beside a page: drawn once; each chapter folds, the one being read starts open; a long title is cut with its full text on hover and focus. */
-function Sidebar({ track, lessonKey, pct, version, progress, complete, href }: SidebarProps) {
+function Sidebar({ track, lessonKey, pct, version, progress, complete, href, passed }: SidebarProps) {
   const levels = sidebarOf(track, lessonKey)
   const [open, setOpen] = useState<Set<string>>(() => new Set(levels.flatMap((lv) => lv.chapters.filter((c) => c.open).map((c) => c.key))))
   const flip = (k: string) => setOpen((o) => { const n = new Set(o); if (n.has(k)) n.delete(k); else n.add(k); return n })
@@ -299,7 +299,7 @@ function Sidebar({ track, lessonKey, pct, version, progress, complete, href }: S
               </div>
             )
           })}
-          <p className="mt-1"><Item k={lv.project.key} label={`Project: ${lv.project.title}`} icon={projectDone(progress, track.levels.find((x) => x.key === lv.key)!) ? '✓' : '○'} /></p>
+          <p className="mt-1"><Item k={lv.project.key} label={`Project: ${lv.project.title}`} icon={passed.has(lv.project.key) ? '✓' : '○'} /></p>
         </div>
       ))}
       <p className="mt-3"><Item k="complete" label="Track complete" icon={complete ? '✓' : '○'} /></p>

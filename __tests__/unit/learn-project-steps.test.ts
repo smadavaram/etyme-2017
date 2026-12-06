@@ -58,13 +58,13 @@ describe('a locked step says which chapter to finish', () => {
     const lock = projectStepLock(nonit, medium, stepIn(medium, 2), [])
     expect(lock).toEqual({ open: false, chapter: 6, says: 'Finish Chapter 6 first' })
   })
-  it('the project page shows a lock and the badge in place of the box, and keeps the line that nobody grades the project', () => {
+  it('the project page shows a lock in place of a locked step\u2019s answer box, and says a person confirms the grade', () => {
     const html = renderToStaticMarkup(createElement(LessonShell, { tenant: 't', firm: 'Firm', version: 'v', track: nonit, lessonKey: simple.project.key, video: null }))
     expect(html).toContain('data-step-locked="2"')
     expect(html).toContain('Finish Chapter 2 first')
     expect(html).toContain('Finish Chapter 3 first')
     expect(html).not.toContain('type="checkbox"')
-    expect(html).toContain('Nobody reviews this project yet')
-    expect(PROJECT_HONEST.visitor).toMatch(/no mark or grade comes back/)
+    expect(html).toContain('a person confirms it')
+    expect(PROJECT_HONEST.visitor).toMatch(/Sign in to submit this project/)
   })
 })

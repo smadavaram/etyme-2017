@@ -397,7 +397,8 @@ describe('a browser already signed in is shown one card (fault 2)', () => {
     expect(form).toBeGreaterThan(card)
     const cardBody = page.slice(card, page.indexOf('} else if (directory) {'))
     // Continue goes to the chooser, which opens /setup for one seat (decision 161).
-    expect(cardBody).toContain('href={chooserHref(from)}')
+    // Decision 168: the chooser, or back to the LearnAI lesson she was sent from.
+    expect(cardBody).toContain('href={afterSignInHref(from, next)}')
     expect(cardBody).toContain('className={`${doorButton} block text-center`}')
     expect(cardBody).toContain('[overflow-wrap:anywhere]">{signedIn}</span>')
     expect(cardBody).toContain('aria-label={`${CONTINUE} as ${signedIn}`}')

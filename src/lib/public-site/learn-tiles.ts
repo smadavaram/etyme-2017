@@ -71,7 +71,7 @@ export const LEARN_WORDS = {
   free: 'Free.',
   lede: `${countWord(LEARN_TILES.length)} topics, one path. Each tile lights as the path reaches it. This is the whole course, and what you will be good at.`,
   finaleDoneTitle: 'Course complete — on your record',
-  finaleDoneLine: 'Badge earned, credential page live, and a link you can share in one tap.',
+  finaleDoneLine: 'Every lesson done and every project passed, graded by a person: a completion on your record, and a link you choose to share.',
   replay: '↻ Replay',
 } as const
 
