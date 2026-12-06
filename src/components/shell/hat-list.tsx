@@ -3,6 +3,7 @@
 import { useSession, useSwitchHat, type SessionState } from '@/components/session-provider'
 import { deskOf } from '@/components/shell/sidebar-props'
 import { hatsFor, offersYouHat, type HatLine } from '@/lib/nav-table'
+import { FirmMark, useSeatBrands } from '@/components/shell/firm-mark'
 
 /**
  * The person's hats, one line each, in the account menu (founder,
@@ -49,6 +50,8 @@ export function HatList({ onPicked, roomy = false }: {
 }) {
   const hats = useHats()
   const switchHat = useSwitchHat()
+  // Each firm's logo beside its name (decision 161, Amendment 1).
+  const { seats } = useSeatBrands()
   if (hats.length < 2) return null
   return (
     <div role="group" aria-label="Switch between your hats" className="py-1 border-b border-etyme-rule">
@@ -66,6 +69,9 @@ export function HatList({ onPicked, roomy = false }: {
                         : 'text-etyme-ink hover:bg-etyme-surface focus-visible:bg-etyme-surface'}`}
         >
           <span aria-hidden="true" className="w-3 shrink-0">{line.current ? '✓' : ''}</span>
+          {line.hat === 'firm' && (
+            <FirmMark name={line.label} logoUrl={seats.find((x) => x.contextId === line.contextId)?.logoUrl ?? null} size={roomy ? 22 : 18} />
+          )}
           <span className="truncate">{line.label}</span>
         </button>
       ))}

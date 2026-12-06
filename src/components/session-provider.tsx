@@ -419,24 +419,7 @@ export function SessionProvider({
   }, [effective, storedHat, state.loading])
 
   const switchHat = useCallback((line: HatLine) => {
-    void (async () => {
-      const firmSeats = (state.seats ?? []).filter((x) => x.type !== 'CONSULTANT').length
-      const changesSeat = Boolean(line.contextId && line.contextId !== state.activeContextId)
-      // A seat is pinned only where there is a choice of seat to make.
-      const pin = changesSeat || firmSeats > 1 ? line.contextId : null
-      if (changesSeat) {
-        // The switch is logged by the route that has always logged one.
-        await fetch('/api/me/context', {
-          method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ contextId: line.contextId }),
-        }).catch(() => null)
-      }
-      rememberHat(hatCookieValue(line.hat, pin))
-      // A whole page, so the shell, the mark and Ask Etyme's greeting are
-      // all read again for the hat now worn. A firm seat goes through
-      // /setup, which reads that firm's own home setting (→ 107).
-      window.location.assign(line.hat === 'firm' ? START_HREF : ASK_ETYME_HREF)
-    })()
+    void putOnHat(line, (state.seats ?? []).filter((x) => x.type !== 'CONSULTANT').length, state.activeContextId ?? null)
   }, [state.seats, state.activeContextId])
 
   return (
@@ -444,6 +427,30 @@ export function SessionProvider({
       <SwitchHatContext.Provider value={switchHat}>{children}</SwitchHatContext.Provider>
     </SessionContext.Provider>
   )
+}
+
+/**
+ * Put on a hat: the one way a seat is changed, from the account menu and
+ * from the chooser after sign-in (decision 161), so both open a firm
+ * exactly the same way. `firmSeats` is how many firm seats she holds;
+ * `activeContextId` the seat in use now, or null where none is open yet.
+ */
+export async function putOnHat(line: HatLine, firmSeats: number, activeContextId: string | null): Promise<void> {
+  const changesSeat = Boolean(line.contextId && line.contextId !== activeContextId)
+  // A seat is pinned only where there is a choice of seat to make.
+  const pin = changesSeat || firmSeats > 1 ? line.contextId : null
+  if (changesSeat) {
+    // The switch is logged by the route that has always logged one.
+    await fetch('/api/me/context', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ contextId: line.contextId }),
+    }).catch(() => null)
+  }
+  rememberHat(hatCookieValue(line.hat, pin))
+  // A whole page, so the shell, the mark and Ask Etyme's greeting are
+  // all read again for the hat now worn. A firm seat goes through
+  // /setup, which reads that firm's own home setting (→ 107).
+  window.location.assign(line.hat === 'firm' ? START_HREF : ASK_ETYME_HREF)
 }
 
 export function useSession(): SessionState {

@@ -123,7 +123,14 @@ function embedResponse(request: NextRequest, res: NextResponse): NextResponse {
  * firm's address they are sent to the platform's host rather than served,
  * so a person never signs in on a firm's page.
  */
-const APP_PATHS = ['/dashboard', '/login', '/signup', '/setup', '/verify', '/reset', '/welcome']
+const APP_PATHS = ['/dashboard', '/login', '/choose', '/signup', '/setup', '/verify', '/reset', '/welcome']
+
+/** A search string with the firm's address added as `from`, unless the link already named one. */
+function withFrom(search: string, slug: string): string {
+  const q = new URLSearchParams(search)
+  if (!q.has('from')) q.set('from', slug)
+  return `?${q.toString()}`
+}
 
 function isAppPath(path: string): boolean {
   return APP_PATHS.some((p) => path === p || path.startsWith(`${p}/`)) || isMicroSitePath(path)
@@ -269,7 +276,13 @@ export async function middleware(request: NextRequest) {
   }
 
   if ((kind === 'SUBDOMAIN' && isAppPath(path)) || (kind === 'CUSTOM' && isMicroSitePath(path))) {
-    return NextResponse.redirect(new URL(`${path}${request.nextUrl.search}`, appUrl()))
+    // Signing in from a firm's own address carries the firm along as
+    // `from`, so the sign-in page can wear its logo and name (decision 161,
+    // Amendment 1) and the chooser after it can preselect it. Look only.
+    const search = kind === 'SUBDOMAIN' && (path === '/login' || path === '/choose')
+      ? withFrom(request.nextUrl.search, value)
+      : request.nextUrl.search
+    return NextResponse.redirect(new URL(`${path}${search}`, appUrl()))
   }
 
   // A subdomain that names no firm with a page opens the home page, never

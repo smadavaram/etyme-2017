@@ -4,6 +4,8 @@ import { policyFacts } from '@/lib/identity/read'
 import { domainOfEmail } from '@/lib/company-domains'
 import { doorsFor, looksLikeEmail, tooManyDoorAsks, tooManyDoorAsksAll, askerOf, directoryStart, NO_DIRECTORY_YET, TYPE_YOUR_EMAIL } from '@/lib/login-doors'
 import { takeDoorProof, doorProofCookie, DOOR_PROOF_COOKIE } from '@/lib/identity/door-proof'
+import { getSessionEmail } from '@/lib/api-context'
+import { doorBrandFor, seatBrandsFor } from '@/lib/one-login/brand'
 
 /**
  * POST /api/auth/doors { email }
@@ -33,6 +35,29 @@ import { takeDoorProof, doorProofCookie, DOOR_PROOF_COOKIE } from '@/lib/identit
 
 const asked = new Map<string, number[]>()
 let everyone: number[] = []
+
+/**
+ * GET /api/auth/doors?from=<slug>
+ *
+ * The door's look when a firm's own address sent the person here (decision
+ * 161, Amendment 1): { brand: { name, logoUrl } } from the firm's Settings
+ * branding while the Owner's yes covers it, else { brand: null }, the plain
+ * Etyme sign-in. Read from the firm's address alone, never an email or a
+ * person, so it never says whether an address has an account.
+ *
+ * GET /api/auth/doors?seats=1[&at=<slug>]
+ *
+ * Past the door: the session's own seats with each firm's logo, for the
+ * chooser after sign-in and the account menu's switcher; whether the
+ * address is Etyme staff; and, with `at`, her seat at the firm whose
+ * address she is on (lib/one-login/brand `seatBrandsFor`). Nobody signed
+ * in reads no seats.
+ */
+export async function GET(request: NextRequest) {
+  const q = request.nextUrl.searchParams
+  if (q.get('seats') === '1') return NextResponse.json({ data: await seatBrandsFor(await getSessionEmail(), q.get('at')) })
+  return NextResponse.json({ data: { brand: await doorBrandFor(q.get('from')) } })
+}
 
 export async function POST(request: NextRequest) {
   const now = Date.now()

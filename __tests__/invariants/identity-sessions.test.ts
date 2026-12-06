@@ -177,7 +177,7 @@ describe('a sign-in is never stamped with a guessed session version (fault 4, 20
   it('a firm’s address sends a sign-in to the one app address the mailed links use, never to its own host', async () => {
     const { readFileSync } = await import('node:fs')
     const mw = readFileSync('src/middleware.ts', 'utf8')
-    expect(mw).toContain('return NextResponse.redirect(new URL(`${path}${request.nextUrl.search}`, appUrl()))')
+    expect(mw).toContain('return NextResponse.redirect(new URL(`${path}${search}`, appUrl()))')
     expect(mw).not.toContain('`https://${PLATFORM_HOST}`')
     // No redirect for the bare platform host or the deployment's own address: the host does the first, walks use the second.
     expect(mw).not.toMatch(/redirect\([^)]*www\./)

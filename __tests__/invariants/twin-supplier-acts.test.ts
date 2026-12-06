@@ -321,10 +321,11 @@ describe('a firm’s Etyme address', () => {
       // and the host the session cookie lives on.
       vi.stubEnv('NEXTAUTH_URL', 'https://www.etyme.com')
       const signIn = await visit('https://tapin.etyme.com/login?next=%2Fdashboard')
-      expect(signIn.headers.get('location')).toBe('https://www.etyme.com/login?next=%2Fdashboard')
+      // The firm rides along as `from`, so the sign-in page wears its look (decision 161).
+      expect(signIn.headers.get('location')).toBe('https://www.etyme.com/login?next=%2Fdashboard&from=tapin')
       vi.stubEnv('NEXTAUTH_URL', 'https://etyme2040.vercel.app/')
       const elsewhere = await visit('https://tapin.etyme.com/login')
-      expect(elsewhere.headers.get('location')).toBe('https://etyme2040.vercel.app/login')
+      expect(elsewhere.headers.get('location')).toBe('https://etyme2040.vercel.app/login?from=tapin')
       // The platform's own names are never a firm's page.
       const app = await visit('https://app.etyme.com/')
       expect(app.headers.get('x-middleware-rewrite')).toBeNull()

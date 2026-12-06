@@ -418,6 +418,9 @@ export const DOMAINS: Domain[] = [
       // The model boundary (2026-10-13): the per-company switch and the
       // log of what left. The masking at the edge is conversation's.
       'lib/model-boundary',
+      // One login on several firms (decision 161): the branded sign-in, the
+      // chooser after it and the switcher's logos, read from one pure file.
+      'lib/one-login',
       // The skill layer and the model gateway (records 123, 125): the
       // registry, the runner, the grader and the one door for model calls.
       'lib/skills', 'lib/model-gateway',
