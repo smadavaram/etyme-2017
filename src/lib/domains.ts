@@ -424,6 +424,9 @@ export const DOMAINS: Domain[] = [
       // The lane-tagging bake-off (records 125, 159): dry by default, a real
       // run only on a person's word, every call through the gateway.
       'scripts/bakeoff',
+      // What each tenant's own work cost Etyme, read from the ledgers (record
+      // 160): the Owner's usage page, the staff totals, and their photographs.
+      'lib/usage', 'docs/screens/usage',
       // Which model each kind of call uses, the one place an id is written;
       // Ask Etyme's allowance per person and company; and whether the key
       // and the ids are ready, for health and /ready (2026-11-11).

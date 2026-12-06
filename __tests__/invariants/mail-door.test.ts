@@ -274,12 +274,24 @@ describe('every send attempt is one row on the mail ledger', () => {
     // The skills' checkers (and the golden snapshot) read the ledger to judge a run. Each read is
     // scoped to one company, or to one agent task (a task belongs to one company). None reads by
     // person, address or company-less filter, and nothing outside lib/skills reads it at all.
-    expect(elsewhere.filter((f) => !f.startsWith('src/lib/skills/'))).toEqual([])
-    for (const f of elsewhere) {
+    // Record 160's usage reader counts sends per firm and reads no row (its own sentence below).
+    expect(elsewhere.filter((f) => !f.startsWith('src/lib/skills/') && !f.startsWith('src/lib/usage/'))).toEqual([])
+    for (const f of elsewhere.filter((x) => !x.startsWith('src/lib/usage/'))) {
       const calls = read(f).match(/\.mailSend\.(?:findMany|findFirst|count)\(\{[^\n]*(?:\n[^\n]*){0,2}/g) ?? []
       expect(calls.length, f).toBeGreaterThan(0)
       for (const c of calls) expect(c, f).toMatch(/where: \{ (?:companyId|agentTaskId)/)
     }
+  })
+})
+
+describe('a firm’s usage counts its sends and reads none of them (record 160)', () => {
+  it('the usage reader only counts sent mail per firm, and never reads an address, a subject or a row', () => {
+    const src = read('src/lib/usage/tenant-usage-db.ts')
+    const calls = src.match(/\.mailSend\.\w+\(/g) ?? []
+    expect(calls.length).toBeGreaterThan(0)
+    for (const c of calls) expect(c).toMatch(/\.mailSend\.(count|groupBy)\(/)
+    expect(src).toContain("prisma.mailSend.count({ where: { companyId, outcome: 'SENT'")
+    expect(src).toMatch(/prisma\.mailSend\.groupBy\(\{ by: \['companyId'\], [^\n]*_count: \{ _all: true \} \}\)/)
   })
 })
 

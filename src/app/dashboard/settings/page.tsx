@@ -468,6 +468,11 @@ function CompanyTab({ data, send, busy, openModel }: { data: Settings; send: Sen
   return (
     <>
       <PlanPanel />
+      {c.mayChangeShowPeople && (
+        <Panel title="Usage" subtitle="This month's work by kind, and what it cost Etyme. Not billed.">
+          <Link href={"/dashboard/settings/usage" as Route} className="text-[14px] text-etyme-action-press underline">Open usage</Link>
+        </Panel>
+      )}
       <HomePagePanel />
       <PluginsPanel />
       <CoursesOnPagePanel />

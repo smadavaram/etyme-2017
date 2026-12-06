@@ -9,6 +9,7 @@ import { Field, Input, SubmitButton, FormMessage } from '@/components/ui/form'
 import { PLUGIN_REGISTRY } from '@/lib/plugin-registry'
 import { formatDay } from '@/lib/format-date'
 import { SubscriptionsPanel } from './subscriptions-panel'
+import { UsagePanel } from './usage-panel'
 
 /**
  * The Superadmin screen (founder, 2026-11-11: "I should be able to
@@ -187,6 +188,8 @@ export default function SuperadminPage() {
       {mail && <MailFailuresPanel mail={mail} />}
 
       <SubscriptionsPanel />
+
+      <UsagePanel />
 
       <PluginListPanel />
 
