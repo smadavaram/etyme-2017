@@ -132,3 +132,12 @@ outreach engine, never from a person's mailbox.
 | 2 | Firm lists: may they be mailed at all? | Sharath |
 | 3 | Canada and phones: excluded until regulatory rules (recommended) | Sharath / regulatory |
 | 4 | Raw files shared so stages 1–2 can run | Sharath |
+
+## Rulings — Pax, 2026-12-06 (under Sharath's escalations-only rule)
+
+| # | Ruling | Effect on this design |
+|---|---|---|
+| 1 | Lane ownership governs: each firm's lanes run under that firm; Etyme is the platform, never the sender | Flag 1 closed. Covers load and prep only; every send stays behind the sales gate |
+| 2 | Firm lists approved to LOAD: 153,874 firm contacts become company + contact records, tagged by firm size and source list (vendor, client, RPO owners). No sends | Flag 3 closed for loading; sending stays held |
+| 3 | Canada parked (950 rows). Phones are lookup and verification data only, never a send channel | Matches §5 |
+| 4 | Raw files are not handed over. Build from the verified profile, aggregates and the input pack. The data load is an ops step against the record, run outside the code session | No raw personal data in the repo or a session. Stages 1–2 (dedupe, mailbox check) run in that ops step |
