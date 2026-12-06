@@ -35,12 +35,13 @@ export const PRICING_LEDE =
 export const PRICING_BLOCKS: Block[] = [
   {
     // Decision 155 (Sharath, 2026-12-04): three entries, and no supplier rate stated anywhere.
+    // The 60-day free trial rides with it (Pax, 2026-12-06: "publish these prices WITH the 60-day free trial").
     id: 'editions',
     title: 'Editions',
     items: [
       { t: 'The firm that hires: free', d: 'The record is free for the firm that hires. No card, no contract — we set it up with you.' },
       { t: 'Suppliers and contractors: free to join', d: 'A supplier or contractor joins a client’s record at no cost.' },
-      { t: 'Suppliers pay on the supply side', d: 'What a supplier pays is not on this page yet.' },
+      { t: 'Suppliers pay on the supply side', d: 'Free for 60 days. What a supplier pays after that is not on this page yet.' },
     ],
   },
   {

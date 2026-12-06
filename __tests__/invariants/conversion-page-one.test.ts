@@ -162,7 +162,7 @@ describe('The free compliance check (decision 156)', () => {
 
 describe('Price, on the home page and /pricing (decision 155)', () => {
   it('the home page price line reads exactly as ruled, and links "How pricing works"', () => {
-    expect(PRICE.body).toBe('The record is free for the firm that hires. No card, no contract — we set it up with you. Suppliers and contractors join at no cost; suppliers pay on the supply side, and agent actions are metered — rates are published before metered billing begins.')
+    expect(PRICE.body).toBe('The record is free for the firm that hires. No card, no contract — we set it up with you. Suppliers and contractors join at no cost; suppliers pay on the supply side after 60 days free, and agent actions are metered — rates are published before metered billing begins.')
     expect(PRICE.rateCard).toEqual({ t: 'How pricing works', href: '/pricing' })
     expect(TEXT).toContain(PRICE.body)
     expect(HTML).toContain('href="/pricing"')
@@ -173,8 +173,9 @@ describe('Price, on the home page and /pricing (decision 155)', () => {
     expect(ed.items!.map((i) => i.t)).toEqual(['The firm that hires: free', 'Suppliers and contractors: free to join', 'Suppliers pay on the supply side'])
   })
 
-  it('/pricing states no Starter or Enterprise rate, no worked example and no trial', () => {
-    expect(PRICING_TEXT).not.toMatch(/\$19\.99|\$20 per|\$199|\$1,000|\$12,000|60-day|60 days|Starter|worked out/)
+  it('/pricing states no Starter or Enterprise rate, no worked example and no platform fee, and gives suppliers 60 days free (Pax, 2026-12-06)', () => {
+    expect(PRICING_TEXT).toContain('Free for 60 days.')
+    expect(PRICING_TEXT).not.toMatch(/\$19\.99|\$20 per|\$199|\$1,000|\$12,000|Starter|worked out|platform fee/i)
     expect(PRICING.blocks.map((b) => b.id)).toEqual(['editions', 'usage', 'consulting'])
   })
 

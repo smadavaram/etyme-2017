@@ -143,10 +143,10 @@ export const DOOR_SOON = 'Not live yet'
  */
 export const DOOR_READY = 'Ready, not yet in use'
 
-/** The price line, word for word as ruled in decision 155. */
+/** The price line as ruled in decision 155, with the 60-day free trial Pax published on 2026-12-06 ("WITH the 60-day free trial"). */
 export const PRICE = {
   heading: 'Price',
-  body: 'The record is free for the firm that hires. No card, no contract — we set it up with you. Suppliers and contractors join at no cost; suppliers pay on the supply side, and agent actions are metered — rates are published before metered billing begins.',
+  body: 'The record is free for the firm that hires. No card, no contract — we set it up with you. Suppliers and contractors join at no cost; suppliers pay on the supply side after 60 days free, and agent actions are metered — rates are published before metered billing begins.',
   button: 'Start free',
   rateCard: { t: 'How pricing works', href: '/pricing' },
 } as const
