@@ -12,6 +12,7 @@
 | LearnAI complete course (168) | LIVE 8b76679 | A signed-in read of the new table |
 | Pricing, the complete flow (169): seats, 2% + 2%, credits, pay by link, affiliates | branch only; docs/screens/pricing-169/ | The owner's payment key, a person's yes per charge type, Pax's visual pass |
 | Business course from one video (queued) | docs/learnai/video-sources.md | After AI from Zero is complete; needs the transcript |
+| Three doors (170): agency teams, vendor portal, resume portal | branch; docs/screens/three-doors/ | Pax's visual pass |
 | About page with the mission (165) | prototype: claude.ai/artifact/Npuxf5umAH4rkAeCSGgv3e | Sharath's yes, then build |
 
 | Waiting on a person | Who |
