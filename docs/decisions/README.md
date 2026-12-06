@@ -178,3 +178,4 @@ built, every release check, every walk and every deploy.
 | 160 | Each tenant pays for itself; its owner sees its usage — 2026-12-06 | 129 | [160-each-tenant-pays-for-itself-usage-shown-to-its-owner-2026-12-06.md](160-each-tenant-pays-for-itself-usage-shown-to-its-owner-2026-12-06.md) |
 | 161 | One login, both tenants: a branded sign-in and a company switcher — 2026-12-05 | 340 | [161-one-login-both-tenants-branded-sign-in-and-switcher-2026-12-05.md](161-one-login-both-tenants-branded-sign-in-and-switcher-2026-12-05.md) |
 | 162 | The sales page takes the prototype's layout — 2026-12-06 | 162 | [162-the-sales-page-takes-the-prototype-layout-2026-12-06.md](162-the-sales-page-takes-the-prototype-layout-2026-12-06.md) |
+| 163 | No platform fee; the price stays within 1–2% of what the customer spends — 2026-12-06 | 262 | [163-no-platform-fee-price-within-one-to-two-percent-2026-12-06.md](163-no-platform-fee-price-within-one-to-two-percent-2026-12-06.md) |
