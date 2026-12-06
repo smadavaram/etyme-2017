@@ -1,17 +1,16 @@
 # 165. The problem statement — 2026-12-06
 
 Sharath, 2026-12-06, his refreshed problem statement, kept as he wrote it
-with three of four fixes applied. On the fourth he said: "1 is not
-required. Rest all ok."
+with the fixes applied. He said: "1 is not required. Rest all ok", and
+then: "I said netsuite comparison is not required": the finance comparison
+is dropped.
 
 ## Where it may be used
 
 - Internal positioning: decks for investors, briefs to agents, this record.
 - Not a public page as written. A public page drawn from it goes through
   Pax's prototype pass and drops "AI-first" (Never lead with AI).
-- The finance analogy names a real company. That is the owner's own
-  exception for this internal text only; the rule against naming real
-  companies stands for every page, screen, test and code comment.
+- It names no real company.
 
 ## The statement
 
@@ -40,9 +39,8 @@ Two things make it hold. **The chain itself is the network**: every firm
 that joins makes every other firm's record more valuable. And **the ledger
 is the compliance trail**: the proof that survives an audit.
 
-What NetSuite did for finance, on-premise to cloud, and what the AI-first
-generation is now doing to the cloud, Etyme does for contingent work:
-**from spreadsheets and email, to one record that works.**
+Etyme takes contingent work **from spreadsheets and email, to one record
+that works.**
 
 ## One line
 
@@ -50,7 +48,9 @@ generation is now doing to the cloud, Etyme does for contingent work:
 is true. Etyme is the one record the whole chain shares, with an agent
 doing the work on it.*
 
-## Fixes applied (his "rest all ok")
+## Fixes applied
+
+1. The comparison to a real finance product is dropped.
 
 2. "AI-first" is internal only; never leads a public page.
 3. "Contingent work runs the world's companies" became "Most companies rely
