@@ -1084,7 +1084,8 @@ model Company {
   siteCompliancePassRequired Boolean                  @default(false)
   siteCompliancePasses       SiteCompliancePass[]
   /// The tenant's site settings (records 111, 79). The template is a layout, never a look; branding is the next four fields.
-  siteTemplate               SiteTemplate             @default(ASK_FIRST)
+  /// New tenants start on STATIC (record 164); a stored value is kept as stored.
+  siteTemplate               SiteTemplate             @default(STATIC)
   /// A reference to the logo: an https address or a stored file's id, as the Owner gave it. Null is the neutral default.
   siteLogoRef                String?
   /// Branding colors as #RRGGBB. Null is the neutral default.
@@ -1092,6 +1093,16 @@ model Company {
   siteSecondaryColor         String?
   /// A key from `lib/site-settings` FONT_PAIRINGS. Null is the neutral default.
   siteFontPairing            String?
+  /// Record 164, more branding: visual identity only, part of the branding yes. Null or empty is the neutral default.
+  /// The name shown in the site's header. The legal name stays in the footer.
+  siteDisplayName            String?
+  /// The cover image and the favicon, under the same rule as the logo: an https address or a stored file's id.
+  siteCoverRef               String?
+  siteFaviconRef             String?
+  /// Whether the contact block is shown. Hiding it hides only the block.
+  siteShowContact            Boolean                  @default(true)
+  /// Social links: [{ label, url }], https only, at most six.
+  siteSocialLinks            Json?
   /// The page list and each page's words: [{ slug, title, body }]. Not part of the branding yes.
   sitePages                  Json?
   /// The fingerprint of the stored branding values (logo, colors, font) when the Owner said yes. The yes counts only while it equals the fingerprint of the values stored now.
@@ -12326,6 +12337,13 @@ enum SiteTemplate {
   ASK_FIRST
   FEED
   BOARD
+  /// Record 164: the six layouts a tenant chooses from. ASK_FIRST, FEED and BOARD stay so stored rows still read.
+  STATIC
+  PROFILE_FEED
+  RANKED_FEED
+  TIMELINE_FEED
+  MARKETPLACE
+  JOB_BOARD
 }
 
 enum ProposalState {
