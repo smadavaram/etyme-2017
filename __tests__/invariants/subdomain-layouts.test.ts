@@ -160,6 +160,25 @@ describe('six layouts over the one record (record 164)', () => {
     expect(checkBranding({ socialLinks: Array.from({ length: 7 }, () => ({ label: 'a', url: 'https://a.example' })) }).ok).toBe(false)
   })
 
+  it('every layout draws in the prototype\'s type scale and the tenant\'s colors', () => {
+    const css = readFileSync(join(process.cwd(), 'src/app/site/[slug]/layouts.css'), 'utf8')
+    // The approved sales page's scale (record 162): the hero headline, the section heading, the eyebrow.
+    expect(css).toContain('clamp(38px,6vw,62px)')
+    expect(css).toContain('clamp(26px,4vw,36px)')
+    expect(css).toMatch(/\.eyebrow\{font:600 11px\/1\.3 var\(--mono\);letter-spacing:\.14em/)
+    // Never Etyme's own violet: the tenant's color or neutral ink.
+    expect(css).not.toMatch(/#5228FF|#4421D6/i)
+    for (const t of SITE_LAYOUTS) {
+      const branded = draw(layout(t, stored()))
+      expect(branded, t).toContain('data-type-scale="prototype-162"')
+      expect(branded, t).toContain('--t-primary:#1F3A5F')
+      expect(branded, t).toContain('--t-accent:#C0622E')
+      const plain = draw(layout(t))
+      expect(plain, t).toContain('class="tsite"')
+      expect(plain, t).not.toContain('--t-primary')
+    }
+  })
+
   it('no layout file names another product', () => {
     for (const f of ['src/app/site/[slug]/layouts.tsx', 'src/components/settings/site-layout-panel.tsx', 'src/lib/site-settings.ts']) {
       const text = readFileSync(join(process.cwd(), f), 'utf8')

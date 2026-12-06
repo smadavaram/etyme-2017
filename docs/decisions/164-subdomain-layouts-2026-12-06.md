@@ -54,3 +54,7 @@ Settled scope, Sharath, 2026-12-05, relayed by Pax, Architect.
 
 - **Uploading a file.** The logo, cover and favicon take an https address or a stored file id, as the logo rule already did. An upload button is not built.
 - **Pax's acceptance.** No layout is offered to a tenant before Pax accepts its screenshot pair.
+
+## Design (Sharath, 2026-12-06)
+
+"Even those subdomain templates should look our template page." All six layouts are drawn in the approved sales page's design (record 162): its type scale, hero, record card, in-page bar, cards, close band and footer (`src/app/site/[slug]/layouts.css`). The tenant's colors, fonts, logo and name stand in for Etyme's; without an approved look the page is neutral ink, never Etyme's violet.
