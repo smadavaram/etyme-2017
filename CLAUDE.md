@@ -462,13 +462,12 @@ Full text → 40, 11, 56, 68, 72.
   five batches, each built, deployed once, then stopped for the tester's
   retest in production. Nothing is done until the retest passes. Fix
   what exists; an item not done in its batch is named, never swapped.
-- **One item ships each weekend to 2027-02-14** (2026-11-21 → 107),
-  from the pack (→ 105): one deploy, then stop. Done means the second
-  firm's team runs it on Monday, and the tester's production retest is
-  acceptance. A failed item is next weekend's first.
-- **Deploys happen on Saturday and Sunday only** (owner, 2026-11-21 →
-  107). No hotfix exception, not for money, not for security. A weekday
-  finding is logged NOT RELEASED and takes the weekend's first slot.
+- **Items ship as they pass** (2026-11-21 → 107, cadence changed by
+  188): the tester's production retest is acceptance; a failed item is
+  the next day's first.
+- **Build and release every day** (Sharath, 2026-12-07 → 188; replaces
+  107's weekend-only deploys). A green cut releases the same day on Pax's
+  word; every gate holds; a finding goes into the next daily cut.
 - **PR #631 merges on green CI without the owner's word** (→ 151).
 - **Pax decides deployments** (owner, 2026-11-27 → 131): when and which
   batch, including an exception to the weekend rule. Every gate still
@@ -756,7 +755,9 @@ Full text → 46, 47, 48, 41, 19, 55, 12, 20, 29, 35, 37, 64, 70, 71, 74.
   the buy line pays a supplier or runs payroll. A W2 line has no order.
   An order is called purchase order, sales order or work order by which
   end reads it (`lib/order-naming`). The master contract is the optional
-  profitability roll-up (`ProjectOrder`). The MSA is optional.
+  profitability roll-up (`ProjectOrder`). The MSA is optional. Sell and buy
+  are independent; the customer's PO belongs with the sell, ours with the
+  vendor buy; 2017's contract code is not a model (→ 188).
 - **Terms follow the agreement between each pair.** Rhythm and net days
   are read through one door, agreement first (`termsFor` in
   `lib/money/order-terms`); an order or a line differs only with a

@@ -6,9 +6,8 @@ metadata: { author: etyme, decision: "131, 107, 172" }
 
 # Release
 
-**Gate first:** production deploys need Pax's word for this cut. Decision 107
-allows weekend deploys only; a daily release needs Pax's standing exception,
-recorded. Without it, the cut waits for the weekend.
+**Gate first:** production deploys need Pax's word for this cut (131).
+Releases run every day (decision 188, Sharath); there is no weekend window.
 
 1. Replay the cut to the deploy branch (`replay.sh`): no Ruby, brand kit present,
    no source difference, no schema line removed.
