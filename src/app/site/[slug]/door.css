@@ -1,0 +1,124 @@
+/*
+ * Decision 179: the door's three layers.
+ *   [data-template]  structure only: grid and hero shape. No color here.
+ *   [data-skin]      a look over any template: scale, spacing, surfaces, motion.
+ *   --b-*            the firm's branding, set inline only under the Owner's yes.
+ * Unbranded, the door draws in neutral graphite. Etyme's own palette, cream
+ * canvas and serif never appear here; a test reads this file.
+ */
+.door{
+  --c-primary:var(--b-primary,#1d1d24); --c-accent:var(--b-accent,#4b5563);
+  --f-head:var(--b-head,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif);
+  --f-body:var(--b-body,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif);
+  --ink:color-mix(in srgb,var(--c-primary) 25%,#0b0b0f);
+  --text:color-mix(in srgb,var(--ink) 90%,#fff);
+  --muted:color-mix(in srgb,var(--ink) 60%,#fff);
+  --line:color-mix(in srgb,var(--c-primary) 12%,#e9e9ee);
+  --bg:#fff; --soft:color-mix(in srgb,var(--c-primary) 5%,#fafafb);
+  --wash:color-mix(in srgb,var(--c-primary) 10%,#fff);
+  --deep:color-mix(in srgb,var(--c-primary) 78%,#000);
+  /* Skin knobs, overridden per skin below. */
+  --h1:clamp(34px,5.4vw,60px); --h2:clamp(24px,3vw,32px); --gap:clamp(56px,8vw,96px);
+  --r:12px; --r-btn:999px; --hero-bg:var(--bg); --hero-ink:var(--ink); --hero-muted:var(--muted);
+  --card:var(--bg); --card-line:var(--line); --shadow:none;
+  background:var(--bg); color:var(--text); font:400 16px/1.6 var(--f-body); min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+.door *{box-sizing:border-box}
+.door a{color:inherit}
+.door h1,.door h2,.door h3{font-family:var(--f-head);color:var(--ink);letter-spacing:-.02em;margin:0}
+.door h2{font-size:var(--h2);line-height:1.15;font-weight:700}
+.door h3{font-size:17px;font-weight:650}
+.door p{margin:0}
+.door :focus-visible{outline:3px solid var(--c-accent);outline-offset:2px;border-radius:6px}
+.d-in{max-width:1160px;margin-inline:auto;padding-inline:16px}
+@media (min-width:640px){.d-in{padding-inline:24px}}
+.d-skip{position:absolute;left:-999px}.d-skip:focus{left:12px;top:12px;background:var(--bg);padding:8px 12px;z-index:5}
+
+/* Bar */
+.d-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1160px;margin-inline:auto;padding:14px 16px}
+.d-brand{display:flex;align-items:center;gap:10px;font:700 17px/1 var(--f-head);text-decoration:none;color:var(--ink)}
+.d-mark{width:36px;height:36px;border-radius:10px;display:inline-grid;place-items:center;background:var(--c-primary);color:#fff;font-weight:800;object-fit:contain}
+img.d-mark{background:transparent}
+.d-nav{display:none;gap:22px;font-size:14px;color:var(--muted)}
+.d-nav a{text-decoration:none}.d-nav a:hover{color:var(--ink)}
+@media (min-width:760px){.d-nav{display:flex}}
+
+/* Hero */
+.d-s-hero{background:var(--hero-bg)}
+.d-s-hero .d-in{padding-block:clamp(48px,9vw,112px)}
+.d-hero-in{display:grid;gap:32px;align-items:center}
+.d-eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--hero-muted);font-weight:600}
+.d-problem{font-size:var(--h1);line-height:1.04;margin-top:14px!important;color:var(--hero-ink)!important;font-weight:800;max-width:18ch}
+.d-promise{font-size:clamp(17px,2vw,21px);color:var(--hero-muted);margin-top:18px!important;max-width:46ch}
+.d-acts{margin-top:28px}
+.d-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:var(--r-btn);background:var(--c-primary);color:#fff!important;font:650 16px/1 var(--f-body);text-decoration:none;transition:transform .15s}
+.d-btn:hover{transform:translateY(-1px)}
+.d-cover{width:100%;border-radius:var(--r);aspect-ratio:4/3;object-fit:cover}
+
+/* Proof */
+.d-s-evidence .d-in{padding-block:0}
+.d-proof ul,.door ul.d-proof{list-style:none;margin:0;padding:22px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px;border-block:1px solid var(--line)}
+.d-proof li b{display:block;font:800 clamp(24px,3vw,32px)/1.1 var(--f-head);color:var(--ink)}
+.d-proof li span{font-size:13px;color:var(--muted)}
+
+/* Sections */
+.d-sec:not(.d-s-hero):not(.d-s-evidence) .d-in{padding-block:calc(var(--gap) / 2)}
+.d-lanes,.d-steps,.d-tags{list-style:none;padding:0;margin:22px 0 0}
+.d-lanes{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.d-lanes li{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.d-lanes li p{color:var(--muted);font-size:14px;margin-top:6px}
+.d-steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.d-steps li{border-top:3px solid var(--c-primary);padding-top:14px}
+.d-steps p{color:var(--muted);font-size:15px;margin-top:4px}
+.d-n{font:800 14px/1 var(--f-head);color:var(--c-accent)}
+.d-line{color:var(--muted);max-width:62ch;margin-top:10px!important}
+.d-tags{display:flex;flex-wrap:wrap;gap:8px}.d-tags li{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
+.d-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.d-foot .d-in{padding-block:28px;display:grid;gap:6px}
+
+/* The record's own content, drawn in the firm's colors. */
+.door .text-etyme-ink{color:var(--text)}
+.door .text-etyme-muted,.door .text-etyme-faint{color:var(--muted)}
+.door .border-etyme-rule{border-color:var(--line)}
+.door .bg-etyme-surface,.door .bg-etyme-canvas{background:var(--soft)}
+.door .bg-etyme-raised{background:var(--bg)}
+.door .text-etyme-action-press{color:var(--c-primary)}
+.door .text-etyme-attention{color:var(--c-accent)}
+.door .text-etyme-verified{color:#15803d}
+.door .bg-etyme-verified-wash{background:#e8f6ee}
+.door .font-serif{font-family:var(--f-head)}
+.door button[type=submit]{background:var(--c-primary)!important;color:#fff!important;border-radius:var(--r-btn)!important;min-height:46px;padding-inline:22px;font-weight:650}
+.door input,.door textarea,.door select{border-color:var(--line)!important;border-radius:10px!important}
+.door .empty-state{border-color:var(--line);background:var(--soft)}
+
+/* ---------- Templates: structure only ---------- */
+@media (min-width:900px){
+  [data-template=ESTABLISHED] .d-hero-in:has(.d-cover){grid-template-columns:1.15fr .85fr}
+  [data-template=COMMUNITY] .d-hero-in{grid-template-columns:1fr}
+  [data-template=JOB_BOARD] .d-problem{max-width:24ch}
+}
+[data-template=LAUNCH] .d-hero-in{justify-items:center;text-align:center}
+[data-template=LAUNCH] .d-problem,[data-template=LAUNCH] .d-promise{margin-inline:auto}
+[data-template=COMMUNITY] .d-cover{order:-1;aspect-ratio:3/1}
+[data-template=JOB_BOARD] .d-s-hero .d-in{padding-block:clamp(36px,6vw,72px)}
+
+/* ---------- Skins: a look over any template ---------- */
+/* BOLD: a deep hero in the firm's own color, big type, pill actions. */
+[data-skin=BOLD]{--h1:clamp(38px,6.4vw,76px);--hero-bg:var(--deep);--hero-ink:#fff;--hero-muted:color-mix(in srgb,#fff 78%,var(--deep));--r:16px}
+[data-skin=BOLD] .d-s-hero .d-btn{background:#fff;color:var(--deep)!important}
+[data-skin=BOLD] .d-bar{background:var(--deep);max-width:none;color:#fff}
+[data-skin=BOLD] .d-bar .d-brand,[data-skin=BOLD] .d-nav{color:#fff}
+[data-skin=BOLD] .d-bar .d-mark{background:#fff;color:var(--deep)}
+[data-skin=BOLD] .d-sec:nth-of-type(even):not(.d-s-hero):not(.d-s-evidence){background:var(--soft)}
+/* CLASSIC: white, thin rules, quiet type, square corners. */
+[data-skin=CLASSIC]{--h1:clamp(32px,4.6vw,54px);--r:6px;--r-btn:6px;--card-line:var(--line)}
+[data-skin=CLASSIC] .d-bar{border-bottom:1px solid var(--line);max-width:none}
+[data-skin=CLASSIC] .d-sec:not(.d-s-hero):not(.d-s-evidence){border-top:1px solid var(--line)}
+[data-skin=CLASSIC] .d-problem{font-weight:700}
+/* SOCIAL: a soft wash, round cards with lift, friendly spacing. */
+[data-skin=SOCIAL]{--bg:color-mix(in srgb,var(--c-primary) 4%,#f6f6f8);--card:#fff;--card-line:transparent;--r:20px;--shadow:0 1px 2px #0000000d,0 10px 30px #00000012;--hero-bg:linear-gradient(180deg,var(--wash),var(--bg))}
+[data-skin=SOCIAL] .d-sec:not(.d-s-hero):not(.d-s-evidence) .d-in{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);margin-block:14px;padding:clamp(20px,4vw,36px)}
+[data-skin=SOCIAL] .d-mark{border-radius:999px}
+
+@media (prefers-reduced-motion:reduce){.door *{transition:none!important;animation:none!important}}

@@ -5,7 +5,7 @@ import { JOIN_BENCH_COPY } from '@/lib/public-site/join-bench'
 import { formatDayLong } from '@/lib/format-date'
 import { FIRM_ASK_COPY, telHref } from '@/lib/public-site/firm-page'
 import { formatDay } from '@/lib/format-date'
-import { orderFor, layoutOf, styleOf, type SectionKey, type SiteLook } from '@/lib/public-site/site-look'
+import { layoutOf, styleOf, type SectionKey, type SiteLook } from '@/lib/public-site/site-look'
 import { JoinBench } from './join-bench'
 import { ApplyForm, AskAboutForm } from './board-forms'
 import { BOARD_COPY, POOL_SAYS, BENCH_EMPTY, FEED_EMPTY, benchHeading, JOIN_BENCH_LINK, NO_SKILLS, availabilityBadge, groupByArea, AREA_OTHER, type AreaGroup } from '@/lib/public-site/board'
@@ -14,7 +14,7 @@ import { Ask } from '../ask'
 import type { FeaturedCourse } from '@/lib/public-site/door-proof'
 import { LearnDoor } from '@/app/learn/_components/learn-door'
 import { CONTAINER, SECTION_Y, TYPE } from '@/lib/public-site/grid'
-import { LAYOUT_FRAMES } from './layouts'
+import { DoorView } from './door-view'
 
 /**
  * A company's public page, drawn by the one engine (record 111).
@@ -466,91 +466,9 @@ function AreaGroups<T>({ groups, other, kind, render }: {
   )
 }
 
+/** Decision 179: every stored template draws through the one door (template × skin × branding). */
 export function SiteView({ site }: { site: PublicSite }) {
-  const look = site.look
-  const layout = layoutOf(look.template)
-  const nodes = sectionsOf(site)
-  const keys = orderFor(look.template, Object.keys(nodes) as SectionKey[])
-  const style = styleOf(look)
-
-  // Record 164: the six layouts, each a frame over the same sections.
-  if (look.template in LAYOUT_FRAMES) {
-    const Frame = LAYOUT_FRAMES[look.template as keyof typeof LAYOUT_FRAMES]
-    return <Frame site={site} nodes={nodes} keys={keys} />
-  }
-
-  return (
-    <div className="min-h-screen bg-etyme-canvas" style={style.page} data-template={look.template}>
-      {look.fontHref && <link rel="stylesheet" href={look.fontHref} data-tenant-fonts />}
-      {style.accent && <div className="h-1" style={{ backgroundColor: style.accent }} />}
-      <Header site={site} />
-      <main>
-        {layout.columns === 2 ? (
-          <section data-public-section="board" className={`border-t border-etyme-rule ${SECTION_Y}`}>
-            <div data-grid-container="" className={`${CONTAINER} grid grid-cols-1 gap-6 sm:grid-cols-2`}>
-              {keys.map((k) => (
-                <section
-                  key={k}
-                  data-section={k}
-                  className={`bg-etyme-raised border border-etyme-rule rounded-lg p-6 ${layout.wide.includes(k) ? 'sm:col-span-2' : ''}`}
-                >
-                  {nodes[k]}
-                </section>
-              ))}
-            </div>
-          </section>
-        ) : (
-          keys.map((k) => (
-            <section key={k} data-section={k} data-public-section={k} className={`border-t border-etyme-rule ${SECTION_Y}`}>
-              <div data-grid-container="" className={CONTAINER}>{nodes[k]}</div>
-            </section>
-          ))
-        )}
-      </main>
-      <Footer site={site} />
-    </div>
-  )
-}
-
-/** The tenant's own pages, on the header's left line under the name. */
-function PagesNav({ site }: { site: PublicSite }) {
-  const accent = styleOf(site.look).accent
-  if (site.look.pages.length === 0) return null
-  return (
-    <nav aria-label="Pages" className="mt-7 flex flex-wrap gap-x-6 gap-y-1 text-[15px]">
-      {site.look.pages.map((p) => (
-        <a key={p.slug} href={`/site/${site.slug}/p/${p.slug}`} className="inline-flex min-h-11 items-center underline underline-offset-4" style={accent ? { color: accent } : undefined}>
-          {p.title}
-        </a>
-      ))}
-    </nav>
-  )
-}
-
-function Header({ site }: { site: PublicSite }) {
-  const look = site.look
-  return (
-    <header data-public-section="site-header" className={SECTION_Y}>
-      <div data-grid-container="" className={CONTAINER}>
-      {look.logoUrl && (
-        // The Owner's own logo, from the address they saved.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={look.logoUrl} alt={`${site.name} logo`} className="h-12 w-auto mb-5" />
-      )}
-      {site.locations.length > 0 && <p className={`${TYPE.eyebrow} text-etyme-muted`}>{site.locations.join(' · ')}</p>}
-      <h1 data-grid-heading="" className={`font-serif text-etyme-ink text-balance ${TYPE.heading}`} style={styleOf(look).heading}>
-        {site.name}
-      </h1>
-      {/* Their words, generated once from their own numbers and editable. The
-          facts further down are never generated — they are read live, so
-          nothing on this page can go stale. */}
-      <p className={`${TYPE.lead} text-etyme-ink`}>{site.tagline}</p>
-      <p className={`mt-3 ${TYPE.measure} text-[16px] leading-relaxed text-etyme-muted`}>{site.intro}</p>
-      {site.verifiedDomain && <p className="text-[13px] text-etyme-verified mt-4">Verified as {site.verifiedDomain}</p>}
-      <PagesNav site={site} />
-      </div>
-    </header>
-  )
+  return <DoorView site={site} nodes={sectionsOf(site)} />
 }
 
 export function Footer({ site }: { site: PublicSite }) {

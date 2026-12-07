@@ -319,7 +319,7 @@ export async function publicSite(slug: string): Promise<PublicSite | null> {
       phone: true, accountsEmail: true,
       // The Owner's choice, same column `showsPeople` reads (decisions/92).
       showPeopleOnPage: true,
-      siteTemplate: true, ...SITE_BRANDING_SELECT, sitePages: true, siteBrandingApprovedAt: true, siteBrandingApprovedHash: true,
+      siteTemplate: true, siteSkin: true, ...SITE_BRANDING_SELECT, sitePages: true, siteBrandingApprovedAt: true, siteBrandingApprovedHash: true,
       peopleInCharge: { select: { duty: true, name: true, personId: true } },
       locations: {
         where: { isRemote: false },

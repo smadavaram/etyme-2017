@@ -193,3 +193,4 @@ built, every release check, every walk and every deploy.
 | 175 | Pricing, the adopted spec, and Sharath's three rulings — 2026-12-07 | 964 | [175-pricing-adopted-spec-2026-12-07.md](175-pricing-adopted-spec-2026-12-07.md) |
 | 176 | Partner profit share, and implementation kept separate — 2026-12-07 | 248 | [176-partner-profit-share-and-implementation-2026-12-07.md](176-partner-profit-share-and-implementation-2026-12-07.md) |
 | 177 | The billing module and Etyme's own books — 2026-12-07 | 544 | [177-billing-module-and-etymes-books-2026-12-07.md](177-billing-module-and-etymes-books-2026-12-07.md) |
+| 179 | The tenant door, rebuilt in three layers — 2026-12-07 | 330 | [179-the-tenant-door-rebuilt-in-three-layers-2026-12-07.md](179-the-tenant-door-rebuilt-in-three-layers-2026-12-07.md) |

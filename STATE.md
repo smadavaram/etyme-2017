@@ -772,3 +772,9 @@ Not met. No batch has been retested.
 10. ANSWERED by record 107: the pack's batch 1 first. The rest of
     the handover's Batch 1: week 3, a delegated decision (record 108).
 11. May the digest scanner read mail, and by which door (point 2)?
+
+## 2026-12-07 · Decision 179, the door rebuilt in three layers
+
+Built on the branch, not deployed: four templates × three skins × the
+firm's branding; old layouts mapped; skin picker not built yet. Awaiting
+Pax's integration on the cut.

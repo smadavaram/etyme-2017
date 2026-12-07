@@ -544,6 +544,9 @@ Full text → 40, 11, 56, 68, 72.
 - **The learning site is professional and one with the main site** (Sharath,
   2026-12-05 → 158): one shared chrome; the tripwire email capture first
   (the lead on the record, nothing sent without an approved pack); 19 items.
+- **The tenant door is three layers** (Pax, 2026-12-07 → 179; amends 164): template
+  (structure), skin (look), branding (the firm's); any mix renders. Line one is the
+  reader's problem, one filled action, proof from record counts. Four templates.
 - **A tenant's home page is one of six layouts** (Sharath, 2026-12-05 →
   164): pages (default), profile feed, ranked list, timeline, marketplace,
   job board; one record, its own branding, never a clone; Pax accepts each.
