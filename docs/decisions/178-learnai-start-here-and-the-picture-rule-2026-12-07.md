@@ -1,4 +1,4 @@
-# 175. LearnAI: Start here, and when a lesson gets a picture — 2026-12-07
+# 178. LearnAI: Start here, and when a lesson gets a picture — 2026-12-07
 
 Sharath, Dec 7: "why dont you introduce Bysiness model picture in slide 1 and
 give context. on a second note how do you decide when a picture is required

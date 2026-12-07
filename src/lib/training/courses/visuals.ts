@@ -145,7 +145,7 @@ Object.assign(VISUALS, {
   'nonit-2-5-5': toolSkillNeither('A job for an agent', ['A new system needs a tool, so the agent can reach it.', 'A job done again and again needs a skill: the way Grace does it.', 'A tiny one-job agent may need neither.']),
 })
 
-// Decision 175: one picture for each lesson whose point is steps in order, something passing between people or
+// Decision 178: one picture for each lesson whose point is steps in order, something passing between people or
 // systems, a choice by a rule, or a setup not seen yet. Sharath, 2026-12-07: "yes to all, start drawing".
 Object.assign(VISUALS, {
   // IT — Upgrade
