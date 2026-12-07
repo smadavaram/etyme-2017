@@ -195,7 +195,7 @@ built, every release check, every walk and every deploy.
 | 177 | The billing module and Etyme's own books — 2026-12-07 | 544 | [177-billing-module-and-etymes-books-2026-12-07.md](177-billing-module-and-etymes-books-2026-12-07.md) |
 | 179 | The tenant door, rebuilt in three layers — 2026-12-07 | 330 | [179-the-tenant-door-rebuilt-in-three-layers-2026-12-07.md](179-the-tenant-door-rebuilt-in-three-layers-2026-12-07.md) |
 | 180 | LearnAI flow rulings, and the flow lead as a proposing reviewer — 2026-12-07 | 324 | [180-learnai-flow-rulings-and-the-flow-reviewer-2026-12-07.md](180-learnai-flow-rulings-and-the-flow-reviewer-2026-12-07.md) |
-| 181 | The Trainings module: design and rulings — 2026-12-07 | 796 | [181-trainings-module-design-draft-2026-12-07.md](181-trainings-module-design-draft-2026-12-07.md) |
+| 181 | The Trainings module: design and rulings — 2026-12-07 | 1534 | [181-trainings-module-design-draft-2026-12-07.md](181-trainings-module-design-draft-2026-12-07.md) |
 | 182 | Plugins live under Settings, like connectors — 2026-12-07 | 165 | [182-plugins-under-settings-like-connectors-2026-12-07.md](182-plugins-under-settings-like-connectors-2026-12-07.md) |
-| 183 | The Websites module: requirements, conflicts resolved — 2026-12-07 | 489 | [183-websites-module-requirements-2026-12-07.md](183-websites-module-requirements-2026-12-07.md) |
+| 183 | The Websites module: requirements, conflicts resolved — 2026-12-07 | 546 | [183-websites-module-requirements-2026-12-07.md](183-websites-module-requirements-2026-12-07.md) |
 | 184 | The Pods module: requirements, conflicts resolved — 2026-12-07 | 434 | [184-pods-module-requirements-2026-12-07.md](184-pods-module-requirements-2026-12-07.md) |

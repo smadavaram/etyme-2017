@@ -74,3 +74,21 @@ Fixes adopted: AI calls run under the learner's own company's data lane (the
 trainer pays only the bill) · "Improve" shows counts, never a learner's words ·
 certificates read "Issued by [publisher] · Recorded on Etyme" · lessons move
 into the database first. **Status: ruled; build waits on the order of work.**
+
+## Amendment — Pax's verification pack, 2026-12-07
+
+Sharath's rulings Pax relayed, checked against this record. Added where missing.
+
+| # | Ruling | Was in 181? | Now |
+|---|---|---|---|
+| 1 | **The trainer pays the AI** ("it's his magnet", 05:55): learner Q&A, grading and agent use on a course draw on the publishing trainer's AI package, never the learner's or the learner's company's. Each course has a per-course AI budget set by the trainer; when it runs dry, a trainer setting picks pause enrollment or pause agent help; **default: pause agent help, enrollment stays open.** For LearnAI, Etyme is the trainer and pays | Partly (trainer's cost, a budget) | Added in full. The data rule stands with it: the call runs under the learner's own company's data lane; only the bill moves |
+| 2 | **The spec of record governs**: Pax's workspace file `goals/100-customers-for-etyme/files/trainings-module-design-2026-12-07.md`. Where it conflicts with earlier training directions, the spec wins. Priced-course mechanics stay design only; **course price surfaces OFF through about February 2027** (the product-market-fit window) | No | Added. The file is not in this repository; this record summarizes it |
+| 3 | **"Trainings" everywhere** (nav, door, notifications); a rename of the live /learn route is its own Validation Pipeline decision, never silent. **The core notifies, never embeds**: assignment, graded project, awaiting confirmation, certificate, enrollment or sale, AI budget dry surface on the decision queue, deep-linked through the central ledger | Conflicts with rulings 4 and 5 above | Recorded; **open conflict below** |
+
+### Open conflicts (not rebuilt; for Sharath)
+
+| Ruled earlier today (06:01, spec) | Ruled later today (security first, benefit second) | Recommendation |
+|---|---|---|
+| "Trainings" everywhere, including the core nav | 4: "Trainings" on the module's door; a client reads "certification"; menu table unchanged | Use "Trainings" in nav and notifications for firms and learners; a **client's** view keeps "certification" (standing rule). One word per reader |
+| Every training event on the decision queue | 5: only "awaiting your OK" and "AI budget dry" are cards; the rest in the activity log | All six events **notify**, deep-linked; only the two that need a yes count in the Ask Etyme number. Nothing is lost; the count stays honest |
+| §2.5 sign-in required to learn (spec) | 1: lessons open signed out | Keep lessons open signed out (168, proven twice); the spec's own reason, tracking and certificates, is fully met by sign-in at the project |

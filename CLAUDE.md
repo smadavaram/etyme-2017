@@ -1495,6 +1495,10 @@ notes; proration to the day; one statement a month in dollars and counts;
 flow invoiced per client Net 30, one reminder at due, new flow paused 15
 days past due, never an automatic charge; USD, tax $0 "not yet calculated"; Superadmin closes and locks a
 month. Settings › Company: Plan & billing (Owner, Finance), Usage (Owner).
+Hosting (subdomain, custom domain, certificate) is inside the seat price,
+never a line of its own; only flow and metered AI charge apart (Sharath, 06:49 → 183).
+The trainer pays a course's AI from a per-course budget; dry pauses agent
+help, enrollment stays open; course prices stay off to about Feb 2027 (→ 181).
 
 **The complete flow (Sharath via Pax, 2026-12-06 → 169; superseded by 175
 where they differ):** seats $10 a month for admins and users after 60 free days;

@@ -34,3 +34,10 @@ answer wins; where both are safe, the answer that serves the user wins.
 Also ruled: real names stripped from the record; reputation and knowledge
 capture need the person's yes per item. **Status: ruled; stage 1 follows the
 template rebuild.**
+
+## Amendment — hosting is inside the seat (Sharath, 2026-12-07 06:49)
+
+Hosting for the Websites door (subdomain, custom domain, certificate) is
+**included in the per-seat price, never a separate line.** Common services ride
+inside the per-user charge; only flow and metered AI charge separately. This
+closes conflict 9 above: it is now on the pricing record (CLAUDE.md, Pricing).
