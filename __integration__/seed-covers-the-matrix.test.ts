@@ -63,6 +63,9 @@ import { standsAsAcceptanceSays } from '@/app/api/timesheets/chain-turn'
 const RUNTIME: Record<string, string> = {
   billingCharge: 'Written when a seat month, a credit purchase or a settlement is charged (decision 169); a seeded row would claim a charge nobody owed.',
   creditLedgerEntry: 'Written when a firm buys credits or an agent action draws on them (decision 169); a seeded row would claim a purchase nobody made.',
+  flowOriginChange: 'Written when a person changes whose flow a line is (decision 175); a seeded row would claim a change nobody made.',
+  aiCapSetting: 'Written when an Owner sets a person\'s or a role\'s AI cap (decision 175); with no row the default cap applies.',
+  aiCapLift: 'Written when an Owner lifts a person\'s AI cap for one day (decision 175); a seeded row would claim a lift nobody gave.',
   chargeTypeSwitch: 'Written when Etyme staff switch a charge type live (decision 169); a seeded row would claim a yes nobody gave.',
   paymentWebhookEvent: 'Written when the payment provider reports a payment (decision 169); a seeded row would claim a payment that never arrived.',
   projectSubmission: 'Written when a learner submits a level project for grading (decision 168); a seeded row would claim work nobody submitted.',

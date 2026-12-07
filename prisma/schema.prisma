@@ -4551,6 +4551,11 @@ model SellContract {
   msa                MasterAgreement? @relation(fields: [msaId], references: [id])
   workLocationId     String? // specific site at the end client
   workLocation       CompanyLocation? @relation(fields: [workLocationId], references: [id])
+  /// Decision 175: whose flow this is. OWNED (the firm brought the work) bills 3% buyer / 1% seller;
+  /// ORIGINATED (Etyme brought it) bills 2% / 2%. Set by a person; every change is ledgered.
+  flowOrigin         FlowOrigin       @default(OWNED)
+  flowOriginSetById  String?
+  flowOriginSetAt    DateTime?
 
   // Addendum E — who at the END CLIENT owns this engagement.
   // A contract knows its vendor, its client, and its site, but until now not
@@ -9298,6 +9303,11 @@ model AgentRun {
   tier          String?
   /// A count only: the call went to the tenant's own model. Never a charge.
   byTenantModel Boolean @default(false)
+  /// Decision 175 (§10.7, §12): the action class priced in credits (QUICK 1, WORK 4, DEEP 16),
+  /// who acted, and what the tenant drew. Null on a row written before it. A failed action draws 0.
+  actionClass   String?
+  actorPersonId String?
+  creditsDrawn  Int?
   /// The model it fell back from, or the tier it escalated from.
   fallbackFrom  String?
   escalatedFrom String?
@@ -12916,6 +12926,11 @@ model AffiliateAttribution {
   activatedAt        DateTime
   recordedByPersonId String
   createdAt          DateTime @default(now())
+  /// Decision 175: REFERRAL (30% of subscription for 12 months, then 10%) or CLIENT_PARTNER
+  /// (25% of the net flow fee months 1-24, then 10% while agency of record; 30% when it onboards and supports).
+  track               PartnerTrack @default(REFERRAL)
+  onboardsAndSupports Boolean      @default(false)
+  agencyOfRecordUntil DateTime?
 
   @@index([affiliateId])
 }
@@ -13115,6 +13130,8 @@ enum CreditEntryKind {
   PURCHASE
   PACKAGE
   DRAW
+  /// Decision 175: the trial's 100 credits, granted once per tenant.
+  TRIAL
 }
 
 /// The prepaid credit balance, as entries: a purchase adds, an agent action draws.
@@ -13124,6 +13141,12 @@ model CreditLedgerEntry {
   kind            CreditEntryKind
   /// Positive for a purchase or package, negative for a draw, in cents.
   cents           Int
+  /// Decision 175: credits, the sold unit (positive for a package or the trial, negative for a draw). Null on an older cents-only row.
+  credits         Int?
+  /// STARTER, GROWTH or AGENCY for a package; the action class for a draw.
+  packageKey      String?
+  actionClass     String?
+  actorPersonId   String?
   /// The model that served the action a draw paid for.
   servingModel    String?
   skillKey        String?
@@ -13133,6 +13156,57 @@ model CreditLedgerEntry {
   createdAt       DateTime        @default(now())
 
   @@index([tenantCompanyId, createdAt])
+}
+
+enum FlowOrigin {
+  OWNED
+  ORIGINATED
+}
+
+enum PartnerTrack {
+  REFERRAL
+  CLIENT_PARTNER
+}
+
+/// Decision 175: a change of a line's flow origin, by a person, with the reason. Append-only.
+model FlowOriginChange {
+  id             String     @id @default(cuid())
+  sellContractId String
+  from           FlowOrigin
+  to             FlowOrigin
+  byPersonId     String
+  reason         String
+  at             DateTime   @default(now())
+
+  @@index([sellContractId, at])
+}
+
+/// Decision 175 (§13): an AI usage cap the Owner set, for one person or one role. No row: the default applies.
+model AiCapSetting {
+  id              String   @id @default(cuid())
+  tenantCompanyId String
+  /// One of personId or roleKey is set.
+  personId        String?
+  roleKey         String?
+  dailyCredits    Int
+  weeklyCredits   Int
+  setByPersonId   String
+  setAt           DateTime @default(now())
+
+  @@index([tenantCompanyId])
+}
+
+/// Decision 175 (§13): the Owner's one-tap lift of a person's cap for one day, ledgered.
+model AiCapLift {
+  id              String   @id @default(cuid())
+  tenantCompanyId String
+  personId        String
+  /// The tenant-local day the lift covers, YYYY-MM-DD.
+  day             String
+  byPersonId      String
+  at              DateTime @default(now())
+
+  @@unique([tenantCompanyId, personId, day])
 }
 
 /// A person's switch, per charge type: off by default, so no money moves until it is on.
