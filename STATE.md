@@ -6,6 +6,7 @@
 
 | In flight | Where | Gate |
 |---|---|---|
+| Billing module + Etyme's books (177): invoices, credit notes, dunning, month close, reconciliation; Plan & billing and Usage tabs | branch only | Full suite after the other release check; Pax's pass |
 | Item E: feature map (307 surfaces, 26 checked) + saved read-only checks + defect rule (172) | branch; `npm run verify` | Run after every deploy |
 | Home page in the prototype layout (162) | LIVE 1ca6c24 | Pax's visual pass |
 | Tenant pages: agency-first skins + AI edits on the firm's own key (164, 167) | branch only; docs/screens/agency-skins/ | Pax's visual pass, then deploy |

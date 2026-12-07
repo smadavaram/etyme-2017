@@ -11,6 +11,7 @@ import { formatDay } from '@/lib/format-date'
 import { SubscriptionsPanel } from './subscriptions-panel'
 import { UsagePanel } from './usage-panel'
 import { BillingSwitchesPanel } from './billing-panel'
+import { BooksPanel } from './books-panel'
 
 /**
  * The Superadmin screen (founder, 2026-11-11: "I should be able to
@@ -196,6 +197,7 @@ export default function SuperadminPage() {
 
       <UsagePanel />
       <BillingSwitchesPanel />
+      <BooksPanel />
 
       <PluginListPanel />
 

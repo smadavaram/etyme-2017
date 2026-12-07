@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext } from '@/lib/api-context'
 import { accessActor, recordRefusal, type AccessAction } from '@/lib/access-log'
 import { prisma } from '@/lib/db'
+import { hasPermission } from '@/lib/permissions'
 import { OWNER_ROLE } from '@/lib/owner-rules'
 import { monthBounds, monthOf } from '@/lib/usage/tenant-usage'
 import { readTenantUsage } from '@/lib/usage/tenant-usage-db'
@@ -32,6 +33,7 @@ export async function GET(request: NextRequest) {
     })
     return NextResponse.json({ error: { code: 'FORBIDDEN', message } }, { status: 403, headers: NO_STORE })
   }
+  if (!hasPermission(caller.permissions, 'settings.manage')) return refuse(NOT_OWNER, 'not the firm’s Owner')
   if (!companyId) return refuse(NOT_OWNER, 'no seat at a firm')
   if (asked && asked !== companyId) return refuse(NOT_YOURS, 'another firm was named')
   const role = caller.context.roleId

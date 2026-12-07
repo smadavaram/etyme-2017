@@ -29,7 +29,7 @@ function Bar({ b, label }: { b: CapBar; label: string }) {
   )
 }
 
-export function BillingPanel({ b, onChange }: { b: BillingView; onChange: () => void }) {
+export function BillingPanel({ b, onChange, part }: { b: BillingView; onChange: () => void; part?: 'billing' | 'usage' }) {
   const [msg, setMsg] = useState<{ tone: 'ok' | 'error'; text: string; link?: string | null } | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
 
@@ -72,6 +72,7 @@ export function BillingPanel({ b, onChange }: { b: BillingView; onChange: () => 
         </div>
       </div>
 
+      {part !== 'usage' && (<>
       <div className="rounded-lg border border-etyme-rule bg-etyme-raised p-4" data-packages>
         <div className="text-[13px] font-medium">Buy a package · paid by link · no card kept · credits never expire</div>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -83,7 +84,9 @@ export function BillingPanel({ b, onChange }: { b: BillingView; onChange: () => 
         </div>
         {msg && <p role="status" data-credit-msg className={`mt-2 text-[13px] ${msg.tone === 'error' ? 'text-etyme-danger' : 'text-etyme-ink'}`}>{msg.text}{msg.link && <> <a className="underline" href={msg.link} target="_blank" rel="noreferrer">Pay now</a></>}</p>}
       </div>
+      </>)}
 
+      {part !== 'billing' && (<>
       <div className="overflow-x-auto rounded-lg border border-etyme-rule bg-etyme-raised" data-caps>
         <div className="flex flex-wrap items-center gap-3 px-4 py-2">
           <span className="text-[13px] font-medium">AI limits today · {b.caps.people.length}</span>
@@ -105,7 +108,9 @@ export function BillingPanel({ b, onChange }: { b: BillingView; onChange: () => 
           </table>
         )}
       </div>
+      </>)}
 
+      {part !== 'usage' && (<>
       {b.flowByRate.length > 0 && (
         <div className="overflow-x-auto rounded-lg border border-etyme-rule bg-etyme-raised">
           <div className="px-4 py-2 text-[13px] font-medium">Flow fees by split · {b.flowByRate.length}</div>
@@ -121,7 +126,9 @@ export function BillingPanel({ b, onChange }: { b: BillingView; onChange: () => 
           </table>
         </div>
       )}
+      </>)}
 
+      {part !== 'billing' && (<>
       {b.drawsThisMonth.byClass.length > 0 && (
         <div className="overflow-x-auto rounded-lg border border-etyme-rule bg-etyme-raised">
           <div className="px-4 py-2 text-[13px] font-medium">Draws by kind of action · {b.drawsThisMonth.byClass.length}</div>
@@ -144,6 +151,8 @@ export function BillingPanel({ b, onChange }: { b: BillingView; onChange: () => 
         </div>
       )}
 
+      </>)}
+      {part !== 'usage' && (<>
       <div className="overflow-x-auto rounded-lg border border-etyme-rule bg-etyme-raised">
         <div className="px-4 py-2 text-[13px] font-medium">Charges · {b.charges.length}</div>
         {b.charges.length === 0 ? <div className="px-4 pb-3 text-[13px] text-etyme-muted" data-no-charges>No charges yet</div> : (
@@ -162,6 +171,7 @@ export function BillingPanel({ b, onChange }: { b: BillingView; onChange: () => 
           </table>
         )}
       </div>
+      </>)}
     </section>
   )
 }
