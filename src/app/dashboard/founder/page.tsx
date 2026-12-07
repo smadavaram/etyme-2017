@@ -78,6 +78,7 @@ export default function FounderWorkbookPage() {
     <div className="mx-auto max-w-6xl">
       <PageHead eyebrow="Founder course" title={FOUNDER_COURSE.title} subtitle={FOUNDER_COURSE.line}
         actions={<div className="flex flex-wrap gap-3 text-[13px]">
+          <a className="underline" href="/learnai#founder-course" data-founder-lessons>Read the lessons</a>
           <a className="underline" href="/api/founder?export=1">Download my workbook</a>
           {!view.skippedAt && <button type="button" className="underline text-etyme-muted" onClick={() => send('skip', { act: 'skip' })}>Skip for now</button>}
         </div>} />

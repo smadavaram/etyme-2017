@@ -36,7 +36,7 @@ export default async function CredentialPage({ params }: { params: Promise<{ ten
       <div className="learn-card" style={{ minHeight: 0 }}>
       <p className="text-lg">{v.courseTitle}{v.trackTitle ? ` — ${v.trackTitle}` : ''}</p>
       <p><strong>{v.learnerName}</strong> finished this course.</p>
-      <p className="mt-1 text-sm text-etyme-muted" data-completion-scope>{THREE_HOUR_LABEL} (Beginner and Intermediate), and {ADVANCED_LABEL}.</p>
+      {v.trackTitle !== 'Start Your AI Agency Tonight' && <p className="mt-1 text-sm text-etyme-muted" data-completion-scope>{THREE_HOUR_LABEL} (Beginner and Intermediate), and {ADVANCED_LABEL}.</p>}
       <dl className="mt-4 grid grid-cols-1 sm:grid-cols-[120px_1fr] gap-y-1 text-sm">
         <dt className="text-etyme-muted">Issued by</dt><dd className="mb-2 sm:mb-0">{v.issuer}</dd>
         <dt className="text-etyme-muted">Completed</dt><dd className="mb-2 sm:mb-0">{formatMonth(v.completedAt)}</dd>

@@ -8,12 +8,12 @@
  */
 import { describe, it, expect } from 'vitest'
 import { course, trackOf, lessonsOf } from '@/lib/training/courses/index'
-import type { Lesson, Track, TrackKey } from '@/lib/training/courses/types'
+import type { Lesson, Track, AiTrackKey } from '@/lib/training/courses/types'
 import { wordsOf } from '@/lib/training/courses/shape'
 
-const TRACKS: TrackKey[] = ['it-upgrade', 'entry', 'non-it', 'kids']
-const lessonsIn = (t: TrackKey): Lesson[] => lessonsOf(trackOf(t)!).map((s) => s.lesson)
-const byKey = (t: TrackKey, k: string): Lesson => {
+const TRACKS: AiTrackKey[] = ['it-upgrade', 'entry', 'non-it', 'kids']
+const lessonsIn = (t: AiTrackKey): Lesson[] => lessonsOf(trackOf(t)!).map((s) => s.lesson)
+const byKey = (t: AiTrackKey, k: string): Lesson => {
   const l = lessonsIn(t).find((x) => x.key === k)
   if (!l) throw new Error(`${t}: no lesson ${k}`)
   return l
@@ -77,7 +77,7 @@ describe('the lookup’s instruments: embeddings, precision, recall and top-k', 
   })
 
   it('the Entry Level and Non-IT lookup lessons carry the short version: embeddings, precision and recall with numbers that add up, and the top-k trade', () => {
-    for (const [t, k] of [['entry', 'entry-3-7-2'], ['non-it', 'nonit-3-7-2']] as [TrackKey, string][]) {
+    for (const [t, k] of [['entry', 'entry-3-7-2'], ['non-it', 'nonit-3-7-2']] as [AiTrackKey, string][]) {
       const x = byKey(t, k).example.text
       expect(x, t).toMatch(/embedding/)
       expect(x, t).toMatch(/list of numbers/)
@@ -94,7 +94,7 @@ describe('the lookup’s instruments: embeddings, precision, recall and top-k', 
   })
 
   it('the Entry Level and Non-IT lookup exercises are worked from numbers, and the right answer names recall', () => {
-    for (const [t, k] of [['entry', 'entry-3-7-2'], ['non-it', 'nonit-3-7-2']] as [TrackKey, string][]) {
+    for (const [t, k] of [['entry', 'entry-3-7-2'], ['non-it', 'nonit-3-7-2']] as [AiTrackKey, string][]) {
       const e = byKey(t, k).exercise
       expect(e.question, t).toMatch(/4 chunks/)
       expect(e.question, t).toMatch(/8 chunks/)
@@ -171,7 +171,7 @@ describe('what code checks do, and do not do, against prompt injection', () => {
   })
 
   it('every adult track shows an injection inside the allowed range passing every check, and says some risk always stays', () => {
-    const x = (k: string, t: TrackKey) => byKey(t, k).example.text
+    const x = (k: string, t: AiTrackKey) => byKey(t, k).example.text
     expect(x('it-3-9-5', 'it-upgrade')).toMatch(/an injection inside the allowed range/)
     expect(x('it-3-9-5', 'it-upgrade')).toMatch(/shape, allowed and values all pass, so the order goes through/)
     expect(x('it-3-9-5', 'it-upgrade')).toMatch(/checks govern tool calls and their values, never the words of a reply/)
@@ -198,7 +198,7 @@ describe('what code checks do, and do not do, against prompt injection', () => {
   })
 
   it('every track’s injection exercise is a new case inside the limits, where the checks pass', () => {
-    for (const [t, k] of [['it-upgrade', 'it-3-9-5'], ['entry', 'entry-3-9-5'], ['non-it', 'nonit-3-9-5'], ['kids', 'kids-3-9-5']] as [TrackKey, string][]) {
+    for (const [t, k] of [['it-upgrade', 'it-3-9-5'], ['entry', 'entry-3-9-5'], ['non-it', 'nonit-3-9-5'], ['kids', 'kids-3-9-5']] as [AiTrackKey, string][]) {
       const e = byKey(t, k).exercise
       expect(e.question, t).toMatch(/every check passes|No rule stops/i)
       expect(e.choices[e.correctIndex], t).not.toMatch(/stops? it/)
@@ -208,7 +208,7 @@ describe('what code checks do, and do not do, against prompt injection', () => {
 
 describe('an agent acts with the permissions of the person it acts for', () => {
   const RULE = /acts only with the permissions of the person it acts for|may do only what the person it helps may do/
-  const PLACE: Record<TrackKey, string> = { 'it-upgrade': 'it-2-5-3', entry: 'entry-2-5-3', 'non-it': 'nonit-2-5-3', kids: 'kids-2-5-3' }
+  const PLACE: Record<AiTrackKey, string> = { 'it-upgrade': 'it-2-5-3', entry: 'entry-2-5-3', 'non-it': 'nonit-2-5-3', kids: 'kids-2-5-3' }
 
   it('every track says an agent acts only with the permissions of the person it acts for', () => {
     for (const t of TRACKS) expect(byKey(t, PLACE[t]).example.text, t).toMatch(RULE)

@@ -8,7 +8,7 @@ import { course, trackOf, lessonsOf } from '@/lib/training/courses/index'
 import { wrapKey } from '@/lib/training/courses/structure'
 import { VISUALS, PRIORITY_VISUALS } from '@/lib/training/courses/visuals'
 import { lookOf, chapterDone, finishesChapter, chapterDoneSays, projectBrief } from '@/lib/training/courses/lesson-ui'
-import type { TrackKey } from '@/lib/training/courses/types'
+import type { TrackKey, AiTrackKey } from '@/lib/training/courses/types'
 import { LessonShell } from '@/app/learn/_components/lesson-shell'
 import { Flowchart } from '@/app/learn/_components/flowchart'
 
@@ -47,7 +47,7 @@ describe('item 9: diagrams in full contrast, with arrows and a real Replay butto
   it('a track that teaches tool, skill or neither has that picture, and the Kids track, which does not teach it, has none', () => {
     for (const t of tracks) {
       const teaches = lessonsOf(t).some((s) => /needs? neither/i.test(`${s.lesson.intro} ${s.lesson.example.text}`))
-      const has = Object.values(VISUALS).some((c) => c.title === 'Tool, skill, or neither') && !!PRIORITY_VISUALS['tool, skill or neither'][t.key]
+      const has = Object.values(VISUALS).some((c) => c.title === 'Tool, skill, or neither') && !!PRIORITY_VISUALS['tool, skill or neither'][t.key as AiTrackKey]
       expect(has, t.key).toBe(teaches)
     }
   })

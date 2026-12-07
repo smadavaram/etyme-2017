@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext } from '@/lib/api-context'
+import { emit } from '@/lib/events'
 import { prisma } from '@/lib/db'
 import { learnTenant } from '@/lib/training/learn-read'
 import { saveProgress, ensureCourse } from '@/lib/training/learn-db'
@@ -68,5 +69,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!lessonKey && !tick && !merge) return NextResponse.json({ error: { code: 'VALIDATION', message: 'Send the lesson finished or the item ticked.' } }, { status: 422 })
   const r = await saveProgress({ tenantId: t.id, tenantName: t.name, trackKey: String(body.track ?? ''), personId: caller.person.id, personName: caller.person.name, move: { lessonKey, part, tick, merge } })
   if (!r.ok) return NextResponse.json({ error: { code: 'NO_TRACK', message: r.message } }, { status: 404 })
+  // Signed in, every move is logged on the record (Sharath, 2026-12-07: "if logged in, it will save history and log").
+  await emit({ type: 'learn.progress_saved', companyId: t.id, subjectType: 'Enrollment', subjectId: r.enrollmentId, actorPersonId: caller.person.id,
+    payload: { track: String(body.track ?? ''), lessonKey: lessonKey ?? null, part: part ?? null, tick: tick ?? null, kept: merge ? merge.done.length : 0 } })
   return NextResponse.json({ data: { progress: r.progress, complete: r.complete } })
 }

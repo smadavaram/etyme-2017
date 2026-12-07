@@ -18,7 +18,7 @@ export async function ensureCourse(tenantId: string, trackKey: string) {
   const found = await prisma.course.findFirst({ where: { companyId: tenantId, slug }, select: { id: true, title: true } })
   if (found) return found
   return prisma.course.create({
-    data: { companyId: tenantId, slug, trackKey, title: `${course().title} — ${track.title}`, category: 'AI_UPSKILLING', isPublic: false },
+    data: { companyId: tenantId, slug, trackKey, title: track.key === 'founder' ? track.title : `${course().title} — ${track.title}`, category: 'AI_UPSKILLING', isPublic: false },
     select: { id: true, title: true },
   })
 }

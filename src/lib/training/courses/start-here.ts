@@ -1,4 +1,4 @@
-import type { TrackKey } from './types'
+import type { AiTrackKey } from './types'
 
 /**
  * Pure. "Start here", the page that opens lesson 1 of every track (Sharath,
@@ -24,7 +24,7 @@ export interface StartHere {
   job: { title: string; jobFrom: string; steps: string[]; yesStep: number | null; now: string; end: string }
 }
 
-export const START_HERE: Record<TrackKey, StartHere> = {
+export const START_HERE: Record<AiTrackKey, StartHere> = {
   'it-upgrade': {
     lead: 'Every lesson happens at one small grocery. Here is how it runs, and the kind of job you will hand to an agent.',
     suppliers: { title: 'Suppliers', items: ['The dairy', 'The bakery, shut on Sundays'] },

@@ -88,3 +88,22 @@ Enrollments completed before this rule stay completed: nothing earned is taken b
 | Smoke | every page 200; the 5 doors never built 404; inbound email 404 |
 | Retest, twice, 1440 + 390, signed out | /learnai public, no "no sign-in" · course page public, "AI from Zero in 3 Hours · levels 1–2 · about 2 h 50 min" + "Advanced: after the 3 hours · about 1 h 51 min", 56 lesson lengths · lesson URL → `/login?next=/learn/…` · home page hero and LearnAI headline unchanged — all pass |
 | New table read | No signed-out route reads ProjectSubmission (every reader needs a seat); the build's additive schema sync succeeded. A signed-in read is still owed. |
+
+## Amendment — /learnai is the course directory; free courses open signed out (2026-12-07)
+
+Sharath, relayed by the coordinator:
+
+> "this should be directory page" (on https://www.etyme.com/learnai) · "we built a prototype already"
+> "If user is logged into etyme -> transition them to learnAI with permission."
+> "if not login positive, a free course will continue to be accessible. But if logged in, it will save history and log."
+
+| Rule | Now |
+|---|---|
+| /learnai | A course directory in the approved "LearnAI Marketplace" prototype's layout: search, audience chips, the free flagship (AI from Zero, its 4 paths, levels 1–2 times), the shelf (Start Your AI Agency Tonight), the trust band. Real courses only: no example trainings, creators, ratings, learner counts or creator section |
+| Signed out, free course | Lessons, recaps and project briefs open and work; nothing is saved on any record (this tab only); a bar says "You're not signed in, so your progress isn't saved. Sign in to keep it.", returning to the same lesson |
+| Signed in | Every move saved on her record and logged (`learn.progress_saved`) |
+| Signed-in Etyme user arriving | One card, once: "Continue to LearnAI as <name> (<email>)?" — Continue writes `learnai.consent_given` once and opens the course on the same session (no second sign-in, decision 137); Not now writes nothing |
+| Still sign-in only | Submitting a project ("Sign in to submit your project", back to it), grading, the completion page, reviews |
+| Lessons done before signing in | Offered once: "Keep the N lessons you just did?" — written only on her yes |
+
+Supersedes the 2026-12-06 rule "lessons need sign-in".

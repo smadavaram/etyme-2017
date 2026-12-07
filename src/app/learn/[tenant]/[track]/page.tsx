@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { trackOf, lessonsOf, VERSION } from '@/lib/training/courses/index'
 import { FIRST_LEVEL_HEADING, HIGHER_LEVELS_HEADING, HIGHER_GOOD_AT } from '@/lib/training/courses/outcomes'
 import { OPENING_CARDS, NOT_LIVE_YET, trackIsOpen } from '@/lib/training/courses/opening'
+import { FOUNDER_TRACK } from '@/lib/training/courses/founder'
 import { cookies } from 'next/headers'
 import { LEARNER_COOKIE, freePlaces } from '@/lib/public-site/course-door'
 import { learnerFrom, learnersSoFar } from '@/lib/public-site/course-door-read'
@@ -17,6 +18,8 @@ export const dynamic = 'force-dynamic'
 /** A track's own page: what you will be good at, and the first lesson. */
 export default async function TrackPage({ params }: { params: Promise<{ tenant: string; track: string }> }) {
   const { tenant, track } = await params
+  // The founder course (decision 171): its own header, no AI outcomes, no email door; lessons need sign-in.
+  if (track === FOUNDER_TRACK.key) return <FounderCoursePage tenant={tenant} />
   const card = OPENING_CARDS.find((c) => c.track === track)
   if (!card) notFound()
   const t = trackIsOpen(track) ? trackOf(track) : null
@@ -47,6 +50,28 @@ export default async function TrackPage({ params }: { params: Promise<{ tenant: 
         <div data-grid-cta="" className={CTA_ROW} data-furniture="start">
           <StartTrack tenant={tenant} track={t.key} lessonKeys={lessons.map((l) => l.lesson.key)} holder={holder}
             placesLeft={places.left} kid={t.key === 'kids'} />
+        </div>
+      )}
+      <Curriculum tenant={tenant} track={t} />
+    </section>
+  )
+}
+
+/** The founder course's public page: what you will be good at, the whole course with lengths, and sign in to start. */
+function FounderCoursePage({ tenant }: { tenant: string }) {
+  const t = FOUNDER_TRACK
+  const first = lessonsOf(t)[0]
+  return (
+    <section data-track-page={t.key} data-founder-course>
+      <p className="text-sm tabular-nums text-etyme-muted" data-furniture="version">{VERSION}</p>
+      <h1 data-grid-heading="" className={`${TYPE.heading} mt-1 mb-2`} style={SERIF}>{t.title}</h1>
+      <p className="text-etyme-muted">Free. A workbook in one sitting; your agency portal set up the same night.</p>
+      <h2 className="text-lg font-semibold mt-4 mb-2" data-furniture="good-at">{FIRST_LEVEL_HEADING}</h2>
+      <ul className="list-disc pl-5 space-y-1">{t.goodAt.map((g) => <li key={g}>{g}</li>)}</ul>
+      {first && (
+        <div data-grid-cta="" className={CTA_ROW} data-furniture="start">
+          <a className="btn-primary inline-flex items-center" href={`/learn/${tenant}/${t.key}/${first.lesson.key}`}>Sign in and start</a>
+          <a className="underline" href="/dashboard/founder">Open your workbook</a>
         </div>
       )}
       <Curriculum tenant={tenant} track={t} />

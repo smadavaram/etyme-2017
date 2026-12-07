@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 const here = dirname(fileURLToPath(import.meta.url))
 const pass = process.argv.slice(2)
 let failed = 0
-for (const c of ['health', 'home', 'pricing', 'learnai', 'tenant-site']) {
+for (const c of ['health', 'home', 'pricing', 'learnai', 'founder-course', 'tenant-site', 'tenant-hosts']) {
   const out = spawnSync(process.execPath, [join(here, `${c}.mjs`), ...pass], { stdio: 'inherit', env: process.env })
   if (out.status !== 0) failed++
 }

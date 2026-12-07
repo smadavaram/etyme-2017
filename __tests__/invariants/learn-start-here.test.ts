@@ -10,15 +10,16 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { course, lessonsOf } from '@/lib/training/courses/index'
+import { course, lessonsOf, trackOf } from '@/lib/training/courses/index'
 import { LessonShell } from '@/app/learn/_components/lesson-shell'
 import { START_HERE, AI_TIMELINE } from '@/lib/training/courses/start-here'
 import { namedCompanies } from '@/lib/positioning'
-import type { Track } from '@/lib/training/courses/types'
+import type { AiTrackKey, Track } from '@/lib/training/courses/types'
 
 const render = (track: Track, key: string) =>
   renderToStaticMarkup(createElement(LessonShell, { tenant: 't', firm: 'Firm', version: 'v', track, lessonKey: key, video: null }))
 const tracks = course().tracks
+const viewOf = (t: Track) => START_HERE[t.key as AiTrackKey]
 const lessons = (t: Track) => lessonsOf(t).map((x) => x.lesson)
 const said = (t: Track) => JSON.stringify(lessons(t)).toLowerCase()
 const bare = (name: string) => name.replace(/^The /, '').split(',')[0].toLowerCase()
@@ -35,11 +36,16 @@ describe('lesson 1 of every track opens on Start here', () => {
       expect(render(t, second.key)).not.toContain('data-start-here')
     })
   }
+
+  it('the founder course, a course of its own, opens its first lesson without Maple Mart', () => {
+    const founder = trackOf('founder')!
+    expect(render(founder, lessons(founder)[0].key)).not.toContain('data-start-here')
+  })
 })
 
 describe('the shop picture holds only what the track’s own lessons already say', () => {
   for (const t of tracks) {
-    const v = START_HERE[t.key]
+    const v = viewOf(t)
     it(`in ${t.title}, every person, place, paper and supplier on the picture is in the lessons`, () => {
       const text = said(t)
       for (const b of v.shop.bits) expect(text, b.name).toContain(bare(b.name))
@@ -51,7 +57,7 @@ describe('the shop picture holds only what the track’s own lessons already say
 
 describe('the one job on Start here is the agent job lesson 6 teaches, word for word', () => {
   for (const t of tracks) {
-    const job = START_HERE[t.key].job
+    const job = viewOf(t).job
     it(`in ${t.title}, each step is a line of the lesson that brings in the word agent`, () => {
       const from = lessons(t).find((l) => l.key === job.jobFrom)!
       expect(from, job.jobFrom).toBeDefined()
@@ -63,7 +69,7 @@ describe('the one job on Start here is the agent job lesson 6 teaches, word for 
 
   it('where a step needs Milo’s yes, that is the step drawn as the yes, and it says so in its own words', () => {
     for (const t of tracks) {
-      const job = START_HERE[t.key].job
+      const job = viewOf(t).job
       if (job.yesStep === null) continue
       expect(job.steps[job.yesStep], t.key).toMatch(/Milo says yes/)
     }

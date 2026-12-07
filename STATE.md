@@ -14,7 +14,9 @@
 | Pricing, the complete flow (169): seats, 2% + 2%, credits, pay by link, affiliates | branch only; docs/screens/pricing-169/ | The owner's payment key, a person's yes per charge type, Pax's visual pass |
 | Business course from one video (queued) | docs/learnai/video-sources.md | After AI from Zero is complete; needs the transcript |
 | Three doors (170): agency teams, vendor portal, resume portal | branch; docs/screens/three-doors/ | Pax's visual pass |
-| Founder course engine + /get-started doors (171) | branch only | Pax visual pass; lesson list for Pax |
+| Founder course: engine, doors and the 22 lessons (171) | branch only | Pax visual pass; the 3/1 vs 2/2 flow split needs a ruling (169) |
+| Tenant address fallback fix (174) | branch | Cut + release check, Pax deploy word, gate 5 |
+| /learnai course directory + free lessons signed out + Etyme consent card (168 amendment) | branch | release check on the cut, then Pax |
 | About page with the mission (165) | prototype: claude.ai/artifact/Npuxf5umAH4rkAeCSGgv3e | Sharath's yes, then build |
 
 | Waiting on a person | Who |

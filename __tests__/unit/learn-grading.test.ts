@@ -17,10 +17,10 @@ const allDone = { done: keysOf(nonit), ticks: {}, parts: {} }
 const good = 'Every morning I check the fridge readings and write them down for the manager.'
 const answersFor = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [String(i), good]))
 
-describe('decision 168: a lesson needs sign-in, the course page does not', () => {
-  it('a lesson, project or completion page sends a signed-out learner to sign in and back to it', () => {
+describe('decision 168, amended 2026-12-07: a free lesson opens signed out; the completion needs sign-in', () => {
+  it('only the completion page sends a signed-out learner to sign in and back to it', () => {
     const page = src('src/app/learn/[tenant]/[track]/[lesson]/page.tsx')
-    expect(page).toMatch(/if \(!\(await getSessionEmail\(\)\)\) redirect\(lessonSignInHref\(/)
+    expect(page).toMatch(/if \(step\.kind === 'complete' && !\(await getSessionEmail\(\)\)\) redirect\(lessonSignInHref\(/)
     expect(learnReturnPath('/learn/tapin/non-it/nonit-1-1-2')).toBe('/learn/tapin/non-it/nonit-1-1-2')
   })
   it('the track’s course page asks for no sign-in', () => {
@@ -28,7 +28,7 @@ describe('decision 168: a lesson needs sign-in, the course page does not', () =>
   })
 })
 
-describe('decision 168: browser progress merges on first sign-in', () => {
+describe('decision 168: lessons done signed out join her record on her yes', () => {
   it('lessons done in the browser join her record, unknown keys are dropped, and nothing she had is lost', () => {
     const keys = keysOf(nonit)
     const server = { done: [keys[0]], ticks: {}, parts: {} }
