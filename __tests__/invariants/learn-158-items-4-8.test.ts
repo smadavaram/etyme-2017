@@ -43,10 +43,10 @@ describe('item 4: every button and choice says what happened', () => {
     }
   })
 
-  it('Run reads Run, then Checking while it checks, then Checked, each with its own icon', () => {
+  it('Run reads Run, then Checking while it checks, then Run again, each with its own icon', () => {
     expect(RUN_LABEL.idle.word).toBe('Run')
     expect(RUN_LABEL.busy.word).toBe('Checking')
-    expect(RUN_LABEL.done.word).toBe('Checked')
+    expect(RUN_LABEL.done.word).toBe('Run again')
     expect(new Set(Object.values(RUN_LABEL).map((r) => r.icon)).size).toBe(3)
   })
 

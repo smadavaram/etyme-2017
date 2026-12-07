@@ -107,7 +107,7 @@ describe('item 16: wrong answers explain the learner\'s own error and say try ag
     const r = evaluateTryIt(l, 'An agent does steps')
     expect(r.passed).toBe(false)
     expect(r.lines.find((x) => !x.ok)!.mine).toBe('Your text has 4 words; it needs at least 6.')
-    expect(r.output).toContain('Change it and press Run again.')
+    expect(r.output).toContain('Change your answer and press Run again.')
   })
   it('a missing word is named, with the note that a word of the same meaning also passes', () => {
     const r = evaluateTryIt(l, 'An agent is a very nice friendly helper')

@@ -97,6 +97,7 @@ export function missedIn(r: TryRule, input: string): string {
     case 'isQuestion': return 'Your text reads as a statement. Ask it as a question, or end it with a question mark.'
     case 'contains': return wordLike(r.value) ? `Your text does not use "${r.value.trim()}" or a word that means the same.` : `Your text does not have "${r.value}" in it, written just like that.`
     case 'containsAny': {
+      if (r.missed) return r.missed
       if (r.values.every((v) => /^\d+$/.test(v.trim()))) return 'Your text has no number in it.'
       const shown = r.values.filter((v) => v.trim()).slice(0, 5)
       return `Your text uses none of ${quoteList(shown)}${r.values.length > shown.length ? ' (or the other words this check knows)' : ''}, and no word that means the same.`
@@ -109,7 +110,7 @@ export function missedIn(r: TryRule, input: string): string {
 }
 
 /** The cue under a failed run. */
-export const TRY_AGAIN = 'Change it and press Run again.'
+export const TRY_AGAIN = 'Change your answer and press Run again.'
 /** The cue under a wrong exercise pick. */
 export const PICK_AGAIN = 'Try another answer.'
 
@@ -124,7 +125,7 @@ export function evaluateTryIt(lesson: Pick<Lesson, 'tryIt'>, input: string): Try
     return ok ? { ok, text: r.says } : { ok, text: r.says, mine: missedIn(r, input) }
   })
   const passed = lines.every((l) => l.ok)
-  return { passed, lines, output: passed ? lesson.tryIt.expected : `Not yet. Read the lines below. ${TRY_AGAIN}` }
+  return { passed, lines, output: passed ? lesson.tryIt.expected : `Not yet. Fix what is marked ✗ below. ${TRY_AGAIN}` }
 }
 
 /**

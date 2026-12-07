@@ -23,10 +23,12 @@ export type RunState = 'idle' | 'busy' | 'done'
 export const RUN_LABEL: Record<RunState, { icon: string; word: string }> = {
   idle: { icon: '▶', word: 'Run' },
   busy: { icon: '…', word: 'Checking' },
-  done: { icon: '✓', word: 'Checked' },
+  done: { icon: '↻', word: 'Run again' },
 }
 /** What the result area says before the first Run: a plain line, never an empty tinted box. */
 export const TRY_IT_WAITING = 'Your result shows here after you press Run.'
+/** Over the result lines: each line is a check on her answer, marked ✓ or ✗, never a verdict that contradicts itself. */
+export const TRY_CHECKS = 'What we check in your answer:'
 
 /** One chapter in the sidebar: its pages, one recap, and whether it starts open. */
 export interface SideChapter { key: string; title: string; open: boolean; lessons: { key: string; title: string }[]; recap: string }

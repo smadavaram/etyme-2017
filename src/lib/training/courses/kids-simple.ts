@@ -147,10 +147,10 @@ export const KIDS_SIMPLE: Level = {
               '  The model made the number up. Grown-ups call that a hallucination. Count first, then trust.',
           },
           tryIt: {
-            prompt: 'Finish the sentence. Say what a model learned from.',
+            prompt: 'Fill in the rest of the sentence. Before you ever typed a word to it, what did the model learn from?',
             starter: 'A model learned from ',
             rules: [
-              { kind: 'containsAny', values: ['text', 'writing', 'words', 'reading', 'books'], says: 'It names what the model learned from.' },
+              { kind: 'containsAny', values: ['text', 'writing', 'words', 'reading', 'books'], says: 'It names what the model learned from.', also: ['internet', 'web pages', 'websites', 'articles'], missed: 'The model has never been inside Maple Mart. Look at the lesson’s first lines: what did it read, long ago?' },
               { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. All a model has is its reading, never a visit to the shop.',

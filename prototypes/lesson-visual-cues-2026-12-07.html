@@ -1,0 +1,312 @@
+<title>Lesson with visual cues</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a lesson someone works through, one step at a time
+   IDEA a workbook page: the lesson on the left, "Your turn" tasks with tick boxes on the right, a bar that shows where you are
+   PICTURE the mechanism of this lesson: text it learned from -> the model <- Milo's prompt, with the stock sheet left outside
+   COLOUR Etyme brand kit, used boldly: canvas, ink borders and hard shadows, violet for action, green for done, rust for watch out, red for wrong
+   TYPE serif title (Iowan, Palatino, Georgia) + Inter heavy for labels + Plex Mono for paper
+   LAYOUT laptop: lesson 1fr | sticky Your turn 400px, bar at the bottom; phone: lesson, then Your turn, bar stays */
+:root{color-scheme:light;--canvas:#F0EEE6;--surface:#FBFAF7;--raised:#FFFFFF;--sunk:#E7E4DA;--ink:#1F1E1D;--muted:#6B6862;--rule:#E3DFD5;--violet:#5228FF;--violet-t:#4421D6;--wash:#EDE9FF;--att:#C0622E;--att-wash:#F8EDE6;--ok:#4F6F52;--ok-wash:#E9F2E9;--bad:#B83A3A;--bad-wash:#F9E7E7;--serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--hard:4px 4px 0 var(--ink)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+.gut{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+a{color:var(--violet-t)}
+button{font:inherit;color:inherit}
+.top{background:var(--ink);color:#fff;display:flex;align-items:center;gap:16px;min-height:56px;flex-wrap:wrap;padding-block:8px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logo i{font-style:normal;color:#00C800}
+.top .course{color:#CFCBC2;font-size:14px}
+.top .sp{flex:1}
+.chap-btn{background:transparent;border:1.5px solid #fff;color:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;min-height:40px;cursor:pointer}
+.chap-btn:focus-visible,.run:focus-visible,.choice:focus-visible,.bar a:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.chapters{background:var(--raised);border-bottom:2px solid var(--ink);padding-block:14px}
+.chapters ol{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-width:560px}
+.chapters li{display:flex;gap:10px;align-items:center;font-size:15px}
+.note-line{font-size:13px;color:var(--muted);padding-block:10px 0}
+.wrap{display:grid;gap:28px;padding-block:18px 40px;max-width:1320px;margin:0 auto}
+@media(min-width:1000px){.wrap{grid-template-columns:minmax(0,1fr) 410px;align-items:start}}
+.crumb{font-size:14px;color:var(--muted);margin:0}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(28px,3.4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:6px 0 16px}
+h2{font-size:18px;font-weight:800;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+.num{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;font-weight:800}
+p{margin:0 0 12px;max-width:68ch}
+.pic{container-type:inline-size;background:var(--raised);border:2px solid var(--ink);border-radius:12px;box-shadow:var(--hard);padding:16px;margin:0}
+.pic figcaption{font-weight:800;font-size:15px;margin-bottom:12px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr) 64px minmax(0,1.15fr);align-items:center;gap:6px}
+.node{border:2px solid var(--ink);border-radius:10px;padding:12px;background:var(--surface);display:flex;flex-direction:column;gap:6px;min-height:150px;justify-content:center}
+.node.model{background:var(--ink);color:#fff;text-align:center}
+.node.model b{font-size:22px;font-family:var(--serif)}
+.tag{align-self:flex-start;font-size:12px;font-weight:700;background:var(--sunk);color:var(--ink);border-radius:999px;padding:2px 10px}
+.node.model .tag{align-self:center;background:#fff}
+.node small{color:var(--muted);font-size:13px}
+.node.model small{color:#CFCBC2}
+.arr{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;text-align:center;color:var(--ink)}
+.arr svg{width:44px;height:20px}
+.pages{width:64px;height:48px}
+.bubble{background:var(--wash);border:1.5px solid var(--violet);border-radius:12px 12px 12px 2px;padding:8px 10px;font-size:14px}
+.sheet{border:2px dashed var(--bad);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--bad-wash);display:flex;gap:8px;align-items:flex-start}
+.sheet b{display:block;font-family:var(--mono);font-size:13px}
+.answer-row{grid-column:3;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;text-align:center}
+.answer-row .ans{border:1.5px solid var(--ink);border-radius:10px;padding:6px 10px;background:var(--surface);font-size:14px}
+@container (max-width:620px){.flow{grid-template-columns:minmax(0,1fr)}.arr{flex-direction:row;justify-content:center;gap:10px;min-height:50px}.arr svg{transform:rotate(90deg);margin-inline:-8px}.answer-row{grid-column:1}.node{min-height:0}}
+.card{border:2px solid var(--ink);border-radius:12px;padding:14px 16px;margin:14px 0;display:flex;gap:12px;align-items:flex-start;box-shadow:var(--hard)}
+.card .ic{flex:none;width:32px;height:32px;border-radius:8px;display:grid;place-items:center}
+.card p{margin:0}
+.card .lab{display:block;font-weight:800;font-size:14px;margin-bottom:2px}
+.newword{background:var(--wash)}
+.newword .ic{background:var(--violet);color:#fff}
+.watch{background:var(--att-wash)}
+.watch .ic{background:var(--att);color:#fff}
+.ex{display:grid;gap:14px;background:var(--raised);border:2px solid var(--ink);border-radius:12px;box-shadow:var(--hard);padding:16px}
+@media(min-width:720px){.ex{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}}
+.msg{display:flex;flex-direction:column;gap:4px;max-width:92%;margin-bottom:10px}
+.msg .who{font-size:12px;font-weight:700;color:var(--muted)}
+.msg p{margin:0;padding:10px 12px;border-radius:14px;border:1.5px solid var(--ink);font-size:15px}
+.msg.me{margin-left:auto;align-items:flex-end}
+.msg.me p{background:var(--wash);border-color:var(--violet);border-radius:14px 14px 2px 14px}
+.msg.bot p{background:var(--surface);border-radius:14px 14px 14px 2px}
+.stamp{align-self:flex-start;transform:rotate(-4deg);border:2px solid var(--bad);color:var(--bad);font-weight:800;font-size:13px;padding:1px 8px;border-radius:6px;background:#fff}
+.paper{font-family:var(--mono);background:#FFFDF6;border:1.5px solid var(--ink);border-radius:4px;padding:12px;font-size:14px;box-shadow:2px 2px 0 var(--rule)}
+.paper .ph{font-weight:600;border-bottom:1px dashed var(--ink);padding-bottom:6px;margin-bottom:8px}
+.paper .row{display:flex;justify-content:space-between;gap:10px}
+.paper mark{background:var(--ok-wash);color:var(--ok);font-weight:600;padding:0 4px}
+.verdict{grid-column:1/-1;margin:0;display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.verdict svg{flex:none;color:var(--bad)}
+.turn{background:var(--raised);border:2px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);overflow:hidden}
+@media(min-width:1000px){.turn{position:sticky;top:16px}}
+.turn-h{background:var(--violet);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.turn-h b{font-size:18px;font-weight:800}
+.turn-h span{font-size:14px;font-weight:600;background:#fff;color:var(--violet-t);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.tasks{list-style:none;margin:0;padding:6px 16px 16px}
+.task{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:14px 0;border-bottom:1.5px solid var(--rule)}
+.task:last-child{border-bottom:0}
+.box{width:26px;height:26px;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center;background:#fff;margin-top:2px}
+.task.done .box{background:var(--ok);border-color:var(--ok);color:#fff}
+.box svg{width:16px;height:16px;display:none}
+.task.done .box svg{display:block}
+.task-q{font-weight:700;margin:0 0 8px}
+.task-q small{display:block;font-weight:500;color:var(--muted);font-size:13px;margin-top:2px}
+textarea{width:100%;min-height:84px;resize:vertical;font:16px/1.4 Inter,system-ui,sans-serif;border:2px solid var(--ink);border-radius:8px;padding:10px;background:var(--surface)}
+textarea:focus-visible{outline:3px solid var(--violet);outline-offset:1px}
+.run{margin-top:8px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:2px solid var(--ink);border-radius:8px;background:var(--violet);color:#fff;font-weight:800;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.run:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.out{margin-top:12px;display:grid;gap:8px}
+.out:empty{display:none}
+.res{font-weight:700;display:flex;gap:8px;align-items:center}
+.res.no{color:var(--bad)}
+.res.yes{color:var(--ok)}
+.checks-h{font-size:13px;color:var(--muted);margin:2px 0 0}
+.chk{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;border-radius:8px;padding:8px 10px;font-size:15px}
+.chk.y{background:var(--ok-wash)}
+.chk.n{background:var(--bad-wash)}
+.dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.chk.y .dot{background:var(--ok)}
+.chk.n .dot{background:var(--bad)}
+.dot svg{width:13px;height:13px}
+.chk .hint{display:block;color:var(--ink);font-size:14px;margin-top:4px}
+.chk .hint a{font-weight:600}
+.choices{display:grid;gap:8px}
+.choice{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:2px solid var(--ink);border-radius:8px;padding:10px 12px;background:var(--surface);cursor:pointer;min-height:46px;font-size:15px}
+.choice:hover{background:var(--wash)}
+.choice .rad{flex:none;width:18px;height:18px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center}
+.choice[data-s=right]{background:var(--ok-wash);border-color:var(--ok)}
+.choice[data-s=right] .rad{background:var(--ok);border-color:var(--ok)}
+.choice[data-s=wrong]{background:var(--bad-wash);border-color:var(--bad)}
+.choice[data-s=wrong] .rad{background:var(--bad);border-color:var(--bad)}
+.why{margin:8px 0 0;font-size:14px;font-weight:600}
+.why.y{color:var(--ok)}
+.why.n{color:var(--bad)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--raised);border-top:2px solid var(--ink);display:flex;align-items:center;gap:12px;padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.bar a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:var(--ink);white-space:nowrap}
+.bar .mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.dots{display:flex;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+.dots i.d{background:var(--ok);border-color:var(--ok)}
+.dots i.c{background:var(--violet);border-color:var(--violet);width:28px;border-radius:999px}
+.bar small{font-size:12px;color:var(--muted)}
+.next{border:2px solid var(--ink);border-radius:8px;padding:0 16px;background:#fff}
+.next.go{background:var(--violet);color:#fff!important;box-shadow:3px 3px 0 var(--ink)}
+@media(max-width:560px){.bar .lbl{display:none}.top .course{display:none}}
+</style>
+
+<header class="top gut">
+  <span class="logo">et<i>y</i>me</span>
+  <span class="course">Learn AI · IT — Upgrade · Simple</span>
+  <span class="sp"></span>
+  <button class="chap-btn" id="chap-btn" aria-expanded="false" aria-controls="chapters">Chapters</button>
+</header>
+<nav class="chapters gut" id="chapters" hidden aria-label="Chapter 1">
+  <ol>
+    <li><span class="dot" style="background:var(--ok)"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.4"/></svg></span>A chat that only answers</li>
+    <li><span class="dot" style="background:var(--ok)"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.4"/></svg></span>The prompt: what Milo sends</li>
+    <li><b>▸ The model: where the words come from</b></li>
+    <li>The reply: an answer, or a request to run something</li>
+    <li>Steps written in advance: a routine step</li>
+    <li>An agent: a helper that does the steps</li>
+  </ol>
+</nav>
+<p class="note-line gut">Prototype of the live lesson. The box holds the answer from your screenshot, so you see what a wrong answer gets.</p>
+
+<div class="wrap gut">
+  <main>
+    <p class="crumb">Chapter 1 of 9 · From answering to doing · Lesson 3 of 6</p>
+    <h1>The model: where the words come from</h1>
+
+    <figure class="pic" id="picture">
+      <figcaption>Where the model’s words come from</figcaption>
+      <div class="flow">
+        <div class="node">
+          <span class="tag">Long before</span>
+          <svg class="pages" viewBox="0 0 64 48" aria-hidden="true"><rect x="14" y="4" width="34" height="40" rx="3" fill="#E7E4DA" stroke="#1F1E1D" stroke-width="2"/><rect x="8" y="8" width="34" height="38" rx="3" fill="#fff" stroke="#1F1E1D" stroke-width="2"/><path d="M14 18h22M14 24h22M14 30h16M14 36h20" stroke="#1F1E1D" stroke-width="2"/></svg>
+          <b>A great deal of text</b>
+          <small>Books, web pages, articles</small>
+        </div>
+        <div class="arr"><svg viewBox="0 0 44 20" aria-hidden="true"><path d="M2 10h36M30 3l9 7-9 7" fill="none" stroke="#1F1E1D" stroke-width="2.5"/></svg>It learned the patterns</div>
+        <div class="node model">
+          <span class="tag">Inside the chatbot</span>
+          <b>The model</b>
+          <small>Chooses likely next words, one by one</small>
+        </div>
+        <div class="arr rev"><svg viewBox="0 0 44 20" aria-hidden="true"><path d="M42 10H6M14 3l-9 7 9 7" fill="none" stroke="#1F1E1D" stroke-width="2.5"/></svg>Milo asks</div>
+        <div class="node">
+          <span class="tag">Today</span>
+          <div class="bubble">How many cartons of milk came on Tuesday?</div>
+          <div class="sheet"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="#B83A3A" stroke-width="2.4"/></svg><span><b>Maple Mart stock sheet</b>Not inside the model. It knows the sheet only if Milo puts it in the prompt.</span></div>
+        </div>
+        <div class="answer-row"><svg width="20" height="28" viewBox="0 0 20 28" aria-hidden="true"><path d="M10 2v20M3 15l7 9 7-9" fill="none" stroke="#1F1E1D" stroke-width="2.5"/></svg><span class="ans">An answer about milk in general</span></div>
+      </div>
+    </figure>
+
+    <h2><span class="num">1</span>Read</h2>
+    <p>Behind most chatbots sits a model. It writes an answer by choosing likely next words, one after another. It has never seen the shelves at Maple Mart. It knows only what it learned and what the prompt tells it.</p>
+    <div class="card newword">
+      <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 16 16"><path d="M3 2h8l2 2v10H3z" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M5.5 7h5M5.5 10h5" stroke="#fff" stroke-width="1.8"/></svg></span>
+      <p><span class="lab">New word: model</span>A program that learned the patterns of language from a great deal of text.</p>
+    </div>
+    <div class="card watch">
+      <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 16 16"><path d="M8 2l7 12H1z" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M8 6.5v3.5M8 11.6v.4" stroke="#fff" stroke-width="1.8"/></svg></span>
+      <p><span class="lab">Watch out: hallucination</span>When it does not know, it still writes a fluent answer in a confident voice, and it may make the answer up. A made-up answer like this is called a hallucination. So check any figure it gives against the stock sheet before you use it.</p>
+    </div>
+
+    <h2><span class="num">2</span>Example</h2>
+    <div class="ex">
+      <div>
+        <div class="msg me"><span class="who">Milo</span><p>How many cartons of milk came on Tuesday?</p></div>
+        <div class="msg bot"><span class="who">The model</span><p>“Twelve cartons of milk arrived on Tuesday.”</p><span class="stamp">Made up</span></div>
+      </div>
+      <div class="paper" aria-label="The delivery note">
+        <div class="ph">Delivery note · Tuesday</div>
+        <div class="row"><span>Milk</span><mark>8 cartons</mark></div>
+        <div class="row"><span>Eggs</span><span>6 trays</span></div>
+      </div>
+      <p class="verdict"><svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M5 5l6 6M11 5l-6 6" stroke="#fff" stroke-width="2"/></svg><span>It sounds sure. The delivery note says 8. The model made the number up. That is a hallucination. Check the note first.</span></p>
+    </div>
+  </main>
+
+  <aside class="turn" id="turn" aria-label="Your turn">
+    <div class="turn-h"><b>Your turn</b><span id="count">0 of 2 done</span></div>
+    <ol class="tasks">
+      <li class="task" id="t1">
+        <span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.4"/></svg></span>
+        <div>
+          <p class="task-q">Finish the sentence in the box. What did the model learn from, long before Milo asked it anything?<small>Write a whole sentence of five words or more.</small></p>
+          <label for="answer" class="checks-h">Your answer</label>
+          <textarea id="answer">A model learned from Inventory excel sheet</textarea>
+          <button class="run" id="run" type="button"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="#fff"/></svg><span id="run-word">Run</span></button>
+          <div class="out" id="out" aria-live="polite"></div>
+        </div>
+      </li>
+      <li class="task" id="t2">
+        <span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.4"/></svg></span>
+        <div>
+          <p class="task-q" id="q2">Quick check. The model says 12 cartons of milk came on Tuesday. The delivery note says 8. What is the model’s answer called?</p>
+          <div class="choices" role="group" aria-labelledby="q2" id="choices"></div>
+          <p class="why" id="why" aria-live="polite"></p>
+        </div>
+      </li>
+    </ol>
+  </aside>
+</div>
+
+<nav class="bar gut" aria-label="Lessons">
+  <a href="#" onclick="return false">← <span class="lbl">&nbsp;Previous</span></a>
+  <div class="mid"><div class="dots" aria-hidden="true"><i class="d"></i><i class="d"></i><i class="c" id="cur"></i><i></i><i></i><i></i></div><small>Lesson 3 of 6</small></div>
+  <a href="#" class="next" id="next" onclick="return false"><span class="lbl">Next&nbsp;</span>→</a>
+</nav>
+
+<script>
+{
+  const TICK = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.4"/></svg>';
+  const CROSS = '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="#fff" stroke-width="2.4"/></svg>';
+  const WORDS = ['text', 'writing', 'words', 'language', 'internet', 'books', 'web pages', 'websites', 'articles'];
+  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const done = { try: false, check: false };
+  const answer = document.getElementById('answer');
+  const out = document.getElementById('out');
+  const runWord = document.getElementById('run-word');
+
+  function refresh() {
+    const n = (done.try ? 1 : 0) + (done.check ? 1 : 0);
+    document.getElementById('count').textContent = n + ' of 2 done';
+    document.getElementById('t1').classList.toggle('done', done.try);
+    document.getElementById('t2').classList.toggle('done', done.check);
+    const next = document.getElementById('next');
+    next.classList.toggle('go', n === 2);
+    next.querySelector('.lbl').textContent = n === 2 ? 'Next lesson ' : 'Next ';
+    document.getElementById('cur').classList.toggle('d', n === 2);
+  }
+
+  function run() {
+    const t = answer.value.trim();
+    const named = WORDS.some((w) => t.toLowerCase().includes(w));
+    const long = t.split(/\s+/).filter(Boolean).length >= 5;
+    const lines = [
+      { ok: long, says: 'It has at least five words.', miss: 'Your text has fewer than five words.' },
+      { ok: named, says: 'It names what the model learned from.', miss: 'The model never saw Maple Mart’s stock sheet. It learned from something else, long before Milo asked. <a href="#picture">Look at the picture again</a>.' },
+    ];
+    const pass = lines.every((l) => l.ok);
+    out.innerHTML =
+      (pass
+        ? '<p class="res yes"><span class="dot" style="background:var(--ok)">' + TICK + '</span>Yes. A model learned from text, not from Milo’s shop.</p>'
+        : '<p class="res no"><span class="dot" style="background:var(--bad)">' + CROSS + '</span>Not yet. Fix what is marked ✗, then press Run again.</p>') +
+      '<p class="checks-h">What we check in your answer:</p>' +
+      lines.map((l) => '<div class="chk ' + (l.ok ? 'y' : 'n') + '"><span class="dot">' + (l.ok ? TICK : CROSS) + '</span><span>' + esc(l.says) + (l.ok ? '' : '<span class="hint">' + l.miss + '</span>') + '</span></div>').join('');
+    runWord.textContent = 'Run again';
+    if (pass) done.try = true;
+    refresh();
+  }
+  document.getElementById('run').addEventListener('click', run);
+  answer.addEventListener('input', () => { runWord.textContent = 'Run'; });
+
+  const CHOICES = ['A prompt', 'A hallucination', 'The stock sheet’s count'];
+  const RIGHT = 1;
+  const box = document.getElementById('choices');
+  box.innerHTML = CHOICES.map((c, i) => '<button type="button" class="choice" data-i="' + i + '"><span class="rad"></span>' + esc(c) + '</button>').join('');
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('.choice');
+    if (!b) return;
+    const i = Number(b.dataset.i);
+    box.querySelectorAll('.choice').forEach((x) => { x.dataset.s = ''; });
+    b.dataset.s = i === RIGHT ? 'right' : 'wrong';
+    const why = document.getElementById('why');
+    why.className = 'why ' + (i === RIGHT ? 'y' : 'n');
+    why.textContent = i === RIGHT
+      ? 'Right. That is a hallucination: the model made the number up and said it in a sure voice.'
+      : 'Not quite. Look at the example: the note says 8, and the model said 12. Try another answer.';
+    if (i === RIGHT) done.check = true;
+    refresh();
+  });
+
+  const cb = document.getElementById('chap-btn');
+  cb.addEventListener('click', () => {
+    const p = document.getElementById('chapters');
+    p.hidden = !p.hidden;
+    cb.setAttribute('aria-expanded', String(!p.hidden));
+  });
+
+  run();
+}
+</script>

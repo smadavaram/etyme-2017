@@ -140,10 +140,10 @@ export const IT_UPGRADE_SIMPLE: Level = {
               '  The model made the number up. That is a hallucination. Check the note first.',
           },
           tryIt: {
-            prompt: 'Finish the sentence: say what a model learned from.',
+            prompt: 'Finish the sentence in the box. What did the model learn from, long before Milo asked it anything?',
             starter: 'A model learned from ',
             rules: [
-              { kind: 'containsAny', values: ['text', 'writing', 'words', 'language'], says: 'It names what the model learned from.' },
+              { kind: 'containsAny', values: ['text', 'writing', 'words', 'language'], says: 'It names what the model learned from.', also: ['internet', 'books', 'web pages', 'websites', 'articles'], missed: 'The model never saw Maple Mart’s stock sheet. It learned from something else, long before Milo asked. Read the lesson’s first lines again.' },
               { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. A model learned from text, not from Milo’s shop.',

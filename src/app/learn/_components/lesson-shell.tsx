@@ -16,7 +16,7 @@ import { stepsOf, recapOf, termsBuiltIn, exampleView, recapKey, type Step } from
 import { VISUALS } from '@/lib/training/courses/visuals'
 import { HIGHER_LEVELS_HEADING, HIGHER_GOOD_AT } from '@/lib/training/courses/outcomes'
 import { Flowchart } from './flowchart'
-import { sidebarOf, choiceState, CHOICE_MARK, RUN_LABEL, TRY_IT_WAITING, drawingLines, lookOf, chapterDone, finishesChapter, chapterDoneSays, projectBrief, chapterLabel, lessonNumber, PROJECT_HONEST, type RunState } from '@/lib/training/courses/lesson-ui'
+import { sidebarOf, choiceState, CHOICE_MARK, RUN_LABEL, TRY_IT_WAITING, TRY_CHECKS, drawingLines, lookOf, chapterDone, finishesChapter, chapterDoneSays, projectBrief, chapterLabel, lessonNumber, PROJECT_HONEST, type RunState } from '@/lib/training/courses/lesson-ui'
 import type { LearnProgress } from '@/lib/training/learn-progress'
 
 type Props = { tenant: string; firm: string; version: string; track: Track; lessonKey: string; video?: LessonVideoView | null }
@@ -100,7 +100,7 @@ function Lesson({ lesson: l, label, Nav, onMove, done, parts, video, moment }: {
       <VideoSlot video={video} />
       <h2 className="text-lg font-semibold mt-6 mb-2">Example</h2>
       <Example example={l.example} />
-      <h2 className="text-lg font-semibold mt-6 mb-2">Try it Yourself</h2>
+      <h2 className="text-lg font-semibold mt-6 mb-2">Try it yourself</h2>
       <div className="learn-try">
         <p className="mb-2">{l.tryIt.prompt}</p>
         <textarea aria-label="Your text" value={input} onChange={(e) => { setInput(e.target.value); if (run === 'done') setRun('idle') }} />
@@ -112,7 +112,8 @@ function Lesson({ lesson: l, label, Nav, onMove, done, parts, video, moment }: {
           {result ? (
             <div className="learn-fade">
               <p className="font-semibold">{result.output}</p>
-              <ul className="mt-1 space-y-1">{result.lines.map((ln) => <li key={ln.text} className={ln.ok ? 'learn-ok' : 'learn-no'}><span aria-hidden="true">{ln.ok ? '✓ ' : '✗ '}</span>{ln.ok ? 'Yes: ' : 'Not yet: '}{ln.text}{ln.mine && <span className="block text-etyme-ink" data-mine>{ln.mine}</span>}</li>)}</ul>
+              <p className="mt-2 text-sm text-etyme-muted">{TRY_CHECKS}</p>
+              <ul className="mt-1 space-y-1">{result.lines.map((ln) => <li key={ln.text} className={ln.ok ? 'learn-ok' : 'learn-no'}><span aria-hidden="true">{ln.ok ? '✓ ' : '✗ '}</span><span className="sr-only">{ln.ok ? 'Done: ' : 'Missing: '}</span>{ln.text}{ln.mine && <span className="block text-etyme-ink" data-mine>{ln.mine}</span>}</li>)}</ul>
             </div>
           ) : <p className="text-etyme-muted">{run === 'busy' ? 'Checking your text.' : TRY_IT_WAITING}</p>}
         </div>

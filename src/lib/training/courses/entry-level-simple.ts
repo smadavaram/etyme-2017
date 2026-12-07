@@ -137,10 +137,10 @@ export const ENTRY_LEVEL_SIMPLE: Level = {
               '  The model made the name up. That is a hallucination. Check the shift list first.',
           },
           tryIt: {
-            prompt: 'Finish the sentence: say what a model learned from.',
+            prompt: 'Finish the sentence in the box. What did the model learn from, long before Nia asked it anything?',
             starter: 'A model learned from ',
             rules: [
-              { kind: 'containsAny', values: ['text', 'writing', 'words', 'language', 'reading'], says: 'It names what the model learned from.' },
+              { kind: 'containsAny', values: ['text', 'writing', 'words', 'language', 'reading'], says: 'It names what the model learned from.', also: ['internet', 'books', 'web pages', 'websites', 'articles'], missed: 'The model never saw the staff room at Maple Mart. It learned from something else, long before Nia asked. Read the lesson’s first lines again.' },
               { kind: 'minWords', value: 5, says: 'It has at least five words.' },
             ],
             expected: 'Yes. A model learned from text, not from the shop where Nia works.',
