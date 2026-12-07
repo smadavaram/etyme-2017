@@ -48,17 +48,17 @@ export default function PlanAndBillingPage() {
             {d.invoices.length === 0 ? <div className="px-4 pb-3 text-[13px] text-etyme-muted" data-no-invoices>No invoices yet</div> : (
               <table className="w-full text-[14px] tabular-nums" data-invoices>
                 <thead><tr className="border-t border-etyme-rule text-left text-[12px] text-etyme-muted">
-                  <th className="px-4 py-2 font-medium">Invoice</th><th className="px-4 py-2 font-medium">Due</th>
+                  <th className="px-4 py-2 font-medium">Invoice</th><th className="hidden px-4 py-2 font-medium sm:table-cell">Due</th>
                   <th className="px-4 py-2 text-right font-medium">Total</th><th className="px-4 py-2 font-medium">Status</th>
                 </tr></thead>
                 <tbody>{d.invoices.map((i) => (
                   <tr key={i.id} className="border-t border-etyme-rule align-top" data-invoice={i.number}>
-                    <td className="px-4 py-2">{i.number}
+                    <td className="px-4 py-2"><span className="whitespace-nowrap">{i.number}</span>
                       {i.creditNotes.map((c) => <div key={c.id} className="text-[12px] text-etyme-muted" data-credit-note={c.number}>{c.number} · −{centsWords(c.amountCents)} · {c.reason}</div>)}
                     </td>
-                    <td className="px-4 py-2">{day(i.dueAt)}</td>
+                    <td className="hidden px-4 py-2 sm:table-cell">{day(i.dueAt)}</td>
                     <td className="px-4 py-2 text-right">{centsWords(i.totalCents)}</td>
-                    <td className="px-4 py-2">{i.status === 'PAID' ? <Chip tone="verified">Paid {i.paidAt ? day(i.paidAt) : ''}</Chip>
+                    <td className="px-4 py-2">{i.status === 'PAID' ? <Chip tone="verified">Paid</Chip>
                       : i.payLinkUrl ? <a className="underline" href={i.payLinkUrl} target="_blank" rel="noreferrer">Pay</a> : <Chip tone="attention">Due</Chip>}</td>
                   </tr>
                 ))}</tbody>

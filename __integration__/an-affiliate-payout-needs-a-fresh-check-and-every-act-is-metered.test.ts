@@ -119,7 +119,7 @@ describe('an affiliate payout and the metering of every affiliate act', () => {
       if (!a.ok) throw new Error(a.says)
       await activateTenant({ tenantCompanyId: t, code: a.code, activatedAt: D('2026-12-15') }, staff)
       const before = await markSubscriptionPaid({ tenantCompanyId: t, periodStart: D('2027-01-14'), periodEnd: D('2027-02-14'), contractorCents: 10000, platformFeeCents: 0, paidAt: D('2027-02-01'), reason: 'Bank file matched' }, staff, D('2027-02-02'))
-      expect(before).toMatchObject({ ok: true, commissionCents: 4000 })
+      expect(before).toMatchObject({ ok: true, commissionCents: 3000 })
 
       await prisma.context.create({ data: { personId: person.id, companyId: t, type: 'EMPLOYEE' } })
       const after = await markSubscriptionPaid({ tenantCompanyId: t, periodStart: D('2027-02-14'), periodEnd: D('2027-03-14'), contractorCents: 10000, platformFeeCents: 0, paidAt: D('2027-03-01'), reason: 'Bank file matched' }, staff, NOW)

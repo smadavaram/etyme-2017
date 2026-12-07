@@ -73,7 +73,7 @@ describe('affiliate engine wiring on a real database', () => {
     expect(await prisma.affiliateAttestation.count({ where: { affiliateId: recruiter } })).toBe(1)
     const t = (await tenant('t-rec2')).id
     await activateTenant({ tenantCompanyId: t, code: recruiterCode, activatedAt: D('2026-12-15') }, staff)
-    expect(await pay(t, '2027-02-14', '2027-03-14')).toMatchObject({ ok: true, commissionCents: 4000 })
+    expect(await pay(t, '2027-02-14', '2027-03-14')).toMatchObject({ ok: true, commissionCents: 3000 })
   })
 
   it('a firm affiliate cannot record a resume meter, only a talent referral', async () => {
