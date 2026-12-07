@@ -194,3 +194,4 @@ built, every release check, every walk and every deploy.
 | 176 | Partner profit share, and implementation kept separate — 2026-12-07 | 248 | [176-partner-profit-share-and-implementation-2026-12-07.md](176-partner-profit-share-and-implementation-2026-12-07.md) |
 | 177 | The billing module and Etyme's own books — 2026-12-07 | 544 | [177-billing-module-and-etymes-books-2026-12-07.md](177-billing-module-and-etymes-books-2026-12-07.md) |
 | 179 | The tenant door, rebuilt in three layers — 2026-12-07 | 330 | [179-the-tenant-door-rebuilt-in-three-layers-2026-12-07.md](179-the-tenant-door-rebuilt-in-three-layers-2026-12-07.md) |
+| 180 | LearnAI flow rulings, and the flow lead as a proposing reviewer — 2026-12-07 | 324 | [180-learnai-flow-rulings-and-the-flow-reviewer-2026-12-07.md](180-learnai-flow-rulings-and-the-flow-reviewer-2026-12-07.md) |

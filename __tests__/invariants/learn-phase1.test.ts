@@ -222,7 +222,7 @@ describe('the credential page and the footer on a firm’s learning site', () =>
     expect(credentialCourseTitle('Tapin', ['Tapin'], 'Acme')).toBe('Tapin')
   })
   it('the credential page title is the course and the track, and the issuer is on its own line', () => {
-    expect(page()).toContain("{v.courseTitle}{v.trackTitle ? ` — ${v.trackTitle}` : ''}")
+    expect(page()).toContain('{v.courseTitle}{v.trackTitle && !v.courseTitle.endsWith(` — ${v.trackTitle}`)')
     expect(page()).toContain('Issued by')
     expect(page()).not.toContain('finished this course at')
   })

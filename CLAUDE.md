@@ -565,6 +565,10 @@ Full text → 40, 11, 56, 68, 72.
   completions need sign-in; a signed-in Etyme user says yes once on a card;
   /learnai is the course directory; text-first workbooks made from the videos he
   shares; projects scored with a pass mark, agents draft the grade, a person confirms.
+- **LearnAI flow rulings** (Pax, 2026-12-07 → 180): Etyme owns LearnAI and
+  issues the certificate; $7.99 by payment link on the main course only; the
+  free 100 counts signed-in learners; any firm assigns it; creators last, free.
+  `etyme-flow` proposes and never closes a decision.
 - **The founder course is an engine** (Pax, 2026-12-06 → 171): "Start Your AI
   Agency Tonight", free; seven workbook sections write to her record and set up
   her portal on her yes; no invented number, no promised income; setup never blocked.
