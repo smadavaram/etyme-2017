@@ -13214,6 +13214,124 @@ model AiCapLift {
   @@unique([tenantCompanyId, personId, day])
 }
 
+enum EtymeInvoiceStatus {
+  /// Issued: never changed again. A correction is a credit note.
+  ISSUED
+  PAID
+}
+
+/// Decision 177: Etyme's invoice to one firm (never a firm's own bill), issued once and never changed. USD only.
+model EtymeInvoice {
+  id                String        @id @default(cuid())
+  number            String        @unique
+  tenantCompanyId   String
+  /// SUBSCRIPTION (the month) or SERVICE (implementation, royalties: off-catalog lines).
+  kind              String
+  periodStart       DateTime?
+  periodEnd         DateTime?
+  currency          String        @default("USD")
+  subtotalCents     Int
+  taxCents          Int           @default(0)
+  /// "Tax not yet calculated" until a provider is chosen; never an invented rate.
+  taxNote           String?
+  totalCents        Int
+  status            EtymeInvoiceStatus @default(ISSUED)
+  issuedAt          DateTime      @default(now())
+  dueAt             DateTime
+  paidAt            DateTime?
+  payReference      String?
+  /// The payment link's charge (decision 169), where one was recorded.
+  chargeId          String?
+  sourceKey         String        @unique
+  createdByPersonId String?
+  lines             EtymeInvoiceLine[]
+  creditNotes       EtymeCreditNote[]
+  reminders         DunningReminder[]
+
+  @@index([tenantCompanyId, issuedAt])
+  @@index([status])
+}
+
+model EtymeInvoiceLine {
+  id          String  @id @default(cuid())
+  invoiceId   String
+  invoice     EtymeInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  /// SEATS · CLIENT_FEE · FLOW_BUYER · FLOW_SELLER · CREDIT_PACKAGE · SERVICE · ROYALTY · TAX
+  kind        String
+  description String
+  quantity    Float
+  unitCents   Int
+  amountCents Int
+  position    Int
+
+  @@index([invoiceId])
+}
+
+/// Decision 177: a correction to an issued invoice, referencing it. Append-only.
+model EtymeCreditNote {
+  id         String   @id @default(cuid())
+  number     String   @unique
+  invoiceId  String
+  invoice    EtymeInvoice  @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  reason     String
+  amountCents Int
+  byPersonId String
+  issuedAt   DateTime @default(now())
+
+  @@index([invoiceId])
+}
+
+/// Decision 177: a payment reminder for an unpaid invoice, at due, +7 and +14 days, each once.
+model DunningReminder {
+  id        String   @id @default(cuid())
+  invoiceId String
+  invoice   EtymeInvoice  @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  step      Int
+  sentAt    DateTime @default(now())
+  linkUrl   String?
+
+  @@unique([invoiceId, step])
+}
+
+/// Decision 177 (§11): Etyme's own books. Superadmin only; never a tenant's book. Append-only.
+model PlatformLedgerEntry {
+  id              String   @id @default(cuid())
+  /// YYYY-MM the entry belongs to; a closed month refuses a late entry.
+  month           String
+  /// REVENUE · COST · LIABILITY
+  kind            String
+  /// Seats · Client fees · Flow fees · AI credits · Services · Payment fees · AI provider · Partner shares · Tax collected · Unused credits
+  line            String
+  amountCents     Int
+  tenantCompanyId String?
+  sourceKey       String   @unique
+  note            String?
+  at              DateTime @default(now())
+  byPersonId      String?
+
+  @@index([month, kind])
+}
+
+/// Decision 177: a closed month, locked with the report computed from the ledger at close.
+model MonthClose {
+  month            String   @id
+  lockedAt         DateTime @default(now())
+  lockedByPersonId String
+  report           Json
+}
+
+/// Decision 177: a provider's AI invoice total for a month, entered by staff, reconciled against the gateway.
+model ProviderInvoice {
+  id                String   @id @default(cuid())
+  provider          String
+  month             String
+  totalMicros       Int
+  enteredByPersonId String
+  enteredAt         DateTime @default(now())
+
+  @@unique([provider, month])
+}
+
 /// A person's switch, per charge type: off by default, so no money moves until it is on.
 model ChargeTypeSwitch {
   id            String            @id @default(cuid())

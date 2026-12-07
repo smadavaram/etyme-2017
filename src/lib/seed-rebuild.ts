@@ -148,6 +148,8 @@ export const DELETE_ORDER = [
   'BillingCharge', 'CreditLedgerEntry', 'ChargeTypeSwitch', 'PaymentWebhookEvent',
   // The adopted pricing (decision 175): flow-origin changes, AI caps and one-day lifts, kept the same way.
   'FlowOriginChange', 'AiCapSetting', 'AiCapLift',
+  // Etyme's own books (decision 177): its invoices to firms, credit notes, reminders, the platform ledger and the close, kept the same way.
+  'EtymeInvoiceLine', 'EtymeCreditNote', 'DunningReminder', 'EtymeInvoice', 'PlatformLedgerEntry', 'MonthClose', 'ProviderInvoice',
   // Layer 9 (record 87): a line's message names the run, the receipt, its
   // line and the payer; the payer's coding settings name the payer.
   'BillFeedMessage', 'CompanyCoding',
@@ -230,7 +232,7 @@ export const DELETE_ORDER = [
  * stops here. A demo row that points at one of them is not a thread to
  * the real world: deleting the demo row takes nothing real away.
  */
-export const KEPT = ['JobRun', 'Incident', 'MarketingLead', 'SecurityEvent', 'Affiliate', 'AffiliateAttribution', 'AffiliateAttributionCorrection', 'SubscriptionReceipt', 'SubscriptionReceiptReversal', 'AffiliateCommissionEntry', 'AffiliateStatement', 'AffiliatePayoutBatch', 'AffiliatePayoutItem', 'AffiliateAttestation', 'CreatorMeterEvent', 'BillingCharge', 'CreditLedgerEntry', 'ChargeTypeSwitch', 'PaymentWebhookEvent', 'FlowOriginChange', 'AiCapSetting', 'AiCapLift'] as const
+export const KEPT = ['JobRun', 'Incident', 'MarketingLead', 'SecurityEvent', 'Affiliate', 'AffiliateAttribution', 'AffiliateAttributionCorrection', 'SubscriptionReceipt', 'SubscriptionReceiptReversal', 'AffiliateCommissionEntry', 'AffiliateStatement', 'AffiliatePayoutBatch', 'AffiliatePayoutItem', 'AffiliateAttestation', 'CreatorMeterEvent', 'BillingCharge', 'CreditLedgerEntry', 'ChargeTypeSwitch', 'PaymentWebhookEvent', 'FlowOriginChange', 'AiCapSetting', 'AiCapLift', 'EtymeInvoiceLine', 'EtymeCreditNote', 'DunningReminder', 'EtymeInvoice', 'PlatformLedgerEntry', 'MonthClose', 'ProviderInvoice'] as const
 
 /**
  * Parents with no owner of their own, deleted once the demo world was
@@ -312,6 +314,15 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'CreditLedgerEntry.actorPersonId': { as: 'RECORD' },
   'SellContract.flowOriginSetById': { as: 'RECORD' },
   'AgentRun.actorPersonId': { as: 'RECORD' },
+  // Etyme's own books (decision 177): history, kept whatever it names.
+  'EtymeInvoice.tenantCompanyId': { as: 'RECORD' },
+  'EtymeInvoice.chargeId': { as: 'RECORD' },
+  'EtymeInvoice.createdByPersonId': { as: 'RECORD' },
+  'EtymeCreditNote.byPersonId': { as: 'RECORD' },
+  'PlatformLedgerEntry.tenantCompanyId': { as: 'RECORD' },
+  'PlatformLedgerEntry.byPersonId': { as: 'RECORD' },
+  'MonthClose.lockedByPersonId': { as: 'RECORD' },
+  'ProviderInvoice.enteredByPersonId': { as: 'RECORD' },
   // The twin's ledger is history: who acted and about what, kept as it was.
   // The actor is a person's id or the twin's kind, so it is no row's key.
   'RecordAction.recordId': { as: 'RECORD' },

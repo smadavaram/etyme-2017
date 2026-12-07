@@ -106,7 +106,7 @@ describe('rebuilding the demo world', () => {
   })
 
   it('never deletes a lead from the site, an incident, a run of the nightly job, a row of the security log, a row of the affiliate ledger or a charge, credit or payment record', () => {
-    expect([...KEPT].sort()).toEqual(['Affiliate', 'AffiliateAttestation', 'AffiliateAttribution', 'AffiliateAttributionCorrection', 'AffiliateCommissionEntry', 'AffiliatePayoutBatch', 'AffiliatePayoutItem', 'AffiliateStatement', 'AiCapLift', 'AiCapSetting', 'BillingCharge', 'ChargeTypeSwitch', 'CreatorMeterEvent', 'CreditLedgerEntry', 'FlowOriginChange', 'Incident', 'JobRun', 'MarketingLead', 'PaymentWebhookEvent', 'SecurityEvent', 'SubscriptionReceipt', 'SubscriptionReceiptReversal'])
+    expect([...KEPT].sort()).toEqual(['Affiliate', 'AffiliateAttestation', 'AffiliateAttribution', 'AffiliateAttributionCorrection', 'AffiliateCommissionEntry', 'AffiliatePayoutBatch', 'AffiliatePayoutItem', 'AffiliateStatement', 'AiCapLift', 'AiCapSetting', 'BillingCharge', 'ChargeTypeSwitch', 'CreatorMeterEvent', 'CreditLedgerEntry', 'DunningReminder', 'EtymeCreditNote', 'EtymeInvoice', 'EtymeInvoiceLine', 'FlowOriginChange', 'Incident', 'JobRun', 'MarketingLead', 'MonthClose', 'PaymentWebhookEvent', 'PlatformLedgerEntry', 'ProviderInvoice', 'SecurityEvent', 'SubscriptionReceipt', 'SubscriptionReceiptReversal'])
     for (const e of edges()) expect(KEPT as readonly string[], `${e.from}.${e.column}`).not.toContain(e.from)
   })
 
