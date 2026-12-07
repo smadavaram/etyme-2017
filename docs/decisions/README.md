@@ -191,3 +191,4 @@ built, every release check, every walk and every deploy.
 | 173 | The validation pipeline — 2026-12-06 | 179 | [173-the-validation-pipeline-2026-12-06.md](173-the-validation-pipeline-2026-12-06.md) |
 | 174 | A tenant's address is always its own door — 2026-12-07 | 469 | [174-a-tenant-address-is-always-its-own-door-2026-12-07.md](174-a-tenant-address-is-always-its-own-door-2026-12-07.md) |
 | 175 | Pricing, the adopted spec, and Sharath's three rulings — 2026-12-07 | 964 | [175-pricing-adopted-spec-2026-12-07.md](175-pricing-adopted-spec-2026-12-07.md) |
+| 176 | Partner profit share, and implementation kept separate — 2026-12-07 | 248 | [176-partner-profit-share-and-implementation-2026-12-07.md](176-partner-profit-share-and-implementation-2026-12-07.md) |
