@@ -569,9 +569,12 @@ Full text → 40, 11, 56, 68, 72.
   issues the certificate; $7.99 by payment link on the main course only; the
   free 100 counts signed-in learners; any firm assigns it; creators last, free.
   `etyme-flow` proposes and never closes a decision.
-- **Trainings module is a draft** (Sharath and Pax, 2026-12-07 → 181): plugin,
-  scope per course, certificate pins its version; eight conflicts with 133, 138,
-  168, 175 and 180 are open; nothing is built until they are ruled.
+- **Modules ruled: security first, user benefit second** (Sharath, 2026-12-07 →
+  181 Trainings, 183 Websites, 184 Pods): lessons open signed out, a person
+  confirms every certificate, no paid course or payout before payouts are safe;
+  sites are views of the record, suppliers enter a program only by the client's
+  approval; pods: client-only acceptance, no approval by silence, no money
+  through Etyme, sub-vendor names stay hidden.
 - **Plugins sit under Settings, like connectors** (Sharath, 2026-12-07 →
   182): Settings › Company › Plugins beside Integrations; Billing stays core,
   never a plugin; connectors run integration jobs in Settings › Integrations,

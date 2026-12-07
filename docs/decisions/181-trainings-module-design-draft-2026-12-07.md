@@ -1,7 +1,7 @@
 # 181 · The Trainings module: design held as a draft, eight conflicts open
 
 2026-12-07 · Design by Sharath and Pax (main chat). Forge's review recorded at Sharath's word.
-**Status: DRAFT.** Nothing is built until the open rulings below are made.
+**Status: RULED 2026-12-07** (see the end).
 
 ## The design, in one line per part
 
@@ -52,3 +52,25 @@ nine skills, no more (§8) · "the proof is the asset" (§9.1) as the reason to 
 1 Lessons into the database · 2 publish + version + scope · 3 assign to both records ·
 4 grade with a person's confirm · 5 certificate with its issuer · 6 the console ·
 7 money last, after rulings 2, 7 and 8.
+
+## Resolved — Sharath, 2026-12-07
+
+Sharath: "Resolve conflicts with security as the first criteria and user
+benefit as the second." Each conflict below is closed by that test: the safer
+answer wins; where both are safe, the answer that serves the user wins.
+
+| # | Conflict | Resolution | Criterion |
+|---|---|---|---|
+| 1 | Sign-in to learn | Lessons open signed out; projects, grades and certificates need sign-in | Security holds (nothing personal kept signed out); benefit: no wall at the door |
+| 2 | Trainer prices | Free only at launch; priced courses later as their own decision | Security: no money path built before settlement is safe |
+| 3 | Console earnings | Console shows counts only; earnings on the trainer's own view | Security: staff screens stay metadata only (138) |
+| 4 | The name | "Trainings" on the module's door; a client reads "certification"; menu table unchanged | Benefit: each reader sees their own word |
+| 5 | Queue events | Cards only for "project waiting for your OK" and "AI budget ran out"; the rest in the activity log | Benefit: the count stays decisions owed |
+| 6 | Who grades | The AI drafts; a named person confirms: Etyme staff for Etyme's courses, the publisher's named mentor for its own | Security: no certificate without a person |
+| 7 | Settlement to trainers | No paid sales until payouts are safe (payment-provider link built, client-fee answer given) | Security: Etyme never moves money unsafely |
+| 8 | Etyme's share of sales | No rate until Sharath sets one; no agent invents it | Security of the price rule |
+
+Fixes adopted: AI calls run under the learner's own company's data lane (the
+trainer pays only the bill) · "Improve" shows counts, never a learner's words ·
+certificates read "Issued by [publisher] · Recorded on Etyme" · lessons move
+into the database first. **Status: ruled; build waits on the order of work.**
