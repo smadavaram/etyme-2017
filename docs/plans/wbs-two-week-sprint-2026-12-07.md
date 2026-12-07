@@ -56,9 +56,11 @@ security packages get a Fable review before they are called built.
 | 5.2 | Pack batches 2–5 (census import, money loop draft, tracker, queue seeds) | supply / money | 3.5 | 2 | |
 | 6.1 | Billing module: Fable review (running), fixes, 10,000-click test, accountant audit | money | 2 | 1 | Fable |
 | 6.2 | Release checks, saved walks, the five gates per package | release | continuous | 1–2 | |
-| | **Total** | | **about 33** | | |
+| 6.3 | Billing screens that do not exist (Sharath, 2026-12-07): seats and the client fee on the statement with their lines; unpaid-bill reminders and day-61 read-only shown to the Owner; daily and weekly AI caps; Superadmin credit note, match a wire, mark paid; supplier remit-to account; confirm the "Bill this week" route | money | 2 | 1 | Fable |
+| 6.4 | Staffing contracts clicked first: job → submission → award → papers → activate, so every timesheet in the 10,000-transaction test runs on a contract created on screen | demand → release | 1 | 1 | |
+| | **Total** | | **about 36** | | |
 
-**Out of the two weeks:** Ask Etyme at 90% (needs the key, then a measured
+**Out of the two weeks:** Pods contracts and milestones (Pods is not built, decision 184), Ask Etyme at 90% (needs the key, then a measured
 run), five firms live and the second and third firms onboarded (market work,
 people), the digest scanner (waits on 105), and new work (templates, LearnAI,
 Layer 9, Trainings, Websites, Pods).

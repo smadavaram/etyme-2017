@@ -13,39 +13,58 @@ Each transaction is proven three ways:
 
 | Area | Cases | Transactions |
 |---|---|---|
-| A. Timesheets | 5 | 2,500 |
-| B. Bills (Receivables) | 6 | 2,100 |
-| C. Invoice receipts and payment (Payables) | 5 | 2,500 |
-| D. Payroll and commissions | 2 | 800 |
+| 0. Staffing contracts, created on screen first | 3 | 800 |
+| A. Timesheets | 5 | 2,300 |
+| B. Bills (Receivables) | 6 | 1,900 |
+| C. Invoice receipts and payment (Payables) | 5 | 2,300 |
+| D. Payroll and commissions | 2 | 600 |
 | E. Expenses | 2 | 700 |
 | F. Bank and remit-to details | 1 | 300 |
 | G. Etyme's own billing | 7 | 850 |
 | H. Refusal checks across every area | 1 | 250 |
-| **Total** | **29** | **10,000** |
+| **Total** | **32** | **10,000** |
 
 About 6,000 transactions test money arithmetic: hours × rate, overtime, partial amounts, proration and cycle dates. About 3,400 test refusals.
+
+## Why contracts come first (Sharath, 2026-12-07)
+
+A timesheet is filed against a contract line. If the walk starts from seeded
+contracts, the chain is never clicked end to end. So every money case below
+runs on contracts the walk created on screen in area 0, and seeded contracts
+are used only as SETUP, tagged per decision 187.
+
+**Pods are not in this plan.** A pod bills by accepted milestone, not by
+timesheet, and the Pods flow (decision 184) is not built. Its contract and
+milestone cases join this plan when Pods stage 1 is built.
 
 ## Cases
 
 | ID | Seat | Screen | Steps | Expected result | Variations | Transactions |
 |---|---|---|---|---|---|---|
-| A1 | Worker; AP & Payroll filing for her | /dashboard/timesheets | Pick a week, type hours per day, press Save | "Filed again: N hours. Send it for approval when it is right."; the week is listed; Timesheet row | 0, 0.25, 8, 12 and 24 hours a day; weekend hours not flagged; weeks running Sunday to Saturday across a month end and a year end; leave taken on a day with no hours (refused); no rate on record (refused); filing twice; double-click Save | 900 |
+| 0.1 | Client hiring manager; supplier recruiter | /dashboard/requisitions → /dashboard/submissions | Raise a job, send it to approved suppliers, submit a candidate with her yes | Submission listed; Submission row; first submission wins on a duplicate | A candidate with no bench listing (refused); a firm's own W-2 (INTERNAL, told not asked); a supplier not approved at the site (refused, names Procurement) | 250 |
+| 0.2 | Client approver | /dashboard/submissions (award dialog), /submissions/[id]/terms | Award: the order header and its first line are written together | Order and sell/buy lines on reload; rates closed at every rung | W-2, 1099, corp-to-corp; a chain of client → prime → sub; rate per hour and per day; start and end dates outside the order window (a sentence, not a correction); no "New sell contract" button anywhere | 300 |
+| 0.3 | HR; compliance officer | /dashboard/contracts (papers), activate | Collect papers, then activate | Active on reload; start refused without I-9 or right to work, lapsed insurance (BLOCK); the rest warn with a reason | International student without CPT or OPT (never started); a degree warning; a reason captured and logged | 250 |
+
+
+| ID | Seat | Screen | Steps | Expected result | Variations | Transactions |
+|---|---|---|---|---|---|---|
+| A1 | Worker; AP & Payroll filing for her | /dashboard/timesheets | Pick a week, type hours per day, press Save | "Filed again: N hours. Send it for approval when it is right."; the week is listed; Timesheet row | 0, 0.25, 8, 12 and 24 hours a day; weekend hours not flagged; weeks running Sunday to Saturday across a month end and a year end; leave taken on a day with no hours (refused); no rate on record (refused); filing twice; double-click Save | 800 |
 | A2 | Worker | /dashboard/timesheets, /dashboard/my-work | Press Send for approval | "Sent to <client>."; status SUBMITTED | An empty week; a week sent twice; a week of another worker; a week past the due day | 300 |
-| A3 | Client approver, then each firm down the chain | /dashboard/timesheets (accept fewer, decide overtime) | Approve; accept fewer hours with a reason; decide overtime | "Accepted, and the client has approved it." / "Approved, and the supplier has accepted it."; acceptance row; timesheet.approved event | Fewer hours, never more; overtime on hours over 40 billed at 1× and 1.5×; a W-2 week over 40 for a person not marked exempt is held; a rung that tries to accept out of turn (refused); a person approving their own week (refused); the books-failure sentence | 900 |
+| A3 | Client approver, then each firm down the chain | /dashboard/timesheets (accept fewer, decide overtime) | Approve; accept fewer hours with a reason; decide overtime | "Accepted, and the client has approved it." / "Approved, and the supplier has accepted it."; acceptance row; timesheet.approved event | Fewer hours, never more; overtime on hours over 40 billed at 1× and 1.5×; a W-2 week over 40 for a person not marked exempt is held; a rung that tries to accept out of turn (refused); a person approving their own week (refused); the books-failure sentence | 800 |
 | A4 | Approver | /dashboard/timesheets | Send the week back with a reason | Status rejected on reload | No reason given; sent back after approval; seat without approve rights | 200 |
 | A5 | AP & Payroll | /dashboard/weeks/[id] | Attach the client's approval as a link or a file | Approval listed on reload; WeekApproval row | Neither a link nor a file (refused); a file that cannot be read; the same person also accepts the week | 200 |
-| B1 | Seat with invoices.issue | /dashboard/invoices | Generate bills from accepted weeks | Drafts listed; Invoice rows | Bill only accepted hours; a cut week drops overtime first; contract rate in force on each day worked; net days from the agreement; due date moved to a working day (Saturday back, Sunday forward); a split month; no billing address (refused); seat without invoices.issue (refused) | 600 |
+| B1 | Seat with invoices.issue | /dashboard/invoices | Generate bills from accepted weeks | Drafts listed; Invoice rows | Bill only accepted hours; a cut week drops overtime first; contract rate in force on each day worked; net days from the agreement; due date moved to a working day (Saturday back, Sunday forward); a split month; no billing address (refused); seat without invoices.issue (refused) | 500 |
 | B2 | invoices.issue | /dashboard/invoices (bill this week) | Press "Bill this week" | Draft bill appears on the Bills list | A week not yet accepted; billing the same week twice; first confirm the route path | 200 |
 | B3 | invoices.issue; Owner only where no other seat holds it | /dashboard/invoices, /invoices/[id] | Send one bill, send in bulk, resend | Status SENT; sentAt set | Sent at the same moment by two seats ("sent a moment ago by somebody else"); a seat at no company (refused); bulk with mixed currencies | 400 |
 | B4 | invoices.issue | /invoices/[id], duplicate drafts | Withdraw a draft | Draft gone from the list on reload | Withdrawing a bill already sent (refused); a duplicate draft; withdrawing twice | 150 |
-| B5 | Accounts Receivable (payments.record) | invoice-money panel | Record a payment received | Amount still open drops; Payment row | Full, partial and cent-level amounts; more than is still open (refused); no payment method chosen; a paid date in the future (refused); two partial payments that settle it exactly | 500 |
+| B5 | Accounts Receivable (payments.record) | invoice-money panel | Record a payment received | Amount still open drops; Payment row | Full, partial and cent-level amounts; more than is still open (refused); no payment method chosen; a paid date in the future (refused); two partial payments that settle it exactly | 400 |
 | B6 | Accounts Receivable | /dashboard/ar | Credit notes, mark payments, dunning, collections note | Rows on reload | The empty-state sentence; short payment; a reminder at the due date; flow paused 15 days past due | 250 |
-| C1 | AP clerk / Finance | /dashboard/ap (receipt form) | Preview the invoice receipt, then Save | "It passes the check. Record it, and it can be paid on its due date."; receipt row | Lines vs header totals (giving both is refused); within and outside the 0.5% hours tolerance; a PO that is not ours; a firm we do not pay; invoicing yourself; MATCH_FAILED; OWNER_NOT_VERIFIED; a week the payer has not accepted (blocked); double Save | 900 |
+| C1 | AP clerk / Finance | /dashboard/ap (receipt form) | Preview the invoice receipt, then Save | "It passes the check. Record it, and it can be paid on its due date."; receipt row | Lines vs header totals (giving both is refused); within and outside the 0.5% hours tolerance; a PO that is not ours; a firm we do not pay; invoicing yourself; MATCH_FAILED; OWNER_NOT_VERIFIED; a week the payer has not accepted (blocked); double Save | 800 |
 | C2 | Payer | /invoices/[id] match | Record or withdraw an exception with a reason | The check shows waived on reload | No reason given; the fallback sentence; withdrawing it | 250 |
 | C3 | AP clerk / Finance where it may check the bank | BankCheck panel | Confirm the supplier's bank details with a call back | Pay panel is no longer held for the bank; bank-check row | Wrong firm checking (refused); the 3-day hold after a bank change; an Admin trying it (refused) | 250 |
-| C4 | AP clerk / Finance | /dashboard/ap receipts | Waive a check, cancel a receipt, pay through the gate, check the bank | Toast with the route's message; paidAt set | A paid date in the future; bank not checked; MATCH_FAILED; OWNER_NOT_VERIFIED; paying twice | 500 |
+| C4 | AP clerk / Finance | /dashboard/ap receipts | Waive a check, cancel a receipt, pay through the gate, check the bank | Toast with the route's message; paidAt set | A paid date in the future; bank not checked; MATCH_FAILED; OWNER_NOT_VERIFIED; paying twice | 400 |
 | C5 | payments.record, with a verified Owner | /dashboard/ap, payment-run file | Assemble, approve, cancel and mark paid a run; pick file columns; record the bank's answer | "Cancelled. Every invoice receipt in it is payable again."; PaymentRun row; file download | BANK_NOT_CHECKED; missing reference; missing date; changed while open; run totals to the cent; mixed currencies | 600 |
-| D1 | AP & Payroll (payroll.run) | /dashboard/payroll | Run a period; mark a line exempt; repair the pay window | Period state on reload; payroll rows | Every other week; monthly in arrears; first Sunday Dec 27; a raise dated in the past put forward, never paid silently; a held over-40 week; a holiday added later does not move pay days; seat without payroll.run | 500 |
+| D1 | AP & Payroll (payroll.run) | /dashboard/payroll | Run a period; mark a line exempt; repair the pay window | Period state on reload; payroll rows | Every other week; monthly in arrears; first Sunday Dec 27; a raise dated in the past put forward, never paid silently; a held over-40 week; a holiday added later does not move pay days; seat without payroll.run | 300 |
 | D2 | payroll.run | /dashboard/payroll/commissions | Pay commissions; set default rates | Commission rows on reload | No project order behind the placement; seat without payroll.read; seat at no firm; accrued from accepted weeks only | 300 |
 | E1 | Worker or firm raising it | /dashboard/expenses, my-work | Raise an expense | Listed on reload; Expense row | Raised on someone else's placement (refused); amounts and currencies; double Save | 300 |
 | E2 | Employer, then each firm above | /dashboard/expenses | Accept or send back; bulk actions | "Your <category> expense was accepted at $X by every firm that pays for it."; acceptance row | Accepting your own (refused); an unknown act; no such expense; a firm that does not pay for it; client first in order | 400 |
