@@ -17,6 +17,7 @@
 | Founder course: engine, doors and the 22 lessons (171) | branch only | Pax visual pass; the workbook's flow lines now follow 175 |
 | Tenant address fallback fix (174) | branch | Cut + release check, Pax deploy word, gate 5 |
 | /learnai course directory + free lessons signed out + Etyme consent card (168 amendment) | branch | release check on the cut, then Pax |
+| Partner share (176): 30% of profit 24 mo then 10%; implementation separate, $150/h partner rate | branch | Code change queued after pricing delta pass |
 | About page with the mission (165) | prototype: claude.ai/artifact/Npuxf5umAH4rkAeCSGgv3e | Sharath's yes, then build |
 
 | Waiting on a person | Who |

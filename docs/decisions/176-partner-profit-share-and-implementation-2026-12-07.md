@@ -35,3 +35,13 @@ It changes only when Sharath rules the final share after real-partner tests.
 | Etyme implements | Etyme keeps the whole fee |
 
 Etyme's charge to the partner is agreed before the work starts, never deducted from the partner's profit share.
+
+## Ruling — Sharath, 2026-12-07: "go with your recommendation"
+
+| Item | Ruled |
+|---|---|
+| Referral partner share | 30% of profit for the first 24 months, then 10% for life (as long as the referred firm pays) |
+| Trust terms | Published definition of direct costs; a monthly statement per referred firm; a yearly right to check; the term in a signed partner agreement |
+| Etyme's rate when it does part of a partner's implementation | $150 an hour (partner rate; $200 an hour to a client directly) |
+
+This replaces the referral track in decision 175 (30% of subscription for 12 months, then 10%). The Client Partner track (25% of net flow fee months 1–24, then 10%) is unchanged.
