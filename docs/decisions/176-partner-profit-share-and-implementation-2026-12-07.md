@@ -45,3 +45,38 @@ Etyme's charge to the partner is agreed before the work starts, never deducted f
 | Etyme's rate when it does part of a partner's implementation | $150 an hour (partner rate; $200 an hour to a client directly) |
 
 This replaces the referral track in decision 175 (30% of subscription for 12 months, then 10%). The Client Partner track (25% of net flow fee months 1–24, then 10%) is unchanged.
+
+## Hosting share — Sharath, 2026-12-07
+
+The hosting share inside direct costs is **5% of what the referred firm paid
+Etyme that month**, rounded half up to the cent (`HOSTING_SHARE_BP` in
+`src/lib/money/partner-tracks.ts`).
+
+## Built (branch, not deployed)
+
+| Piece | Where |
+|---|---|
+| Rate 30% for months 1–24, then 10% | `TRACKS.REFERRAL`, `AFFILIATE_TERMS` |
+| Statement: revenue lines (seats, flow, AI credits counted; implementation, tax, refund shown and never counted), cost lines, profit, share rounded half up, a loss pays $0 | `referralStatement` in `partner-tracks.ts` |
+| The published cost definition printed on every statement | `DIRECT_COST_DEFINITION` |
+| The partner reads one firm's month; anyone else is refused, logged first | `GET /api/affiliate/referral-statement`, `partner-statement-db.ts` |
+
+Worked example (example figures, chosen to give the ruled test): the firm
+paid $2,500.00 (seats $570.00, flow fees $1,800.00, AI credits $130.00); AI
+provider cost $167.55; payment fees $0.00; hosting 5% = $125.00; profit
+$2,207.45; share $662.24 in months 1–24, $220.75 from month 25.
+
+Open: payment fees are not recorded per payment yet, so that line reads
+$0.00 and the statement says so. The payout ledger still accrues on
+subscription receipts; switching its basis to the monthly profit statement
+needs a monthly run that is not built.
+
+## Final ruling — Sharath, 2026-12-07: "30% for 2 years, 15% for life"
+
+| Item | Ruled |
+|---|---|
+| Referral share, per referred firm | 30% of profit for its first 24 paid months, then 15% of profit for as long as it pays. No activity rule. |
+| Hosting share in direct costs | 5% of what the firm paid Etyme that month |
+| Changing terms later | New partners: any terms. Existing partners: rates may change with 90 days' notice for NEW referrals only; firms already referred keep the rate they were signed at. |
+
+Replaces the 30% / 10% ruling above.
