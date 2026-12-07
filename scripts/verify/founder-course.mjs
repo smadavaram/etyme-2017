@@ -30,7 +30,9 @@ for (const vp of WIDTHS) {
 
   res = await p.goto(`${a.base}/learn/${tenant}/founder/${first}`, { waitUntil: 'domcontentloaded' })
   r.ok(`a founder lesson opens signed out at ${w}`, !p.url().includes('/login') && res?.status() === 200, p.url().replace(a.base, ''))
-  r.ok(`it says progress is not saved at ${w}`, /not signed in, so your progress isn.t saved/i.test(await p.locator('body').innerText()))
+  // The bar is drawn after the page wakes up in the browser: wait for it, never read too early.
+  const bar = await p.getByText(/not signed in, so your progress isn.t saved/i).first().waitFor({ timeout: 15000 }).then(() => true, () => false)
+  r.ok(`it says progress is not saved at ${w}`, bar)
   await p.close()
 }
 await b.close()
