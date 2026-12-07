@@ -1173,7 +1173,7 @@ describe('a menu offers only what this seat can actually open', () => {
     // Both read the desk through `deskOf`, the helper the sidebar reads,
     // so a program office at a client's desk is filtered by the seat.
     expect(HEADER_SRC).toContain('deskOf(session)')
-    expect(HEADER_SRC).toContain('{ worker: desk.worker, permissions, seatedAtClient: desk.seatedAtClient, hat: desk.hat, plugins: session.company?.pluginsOn ?? [] }')
+    expect(HEADER_SRC).toContain('{ worker: desk.worker, permissions, seatedAtClient: desk.seatedAtClient, hat: desk.hat, plugins: session.company?.pluginsOn ?? [], roleName }')
   })
 
   it('does not filter a menu at all until it knows what the seat holds', () => {
@@ -2041,5 +2041,29 @@ describe('Network shows one group at a time (owner, 2026-11-25)', () => {
     const tabsOf = (kind: string) => JSON.stringify(getNavForKind(kind as any, false))
     expect(tabsOf('VENDOR')).toContain('/dashboard/companies?show=customers')
     expect(tabsOf('CLIENT')).not.toContain('/dashboard/companies?show=customers')
+  })
+})
+
+describe('money stays off an Admin’s menu (decision 177)', () => {
+  const MONEY = ['/dashboard/settings/billing', '/dashboard/settings/usage']
+  const perms = (kind: 'VENDOR' | 'CLIENT', name: string) => rolesFor(kind).find((r) => r.name === name)!.permissions
+
+  it('an Admin’s menu, search and + never show Plan & billing or Usage', async () => {
+    const { reachablePagesFor } = await import('@/components/shell/header')
+    for (const kind of ['VENDOR', 'CLIENT'] as const) {
+      const seat = { permissions: perms(kind, 'Admin'), roleName: 'Admin' }
+      const menu = itemsOf(getNavForKind(kind, false, seat)).map((i) => i.href)
+      const links = menuLinks(menuFor(kind, false, seat)).flatMap((l) => [l.href, ...((l as { tabs?: { href: string }[] }).tabs ?? []).map((t) => t.href)])
+      const search = reachablePagesFor(kind, false, seat).map((r) => (r as { href?: string }).href)
+      const plus = plusMenuFor(kind, false, seat.permissions, false, { roleName: 'Admin' }).flatMap((s) => s.items.map((i) => i.href.split('?')[0]))
+      for (const href of MONEY) {
+        expect(menu, `${kind} Admin menu`).not.toContain(href)
+        expect(links, `${kind} Admin links`).not.toContain(href)
+        expect(search, `${kind} Admin search`).not.toContain(href)
+        expect(plus, `${kind} Admin +`).not.toContain(href)
+      }
+      const owner = itemsOf(getNavForKind(kind, false, { permissions: perms(kind, 'Owner'), roleName: 'Owner' })).map((i) => i.href)
+      for (const href of MONEY) expect(owner, `${kind} Owner menu`).toContain(href)
+    }
   })
 })

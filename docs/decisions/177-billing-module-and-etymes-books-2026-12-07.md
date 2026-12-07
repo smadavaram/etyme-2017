@@ -40,5 +40,5 @@ Tax engine; ACH or wire rails; revenue recognition events; the marketplace partn
 
 ## Open for Pax
 
-- An Admin holds every permission, so the menu draws Plan & billing and Usage for an Admin, and the routes refuse by role. The menu has no role filter yet.
+- An Admin holds every permission, so the two tabs carry `notForRoles: ['Admin']` in `lib/nav-table`: the menu, the + button and search drop them for an Admin, by the same rule the routes refuse by (test: "an Admin's menu, search and + never show Plan & billing or Usage").
 - The refund rule waits on the Owner's word.

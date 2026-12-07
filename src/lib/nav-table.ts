@@ -77,6 +77,12 @@ export type NavItem = {
    */
   group?: string
   /**
+   * Roles whose route refuses this page by name although the role holds
+   * the permission (decision 177: an Admin holds everything and never
+   * reads money). The menu, the + button and search drop it for them.
+   */
+  notForRoles?: readonly string[]
+  /**
    * The permission the page behind this link actually asks for — any one
    * of them, because several routes accept either of two.
    *
@@ -241,8 +247,8 @@ const PAPERWORK_READS = {
  * billing is read by the Owner and Finance (`invoices.read`); its route
  * refuses an Admin by role. Usage is the Owner's (record 160).
  */
-const PLAN_BILLING: NavItem = { label: 'Plan & billing', href: '/dashboard/settings/billing', icon: '$', needs: ['invoices.read'], api: 'settings/billing', pageCalls: ['settings/billing/**', 'settings/plan'] }
-const USAGE: NavItem = { label: 'Usage', href: '/dashboard/settings/usage', icon: '◷', needs: ['settings.manage'], api: 'settings/usage', pageCalls: ['settings/billing/caps'] }
+const PLAN_BILLING: NavItem = { label: 'Plan & billing', href: '/dashboard/settings/billing', icon: '$', needs: ['invoices.read'], notForRoles: ['Admin'], api: 'settings/billing', pageCalls: ['settings/billing/**', 'settings/plan'] }
+const USAGE: NavItem = { label: 'Usage', href: '/dashboard/settings/usage', icon: '◷', needs: ['settings.manage'], notForRoles: ['Admin'], api: 'settings/usage', pageCalls: ['settings/billing/caps'] }
 
 const BENCH_PAY: NavItem = {
   label: 'Bench pay', href: '/dashboard/settings/bench-pay', icon: '◔',
@@ -1045,6 +1051,8 @@ export function linksOf(section: NavSection): NavItem[] {
  * integrator seat was lost for a week.
  */
 export type SeatFacts = {
+  /** The seat's role name, for links its route refuses by role (`notForRoles`). */
+  roleName?: string | null
   /**
    * This person is somebody the work is about, as well as somebody's
    * staff — `ownPage()` in lib/consultant-portfolio, read off placements,
@@ -1583,7 +1591,7 @@ export function getNavForKind(
   const off = Object.entries(PLUGIN_PAGES).filter(([key]) => !seat.plugins?.includes(key)).flatMap(([, hrefs]) => hrefs)
   const sections = navForKind(kind, isConsultant, seat)
   return sections
-    .map((s) => ({ ...s, items: s.items.filter((i) => !off.includes(i.href)) }))
+    .map((s) => ({ ...s, items: s.items.filter((i) => !off.includes(i.href) && !(seat.roleName && i.notForRoles?.includes(seat.roleName))) }))
     .filter((s) => s.items.length > 0)
 }
 
