@@ -145,5 +145,10 @@
 .learn-next { border: 2px solid var(--ink); border-radius: var(--r); padding: 0 14px; }
 .learn-next.is-go { background: var(--learn-accent, var(--violet)); color: var(--raised) !important; box-shadow: 3px 3px 0 var(--ink); }
 @media (max-width: 560px) { .learn-bar-word { display: none; } }
+/* Typing never happens under a bar (Sharath, 2026-12-07: "I cannot type answers above the Run field"). While the answer box has
+   the cursor the lesson bar steps aside, and the page always scrolls a box clear of the bars, top and bottom, as the phone keyboard opens. */
+.learn-lesson:has(textarea:focus) .learn-lessonbar { display: none; }
+html:has([data-lesson-bar]) { scroll-padding-bottom: 96px; }
+@media (max-width: 767px) { html:has([data-lesson-bar]) { scroll-padding-top: 130px; } }
 [data-look="friendly"] .learn-turn, [data-look="friendly"] .learn-lessonbar { border-radius: 22px; }
 @media (prefers-reduced-motion: reduce) { .learn-run:active { transform: none; } }

@@ -1656,3 +1656,5 @@ When the owner corrects you, add the lesson here as one line so it is not repeat
   (now the prototype sales page, decision 162), never from an older live page.
 - Any instruction to build a course or lessons from a video (YouTube or other)
   always uses the `video-to-workbook` skill in `.claude/skills/` (Sharath, 2026-12-06).
+- A bar fixed to the screen's edge steps aside while a text box has the cursor; check a
+  phone with the keyboard open (Sharath, 2026-12-07: "I cannot type answers above the Run field").

@@ -106,6 +106,20 @@ describe('the bar at the foot says where the learner is', () => {
   })
 })
 
+describe('typing never happens under a bar', () => {
+  // Sharath, 2026-12-07, on a phone: "I cannot type answers above the Run field". The bar at the foot sat over the answer box,
+  // and when the keyboard opened the phone scrolled the box to the bottom edge, under the bar, so his words went in out of sight.
+  it('while the answer box has the cursor, the bar at the foot steps aside, so the keyboard and the box have the screen', () => {
+    expect(css).toContain('.learn-lesson:has(textarea:focus) .learn-lessonbar { display: none; }')
+    expect(shell).toMatch(/className="learn-lesson[^"]*"/)
+  })
+
+  it('the page always scrolls a box clear of the bar at the foot, and on a phone clear of the chapters row at the top too', () => {
+    expect(css).toContain('html:has([data-lesson-bar]) { scroll-padding-bottom: 96px; }')
+    expect(css).toMatch(/@media \(max-width: 767px\) \{ html:has\(\[data-lesson-bar\]\) \{ scroll-padding-top: 130px; \} \}/)
+  })
+})
+
 describe('the look is bold and takes the firm’s own color', () => {
   it('the drawing and the example sit in boxes with a dark outline and a flat shadow', () => {
     expect(css).toMatch(/\.learn-flow, \.learn-example \{ border: 2px solid var\(--ink\); box-shadow: 4px 4px 0 var\(--ink\)/)
