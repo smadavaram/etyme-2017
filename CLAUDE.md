@@ -574,7 +574,8 @@ Full text → 40, 11, 56, 68, 72.
   confirms every certificate, no paid course or payout before payouts are safe;
   sites are views of the record, suppliers enter a program only by the client's
   approval; pods: client-only acceptance, no approval by silence, no money
-  through Etyme, sub-vendor names stay hidden.
+  through Etyme, sub-vendor names stay hidden. Trainings: the name for firms
+  and learners, "certification" for a client; six events notify, two are cards.
 - **Plugins sit under Settings, like connectors** (Sharath, 2026-12-07 →
   182): Settings › Company › Plugins beside Integrations; Billing stays core,
   never a plugin; connectors run integration jobs in Settings › Integrations,

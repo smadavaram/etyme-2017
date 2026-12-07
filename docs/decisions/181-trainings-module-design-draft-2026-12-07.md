@@ -92,3 +92,17 @@ Sharath's rulings Pax relayed, checked against this record. Added where missing.
 | "Trainings" everywhere, including the core nav | 4: "Trainings" on the module's door; a client reads "certification"; menu table unchanged | Use "Trainings" in nav and notifications for firms and learners; a **client's** view keeps "certification" (standing rule). One word per reader |
 | Every training event on the decision queue | 5: only "awaiting your OK" and "AI budget dry" are cards; the rest in the activity log | All six events **notify**, deep-linked; only the two that need a yes count in the Ask Etyme number. Nothing is lost; the count stays honest |
 | §2.5 sign-in required to learn (spec) | 1: lessons open signed out | Keep lessons open signed out (168, proven twice); the spec's own reason, tracking and certificates, is fully met by sign-in at the project |
+
+## Amendment — the three open conflicts closed (Pax, 2026-12-07)
+
+Pax accepted Forge's recommendations. The later security-first rulings govern
+where they conflict with the 06:01 spec.
+
+| # | Topic | Ruled |
+|---|---|---|
+| 1 | Name | "Trainings" in the menu and notifications for firms and learners; the module's own site is "Trainings"; a client's view keeps "certification" |
+| 2 | Decision queue | All six training events notify and deep-link to the item; only "project waiting for your OK" and "AI budget ran out" become cards and count |
+| 3 | Sign-in | Lessons open signed out; sign-in required at the project step and for completions and certificates on the record |
+
+The live /learn route is not renamed here; a rename is its own Validation
+Pipeline decision.
