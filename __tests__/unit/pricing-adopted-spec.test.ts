@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   PRICING, ACTION_CREDITS, PACKAGES, TRIAL_CREDITS, flowCharges, creditsFor, marginFlag, packageOf, mayActOnCredits,
-  LIST_MICROS_PER_CREDIT, seatMonthCharge, CLIENT_FEE, contractorFeeCents, clientMonthFee, supplierAllowanceCredits,
+  LIST_MICROS_PER_CREDIT, seatMonthCharge, CLIENT_FEE, contractorFeeCents, clientFeeCapCents, clientMonthFee, supplierAllowanceCredits,
 } from '@/lib/money/pricing-flow'
 import { CAP_DEFAULTS, CAP_SAYS, bar, limitsFor, localDay, mayRun } from '@/lib/money/ai-caps'
 import { PARTNER, PAYOUT_RULES, partnerRateBp, quarterActive, quarterTarget, payoutDue, referralStatement, termsOf, NET_EARNINGS_DEFINITION } from '@/lib/money/partner-tracks'
@@ -184,50 +184,64 @@ describe('one partner program (Sharath, 2026-12-06; decision 176 as amended)', (
   })
 })
 
-describe('the client fee, option (b) (Sharath, 2026-12-07, decision 175)', () => {
+describe('the client fee, option (b), capped by the contractor’s bill rate (Sharath, 2026-12-07)', () => {
   const h = (rateCents: number, hours = 160) => rateCents * hours
+  const fee = (rate: number, origin?: 'OWNED' | 'ORIGINATED') => contractorFeeCents(h(rate), rate, origin)
 
-  it('a $22-an-hour contractor at 160 hours costs the client $99.00, the cap (3% of $3,520.00 is $105.60)', () => {
-    expect(contractorFeeCents(h(2200))).toBe(9900)
+  it('a $75-an-hour contractor is capped at $99.00 (3% of $12,000.00 is $360.00)', () => {
+    expect(fee(7500)).toBe(9900)
   })
 
-  it('a $15-an-hour contractor at 160 hours costs $72.00, 3% of $2,400.00, with no floor', () => {
-    expect(contractorFeeCents(h(1500))).toBe(7200)
+  it('a contractor billed at exactly $60.00 an hour takes the $99.00 band (3% of $9,600.00 is $288.00)', () => {
+    expect(clientFeeCapCents(6000)).toBe(9900)
+    expect(fee(6000)).toBe(9900)
   })
 
-  it('a $10-an-hour contractor costs $48.00 on owned flow and $32.00 on flow Etyme originated', () => {
-    expect(contractorFeeCents(h(1000))).toBe(4800)
-    expect(contractorFeeCents(h(1000), 'ORIGINATED')).toBe(3200)
+  it('a contractor billed at $59.99 an hour takes the $49.00 band', () => {
+    expect(clientFeeCapCents(5999)).toBe(4900)
+    expect(fee(5999)).toBe(4900)
   })
 
-  it('a $75-an-hour contractor at 160 hours costs $99.00, the cap', () => {
-    // 3% of $12,000.00 is $360.00, above the $99.00 cap.
-    expect(contractorFeeCents(h(7500))).toBe(9900)
+  it('a contractor billed at exactly $30.00 an hour takes the $49.00 band (3% of $4,800.00 is $144.00)', () => {
+    expect(clientFeeCapCents(3000)).toBe(4900)
+    expect(fee(3000)).toBe(4900)
+  })
+
+  it('a contractor billed at $29.99 an hour takes the $25.00 band', () => {
+    expect(clientFeeCapCents(2999)).toBe(2500)
+    expect(fee(2999)).toBe(2500)
+  })
+
+  it('under the cap the fee is the flow share itself: $5 an hour pays $24.00, 3% of $800.00', () => {
+    expect(fee(500)).toBe(2400)
+  })
+
+  it('originated flow is charged 2%: $10 an hour pays $25.00, the cap of 2% of $1,600.00 ($32.00)', () => {
+    expect(fee(1000, 'ORIGINATED')).toBe(2500)
   })
 
   it('a contractor who billed nothing that month is not active and costs nothing', () => {
-    expect(contractorFeeCents(0)).toBe(0)
-    expect(clientMonthFee({ contractors: [0, 0] })).toMatchObject({ ok: true, active: 0, totalCents: 0 })
+    expect(contractorFeeCents(0, 7500)).toBe(0)
+    expect(clientMonthFee({ contractors: [0, 0], rates: [7500, 2000] })).toMatchObject({ ok: true, active: 0, totalCents: 0 })
   })
 
   it('a client whose contractors add up to less than $199.00 pays $199.00', () => {
-    // Example: $99.00 + $72.00 + $0 (not active) = $171.00, raised to the $199.00 minimum.
-    expect(clientMonthFee({ contractors: [h(2200), h(1500), 0] })).toMatchObject({ ok: true, active: 2, perContractorCents: [9900, 7200, 0], subtotalCents: 17100, totalCents: 19900 })
+    // Example: $22 and $15 an hour fall in the $25 band: $25.00 + $25.00 + $0 = $50.00, raised to $199.00.
+    expect(clientMonthFee({ contractors: [h(2200), h(1500), 0], rates: [2200, 1500, 4000] })).toMatchObject({ ok: true, active: 2, perContractorCents: [2500, 2500, 0], subtotalCents: 5000, totalCents: 19900 })
   })
 
   it('a client above the minimum pays the sum of its contractors', () => {
     // Example: three $75-an-hour contractors: 3 × $99.00 = $297.00.
-    expect(clientMonthFee({ contractors: [h(7500), h(7500), h(7500)] })).toMatchObject({ totalCents: 29700 })
+    expect(clientMonthFee({ contractors: [h(7500), h(7500), h(7500)], rates: [7500, 7500, 7500] })).toMatchObject({ totalCents: 29700 })
+  })
+
+  it('a month with a contractor whose bill rate is not recorded is refused, never guessed', () => {
+    expect(clientMonthFee({ contractors: [h(7500)], rates: [] }).ok).toBe(false)
   })
 
   it('the cap and the minimum cover the buyer flow fee only, never the client’s seats or its AI', () => {
-    const f = clientMonthFee({ contractors: [h(7500)] })
+    const f = clientMonthFee({ contractors: [h(7500)], rates: [7500] })
     expect(f.ok && f.includes).toEqual(['FLOW_BUYER'])
-    expect(f).not.toHaveProperty('aiAllowanceCredits')
-    // Example: that contractor's $12,000.00 owned flow: the 3% buyer share would be $360.00,
-    // capped at $99.00 and raised to the $199.00 minimum for the firm.
-    const flow = flowCharges({ settledCents: h(7500), currency: 'USD', origin: 'OWNED' })
-    expect(flow.ok && flow.buyerCents).toBe(36000)
     expect(f.ok && f.totalCents).toBe(19900)
   })
 
@@ -238,8 +252,8 @@ describe('the client fee, option (b) (Sharath, 2026-12-07, decision 175)', () =>
   })
 
   it('refuses a billed amount that is not whole cents or is negative', () => {
-    expect(clientMonthFee({ contractors: [10.5] }).ok).toBe(false)
-    expect(clientMonthFee({ contractors: [-1] }).ok).toBe(false)
+    expect(clientMonthFee({ contractors: [10.5], rates: [5000] }).ok).toBe(false)
+    expect(clientMonthFee({ contractors: [-1], rates: [5000] }).ok).toBe(false)
   })
 })
 

@@ -1494,7 +1494,8 @@ contractor spend. Supplier rates still unpublished.
 **The adopted spec (Pax and Sharath, 2026-12-07 → 175; supersedes 169's
 terms):** seats $19; flow 3% buyer / 1% seller on owned flow, 2% / 2% on
 originated; a client pays its buyer flow share on each active contractor's billed
-month, capped at $99 a contractor, $199 minimum, no floor (option b, Sharath, 2026-12-07);
+month, capped by its bill rate ($99 at $60/h or more, $49 under $60, $25 under $30;
+a boundary takes the higher band), $199 minimum, no floor (option b, Sharath, 2026-12-07);
 the cap covers flow only: client seats bill at $19 (viewers free) and client AI
 draws on the client's own packages;
 day 61 unpaid is read-only (confirmed); AI in packages at about 3¢ a credit,

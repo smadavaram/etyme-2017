@@ -130,3 +130,28 @@ Built on the branch: the client fee carries no AI allowance and covers the
 buyer flow fee only; a client's month invoice now carries its seats line
 beside the client fee (example: one working seat $19.00 + fee $199.00 =
 $218.00). The fee formula itself (48c592290) is unchanged.
+
+## Amendment — the flow-fee cap is banded by bill rate (Sharath, 2026-12-07, 10:10 MT, via Pax)
+
+Replaces the flat $99 cap. Per active contractor, by the hourly bill rate on
+its contract as recorded; a rate exactly on a boundary takes the higher band.
+
+| Bill rate | Cap a month |
+|---|---:|
+| $60.00 an hour or more | $99 |
+| $30.00 to $59.99 | $49 |
+| under $30.00 | $25 |
+
+Unchanged: the $199 monthly minimum; the cap covers the buyer flow fee only
+(client seats $19 and client AI packages stay separate).
+
+Built on the branch: `clientFeeCapCents` and the banded `contractorFeeCents`
+in `src/lib/money/pricing-flow.ts`; a month with a contractor whose bill rate
+is not recorded is refused, never guessed. Tests at $60.00, $59.99, $30.00,
+$29.99. No deploy: the pricing deploy keeps its existing gates.
+
+**Flagged for Pax, not changed:** the relay says "the buyer-side 2% is what gets
+capped". The build keeps 175's split (3% buyer on owned flow, 2% on originated).
+If the buyer share is now 2% on all flow, that is a separate money ruling.
+**Also flagged:** a contract billed by the day or month has no hourly rate; the
+build refuses it until Sharath says how its band is chosen.

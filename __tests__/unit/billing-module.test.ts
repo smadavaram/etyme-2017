@@ -46,10 +46,11 @@ describe('the consolidated monthly invoice (decision 177)', () => {
 
   it('a client’s month is its seats at the standard price plus its capped client fee, with no separate buyer flow line', () => {
     // Example: one working seat for the month, $19.00; contractors billed $3,520.00 and $12,000.00
-    // → $99.00 + $99.00 = $198.00, raised to the $199.00 minimum. Total $218.00.
+    // at $22 and $75 an hour → $25.00 + $99.00 = $124.00, raised to the $199.00 minimum. Total $218.00.
     const r = monthInvoiceLines({
       seats: { seatDays: 31, days: 31, amountCents: 1900 },
       clientContractorsBilledCents: [352000, 1200000],
+      clientContractorRatesCents: [2200, 7500],
       flow: [{ side: 'BUYER', rateBp: 300, basisCents: 1_552_000 }],
     })
     expect(r.ok && r.lines.map((l) => [l.kind, l.amountCents])).toEqual([['SEATS', 1900], ['CLIENT_FEE', 19900], ['TAX', 0]])

@@ -77,6 +77,8 @@ export interface InvoiceLineDraft { kind: LineKind; description: string; quantit
 export function monthInvoiceLines(i: {
   seats?: { seatDays: number; days: number; amountCents: number } | null
   clientContractorsBilledCents?: readonly number[] | null
+  /** Each contractor's recorded hourly bill rate in cents, same order: it chooses the cap band. */
+  clientContractorRatesCents?: readonly number[] | null
   flow?: readonly { side: 'BUYER' | 'SELLER'; rateBp: number; basisCents: number }[]
   packages?: readonly PackageKey[]
   services?: readonly { description: string; hours: number; ratePerHourCents: number }[]
@@ -88,10 +90,10 @@ export function monthInvoiceLines(i: {
     lines.push({ kind: 'SEATS', description: `Team seats, ${i.seats.seatDays} seat-days of ${i.seats.days}`, quantity: i.seats.seatDays, unitCents: PRICING.seatCentsPerMonth, amountCents: i.seats.amountCents })
   }
   if (onClientFee) {
-    const fee = clientMonthFee({ contractors: i.clientContractorsBilledCents! })
+    const fee = clientMonthFee({ contractors: i.clientContractorsBilledCents!, rates: i.clientContractorRatesCents ?? [] })
     if (!fee.ok) return fee
     if (fee.totalCents > 0) {
-      lines.push({ kind: 'CLIENT_FEE', description: `Client fee, ${fee.active} active contractor${fee.active === 1 ? '' : 's'} (buyer flow fee, capped at $99 a contractor, $199 minimum)`, quantity: fee.active, unitCents: 0, amountCents: fee.totalCents })
+      lines.push({ kind: 'CLIENT_FEE', description: `Client fee, ${fee.active} active contractor${fee.active === 1 ? '' : 's'} (buyer flow fee, capped by bill rate, $199 minimum)`, quantity: fee.active, unitCents: 0, amountCents: fee.totalCents })
     }
   }
   for (const f of i.flow ?? []) {

@@ -113,9 +113,11 @@ export function flowCharges(i: { settledCents: number; currency: string; origin?
 /**
  * What a client firm pays a month (Sharath chose option (b), 2026-12-07):
  * for each active contractor, the client's buyer share of the flow fee on
- * that month's billing (3% on owned flow, 2% on originated), at most $99 a
- * contractor, and at least $199 a month for the firm. Option (b) carries no
- * per-contractor floor. The 1%-with-$25-floor rule (option (a)) is retired.
+ * that month's billing (3% on owned flow, 2% on originated), capped by the
+ * contractor's bill rate as recorded (Sharath, 2026-12-07, 10:10 MT):
+ * $60.00 an hour or more → $99; under $60.00 → $49; under $30.00 → $25.
+ * A rate exactly on a boundary takes the higher band. At least $199 a month
+ * for the firm. No per-contractor floor. Option (a) (1%, $25 floor) is retired.
  *
  * The cap and the minimum apply to the buyer flow fee only (Sharath via Pax,
  * 2026-12-07): the client's seats bill at the standard seat price for its
@@ -124,27 +126,42 @@ export function flowCharges(i: { settledCents: number; currency: string; origin?
  * A contractor who billed nothing that month is not active and costs nothing.
  */
 export const CLIENT_FEE = {
-  capCents: 9900, minimumCents: 19900,
+  /** Cap bands by the contractor's hourly bill rate, highest first: rate ≥ atLeastCents takes capCents. */
+  capBands: [
+    { atLeastCents: 6000, capCents: 9900 },
+    { atLeastCents: 3000, capCents: 4900 },
+    { atLeastCents: 0, capCents: 2500 },
+  ],
+  minimumCents: 19900,
   /** Proposed, flagged to Pax: a supplier's own allowance per seat a month. */
   supplierAllowancePerSeat: 20,
 } as const
 
-/** One contractor's share of the client fee, or 0 when it billed nothing: the buyer flow share, capped. */
-export function contractorFeeCents(billedCents: number, origin: FlowOrigin = 'OWNED'): number {
+/** The cap for a contractor billed at this hourly rate (whole cents); a rate on a boundary takes the higher band. */
+export function clientFeeCapCents(rateCentsPerHour: number): number {
+  return CLIENT_FEE.capBands.find((b) => rateCentsPerHour >= b.atLeastCents)!.capCents
+}
+
+/** One contractor's share of the client fee, or 0 when it billed nothing: the buyer flow share, capped by its rate band. */
+export function contractorFeeCents(billedCents: number, rateCentsPerHour: number, origin: FlowOrigin = 'OWNED'): number {
   if (!isCents(billedCents) || billedCents === 0) return 0
-  return Math.min(CLIENT_FEE.capCents, bpOf(billedCents, PRICING.flowBp[origin].buyer))
+  return Math.min(clientFeeCapCents(rateCentsPerHour), bpOf(billedCents, PRICING.flowBp[origin].buyer))
 }
 
 /**
  * The client's month. `contractors` is each contractor's billed cents that
- * month. Nothing is owed by a client with no contractors on its record; one
- * with any active contractor pays at least the minimum. The AI allowance
- * comes with the fee.
+ * month, `rates` each one's recorded hourly bill rate in cents (same order).
+ * A rate is required: without it the cap band cannot be chosen, and the
+ * month is refused rather than guessed. Nothing is owed by a client with no
+ * active contractor; one with any pays at least the minimum.
  */
-export function clientMonthFee(i: { contractors: readonly number[]; origins?: readonly FlowOrigin[] }):
+export function clientMonthFee(i: { contractors: readonly number[]; rates: readonly number[]; origins?: readonly FlowOrigin[] }):
   { ok: false; says: string } | { ok: true; active: number; perContractorCents: number[]; subtotalCents: number; totalCents: number; includes: readonly ['FLOW_BUYER'] } {
   if (!i.contractors.every(isCents)) return { ok: false, says: 'A contractor’s billed amount is whole cents, never negative.' }
-  const perContractorCents = i.contractors.map((c, n) => contractorFeeCents(c, i.origins?.[n] ?? 'OWNED'))
+  if (!Array.isArray(i.rates) || i.rates.length !== i.contractors.length || !i.rates.every(isCents)) {
+    return { ok: false, says: 'Each contractor needs the hourly bill rate on its contract, in whole cents, to choose its cap.' }
+  }
+  const perContractorCents = i.contractors.map((c, n) => contractorFeeCents(c, i.rates[n], i.origins?.[n] ?? 'OWNED'))
   const active = perContractorCents.filter((c) => c > 0).length
   const subtotalCents = perContractorCents.reduce((n, c) => n + c, 0)
   const totalCents = active === 0 ? 0 : Math.max(CLIENT_FEE.minimumCents, subtotalCents)
