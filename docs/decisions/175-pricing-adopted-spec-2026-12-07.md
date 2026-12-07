@@ -115,3 +115,18 @@ originated; three $75/h → $297.00; small client → $199.00 minimum).
 175 the fee is all-in (seats and AI allowance inside it). Pax's (b) caps the
 flow share; whether client seats are now billed on top is not said, so the
 build keeps them inside the fee until Sharath says otherwise.
+
+## Amendment — client seats and AI sit outside the fee (Sharath via Pax, 2026-12-07)
+
+Closes the point left open above.
+
+| Rule | Ruled |
+|---|---|
+| The $99 cap and $199 minimum | Apply to the buyer flow fee only |
+| Client seats | $19 a seat a month for the client's own staff who work in the system; viewers stay free |
+| Client AI | The client's personal-agent AI draws on the client's own prepaid packages, metered per action, shown on its Usage page |
+
+Built on the branch: the client fee carries no AI allowance and covers the
+buyer flow fee only; a client's month invoice now carries its seats line
+beside the client fee (example: one working seat $19.00 + fee $199.00 =
+$218.00). The fee formula itself (48c592290) is unchanged.

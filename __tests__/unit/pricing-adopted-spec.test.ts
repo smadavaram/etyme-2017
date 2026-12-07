@@ -207,7 +207,7 @@ describe('the client fee, option (b) (Sharath, 2026-12-07, decision 175)', () =>
 
   it('a contractor who billed nothing that month is not active and costs nothing', () => {
     expect(contractorFeeCents(0)).toBe(0)
-    expect(clientMonthFee({ contractors: [0, 0] })).toMatchObject({ ok: true, active: 0, totalCents: 0, aiAllowanceCredits: 0 })
+    expect(clientMonthFee({ contractors: [0, 0] })).toMatchObject({ ok: true, active: 0, totalCents: 0 })
   })
 
   it('a client whose contractors add up to less than $199.00 pays $199.00', () => {
@@ -220,19 +220,15 @@ describe('the client fee, option (b) (Sharath, 2026-12-07, decision 175)', () =>
     expect(clientMonthFee({ contractors: [h(7500), h(7500), h(7500)] })).toMatchObject({ totalCents: 29700 })
   })
 
-  it('the cap is all-in: it covers the client’s seats, its buyer share of the flow fee and its AI allowance', () => {
+  it('the cap and the minimum cover the buyer flow fee only, never the client’s seats or its AI', () => {
     const f = clientMonthFee({ contractors: [h(7500)] })
-    expect(f.ok && f.includes).toEqual(['SEATS', 'FLOW_BUYER', 'AI_ALLOWANCE'])
-    // Example: that contractor's $12,000.00 settles as owned flow; the 3% buyer share would be $360.00,
-    // but the client pays only its fee (the $199.00 minimum here), with the buyer share inside it.
+    expect(f.ok && f.includes).toEqual(['FLOW_BUYER'])
+    expect(f).not.toHaveProperty('aiAllowanceCredits')
+    // Example: that contractor's $12,000.00 owned flow: the 3% buyer share would be $360.00,
+    // capped at $99.00 and raised to the $199.00 minimum for the firm.
     const flow = flowCharges({ settledCents: h(7500), currency: 'USD', origin: 'OWNED' })
     expect(flow.ok && flow.buyerCents).toBe(36000)
     expect(f.ok && f.totalCents).toBe(19900)
-  })
-
-  it('the AI allowance is 5 credits per active contractor a month, at least 50', () => {
-    expect(clientMonthFee({ contractors: [h(2200)] })).toMatchObject({ aiAllowanceCredits: 50 })
-    expect(clientMonthFee({ contractors: Array(12).fill(h(2200)) })).toMatchObject({ aiAllowanceCredits: 60 })
   })
 
   it('a supplier’s own allowance is 20 credits a seat a month (proposed)', () => {

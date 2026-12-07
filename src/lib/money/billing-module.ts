@@ -67,8 +67,9 @@ export type LineKind = 'SEATS' | 'CLIENT_FEE' | 'FLOW_BUYER' | 'FLOW_SELLER' | '
 export interface InvoiceLineDraft { kind: LineKind; description: string; quantity: number; unitCents: number; amountCents: number }
 
 /**
- * The month's lines for one firm: prorated seats (a supplier), the client
- * fee (a client: its seats and buyer flow share are inside it), flow fees by
+ * The month's lines for one firm: prorated seats (every firm, clients too:
+ * staff who work in the system; viewers are free), the client fee (a client's
+ * buyer flow share, capped per contractor, with a monthly minimum), flow fees by
  * split, the packages it bought, and any service lines; then a tax line of
  * $0.00 that says tax is not yet calculated. Nothing is invented: a line is
  * written only for what the record holds.
@@ -83,14 +84,14 @@ export function monthInvoiceLines(i: {
 }): { ok: true; lines: InvoiceLineDraft[]; subtotalCents: number; taxCents: 0; taxNote: string; totalCents: number } | { ok: false; says: string } {
   const lines: InvoiceLineDraft[] = []
   const onClientFee = Array.isArray(i.clientContractorsBilledCents)
-  if (i.seats && !onClientFee && i.seats.amountCents > 0) {
+  if (i.seats && i.seats.amountCents > 0) {
     lines.push({ kind: 'SEATS', description: `Team seats, ${i.seats.seatDays} seat-days of ${i.seats.days}`, quantity: i.seats.seatDays, unitCents: PRICING.seatCentsPerMonth, amountCents: i.seats.amountCents })
   }
   if (onClientFee) {
     const fee = clientMonthFee({ contractors: i.clientContractorsBilledCents! })
     if (!fee.ok) return fee
     if (fee.totalCents > 0) {
-      lines.push({ kind: 'CLIENT_FEE', description: `Client fee, ${fee.active} active contractor${fee.active === 1 ? '' : 's'} (seats, flow fee and AI allowance included)`, quantity: fee.active, unitCents: 0, amountCents: fee.totalCents })
+      lines.push({ kind: 'CLIENT_FEE', description: `Client fee, ${fee.active} active contractor${fee.active === 1 ? '' : 's'} (buyer flow fee, capped at $99 a contractor, $199 minimum)`, quantity: fee.active, unitCents: 0, amountCents: fee.totalCents })
     }
   }
   for (const f of i.flow ?? []) {

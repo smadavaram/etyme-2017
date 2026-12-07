@@ -117,14 +117,14 @@ export function flowCharges(i: { settledCents: number; currency: string; origin?
  * contractor, and at least $199 a month for the firm. Option (b) carries no
  * per-contractor floor. The 1%-with-$25-floor rule (option (a)) is retired.
  *
- * What the fee covers (seats, AI allowance) is unchanged from decision 175
- * and stays all-in until Sharath says otherwise (flagged in the record).
+ * The cap and the minimum apply to the buyer flow fee only (Sharath via Pax,
+ * 2026-12-07): the client's seats bill at the standard seat price for its
+ * own staff who work in the system (viewers are free), and its AI draws on
+ * its own prepaid packages, metered per action. Neither is inside the fee.
  * A contractor who billed nothing that month is not active and costs nothing.
  */
 export const CLIENT_FEE = {
   capCents: 9900, minimumCents: 19900,
-  /** AI allowance inside the fee: 5 credits per active contractor a month, at least 50. */
-  allowancePerContractor: 5, allowanceMinimum: 50,
   /** Proposed, flagged to Pax: a supplier's own allowance per seat a month. */
   supplierAllowancePerSeat: 20,
 } as const
@@ -142,14 +142,13 @@ export function contractorFeeCents(billedCents: number, origin: FlowOrigin = 'OW
  * comes with the fee.
  */
 export function clientMonthFee(i: { contractors: readonly number[]; origins?: readonly FlowOrigin[] }):
-  { ok: false; says: string } | { ok: true; active: number; perContractorCents: number[]; subtotalCents: number; totalCents: number; aiAllowanceCredits: number; includes: readonly ['SEATS', 'FLOW_BUYER', 'AI_ALLOWANCE'] } {
+  { ok: false; says: string } | { ok: true; active: number; perContractorCents: number[]; subtotalCents: number; totalCents: number; includes: readonly ['FLOW_BUYER'] } {
   if (!i.contractors.every(isCents)) return { ok: false, says: 'A contractor’s billed amount is whole cents, never negative.' }
   const perContractorCents = i.contractors.map((c, n) => contractorFeeCents(c, i.origins?.[n] ?? 'OWNED'))
   const active = perContractorCents.filter((c) => c > 0).length
   const subtotalCents = perContractorCents.reduce((n, c) => n + c, 0)
   const totalCents = active === 0 ? 0 : Math.max(CLIENT_FEE.minimumCents, subtotalCents)
-  const aiAllowanceCredits = active === 0 ? 0 : Math.max(CLIENT_FEE.allowanceMinimum, active * CLIENT_FEE.allowancePerContractor)
-  return { ok: true, active, perContractorCents, subtotalCents, totalCents, aiAllowanceCredits, includes: ['SEATS', 'FLOW_BUYER', 'AI_ALLOWANCE'] as const }
+  return { ok: true, active, perContractorCents, subtotalCents, totalCents, includes: ['FLOW_BUYER'] as const }
 }
 
 /** A supplier's monthly AI allowance from its seats (proposed, flagged). */
