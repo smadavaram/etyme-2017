@@ -147,27 +147,6 @@ function isMicroSitePath(path: string): boolean {
   return sessionMicroSites().some((p) => path === p || path.startsWith(`${p}/`))
 }
 
-/** How long the edge waits for the page's verdict before it serves the home page. */
-const SITE_ASK_MS = 1500
-
-/**
- * Whether a firm has a page at this address, asked of the public reader
- * the page itself draws on. A slow or failed answer reads as no page, and
- * the visitor reads the home page rather than an error.
- */
-async function firmHasPage(request: NextRequest, slug: string): Promise<boolean> {
-  const stop = new AbortController()
-  const timer = setTimeout(() => stop.abort(), SITE_ASK_MS)
-  try {
-    const r = await fetch(new URL(`/api/site/${encodeURIComponent(slug)}`, request.url), { cache: 'no-store', signal: stop.signal })
-    return r.ok
-  } catch {
-    return false
-  } finally {
-    clearTimeout(timer)
-  }
-}
-
 export async function middleware(request: NextRequest) {
   if (request.nextUrl.pathname === '/map') return mapGate(request)
   const host = (request.headers.get('host') ?? '').toLowerCase().split(':')[0]
@@ -285,19 +264,13 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(`${path}${search}`, appUrl()))
   }
 
-  // A subdomain that names no firm with a page opens the home page, never
-  // a missing page: one ask of the page's own public reader (GET
-  // /api/site/:slug, the verdict the page itself draws on), because the
-  // edge cannot reach the database.
-  if (path === '/' && kind === 'SUBDOMAIN') {
-    if (await firmHasPage(request, value)) {
-      const url = request.nextUrl.clone()
-      url.pathname = `/site/${encodeURIComponent(value)}`
-      return NextResponse.rewrite(url, { request: { headers } })
-    }
-    return NextResponse.next({ request: { headers } })
-  }
-  if (path === '/' && kind === 'CUSTOM') {
+  // A firm's address is its own door, always (decision 174). The edge never
+  // decides whether the firm has a page: it used to ask /api/site/:slug with
+  // a 1.5-second limit and served Etyme's home page on a slow answer, so a
+  // cold start put the main site on a tenant's address. The door route reads
+  // the record itself and answers with the firm's page, or "This site is not
+  // set up yet" with a 404. A tenant subdomain never serves the home page.
+  if (path === '/' && (kind === 'SUBDOMAIN' || kind === 'CUSTOM')) {
     const url = request.nextUrl.clone()
     url.pathname = `/site/${encodeURIComponent(value)}`
     return NextResponse.rewrite(url, { request: { headers } })

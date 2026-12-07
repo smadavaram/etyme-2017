@@ -21,6 +21,20 @@
 
 import { execSync } from 'node:child_process'
 
+/**
+ * Decision 174: every firm somebody runs has its site on its record. The
+ * SQL only fills an empty siteLiveAt and is safe to run on every build.
+ * Not fatal: a site row that waits a deploy is better than no deploy.
+ */
+function provisionSites() {
+  try {
+    execSync('npx prisma db execute --file prisma/sql/provision-sites.sql --schema prisma/schema.prisma', { stdio: 'inherit' })
+    console.log('db-sync: every firm somebody runs has its site on its record (prisma/sql/provision-sites.sql).')
+  } catch (err) {
+    console.error('db-sync: could not provision sites (prisma/sql/provision-sites.sql). The next build tries again.')
+  }
+}
+
 // Any of the ordinary ways somebody says yes.
 //
 // This was `=== '1'` exactly. Setting it to `true` in a dashboard — which
@@ -65,6 +79,7 @@ if (!asked) {
     console.error('db-sync: the security log guard could not be applied (prisma/sql/append-only.sql).')
     process.exit(1)
   }
+  provisionSites()
   console.log('db-sync: additive changes applied.')
   process.exit(0)
 }
@@ -100,4 +115,5 @@ try {
   process.exit(1)
 }
 
+provisionSites()
 console.log('db-sync: done. Unset DB_PUSH_ON_BUILD before the next deploy.')

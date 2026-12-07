@@ -299,7 +299,7 @@ describe('the supplier’s twin is held to its role contract', () => {
 
 describe('a firm’s Etyme address', () => {
   const visit = (url: string) => middleware(new NextRequest(url, { headers: { host: new URL(url).host } }))
-  it('a firm’s Etyme address on a subdomain opens its generated page, a stranger’s subdomain opens the home page, and signing in goes to the deployment’s own app address', async () => {
+  it('a firm’s Etyme address on a subdomain opens its own door, a stranger’s subdomain opens the not-set-up door rather than the home page (decision 174), and signing in goes to the deployment’s own app address', async () => {
     const fetched: string[] = []
     vi.stubGlobal('fetch', vi.fn(async (u: URL | string) => {
       fetched.push(String(u))
@@ -311,9 +311,10 @@ describe('a firm’s Etyme address', () => {
       expect(tapin.status).not.toBe(307)
 
       const stranger = await visit('https://nobody-here.etyme.com/')
-      expect(stranger.headers.get('x-middleware-rewrite')).toBeNull()
+      expect(stranger.headers.get('x-middleware-rewrite')).toBe('https://nobody-here.etyme.com/site/nobody-here')
       expect(stranger.headers.get('location')).toBeNull()
-      expect(fetched).toEqual(['https://tapin.etyme.com/api/site/tapin', 'https://nobody-here.etyme.com/api/site/nobody-here'])
+      // The edge asks nothing: the door route reads the record (decision 174).
+      expect(fetched).toEqual([])
 
       // Signing in goes to the one app address the deployment's sign-in
       // already uses (lib/app-url, NEXTAUTH_URL; fault 4, 2026-11-12), never
@@ -329,18 +330,18 @@ describe('a firm’s Etyme address', () => {
       // The platform's own names are never a firm's page.
       const app = await visit('https://app.etyme.com/')
       expect(app.headers.get('x-middleware-rewrite')).toBeNull()
-      expect(fetched).toHaveLength(2)
+      expect(fetched).toHaveLength(0)
     } finally {
       vi.unstubAllGlobals()
       vi.unstubAllEnvs()
     }
   })
 
-  it('a page that does not answer in time reads as no page, and the visitor gets the home page', async () => {
+  it('a site reader that does not answer can no longer put the home page on a firm’s address (decision 174)', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('unreachable') }))
     try {
       const r = await visit('https://tapin.etyme.com/')
-      expect(r.headers.get('x-middleware-rewrite')).toBeNull()
+      expect(r.headers.get('x-middleware-rewrite')).toBe('https://tapin.etyme.com/site/tapin')
     } finally {
       vi.unstubAllGlobals()
     }

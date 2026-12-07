@@ -553,6 +553,9 @@ Full text → 40, 11, 56, 68, 72.
 - **Three doors, one record** (Pax, 2026-12-06 → 170): agency `/site`, vendor
   portal `/portal` (compliance check first; own team reads its book), resume `/c`
   (each section her yes, private by default); a firm that sells and buys holds both.
+- **A tenant's address is always its own door** (Pax, 2026-12-07 → 174): the edge
+  never falls back to Etyme's home page; no door to show reads "This site is not
+  set up yet." with a 404; only www and the bare address serve the main site.
 - **LearnAI is a free, complete course** (Sharath, 2026-12-06 → 168): any tenant
   assigns it; learners sign in; text-first workbooks made from the videos he
   shares; projects scored with a pass mark, agents draft the grade, a person confirms.

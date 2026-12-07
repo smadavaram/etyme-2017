@@ -15,6 +15,7 @@
 | Business course from one video (queued) | docs/learnai/video-sources.md | After AI from Zero is complete; needs the transcript |
 | Three doors (170): agency teams, vendor portal, resume portal | branch; docs/screens/three-doors/ | Pax's visual pass |
 | Founder course engine + /get-started doors (171) | branch only | Pax visual pass; lesson list for Pax |
+| Tenant address fallback fix (174) | branch | Cut + release check, Pax deploy word, gate 5 |
 | About page with the mission (165) | prototype: claude.ai/artifact/Npuxf5umAH4rkAeCSGgv3e | Sharath's yes, then build |
 
 | Waiting on a person | Who |
