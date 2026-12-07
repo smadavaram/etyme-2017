@@ -1,4 +1,4 @@
-import { PRICING, bpOf } from '@/lib/money/pricing-flow'
+import { PRICING, bpOf, type FlowOrigin } from '@/lib/money/pricing-flow'
 
 /**
  * Decision 171: "Start Your AI Agency Tonight", the founder course's workbook.
@@ -191,10 +191,11 @@ export interface ProfitResult { lines: ProfitLine[]; gross: number; net: number;
 
 /**
  * Margin math on her own numbers. Platform costs are honest cost lines from
- * decision 169: team seats at $10 a month after the free days, the 2% seller
- * charge on money that moves through Etyme, and her own credits budget.
+ * decision 175: team seats after the free days, the seller side of the flow
+ * fee on money that moves through Etyme (1% on work she brought in herself,
+ * 2% on work Etyme brought her), and her own credits budget.
  */
-export function profitMath(i: { billRate: unknown; payRate: unknown; hoursPerMonth: unknown; contractors: unknown; teamSeats: unknown; creditsPerMonth?: unknown; paidThroughEtyme?: boolean; freedomMonthly?: number | null }): ProfitResult | { refused: string } {
+export function profitMath(i: { billRate: unknown; payRate: unknown; hoursPerMonth: unknown; contractors: unknown; teamSeats: unknown; creditsPerMonth?: unknown; paidThroughEtyme?: boolean; flowOrigin?: FlowOrigin; freedomMonthly?: number | null }): ProfitResult | { refused: string } {
   const bill = num(i.billRate), pay = num(i.payRate), hours = num(i.hoursPerMonth), n = num(i.contractors), seats = num(i.teamSeats)
   if (bill === null || pay === null || hours === null || n === null || seats === null) {
     return { refused: 'Enter the bill rate, pay rate, hours a month, contractors and team seats.' }
@@ -202,13 +203,15 @@ export function profitMath(i: { billRate: unknown; payRate: unknown; hoursPerMon
   const revenue = bill * hours * n
   const payCost = pay * hours * n
   const seatCost = (seats * PRICING.seatCentsPerMonth) / 100
-  const flow = i.paidThroughEtyme === false ? 0 : bpOf(Math.round(revenue * 100), PRICING.flowSellerBp) / 100
+  const origin: FlowOrigin = i.flowOrigin ?? 'OWNED'
+  const sellerBp = PRICING.flowBp[origin].seller
+  const flow = i.paidThroughEtyme === false ? 0 : bpOf(Math.round(revenue * 100), sellerBp) / 100
   const credits = num(i.creditsPerMonth) ?? 0
   const lines: ProfitLine[] = [
     { label: 'Billed to clients', monthly: revenue, kind: 'IN' },
     { label: 'Pay to contractors', monthly: payCost, kind: 'OUT' },
-    { label: `Team seats (${seats} × $10, after ${PRICING.freeDays} free days)`, monthly: seatCost, kind: 'OUT' },
-    { label: 'Etyme 2% on money paid through Etyme', monthly: flow, kind: 'OUT' },
+    { label: `Team seats (${seats} × $${PRICING.seatCentsPerMonth / 100}, after ${PRICING.freeDays} free days)`, monthly: seatCost, kind: 'OUT' },
+    { label: `Etyme ${sellerBp / 100}% on money paid through Etyme (${origin === 'OWNED' ? 'work you brought in' : 'work Etyme brought you'})`, monthly: flow, kind: 'OUT' },
     { label: 'Credits for your agents', monthly: credits, kind: 'OUT' },
   ]
   const gross = revenue - payCost

@@ -63,6 +63,11 @@ export interface ModelRequest {
   audience?: Audience
   /** The caller's word that the prompt holds only public content and the firm's public record view. */
   publicInput?: boolean
+  /** Decision 175 (§13): the action's credit class. Named, the call is checked against the day, week, firm and chain caps first. */
+  actionClass?: 'QUICK' | 'WORK' | 'DEEP'
+  /** Credits this task chain has drawn so far, and whether a person approved going past the breaker. */
+  chainSoFar?: number
+  chainApproved?: boolean
 }
 
 export interface ModelDeps {
@@ -83,9 +88,11 @@ export interface ModelDeps {
   /** Tenant #0's id, for a signed-out call; else read by its reserved slug. Never makes it. */
   etymeTenant?: () => Promise<string | null>
   openCard?: (c: { companyId: string; skillKey: string; question: string; proof: string; record: { recordType: RecordType; recordId: string } }) => Promise<void>
+  /** Decision 175: the cap check, for a test; else read from the record. */
+  capGate?: (i: { companyId: string; personId: string; actionClass: 'QUICK' | 'WORK' | 'DEEP'; ownKey: boolean; chainSoFar?: number; chainApproved?: boolean }) => Promise<{ ok: true } | { ok: false; says: string }>
 }
 
-export type ModelStatus = 'NOT_CONFIGURED' | 'OFF' | 'LANE_C' | 'REFUSED' | 'FAILED' | 'KEY_FAILED'
+export type ModelStatus = 'NOT_CONFIGURED' | 'OFF' | 'LANE_C' | 'REFUSED' | 'FAILED' | 'KEY_FAILED' | 'CAPPED'
 
 export type ModelResult =
   | {
@@ -258,6 +265,19 @@ async function signedIn(req: ModelRequest & { companyId: string; personId: strin
   if (candidates.length === 0) {
     await recordRun(row({ failReason: 'Not configured: no admitted model with a key for this tier and kind of data.' }))
     return { ok: false, status: 'NOT_CONFIGURED', says: NOT_CONFIGURED_SAYS }
+  }
+
+  // Decision 175 (§13): a named action is checked against the caps before any model is asked.
+  // The firm's own key draws nothing and is never capped. At a cap the call pauses with a sentence.
+  if (req.actionClass) {
+    const ownKey = candidates[0]?.byTenant === true
+    const gate = deps.capGate
+      ? await deps.capGate({ companyId: req.companyId, personId: req.personId, actionClass: req.actionClass, ownKey, chainSoFar: req.chainSoFar, chainApproved: req.chainApproved })
+      : await (await import('@/lib/money/ai-caps-db')).capGate({ companyId: req.companyId, personId: req.personId, actionClass: req.actionClass, ownKey, chainSoFar: req.chainSoFar, chainApproved: req.chainApproved })
+    if (!gate.ok) {
+      await recordRun(row({ failReason: `Paused at a cap: ${gate.says}` }))
+      return { ok: false, status: 'CAPPED', says: gate.says }
+    }
   }
 
   const timeoutMs = deps.timeoutMs ?? DEFAULT_TIMEOUT_MS

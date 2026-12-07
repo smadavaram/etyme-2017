@@ -12,8 +12,8 @@ import { prisma as defaultDb } from '@/lib/db'
 import { emit } from '@/lib/events'
 import { createPaymentLink, hasPaymentKey } from './pay-link'
 import {
-  balanceOf, countSeats, creditPurchaseOk, drawCents, flowCharges, KIND_SAYS, linkStateFor, mayActOnCredits,
-  seatMonthCharge, type ChargeKind,
+  ACTION_CREDITS, countSeats, creditsFor, flowCharges, KIND_SAYS, linkStateFor, marginFlag, mayActOnCredits, packageOf, PACKAGES,
+  seatMonthCharge, TRIAL_CREDITS, type ActionClass, type ChargeKind, type FlowOrigin, type PackageKey,
 } from './pricing-flow'
 import { markSubscriptionPaid } from './affiliate-receipts'
 import { holdsADesk } from '@/lib/nav-table'
@@ -86,38 +86,72 @@ export async function setChargeTypeLive(kind: ChargeKind, live: boolean, personI
 
 // ── Credits ────────────────────────────────────────────────────────────
 
+/** The firm's credit balance (decision 175): packages and the trial add, completed actions draw. */
 export async function creditBalance(companyId: string, db: Db = defaultDb): Promise<number> {
-  const agg = await db.creditLedgerEntry.aggregate({ where: { tenantCompanyId: companyId }, _sum: { cents: true } })
-  return agg._sum.cents ?? 0
+  const agg = await db.creditLedgerEntry.aggregate({ where: { tenantCompanyId: companyId }, _sum: { credits: true } })
+  return agg._sum.credits ?? 0
 }
 
-/** A firm buys credits: one charge, one link. The credits land when the payment does. */
-export async function buyCredits(i: { companyId: string; personId: string; cents: unknown; key: string }, deps: BillingDeps = {}) {
-  const ok = creditPurchaseOk(i.cents)
-  if (!ok.ok) return { ok: false as const, says: ok.says }
-  const charge = await recordCharge({ tenantCompanyId: i.companyId, kind: 'CREDIT_PACK', amountCents: i.cents as number, sourceKey: `credits:${i.companyId}:${i.key}`, createdByPersonId: i.personId }, deps)
-  return { ok: true as const, charge }
+/** Which package a paid charge bought, read from its amount (each package has its own price). */
+export function packageByCents(cents: number): PackageKey | null {
+  return (Object.keys(PACKAGES) as PackageKey[]).find((k) => PACKAGES[k].cents === cents) ?? null
 }
 
 /**
- * Whether an action on Etyme's AI may start, read from the firm's balance.
- * An own-key action always may and draws nothing.
+ * A firm buys a package (decision 175): one charge, one link, no card on
+ * file. The credits land when the payment does. Packages are the sold unit;
+ * the small top-up path stays off.
  */
-export async function creditGate(companyId: string, ownKey: boolean, db: Db = defaultDb) {
-  return mayActOnCredits({ ownKey, balanceCents: ownKey ? 0 : await creditBalance(companyId, db) })
+export async function buyPackage(i: { companyId: string; personId: string; packageKey: unknown; key: string }, deps: BillingDeps = {}) {
+  const p = packageOf(i.packageKey)
+  if (!p.ok) return { ok: false as const, says: p.says }
+  const charge = await recordCharge({ tenantCompanyId: i.companyId, kind: 'CREDIT_PACK', amountCents: p.cents, sourceKey: `credits:${i.companyId}:${i.key}`, createdByPersonId: i.personId }, deps)
+  return { ok: true as const, charge, credits: p.credits }
 }
 
-/** Draws one action's cost from the balance, recording the model that served it. Once per run. */
+/** The trial's 100 credits, granted once per tenant, never twice. */
+export async function grantTrialCredits(companyId: string, db: Db = defaultDb) {
+  const sourceKey = `trial:${companyId}`
+  const found = await db.creditLedgerEntry.findUnique({ where: { sourceKey } })
+  if (found) return { granted: false as const, entry: found }
+  const entry = await db.creditLedgerEntry.create({ data: { tenantCompanyId: companyId, kind: 'TRIAL', cents: 0, credits: TRIAL_CREDITS, sourceKey } })
+  return { granted: true as const, entry }
+}
+
+/**
+ * Whether an action on Etyme's AI may start, read from the firm's credits:
+ * enough for its class. An own-key action always may and draws nothing.
+ */
+export async function creditGate(companyId: string, ownKey: boolean, db: Db = defaultDb, actionClass: ActionClass = 'QUICK') {
+  return mayActOnCredits({ ownKey, balanceCredits: ownKey ? 0 : await creditBalance(companyId, db), actionClass })
+}
+
+/**
+ * Records one finished AI action (§12): the class, who acted and the real
+ * cost go on its run row; a COMPLETED action on Etyme's AI draws its class's
+ * credits once. A failed action draws nothing, and its cost stays Etyme's
+ * own line on the run. The firm's own key is metered at 0 credits.
+ */
 export async function drawCredits(
-  i: { companyId: string; costMicros: number | null; servingModel: string; skillKey: string; agentRunId: string | null; key: string },
+  i: {
+    companyId: string; actionClass: ActionClass; completed: boolean; ownKey: boolean; actorPersonId: string | null
+    servingModel: string; skillKey: string; agentRunId: string | null; key: string
+  },
   db: Db = defaultDb,
 ) {
-  const cents = drawCents(i.costMicros)
+  const credits = creditsFor({ actionClass: i.actionClass, completed: i.completed, ownKey: i.ownKey })
+  if (i.agentRunId) {
+    await db.agentRun.update({ where: { id: i.agentRunId }, data: { actionClass: i.actionClass, actorPersonId: i.actorPersonId, creditsDrawn: credits } }).catch(() => null)
+  }
+  if (credits === 0) return null
   const sourceKey = `draw:${i.agentRunId ?? i.key}`
   const found = await db.creditLedgerEntry.findUnique({ where: { sourceKey } })
   if (found) return found
   return db.creditLedgerEntry.create({
-    data: { tenantCompanyId: i.companyId, kind: 'DRAW', cents: -cents, servingModel: i.servingModel, skillKey: i.skillKey, agentRunId: i.agentRunId, sourceKey },
+    data: {
+      tenantCompanyId: i.companyId, kind: 'DRAW', cents: 0, credits: -credits, actionClass: i.actionClass, actorPersonId: i.actorPersonId,
+      servingModel: i.servingModel, skillKey: i.skillKey, agentRunId: i.agentRunId, sourceKey,
+    },
   })
 }
 
@@ -144,17 +178,46 @@ export async function chargeSeatMonth(i: { companyId: string; monthStart: Date; 
   return { ok: true as const, charge }
 }
 
-/** The 2% + 2% on one settled payment: one charge to the buyer, one to the seller. */
+/**
+ * The flow fee on one settled payment (decision 175): one charge to the
+ * buyer, one to the seller, at the split for whose flow it is. Owned
+ * (the default): 3% / 1%. Originated by Etyme: 2% / 2%. Consolidated monthly
+ * invoicing on Net terms is not wired yet (it waits on the payment rails).
+ */
 export async function chargeFlow(
-  i: { settlementKey: string; buyerCompanyId: string; sellerCompanyId: string; settledCents: number; currency: string; personId?: string | null },
+  i: {
+    settlementKey: string; buyerCompanyId: string; sellerCompanyId: string; settledCents: number; currency: string; origin?: FlowOrigin; personId?: string | null
+    /** Sharath, 2026-12-07: a client on the client fee has its buyer share inside the fee's all-in cap, never charged on top. */
+    buyerOnClientFee?: boolean
+  },
   deps: BillingDeps = {},
 ) {
-  const f = flowCharges({ settledCents: i.settledCents, currency: i.currency })
+  const f = flowCharges({ settledCents: i.settledCents, currency: i.currency, origin: i.origin })
   if (!f.ok) return f
   const base = { currency: f.currency, basisCents: i.settledCents, createdByPersonId: i.personId ?? null }
-  const buyer = await recordCharge({ ...base, tenantCompanyId: i.buyerCompanyId, kind: 'FLOW_BUYER', amountCents: f.buyerCents, rateBp: 200, sourceKey: `flow:${i.settlementKey}:buyer` }, deps)
-  const seller = await recordCharge({ ...base, tenantCompanyId: i.sellerCompanyId, kind: 'FLOW_SELLER', amountCents: f.sellerCents, rateBp: 200, sourceKey: `flow:${i.settlementKey}:seller` }, deps)
-  return { ok: true as const, buyer, seller }
+  const buyer = i.buyerOnClientFee
+    ? null
+    : await recordCharge({ ...base, tenantCompanyId: i.buyerCompanyId, kind: 'FLOW_BUYER', amountCents: f.buyerCents, rateBp: f.buyerBp, sourceKey: `flow:${i.settlementKey}:buyer` }, deps)
+  const seller = await recordCharge({ ...base, tenantCompanyId: i.sellerCompanyId, kind: 'FLOW_SELLER', amountCents: f.sellerCents, rateBp: f.sellerBp, sourceKey: `flow:${i.settlementKey}:seller` }, deps)
+  return { ok: true as const, origin: f.origin, buyer, seller }
+}
+
+/** A person sets whose flow a sell line is (decision 175), with a reason; every change is ledgered. */
+export async function setFlowOrigin(i: { sellContractId: string; to: FlowOrigin; byPersonId: string; reason: string }, deps: BillingDeps = {}) {
+  const db = deps.db ?? defaultDb
+  const reason = (i.reason ?? '').trim()
+  if (!reason) return { ok: false as const, says: 'Say why this flow is the firm’s own or one Etyme originated.' }
+  if (i.to !== 'OWNED' && i.to !== 'ORIGINATED') return { ok: false as const, says: 'A flow is either the firm’s own or one Etyme originated.' }
+  const line = await db.sellContract.findUnique({ where: { id: i.sellContractId }, select: { id: true, flowOrigin: true, companyId: true } })
+  if (!line) return { ok: false as const, says: 'There is no such line.' }
+  if (line.flowOrigin === i.to) return { ok: true as const, changed: false }
+  const now = deps.now ?? new Date()
+  await db.$transaction([
+    db.flowOriginChange.create({ data: { sellContractId: line.id, from: line.flowOrigin, to: i.to, byPersonId: i.byPersonId, reason, at: now } }),
+    db.sellContract.update({ where: { id: line.id }, data: { flowOrigin: i.to, flowOriginSetById: i.byPersonId, flowOriginSetAt: now } }),
+  ])
+  void emit({ type: 'billing.flow_origin_set', companyId: line.companyId, subjectType: 'SellContract', subjectId: line.id, actorPersonId: i.byPersonId, payload: { from: line.flowOrigin, to: i.to, reason } })
+  return { ok: true as const, changed: true }
 }
 
 // ── The provider's paid report ─────────────────────────────────────────
@@ -181,8 +244,12 @@ export async function recordPaid(
   if (charge.status === 'PAID') return { ok: true, chargeId: charge.id, already: true }
   await db.billingCharge.update({ where: { id: charge.id }, data: { status: 'PAID', paidAt: now, receiptRef: r.reference } })
   if (charge.kind === 'CREDIT_PACK') {
+    const pkg = packageByCents(charge.amountCents)
     await db.creditLedgerEntry.create({
-      data: { tenantCompanyId: charge.tenantCompanyId, kind: 'PURCHASE', cents: charge.amountCents, chargeId: charge.id, sourceKey: `purchase:${charge.id}` },
+      data: {
+        tenantCompanyId: charge.tenantCompanyId, kind: pkg ? 'PACKAGE' : 'PURCHASE', cents: charge.amountCents,
+        credits: pkg ? PACKAGES[pkg].credits : null, packageKey: pkg, chargeId: charge.id, sourceKey: `purchase:${charge.id}`,
+      },
     })
   }
   if (charge.kind === 'SEATS' && charge.periodStart && charge.periodEnd) {
@@ -202,24 +269,51 @@ export type { BillingView } from './pricing-flow'
 import type { BillingView } from './pricing-flow'
 
 export async function readBilling(companyId: string, from: Date, to: Date, db: Db = defaultDb, now: Date = new Date()): Promise<BillingView> {
-  const [balanceCents, draws, charges, ctx] = await Promise.all([
+  const { capView } = await import('./ai-caps-db')
+  const [balanceCredits, draws, charges, ctx, flow, caps] = await Promise.all([
     creditBalance(companyId, db),
-    db.creditLedgerEntry.findMany({ where: { tenantCompanyId: companyId, kind: 'DRAW', createdAt: { gte: from, lt: to } }, select: { cents: true, servingModel: true } }),
-    db.billingCharge.findMany({ where: { tenantCompanyId: companyId }, orderBy: { createdAt: 'desc' }, take: 50, select: { id: true, kind: true, amountCents: true, currency: true, status: true, linkUrl: true, createdAt: true, paidAt: true } }),
+    db.creditLedgerEntry.findMany({ where: { tenantCompanyId: companyId, kind: 'DRAW', createdAt: { gte: from, lt: to } }, select: { credits: true, servingModel: true, actionClass: true } }),
+    db.billingCharge.findMany({ where: { tenantCompanyId: companyId }, orderBy: { createdAt: 'desc' }, take: 50, select: { id: true, kind: true, amountCents: true, currency: true, status: true, linkUrl: true, createdAt: true, paidAt: true, rateBp: true } }),
     db.context.findMany({ where: { companyId }, select: { type: true, revokedAt: true, role: { select: { permissions: true } } } }),
+    db.billingCharge.groupBy({ by: ['kind', 'rateBp'], where: { tenantCompanyId: companyId, kind: { in: ['FLOW_BUYER', 'FLOW_SELLER'] } }, _sum: { amountCents: true }, _count: { _all: true } }),
+    capView(companyId, now, db),
   ])
-  const byModel = new Map<string, { model: string; cents: number; actions: number }>()
+  const byModel = new Map<string, { model: string; credits: number; actions: number }>()
+  const byClass = new Map<string, { actionClass: string; credits: number; actions: number }>()
+  let used = 0
   for (const d of draws) {
+    const c = -(d.credits ?? 0)
+    used += c
     const m = d.servingModel ?? 'Not recorded'
-    const row = byModel.get(m) ?? { model: m, cents: 0, actions: 0 }
-    row.cents += -d.cents; row.actions += 1
-    byModel.set(m, row)
+    const rm = byModel.get(m) ?? { model: m, credits: 0, actions: 0 }
+    rm.credits += c; rm.actions += 1; byModel.set(m, rm)
+    const k = d.actionClass ?? 'Not recorded'
+    const rc = byClass.get(k) ?? { actionClass: k, credits: 0, actions: 0 }
+    rc.credits += c; rc.actions += 1; byClass.set(k, rc)
   }
   return {
-    balanceCents,
-    drawsThisMonth: { cents: balanceOf(draws) * -1, actions: draws.length, byModel: [...byModel.values()].sort((a, b) => b.cents - a.cents) },
+    balanceCredits,
+    drawsThisMonth: {
+      credits: used, actions: draws.length,
+      byClass: [...byClass.values()].sort((a, b) => b.credits - a.credits),
+      byModel: [...byModel.values()].sort((a, b) => b.credits - a.credits),
+    },
     // A link is shown as payable only once it was issued; a waiting or not-live charge has none.
     charges: charges.map((c) => ({ ...c, linkUrl: c.status === 'LINK_ISSUED' ? c.linkUrl : null })),
+    flowByRate: flow.map((f) => ({ kind: f.kind, rateBp: f.rateBp ?? 0, cents: f._sum.amountCents ?? 0, count: f._count._all })),
     seatsToday: countSeats(ctx.map((r) => ({ type: r.type, revokedAt: r.revokedAt, holdsWork: holdsADesk(r.role?.permissions ?? null) })), now),
+    caps: { trial: caps.trial, day: caps.day, tz: caps.tz, tenantDay: caps.tenantDay, people: caps.people },
   }
+}
+
+/** The margin guardrail over the month (§10.7): each class's measured cost against its list price; a flag is for review only. */
+export async function marginReview(companyId: string | null, from: Date, to: Date, db: Db = defaultDb) {
+  const rows = await db.agentRun.groupBy({
+    by: ['actionClass'], where: { ...(companyId ? { companyId } : {}), at: { gte: from, lt: to }, actionClass: { not: null }, verdict: 'PASS' },
+    _sum: { costMicros: true }, _count: { _all: true },
+  })
+  return rows.filter((r) => r.actionClass && r.actionClass in ACTION_CREDITS).map((r) => ({
+    actionClass: r.actionClass as ActionClass, completedActions: r._count._all, costMicros: r._sum.costMicros ?? 0,
+    ...marginFlag({ actionClass: r.actionClass as ActionClass, completedActions: r._count._all, costMicros: r._sum.costMicros ?? 0 }),
+  }))
 }

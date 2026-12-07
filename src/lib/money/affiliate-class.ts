@@ -1,7 +1,7 @@
 /**
  * Affiliate classes and the recruiter's attestation (2026-11-28).
  *
- * FIRM, RECRUITER and CREATOR earn on the same terms (40% then 20% of
+ * FIRM, RECRUITER and CREATOR earn on the same terms (decision 175 referral track: 30% then 10% of
  * subscriptions a tenant paid). A RECRUITER earns nothing until it has
  * attested, on its own record, that a referral breaches no employment
  * agreement it holds. The attestation is a row nobody may change; a new

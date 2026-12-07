@@ -7,8 +7,8 @@
  * number the arithmetic does not.
  */
 
-import { PRICING as P } from '@/lib/money/pricing-flow'
-import { AFFILIATE_TERMS, PAYOUT_MINIMUM_CENTS } from '@/lib/money/affiliate-commission'
+import { PUBLIC_WORDS_PENDING as P } from '@/lib/money/pricing-flow'
+import { PAYOUT_MINIMUM_CENTS } from '@/lib/money/affiliate-commission'
 import type { Block } from './company'
 
 /** The one formatter: whole dollars print without cents, every other amount prints both places. Never rounded. */
@@ -53,8 +53,8 @@ export const PRICING_BLOCKS: Block[] = [
     id: 'affiliates',
     title: 'Affiliates',
     items: [
-      { t: `${AFFILIATE_TERMS.firstYearBp / 100}% for ${AFFILIATE_TERMS.firstYearMonths} paid months`, d: 'Of a referred firm’s subscription.' },
-      { t: `${AFFILIATE_TERMS.afterBp / 100}% after that`, d: 'For as long as the firm pays.' },
+      { t: `${P.partnerFirstBp / 100}% for ${P.partnerFirstMonths} paid months`, d: 'Of a referred firm’s subscription.' },
+      { t: `${P.partnerAfterBp / 100}% after that`, d: 'For as long as the firm pays.' },
       { t: `Paid out from ${dollars(PAYOUT_MINIMUM_CENTS)}`, d: 'One referral per firm. The first valid one counts.' },
     ],
   },
