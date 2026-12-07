@@ -1,0 +1,54 @@
+# 181 · The Trainings module: design held as a draft, eight conflicts open
+
+2026-12-07 · Design by Sharath and Pax (main chat). Forge's review recorded at Sharath's word.
+**Status: DRAFT.** Nothing is built until the open rulings below are made.
+
+## The design, in one line per part
+
+| § | Part | Summary |
+|---|---|---|
+| 1 | Module | Plugin, off by default, the Owner turns it on; on the tenant's own door; writes to the one ledger; off hides, never deletes |
+| 2 | Flow | Activate → get courses → build path → assign → learn → prove → complete → settle |
+| 3 | Publishing | Draft → rules → door → money → checks (walked as a learner) → publish → version; the certificate pins its version |
+| 4 | Scope | Per course: own door only · named domains · whole directory; tightening never revokes a completion |
+| 5 | Money | Free or priced by the trainer; AI cost is the trainer's, with a per-course budget |
+| 6 | Superadmin | A console above all tenants: curate, hide for policy, platform numbers; never edits a tenant's content |
+| 7 | Model | A course carries scope, allowlist, price terms, AI budget; enrollment lives on the person's ledger |
+| 8 | Skills | Nine: Extract, Draft course, Try-its, Project + rubric, Path, Tutor, Grade, List, Improve |
+| 9 | Blind spots | The proof is the asset; a certificate is a signature; the record is the lock |
+| 10 | Core link | The core notifies and never embeds; deep links into the module |
+| 11 | Edges | Certificates stay with the person; plugin off hides only |
+
+## Agreed as written
+
+Plugin off by default, records never deleted (§1) · scope per course (§4) ·
+the certificate pins its version (§3.7) · certificates stay with the person (§11) ·
+nine skills, no more (§8) · "the proof is the asset" (§9.1) as the reason to build.
+
+## Open: eight conflicts with the record
+
+| # | Design | Record | Recommendation | Rules |
+|---|---|---|---|---|
+| 1 | §2.5 Sign-in required to learn | 168: free courses open to all; sign-in saves progress (proven twice by the learner-flow walk) | Keep 168: lessons open signed out; projects and certificates need sign-in | Pax |
+| 2 | §5 Trainer sets a price | 133: never priced; 180: creators last, free only | Free only at launch; priced courses later as their own decision | Sharath |
+| 3 | §6 Console shows trainer earnings | 138: staff screens are metadata only | Console shows counts; earnings only on the trainer's own view | Pax |
+| 4 | §10 The name "Trainings", a core menu icon | A client's view never says "training"; the menu table places Training under Candidates (tested) | Keep the menu table; "Trainings" on the module's own door only; a client reads "certification" | Pax |
+| 5 | §10 Events in the decision queue | The count is decisions owed (Yes / Not now) | Only "project awaiting confirmation" and "budget dry" are cards; the rest go to the activity log | Pax |
+| 6 | §2.6 The firm's own agent grades | 180 #5: Etyme staff confirm for now | Agent drafts, a person confirms: Etyme staff for Etyme's courses, the publisher's named mentor for its own | Pax |
+| 7 | §5 Sales settle to the trainer | Etyme never moves money; payouts held on the client-fee (a)/(b) answer; the payment-provider link is not built | No paid sales until those land | Sharath |
+| 8 | §5 Platform takes its flow share | 175 sets flow for staffing money only | No course rate until Sharath sets one | Sharath |
+
+## Recommended fixes (adopt with the rulings)
+
+| Gap | Fix |
+|---|---|
+| Trainer-paid AI sends company B's learner text to trainer A's model or keys | The trainer pays the bill; every call runs under the learner's own company's data lane. Cost moves, data never does |
+| "Improve" shows a trainer other firms' learners' answers | Counts per lesson only, never a learner's own text |
+| A certificate as Etyme's signature on strangers' rubrics | "Issued by [publisher] · Recorded on Etyme"; only Etyme's own courses read "Issued by Etyme" (180 #1) |
+| Publishing assumes lessons in the database; they live in code | Move lessons into the database first; it is the largest piece of the build |
+
+## Build order, once ruled
+
+1 Lessons into the database · 2 publish + version + scope · 3 assign to both records ·
+4 grade with a person's confirm · 5 certificate with its issuer · 6 the console ·
+7 money last, after rulings 2, 7 and 8.

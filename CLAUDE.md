@@ -569,6 +569,9 @@ Full text → 40, 11, 56, 68, 72.
   issues the certificate; $7.99 by payment link on the main course only; the
   free 100 counts signed-in learners; any firm assigns it; creators last, free.
   `etyme-flow` proposes and never closes a decision.
+- **Trainings module is a draft** (Sharath and Pax, 2026-12-07 → 181): plugin,
+  scope per course, certificate pins its version; eight conflicts with 133, 138,
+  168, 175 and 180 are open; nothing is built until they are ruled.
 - **The founder course is an engine** (Pax, 2026-12-06 → 171): "Start Your AI
   Agency Tonight", free; seven workbook sections write to her record and set up
   her portal on her yes; no invented number, no promised income; setup never blocked.
