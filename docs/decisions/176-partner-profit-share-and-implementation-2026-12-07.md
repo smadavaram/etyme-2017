@@ -23,3 +23,15 @@ implementation (setup, import, training) ─▶ a separate fee ─▶ 100% to wh
 
 Status: the partner code from decision 175 still pays 30% / 10% of subscription.
 It changes only when Sharath rules the final share after real-partner tests.
+
+## Amendment — Sharath, 2026-12-07
+
+> etyme might charge partner for its share of work
+
+| Case | Who is paid |
+|---|---|
+| Partner implements alone | Partner keeps the whole implementation fee |
+| Partner implements, Etyme does part of the work (for example a data import or a technical setup) | Partner keeps the fee from the client; Etyme bills the partner for its part, at Etyme's service rate, as a manual service line (decision 175, §11) |
+| Etyme implements | Etyme keeps the whole fee |
+
+Etyme's charge to the partner is agreed before the work starts, never deducted from the partner's profit share.
