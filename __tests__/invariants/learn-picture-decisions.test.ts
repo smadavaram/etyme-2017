@@ -9,7 +9,9 @@ import { course, lessonsOf } from '@/lib/training/courses/index'
 import { VISUALS } from '@/lib/training/courses/visuals'
 import { PICTURES, PICTURE_TESTS } from '@/lib/training/courses/picture-decisions'
 
-const keys = course().tracks.flatMap((t) => lessonsOf(t).map((x) => x.lesson.key))
+const lessons = course().tracks.flatMap((t) => lessonsOf(t).map((x) => x.lesson))
+const keys = lessons.map((l) => l.key)
+const norm = (s: string) => s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').toLowerCase()
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length
 
 describe('every lesson says whether it gets a picture', () => {
@@ -38,3 +40,34 @@ describe('every lesson says whether it gets a picture', () => {
     }
   })
 })
+
+describe('a picture says nothing its lesson has not already said', () => {
+  // The rule since the first picture (visuals.ts): the lesson stays complete without its picture. Held for every picture
+  // when Sharath said yes to drawing 51 more (2026-12-07: "yes to all, start drawing").
+  it('every label in every picture is words the lesson’s title, opening or example already uses', () => {
+    for (const [k, c] of Object.entries(VISUALS)) {
+      const l = lessons.find((x) => x.key === k)!
+      const text = norm([l.title, l.intro, l.example.text].join(' '))
+      for (const s of c.steps) expect(text, `${k}: ${s.label}`).toContain(norm(s.label).replace(/[ .]+$/, ''))
+    }
+  })
+
+  it('every number in every picture is a number its lesson already gives', () => {
+    for (const [k, c] of Object.entries(VISUALS)) {
+      const l = lessons.find((x) => x.key === k)!
+      const whole = norm(JSON.stringify(l))
+      const said = [c.title, c.question, ...c.steps.flatMap((s) => [s.label, s.detail])].join(' ')
+      for (const n of said.match(/\d+(?:[.,:]\d+)*/g) ?? []) expect(whole, `${k}: ${n}`).toContain(n)
+    }
+  })
+
+  it('a row of steps holds three to five, a choice two to four, and no two steps in one picture share a label', () => {
+    for (const [k, c] of Object.entries(VISUALS)) {
+      const n = c.steps.length
+      if (c.branch) expect(n >= 2 && n <= 4, `${k}: ${n} choices`).toBe(true)
+      else expect(n >= 3 && n <= 5, `${k}: ${n} steps`).toBe(true)
+      expect(new Set(c.steps.map((s) => s.label)).size, k).toBe(n)
+    }
+  })
+})
+
