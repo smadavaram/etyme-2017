@@ -85,11 +85,11 @@ describe('the adopted pricing on the record (decision 175)', () => {
     expect(await capGate({ companyId: firm, personId: person, actionClass: 'WORK' })).toEqual({ ok: true })
   })
 
-  it('a referral partner earns 30% of a firm’s profit in month 2 and 10% from month 25 (decision 176)', () => {
+  it('a referral partner earns 30% of a firm’s profit in month 2 and 15% from month 25 (decision 176)', () => {
     // Example: the firm paid $570.00 in seats; AI cost $20.00; hosting 5% = $28.50; profit $521.50.
     const s = (m: number) => referralStatement({ month: m, revenue: [{ kind: 'SEATS', cents: 57000 }], aiProviderMicros: 20_000_000, paymentFeesCents: 0 })
     expect(s(2)).toMatchObject({ ok: true, statement: { profitCents: 52150, rateBp: 3000, shareCents: 15645 } })
-    expect(s(25)).toMatchObject({ ok: true, statement: { profitCents: 52150, rateBp: 1000, shareCents: 5215 } })
+    expect(s(25)).toMatchObject({ ok: true, statement: { profitCents: 52150, rateBp: 1500, shareCents: 7823 } })
     // The affiliate ledger's rate agrees: 30% through month 24.
     expect(trackShare({ track: 'REFERRAL', month: 24, basisCents: 52150 }).ok && trackShare({ track: 'REFERRAL', month: 24, basisCents: 52150 })).toMatchObject({ rateBp: 3000 })
     expect(accrualOf).toBeTypeOf('function')

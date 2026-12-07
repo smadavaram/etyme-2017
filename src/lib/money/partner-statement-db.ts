@@ -14,7 +14,7 @@ import type { PrismaClient } from '@prisma/client'
 import { prisma as defaultDb } from '@/lib/db'
 import { effectiveAffiliate } from './affiliate-registry'
 import { monthFromActivation } from './affiliate-commission'
-import { referralStatement, type ReferralStatement, type RevenueKind } from './partner-tracks'
+import { referralStatement, termsOf, type ReferralStatement, type RevenueKind } from './partner-tracks'
 
 type Db = PrismaClient
 
@@ -42,7 +42,7 @@ export async function readReferralStatement(
   const me = await db.affiliate.findFirst({ where: { accountPersonId: i.personId }, select: { id: true } })
   const eff = await effectiveAffiliate(i.tenantCompanyId, db)
   if (!me || !eff || eff.affiliateId !== me.id) return { ok: false, says: 'This firm is not one you referred.' }
-  const att = await db.affiliateAttribution.findUnique({ where: { tenantCompanyId: i.tenantCompanyId }, select: { activatedAt: true, track: true } })
+  const att = await db.affiliateAttribution.findUnique({ where: { tenantCompanyId: i.tenantCompanyId }, select: { activatedAt: true, track: true, referralFirstBp: true, referralFirstMonths: true, referralAfterBp: true } })
   if (!att || att.track !== 'REFERRAL') return { ok: false, says: 'This firm is not on the referral track.' }
   const month = monthFromActivation(att.activatedAt, new Date(w.to.getTime() - 1))
   if (month === null) return { ok: false, says: 'That month is before the firm started.' }
@@ -62,6 +62,7 @@ export async function readReferralStatement(
     revenue: [...byKind.entries()].map(([kind, cents]) => ({ kind, cents })),
     aiProviderMicros: ai._sum.costMicros ?? 0,
     paymentFeesCents: 0,
+    terms: termsOf(att),
   })
   if (!got.ok) return got
   return { ok: true, firm: firm?.name ?? 'A firm', statement: got.statement, notes: [PAYMENT_FEES_NOT_RECORDED] }

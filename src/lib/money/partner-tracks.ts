@@ -2,8 +2,10 @@
  * The two partner tracks. Pure: no database, no clock. Integer cents.
  *
  *   REFERRAL         decision 176 (Sharath, 2026-12-07): 30% of the PROFIT a
- *                    referred firm makes Etyme for the first 24 months, then
- *                    10% for as long as it pays. Profit is what the firm paid
+ *                    referred firm makes Etyme for its first 24 paid months,
+ *                    then 15% for as long as it pays. The rate in force when
+ *                    the firm was referred is kept on its attribution; a later
+ *                    change applies only to new referrals. Profit is what the firm paid
  *                    Etyme that month (seats, flow fees, AI credits) minus
  *                    Etyme's direct costs for it (AI provider cost, payment
  *                    fees, a hosting share). A loss month pays nothing and
@@ -18,7 +20,7 @@
  */
 
 export const TRACKS = {
-  REFERRAL: { firstBp: 3000, firstMonths: 24, afterBp: 1000 },
+  REFERRAL: { firstBp: 3000, firstMonths: 24, afterBp: 1500 },
   CLIENT_PARTNER: { firstBp: 2500, supportedBp: 3000, firstMonths: 24, afterBp: 1000 },
 } as const
 
@@ -36,6 +38,19 @@ export const DIRECT_COST_DEFINITION =
   'Contractor spend, taxes, processing, refunds and implementation fees are never part of it.'
 
 export type RevenueKind = 'SEATS' | 'FLOW' | 'AI_CREDITS' | 'IMPLEMENTATION' | 'TAX' | 'REFUND'
+
+/** A referral's rate, as kept on its attribution when the firm was referred. */
+export interface ReferralTerms { firstBp: number; firstMonths: number; afterBp: number }
+
+/** The terms a referral keeps: those stored on its attribution, else today's (a row written before the rule). */
+export function termsOf(stored: { referralFirstBp?: number | null; referralFirstMonths?: number | null; referralAfterBp?: number | null }): ReferralTerms {
+  const t = TRACKS.REFERRAL
+  return {
+    firstBp: stored.referralFirstBp ?? t.firstBp,
+    firstMonths: stored.referralFirstMonths ?? t.firstMonths,
+    afterBp: stored.referralAfterBp ?? t.afterBp,
+  }
+}
 const COUNTED: readonly RevenueKind[] = ['SEATS', 'FLOW', 'AI_CREDITS']
 
 export interface ReferralStatement {
@@ -61,6 +76,8 @@ export function referralStatement(i: {
   revenue: readonly { kind: RevenueKind; cents: number }[]
   aiProviderMicros: number
   paymentFeesCents: number
+  /** The rate kept on the attribution; today's when not given. */
+  terms?: ReferralTerms
 }): { ok: true; statement: ReferralStatement } | { ok: false; says: string } {
   if (!Number.isInteger(i.month) || i.month < 1) return { ok: false, says: 'A statement is for a paid month, counted from 1.' }
   if (!i.revenue.every((r) => isCents(r.cents)) || !isCents(i.paymentFeesCents) || !Number.isInteger(i.aiProviderMicros) || i.aiProviderMicros < 0) {
@@ -75,7 +92,8 @@ export function referralStatement(i: {
   }
   const costCents = costs.aiProviderCents + costs.paymentFeesCents + costs.hostingShareCents
   const profitCents = revenueCents - costCents
-  const rateBp = trackRateBp({ track: 'REFERRAL', month: i.month }) ?? 0
+  const terms = i.terms ?? TRACKS.REFERRAL
+  const rateBp = i.month <= terms.firstMonths ? terms.firstBp : terms.afterBp
   const shareCents = profitCents > 0 ? Math.floor((profitCents * rateBp + 5000) / 10000) : 0
   return { ok: true, statement: { month: i.month, revenue, revenueCents, costs, costCents, profitCents, rateBp, shareCents, definition: DIRECT_COST_DEFINITION } }
 }

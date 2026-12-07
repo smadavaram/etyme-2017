@@ -164,14 +164,14 @@ describe('payment links (decision 169)', () => {
 })
 
 describe('affiliates (decision 176, the referral track)', () => {
-  it('a referral partner gets 30% for paid months 1–24 and 10% after', () => {
-    expect(AFFILIATE_TERMS).toEqual({ firstYearBp: 3000, afterBp: 1000, firstYearMonths: 24 })
+  it('a referral partner gets 30% for paid months 1–24 and 15% after', () => {
+    expect(AFFILIATE_TERMS).toEqual({ firstYearBp: 3000, afterBp: 1500, firstYearMonths: 24 })
     expect(rateBpFor(1)).toBe(3000)
     expect(rateBpFor(24)).toBe(3000)
-    expect(rateBpFor(25)).toBe(1000)
-    // Example: a $57.00 basis in paid month 2 earns $17.10; in paid month 26, $5.70.
+    expect(rateBpFor(25)).toBe(1500)
+    // Example: a $57.00 basis in paid month 2 earns $17.10; in paid month 26, $8.55.
     expect(Math.floor((5700 * rateBpFor(2)) / 10000)).toBe(1710)
-    expect(Math.floor((5700 * rateBpFor(26)) / 10000)).toBe(570)
+    expect(Math.floor((5700 * rateBpFor(26)) / 10000)).toBe(855)
   })
 
   it('a payout under $50 waits', () => {

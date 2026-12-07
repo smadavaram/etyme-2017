@@ -4,7 +4,7 @@ import {
   LIST_MICROS_PER_CREDIT, seatMonthCharge, CLIENT_FEE, contractorFeeCents, clientMonthFee, supplierAllowanceCredits,
 } from '@/lib/money/pricing-flow'
 import { CAP_DEFAULTS, CAP_SAYS, bar, limitsFor, localDay, mayRun } from '@/lib/money/ai-caps'
-import { TRACKS, trackRateBp, trackShare, referralStatement, HOSTING_SHARE_BP, DIRECT_COST_DEFINITION } from '@/lib/money/partner-tracks'
+import { TRACKS, trackRateBp, trackShare, referralStatement, termsOf, HOSTING_SHARE_BP, DIRECT_COST_DEFINITION } from '@/lib/money/partner-tracks'
 
 /**
  * Decision 175: the adopted pricing spec, superseding decision 169's terms.
@@ -150,10 +150,10 @@ describe('AI caps (decision 175, §13)', () => {
 })
 
 describe('partner tracks (decision 175)', () => {
-  it('a referral partner’s rate is 30% for the first 24 months, then 10% (decision 176)', () => {
-    expect(TRACKS.REFERRAL).toEqual({ firstBp: 3000, firstMonths: 24, afterBp: 1000 })
+  it('a referral partner’s rate is 30% for the first 24 paid months, then 15% (decision 176)', () => {
+    expect(TRACKS.REFERRAL).toEqual({ firstBp: 3000, firstMonths: 24, afterBp: 1500 })
     expect(trackRateBp({ track: 'REFERRAL', month: 24 })).toBe(3000)
-    expect(trackRateBp({ track: 'REFERRAL', month: 25 })).toBe(1000)
+    expect(trackRateBp({ track: 'REFERRAL', month: 25 })).toBe(1500)
   })
 
   it('a client partner earns 25% of the net flow fee for 24 months, then 10% while agency of record', () => {
@@ -252,11 +252,24 @@ describe('the referral statement: 30% of profit (decision 176)', () => {
     expect(s.ok && s.statement.costs).toEqual({ aiProviderCents: 16755, paymentFeesCents: 0, hostingShareCents: 12500 })
   })
 
-  it('a month with profit $2,207.45 pays $662.24 in months 1–24 and $220.75 from month 25', () => {
+  it('month 24 pays 30%: a profit of $2,207.45 pays $662.24', () => {
     const early = month(24)
     expect(early.ok && early.statement).toMatchObject({ revenueCents: 250000, costCents: 29255, profitCents: 220745, rateBp: 3000, shareCents: 66224 })
+  })
+
+  it('month 25 pays 15%: the same profit pays $331.12', () => {
+    // 15% of $2,207.45 is $331.1175, rounded half up to $331.12.
     const late = month(25)
-    expect(late.ok && late.statement).toMatchObject({ profitCents: 220745, rateBp: 1000, shareCents: 22075 })
+    expect(late.ok && late.statement).toMatchObject({ profitCents: 220745, rateBp: 1500, shareCents: 33112 })
+  })
+
+  it('a rate change after referral leaves an existing firm’s rate unchanged', () => {
+    // A firm referred while the after-rate was 10% keeps it; today's 15% applies only to new referrals.
+    const kept = termsOf({ referralFirstBp: 3000, referralFirstMonths: 24, referralAfterBp: 1000 })
+    const s = referralStatement({ month: 25, revenue: paid, aiProviderMicros: 167_550_000, paymentFeesCents: 0, terms: kept })
+    expect(s.ok && s.statement).toMatchObject({ rateBp: 1000, shareCents: 22075 })
+    // A row written before rates were kept reads today's terms.
+    expect(termsOf({})).toEqual({ firstBp: 3000, firstMonths: 24, afterBp: 1500 })
   })
 
   it('a month with negative profit pays $0.00 and never claws back', () => {

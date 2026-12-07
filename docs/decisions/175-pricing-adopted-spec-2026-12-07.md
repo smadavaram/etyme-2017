@@ -22,7 +22,7 @@ coordinator). **They change Pax's §10.7 package sizes: flagged to Pax here.**
  AI          ──▶ packages of credits; a COMPLETED action draws
                  Quick 1 · Work 4 · Deep 16; own key draws 0
  caps        ──▶ person 50/day, 200/week · firm 500/day · chain 64 · trial 25/100
- partners    ──▶ referral 30% of profit → 10% (decision 176) · client partner 25% (30% supported) → 10%
+ partners    ──▶ referral 30% of profit → 15% (decision 176) · client partner 25% (30% supported) → 10%
 ```
 
 ## The figures
@@ -40,7 +40,7 @@ coordinator). **They change Pax's §10.7 package sizes: flagged to Pax here.**
 | Action classes | Quick 1 · Work 4 · Deep 16 (unchanged) | — |
 | Margin guardrail | flag a class whose measured cost passes 40% of list; review only, never changes a rate | — |
 | Caps | person 50/day, 200/week (Owner-set per person or role, ledgered); firm 500/day; trial 25/100; chain breaker 64; one-tap day lift, ledgered; reset at the firm's midnight and Monday | — |
-| Referral | **Superseded by decision 176:** 30% of the firm's PROFIT (what it paid Etyme minus Etyme's direct costs: AI provider, payment fees, 5% hosting) for 24 months, then 10%; a loss pays $0 and never claws back; implementation never counts. A monthly statement per referred firm (`/api/affiliate/referral-statement`). Past entries untouched | profit $2,207.45 → $662.24 (months 1–24), $220.75 (from 25) |
+| Referral | **Superseded by decision 176:** 30% of the firm's PROFIT (what it paid Etyme minus Etyme's direct costs: AI provider, payment fees, 5% hosting) for 24 paid months, then 15% (rate kept from the day of referral); a loss pays $0 and never claws back; implementation never counts. A monthly statement per referred firm (`/api/affiliate/referral-statement`). Past entries untouched | profit $2,207.45 → $662.24 (months 1–24), $331.12 (from 25) |
 | Client partner | 25% of the net flow fee months 1–24 (30% when it onboards and supports), then 10% while agency of record; never on gross, processing, taxes or refunds | $400.00 net fee → $100.00 (month 24), $40.00 (month 25) |
 
 ## Flags for Pax

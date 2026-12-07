@@ -1469,7 +1469,7 @@ contractor spend. Supplier rates still unpublished.
 terms):** seats $19; flow 3% buyer / 1% seller on owned flow, 2% / 2% on
 originated; a client pays 1% of each active contractor's billed month ($25
 floor, $99 all-in cap, $199 minimum); AI in packages at about 3¢ a credit,
-drawn only on completed actions; daily and weekly caps; referral 30% of profit for 24 months, then 10% (→ 176).
+drawn only on completed actions; daily and weekly caps; referral 30% of profit for 24 paid months, then 15%, the rate kept from the day of referral (→ 176).
 
 **The complete flow (Sharath via Pax, 2026-12-06 → 169; superseded by 175
 where they differ):** seats $10 a month for admins and users after 60 free days;

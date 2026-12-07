@@ -56,7 +56,7 @@ Etyme that month**, rounded half up to the cent (`HOSTING_SHARE_BP` in
 
 | Piece | Where |
 |---|---|
-| Rate 30% for months 1–24, then 10% | `TRACKS.REFERRAL`, `AFFILIATE_TERMS` |
+| Rate 30% for paid months 1–24, then 15% (final ruling); the rate kept on the attribution at referral, a later change only for new referrals | `TRACKS.REFERRAL`, `AFFILIATE_TERMS`, `AffiliateAttribution.referralFirstBp/referralFirstMonths/referralAfterBp`, `termsOf` |
 | Statement: revenue lines (seats, flow, AI credits counted; implementation, tax, refund shown and never counted), cost lines, profit, share rounded half up, a loss pays $0 | `referralStatement` in `partner-tracks.ts` |
 | The published cost definition printed on every statement | `DIRECT_COST_DEFINITION` |
 | The partner reads one firm's month; anyone else is refused, logged first | `GET /api/affiliate/referral-statement`, `partner-statement-db.ts` |
@@ -64,7 +64,7 @@ Etyme that month**, rounded half up to the cent (`HOSTING_SHARE_BP` in
 Worked example (example figures, chosen to give the ruled test): the firm
 paid $2,500.00 (seats $570.00, flow fees $1,800.00, AI credits $130.00); AI
 provider cost $167.55; payment fees $0.00; hosting 5% = $125.00; profit
-$2,207.45; share $662.24 in months 1–24, $220.75 from month 25.
+$2,207.45; share $662.24 in months 1–24, $331.12 from month 25 (15%, rounded half up).
 
 Open: payment fees are not recorded per payment yet, so that line reads
 $0.00 and the statement says so. The payout ledger still accrues on
