@@ -12931,6 +12931,11 @@ model AffiliateAttribution {
   track               PartnerTrack @default(REFERRAL)
   onboardsAndSupports Boolean      @default(false)
   agencyOfRecordUntil DateTime?
+  /// Decision 176: the referral rate in force when the firm was referred, kept for good.
+  /// A later rate change applies only to new referrals. Null on a row written before it: today's rate.
+  referralFirstBp     Int?
+  referralFirstMonths Int?
+  referralAfterBp     Int?
 
   @@index([affiliateId])
 }
