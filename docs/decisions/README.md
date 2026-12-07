@@ -201,3 +201,4 @@ built, every release check, every walk and every deploy.
 | 184 | The Pods module: requirements, conflicts resolved — 2026-12-07 | 434 | [184-pods-module-requirements-2026-12-07.md](184-pods-module-requirements-2026-12-07.md) |
 | 185 | Jobs and pods run on matching and submission, not a marketplace — 2026-12-07 | 283 | [185-jobs-and-pods-run-on-matching-not-a-marketplace-2026-12-07.md](185-jobs-and-pods-run-on-matching-not-a-marketplace-2026-12-07.md) |
 | 186 | Employer of record: a draft for Sharath's ruling — 2026-12-07 | 354 | [186-employer-of-record-draft-2026-12-07.md](186-employer-of-record-draft-2026-12-07.md) |
+| 187 | Screen by screen: every tested transaction is clicked, never written — 2026-12-07 | 355 | [187-screen-by-screen-testing-2026-12-07.md](187-screen-by-screen-testing-2026-12-07.md) |

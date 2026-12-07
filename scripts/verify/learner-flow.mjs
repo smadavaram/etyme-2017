@@ -62,24 +62,31 @@ async function setup() {
   const argon2 = require('argon2')
   const hash = await argon2.hash(PASSWORD, { type: argon2.argon2id })
   let firm = await db.company.findFirst({ where: { slug: TENANT }, select: { id: true } })
+  // SETUP: the local world gets the tenant slug and the plugin
   if (!firm) firm = await db.company.update({ where: { slug: 'world-brightmoor' }, data: { slug: TENANT, pluginsOn: ['TRAIN_TO_BENCH'] }, select: { id: true } })
   if (!(await db.companyAddress.findFirst({ where: { companyId: firm.id, kind: 'LEGAL' } }))) {
+    // SETUP: the firm postal address mail needs
     await db.companyAddress.create({ data: { companyId: firm.id, kind: 'LEGAL', street: '12 Mill Road', city: 'Leeds', postalCode: 'LS1 4AB', country: 'GB' } })
   }
   for (const [name, email] of [['Lena Flow', LEARNER], ['Omar Flow', OTHER], ['Sam Grader', GRADER]]) {
     const had = await db.person.findFirst({ where: { primaryEmail: email }, select: { id: true } })
     if (had) continue
+    // SETUP: learner accounts as candidate sign-up makes them (sign-up not walked)
     const person = await db.person.create({ data: { name, primaryEmail: email, passwordHash: hash, emailVerifiedAt: new Date() } })
     // A learner is shaped as candidate sign-up makes her (lib/password-door): her own consultant seat and an empty profile.
     if (email !== GRADER) {
+      // SETUP: learner accounts
       await db.context.create({ data: { personId: person.id, type: 'CONSULTANT' } })
+      // SETUP: learner accounts
       await db.consultantProfile.create({ data: { personId: person.id, skills: [], visibility: 'INTERNAL' } })
     }
   }
   // A seeded demo Owner never signs in with a password, so the walk seats its own Owner at the course firm.
   if (!(await db.person.findFirst({ where: { primaryEmail: OWNER } }))) {
     const seat = await db.context.findFirst({ where: { companyId: firm.id, revokedAt: null, role: { name: 'Owner' } }, select: { roleId: true, type: true } })
+    // SETUP: the Owner seat on the local world
     const o = await db.person.create({ data: { name: 'Course Owner', primaryEmail: OWNER, passwordHash: hash, emailVerifiedAt: new Date() } })
+    // SETUP: the Owner seat on the local world
     await db.context.create({ data: { personId: o.id, companyId: firm.id, type: seat.type, roleId: seat.roleId, grantReason: 'Owner seat for the local learner-flow walk' } })
   }
   return { firm: firm.id, owner: OWNER }
@@ -281,9 +288,13 @@ await shot(p, '06-chapter-done')
   const lessonKeys = await p.locator('[data-curriculum-lesson]').evaluateAll((xs) => xs.map((x) => x.getAttribute('data-curriculum-lesson')))
   const projects = await p.locator('[data-curriculum-project]').evaluateAll((xs) => xs.map((x) => x.getAttribute('data-curriculum-project')))
   const g = await db.person.findFirst({ where: { primaryEmail: GRADER }, select: { id: true } })
+  r.shortcut('later lessons', '50 lessons marked done, not clicked')
+  // SHORTCUT: the 50 later lessons are marked done, not clicked
   await db.enrollment.update({ where: { id: kept.id }, data: { progress: { ...ch1.progress, done: [...new Set([...ch1.progress.done, ...lessonKeys])] } } })
   for (const key of projects.slice(1)) {
     const lv = key.replace(/^nonit-|-project$/g, '')
+    r.shortcut('later projects', 'written to the record, not submitted on screen')
+    // SHORTCUT: the two later levels' projects are written, not submitted on screen
     await db.projectSubmission.create({ data: { companyId: set.firm, personId: me.id, enrollmentId: kept.id, trackKey: TRACK, levelKey: lv, projectKey: key, answers: {}, status: 'CONFIRMED', submittedAt: new Date(), attempts: 1, score: 90, confirmedById: g.id, confirmedAt: new Date() } })
   }
   r.ok('6 (shortcut, written not walked) the later lessons and the two later projects', lessonKeys.length > 50 && projects.length === 3, `${lessonKeys.length} lessons, ${projects.length} projects`)
@@ -301,6 +312,8 @@ r.ok('6 she submits the project and reads that it waits for a grade', (await p.l
 let sub = await db.projectSubmission.findFirst({ where: { personId: me.id, projectKey: PROJECT }, orderBy: { submittedAt: 'desc' } })
 r.ok('6 the submission row waits, with no model set up here', sub?.status === 'SUBMITTED' && sub?.agentScore === null, sub?.status)
 // The agent's draft, as the gateway writes it where a model is set up.
+r.shortcut('agent draft grade', 'no model locally; the draft is written')
+// SHORTCUT: no model locally, so the agent draft grade is written
 await db.projectSubmission.update({ where: { id: sub.id }, data: { status: 'AGENT_GRADED', agentScore: 92, agentFeedback: 'Clear steps from her own shift.', agentModel: 'draft', agentGradedAt: new Date() } })
 await p.reload({ waitUntil: 'networkidle' })
 r.ok('6 an agent’s draft reads as a draft waiting for a person', /draft grade of 92 is waiting for a person/.test(await p.locator('[data-submission-status]').innerText()))
@@ -407,7 +420,9 @@ await other.close()
 const taken = await db.automationLog.findMany({ where: { action: 'COURSE_DOOR_LEAD' }, select: { payload: true } })
 const startedIds = new Set(taken.filter((x) => x.payload?.startedTrack).map((x) => x.payload.leadId))
 for (let i = startedIds.size; i < 100; i++) {
+  // SETUP: 100 filler leads for the 101st-learner scenario
   const l = await db.marketingLead.create({ data: { email: `filler.${RUN}.${i}@learner-flow.example`, source: 'COURSE_DOOR', asked: 'filler', consentAt: new Date() } })
+  // SETUP: filler ledger rows
   await db.automationLog.create({ data: { action: 'COURSE_DOOR_LEAD', summary: 'filler for the 101st-learner scenario', reason: 'local walk only', payload: { leadId: l.id, startedTrack: TRACK, track: 'Non-IT' }, reversible: false } })
 }
 const late = await b.newContext({ viewport: PHONE })
@@ -428,8 +443,10 @@ await late.close()
 const fillers = await db.marketingLead.findMany({ where: { email: { startsWith: `filler.${RUN}.` } }, select: { id: true } })
 const fillerIds = new Set(fillers.map((x) => x.id))
 for (const row of await db.automationLog.findMany({ where: { action: 'COURSE_DOOR_LEAD' }, select: { id: true, payload: true } })) {
+  // SETUP: cleanup of the filler rows
   if (fillerIds.has(row.payload?.leadId)) await db.automationLog.delete({ where: { id: row.id } }).catch(() => {})
 }
+// SETUP: cleanup of the filler leads
 await db.marketingLead.deleteMany({ where: { id: { in: [...fillerIds] } } })
 } catch (e) {
   failedAt = String(e?.message ?? e).split('\n')[0]

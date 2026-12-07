@@ -1295,6 +1295,10 @@ Full text → 33, 34, 17, 20, 52, 57, 41, 65, 67, 71, 73, 74, 75, 76, 77.
   passes five gates in order: walk saved as a string test, unit green, 4–5 named
   scenarios incl. failures, Forge's integration on the cut, Pax's live validation
   twice. Done only after gate 5; reports use the five-gate line.
+- **Screen by screen** (Sharath, 2026-12-07 → 187): every tested transaction
+  is typed, clicked and saved on the screen, proven three ways, run twice by an
+  agent that did not build it. A walk writes to the database only under SETUP or
+  SHORTCUT tags; any shortcut makes the verdict AMBER (`walks-click-not-write`).
 - **The hardest things**: cycle generation; field-level permissions
   (every read path filters by context from the first commit);
   cross-vendor identity resolution (deterministic on consented
