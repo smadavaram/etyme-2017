@@ -9,16 +9,18 @@
  * or a placement; `__tests__/invariants/affiliate-isolation.test.ts`
  * fails the build if one ever does.
  *
- * The rate (record 140): 40% (4000 basis points) for the tenant's first
- * twelve PAID months, counted from its first paid month, then 20% for as
- * long as it pays. A month nobody paid for does not use up the forty.
+ * The rate (decision 175, the REFERRAL track, replacing record 140's 40% /
+ * 20%): 30% (3000 basis points) for the tenant's first twelve PAID months,
+ * counted from its first paid month, then 10% for as long as it pays. A
+ * month nobody paid for does not use up the thirty. Entries already written
+ * at the old rate stay as they were; nothing is recomputed.
  * A receipt covering several months (a yearly platform fee) earns its
  * commission a month at a time across the months it covers, each month
  * rated by its own paid-month number. Rounded down to the cent once, on
  * the full payment before any tax: never more than the rate says.
  */
 
-export const AFFILIATE_TERMS = { firstYearBp: 4000, afterBp: 2000, firstYearMonths: 12 } as const
+export const AFFILIATE_TERMS = { firstYearBp: 3000, afterBp: 1500, firstYearMonths: 24 } as const
 
 /** Record 140: a payout below this rolls forward into the next statement. */
 export const PAYOUT_MINIMUM_CENTS = 5000

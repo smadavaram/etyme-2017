@@ -55,7 +55,7 @@ export default function UsagePage() {
               <tr className="border-b border-etyme-rule text-left text-[12px] text-etyme-muted">
                 <th className="px-4 py-2 font-medium">Kind</th>
                 <th className="px-4 py-2 text-right font-medium">Actions</th>
-                <th className="hidden px-4 py-2 text-right font-medium sm:table-cell">Tokens</th>
+                <th className="hidden px-4 py-2 text-right font-medium sm:table-cell">Model units</th>
                 <th className="px-4 py-2 text-right font-medium">Cost to Etyme</th>
               </tr>
             </thead>
@@ -77,7 +77,7 @@ export default function UsagePage() {
           </table>
         </div>
       )}
-      {b && <BillingPanel b={b} onChange={() => setTick((t) => t + 1)} />}
+      {b && <BillingPanel b={b} part="usage" onChange={() => setTick((t) => t + 1)} />}
     </div>
   )
 }

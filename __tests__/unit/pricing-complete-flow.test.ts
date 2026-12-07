@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest'
 import { createHmac } from 'node:crypto'
 import {
-  PRICING, isBillableSeat, countSeats, freeUntil, seatMonthCharge, flowCharges, bpOf, creditPurchaseOk,
-  mayActOnCredits, drawCents, linkStateFor, EMPTY_BALANCE_SAYS, TOP_UP_PATH,
+  PRICING, PACKAGES, PUBLIC_WORDS_PENDING, isBillableSeat, countSeats, freeUntil, seatMonthCharge, flowCharges, bpOf,
+  mayActOnCredits, linkStateFor, EMPTY_BALANCE_SAYS, TOP_UP_PATH,
 } from '@/lib/money/pricing-flow'
 import { createPaymentLink, signatureOk, paidChargeOf } from '@/lib/money/pay-link'
 import { rateBpFor, meetsPayoutMinimum, selfReferral, AFFILIATE_TERMS, PAYOUT_MINIMUM_CENTS } from '@/lib/money/affiliate-commission'
@@ -32,12 +32,12 @@ describe('seats (decision 169)', () => {
     expect(countSeats([desk, { ...desk, type: 'PARTNER' }, { ...desk, revokedAt: new Date(start.getTime() - DAY) }], start)).toBe(2)
   })
 
-  it('60 free days, then seats bill at $10 a seat a month', () => {
+  it('60 free days, then seats bill at $19 a seat a month (decision 175)', () => {
     expect(freeUntil(start).toISOString()).toBe('2026-03-02T00:00:00.000Z')
     expect(seatMonthCharge({ startedAt: start, monthStart: new Date('2026-02-01T00:00:00Z'), seats: 3 })).toEqual({ owed: false, why: 'Inside the 60 free days.' })
     expect(seatMonthCharge({ startedAt: start, monthStart: new Date('2026-03-01T00:00:00Z'), seats: 3 }).owed).toBe(false)
-    // Example: 3 seats in April = $30.00.
-    expect(seatMonthCharge({ startedAt: start, monthStart: new Date('2026-04-01T00:00:00Z'), seats: 3 })).toEqual({ owed: true, amountCents: 3000, seats: 3 })
+    // Example: 3 seats in April = $57.00.
+    expect(seatMonthCharge({ startedAt: start, monthStart: new Date('2026-04-01T00:00:00Z'), seats: 3 })).toEqual({ owed: true, amountCents: 5700, seats: 3 })
   })
 
   it('a month with no team seats owes nothing', () => {
@@ -45,15 +45,15 @@ describe('seats (decision 169)', () => {
   })
 })
 
-describe('the flow charge (decision 169)', () => {
-  it('the 2% + 2% computes on the settled amount, in its currency, to the cent', () => {
+describe('the flow charge (decision 175)', () => {
+  it('flow Etyme originated is 2% + 2% on the settled amount, in its currency, to the cent', () => {
     // Example: a $10,000.00 invoice paid through Etyme: $200.00 from the buyer, $200.00 from the seller.
-    expect(flowCharges({ settledCents: 1_000_000, currency: 'usd' })).toEqual({ ok: true, currency: 'USD', buyerCents: 20000, sellerCents: 20000 })
+    expect(flowCharges({ settledCents: 1_000_000, currency: 'usd', origin: 'ORIGINATED' })).toMatchObject({ ok: true, currency: 'USD', buyerCents: 20000, sellerCents: 20000 })
     // Example: $1,234.56 → 2% is $24.6912, rounded half up to $24.69.
-    expect(flowCharges({ settledCents: 123456, currency: 'USD' })).toEqual({ ok: true, currency: 'USD', buyerCents: 2469, sellerCents: 2469 })
+    expect(flowCharges({ settledCents: 123456, currency: 'USD', origin: 'ORIGINATED' })).toMatchObject({ ok: true, buyerCents: 2469, sellerCents: 2469 })
     // Example: 0.25 → half a cent rounds up to one cent.
     expect(bpOf(25, 200)).toBe(1)
-    expect(flowCharges({ settledCents: 50000, currency: 'CAD' })).toEqual({ ok: true, currency: 'CAD', buyerCents: 1000, sellerCents: 1000 })
+    expect(flowCharges({ settledCents: 50000, currency: 'CAD', origin: 'ORIGINATED' })).toMatchObject({ ok: true, currency: 'CAD', buyerCents: 1000, sellerCents: 1000 })
   })
 
   it('refuses a flow charge on nothing, on a fraction of a cent, or without a currency', () => {
@@ -63,31 +63,33 @@ describe('the flow charge (decision 169)', () => {
   })
 })
 
-describe('credits (decision 169)', () => {
-  it('a credit purchase under $20 is refused', () => {
-    expect(creditPurchaseOk(1999)).toEqual({ ok: false, says: 'The smallest credit purchase or top-up is $20.' })
-    expect(creditPurchaseOk(2000)).toEqual({ ok: true })
-    expect(creditPurchaseOk(25.5)).toEqual({ ok: false, says: 'Credits are bought in whole cents.' })
+describe('the Viewer (Pax, 2026-12-07)', () => {
+  it('a Viewer reads and is never a billed seat, on a firm’s side or a client’s', () => {
+    const on = new Date('2026-12-07T00:00:00Z')
+    expect(isBillableSeat({ type: 'EMPLOYEE', revokedAt: null, holdsWork: true, roleName: 'Viewer' }, on)).toBe(false)
+    expect(isBillableSeat({ type: 'EMPLOYEE', revokedAt: null, holdsWork: true, roleName: 'Recruiter' }, on)).toBe(true)
+  })
+})
+
+describe('credits (decisions 169 and 175)', () => {
+  it('packages govern: there is no top-up unit, and Starter at $20.00 is the least a firm can buy (Pax, 2026-12-07)', () => {
+    expect('smallTopUpLive' in PRICING).toBe(false)
+    expect(Math.min(...Object.values(PACKAGES).map((p) => p.cents))).toBe(2000)
   })
 
   it('an empty balance stops an AI action and offers a top-up link', () => {
-    expect(mayActOnCredits({ ownKey: false, balanceCents: 0 })).toEqual({ ok: false, says: EMPTY_BALANCE_SAYS, topUp: TOP_UP_PATH })
-    expect(mayActOnCredits({ ownKey: false, balanceCents: 1 })).toEqual({ ok: true, draws: true })
+    expect(mayActOnCredits({ ownKey: false, balanceCredits: 0 })).toEqual({ ok: false, says: EMPTY_BALANCE_SAYS, topUp: TOP_UP_PATH })
+    expect(mayActOnCredits({ ownKey: false, balanceCredits: 1 })).toEqual({ ok: true, draws: true })
   })
 
   it('BYOK draws no credits', () => {
-    expect(mayActOnCredits({ ownKey: true, balanceCents: 0 })).toEqual({ ok: true, draws: false })
-  })
-
-  it('a draw is the recorded cost rounded up to the cent, and never free', () => {
-    expect(drawCents(4200)).toBe(1)
-    expect(drawCents(1_234_567)).toBe(124)
-    expect(drawCents(null)).toBe(1)
+    expect(mayActOnCredits({ ownKey: true, balanceCredits: 0 })).toEqual({ ok: true, draws: false })
   })
 
   const now = { firm: 'Acme Talent', template: 'STATIC', branding: { logoRef: null, primaryColor: null, secondaryColor: null, fontPairing: null }, tagline: null, pages: [] } as never
   const platform = { id: 'etyme-low-1', label: 'Etyme low', adapter: 'fake', tier: 'LOW', classes: ['NON_SENSITIVE', 'TENANT_BUSINESS'], region: 'US', dpaSignedOn: '2026-11-01', keyEnv: 'ETYME_LOW_KEY' }
   const gateway = (rows: unknown[], runs: unknown[], draws: unknown[], balance: number) => ({
+    capGate: async () => ({ ok: true as const }),
     env: { ETYME_LOW_KEY: 'x', ETYME_TM_CO1_LOW: 'y' }, models: [platform], adapters: { fake: { call: async () => ({ text: JSON.stringify({ why: 'Warmer, as asked.', branding: { logoRef: null, primaryColor: '#AA5500', secondaryColor: null, fontPairing: null } }), usage: { input_tokens: 100, output_tokens: 20 } }) } },
     timeoutMs: 200, modelOn: async () => true,
     tenantRoutes: async () => ({ rows, models: [] }),
@@ -103,7 +105,7 @@ describe('credits (decision 169)', () => {
     const r = await askForSiteChange({ companyId: 'co1', personId: 'p1', request: 'warmer colors', now }, gateway([], runs, draws, 500))
     expect(r.ok).toBe(true)
     expect(runs[0]).toMatchObject({ model: 'etyme-low-1' })
-    expect(draws).toEqual([expect.objectContaining({ companyId: 'co1', servingModel: 'etyme-low-1', skillKey: 'site.edit', agentRunId: 'run1' })])
+    expect(draws).toEqual([expect.objectContaining({ companyId: 'co1', servingModel: 'etyme-low-1', skillKey: 'site.edit', agentRunId: 'run1', actionClass: 'WORK', completed: true, ownKey: false, actorPersonId: 'p1' })])
   })
 
   it('an empty balance stops an AI edit before any model is called', async () => {
@@ -169,15 +171,15 @@ describe('payment links (decision 169)', () => {
   })
 })
 
-describe('affiliates (decision 169)', () => {
-  it('an affiliate gets 40% for months 1–12 and 20% after', () => {
-    expect(AFFILIATE_TERMS).toEqual({ firstYearBp: 4000, afterBp: 2000, firstYearMonths: 12 })
-    expect(rateBpFor(1)).toBe(4000)
-    expect(rateBpFor(12)).toBe(4000)
-    expect(rateBpFor(13)).toBe(2000)
-    // Example: 3 seats ($30.00) in paid month 2 earns $12.00; in paid month 14, $6.00.
-    expect(Math.floor((3000 * rateBpFor(2)) / 10000)).toBe(1200)
-    expect(Math.floor((3000 * rateBpFor(14)) / 10000)).toBe(600)
+describe('affiliates (decision 176, the referral track)', () => {
+  it('a referral partner gets 30% for paid months 1–24 and 15% after', () => {
+    expect(AFFILIATE_TERMS).toEqual({ firstYearBp: 3000, afterBp: 1500, firstYearMonths: 24 })
+    expect(rateBpFor(1)).toBe(3000)
+    expect(rateBpFor(24)).toBe(3000)
+    expect(rateBpFor(25)).toBe(1500)
+    // Example: a $57.00 basis in paid month 2 earns $17.10; in paid month 26, $8.55.
+    expect(Math.floor((5700 * rateBpFor(2)) / 10000)).toBe(1710)
+    expect(Math.floor((5700 * rateBpFor(26)) / 10000)).toBe(855)
   })
 
   it('a payout under $50 waits', () => {
@@ -217,9 +219,10 @@ describe('affiliates (decision 169)', () => {
   })
 })
 
-describe('the published words (decision 169)', () => {
-  it('the price numbers on every page come from the money module', () => {
-    expect(PRICING).toEqual({ seatCentsPerMonth: 1000, freeDays: 60, flowBuyerBp: 200, flowSellerBp: 200, creditMinimumCents: 2000 })
+describe('the published words (decision 175: public copy waits on Sharath’s yes)', () => {
+  it('the public price words read the pending figures, never the live charge, until the new words are approved', () => {
+    expect(PUBLIC_WORDS_PENDING).toMatchObject({ seatCentsPerMonth: 1000, freeDays: 60, flowBuyerBp: 200, flowSellerBp: 200, creditMinimumCents: 2000 })
+    expect(PRICING.seatCentsPerMonth).toBe(1900)
   })
 })
 

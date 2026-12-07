@@ -4,7 +4,7 @@ import {
   monthsCovered, sliceStatementMonth, meetsPayoutMinimum, PAYOUT_MINIMUM_CENTS,
 } from '@/lib/money/affiliate-commission'
 
-/** Records 127, 129 and 140: 40% for the first twelve paid months, 20% after, on subscription receipts a tenant paid. Integer cents; no sample here is a real firm. */
+/** Records 127, 129 and 140, rate changed by decision 175 (the referral track): 30% for the first twelve paid months, 10% after, on subscription receipts a tenant paid. Integer cents; no sample here is a real firm. */
 
 const ACTIVATED = new Date('2026-12-15T00:00:00Z')
 const at = (iso: string) => new Date(`${iso}T00:00:00Z`)
@@ -30,11 +30,11 @@ describe('the months since a tenant was activated', () => {
 })
 
 describe('the rate', () => {
-  it('is 40 percent in each of months 1 to 12 and 20 percent from month 13 for as long as it pays', () => {
-    expect(AFFILIATE_TERMS.firstYearBp).toBe(4000)
-    expect(AFFILIATE_TERMS.afterBp).toBe(2000)
-    for (const m of [1, 6, 12]) expect(rateBpFor(m)).toBe(4000)
-    for (const m of [13, 24, 120]) expect(rateBpFor(m)).toBe(2000)
+  it('is 30 percent in each of months 1 to 24 and 15 percent from month 25 for as long as it pays (decision 176)', () => {
+    expect(AFFILIATE_TERMS.firstYearBp).toBe(3000)
+    expect(AFFILIATE_TERMS.afterBp).toBe(1500)
+    for (const m of [1, 12, 24]) expect(rateBpFor(m)).toBe(3000)
+    for (const m of [25, 36, 120]) expect(rateBpFor(m)).toBe(1500)
   })
 })
 
@@ -42,26 +42,26 @@ describe('what a paid receipt earns (record 140)', () => {
   const month = (iso: string) => ({ periodStart: at(iso), periodEnd: new Date(Date.UTC(at(iso).getUTCFullYear(), at(iso).getUTCMonth() + 1, at(iso).getUTCDate())) })
   const year = (iso: string) => ({ periodStart: at(iso), periodEnd: new Date(Date.UTC(at(iso).getUTCFullYear() + 1, at(iso).getUTCMonth(), at(iso).getUTCDate())) })
 
-  it('earns 40 percent of a one-month receipt in the first paid month, to the cent', () => {
+  it('earns 30 percent of a one-month receipt in the first paid month, to the cent', () => {
     const a = accrualOf({ paidMonthsBefore: 0, ...month('2026-12-15'), contractorCents: 29985, platformFeeCents: 0 })
-    expect(a).toMatchObject({ ok: true, basisCents: 29985, commissionCents: 11994 })
-    expect(a.ok && a.slices).toEqual([expect.objectContaining({ paidMonth: 1, rateBp: 4000, commissionCents: 11994 })])
+    expect(a).toMatchObject({ ok: true, basisCents: 29985, commissionCents: 8995 })
+    expect(a.ok && a.slices).toEqual([expect.objectContaining({ paidMonth: 1, rateBp: 3000, commissionCents: 8995 })])
   })
-  it('the 40% runs for twelve paid months from the first paid month', () => {
-    for (const before of [0, 5, 11]) expect(accrualOf({ paidMonthsBefore: before, ...month('2027-06-01'), contractorCents: 10000, platformFeeCents: 0 })).toMatchObject({ commissionCents: 4000 })
-    expect(accrualOf({ paidMonthsBefore: 12, ...month('2027-06-01'), contractorCents: 10000, platformFeeCents: 0 })).toMatchObject({ commissionCents: 2000 })
+  it('the 30% runs for twenty-four paid months from the first paid month', () => {
+    for (const before of [0, 11, 23]) expect(accrualOf({ paidMonthsBefore: before, ...month('2027-06-01'), contractorCents: 10000, platformFeeCents: 0 })).toMatchObject({ commissionCents: 3000 })
+    expect(accrualOf({ paidMonthsBefore: 24, ...month('2027-06-01'), contractorCents: 10000, platformFeeCents: 0 })).toMatchObject({ commissionCents: 1500 })
   })
-  it('a month nobody paid for does not use up the forty: a tenant paying again after a gap is still on its paid month count', () => {
-    // Paid three months, stopped for six, came back: the fourth paid month is still at 40%, though it is month 10 from activation.
-    expect(accrualOf({ paidMonthsBefore: 3, ...month('2027-09-15'), contractorCents: 10000, platformFeeCents: 0 })).toMatchObject({ commissionCents: 4000 })
+  it('a month nobody paid for does not use up the thirty: a tenant paying again after a gap is still on its paid month count', () => {
+    // Paid three months, stopped for six, came back: the fourth paid month is still at 30%, though it is month 10 from activation.
+    expect(accrualOf({ paidMonthsBefore: 3, ...month('2027-09-15'), contractorCents: 10000, platformFeeCents: 0 })).toMatchObject({ commissionCents: 3000 })
   })
   it('commission is rounded down to the cent before tax, once on the full payment', () => {
-    expect(accrualOf({ paidMonthsBefore: 0, ...month('2026-12-20'), contractorCents: 12347, platformFeeCents: 0 })).toMatchObject({ commissionCents: 4938 })
-    expect(accrualOf({ paidMonthsBefore: 13, ...month('2028-01-20'), contractorCents: 12347, platformFeeCents: 0 })).toMatchObject({ commissionCents: 2469 })
-    // A year of 100,001 cents at 40% is 40,000.4: forty thousand cents across the year, not twelve slices each rounded down.
+    expect(accrualOf({ paidMonthsBefore: 0, ...month('2026-12-20'), contractorCents: 12347, platformFeeCents: 0 })).toMatchObject({ commissionCents: 3704 })
+    expect(accrualOf({ paidMonthsBefore: 25, ...month('2028-01-20'), contractorCents: 12347, platformFeeCents: 0 })).toMatchObject({ commissionCents: 1852 })
+    // A year of 100,001 cents at 30% is 30,000.3: thirty thousand cents across the year, not twelve slices each rounded down.
     const y = accrualOf({ paidMonthsBefore: 0, ...year('2027-01-01'), contractorCents: 0, platformFeeCents: 100001 })
-    expect(y).toMatchObject({ ok: true, commissionCents: 40000 })
-    expect(y.ok && y.slices.reduce((s, x) => s + x.commissionCents, 0)).toBe(40000)
+    expect(y).toMatchObject({ ok: true, commissionCents: 30000 })
+    expect(y.ok && y.slices.reduce((s, x) => s + x.commissionCents, 0)).toBe(30000)
   })
   it('a yearly fee earns commission a month at a time', () => {
     const y = accrualOf({ paidMonthsBefore: 0, ...year('2027-01-01'), contractorCents: 0, platformFeeCents: 100000 })
@@ -71,14 +71,14 @@ describe('what a paid receipt earns (record 140)', () => {
     expect(y.slices.map((s) => s.paidMonth)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
     expect(y.slices[0].sliceStart.toISOString().slice(0, 10)).toBe('2027-01-01')
     expect(y.slices[11].sliceStart.toISOString().slice(0, 10)).toBe('2027-12-01')
-    expect(y.commissionCents).toBe(40000)
+    expect(y.commissionCents).toBe(30000)
     expect(sliceStatementMonth(y.slices[5].sliceStart, at('2027-01-10'))).toBe('2027-06')
     expect(sliceStatementMonth(y.slices[0].sliceStart, at('2027-03-10'))).toBe('2027-03')
   })
-  it('a yearly fee that crosses the twelfth paid month earns 40 percent before it and 20 percent after', () => {
-    const y = accrualOf({ paidMonthsBefore: 6, ...year('2027-07-01'), contractorCents: 0, platformFeeCents: 120000 })
-    expect(y.ok && y.slices.map((s) => s.rateBp)).toEqual([4000, 4000, 4000, 4000, 4000, 4000, 2000, 2000, 2000, 2000, 2000, 2000])
-    expect(y).toMatchObject({ commissionCents: 6 * 4000 + 6 * 2000 })
+  it('a yearly fee that crosses the twenty-fourth paid month earns 30 percent before it and 15 percent after', () => {
+    const y = accrualOf({ paidMonthsBefore: 18, ...year('2027-07-01'), contractorCents: 0, platformFeeCents: 120000 })
+    expect(y.ok && y.slices.map((s) => s.rateBp)).toEqual([3000, 3000, 3000, 3000, 3000, 3000, 1500, 1500, 1500, 1500, 1500, 1500])
+    expect(y).toMatchObject({ commissionCents: 6 * 3000 + 6 * 1500 })
   })
   it('counts the months a period covers: a month or less is one, a year is twelve', () => {
     expect(monthsCovered(at('2027-02-14'), at('2027-03-14'))).toBe(1)

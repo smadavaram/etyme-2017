@@ -1,0 +1,482 @@
+[
+ {
+  "id": "P01",
+  "card": {
+   "who": "Independent IT recruiter, 12 yrs, works 15 client firms",
+   "could_refer": "10/yr",
+   "paid_today_by": "placement fees",
+   "doubt": "Will Etyme undercut me with my own clients?"
+  },
+  "order_seen": [
+   "A",
+   "B",
+   "C"
+  ],
+  "choice": "B",
+  "referrals_per_year": {
+   "A": "1–2",
+   "B": "3–10",
+   "C": "1–2"
+  },
+  "needs_to_trust_profit": "A monthly statement per firm and the cost lines named.",
+  "says": "30% of profit is real money. I'd pitch it to every firm I bill through.",
+  "top_objection": "How do I know the 15% isn't 60% next year?",
+  "simulated": true
+ },
+ {
+  "id": "P02",
+  "card": {
+   "who": "Contract recruiter, light industrial, solo",
+   "could_refer": "8/yr",
+   "paid_today_by": "per-hire fees",
+   "doubt": "Firms I know are small and slow to change"
+  },
+  "order_seen": [
+   "C",
+   "A",
+   "B"
+  ],
+  "choice": "B",
+  "referrals_per_year": {
+   "A": "1–2",
+   "B": "3–10",
+   "C": "1–2"
+  },
+  "needs_to_trust_profit": "Monthly statement; I can see the revenue line.",
+  "says": "If it pays every month, I'll keep bringing firms.",
+  "top_objection": "Small firms may not run much flow.",
+  "simulated": true
+ },
+ {
+  "id": "P03",
+  "card": {
+   "who": "Recruiter turned trainer, runs bootcamps",
+   "could_refer": "4/yr",
+   "paid_today_by": "course fees",
+   "doubt": "Doesn't want to track statements"
+  },
+  "order_seen": [
+   "B",
+   "C",
+   "A"
+  ],
+  "choice": "C",
+  "referrals_per_year": {
+   "A": "1–2",
+   "B": "1–2",
+   "C": "3–10"
+  },
+  "needs_to_trust_profit": "Wouldn't bother; cash up front is simpler.",
+  "says": "Give me $200 and I'm done.",
+  "top_objection": "Profit numbers I can't check.",
+  "simulated": true
+ },
+ {
+  "id": "P04",
+  "card": {
+   "who": "Part-time sourcer",
+   "could_refer": "3/yr",
+   "paid_today_by": "hourly",
+   "doubt": "Has few owner contacts"
+  },
+  "order_seen": [
+   "A",
+   "B",
+   "C"
+  ],
+  "choice": "B",
+  "referrals_per_year": {
+   "A": "0",
+   "B": "1–2",
+   "C": "1–2"
+  },
+  "needs_to_trust_profit": "A clear definition in writing.",
+  "says": "B is the only one worth my time.",
+  "top_objection": "I don't know many owners.",
+  "simulated": true
+ },
+ {
+  "id": "P05",
+  "card": {
+   "who": "Staffing operator who consults other owners",
+   "could_refer": "20/yr",
+   "paid_today_by": "consulting retainers",
+   "doubt": "Wants the share to survive if Etyme is sold"
+  },
+  "order_seen": [
+   "B",
+   "A",
+   "C"
+  ],
+  "choice": "B",
+  "referrals_per_year": {
+   "A": "3–10",
+   "B": "10+",
+   "C": "3–10"
+  },
+  "needs_to_trust_profit": "Audit right once a year and a contract that survives a sale.",
+  "says": "For life on profit, I'd make it my default recommendation.",
+  "top_objection": "'For life' needs to be in the contract, not a page.",
+  "simulated": true
+ },
+ {
+  "id": "P06",
+  "card": {
+   "who": "Recruiter at a small agency",
+   "could_refer": "4/yr",
+   "paid_today_by": "salary + bonus",
+   "doubt": "Employer may object"
+  },
+  "order_seen": [
+   "C",
+   "B",
+   "A"
+  ],
+  "choice": "A",
+  "referrals_per_year": {
+   "A": "1–2",
+   "B": "1–2",
+   "C": "1–2"
+  },
+  "needs_to_trust_profit": "Not needed for A.",
+  "says": "A is simple; my boss won't care.",
+  "top_objection": "Side income may conflict with my job.",
+  "simulated": true
+ },
+ {
+  "id": "P07",
+  "card": {
+   "who": "Accountant, 30 staffing clients",
+   "could_refer": "12/yr",
+   "paid_today_by": "hourly + retainers",
+   "doubt": "Professional duty to disclose fees"
+  },
+  "order_seen": [
+   "A",
+   "C",
+   "B"
+  ],
+  "choice": "B",
+  "referrals_per_year": {
+   "A": "1–2",
+   "B": "3–10",
+   "C": "0"
+  },
+  "needs_to_trust_profit": "Audit rights and a cost policy I can show clients.",
+  "says": "I'd disclose it and still recommend it; the money is meaningful.",
+  "top_objection": "Clients may see it as a conflict.",
+  "simulated": true
+ },
+ {
+  "id": "P08",
+  "card": {
+   "who": "Bookkeeper for 15 small staffing firms",
+   "could_refer": "6/yr",
+   "paid_today_by": "monthly fees",
+   "doubt": "Wants low admin"
+  },
+  "order_seen": [
+   "B",
+   "A",
+   "C"
+  ],
+  "choice": "B",
+  "referrals_per_year": {
+   "A": "1–2",
+   "B": "3–10",
+   "C": "0"
+  },
+  "needs_to_trust_profit": "One statement a month, same format every time.",
+  "says": "B pays like a client of my own.",
+  "top_objection": "If the statement is confusing, I'll stop.",
+  "simulated": true
+ },
+ {
+  "id": "P09",
+  "card": {
+   "who": "CPA, conservative practice",
+   "could_refer": "2/yr",
+   "paid_today_by": "hourly",
+   "doubt": "Dislikes open-ended profit claims"
+  },
+  "order_seen": [
+   "C",
+   "A",
+   "B"
+  ],
+  "choice": "A",
+  "referrals_per_year": {
+   "A": "1–2",
+   "B": "1–2",
+   "C": "0"
+  },
+  "needs_to_trust_profit": "Would need an independent check; prefer A.",
+  "says": "A is clean to disclose.",
+  "top_objection": "Profit is a number you control, not me.",
+  "simulated": true
+ },
+ {
+  "id": "P10",
+  "card": {
+   "who": "Outsourced controller for staffing firms",
+   "could_refer": "15/yr",
+   "paid_today_by": "fractional CFO fees",
+   "doubt": "Will read the cost lines closely"
+  },
+  "order_seen": [
+   "A",
+   "B",
+   "C"
+  ],
+  "choice": "B",
+  "referrals_per_year": {
+   "A": "3–10",
+   "B": "10+",
+   "C": "1–2"
+  },
+  "needs_to_trust_profit": "Cost lines itemised; right to inspect on request.",
+  "says": "I'd move all my firms if B is in writing.",
+  "top_objection": "Cost allocation is where you'll hide margin.",
+  "simulated": true
+ },
+ {
+  "id": "P11",
+  "card": {
+   "who": "VMS/MSP advisor to mid-size clients",
+   "could_refer": "8/yr",
+   "paid_today_by": "project fees",
+   "doubt": "Neutrality with clients"
+  },
+  "order_seen": [
+   "B",
+   "C",
+   "A"
+  ],
+  "choice": "B",
+  "referrals_per_year": {
+   "A": "1–2",
+   "B": "3–10",
+   "C": "1–2"
+  },
+  "needs_to_trust_profit": "Statement plus a cap on 'hosting share'.",
+  "says": "B rewards me for firms that actually run on it.",
+  "top_objection": "My clients may ask what I earn.",
+  "simulated": true
+ },
+ {
+  "id": "P12",
+  "card": {
+   "who": "HR compliance consultant",
+   "could_refer": "3/yr",
+   "paid_today_by": "retainers",
+   "doubt": "Strict conflict-of-interest policy"
+  },
+  "order_seen": [
+   "A",
+   "B",
+   "C"
+  ],
+  "choice": "A",
+  "referrals_per_year": {
+   "A": "1–2",
+   "B": "0",
+   "C": "0"
+  },
+  "needs_to_trust_profit": "N/A — can't take ongoing profit share.",
+  "says": "A time-limited fee I can disclose is the most I can take.",
+  "top_objection": "Ongoing profit share looks like a kickback.",
+  "simulated": true
+ },
+ {
+  "id": "P13",
+  "card": {
+   "who": "Former MSP program manager, now advisor",
+   "could_refer": "6/yr",
+   "paid_today_by": "advisory fees",
+   "doubt": "Wants transparency"
+  },
+  "order_seen": [
+   "C",
+   "B",
+   "A"
+  ],
+  "choice": "B",
+  "referrals_per_year": {
+   "A": "1–2",
+   "B": "3–10",
+   "C": "1–2"
+  },
+  "needs_to_trust_profit": "A definition that excludes overhead.",
+  "says": "Profit share keeps me interested after the intro.",
+  "top_objection": "Define direct costs or I'll assume the worst.",
+  "simulated": true
+ },
+ {
+  "id": "P14",
+  "card": {
+   "who": "HR generalist consultant",
+   "could_refer": "2/yr",
+   "paid_today_by": "day rate",
+   "doubt": "Rarely meets staffing owners"
+  },
+  "order_seen": [
+   "B",
+   "A",
+   "C"
+  ],
+  "choice": "C",
+  "referrals_per_year": {
+   "A": "0",
+   "B": "1–2",
+   "C": "1–2"
+  },
+  "needs_to_trust_profit": "Not worth tracking for me.",
+  "says": "One bounty is enough for my few intros.",
+  "top_objection": "I won't refer often.",
+  "simulated": true
+ },
+ {
+  "id": "P15",
+  "card": {
+   "who": "Software reseller for staffing tools",
+   "could_refer": "20/yr",
+   "paid_today_by": "reseller margin",
+   "doubt": "Compares to other reseller programs"
+  },
+  "order_seen": [
+   "A",
+   "C",
+   "B"
+  ],
+  "choice": "B",
+  "referrals_per_year": {
+   "A": "3–10",
+   "B": "10+",
+   "C": "1–2"
+  },
+  "needs_to_trust_profit": "Partner portal with live statements and API export.",
+  "says": "Better than any reseller margin I get today.",
+  "top_objection": "Will you honour it if pricing changes?",
+  "simulated": true
+ },
+ {
+  "id": "P16",
+  "card": {
+   "who": "Implementation consultant",
+   "could_refer": "8/yr",
+   "paid_today_by": "implementation fees",
+   "doubt": "Wants services work too"
+  },
+  "order_seen": [
+   "B",
+   "A",
+   "C"
+  ],
+  "choice": "B",
+  "referrals_per_year": {
+   "A": "3–10",
+   "B": "3–10",
+   "C": "1–2"
+  },
+  "needs_to_trust_profit": "Monthly statement and dispute process.",
+  "says": "B plus my setup fees is a business.",
+  "top_objection": "How fast are payouts?",
+  "simulated": true
+ },
+ {
+  "id": "P17",
+  "card": {
+   "who": "Reseller with a sales team",
+   "could_refer": "12/yr",
+   "paid_today_by": "reseller margin",
+   "doubt": "Prefers predictable commissions"
+  },
+  "order_seen": [
+   "C",
+   "B",
+   "A"
+  ],
+  "choice": "A",
+  "referrals_per_year": {
+   "A": "3–10",
+   "B": "3–10",
+   "C": "1–2"
+  },
+  "needs_to_trust_profit": "Would need forecastable numbers.",
+  "says": "My reps need a number they can plan on; A is plannable.",
+  "top_objection": "Profit share is hard to forecast for reps.",
+  "simulated": true
+ },
+ {
+  "id": "P18",
+  "card": {
+   "who": "Staffing podcast host, 20k listeners",
+   "could_refer": "25/yr",
+   "paid_today_by": "sponsorships",
+   "doubt": "Audience trust"
+  },
+  "order_seen": [
+   "A",
+   "B",
+   "C"
+  ],
+  "choice": "B",
+  "referrals_per_year": {
+   "A": "3–10",
+   "B": "10+",
+   "C": "3–10"
+  },
+  "needs_to_trust_profit": "Public definition I can link to.",
+  "says": "Lifetime share fits recurring content.",
+  "top_objection": "I must disclose it on air.",
+  "simulated": true
+ },
+ {
+  "id": "P19",
+  "card": {
+   "who": "Community owner, staffing founders group",
+   "could_refer": "5/yr",
+   "paid_today_by": "membership fees",
+   "doubt": "Members dislike being sold to"
+  },
+  "order_seen": [
+   "B",
+   "C",
+   "A"
+  ],
+  "choice": "C",
+  "referrals_per_year": {
+   "A": "1–2",
+   "B": "1–2",
+   "C": "3–10"
+  },
+  "needs_to_trust_profit": "Not needed for a bounty.",
+  "says": "A one-time bounty keeps it clean for my members.",
+  "top_objection": "Ongoing earnings look like I'm selling to members.",
+  "simulated": true
+ },
+ {
+  "id": "P20",
+  "card": {
+   "who": "Newsletter writer on staffing ops",
+   "could_refer": "8/yr",
+   "paid_today_by": "ads + paid tier",
+   "doubt": "Wants proof it works"
+  },
+  "order_seen": [
+   "C",
+   "A",
+   "B"
+  ],
+  "choice": "B",
+  "referrals_per_year": {
+   "A": "1–2",
+   "B": "3–10",
+   "C": "1–2"
+  },
+  "needs_to_trust_profit": "Statement and a case I can write about.",
+  "says": "If it works for one firm, I'll write it up.",
+  "top_objection": "Need a real customer story first.",
+  "simulated": true
+ }
+]

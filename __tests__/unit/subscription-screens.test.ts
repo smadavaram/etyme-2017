@@ -49,8 +49,8 @@ describe('the plan screens for subscriptions (records 126, 127, 138)', () => {
     expect(r.ok).toBe(false)
   })
 
-  it('an Owner sees her own plan and statement link in Settings', () => {
-    expect(read('src/app/dashboard/settings/page.tsx')).toContain('<PlanPanel />')
+  it('an Owner sees her own plan and statement link in Settings › Plan & billing (decision 177)', () => {
+    expect(read('src/app/dashboard/settings/billing/page.tsx')).toContain('<PlanPanel />')
     const panel = read('src/components/settings/plan-panel.tsx')
     expect(panel).toContain("'/api/settings/plan'")
     expect(panel).toContain('Open your statement')

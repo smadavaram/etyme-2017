@@ -10,7 +10,7 @@
  * section's id stays `desks`, a machine name.
  */
 
-import { PRICING } from '@/lib/money/pricing-flow'
+import { PUBLIC_WORDS_PENDING as PRICING } from '@/lib/money/pricing-flow'
 
 export const HOME_TITLE = 'Etyme | Enterprise contingent workforce management'
 export const HOME_BADGE = 'Enterprise contingent workforce management.'

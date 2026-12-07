@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adopted Pricing Words</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--canvas:#F0EEE6;--surface:#FBFAF7;--raised:#FFFFFF;--sunk:#E7E4DA;--ink:#1F1E1D;--muted:#6B6862;--faint:#9C9891;--rule:#E3DFD5;--violet:#5228FF;--violet-p:#4421D6;--violet-wash:#EDE9FF;--orange-p:#C0622E;--orange-wash:#F7EDE6;--green-p:#4F6F52;--green-wash:#EDF1ED;
+--serif:'Iowan Old Style','Palatino Linotype',Palatino,Gelasio,Georgia,serif;--sans:Inter,system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 15px/1.5 var(--sans)}
+.in{max-width:1120px;margin:0 auto;padding:0 16px}
+.proto{background:var(--orange-wash);border-bottom:1px solid #E5C9B5;font-size:13px;padding:8px 16px;text-align:center}
+.eyebrow{font:600 11px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+h1,h2{font:600 clamp(26px,3.8vw,36px)/1.12 var(--serif);margin:6px 0 0;text-wrap:balance}
+h3{font:600 17px/1.2 var(--sans);margin:0}
+section{padding:56px 0 8px}
+.label{display:inline-block;font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:5px 7px;border-radius:5px}
+.l-home{background:var(--violet-wash);color:var(--violet-p)}
+.l-page{background:var(--sunk);color:var(--muted)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+@media (max-width:860px){.grid3,.grid2{grid-template-columns:1fr}}
+.card{background:var(--raised);border:1px solid var(--rule);border-radius:14px;padding:18px;display:grid;gap:8px;align-content:start}
+.card.feat{border:2px solid var(--violet)}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price b{font:600 32px/1 var(--serif);font-variant-numeric:tabular-nums}
+.price span{color:var(--muted);font-size:13.5px}
+ul.ticks{list-style:none;margin:0;padding:10px 0 0;border-top:1px solid var(--rule);display:grid;gap:6px}
+ul.ticks li{display:grid;grid-template-columns:18px 1fr;gap:8px;font-size:14px}
+ul.ticks li::before{content:"✓";color:var(--green-p);font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 11.5px/1 var(--sans);padding:5px 8px;border-radius:99px}
+.c-live{background:var(--green-wash);color:var(--green-p)}
+.c-soon{background:var(--orange-wash);color:var(--orange-p)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;background:var(--raised);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;border-top:1px solid var(--rule)}
+th{background:var(--surface);font:600 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);border-top:0}
+.tbl{overflow-x:auto;margin-top:20px;border-radius:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:8px;font:600 14px/1 var(--sans);text-decoration:none;border:1px solid var(--rule);background:var(--raised);color:var(--ink)}
+.btn.p{background:var(--violet);border-color:var(--violet);color:#fff}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+hr{border:0;border-top:2px dashed var(--rule);margin:56px 0 0}
+</style>
+</head>
+<body>
+<div class="proto"><b>Prototype for Sharath's yes.</b> The adopted pricing (decision 175, with his three rulings of Dec 7) in two places: the home page's Price section, then /pricing. Nothing here is live.</div>
+
+<!-- ───────── HOME PAGE · PRICE SECTION ───────── -->
+<main class="in">
+<section id="home-price" aria-labelledby="hp-h">
+  <span class="label l-home">Home page · Price section</span>
+  <div class="eyebrow" style="margin-top:12px">Price</div>
+  <h2 id="hp-h">Pay for your team, a small fee on money through Etyme, and AI you use.</h2>
+  <div class="grid3">
+    <div class="card feat">
+      <h3>Team seats</h3>
+      <div class="price"><b>$19</b><span>per seat a month</span></div>
+      <span class="chip c-live">60 days free</span>
+      <ul class="ticks"><li>Admins and users only</li><li>Workers and viewers: free</li><li>A client’s seats are inside its fee</li></ul>
+    </div>
+    <div class="card">
+      <h3>Flow fee</h3>
+      <div class="price"><b>3% / 1%</b><span>buyer / seller</span></div>
+      <ul class="ticks"><li>On work your firm already has</li><li>2% / 2% on work Etyme brings you</li><li>Bank transfer or wire over $1,000</li></ul>
+      <span class="chip c-soon">Invoicing on terms: not wired yet</span>
+    </div>
+    <div class="card">
+      <h3>AI packages</h3>
+      <div class="price"><b>$20</b><span>for 650 credits</span></div>
+      <ul class="ticks"><li>3,300 for $99 · 13,300 for $399</li><li>650 trial credits, once</li><li>Credits never expire</li><li>Or use your own AI key</li></ul>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card feat"><h3>Client firm</h3><div class="price"><b>1%</b><span>of each contractor’s billed month</span></div><ul class="ticks"><li>$25 to $99 per active contractor</li><li>All-in: seats, flow fee and AI included</li><li>$199 a month minimum</li></ul></div>
+    <div class="card"><h3>Partners</h3><div class="price"><b>30%</b><span>of profit on a referral, 24 months, then 15%</span></div><ul class="ticks"><li>Client partner: 25% of the net flow fee, 24 months, then 10%</li></ul></div>
+  </div>
+  <div class="row"><a class="btn p" href="#">See full pricing</a></div>
+</section>
+
+<hr>
+
+<!-- ───────── /pricing PAGE ───────── -->
+<section aria-labelledby="pp-h">
+  <span class="label l-page">/pricing</span>
+  <div class="eyebrow" style="margin-top:12px">Pricing</div>
+  <h1 id="pp-h">One record. Three ways it costs you.</h1>
+
+  <div class="grid3">
+    <div class="card feat">
+      <h3>1 · Team seats</h3>
+      <div class="price"><b>$19</b><span>per seat a month</span></div>
+      <span class="chip c-live">First 60 days free</span>
+      <ul class="ticks"><li>Admins and users</li><li>Workers and viewers never pay</li><li>A client’s seats are inside its fee</li><li>Payment link, no card on file</li></ul>
+    </div>
+    <div class="card">
+      <h3>2 · Flow fee</h3>
+      <div class="price"><b>4%</b><span>split between buyer and seller</span></div>
+      <ul class="ticks"><li>Charged when a payment settles</li><li>Never on refunds or taxes</li></ul>
+    </div>
+    <div class="card">
+      <h3>3 · AI packages</h3>
+      <div class="price"><b>$20</b><span>for 650 credits</span></div>
+      <ul class="ticks"><li>About 3¢ a credit</li><li>Paid only for actions that finish</li><li>Your own AI key: no credits used</li></ul>
+    </div>
+  </div>
+
+  <h2 style="font-size:24px;margin-top:40px">The flow split</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Whose work</th><th>Buyer pays</th><th>Seller pays</th></tr></thead>
+    <tbody>
+      <tr><td>Your firm already has it</td><td>3%</td><td>1%</td></tr>
+      <tr><td>Etyme brought it to you</td><td>2%</td><td>2%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Example numbers to show the arithmetic: a $10,000 settled payment on your own work is $300 to the buyer and $100 to the seller.</p>
+
+  <h2 style="font-size:24px;margin-top:40px">How it is paid</h2>
+  <div class="grid2">
+    <div class="card"><h3>Payment link</h3><ul class="ticks"><li>Seats</li><li>AI packages</li><li>Small invoices</li></ul></div>
+    <div class="card"><h3>Bank transfer or wire</h3><ul class="ticks"><li>Required over $1,000</li><li>One invoice a month, on terms</li></ul><span class="chip c-soon">Not wired yet</span></div>
+  </div>
+
+  <h2 style="font-size:24px;margin-top:40px">For a client firm: one all-in fee</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Per active contractor</th><th>Floor</th><th>Cap</th><th>Firm minimum</th></tr></thead>
+    <tbody><tr><td>1% of what they billed that month</td><td>$25</td><td>$99</td><td>$199 a month</td></tr></tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Example contractor (160 hours)</th><th>Billed</th><th>Fee</th></tr></thead>
+    <tbody>
+      <tr><td>$15 an hour</td><td>$2,400</td><td>$25.00 (floor)</td></tr>
+      <tr><td>$22 an hour</td><td>$3,520</td><td>$35.20</td></tr>
+      <tr><td>$75 an hour</td><td>$12,000</td><td>$99.00 (cap)</td></tr>
+      <tr><td>Billed nothing</td><td>$0</td><td>Not charged</td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid2">
+    <div class="card"><h3>Inside the fee</h3><ul class="ticks"><li>Your team seats</li><li>Your buyer share of the flow fee</li><li>AI: 5 credits per active contractor a month, at least 50</li></ul></div>
+    <div class="card"><h3>Suppliers pay their own</h3><ul class="ticks"><li>Seller share of the flow fee</li><li>Their team seats</li><li>AI: 20 credits a seat a month included</li></ul></div>
+  </div>
+  <p class="note">Example numbers to show the arithmetic.</p>
+  <span class="chip c-soon" style="margin-top:10px">Monthly client invoicing: not wired yet</span>
+
+  <h2 style="font-size:24px;margin-top:40px">AI packages</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Package</th><th>Credits</th><th>Price</th></tr></thead>
+    <tbody>
+      <tr><td>Starter</td><td>650</td><td>$20</td></tr>
+      <tr><td>Growth</td><td>3,300</td><td>$99</td></tr>
+      <tr><td>Agency</td><td>13,300</td><td>$399</td></tr>
+      <tr><td>Trial</td><td>650, once</td><td>Included</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Action</th><th>Credits</th></tr></thead>
+    <tbody><tr><td>Quick</td><td>1</td></tr><tr><td>Work</td><td>4</td></tr><tr><td>Deep</td><td>16</td></tr></tbody>
+  </table></div>
+  <p class="note">Daily limits keep spend in check: 50 credits a person a day, 200 a week, set by your Owner.</p>
+
+  <h2 style="font-size:24px;margin-top:40px">Partners</h2>
+  <div class="grid2">
+    <div class="card"><h3>Referral</h3><div class="price"><b>30%</b><span>of profit, 24 months</span></div><ul class="ticks"><li>Then 15% for as long as it pays</li><li>Your rate is kept from the day you refer</li><li>A statement every month, per firm</li><li>Implementation fees: kept by whoever implements</li></ul></div>
+    <div class="card"><h3>Client partner</h3><div class="price"><b>25%</b><span>of the net flow fee, 24 months</span></div><ul class="ticks"><li>30% if you onboard and support the client</li><li>Then 10% while you are the agency of record</li></ul></div>
+  </div>
+  <p class="note">Profit is what the firm paid Etyme (seats, flow fees, AI credits) minus Etyme’s direct costs (AI provider, payment fees, 5% hosting). Never on contractor spend, taxes, processing or refunds. Paid out from $50.</p>
+
+  <div class="row"><a class="btn p" href="#">Start free</a><a class="btn" href="#">Talk to us</a></div>
+</section>
+</main>
+</body>
+</html>

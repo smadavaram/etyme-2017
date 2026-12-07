@@ -39,6 +39,7 @@ export function Sidebar({
   hat = null,
   earnsCommission = false,
   plugins = [],
+  roleName = null,
   homePage = null,
   pending = false,
   sheet = false,
@@ -74,6 +75,7 @@ export function Sidebar({
   /** This person earns commission at this firm: "Your commissions" under Accounting. */
   earnsCommission?: boolean
   plugins?: string[]
+  roleName?: string | null
   /** The firm's own home setting (→ 107): its Dashboard link opens the decision queue. */
   homePage?: 'DECISIONS' | null
   /** Session still loading — render the frame without nav items so the
@@ -93,7 +95,7 @@ export function Sidebar({
   const searchParams = useSearchParams()
   const sections = pending
     ? []
-    : getNavForKind(companyKind, isConsultant, { worker, permissions, seatedAtClient, termsHref, region, hat, earnsCommission, plugins })
+    : getNavForKind(companyKind, isConsultant, { worker, permissions, seatedAtClient, termsHref, region, hat, earnsCommission, plugins, roleName })
 
   // Where this seat's own front door is. One answer, in lib/console-home,
   // shared with /dashboard's own redirect and the demo door — three
@@ -117,7 +119,7 @@ export function Sidebar({
 
   // What the Dashboard column prints: the role's links under the
   // founder's headings (founder, 2026-11-08, "One app, two tabs").
-  const groups = pending ? [] : menuFor(companyKind, isConsultant, { worker, permissions, seatedAtClient, termsHref, region, hat, earnsCommission, plugins })
+  const groups = pending ? [] : menuFor(companyKind, isConsultant, { worker, permissions, seatedAtClient, termsHref, region, hat, earnsCommission, plugins, roleName })
   const view = viewOf(pathname)
   // The Dashboard tab opens the first link of this seat's own menu.
   const dashboardTab = menuLinks(groups)[0]?.href ?? dashboardHref

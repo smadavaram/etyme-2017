@@ -8,7 +8,7 @@ const db = vi.hoisted(() => ({
   company: { findUnique: vi.fn(), findMany: vi.fn() }, role: { findUnique: vi.fn() },
   chargeTypeSwitch: { findMany: vi.fn() }, billingCharge: { findMany: vi.fn() },
 }))
-const billing = vi.hoisted(() => ({ buyCredits: vi.fn(), recordPaid: vi.fn(), setChargeTypeLive: vi.fn(), issueLink: vi.fn() }))
+const billing = vi.hoisted(() => ({ buyPackage: vi.fn(), recordPaid: vi.fn(), setChargeTypeLive: vi.fn(), issueLink: vi.fn() }))
 const who = vi.hoisted(() => ({ staff: false, role: 'Owner' }))
 vi.mock('@/lib/db', () => ({ prisma: db }))
 vi.mock('@/lib/access-log', () => ({ accessActor: () => ({}), recordRefusal: vi.fn(async () => {}), recordAccess: vi.fn(async () => {}) }))
@@ -37,38 +37,44 @@ beforeEach(() => {
 describe('buying credits', () => {
   it('only the firm’s Owner buys credits; any other seat is refused in a sentence', async () => {
     who.role = 'Recruiter'
-    const r = await buy(req('http://x/api/settings/billing/credits', { cents: 2000, key: 'abcdef12' }))
+    const r = await buy(req('http://x/api/settings/billing/credits', { packageKey: 'STARTER', key: 'abcdef12' }))
     expect(r.status).toBe(403)
     expect((await r.json()).error.message).toBe('Credits are bought by the firm’s Owner.')
-    expect(billing.buyCredits).not.toHaveBeenCalled()
+    expect(billing.buyPackage).not.toHaveBeenCalled()
   })
 
   it('buying credits waits for a verified Owner, as paying does', async () => {
     db.company.findUnique.mockResolvedValue({ name: 'Acme Talent', ownerProofRequiredAt: new Date(), ownerVerifiedAt: null })
-    const r = await buy(req('http://x/api/settings/billing/credits', { cents: 2000, key: 'abcdef12' }))
+    const r = await buy(req('http://x/api/settings/billing/credits', { packageKey: 'STARTER', key: 'abcdef12' }))
     expect(r.status).toBe(403)
     expect((await r.json()).error.code).toBe('OWNER_NOT_VERIFIED')
   })
 
-  it('a credit purchase under $20 is refused by the route in the money module’s sentence', async () => {
-    billing.buyCredits.mockResolvedValue({ ok: false, says: 'The smallest credit purchase or top-up is $20.' })
-    const r = await buy(req('http://x/api/settings/billing/credits', { cents: 1500, key: 'abcdef12' }))
+  it('a purchase that is not one of the packages is refused by the route in the money module’s sentence (decision 175)', async () => {
+    billing.buyPackage.mockResolvedValue({ ok: false, says: 'Choose a package: Starter, Growth or Agency.' })
+    const r = await buy(req('http://x/api/settings/billing/credits', { packageKey: 'LOOSE', key: 'abcdef12' }))
     expect(r.status).toBe(422)
-    expect((await r.json()).error.message).toBe('The smallest credit purchase or top-up is $20.')
+    expect((await r.json()).error.message).toBe('Choose a package: Starter, Growth or Agency.')
   })
 
   it('a charge with no live link shows no link to pay', async () => {
-    billing.buyCredits.mockResolvedValue({ ok: true, charge: { id: 'ch1', amountCents: 2000, status: 'NOT_LIVE', linkUrl: 'https://should-not-show' } })
-    const r = await buy(req('http://x/api/settings/billing/credits', { cents: 2000, key: 'abcdef12' }))
+    billing.buyPackage.mockResolvedValue({ ok: true, credits: 100, charge: { id: 'ch1', amountCents: 2000, status: 'NOT_LIVE', linkUrl: 'https://should-not-show' } })
+    const r = await buy(req('http://x/api/settings/billing/credits', { packageKey: 'STARTER', key: 'abcdef12' }))
     expect(r.status).toBe(201)
-    expect((await r.json()).data).toMatchObject({ status: 'NOT_LIVE', linkUrl: null, says: 'Recorded. Payment links are not live yet.' })
+    expect((await r.json()).data).toMatchObject({ status: 'NOT_LIVE', linkUrl: null, credits: 100, says: 'Recorded. Payment links are not live yet.' })
   })
 
-  it('every question the credits route asks, its screen has a field for: the amount and the one-press key', () => {
+  it('every question the credits route asks, its screen has a field for: the package and the one-press key', () => {
     const screen = readFileSync('src/components/settings/billing-panel.tsx', 'utf8')
     expect(screen).toContain("'/api/settings/billing/credits'")
-    expect(screen).toMatch(/JSON\.stringify\(\{ cents, key: randomKey\(\) \}\)/)
-    expect(screen).toContain('data-buy-credits')
+    expect(screen).toMatch(/JSON\.stringify\(\{ packageKey, key: randomKey\(\) \}\)/)
+    expect(screen).toContain('data-buy-package')
+  })
+
+  it('every question the caps route asks, its screen has a field for: the act and the person', () => {
+    const screen = readFileSync('src/components/settings/billing-panel.tsx', 'utf8')
+    expect(screen).toContain("'/api/settings/billing/caps'")
+    expect(screen).toMatch(/JSON\.stringify\(\{ act: 'LIFT', personId \}\)/)
   })
 })
 

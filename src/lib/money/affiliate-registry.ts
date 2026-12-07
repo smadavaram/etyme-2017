@@ -11,6 +11,7 @@
  * The acts a writer returns are the rows the metering ledger takes once
  * Etyme's own record has a company to hold them (see AffiliateAct).
  */
+import { PARTNER } from './partner-tracks'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { prisma as defaultDb } from '@/lib/db'
 import { bankAccountToWrite } from '@/lib/sensitive'
@@ -166,7 +167,11 @@ export async function writeActivation(
     else affiliateId = a!.id
   }
   const row = await tx.affiliateAttribution.create({
-    data: { tenantCompanyId: company.id, affiliateId, source: affiliateId ? i.source : 'HOUSE', activatedAt, recordedByPersonId: i.byPersonId },
+    // Decision 176: the referral rate in force today is kept on the attribution; a later change applies only to new referrals.
+    data: {
+      tenantCompanyId: company.id, affiliateId, source: affiliateId ? i.source : 'HOUSE', activatedAt, recordedByPersonId: i.byPersonId,
+      referralFirstBp: PARTNER.firstBp, referralFirstMonths: PARTNER.firstMonths, referralAfterBp: PARTNER.afterBp,
+    },
   })
   return {
     ok: true as const, attributionId: row.id, affiliateId, alreadyWritten: false, note,

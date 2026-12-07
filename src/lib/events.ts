@@ -112,6 +112,14 @@ export const EVENT_TYPES = [
   'billing.charge_recorded',
   'billing.charge_paid',
   'billing.charge_type_switched',
+  'billing.flow_origin_set',
+  'billing.ai_cap_set',
+  'billing.ai_cap_lifted',
+  'billing.invoice_issued',
+  'billing.credit_note_issued',
+  'billing.invoice_paid',
+  'billing.invoice_reminder',
+  'billing.month_closed',
 
   // A signed-in person's yes to move into LearnAI on her Etyme record (2026-12-07)
   'learnai.consent_given',

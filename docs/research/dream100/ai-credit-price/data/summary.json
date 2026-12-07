@@ -1,0 +1,30 @@
+{
+ "clients@0.03": {
+  "buy": 11,
+  "changes": 6,
+  "no": 3,
+  "median_wtp": 200.0,
+  "median_bill": 33.3
+ },
+ "clients@0.20": {
+  "buy": 0,
+  "changes": 6,
+  "no": 14,
+  "median_wtp": 100.0,
+  "median_bill": 222.0
+ },
+ "suppliers@0.03": {
+  "buy": 14,
+  "changes": 4,
+  "no": 2,
+  "median_wtp": 175.0,
+  "median_bill": 40.5
+ },
+ "suppliers@0.20": {
+  "buy": 0,
+  "changes": 8,
+  "no": 12,
+  "median_wtp": 125.0,
+  "median_bill": 270.0
+ }
+}

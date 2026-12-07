@@ -129,7 +129,7 @@ export function patchFor(p: Proposal): Record<string, unknown> {
 
 export type AskResult =
   | { ok: true; proposal: Proposal; dropped: string[]; model: string }
-  | { ok: false; status: 'REFUSED' | 'NOT_CONFIGURED' | 'OFF' | 'FAILED' | 'UNREADABLE' | 'AI_OFF'; says: string }
+  | { ok: false; status: 'REFUSED' | 'NOT_CONFIGURED' | 'OFF' | 'FAILED' | 'UNREADABLE' | 'AI_OFF' | 'CAPPED'; says: string }
 
 /**
  * Who pays for an AI edit (records 164 and 169). The firm's own model key
@@ -154,9 +154,16 @@ export type EditPaidBy = 'OWN_KEY' | 'CREDITS' | 'OFF'
 
 /** Reads and writes the credit balance; injected so a test needs no database. */
 export interface CreditDeps {
+  /** The firm's credit balance (decision 175). */
   balance?: (companyId: string) => Promise<number>
-  draw?: (i: { companyId: string; costMicros: number | null; servingModel: string; skillKey: string; agentRunId: string | null; key: string }) => Promise<unknown>
+  draw?: (i: {
+    companyId: string; actionClass: 'QUICK' | 'WORK' | 'DEEP'; completed: boolean; ownKey: boolean; actorPersonId: string | null
+    servingModel: string; skillKey: string; agentRunId: string | null; key: string
+  }) => Promise<unknown>
 }
+
+/** Decision 175: a site change from a request is a Work action, 4 credits. */
+export const SITE_EDIT_CLASS = 'WORK' as const
 type EditDeps = Pick<ModelDeps, 'tenantRoutes' | 'models'> & CreditDeps
 
 const dbBalance = async (companyId: string) => (await import('@/lib/money/billing-db')).creditBalance(companyId)
@@ -169,7 +176,7 @@ export async function aiEditsFor(companyId: string, deps: EditDeps = {}): Promis
     : deps.models ? { rows: [] as RouteRow[] } : await readTenantRoutes(companyId).catch(() => ({ rows: [] as RouteRow[] }))
   if (aiEditsOn(own.rows)) return { on: true, says: AI_EDITS_ON_SAYS, paidBy: 'OWN_KEY' }
   const balance = await (deps.balance ?? (deps.models || deps.tenantRoutes ? async () => 0 : dbBalance))(companyId).catch(() => 0)
-  const gate = mayActOnCredits({ ownKey: false, balanceCents: balance })
+  const gate = mayActOnCredits({ ownKey: false, balanceCredits: balance, actionClass: SITE_EDIT_CLASS })
   if (gate.ok) return { on: true, says: AI_EDITS_ON_CREDITS_SAYS, paidBy: 'CREDITS' }
   return { on: false, says: AI_EDITS_OFF_SAYS, paidBy: 'OFF', topUp: TOP_UP_PATH }
 }
@@ -186,22 +193,23 @@ export async function askForSiteChange(
   const { system, prompt } = editPrompt(a.request, a.now, Boolean(a.draft))
   const res = await callModel({
     companyId: a.companyId, personId: a.personId, skillKey: SITE_EDIT_SKILL, purpose: SITE_EDIT_PURPOSE,
-    system, prompt, maxTokens: 1500,
+    system, prompt, maxTokens: 1500, actionClass: SITE_EDIT_CLASS,
     // The site's own public words; nothing in them is a person to hide.
     vocab: { keep: [a.now.firm, ...Object.keys(FONT_PAIRINGS), ...SITE_LAYOUTS] },
     record: { recordType: 'TWIN_LEDGER', recordId: a.companyId },
   }, deps)
   if (!res.ok) {
-    const status = res.status === 'NOT_CONFIGURED' || res.status === 'OFF' ? res.status : res.status === 'REFUSED' || res.status === 'LANE_C' ? 'REFUSED' : 'FAILED'
+    const status = res.status === 'NOT_CONFIGURED' || res.status === 'OFF' ? res.status : res.status === 'REFUSED' || res.status === 'LANE_C' ? 'REFUSED' : res.status === 'CAPPED' ? 'CAPPED' : 'FAILED'
     return { ok: false, status, says: res.says }
   }
-  // Decision 169: an answer from Etyme's AI draws its cost from the credits, with the serving model; an own-key answer draws nothing.
-  if (res.byTenantModel !== true) {
-    await (deps.draw ?? (deps.models || deps.tenantRoutes ? async () => null : dbDraw))({
-      companyId: a.companyId, costMicros: res.costMicros, servingModel: res.model, skillKey: SITE_EDIT_SKILL, agentRunId: res.runId, key: `${a.companyId}:${Date.now()}`,
-    })
-  }
   const checked = checkProposal(res.text, a.now)
+  // Decision 175: only a completed action draws, 4 credits for a Work action on Etyme's AI. An answer that
+  // could not be read is a failed action: the firm draws nothing and its cost stays Etyme's own line.
+  // The firm's own key is metered at 0 credits. The run row carries the class and who asked either way.
+  await (deps.draw ?? (deps.models || deps.tenantRoutes ? async () => null : dbDraw))({
+    companyId: a.companyId, actionClass: SITE_EDIT_CLASS, completed: checked.ok, ownKey: res.byTenantModel === true, actorPersonId: a.personId,
+    servingModel: res.model, skillKey: SITE_EDIT_SKILL, agentRunId: res.runId, key: `${a.companyId}:${Date.now()}`,
+  })
   if (!checked.ok) return { ok: false, status: 'UNREADABLE', says: checked.says }
   return { ok: true, proposal: checked.proposal, dropped: checked.dropped, model: res.model }
 }

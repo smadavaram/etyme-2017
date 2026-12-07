@@ -190,4 +190,7 @@ built, every release check, every walk and every deploy.
 | 172 | Feature map, saved checks, and the defect rule — 2026-12-06 | 349 | [172-feature-map-saved-checks-defect-rule-2026-12-06.md](172-feature-map-saved-checks-defect-rule-2026-12-06.md) |
 | 173 | The validation pipeline — 2026-12-06 | 179 | [173-the-validation-pipeline-2026-12-06.md](173-the-validation-pipeline-2026-12-06.md) |
 | 174 | A tenant's address is always its own door — 2026-12-07 | 469 | [174-a-tenant-address-is-always-its-own-door-2026-12-07.md](174-a-tenant-address-is-always-its-own-door-2026-12-07.md) |
+| 175 | Pricing, the adopted spec, and Sharath's three rulings — 2026-12-07 | 964 | [175-pricing-adopted-spec-2026-12-07.md](175-pricing-adopted-spec-2026-12-07.md) |
+| 176 | Partner profit share, and implementation kept separate — 2026-12-07 | 248 | [176-partner-profit-share-and-implementation-2026-12-07.md](176-partner-profit-share-and-implementation-2026-12-07.md) |
+| 177 | The billing module and Etyme's own books — 2026-12-07 | 544 | [177-billing-module-and-etymes-books-2026-12-07.md](177-billing-module-and-etymes-books-2026-12-07.md) |
 | 178 | LearnAI: Start here, and when a lesson gets a picture — 2026-12-07 | 899 | [178-learnai-start-here-and-the-picture-rule-2026-12-07.md](178-learnai-start-here-and-the-picture-rule-2026-12-07.md) |

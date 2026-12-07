@@ -3,11 +3,12 @@
 import { useEffect, useState } from 'react'
 import { Chip, ErrorState, LoadingState, PageHead } from '@/components/ui'
 import { centsWords } from '@/lib/money/pricing-flow'
+import { AFFILIATE_TERMS } from '@/lib/money/affiliate-commission'
 
 /**
  * Your affiliate earnings (decision 169): the firms you referred, by name,
- * what each earned you, and your statements. 40% of a firm's subscription
- * for its first 12 paid months, then 20%; paid out at $50 or more, after a
+ * what each earned you, and your statements. Referral track (decision 176): 30% of the profit a firm makes Etyme
+ * for its first 24 months, then 10%; paid out at $50 or more, after a
  * person approves the payout. Never a firm's contractors, rates or margin.
  */
 type View = {
@@ -35,8 +36,8 @@ export default function AffiliatePage() {
     <div className="space-y-4" data-affiliate>
       <PageHead eyebrow="You" title={<>Affiliate earnings · {centsWords(v.totalEarnedCents)}</>} actions={<Chip tone="passive">Code {v.affiliate.code}</Chip>} />
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-etyme-rule bg-etyme-raised p-4"><div className="text-[12px] text-etyme-muted">Months 1–12</div><div className="text-[22px] font-semibold">40%</div></div>
-        <div className="rounded-lg border border-etyme-rule bg-etyme-raised p-4"><div className="text-[12px] text-etyme-muted">After that</div><div className="text-[22px] font-semibold">20%</div></div>
+        <div className="rounded-lg border border-etyme-rule bg-etyme-raised p-4"><div className="text-[12px] text-etyme-muted">Months 1–{AFFILIATE_TERMS.firstYearMonths} · of profit</div><div className="text-[22px] font-semibold">{AFFILIATE_TERMS.firstYearBp / 100}%</div></div>
+        <div className="rounded-lg border border-etyme-rule bg-etyme-raised p-4"><div className="text-[12px] text-etyme-muted">After that</div><div className="text-[22px] font-semibold">{AFFILIATE_TERMS.afterBp / 100}%</div></div>
         <div className="rounded-lg border border-etyme-rule bg-etyme-raised p-4"><div className="text-[12px] text-etyme-muted">Paid out from</div><div className="text-[22px] font-semibold">$50</div></div>
       </div>
       <div className="overflow-x-auto rounded-lg border border-etyme-rule bg-etyme-raised">

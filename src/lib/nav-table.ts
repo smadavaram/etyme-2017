@@ -77,6 +77,12 @@ export type NavItem = {
    */
   group?: string
   /**
+   * Roles whose route refuses this page by name although the role holds
+   * the permission (decision 177: an Admin holds everything and never
+   * reads money). The menu, the + button and search drop it for them.
+   */
+  notForRoles?: readonly string[]
+  /**
    * The permission the page behind this link actually asks for — any one
    * of them, because several routes accept either of two.
    *
@@ -235,6 +241,14 @@ const PAPERWORK_READS = {
   // The page's own list of templates and requests (round seven, problem 10).
   pageCalls: ['documents', 'documents/**'] as const,
 } satisfies Pick<NavItem, 'needs' | 'api' | 'pageCalls'>
+
+/**
+ * What Etyme bills the firm, and what the firm uses (decision 177). Plan &
+ * billing is read by the Owner and Finance (`invoices.read`); its route
+ * refuses an Admin by role. Usage is the Owner's (record 160).
+ */
+const PLAN_BILLING: NavItem = { label: 'Plan & billing', href: '/dashboard/settings/billing', icon: '$', needs: ['invoices.read'], notForRoles: ['Admin'], api: 'settings/billing', pageCalls: ['settings/billing/**', 'settings/plan'] }
+const USAGE: NavItem = { label: 'Usage', href: '/dashboard/settings/usage', icon: '◷', needs: ['settings.manage'], notForRoles: ['Admin'], api: 'settings/usage', pageCalls: ['settings/billing/caps'] }
 
 const BENCH_PAY: NavItem = {
   label: 'Bench pay', href: '/dashboard/settings/bench-pay', icon: '◔',
@@ -651,7 +665,7 @@ export const SETTINGS_GROUPS = ['People', 'Company', 'Bench policy', 'Records'] 
  */
 const FIRM_SETTINGS: NavItem[] = [
   ...inGroup('People', [USERS, TEAM_STRUCTURE, OWNERS, SIGN_IN]),
-  ...inGroup('Company', [SETTINGS, SETUP, COST_CENTERS, SITES, INTEGRATIONS, IMPORT]),
+  ...inGroup('Company', [SETTINGS, SETUP, COST_CENTERS, SITES, INTEGRATIONS, IMPORT, PLAN_BILLING, USAGE]),
   // Bench policy (owner via Pax, 2026-12-01): bench pay and holiday pay on
   // the bench are fixed policy, set once, beside the firm's other policies.
   // The check-ins log is operations and stays on the Bench tab bar.
@@ -973,7 +987,7 @@ const CLIENT_NAV: NavSection[] = [
       // The MSP the client seats in its program, granted and taken back here.
       { label: 'MSPs', href: '/dashboard/program/seats', icon: '⌂', needs: ['governance.read'] },
     ]),
-    ...inGroup('Company', [SETTINGS, COST_CENTERS, SITES, IMPORT]),
+    ...inGroup('Company', [SETTINGS, COST_CENTERS, SITES, IMPORT, PLAN_BILLING, USAGE]),
     ...inGroup('Records', [
       // The program manager's twin (2026-10-12): what it did, what it is
       // waiting on a person for, and what it may do.
@@ -1037,6 +1051,8 @@ export function linksOf(section: NavSection): NavItem[] {
  * integrator seat was lost for a week.
  */
 export type SeatFacts = {
+  /** The seat's role name, for links its route refuses by role (`notForRoles`). */
+  roleName?: string | null
   /**
    * This person is somebody the work is about, as well as somebody's
    * staff — `ownPage()` in lib/consultant-portfolio, read off placements,
@@ -1575,7 +1591,7 @@ export function getNavForKind(
   const off = Object.entries(PLUGIN_PAGES).filter(([key]) => !seat.plugins?.includes(key)).flatMap(([, hrefs]) => hrefs)
   const sections = navForKind(kind, isConsultant, seat)
   return sections
-    .map((s) => ({ ...s, items: s.items.filter((i) => !off.includes(i.href)) }))
+    .map((s) => ({ ...s, items: s.items.filter((i) => !off.includes(i.href) && !(seat.roleName && i.notForRoles?.includes(seat.roleName))) }))
     .filter((s) => s.items.length > 0)
 }
 
