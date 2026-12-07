@@ -1264,6 +1264,10 @@ Full text → 33, 34, 17, 20, 52, 57, 41, 65, 67, 71, 73, 74, 75, 76, 77.
   joins the release gate. A verify walk that worked is saved in
   `scripts/verify/`; after every deploy `npm run verify` runs read-only against
   production. `docs/feature-map.md` is generated, never hand-written. Report proof, not claims.
+- **The validation pipeline** (Sharath via Pax, 2026-12-06 → 173): every build
+  passes five gates in order: walk saved as a string test, unit green, 4–5 named
+  scenarios incl. failures, Forge's integration on the cut, Pax's live validation
+  twice. Done only after gate 5; reports use the five-gate line.
 - **The hardest things**: cycle generation; field-level permissions
   (every read path filters by context from the first commit);
   cross-vendor identity resolution (deterministic on consented

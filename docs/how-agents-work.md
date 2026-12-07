@@ -298,3 +298,8 @@ about who is placed.
 L3 is the process with an owner and a service level. L4 is the task an
 agent actually picks up. Both are in the delivery matrix, and a change to
 either belongs in the same commit as the code that caused it.
+
+
+## The validation pipeline (decision 173)
+
+Every build: ① walk saved as a string test in `scripts/verify/` · ② unit green · ③ 4–5 named scenarios with failure paths · ④ Forge: full suite + release check on the cut · ⑤ Pax: live validation by doing, twice. Report: `string test saved (name) · unit N/N · scenarios N/N (names) · integration result · deployed version awaiting Pax validation`.
