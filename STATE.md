@@ -8,6 +8,7 @@
 
 | In flight | Where | Gate |
 |---|---|---|
+| Billing Fable review + CPA audit | docs/plans/billing-review-fable-2026-12-07.md | 43 confirmed (3 blockers, 29 major, 11 minor), 6 split; audit: not ready to bill. Fixes queue as sprint WP 6.1 before the 10,000-transaction walk |
 | Two-week sprint WBS (Dec 8–21) | docs/plans/wbs-two-week-sprint-2026-12-07.md | 22 work packages, about 36 weekends of work on parallel streams; needs Pax's sprint exception, daily retests and Sharath's day-1 list. For Pax |
 | Completion timeline (checked) | docs/plans/completion-timeline-2026-12-07.md | 0 of the completion list retested; 16 built and waiting for retest; 61 items; about 39 weekends open. Proposes a retest-only weekend Dec 12–13 and money integrity first; new work waits unless Pax rules an exception. For Pax |
 | Layer 9: ERP/accounting integration (Pax, 2026-12-07) | booked, starts after the billing module finishes | Unified accounting service first (docs/integrations/erp-accounting-top20-2026-12-07.md); branch only; report when staged |
