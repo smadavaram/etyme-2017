@@ -6,6 +6,7 @@
 
 | In flight | Where | Gate |
 |---|---|---|
+| Template rebuild (179): NOT done | branch only, no deploy word | Open: Pax visual pass; skin picker in Settings missing; scenarios ran on test data, not the seeded world; Tapin lanes not confirmed on its record |
 | Batch cut-learn2 (LearnAI directory + free lessons, founder course, tenant-address fix + live at creation) | cut a3a7e42c8, release check green | Pax's deploy word |
 | Billing module + Etyme's books (177), Pax's ten rulings (175), one partner program (176) | branch only | Pax: ruling 8 contradicts itself (cap $99 below minimum $199); day 61 for seats? |
 | Item E: feature map (307 surfaces, 26 checked) + saved read-only checks + defect rule (172) | branch; `npm run verify` | Run after every deploy |
