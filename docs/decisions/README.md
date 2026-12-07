@@ -199,3 +199,4 @@ built, every release check, every walk and every deploy.
 | 182 | Plugins live under Settings, like connectors — 2026-12-07 | 165 | [182-plugins-under-settings-like-connectors-2026-12-07.md](182-plugins-under-settings-like-connectors-2026-12-07.md) |
 | 183 | The Websites module: requirements, conflicts resolved — 2026-12-07 | 546 | [183-websites-module-requirements-2026-12-07.md](183-websites-module-requirements-2026-12-07.md) |
 | 184 | The Pods module: requirements, conflicts resolved — 2026-12-07 | 434 | [184-pods-module-requirements-2026-12-07.md](184-pods-module-requirements-2026-12-07.md) |
+| 185 | Jobs and pods run on matching and submission, not a marketplace — 2026-12-07 | 283 | [185-jobs-and-pods-run-on-matching-not-a-marketplace-2026-12-07.md](185-jobs-and-pods-run-on-matching-not-a-marketplace-2026-12-07.md) |

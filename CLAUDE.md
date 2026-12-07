@@ -576,6 +576,9 @@ Full text → 40, 11, 56, 68, 72.
   approval; pods: client-only acceptance, no approval by silence, no money
   through Etyme, sub-vendor names stay hidden. Trainings: the name for firms
   and learners, "certification" for a client; six events notify, two are cards.
+- **Jobs and pods run on matching and submission** (Sharath, 2026-12-07 → 185):
+  the dashboard carries the deal; a firm's site and any marketplace are
+  discovery only; team matching for pods joins Pods stage 1.
 - **Plugins sit under Settings, like connectors** (Sharath, 2026-12-07 →
   182): Settings › Company › Plugins beside Integrations; Billing stays core,
   never a plugin; connectors run integration jobs in Settings › Integrations,
