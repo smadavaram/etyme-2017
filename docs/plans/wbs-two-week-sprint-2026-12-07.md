@@ -58,7 +58,8 @@ security packages get a Fable review before they are called built.
 | 6.2 | Release checks, saved walks, the five gates per package | release | continuous | 1–2 | |
 | 6.3 | Billing screens that do not exist (Sharath, 2026-12-07): seats and the client fee on the statement with their lines; unpaid-bill reminders and day-61 read-only shown to the Owner; daily and weekly AI caps; Superadmin credit note, match a wire, mark paid; supplier remit-to account; confirm the "Bill this week" route | money | 2 | 1 | Fable |
 | 6.4 | Staffing contracts clicked first: job → submission → award → papers → activate, so every timesheet in the 10,000-transaction test runs on a contract created on screen | demand → release | 1 | 1 | |
-| | **Total** | | **about 36** | | |
+| 6.5 | Contracts as Sharath reads them (docs/plans/contracts-2017-review-2026-12-07.md): the customer PO shown and added on the sell contract, our PO to a supplier on the vendor buy contract, agreements listed on each contract; `BuyContract.msaId` queued through the architect | demand → architect | 1.5 | 2 | |
+| | **Total** | | **about 37.5** | | |
 
 **Out of the two weeks:** Pods contracts and milestones (Pods is not built, decision 184), Ask Etyme at 90% (needs the key, then a measured
 run), five firms live and the second and third firms onboarded (market work,
