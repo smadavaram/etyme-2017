@@ -77,3 +77,22 @@ revenue recognition · Stripe Connect payouts · the /pricing and home rewrite
 (waits on Sharath's yes on the words) · a monthly run that charges seats and
 the client fee (functions exist, nothing schedules them) · every other AI
 skill naming its action class (only the site editor does today).
+
+## Pax's rulings, 2026-12-07 (escalations only)
+
+| # | Ruling | Built |
+|---|---|---|
+| 1 | Etyme bills only its own charges: seats, its flow fee, AI packages, services and royalties. Gross flow never passes through Etyme's billing. | Already so; nothing changed. |
+| 2 | Packages govern. No top-up unit; Starter $20 is the least; a top-up is another package. | The small top-up path and its switch are removed. |
+| 3 | Tax by the payment provider's tax service, off per state by default; an owner toggle and a per-state switch; no state hard-coded. | The rule (`taxCollects`). Where the switches are stored waits on a schema line. |
+| 4 | ACH through the payment provider; wires to Etyme's bank, matched by invoice number by hand. | MATCH_WIRE on the Superadmin books route. |
+| 5 | Revenue recognition as plain records: JSON, CSV, an API read. | `recognitionEvents`, `?export=recognition[&format=csv]`. |
+| 6 | Partner payouts by the payment provider's connected accounts and its own onboarding. | Not built: needs the owner's key. The payout file stays. |
+| 7 | Owned or originated is decided by the record; unclear is owned; a dispute reads first touch. | `originOf`. |
+| 8 | The $99 cap and $199 minimum apply to the buyer-side flow fee, per client per month across all its contractors. | **Not changed: flagged.** A $99 cap below a $199 minimum on the same amount cannot both hold. The fee stays as built (1% per contractor, $25 floor, $99 cap per contractor, $199 minimum per client) until Pax says which applies to which. |
+| 9 | A Viewer reads and is never a seat, on both sides. | A Viewer seat is never billed. Adding the role to the role table waits on the architect. |
+| 10 | The $499 marketplace-partner tier: unlimited team, white-label client portal, resale as agency of record, flow-share eligibility. | The rules (`MARKETPLACE_TIER`, `tierAllows`). Redemption waits on the owner's key. |
+
+**Simpler bills (Sharath, 2026-12-07):** one statement a month per tenant (`monthlyStatement`: seats in one line, a flow line per client, "AI usage: N actions", package purchases as paid lines, partner earnings, then the balance); one flow invoice a month per client, Net 30, one reminder at the due date, new flow paused 15 days past due (`FLOW_TERMS`, `flowPaused`). Dollars and counts, never credits.
+
+Open: whether day 61 read-only still applies to seats (Pax's rules do not say; flagged). Receipts as PDFs are not built.

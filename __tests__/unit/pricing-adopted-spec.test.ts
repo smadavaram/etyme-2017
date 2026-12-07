@@ -4,7 +4,7 @@ import {
   LIST_MICROS_PER_CREDIT, seatMonthCharge, CLIENT_FEE, contractorFeeCents, clientMonthFee, supplierAllowanceCredits,
 } from '@/lib/money/pricing-flow'
 import { CAP_DEFAULTS, CAP_SAYS, bar, limitsFor, localDay, mayRun } from '@/lib/money/ai-caps'
-import { TRACKS, trackRateBp, trackShare, referralStatement, termsOf, HOSTING_SHARE_BP, DIRECT_COST_DEFINITION } from '@/lib/money/partner-tracks'
+import { PARTNER, PAYOUT_RULES, partnerRateBp, quarterActive, quarterTarget, payoutDue, referralStatement, termsOf, NET_EARNINGS_DEFINITION } from '@/lib/money/partner-tracks'
 
 /**
  * Decision 175: the adopted pricing spec, superseding decision 169's terms.
@@ -149,33 +149,38 @@ describe('AI caps (decision 175, §13)', () => {
   })
 })
 
-describe('partner tracks (decision 175)', () => {
-  it('a referral partner’s rate is 30% for the first 24 paid months, then 15% (decision 176)', () => {
-    expect(TRACKS.REFERRAL).toEqual({ firstBp: 3000, firstMonths: 24, afterBp: 1500 })
-    expect(trackRateBp({ track: 'REFERRAL', month: 24 })).toBe(3000)
-    expect(trackRateBp({ track: 'REFERRAL', month: 25 })).toBe(1500)
+describe('one partner program (Sharath, 2026-12-06; decision 176 as amended)', () => {
+  it('a partner earns 30% for the first 24 months of each relationship, then 15%', () => {
+    expect(PARTNER).toMatchObject({ firstBp: 3000, firstMonths: 24, afterBp: 1500 })
+    expect(partnerRateBp({ month: 24 })).toBe(3000)
+    expect(partnerRateBp({ month: 25, active: true })).toBe(1500)
   })
 
-  it('a client partner earns 25% of the net flow fee for 24 months, then 10% while agency of record', () => {
-    // Example: a $400.00 net flow fee earns $100.00 in month 24 and $40.00 in month 25.
-    expect(trackShare({ track: 'CLIENT_PARTNER', month: 24, basisCents: 40000 })).toEqual({ ok: true, rateBp: 2500, shareCents: 10000 })
-    expect(trackShare({ track: 'CLIENT_PARTNER', month: 25, basisCents: 40000 })).toEqual({ ok: true, rateBp: 1000, shareCents: 4000 })
+  it('after 24 months the 15% pauses in a quarter below target and resumes at target', () => {
+    expect(partnerRateBp({ month: 25, active: false })).toBe(0)
+    expect(partnerRateBp({ month: 10, active: false })).toBe(3000)
   })
 
-  it('a client partner that onboards and supports the client earns 30% for 24 months', () => {
-    expect(trackRateBp({ track: 'CLIENT_PARTNER', month: 1, onboardsAndSupports: true })).toBe(3000)
-    expect(trackRateBp({ track: 'CLIENT_PARTNER', month: 25, onboardsAndSupports: true })).toBe(1000)
+  it('a quarter is active when new paying members reach 30% of the same quarter last year', () => {
+    // Example: 10 last year → 3 is at target, 2 is below.
+    expect(quarterActive({ newThisQuarter: 3, newSameQuarterLastYear: 10 })).toBe(true)
+    expect(quarterActive({ newThisQuarter: 2, newSameQuarterLastYear: 10 })).toBe(false)
+    expect(quarterTarget(10)).toBe(3)
+    expect(quarterTarget(7)).toBe(3)
   })
 
-  it('a client partner no longer agency of record earns nothing after month 24', () => {
-    expect(trackShare({ track: 'CLIENT_PARTNER', month: 30, basisCents: 40000, agencyOfRecord: false })).toEqual({ ok: true, rateBp: 0, shareCents: 0 })
+  it('with none last year any new member counts, and none against none is inactive', () => {
+    expect(quarterActive({ newThisQuarter: 1, newSameQuarterLastYear: 0 })).toBe(true)
+    expect(quarterActive({ newThisQuarter: 0, newSameQuarterLastYear: 0 })).toBe(false)
+    expect(quarterTarget(0)).toBe(1)
   })
 
-  it('a share rounds down once and refuses a negative or fractional basis', () => {
-    // Example: 25% of $0.03 = 0.75 cent, rounded down to $0.00.
-    expect(trackShare({ track: 'CLIENT_PARTNER', month: 1, basisCents: 3 })).toEqual({ ok: true, rateBp: 2500, shareCents: 0 })
-    expect(trackShare({ track: 'REFERRAL', month: 1, basisCents: -100 }).ok).toBe(false)
-    expect(trackShare({ track: 'REFERRAL', month: 1, basisCents: 10.5 }).ok).toBe(false)
+  it('the first payout comes after 90 days as a partner, then monthly, never under $50.00', () => {
+    expect(PAYOUT_RULES).toEqual({ firstAfterDays: 90, minimumCents: 5000 })
+    const since = new Date('2027-01-01T00:00:00Z')
+    expect(payoutDue({ partnerSince: since, now: new Date('2027-03-31T00:00:00Z'), owedCents: 90000 }).ok).toBe(false)
+    expect(payoutDue({ partnerSince: since, now: new Date('2027-04-01T00:00:00Z'), owedCents: 4999 }).ok).toBe(false)
+    expect(payoutDue({ partnerSince: since, now: new Date('2027-04-01T00:00:00Z'), owedCents: 5000 })).toEqual({ ok: true })
   })
 })
 
@@ -238,55 +243,44 @@ describe('the client fee (Sharath, 2026-12-07, decision 175)', () => {
   })
 })
 
-describe('the referral statement: 30% of profit (decision 176)', () => {
-  // Example figures, chosen so the profit is $2,207.45 under the 5% hosting rule:
-  // the firm paid $2,500.00 (seats $570.00, flow fees $1,800.00, AI credits $130.00);
-  // AI provider cost $167.55; payment fees $0.00; hosting 5% of $2,500.00 = $125.00.
+describe('the partner statement: 30% of net earnings (decision 176 as amended)', () => {
+  // Example: the firm paid $2,500.00 (seats $570.00, flow fees $1,800.00, AI $130.00); processing $72.55; net $2,427.45.
   const paid = [{ kind: 'SEATS' as const, cents: 57000 }, { kind: 'FLOW' as const, cents: 180000 }, { kind: 'AI_CREDITS' as const, cents: 13000 }]
-  const month = (m: number, extra: { kind: 'IMPLEMENTATION' | 'TAX' | 'REFUND'; cents: number }[] = []) =>
-    referralStatement({ month: m, revenue: [...paid, ...extra], aiProviderMicros: 167_550_000, paymentFeesCents: 0 })
+  const month = (m: number, extra: { kind: 'IMPLEMENTATION' | 'TAX' | 'REFUND'; cents: number }[] = [], active?: boolean) =>
+    referralStatement({ month: m, revenue: [...paid, ...extra], paymentFeesCents: 7255, active })
 
-  it('the hosting share is 5% of what the firm paid that month', () => {
-    expect(HOSTING_SHARE_BP).toBe(500)
-    const s = month(1)
-    expect(s.ok && s.statement.costs).toEqual({ aiProviderCents: 16755, paymentFeesCents: 0, hostingShareCents: 12500 })
+  it('month 24 pays 30%: net earnings of $2,427.45 pay $728.24', () => {
+    expect(month(24)).toMatchObject({ ok: true, statement: { revenueCents: 250000, processingCents: 7255, netCents: 242745, rateBp: 3000, shareCents: 72824 } })
   })
 
-  it('month 24 pays 30%: a profit of $2,207.45 pays $662.24', () => {
-    const early = month(24)
-    expect(early.ok && early.statement).toMatchObject({ revenueCents: 250000, costCents: 29255, profitCents: 220745, rateBp: 3000, shareCents: 66224 })
+  it('month 25 in an active quarter pays 15%: $364.12', () => {
+    // 15% of $2,427.45 is $364.1175, rounded half up to $364.12.
+    expect(month(25, [], true)).toMatchObject({ ok: true, statement: { rateBp: 1500, shareCents: 36412 } })
   })
 
-  it('month 25 pays 15%: the same profit pays $331.12', () => {
-    // 15% of $2,207.45 is $331.1175, rounded half up to $331.12.
-    const late = month(25)
-    expect(late.ok && late.statement).toMatchObject({ profitCents: 220745, rateBp: 1500, shareCents: 33112 })
+  it('month 25 in an inactive quarter pays nothing', () => {
+    expect(month(25, [], false)).toMatchObject({ ok: true, statement: { rateBp: 0, shareCents: 0 } })
+  })
+
+  it('a refund reverses; taxes and implementation fees never count', () => {
+    // A $50.00 refund lowers net to $2,377.45; 30% is $713.235, rounded half up to $713.24.
+    const s = month(2, [{ kind: 'IMPLEMENTATION', cents: 300000 }, { kind: 'TAX', cents: 20000 }, { kind: 'REFUND', cents: 5000 }])
+    expect(s).toMatchObject({ ok: true, statement: { revenueCents: 250000, refundCents: 5000, netCents: 237745, shareCents: 71324 } })
   })
 
   it('a rate change after referral leaves an existing firm’s rate unchanged', () => {
-    // A firm referred while the after-rate was 10% keeps it; today's 15% applies only to new referrals.
     const kept = termsOf({ referralFirstBp: 3000, referralFirstMonths: 24, referralAfterBp: 1000 })
-    const s = referralStatement({ month: 25, revenue: paid, aiProviderMicros: 167_550_000, paymentFeesCents: 0, terms: kept })
-    expect(s.ok && s.statement).toMatchObject({ rateBp: 1000, shareCents: 22075 })
-    // A row written before rates were kept reads today's terms.
+    expect(referralStatement({ month: 25, revenue: paid, paymentFeesCents: 7255, active: true, terms: kept })).toMatchObject({ statement: { rateBp: 1000, shareCents: 24275 } })
     expect(termsOf({})).toEqual({ firstBp: 3000, firstMonths: 24, afterBp: 1500 })
   })
 
-  it('a month with negative profit pays $0.00 and never claws back', () => {
-    const s = referralStatement({ month: 3, revenue: [{ kind: 'SEATS', cents: 1900 }], aiProviderMicros: 50_000_000, paymentFeesCents: 0 })
-    expect(s.ok && s.statement).toMatchObject({ profitCents: 1900 - 5000 - 95, shareCents: 0 })
+  it('a month with negative net pays $0.00', () => {
+    expect(referralStatement({ month: 3, revenue: [{ kind: 'REFUND', cents: 1900 }], paymentFeesCents: 0 })).toMatchObject({ statement: { netCents: -1900, shareCents: 0 } })
   })
 
-  it('an implementation fee never enters profit, nor do taxes or refunds', () => {
-    const s = month(2, [{ kind: 'IMPLEMENTATION', cents: 300000 }, { kind: 'TAX', cents: 20000 }, { kind: 'REFUND', cents: 5000 }])
-    expect(s.ok && s.statement).toMatchObject({ revenueCents: 250000, profitCents: 220745, shareCents: 66224 })
-    expect(s.ok && s.statement.revenue.filter((r) => !r.counted).map((r) => r.kind)).toEqual(['IMPLEMENTATION', 'TAX', 'REFUND'])
-  })
-
-  it('every statement prints the published definition of direct costs', () => {
+  it('every statement prints the published definition of net earnings', () => {
     const s = month(1)
-    expect(s.ok && s.statement.definition).toBe(DIRECT_COST_DEFINITION)
-    expect(DIRECT_COST_DEFINITION).toContain('5% of what the firm paid')
-    expect(DIRECT_COST_DEFINITION).toContain('implementation fees are never part of it')
+    expect(s.ok && s.statement.definition).toBe(NET_EARNINGS_DEFINITION)
+    expect(NET_EARNINGS_DEFINITION).toContain('minus payment processing costs')
   })
 })

@@ -7,13 +7,14 @@ import { readJson, isRefusal } from '@/lib/read-response'
 import { PlanPanel } from '@/components/settings/plan-panel'
 import { BillingPanel } from '@/components/settings/billing-panel'
 import { centsWords, type BillingView } from '@/lib/money/pricing-flow'
+import { formatDay } from '@/lib/format-date'
 
 type Line = { id: string; description: string; amountCents: number }
 type Note = { id: string; number: string; reason: string; amountCents: number; issuedAt: string }
 type Inv = { id: string; number: string; periodStart: string; status: 'ISSUED' | 'PAID'; totalCents: number; dueAt: string; paidAt: string | null; payLinkUrl?: string | null; lines: Line[]; creditNotes: Note[] }
 type Data = { billing: BillingView; invoices: Inv[]; mayBuy: boolean; taxNote: string; refundRule: string }
 
-const day = (s: string) => new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+const day = (s: string) => formatDay(s)
 
 /**
  * Settings → Plan & billing (decision 177): what Etyme bills this firm.

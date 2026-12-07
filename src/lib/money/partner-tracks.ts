@@ -1,41 +1,30 @@
 /**
- * The two partner tracks. Pure: no database, no clock. Integer cents.
+ * The one partner program (Sharath, 2026-12-06; Pax, 2026-12-07; decision
+ * 176 as amended). Pure: no database, no clock. Integer cents.
  *
- *   REFERRAL         decision 176 (Sharath, 2026-12-07): 30% of the PROFIT a
- *                    referred firm makes Etyme for its first 24 paid months,
- *                    then 15% for as long as it pays. The rate in force when
- *                    the firm was referred is kept on its attribution; a later
- *                    change applies only to new referrals. Profit is what the firm paid
- *                    Etyme that month (seats, flow fees, AI credits) minus
- *                    Etyme's direct costs for it (AI provider cost, payment
- *                    fees, a hosting share). A loss month pays nothing and
- *                    never claws back. Implementation fees are never in it.
- *   CLIENT_PARTNER   decision 175, unchanged: 25% of the NET flow fee in
- *                    months 1-24, then 10% while agency of record; 30% in
- *                    months 1-24 when the partner onboarded and supports.
+ *   30% of Etyme's NET earnings from every firm or client the partner
+ *   brought, for the first 24 months of each relationship; then 15% for
+ *   life while the partner is ACTIVE. Net earnings are what the firm paid
+ *   Etyme (seats, flow fees, AI) minus processing costs. Gross spend,
+ *   taxes and implementation fees are never in it; a refund reverses.
  *
- * A share is never taken on contractor spend, payment processing, taxes or
- * refunds. A client partner reads only the flow fee Etyme charged, never a
- * sell or buy line, a rate or a margin.
+ *   Active: each quarter, new paying members at least 30% of the same
+ *   quarter last year. Below target the 15% pauses for that quarter. With
+ *   none last year any new member counts; none against none is inactive.
+ *
+ *   The rate in force at referral is kept on its attribution; a later
+ *   change applies only to new referrals. There are no tracks.
  */
 
-export const TRACKS = {
-  REFERRAL: { firstBp: 3000, firstMonths: 24, afterBp: 1500 },
-  CLIENT_PARTNER: { firstBp: 2500, supportedBp: 3000, firstMonths: 24, afterBp: 1000 },
-} as const
+export const PARTNER = { firstBp: 3000, firstMonths: 24, afterBp: 1500, activeTargetBp: 3000 } as const
 
-/**
- * Etyme's hosting share, a direct cost in the profit (decision 176): 5% of
- * what the referred firm paid Etyme that month (Sharath, 2026-12-07),
- * rounded half up to the cent.
- */
-export const HOSTING_SHARE_BP = 500
+/** Payouts: earnings show from day one; the first payout after 90 days, then monthly, $50 minimum, an owner-approved batch. */
+export const PAYOUT_RULES = { firstAfterDays: 90, minimumCents: 5000 } as const
 
-/** The published definition of direct costs, printed on every statement (decision 176's trust terms). */
-export const DIRECT_COST_DEFINITION =
-  'Profit is what the referred firm paid Etyme that month for seats, flow fees and AI credits, minus Etyme’s direct costs for that firm that month: ' +
-  'the AI provider’s charge for its metered actions, payment fees, and a hosting share of ' + (HOSTING_SHARE_BP / 100) + '% of what the firm paid. ' +
-  'Contractor spend, taxes, processing, refunds and implementation fees are never part of it.'
+/** The published definition, printed on every statement. */
+export const NET_EARNINGS_DEFINITION =
+  'Net earnings are what the firm paid Etyme that month for seats, flow fees and AI, minus payment processing costs. ' +
+  'Gross contractor spend, taxes and implementation fees are never part of them, and a refund reverses what it refunds.'
 
 export type RevenueKind = 'SEATS' | 'FLOW' | 'AI_CREDITS' | 'IMPLEMENTATION' | 'TAX' | 'REFUND'
 
@@ -44,81 +33,78 @@ export interface ReferralTerms { firstBp: number; firstMonths: number; afterBp: 
 
 /** The terms a referral keeps: those stored on its attribution, else today's (a row written before the rule). */
 export function termsOf(stored: { referralFirstBp?: number | null; referralFirstMonths?: number | null; referralAfterBp?: number | null }): ReferralTerms {
-  const t = TRACKS.REFERRAL
   return {
-    firstBp: stored.referralFirstBp ?? t.firstBp,
-    firstMonths: stored.referralFirstMonths ?? t.firstMonths,
-    afterBp: stored.referralAfterBp ?? t.afterBp,
+    firstBp: stored.referralFirstBp ?? PARTNER.firstBp,
+    firstMonths: stored.referralFirstMonths ?? PARTNER.firstMonths,
+    afterBp: stored.referralAfterBp ?? PARTNER.afterBp,
   }
 }
+
 const COUNTED: readonly RevenueKind[] = ['SEATS', 'FLOW', 'AI_CREDITS']
+
+/** Is the partner active this quarter: new paying members ≥ 30% of the same quarter last year. */
+export function quarterActive(i: { newThisQuarter: number; newSameQuarterLastYear: number }): boolean {
+  const now = Math.max(0, Math.floor(i.newThisQuarter)), before = Math.max(0, Math.floor(i.newSameQuarterLastYear))
+  if (before === 0) return now > 0
+  return now * 10000 >= before * PARTNER.activeTargetBp
+}
+
+/** The quarter's target, in whole members, for the dashboard: 30% of last year's, rounded up; 1 when last year had none. */
+export function quarterTarget(newSameQuarterLastYear: number): number {
+  const before = Math.max(0, Math.floor(newSameQuarterLastYear))
+  return before === 0 ? 1 : Math.ceil((before * PARTNER.activeTargetBp) / 10000)
+}
+
+/** The rate for one month of one relationship. 0 when the after-rate is paused for an inactive quarter. */
+export function partnerRateBp(i: { month: number; active?: boolean; terms?: ReferralTerms }): number | null {
+  if (!Number.isInteger(i.month) || i.month < 1) return null
+  const t = i.terms ?? PARTNER
+  if (i.month <= t.firstMonths) return t.firstBp
+  return i.active === false ? 0 : t.afterBp
+}
 
 export interface ReferralStatement {
   month: number
   revenue: { kind: RevenueKind; cents: number; counted: boolean }[]
   revenueCents: number
-  costs: { aiProviderCents: number; paymentFeesCents: number; hostingShareCents: number }
-  costCents: number
-  profitCents: number
+  refundCents: number
+  processingCents: number
+  netCents: number
   rateBp: number
   shareCents: number
   definition: string
 }
 
 /**
- * One referred firm's month for its referral partner (decision 176): the
- * revenue lines, the cost lines, the profit and the share. The share is the
- * rate of a positive profit, rounded half up to the cent; a loss pays 0.
- * Implementation, tax and refund lines are shown and never counted.
+ * One referred firm's month for its partner: the revenue lines, refunds,
+ * processing costs, net earnings and the share. The share rounds half up
+ * to the cent; a negative month pays 0 and is never clawed back beyond it.
  */
 export function referralStatement(i: {
   month: number
   revenue: readonly { kind: RevenueKind; cents: number }[]
-  aiProviderMicros: number
   paymentFeesCents: number
-  /** The rate kept on the attribution; today's when not given. */
+  /** The quarter's activity, read only after the first 24 months. */
+  active?: boolean
   terms?: ReferralTerms
 }): { ok: true; statement: ReferralStatement } | { ok: false; says: string } {
-  if (!Number.isInteger(i.month) || i.month < 1) return { ok: false, says: 'A statement is for a paid month, counted from 1.' }
-  if (!i.revenue.every((r) => isCents(r.cents)) || !isCents(i.paymentFeesCents) || !Number.isInteger(i.aiProviderMicros) || i.aiProviderMicros < 0) {
-    return { ok: false, says: 'A statement is worked out on whole cents, never negative.' }
-  }
+  const rateBp = partnerRateBp({ month: i.month, active: i.active, terms: i.terms })
+  if (rateBp === null) return { ok: false, says: 'A statement is for a paid month, counted from 1.' }
+  if (!i.revenue.every((r) => isCents(r.cents)) || !isCents(i.paymentFeesCents)) return { ok: false, says: 'A statement is worked out on whole cents, never negative.' }
   const revenue = i.revenue.map((r) => ({ kind: r.kind, cents: r.cents, counted: COUNTED.includes(r.kind) }))
   const revenueCents = revenue.filter((r) => r.counted).reduce((n, r) => n + r.cents, 0)
-  const costs = {
-    aiProviderCents: Math.ceil(i.aiProviderMicros / 10_000),
-    paymentFeesCents: i.paymentFeesCents,
-    hostingShareCents: Math.floor((revenueCents * HOSTING_SHARE_BP + 5000) / 10000),
-  }
-  const costCents = costs.aiProviderCents + costs.paymentFeesCents + costs.hostingShareCents
-  const profitCents = revenueCents - costCents
-  const terms = i.terms ?? TRACKS.REFERRAL
-  const rateBp = i.month <= terms.firstMonths ? terms.firstBp : terms.afterBp
-  const shareCents = profitCents > 0 ? Math.floor((profitCents * rateBp + 5000) / 10000) : 0
-  return { ok: true, statement: { month: i.month, revenue, revenueCents, costs, costCents, profitCents, rateBp, shareCents, definition: DIRECT_COST_DEFINITION } }
+  const refundCents = revenue.filter((r) => r.kind === 'REFUND').reduce((n, r) => n + r.cents, 0)
+  const netCents = revenueCents - refundCents - i.paymentFeesCents
+  const shareCents = netCents > 0 ? Math.floor((netCents * rateBp + 5000) / 10000) : 0
+  return { ok: true, statement: { month: i.month, revenue, revenueCents, refundCents, processingCents: i.paymentFeesCents, netCents, rateBp, shareCents, definition: NET_EARNINGS_DEFINITION } }
 }
 
-export type Track = keyof typeof TRACKS
+/** May a partner be paid this month: 90 days past its start, at least $50 owed. Earnings below it carry forward. */
+export function payoutDue(i: { partnerSince: Date; now: Date; owedCents: number }): { ok: true } | { ok: false; says: string } {
+  const days = Math.floor((i.now.getTime() - i.partnerSince.getTime()) / 86_400_000)
+  if (days < PAYOUT_RULES.firstAfterDays) return { ok: false, says: `The first payout comes after 90 days as a partner; ${PAYOUT_RULES.firstAfterDays - days} to go. Earnings keep adding up.` }
+  if (!isCents(i.owedCents) || i.owedCents < PAYOUT_RULES.minimumCents) return { ok: false, says: 'A payout is at least $50.00. Earnings carry to next month.' }
+  return { ok: true }
+}
 
 const isCents = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0
-
-/** The rate for one paid month of one track. Null: nothing is owed that month. */
-export function trackRateBp(i: { track: Track; month: number; onboardsAndSupports?: boolean; agencyOfRecord?: boolean }): number | null {
-  if (!Number.isInteger(i.month) || i.month < 1) return null
-  if (i.track === 'REFERRAL') return i.month <= TRACKS.REFERRAL.firstMonths ? TRACKS.REFERRAL.firstBp : TRACKS.REFERRAL.afterBp
-  const t = TRACKS.CLIENT_PARTNER
-  if (i.month <= t.firstMonths) return i.onboardsAndSupports ? t.supportedBp : t.firstBp
-  return i.agencyOfRecord === false ? null : t.afterBp
-}
-
-/**
- * One month's share. `basisCents` is the subscription (REFERRAL) or the net
- * flow fee (CLIENT_PARTNER), after processing, taxes and refunds.
- */
-export function trackShare(i: { track: Track; month: number; basisCents: number; onboardsAndSupports?: boolean; agencyOfRecord?: boolean }):
-  { ok: true; rateBp: number; shareCents: number } | { ok: false; says: string } {
-  if (!isCents(i.basisCents)) return { ok: false, says: 'A partner share is worked out on whole cents, never negative.' }
-  const rateBp = trackRateBp(i)
-  if (rateBp === null) return { ok: true, rateBp: 0, shareCents: 0 }
-  return { ok: true, rateBp, shareCents: Math.floor((i.basisCents * rateBp) / 10000) }
-}

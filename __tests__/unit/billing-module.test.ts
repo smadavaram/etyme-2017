@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   proratedSeats, daysInMonth, monthInvoiceLines, dunningDue, lifecycleOf, creditNoteOk, mayPost, closeReport, reconcile,
   TAX_NOT_CALCULATED, SERVICE_RATES, REFUND_RULE, CURRENCY,
+  FLOW_TERMS, flowPaused, monthlyStatement, originOf, MARKETPLACE_TIER, tierAllows, taxCollects, recognitionEvents, recognitionCsv,
 } from '@/lib/money/billing-module'
 
 /** Decision 177: the billing module and Etyme's own books. Every figure exact to the cent; every example labeled. */
@@ -69,10 +70,18 @@ describe('the consolidated monthly invoice (decision 177)', () => {
 describe('dunning and the subscription lifecycle (decision 177)', () => {
   const due = new Date('2026-12-01T00:00:00Z')
 
-  it('reminders fall at due, +7 and +14 days, each once, and stop when paid', () => {
-    expect(dunningDue({ dueAt: due, now: new Date(due.getTime() + 8 * DAY), sentSteps: [], paid: false })).toEqual([0, 7])
-    expect(dunningDue({ dueAt: due, now: new Date(due.getTime() + 15 * DAY), sentSteps: [0, 7], paid: false })).toEqual([14])
+  it('one reminder goes at the due date, once, and none when paid (simplified, 2026-12-07)', () => {
+    expect(dunningDue({ dueAt: due, now: new Date(due.getTime() - DAY), sentSteps: [], paid: false })).toEqual([])
+    expect(dunningDue({ dueAt: due, now: new Date(due.getTime() + 15 * DAY), sentSteps: [], paid: false })).toEqual([0])
+    expect(dunningDue({ dueAt: due, now: new Date(due.getTime() + 15 * DAY), sentSteps: [0], paid: false })).toEqual([])
     expect(dunningDue({ dueAt: due, now: new Date(due.getTime() + 15 * DAY), sentSteps: [], paid: true })).toEqual([])
+  })
+
+  it('a client’s flow invoice is Net 30, and new flow pauses 15 days past due until it is paid', () => {
+    expect(FLOW_TERMS).toEqual({ netDays: 30, pauseAfterDays: 15 })
+    expect(flowPaused({ dueAt: due, now: new Date(due.getTime() + 14 * DAY), paid: false })).toBe(false)
+    expect(flowPaused({ dueAt: due, now: new Date(due.getTime() + 15 * DAY), paid: false })).toBe(true)
+    expect(flowPaused({ dueAt: due, now: new Date(due.getTime() + 40 * DAY), paid: true })).toBe(false)
   })
 
   it('a firm is in trial for 60 days, active while paid through, past due for 14 days, then read-only, and active again on payment', () => {
@@ -122,5 +131,60 @@ describe('credit notes, the close and reconciliation (decision 177)', () => {
 
   it('the refund rule waits on the Owner’s confirmation', () => {
     expect(REFUND_RULE).toContain('(Owner to confirm.)')
+  })
+})
+
+describe('the simplified bill (Pax and Sharath, 2026-12-07)', () => {
+  it('one statement a month: seats in one line, a flow line per client, AI as a count of actions, then the balance', () => {
+    // Example: 3 seats $57.00; flow fees $300.00 and $120.00; 412 AI actions; a Starter package $20.00 paid; $377.00 paid.
+    const s = monthlyStatement({ seats: { count: 3, amountCents: 5700 }, flowByClient: [{ client: 'Brightwater Foods', amountCents: 30000 }, { client: 'Kessel Tools', amountCents: 12000 }], aiActions: 412, packagesPaid: [{ name: 'Starter', amountCents: 2000 }], paymentsCents: 37700 })
+    expect(s.lines.map((l) => [l.description, l.amountCents])).toEqual([['Seats: 3', 5700], ['Flow fee: Brightwater Foods', 30000], ['Flow fee: Kessel Tools', 12000], ['AI usage: 412 actions', 0], ['AI package: Starter', 2000]])
+    expect(s).toMatchObject({ chargesCents: 49700, paymentsCents: 37700, balanceCents: 12000 })
+    expect(s.lines.some((l) => /credit/i.test(l.description))).toBe(false)
+  })
+
+  it('a partner’s earnings show as a line that lowers the balance', () => {
+    const s = monthlyStatement({ seats: { count: 1, amountCents: 1900 }, flowByClient: [], aiActions: 0, packagesPaid: [], partnerEarningsCents: 1500, paymentsCents: 0 })
+    expect(s.balanceCents).toBe(400)
+  })
+
+  it('owned or originated is read off the record, and unclear is owned', () => {
+    expect(originOf({ firstTouch: 'AGENCY' })).toBe('OWNED')
+    expect(originOf({ firstTouch: null })).toBe('OWNED')
+    expect(originOf({ firstTouch: 'ETYME' })).toBe('ORIGINATED')
+    expect(originOf({ firstTouch: 'PARTNER' })).toBe('ORIGINATED')
+  })
+
+  it('the $499 marketplace-partner tier grants team, white label, resale and flow share, and redemption is not live', () => {
+    expect(MARKETPLACE_TIER.priceCents).toBe(49900)
+    expect(MARKETPLACE_TIER.redemptionLive).toBe(false)
+    for (const r of ['TEAM_SEATS', 'WHITE_LABEL_PORTAL', 'RESELL', 'FLOW_SHARE'] as const) {
+      expect(tierAllows('MARKETPLACE_PARTNER', r)).toBe(true)
+      expect(tierAllows(null, r)).toBe(false)
+    }
+  })
+
+  it('tax is collected only where the owner’s toggle and that state’s own switch are both on', () => {
+    expect(taxCollects({ ownerOn: false, stateSwitches: { TX: true } }, 'TX')).toBe(false)
+    expect(taxCollects({ ownerOn: true, stateSwitches: {} }, 'TX')).toBe(false)
+    expect(taxCollects({ ownerOn: true, stateSwitches: { TX: true } }, 'tx')).toBe(true)
+    expect(taxCollects({ ownerOn: true, stateSwitches: { TX: true } }, null)).toBe(false)
+  })
+
+  it('each revenue line becomes one recognition event, a credit note a negative one, and the CSV carries the same fields', () => {
+    const ev = recognitionEvents({
+      number: 'ET-202612-0001', tenantCompanyId: 'c1', issuedAt: new Date('2026-12-31T00:00:00Z'), periodStart: new Date('2026-12-01T00:00:00Z'), periodEnd: new Date('2026-12-31T00:00:00Z'),
+      lines: [{ kind: 'SEATS', amountCents: 4781 }, { kind: 'CREDIT_PACKAGE', amountCents: 2000 }, { kind: 'TAX', amountCents: 0 }],
+      creditNotes: [{ number: 'CN-202701-0001', amountCents: 1900, issuedAt: new Date('2027-01-05T00:00:00Z') }],
+    })
+    expect(ev).toEqual([
+      { contract: 'c1:ET-202612-0001', obligation: 'SEATS', amountCents: 4781, servicePeriodStart: '2026-12-01', servicePeriodEnd: '2026-12-31', eventDate: '2026-12-31' },
+      { contract: 'c1:ET-202612-0001', obligation: 'CREDIT_NOTE CN-202701-0001', amountCents: -1900, servicePeriodStart: '2026-12-01', servicePeriodEnd: '2026-12-31', eventDate: '2027-01-05' },
+    ])
+    expect(recognitionCsv(ev).split('\n')).toEqual([
+      'contract,obligation,amount_cents,service_period_start,service_period_end,event_date',
+      'c1:ET-202612-0001,SEATS,4781,2026-12-01,2026-12-31,2026-12-31',
+      'c1:ET-202612-0001,CREDIT_NOTE CN-202701-0001,-1900,2026-12-01,2026-12-31,2027-01-05',
+    ])
   })
 })

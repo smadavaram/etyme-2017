@@ -80,3 +80,16 @@ needs a monthly run that is not built.
 | Changing terms later | New partners: any terms. Existing partners: rates may change with 90 days' notice for NEW referrals only; firms already referred keep the rate they were signed at. |
 
 Replaces the 30% / 10% ruling above.
+
+## Amended: one partner program (Sharath, 2026-12-06 20:26 MT; Pax, 2026-12-07)
+
+This replaces the 30/15 profit wording and the client-partner track above.
+
+- 30% of Etyme's **net earnings** (seats, flow fees and AI paid, minus processing costs; a refund reverses; never gross spend, taxes or implementation fees) from every firm a partner brought, for the first 24 months of each relationship.
+- Then 15% for life while **active**: new paying members in a quarter at least 30% of the same quarter last year. Below target, the 15% pauses for that quarter. With none last year any new member counts; none against none is inactive.
+- Attribution is stamped once at activation; the first valid referral wins; no self-referral.
+- Earnings show from day one. The first payout comes after 90 days, then monthly, $50 minimum, an owner-approved batch.
+
+**What changed in the definition:** the old profit took out the AI provider's cost and a 5% hosting share. Net earnings take out processing costs only, so a partner's share is larger for the same firm. Example: a firm paying $2,500.00 with $72.55 processing has net $2,427.45, paying $728.24 at 30% (the old profit rule paid $662.24 on its own example).
+
+Built: `lib/money/partner-tracks` (`PARTNER`, `quarterActive`, `quarterTarget`, `partnerRateBp`, `referralStatement`, `payoutDue`, `NET_EARNINGS_DEFINITION`). The statement reads the quarter's activity after month 24. Not built yet: the dashboard's quarter target against actual; processing costs are not recorded per payment, so they read $0.00 with a note. The `track`, `onboardsAndSupports` and `agencyOfRecordUntil` columns stay in the database, unused.

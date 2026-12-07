@@ -23,7 +23,7 @@ const isCents = (n: unknown): n is number => typeof n === 'number' && Number.isI
 export const CURRENCY = 'USD'
 export const TAX_NOT_CALCULATED = 'Tax not yet calculated'
 export const SERVICE_RATES = { CLIENT_HOURLY_CENTS: 20000, PARTNER_HOURLY_CENTS: 15000 } as const
-export const DUNNING_STEPS = [0, 7, 14] as const
+export const DUNNING_STEPS = [0] as const
 export const VARIANCE_FLAG_BP = 200
 export const REFUND_RULE =
   'Credits never expire and are not refunded, except where the law requires it. (Owner to confirm.)'
@@ -205,4 +205,98 @@ export function mayReadFirmBilling(i: { roleName: string | null; readsBills: boo
   if (i.roleName === 'Owner') return true
   if (i.roleName === 'Admin') return false
   return i.readsBills
+}
+
+// ── Simplified billing (Pax and Sharath, 2026-12-07) ─────────────────────
+
+/** The flow side: one invoice a month per client, Net 30; new flow pauses 15 days past due. */
+export const FLOW_TERMS = { netDays: 30, pauseAfterDays: 15 } as const
+
+/** Is new flow paused for this client: an unpaid flow invoice 15 days or more past due. Work already done is never stopped. */
+export function flowPaused(i: { dueAt: Date; now: Date; paid: boolean }): boolean {
+  return !i.paid && i.now.getTime() >= i.dueAt.getTime() + FLOW_TERMS.pauseAfterDays * DAY_MS
+}
+
+export type StatementLine = { kind: 'SEATS' | 'FLOW' | 'AI' | 'AI_PACKAGE' | 'PARTNER'; description: string; amountCents: number; paid?: boolean }
+
+/**
+ * One monthly statement per tenant, in dollars and counts, never credits:
+ * seats (one line), flow fees (one line per client), AI ("AI usage: N
+ * actions", its packages as paid lines), partner earnings where there are
+ * any; then charges, payments and the balance.
+ */
+export function monthlyStatement(i: {
+  seats: { count: number; amountCents: number }
+  flowByClient: readonly { client: string; amountCents: number }[]
+  aiActions: number
+  packagesPaid: readonly { name: string; amountCents: number }[]
+  partnerEarningsCents?: number
+  paymentsCents: number
+}): { lines: StatementLine[]; chargesCents: number; paymentsCents: number; balanceCents: number } {
+  const lines: StatementLine[] = [{ kind: 'SEATS', description: `Seats: ${i.seats.count}`, amountCents: i.seats.amountCents }]
+  for (const f of i.flowByClient) lines.push({ kind: 'FLOW', description: `Flow fee: ${f.client}`, amountCents: f.amountCents })
+  lines.push({ kind: 'AI', description: `AI usage: ${i.aiActions.toLocaleString('en-US')} actions`, amountCents: 0 })
+  for (const p of i.packagesPaid) lines.push({ kind: 'AI_PACKAGE', description: `AI package: ${p.name}`, amountCents: p.amountCents, paid: true })
+  if (i.partnerEarningsCents) lines.push({ kind: 'PARTNER', description: 'Partner earnings', amountCents: -i.partnerEarningsCents })
+  const chargesCents = lines.filter((l) => l.kind !== 'PARTNER').reduce((n, l) => n + l.amountCents, 0)
+  const credits = i.partnerEarningsCents ?? 0
+  return { lines, chargesCents, paymentsCents: i.paymentsCents, balanceCents: chargesCents - credits - i.paymentsCents }
+}
+
+/**
+ * Owned or originated is decided by the record (Pax, 2026-12-07): a client
+ * or job the agency already had is OWNED; one introduced by Etyme or a
+ * partner is ORIGINATED; unclear is OWNED. A dispute reads first touch.
+ */
+export function originOf(i: { firstTouch: 'AGENCY' | 'ETYME' | 'PARTNER' | null | undefined }): 'OWNED' | 'ORIGINATED' {
+  return i.firstTouch === 'ETYME' || i.firstTouch === 'PARTNER' ? 'ORIGINATED' : 'OWNED'
+}
+
+/** The $499 marketplace-partner tier (Pax, 2026-12-07): its rules only. Redemption waits on the owner's marketplace key. */
+export const MARKETPLACE_TIER = {
+  priceCents: 49900,
+  unlimitedTeam: true,
+  whiteLabelClientPortal: true,
+  resellAsAgencyOfRecord: true,
+  flowShareEligible: true,
+  redemptionLive: false,
+} as const
+
+export type TierRight = 'TEAM_SEATS' | 'WHITE_LABEL_PORTAL' | 'RESELL' | 'FLOW_SHARE'
+export function tierAllows(tier: 'MARKETPLACE_PARTNER' | null, right: TierRight): boolean {
+  if (tier !== 'MARKETPLACE_PARTNER') return false
+  return { TEAM_SEATS: MARKETPLACE_TIER.unlimitedTeam, WHITE_LABEL_PORTAL: MARKETPLACE_TIER.whiteLabelClientPortal, RESELL: MARKETPLACE_TIER.resellAsAgencyOfRecord, FLOW_SHARE: MARKETPLACE_TIER.flowShareEligible }[right]
+}
+
+/**
+ * Tax collection (Pax, 2026-12-07: by the payment provider's tax service):
+ * off unless the owner's toggle is on AND the state's own switch is on.
+ * No state is coded here; the switches are data.
+ */
+export function taxCollects(i: { ownerOn: boolean; stateSwitches: Readonly<Record<string, boolean>> }, state: string | null): boolean {
+  return i.ownerOn && !!state && i.stateSwitches[state.toUpperCase()] === true
+}
+
+export type RecognitionEvent = { contract: string; obligation: string; amountCents: number; servicePeriodStart: string | null; servicePeriodEnd: string | null; eventDate: string }
+
+/** Revenue recognition events as plain records (Pax, 2026-12-07): one per revenue line of an invoice, less credit notes. */
+export function recognitionEvents(inv: {
+  number: string; tenantCompanyId: string; issuedAt: Date; periodStart: Date | null; periodEnd: Date | null
+  lines: readonly { kind: string; amountCents: number }[]
+  creditNotes?: readonly { number: string; amountCents: number; issuedAt: Date }[]
+}): RecognitionEvent[] {
+  const d = (x: Date | null) => (x ? x.toISOString().slice(0, 10) : null)
+  const out: RecognitionEvent[] = inv.lines.filter((l) => l.kind !== 'TAX' && l.kind !== 'CREDIT_PACKAGE' && l.amountCents !== 0).map((l) => ({
+    contract: `${inv.tenantCompanyId}:${inv.number}`, obligation: l.kind, amountCents: l.amountCents,
+    servicePeriodStart: d(inv.periodStart), servicePeriodEnd: d(inv.periodEnd), eventDate: d(inv.issuedAt)!,
+  }))
+  for (const c of inv.creditNotes ?? []) out.push({ contract: `${inv.tenantCompanyId}:${inv.number}`, obligation: `CREDIT_NOTE ${c.number}`, amountCents: -c.amountCents, servicePeriodStart: d(inv.periodStart), servicePeriodEnd: d(inv.periodEnd), eventDate: d(c.issuedAt)! })
+  return out
+}
+
+/** The same events as CSV, one header row. */
+export function recognitionCsv(events: readonly RecognitionEvent[]): string {
+  const head = 'contract,obligation,amount_cents,service_period_start,service_period_end,event_date'
+  const q = (v: unknown) => (v == null ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v))
+  return [head, ...events.map((e) => [e.contract, e.obligation, e.amountCents, e.servicePeriodStart, e.servicePeriodEnd, e.eventDate].map(q).join(','))].join('\n')
 }

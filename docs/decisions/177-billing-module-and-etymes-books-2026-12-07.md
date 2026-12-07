@@ -42,3 +42,7 @@ Tax engine; ACH or wire rails; revenue recognition events; the marketplace partn
 
 - An Admin holds every permission, so the two tabs carry `notForRoles: ['Admin']` in `lib/nav-table`: the menu, the + button and search drop them for an Admin, by the same rule the routes refuse by (test: "an Admin's menu, search and + never show Plan & billing or Usage").
 - The refund rule waits on the Owner's word.
+
+## Simplified, 2026-12-07
+
+One reminder at the due date replaced the +7 and +14 reminders. The flow side is one invoice a month per client, Net 30; new flow pauses 15 days past due. Wires are matched by invoice number (MATCH_WIRE). Revenue recognition events export as JSON or CSV from the Superadmin books route. See 175 for Pax's ten rulings.

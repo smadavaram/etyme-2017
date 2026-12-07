@@ -25,7 +25,6 @@ export const PRICING = {
   flowBp: { OWNED: { buyer: 300, seller: 100 }, ORIGINATED: { buyer: 200, seller: 200 } } as Record<FlowOrigin, { buyer: number; seller: number }>,
   /** The small top-up path, kept behind a switch that is off: packages are the sold unit (decision 175). */
   creditMinimumCents: 2000,
-  smallTopUpLive: false as boolean,
 } as const
 
 /**
@@ -50,11 +49,17 @@ export interface SeatRow {
   revokedAt: Date | null
   /** Whether the seat's role holds work beyond its own week (`holdsADesk`); a worker's own-work reads only is not a seat. */
   holdsWork: boolean
+  /** The role's name: a Viewer reads and is never a seat (Pax, 2026-12-07). */
+  roleName?: string | null
 }
+
+/** The read-only role that is never a seat, on a firm's side and a client's. */
+export const VIEWER_ROLE = 'Viewer'
 
 /** A seat is a team member (an admin or a user) at work today. Workers and consultants never are. */
 export function isBillableSeat(r: SeatRow, on: Date): boolean {
   if (r.type === 'CONSULTANT' || r.type === 'CLIENT_CONTACT') return false
+  if (r.roleName === VIEWER_ROLE) return false
   if (r.revokedAt && r.revokedAt.getTime() <= on.getTime()) return false
   return r.holdsWork
 }
@@ -204,21 +209,10 @@ export function marginFlag(i: { actionClass: ActionClass; completedActions: numb
   return { flagged: costShareBp > 4000, costShareBp }
 }
 
-/**
- * The small top-up path (decision 175: packages are the sold unit; the
- * "$20 minimum top-up" line waits on a ruling). While its switch is off,
- * every purchase is a package and this refuses.
- */
-export function creditPurchaseOk(cents: unknown): { ok: true } | { ok: false; says: string } {
-  if (!PRICING.smallTopUpLive) return { ok: false, says: 'Credits are bought as a package: Starter, Growth or Agency.' }
-  if (!isCents(cents)) return { ok: false, says: 'Credits are bought in whole cents.' }
-  if (cents < PRICING.creditMinimumCents) return { ok: false, says: `The smallest credit purchase or top-up is $${PRICING.creditMinimumCents / 100}.` }
-  return { ok: true }
-}
-
 export const balanceOf = (entries: readonly { cents: number }[]): number => entries.reduce((n, e) => n + e.cents, 0)
 
-export const TOP_UP_PATH = '/dashboard/settings/usage#credits'
+/** Packages govern (Pax, 2026-12-07): there is no top-up unit; a top-up is another package, Starter at $20 the least. */
+export const TOP_UP_PATH = '/dashboard/settings/billing#credits'
 export const EMPTY_BALANCE_SAYS = 'Your credits have run out, so the agent stopped. Buy a package to carry on, or use your own AI key.'
 
 /**

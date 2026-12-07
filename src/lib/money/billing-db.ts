@@ -165,9 +165,9 @@ export async function chargeSeatMonth(i: { companyId: string; monthStart: Date; 
   if (company.billingExempt) return { ok: false as const, says: 'This firm is not billed.' }
   const rows = await db.context.findMany({
     where: { companyId: i.companyId },
-    select: { type: true, revokedAt: true, role: { select: { permissions: true } } },
+    select: { type: true, revokedAt: true, role: { select: { permissions: true, name: true } } },
   })
-  const seats = countSeats(rows.map((r) => ({ type: r.type, revokedAt: r.revokedAt, holdsWork: holdsADesk(r.role?.permissions ?? null) })), i.monthStart)
+  const seats = countSeats(rows.map((r) => ({ type: r.type, revokedAt: r.revokedAt, holdsWork: holdsADesk(r.role?.permissions ?? null), roleName: r.role?.name ?? null })), i.monthStart)
   const due = seatMonthCharge({ startedAt: company.activatedAt ?? company.createdAt, monthStart: i.monthStart, seats })
   if (!due.owed) return { ok: false as const, says: due.why }
   const charge = await recordCharge({
@@ -274,7 +274,7 @@ export async function readBilling(companyId: string, from: Date, to: Date, db: D
     creditBalance(companyId, db),
     db.creditLedgerEntry.findMany({ where: { tenantCompanyId: companyId, kind: 'DRAW', createdAt: { gte: from, lt: to } }, select: { credits: true, servingModel: true, actionClass: true } }),
     db.billingCharge.findMany({ where: { tenantCompanyId: companyId }, orderBy: { createdAt: 'desc' }, take: 50, select: { id: true, kind: true, amountCents: true, currency: true, status: true, linkUrl: true, createdAt: true, paidAt: true, rateBp: true } }),
-    db.context.findMany({ where: { companyId }, select: { type: true, revokedAt: true, role: { select: { permissions: true } } } }),
+    db.context.findMany({ where: { companyId }, select: { type: true, revokedAt: true, role: { select: { permissions: true, name: true } } } }),
     db.billingCharge.groupBy({ by: ['kind', 'rateBp'], where: { tenantCompanyId: companyId, kind: { in: ['FLOW_BUYER', 'FLOW_SELLER'] } }, _sum: { amountCents: true }, _count: { _all: true } }),
     capView(companyId, now, db),
   ])
@@ -301,7 +301,7 @@ export async function readBilling(companyId: string, from: Date, to: Date, db: D
     // A link is shown as payable only once it was issued; a waiting or not-live charge has none.
     charges: charges.map((c) => ({ ...c, linkUrl: c.status === 'LINK_ISSUED' ? c.linkUrl : null })),
     flowByRate: flow.map((f) => ({ kind: f.kind, rateBp: f.rateBp ?? 0, cents: f._sum.amountCents ?? 0, count: f._count._all })),
-    seatsToday: countSeats(ctx.map((r) => ({ type: r.type, revokedAt: r.revokedAt, holdsWork: holdsADesk(r.role?.permissions ?? null) })), now),
+    seatsToday: countSeats(ctx.map((r) => ({ type: r.type, revokedAt: r.revokedAt, holdsWork: holdsADesk(r.role?.permissions ?? null), roleName: r.role?.name ?? null })), now),
     caps: { trial: caps.trial, day: caps.day, tz: caps.tz, tenantDay: caps.tenantDay, people: caps.people },
   }
 }

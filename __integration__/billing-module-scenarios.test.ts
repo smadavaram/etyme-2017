@@ -22,7 +22,7 @@ beforeAll(async () => {
   await resetDatabase()
   staffId = (await prisma.person.create({ data: { name: 'Books Staff', primaryEmail: 'books-staff@etyme.example' } })).id
   ownerId = (await prisma.person.create({ data: { name: 'Lena Varga', primaryEmail: 'lena@billing-scenario.example' } })).id
-  firm = (await prisma.company.create({ data: { name: 'Halden Staffing', slug: 'halden-staffing', kind: 'VENDOR', activatedAt: D('2026-01-01') } })).id
+  firm = (await prisma.company.create({ data: { name: 'Halden Staffing', slug: 'halden-staffing', kind: 'VENDOR', edition: 'STARTER', activatedAt: D('2026-01-01') } })).id
 }, 300_000)
 
 async function invoiceFor(key: string, now: Date, periodEnd: Date | null = null) {

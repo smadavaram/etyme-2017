@@ -1469,10 +1469,14 @@ contractor spend. Supplier rates still unpublished.
 terms):** seats $19; flow 3% buyer / 1% seller on owned flow, 2% / 2% on
 originated; a client pays 1% of each active contractor's billed month ($25
 floor, $99 all-in cap, $199 minimum); AI in packages at about 3¢ a credit,
-drawn only on completed actions; daily and weekly caps; referral 30% of profit for 24 paid months, then 15%, the rate kept from the day of referral (→ 176).
+drawn only on completed actions; daily and weekly caps; packages only, no
+top-up unit. One partner program: 30% of net earnings for 24 months, then
+15% while active (a quarter's new members ≥ 30% of last year's), the rate
+kept from referral; first payout after 90 days, $50 minimum (→ 176).
 Etyme's own billing (→ 177): invoices never edited, corrected by credit
-notes; proration to the day; reminders at due, +7, +14, never an automatic
-charge; USD, tax $0 "not yet calculated"; Superadmin closes and locks a
+notes; proration to the day; one statement a month in dollars and counts;
+flow invoiced per client Net 30, one reminder at due, new flow paused 15
+days past due, never an automatic charge; USD, tax $0 "not yet calculated"; Superadmin closes and locks a
 month. Settings › Company: Plan & billing (Owner, Finance), Usage (Owner).
 
 **The complete flow (Sharath via Pax, 2026-12-06 → 169; superseded by 175

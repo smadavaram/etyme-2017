@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { createHmac } from 'node:crypto'
 import {
-  PRICING, PUBLIC_WORDS_PENDING, isBillableSeat, countSeats, freeUntil, seatMonthCharge, flowCharges, bpOf, creditPurchaseOk,
+  PRICING, PACKAGES, PUBLIC_WORDS_PENDING, isBillableSeat, countSeats, freeUntil, seatMonthCharge, flowCharges, bpOf,
   mayActOnCredits, linkStateFor, EMPTY_BALANCE_SAYS, TOP_UP_PATH,
 } from '@/lib/money/pricing-flow'
 import { createPaymentLink, signatureOk, paidChargeOf } from '@/lib/money/pay-link'
@@ -63,10 +63,18 @@ describe('the flow charge (decision 175)', () => {
   })
 })
 
+describe('the Viewer (Pax, 2026-12-07)', () => {
+  it('a Viewer reads and is never a billed seat, on a firm’s side or a client’s', () => {
+    const on = new Date('2026-12-07T00:00:00Z')
+    expect(isBillableSeat({ type: 'EMPLOYEE', revokedAt: null, holdsWork: true, roleName: 'Viewer' }, on)).toBe(false)
+    expect(isBillableSeat({ type: 'EMPLOYEE', revokedAt: null, holdsWork: true, roleName: 'Recruiter' }, on)).toBe(true)
+  })
+})
+
 describe('credits (decisions 169 and 175)', () => {
-  it('while the small top-up path is off, every purchase is a package', () => {
-    expect(PRICING.smallTopUpLive).toBe(false)
-    expect(creditPurchaseOk(2000)).toEqual({ ok: false, says: 'Credits are bought as a package: Starter, Growth or Agency.' })
+  it('packages govern: there is no top-up unit, and Starter at $20.00 is the least a firm can buy (Pax, 2026-12-07)', () => {
+    expect('smallTopUpLive' in PRICING).toBe(false)
+    expect(Math.min(...Object.values(PACKAGES).map((p) => p.cents))).toBe(2000)
   })
 
   it('an empty balance stops an AI action and offers a top-up link', () => {

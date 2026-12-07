@@ -84,6 +84,7 @@ const NOT_YET_MOVED: string[] = [
   'src/lib/consultant-portfolio.ts',
   'src/lib/document-stages.ts',
   'src/lib/interviews.ts',
+  'src/lib/money/ai-caps.ts',
   'src/lib/money/back-pay.ts',
   'src/lib/money/billed-elsewhere.ts',
   'src/lib/money/nothing-to-bill.ts',

@@ -67,23 +67,23 @@ export async function issueEtymeInvoice(
   db: Db = defaultDb,
 ) {
   const now = i.now ?? new Date()
-  const found = await db.etymeInvoice.findUnique({ where: { sourceKey: i.sourceKey }, include: { lines: true } })
-  if (found) return { ok: true as const, invoice: found, already: true }
+  const found = await db.etymeInvoice.findUnique({ where: { sourceKey: i.sourceKey } })
+  if (found) return { ok: true as const, invoice: { ...found, lines: await linesOf(found.id, db) }, already: true }
   const month = monthKey(now)
   const gate = mayPost({ month, lockedMonths: await lockedMonths(db) })
   if (!gate.ok) return gate
   const subtotal = i.lines.filter((l) => l.kind !== 'TAX').reduce((n, l) => n + l.amountCents, 0)
   const tax = i.lines.filter((l) => l.kind === 'TAX').reduce((n, l) => n + l.amountCents, 0)
-  const invoice = await db.etymeInvoice.create({
+  const header = await db.etymeInvoice.create({
     data: {
       number: await nextNumber('ET', now, db), tenantCompanyId: i.tenantCompanyId, kind: i.kind,
       periodStart: i.periodStart ?? null, periodEnd: i.periodEnd ?? null, currency: CURRENCY,
       subtotalCents: subtotal, taxCents: tax, taxNote: i.taxNote, totalCents: subtotal + tax,
       issuedAt: now, dueAt: new Date(now.getTime() + (i.dueDays ?? 15) * DAY_MS), sourceKey: i.sourceKey, createdByPersonId: i.byPersonId ?? null,
-      lines: { create: i.lines.map((l, k) => ({ kind: l.kind, description: l.description, quantity: l.quantity, unitCents: l.unitCents, amountCents: l.amountCents, position: k })) },
     },
-    include: { lines: true },
   })
+  await db.etymeInvoiceLine.createMany({ data: i.lines.map((l, k) => ({ invoiceId: header.id, kind: l.kind, description: l.description, quantity: l.quantity, unitCents: l.unitCents, amountCents: l.amountCents, position: k })) })
+  const invoice = { ...header, lines: await linesOf(header.id, db) }
   for (const l of invoice.lines) {
     const to = LEDGER_OF[l.kind]
     if (!to || l.amountCents === 0) continue
@@ -96,7 +96,8 @@ export async function issueEtymeInvoice(
 /** A correction to an issued invoice: a credit note that references it, posted as negative revenue in the current month. */
 export async function issueCreditNote(i: { invoiceId: string; amountCents: number; reason: string; byPersonId: string; now?: Date }, db: Db = defaultDb) {
   const now = i.now ?? new Date()
-  const inv = await db.etymeInvoice.findUnique({ where: { id: i.invoiceId }, include: { creditNotes: true, lines: true } })
+  const head = await db.etymeInvoice.findUnique({ where: { id: i.invoiceId } })
+  const inv = head && { ...head, lines: await linesOf(head.id, db), creditNotes: await db.etymeCreditNote.findMany({ where: { invoiceId: head.id } }) }
   if (!inv) return { ok: false as const, says: 'There is no such invoice.' }
   const before = inv.creditNotes.reduce((n, c) => n + c.amountCents, 0)
   const ok = creditNoteOk({ invoiceTotalCents: inv.totalCents, creditedBeforeCents: before, amountCents: i.amountCents, reason: i.reason })
@@ -135,9 +136,11 @@ export async function markEtymeInvoicePaid(i: { invoiceId: string; reference: st
   return { ok: true as const, already: false }
 }
 
-/** Sends the reminders owed today (at due, +7, +14), each once, each saying how to pay. Nothing is charged. */
+/** Sends the reminder owed at the due date, once, saying how to pay. Nothing is charged. */
 export async function runDunning(now: Date = new Date(), db: Db = defaultDb, env: Record<string, string | undefined> = process.env) {
-  const open = await db.etymeInvoice.findMany({ where: { status: 'ISSUED', dueAt: { lte: now } }, include: { reminders: true } })
+  const heads = await db.etymeInvoice.findMany({ where: { status: 'ISSUED', dueAt: { lte: now } } })
+  const sentRows = heads.length ? await db.dunningReminder.findMany({ where: { invoiceId: { in: heads.map((h) => h.id) } } }) : []
+  const open = heads.map((h) => ({ ...h, reminders: sentRows.filter((r) => r.invoiceId === h.id) }))
   const sent: { invoiceId: string; step: number }[] = []
   for (const inv of open) {
     for (const step of dunningDue({ dueAt: inv.dueAt, now, sentSteps: inv.reminders.map((r) => r.step), paid: false })) {
@@ -206,8 +209,21 @@ export async function readPlatformMonth(month: string, db: Db = defaultDb) {
 
 /** A firm's own invoices and credit notes, newest first, for its Plan & billing page. */
 export async function readFirmInvoices(companyId: string, db: Db = defaultDb) {
-  return db.etymeInvoice.findMany({
-    where: { tenantCompanyId: companyId }, orderBy: { issuedAt: 'desc' }, take: 24,
-    include: { lines: { orderBy: { position: 'asc' } }, creditNotes: { orderBy: { issuedAt: 'asc' } } },
-  })
+  const heads = await db.etymeInvoice.findMany({ where: { tenantCompanyId: companyId }, orderBy: { issuedAt: 'desc' }, take: 24 })
+  return withParts(heads, db)
+}
+
+/** An invoice's lines in order. Kept tables carry plain ids, so the parts are read by id. */
+async function linesOf(invoiceId: string, db: Db) {
+  return db.etymeInvoiceLine.findMany({ where: { invoiceId }, orderBy: { position: 'asc' } })
+}
+
+/** Invoices with their lines and credit notes, read in two queries. */
+export async function withParts<T extends { id: string }>(heads: T[], db: Db = defaultDb) {
+  const ids = heads.map((h) => h.id)
+  const [lines, notes] = ids.length ? await Promise.all([
+    db.etymeInvoiceLine.findMany({ where: { invoiceId: { in: ids } }, orderBy: { position: 'asc' } }),
+    db.etymeCreditNote.findMany({ where: { invoiceId: { in: ids } }, orderBy: { issuedAt: 'asc' } }),
+  ]) : [[], []]
+  return heads.map((h) => ({ ...h, lines: lines.filter((l) => l.invoiceId === h.id), creditNotes: notes.filter((n) => n.invoiceId === h.id) }))
 }
