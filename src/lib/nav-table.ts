@@ -248,6 +248,8 @@ const PAPERWORK_READS = {
  * refuses an Admin by role. Usage is the Owner's (record 160).
  */
 const PLAN_BILLING: NavItem = { label: 'Plan & billing', href: '/dashboard/settings/billing', icon: '$', needs: ['invoices.read'], notForRoles: ['Admin'], api: 'settings/billing', pageCalls: ['settings/billing/**', 'settings/plan'] }
+// Plugins (Sharath, 2026-12-07, record 182): a Settings tab beside Integrations; Owners and Admins read, an Owner switches.
+const PLUGINS: NavItem = { label: 'Plugins', href: '/dashboard/settings/plugins', icon: '⊞', needs: ['settings.manage'], api: 'settings/plugins' }
 const USAGE: NavItem = { label: 'Usage', href: '/dashboard/settings/usage', icon: '◷', needs: ['settings.manage'], notForRoles: ['Admin'], api: 'settings/usage', pageCalls: ['settings/billing/caps'] }
 
 const BENCH_PAY: NavItem = {
@@ -665,7 +667,7 @@ export const SETTINGS_GROUPS = ['People', 'Company', 'Bench policy', 'Records'] 
  */
 const FIRM_SETTINGS: NavItem[] = [
   ...inGroup('People', [USERS, TEAM_STRUCTURE, OWNERS, SIGN_IN]),
-  ...inGroup('Company', [SETTINGS, SETUP, COST_CENTERS, SITES, INTEGRATIONS, IMPORT, PLAN_BILLING, USAGE]),
+  ...inGroup('Company', [SETTINGS, SETUP, COST_CENTERS, SITES, INTEGRATIONS, PLUGINS, IMPORT, PLAN_BILLING, USAGE]),
   // Bench policy (owner via Pax, 2026-12-01): bench pay and holiday pay on
   // the bench are fixed policy, set once, beside the firm's other policies.
   // The check-ins log is operations and stays on the Bench tab bar.
@@ -987,7 +989,7 @@ const CLIENT_NAV: NavSection[] = [
       // The MSP the client seats in its program, granted and taken back here.
       { label: 'MSPs', href: '/dashboard/program/seats', icon: '⌂', needs: ['governance.read'] },
     ]),
-    ...inGroup('Company', [SETTINGS, COST_CENTERS, SITES, IMPORT, PLAN_BILLING, USAGE]),
+    ...inGroup('Company', [SETTINGS, COST_CENTERS, SITES, INTEGRATIONS, PLUGINS, IMPORT, PLAN_BILLING, USAGE]),
     ...inGroup('Records', [
       // The program manager's twin (2026-10-12): what it did, what it is
       // waiting on a person for, and what it may do.

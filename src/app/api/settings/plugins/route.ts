@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext, realPersonId } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
+import { hasPermission } from '@/lib/permissions'
 import { isOn, notOfferedSays, pluginsOfferedTo, isPluginKey, maySwitchPlugin, pluginLabel, switchOnBlock, switchOnRefusal, type PluginKey } from '@/lib/plugins'
 import { momentFor } from '@/lib/when'
 import { pluginUsage } from '@/lib/plugin-usage'
@@ -52,6 +53,10 @@ export async function GET(request: NextRequest) {
   const { caller, error } = await getCallerContext(request)
   if (error) return error
   if (!caller.company) return NextResponse.json({ error: { code: 'NO_COMPANY', message: 'Plugins are a company setting. Open them from a company seat.' } }, { status: 403 })
+  // The Plugins tab names settings.manage (record 182); Owners and Admins hold it.
+  if (!hasPermission(caller.permissions, 'settings.manage')) {
+    return NextResponse.json({ error: { code: 'FORBIDDEN', message: `Plugins at ${caller.company.name} are read by its Owners and Admins.` } }, { status: 403 })
+  }
   const role = caller.context.roleId
     ? await prisma.role.findFirst({ where: { id: caller.context.roleId, companyId: caller.company.id }, select: { name: true } })
     : null
