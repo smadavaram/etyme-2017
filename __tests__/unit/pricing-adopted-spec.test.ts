@@ -184,20 +184,24 @@ describe('one partner program (Sharath, 2026-12-06; decision 176 as amended)', (
   })
 })
 
-describe('the client fee (Sharath, 2026-12-07, decision 175)', () => {
+describe('the client fee, option (b) (Sharath, 2026-12-07, decision 175)', () => {
   const h = (rateCents: number, hours = 160) => rateCents * hours
 
-  it('a $22-an-hour contractor at 160 hours costs the client $35.20 (1% of $3,520.00)', () => {
-    expect(contractorFeeCents(h(2200))).toBe(3520)
+  it('a $22-an-hour contractor at 160 hours costs the client $99.00, the cap (3% of $3,520.00 is $105.60)', () => {
+    expect(contractorFeeCents(h(2200))).toBe(9900)
   })
 
-  it('a $15-an-hour contractor at 160 hours costs $25.00, the floor', () => {
-    // 1% of $2,400.00 is $24.00, below the $25.00 floor.
-    expect(contractorFeeCents(h(1500))).toBe(2500)
+  it('a $15-an-hour contractor at 160 hours costs $72.00, 3% of $2,400.00, with no floor', () => {
+    expect(contractorFeeCents(h(1500))).toBe(7200)
+  })
+
+  it('a $10-an-hour contractor costs $48.00 on owned flow and $32.00 on flow Etyme originated', () => {
+    expect(contractorFeeCents(h(1000))).toBe(4800)
+    expect(contractorFeeCents(h(1000), 'ORIGINATED')).toBe(3200)
   })
 
   it('a $75-an-hour contractor at 160 hours costs $99.00, the cap', () => {
-    // 1% of $12,000.00 is $120.00, above the $99.00 cap.
+    // 3% of $12,000.00 is $360.00, above the $99.00 cap.
     expect(contractorFeeCents(h(7500))).toBe(9900)
   })
 
@@ -207,8 +211,8 @@ describe('the client fee (Sharath, 2026-12-07, decision 175)', () => {
   })
 
   it('a client whose contractors add up to less than $199.00 pays $199.00', () => {
-    // Example: $35.20 + $25.00 + $0 (not active) = $60.20, raised to the $199.00 minimum.
-    expect(clientMonthFee({ contractors: [h(2200), h(1500), 0] })).toMatchObject({ ok: true, active: 2, perContractorCents: [3520, 2500, 0], subtotalCents: 6020, totalCents: 19900 })
+    // Example: $99.00 + $72.00 + $0 (not active) = $171.00, raised to the $199.00 minimum.
+    expect(clientMonthFee({ contractors: [h(2200), h(1500), 0] })).toMatchObject({ ok: true, active: 2, perContractorCents: [9900, 7200, 0], subtotalCents: 17100, totalCents: 19900 })
   })
 
   it('a client above the minimum pays the sum of its contractors', () => {

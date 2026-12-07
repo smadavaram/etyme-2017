@@ -96,3 +96,22 @@ skill naming its action class (only the site editor does today).
 **Simpler bills (Sharath, 2026-12-07):** one statement a month per tenant (`monthlyStatement`: seats in one line, a flow line per client, "AI usage: N actions", package purchases as paid lines, partner earnings, then the balance); one flow invoice a month per client, Net 30, one reminder at the due date, new flow paused 15 days past due (`FLOW_TERMS`, `flowPaused`). Dollars and counts, never credits.
 
 Open: whether day 61 read-only still applies to seats (Pax's rules do not say; flagged). Receipts as PDFs are not built.
+
+## Amendment — the client fee and day 61 (Sharath, 2026-12-07)
+
+Sharath: "Client fee (b), and day-61 read-only is fine."
+
+| Question | Ruled |
+|---|---|
+| Client fee | **Option (b):** per active contractor, the client's buyer share of the flow fee on that month's billing (3% owned, 2% originated), capped at $99 a contractor; at least $199 a month for the firm; **no per-contractor floor.** Option (a) (1%, $25 floor) is retired |
+| Day 61 | An unpaid firm goes read-only from day 61: nothing deleted, agents stop (decision 126, as built in `lifecycleOf`) |
+
+Built on the branch: `contractorFeeCents` and `clientMonthFee` in
+`src/lib/money/pricing-flow.ts` now compute (b); the tests carry the worked
+examples ($22/h → $99.00 cap; $15/h → $72.00; $10/h → $48.00 owned, $32.00
+originated; three $75/h → $297.00; small client → $199.00 minimum).
+
+**One point kept as it was, for Sharath to confirm:** what the fee covers. Under
+175 the fee is all-in (seats and AI allowance inside it). Pax's (b) caps the
+flow share; whether client seats are now billed on top is not said, so the
+build keeps them inside the fee until Sharath says otherwise.
