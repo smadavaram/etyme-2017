@@ -2,6 +2,8 @@
 
 ## NOW — 2026-12-06 (read this first; older sections below are history)
 
+**2026-12-07 · LearnAI learner flow proven by doing (branch only, no deploy).** `scripts/verify/learner-flow.mjs`: local runs A and B 63 pass, 0 fail (1 skip: the $7.99 line is not built), production read-only runs 1 and 2 14/14. Three flow defects fixed with checks (Continue opened lesson 1; a taken /c address was suggested; the certificate named the track twice). The 158 inbox proof holds locally; a real inbox on production needs a person. Record: decision 168, last section.
+
 **Production:** `cc86ecf` (cut `364160b95`): LearnAI, tenant layouts + agency skins, AI site editor, three doors. Dec 6.
 
 | In flight | Where | Gate |

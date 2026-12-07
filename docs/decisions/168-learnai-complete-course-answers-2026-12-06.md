@@ -107,3 +107,60 @@ Sharath, relayed by the coordinator:
 | Lessons done before signing in | Offered once: "Keep the N lessons you just did?" — written only on her yes |
 
 Supersedes the 2026-12-06 rule "lessons need sign-in".
+
+## The learner flow, proven by doing — 2026-12-07 (Pax's item; branch only, no deploy)
+
+Saved walk: `scripts/verify/learner-flow.mjs` (read only on production by default; `--write` on a local throwaway copy of the seeded world only). It joins `scripts/verify/run-all.mjs`.
+
+```
+directory ─▶ course page ─▶ email + yes ─▶ lessons 1–2 signed out ─▶ sign in ─▶ keep them
+   ─▶ rest of chapter 1 ─▶ level project ─▶ agent draft ─▶ person: 55 ─▶ again ─▶ person: 85
+   ─▶ complete ─▶ certificate shown ─▶ her /c page lists the course
+```
+
+| Run | Where | Result |
+|---|---|---|
+| A | local seeded world (copy, dropped after) | 63 pass · 0 fail · 1 skip |
+| B | same world, second learner | 63 pass · 0 fail · 1 skip |
+| 1 | production, read only to the sign-in page | 14 pass · 0 fail |
+| 2 | production, read only | 14 pass · 0 fail |
+
+| Scenario | Result |
+|---|---|
+| An address that is not an email | refused in a sentence; no lead written |
+| Consent box unticked | refused in a sentence; no lead written |
+| Signed out | no request to /api/learn; no enrollment row |
+| "No, thanks" at sign-in | nothing kept; no second offer on reload |
+| Project under the pass mark (55) | "Below the pass mark of 70. Change your answers and submit again."; attempt 2 confirmed at 85 |
+| Agent draft alone | reads as a draft; the course stays in progress |
+| The 101st learner | "The 100 free places are taken. Paid places are not open yet." The $7.99 price line is **not built** |
+
+Shortcut, said plainly: the 50 later lessons and the two later levels' projects were written to the record, not walked (as in `learn-project-grading.spec`). The learner accounts were made as candidate sign-up makes them; sign-up itself was not walked.
+
+### The 158 inbox proof
+
+| Proven locally | How |
+|---|---|
+| `mailLeaves` true opens the send; false blocks it | the run route answers "approved and send" only with a provider and sender set |
+| The confirmation and the starting-point letter go to her once | mail ledger rows `course-door-confirmation:SENT`, `learner-starting_point:SENT`; a second run sends nothing |
+| The letter names the first lesson and links the track | "The first lesson is "A chat that only answers". Open it here: …/learn/tapin/non-it" |
+| Sender, postal address, stop link | the firm's Settings address; `/api/market/course-door/unsubscribe?email=…` in every letter |
+
+A local mail catcher answered for the provider, so no letter left the machine. **Still needs a person:** one real address on production, the Owner's approval of the pack (there is no screen for it yet; only the route), and her eyes on the inbox. Etyme never reads a mailbox.
+
+### Defects found and fixed (decision 172: each with its check)
+
+| Defect | Fix | Check |
+|---|---|---|
+| "Continue where you left off" always opened lesson 1: the course page and the learning home read localStorage, the lesson writes the tab's sessionStorage | both read sessionStorage | `__tests__/invariants/learn-progress-storage.test.ts`; walk step "Continue opens the next lesson she has not done" |
+| Her page offered her name as the address, and Claim refused it when another person held it | the suggestion is the first free address (`suggestFreeAddress`) | `__integration__/own-page-address-suggestion.test.ts`; walk step "/c page lists the course" (run B) |
+| The certificate said the track twice ("— Non-IT — Non-IT") | said once | walk step "the completion page names the track once" |
+
+### Open, not fixed (for Pax)
+
+| Item | Note |
+|---|---|
+| Course title on the certificate and /c | reads "Working in the AI era — … onboarding — Non-IT", not "AI from Zero in 3 Hours". Course data, left as is |
+| A signed-in person with no seat at all | the learn routes answer NO_SEAT and the course treats her as signed out. Candidate sign-up always makes the seat, so no public path reaches it today |
+| Pack approval screen | the Owner approves the learner letters by route only |
+| Directory Start, signed out | goes to sign-in; the course page opens signed out only by its own link or the syllabus |

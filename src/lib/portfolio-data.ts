@@ -195,6 +195,22 @@ export function suggestAddress(name: string): string {
 }
 
 /**
+ * The address offered to somebody who has none yet: her name, or her name
+ * with the first free number after it. Found by the learner-flow walk
+ * (2026-12-07): a second person with the same name was offered an address
+ * that Claim then refused as spoken for.
+ */
+export async function suggestFreeAddress(name: string, exceptProfileId?: string): Promise<string> {
+  const base = suggestAddress(name) || 'me'
+  if (!(await addressTaken(base, exceptProfileId))) return base
+  for (let n = 2; n < 100; n++) {
+    const next = `${base.slice(0, 36)}-${n}`
+    if (!(await addressTaken(next, exceptProfileId))) return next
+  }
+  return base
+}
+
+/**
  * Everything their words could honestly be written from.
  *
  * Loaded by person rather than by address, because this runs before they

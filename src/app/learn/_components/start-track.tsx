@@ -25,7 +25,8 @@ export function StartTrack({ tenant, track, lessonKeys, holder, placesLeft, kid 
 
   function go() {
     let key: string | null = lessonKeys[0]
-    try { key = nextLessonKey(readProgress(JSON.parse(localStorage.getItem(storageKey(tenant, track)) ?? 'null')), lessonKeys) ?? lessonKeys[0] } catch { /* no saved place */ }
+    // The tab's own progress, where the lesson writes it signed out (use-progress: sessionStorage).
+    try { key = nextLessonKey(readProgress(JSON.parse(sessionStorage.getItem(storageKey(tenant, track)) ?? 'null')), lessonKeys) ?? lessonKeys[0] } catch { /* no saved place */ }
     window.location.assign(`/learn/${tenant}/${track}/${key}`)
   }
 
