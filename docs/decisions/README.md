@@ -190,3 +190,4 @@ built, every release check, every walk and every deploy.
 | 172 | Feature map, saved checks, and the defect rule — 2026-12-06 | 349 | [172-feature-map-saved-checks-defect-rule-2026-12-06.md](172-feature-map-saved-checks-defect-rule-2026-12-06.md) |
 | 173 | The validation pipeline — 2026-12-06 | 179 | [173-the-validation-pipeline-2026-12-06.md](173-the-validation-pipeline-2026-12-06.md) |
 | 174 | A tenant's address is always its own door — 2026-12-07 | 469 | [174-a-tenant-address-is-always-its-own-door-2026-12-07.md](174-a-tenant-address-is-always-its-own-door-2026-12-07.md) |
+| 175 | LearnAI: Start here, and when a lesson gets a picture — 2026-12-07 | 586 | [175-learnai-start-here-and-the-picture-rule-2026-12-07.md](175-learnai-start-here-and-the-picture-rule-2026-12-07.md) |

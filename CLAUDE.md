@@ -562,6 +562,10 @@ Full text → 40, 11, 56, 68, 72.
   completions need sign-in; a signed-in Etyme user says yes once on a card;
   /learnai is the course directory; text-first workbooks made from the videos he
   shares; projects scored with a pass mark, agents draft the grade, a person confirms.
+- **Lesson 1 opens on Start here** (Sharath, 2026-12-07 → 175): how Maple Mart runs,
+  one agent job from the track's own lesson 6, a dated timeline with what is ahead marked
+  expected, and the three projects. A lesson gets a picture only for steps in order,
+  something passing between parties, a choice by a rule, or a setup not yet seen.
 - **The founder course is an engine** (Pax, 2026-12-06 → 171): "Start Your AI
   Agency Tonight", free; seven workbook sections write to her record and set up
   her portal on her yes; no invented number, no promised income; setup never blocked.
