@@ -62,6 +62,39 @@ Each track was judged lesson by lesson against its own example, so one topic
 can differ between tracks. The 51 "needed" were put to Sharath on Dec 7;
 nothing is drawn until he says yes to the list.
 
+**Drawn, Dec 7.** Sharath: "yes to all, start drawing." All 51 are drawn with
+the two shapes the course already has (steps in a row, or a choice), so the
+course now holds 79 pictures and every lesson reads "drawn" or "none".
+
+| Track | Drawn | None |
+|---|---|---|
+| IT | 18 | 38 |
+| Entry | 22 | 32 |
+| Non-IT | 21 | 35 |
+| Kids | 18 | 38 |
+
+Three checks hold every picture, old and new: each label is words the
+lesson's title, opening or example already uses; each number is one the
+lesson gives; a row holds three to five steps, a choice two to four.
+
+Where the two shapes fall short, the words carry the point:
+
+| Lessons | What the picture cannot draw | What it does instead |
+|---|---|---|
+| The agent loop (1-1-6), Entry 3-7-5, Non-IT 3-7-6 | An arrow back to the start | "Picks again", or the ways a search can end, as a choice |
+| Glue code (2-5-1), every track | A grid of joins | One box per agent or system, the joins counted in words |
+| Several agents (1-2-4); the system map (2-6-2) | A manager over agents | The manager named in the question or a step |
+| Non-IT 3-9-6 | Five shared parts | Four boxes; traces named inside the fifth |
+| Entry 3-8-6 | Two requests side by side | One request's parts, kept or read fresh |
+
+A slip found while drawing: the lesson copy the sorters read had lost the
+example of seven lessons (lesson 1-1-4 in all four tracks, 1-3-6 in three).
+Read again with their examples, every recorded call stands: 1-3-6's example
+is a side-by-side table with nothing to draw, and 1-1-4's picture draws the
+hand-off its four-line example lists.
+
+Gallery: https://claude.ai/artifact/4f2ueBdjxoseZtYrSyAQAg.
+
 ## Checks
 
 `learn-start-here.test.ts`, `learn-picture-decisions.test.ts`. Picture pair:
