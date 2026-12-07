@@ -557,7 +557,9 @@ Full text → 40, 11, 56, 68, 72.
   never falls back to Etyme's home page; no door to show reads "This site is not
   set up yet." with a 404; only www and the bare address serve the main site.
 - **LearnAI is a free, complete course** (Sharath, 2026-12-06 → 168): any tenant
-  assigns it; learners sign in; text-first workbooks made from the videos he
+  assigns it; free courses open to all; signed in saves progress; projects and
+  completions need sign-in; a signed-in Etyme user says yes once on a card;
+  /learnai is the course directory; text-first workbooks made from the videos he
   shares; projects scored with a pass mark, agents draft the grade, a person confirms.
 - **The founder course is an engine** (Pax, 2026-12-06 → 171): "Start Your AI
   Agency Tonight", free; seven workbook sections write to her record and set up

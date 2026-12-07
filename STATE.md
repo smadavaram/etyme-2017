@@ -16,6 +16,7 @@
 | Three doors (170): agency teams, vendor portal, resume portal | branch; docs/screens/three-doors/ | Pax's visual pass |
 | Founder course: engine, doors and the 22 lessons (171) | branch only | Pax visual pass; the 3/1 vs 2/2 flow split needs a ruling (169) |
 | Tenant address fallback fix (174) | branch | Cut + release check, Pax deploy word, gate 5 |
+| /learnai course directory + free lessons signed out + Etyme consent card (168 amendment) | branch | release check on the cut, then Pax |
 | About page with the mission (165) | prototype: claude.ai/artifact/Npuxf5umAH4rkAeCSGgv3e | Sharath's yes, then build |
 
 | Waiting on a person | Who |

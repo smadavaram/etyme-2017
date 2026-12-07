@@ -3,10 +3,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { EMPTY_PROGRESS, markDone, markPart, mergeProgress, readProgress, setTick, storageKey, type LearnProgress, type LessonPart } from '@/lib/training/learn-progress'
 
 /**
- * Progress for one track. A visitor's lives in this browser only. A
- * signed-in worker's is read from, and written to, her own record. The
- * server says which she is: it refuses a visitor, and a visitor's page
- * then writes nothing anywhere.
+ * Progress for one track. A free course is open signed out (Sharath,
+ * 2026-12-07: "if not login positive, a free course will continue to be
+ * accessible. But if logged in, it will save history and log"): a visitor's
+ * progress lives only in this browser tab's session and nothing is saved on
+ * any record. A signed-in learner's is read from, and written to, her own
+ * record. Lessons done signed out are kept at sign-in only on her yes.
  */
 export function useProgress(tenant: string, track: string, lessonKeys: string[]) {
   const [progress, setProgress] = useState<LearnProgress>(EMPTY_PROGRESS)
@@ -14,10 +16,12 @@ export function useProgress(tenant: string, track: string, lessonKeys: string[])
   const [ready, setReady] = useState(false)
   /** How many lessons from this browser were kept on her record at sign-in (decision 168); null when none. */
   const [kept, setKept] = useState<number | null>(null)
+  /** Lessons done signed out in this tab, offered to keep once she has signed in; null when there is nothing to offer. */
+  const [offer, setOffer] = useState<{ count: number; local: LearnProgress; server: LearnProgress } | null>(null)
 
   useEffect(() => {
     let alive = true
-    const local = readProgress(safeParse(localStorage.getItem(storageKey(tenant, track))))
+    const local = readProgress(safeParse(sessionStorage.getItem(storageKey(tenant, track))))
     setProgress(local)
     fetch(`/api/learn/${tenant}/progress?track=${track}`, { credentials: 'same-origin' })
       .then(async (r) => {
@@ -26,17 +30,12 @@ export function useProgress(tenant: string, track: string, lessonKeys: string[])
           const j = await r.json()
           setSignedIn(true)
           const server = readProgress(j.data.progress)
-          // Lessons she finished in this browser before signing in are kept on her record, never lost silently.
+          setProgress(server)
+          // Lessons she did signed out in this tab are offered, never kept silently: only her yes writes them.
           const merged = mergeProgress(server, local, lessonKeys)
           const gained = merged.done.length - server.done.length
-          setProgress(merged)
-          if (merged !== server && (gained > 0 || JSON.stringify(merged.parts) !== JSON.stringify(server.parts))) {
-            fetch(`/api/learn/${tenant}/progress`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ track, merge: local }) })
-              .then((m) => { if (m.ok) { try { localStorage.removeItem(storageKey(tenant, track)) } catch { /* private mode */ } if (gained > 0) setKept(gained) } })
-              .catch(() => {})
-          } else if (local.done.length > 0) {
-            try { localStorage.removeItem(storageKey(tenant, track)) } catch { /* private mode */ }
-          }
+          if (gained > 0) setOffer({ count: gained, local, server })
+          else { try { sessionStorage.removeItem(storageKey(tenant, track)) } catch { /* private mode */ } }
         }
       })
       .catch(() => {})
@@ -51,12 +50,25 @@ export function useProgress(tenant: string, track: string, lessonKeys: string[])
     if (signedIn) {
       fetch(`/api/learn/${tenant}/progress`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ track, ...body }) }).catch(() => {})
     } else {
-      try { localStorage.setItem(storageKey(tenant, track), JSON.stringify(next)) } catch { /* private mode: progress lasts the visit */ }
+      // Signed out: this tab only, for the visit. Nothing is written to any record.
+      try { sessionStorage.setItem(storageKey(tenant, track), JSON.stringify(next)) } catch { /* private mode: progress lasts the page */ }
     }
   }, [signedIn, tenant, track])
 
+  const forget = () => { try { sessionStorage.removeItem(storageKey(tenant, track)) } catch { /* private mode */ } }
   return {
-    progress, signedIn, ready, kept,
+    progress, signedIn, ready, kept, offer: offer?.count ?? null,
+    /** Her yes: the lessons she did signed out join her record. */
+    keep: () => {
+      if (!offer) return
+      const o = offer
+      setOffer(null)
+      fetch(`/api/learn/${tenant}/progress`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ track, merge: o.local }) })
+        .then((m) => { if (m.ok) { forget(); setProgress(mergeProgress(o.server, o.local, lessonKeys)); setKept(o.count) } })
+        .catch(() => {})
+    },
+    /** Her no: nothing is written, and the tab forgets them. */
+    drop: () => { setOffer(null); forget() },
     /** One half of a lesson passed; returns the progress after it, so the screen can tell a lesson (and a chapter) just finished. */
     pass: (lessonKey: string, part: LessonPart): LearnProgress => { const next = markPart(progress, lessonKey, part, lessonKeys); if (next !== progress) save(next, { lessonKey, part }); return next },
     /** She marked the lesson done herself. */

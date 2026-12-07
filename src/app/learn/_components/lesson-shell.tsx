@@ -5,6 +5,7 @@ import { evaluateTryIt, checkExercise, type TryResult } from '@/lib/training/cou
 import type { LessonVideoView } from '@/lib/training/video'
 import { percentDone, lessonDone, lessonsDone, partsOf, DONE_RULE, type LessonPart } from '@/lib/training/learn-progress'
 import { useProgress } from './use-progress'
+import { lessonSignInHref } from '@/lib/one-login'
 import { useSubmissions } from './use-submissions'
 import { ProjectForm } from './project-form'
 import { trackFinished, projectPassed, PASS_MARK } from '@/lib/training/grading'
@@ -22,6 +23,9 @@ import type { LearnProgress } from '@/lib/training/learn-progress'
 type Props = { tenant: string; firm: string; version: string; track: Track; lessonKey: string; video?: LessonVideoView | null }
 
 /** One page per screen (a lesson, a chapter recap, a level project, a level wrap-up or the track's end), with its track's chapters beside it (a drawer on a phone). */
+/** The slim bar a signed-out learner reads on a free course. */
+export const NOT_SAVED = { line: "You're not signed in, so your progress isn't saved.", link: 'Sign in to keep it.' } as const
+
 export function LessonShell({ tenant, firm, version, track, lessonKey, video = null }: Props) {
   const flat = track.levels.flatMap((lv) => lv.chapters.flatMap((ch) => ch.lessons.map((l) => ({ l, level: lv.title, chapter: ch.title }))))
   const keys = flat.map((f) => f.l.key)
@@ -29,7 +33,7 @@ export function LessonShell({ tenant, firm, version, track, lessonKey, video = n
   const si = steps.findIndex((s) => s.key === lessonKey)
   const step = steps[si]
   const cur = flat[keys.indexOf(lessonKey)]
-  const { progress, signedIn, pass, finish, kept } = useProgress(tenant, track.key, keys)
+  const { progress, signedIn, ready, pass, finish, kept, offer, keep, drop } = useProgress(tenant, track.key, keys)
   const submissions = useSubmissions(tenant, track.key)
   // A project counts once a person confirmed a passing grade (decision 168); an agent's draft never does.
   const passed = new Set(submissions.subs.filter((x) => projectPassed(x)).map((x) => x.projectKey))
@@ -76,6 +80,14 @@ export function LessonShell({ tenant, firm, version, track, lessonKey, video = n
         <nav id="learn-side" aria-label="Chapters" className={drawer ? 'block pb-4' : 'hidden md:block'}>{side}</nav>
       </aside>
       <article className="min-w-0">
+        {/* A free course is open signed out; nothing is saved until she signs in (Sharath, 2026-12-07). */}
+        {ready && !signedIn && <p className="learn-prose mb-3 text-etyme-muted" role="status" data-not-saved="">{NOT_SAVED.line} <a className="underline font-semibold" href={lessonSignInHref(tenant, href(lessonKey))}>{NOT_SAVED.link}</a></p>}
+        {offer !== null && (
+          <div className="learn-prose mb-3" role="status" data-keep-offer="">
+            <p>Keep the {offer} {offer === 1 ? 'lesson' : 'lessons'} you just did?</p>
+            <p className="flex gap-3"><button type="button" className="underline font-semibold" onClick={keep} data-keep-yes="">Keep them</button><button type="button" className="underline" onClick={drop} data-keep-no="">No, thanks</button></p>
+          </div>
+        )}
         {kept !== null && <p className="learn-ok learn-prose mb-3" role="status" data-kept="">We kept {kept} {kept === 1 ? 'lesson' : 'lessons'} you finished before you signed in. They are on your record now.</p>}
         {cur && step?.kind === 'lesson' && <Lesson key={cur.l.key} video={video} lesson={cur.l} label={positionOf(track, step)} Nav={Nav} onMove={(part) => onMove(cur.l.key, part)} done={lessonDone(progress, cur.l.key)} parts={partsOf(progress, cur.l.key)} moment={moment} workbook={track.key === 'founder' ? '/dashboard/founder' : null} />}
         {step && step.kind !== 'lesson' && <StepPage step={step} track={track} progress={progress} complete={complete} href={href} Nav={Nav} tenant={tenant} firm={firm} signedIn={signedIn} passed={passed} submissions={submissions} />}
@@ -201,6 +213,8 @@ function StepPage({ step, track, progress, complete, href, Nav, tenant, firm, si
         <p className="learn-prose" data-project="builds">{b.builds}</p>
         <h2 className="text-lg font-semibold mt-6 mb-2">Steps</h2>
         <p className="learn-prose mb-2" data-project="honest">{signedIn ? PROJECT_HONEST.signedIn : PROJECT_HONEST.visitor}</p>
+        {/* Signed out, the steps still show; submitting needs sign-in (Sharath, 2026-12-07), and the link returns here. */}
+        {!signedIn && <p className="learn-prose" data-project="sign-in"><a className="underline font-semibold" href={lessonSignInHref(tenant, href(step.key))}>Sign in to submit your project</a></p>}
         {submissions.loaded || !signedIn
           ? <ProjectForm key={submissions.of(lv.project.key)?.status ?? 'none'} tenant={tenant} track={track} level={lv} done={progress.done} sub={submissions.of(lv.project.key)} onSaved={submissions.reload} />
           : <p className="text-etyme-muted">Loading your project…</p>}

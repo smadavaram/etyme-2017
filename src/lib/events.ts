@@ -113,6 +113,11 @@ export const EVENT_TYPES = [
   'billing.charge_paid',
   'billing.charge_type_switched',
 
+  // A signed-in person's yes to move into LearnAI on her Etyme record (2026-12-07)
+  'learnai.consent_given',
+  // A signed-in learner's lesson, part or project tick saved on her record (2026-12-07)
+  'learn.progress_saved',
+
   // A person's own yes to updates (record 117)
   'person.updates_yes_given',
   'person.updates_yes_revoked',

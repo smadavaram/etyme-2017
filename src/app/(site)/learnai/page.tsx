@@ -8,7 +8,12 @@ import { learnTenant } from '@/lib/training/learn-read'
 import { OPENING_CARDS } from '@/lib/training/courses/opening'
 import { courseEntryHref } from '@/lib/plugin-host'
 import { appUrl } from '@/lib/app-url'
-import { LearnSection } from '@/lib/public-site/learn-section'
+import { LearnDirectory } from '@/lib/public-site/learn-directory-view'
+import { directoryCourses, lessonCount } from '@/lib/public-site/learn-directory'
+import { lessonSignInHref } from '@/lib/one-login'
+import { getSessionEmail } from '@/lib/api-context'
+import { prisma } from '@/lib/db'
+import { hasLearnConsent } from '@/lib/public-site/learnai-consent'
 import { DoorForm } from './door-form'
 import { topicOf } from '@/lib/public-site/tile-lessons'
 import s from './door.module.css'
@@ -16,10 +21,13 @@ import { LearnReviews } from '@/lib/public-site/learn-reviews'
 import { SiteHeader, SiteFooter } from '@/lib/public-site/frame'
 import { PublicSection } from '@/lib/public-site/public-section'
 import { FOUNDER_COURSE, SECTIONS, SECTION_TITLE } from '@/lib/training/founder-workbook'
+import { FOUNDER_TRACK } from '@/lib/training/courses/founder'
+
+const FOUNDER_LESSON_COUNT = lessonCount(FOUNDER_TRACK)
 
 export const metadata: Metadata = {
-  title: 'AI from Zero in 3 Hours. Free.',
-  description: 'A free course that starts from zero. Tell us who you are and start where it fits you.',
+  title: 'Learn AI courses',
+  description: 'Free courses: workbook lessons, projects a person grades, a completion on your record.',
 }
 
 /** The course site's switch is read on every visit, so the Owner's yes opens the door at once. */
@@ -43,14 +51,27 @@ async function courseEntry(): Promise<{ base: string; live: string[] } | null> {
 export default async function FreeTrainingDoor({ searchParams }: { searchParams?: Record<string, string | string[] | undefined> }) {
   const entry = await courseEntry()
   const topic = topicOf(searchParams?.topic)
+  const email = await getSessionEmail().catch(() => null)
+  const signedIn = !!email
+  // A signed-in Etyme user is asked once, on a card, to continue into LearnAI on her own record; never a second sign-in (decision 137).
+  const person = email ? await prisma.person.findFirst({ where: { primaryEmail: email }, select: { id: true, name: true, primaryEmail: true } }).catch(() => null) : null
+  const me = person ? { name: person.name, email: person.primaryEmail, consented: await hasLearnConsent(person.id).catch(() => false) } : null
+  const courses = directoryCourses(course(), FOUNDER_TRACK)
+  // Every start link: straight in for a signed-in learner, else sign-in first and back to the course.
+  const startHref: Record<string, string> = {}
+  for (const c of courses) {
+    for (const p of c.paths.length ? c.paths : [{ key: c.key, startPath: c.startPath }]) {
+      startHref[p.key] = signedIn ? p.startPath : lessonSignInHref(COURSE_TENANT_SLUG, p.startPath)
+    }
+  }
   return (
     <div className="min-h-screen bg-etyme-canvas">
       {/* On the one public grid (Item 0, 2026-12-03): the shared header and footer, and every band a public section. */}
       <SiteHeader />
       <main className={s.page}>
         <PublicSection id="course" tone="canvas" bare>
-          {/* The offer line slot: OFFER_LINE, held for the owner's exact words. */}
-          <LearnSection onGrid offerLine={OFFER_LINE} headingLevel="h1" cta={{ label: 'Choose what you are', href: WHAT_ARE_YOU_HREF }} />
+          {/* The course directory (Sharath, 2026-12-07), in the approved prototype's layout; real courses only. The offer line keeps the owner's exact words. */}
+          <LearnDirectory courses={courses} startHref={startHref} signedIn={signedIn} offerLine={OFFER_LINE} me={me} />
         </PublicSection>
         <PublicSection id="syllabus" tone="surface">
           <Syllabus entry={entry} />
@@ -124,6 +145,7 @@ function Syllabus({ entry }: { entry: { base: string; live: string[] } | null })
         </summary>
         <p className={s.p}>{FOUNDER_COURSE.line}</p>
         <ol className={s.list}>{SECTIONS.map((k) => <li key={k}>{SECTION_TITLE[k]}</li>)}</ol>
+        {entry && <p className={s.p}><a className={s.link} href={`${entry.base.replace(/\/$/, '')}/founder`}>See the {FOUNDER_LESSON_COUNT} lessons</a></p>}
         <p className={s.p}><a className={s.link} href="/login?next=/dashboard/founder">Sign in to start the workbook</a></p>
       </details>
       {/* A pointer to the email form links straight to it (tester P-002): the form sits under "What are you?". */}
