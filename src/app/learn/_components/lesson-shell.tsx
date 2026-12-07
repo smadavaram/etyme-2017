@@ -16,6 +16,8 @@ import { stepsOf, recapOf, termsBuiltIn, exampleView, recapKey, type Step } from
 import { VISUALS } from '@/lib/training/courses/visuals'
 import { HIGHER_LEVELS_HEADING, HIGHER_GOOD_AT } from '@/lib/training/courses/outcomes'
 import { Flowchart } from './flowchart'
+import { StartHere } from './start-here'
+import { START_HERE, AI_TIMELINE } from '@/lib/training/courses/start-here'
 import { sidebarOf, choiceState, CHOICE_MARK, RUN_LABEL, TRY_IT_WAITING, TRY_CHECKS, drawingLines, lookOf, chapterDone, finishesChapter, chapterDoneSays, projectBrief, chapterLabel, lessonNumber, PROJECT_HONEST, type RunState } from '@/lib/training/courses/lesson-ui'
 import type { LearnProgress } from '@/lib/training/learn-progress'
 
@@ -77,7 +79,7 @@ export function LessonShell({ tenant, firm, version, track, lessonKey, video = n
       </aside>
       <article className="min-w-0">
         {kept !== null && <p className="learn-ok learn-prose mb-3" role="status" data-kept="">We kept {kept} {kept === 1 ? 'lesson' : 'lessons'} you finished before you signed in. They are on your record now.</p>}
-        {cur && step?.kind === 'lesson' && <Lesson key={cur.l.key} video={video} lesson={cur.l} label={positionOf(track, step)} Nav={Nav} onMove={(part) => onMove(cur.l.key, part)} done={lessonDone(progress, cur.l.key)} parts={partsOf(progress, cur.l.key)} moment={moment} bar={barOf(track, step, progress, prev && href(prev), next && href(next))} />}
+        {cur && step?.kind === 'lesson' && <Lesson key={cur.l.key} video={video} lesson={cur.l} label={positionOf(track, step)} Nav={Nav} onMove={(part) => onMove(cur.l.key, part)} done={lessonDone(progress, cur.l.key)} parts={partsOf(progress, cur.l.key)} moment={moment} bar={barOf(track, step, progress, prev && href(prev), next && href(next))} start={cur.l.key === keys[0] ? <StartHere view={START_HERE[track.key]} projects={track.levels.map((lv) => ({ level: lv.title, title: lv.project.title }))} timeline={AI_TIMELINE} /> : null} />}
         {step && step.kind !== 'lesson' && <StepPage step={step} track={track} progress={progress} complete={complete} href={href} Nav={Nav} tenant={tenant} firm={firm} signedIn={signedIn} passed={passed} submissions={submissions} />}
       </article>
     </div>
@@ -102,7 +104,7 @@ function LessonBar({ bar, done }: { bar: LessonBarView; done: boolean }) {
 
 const TICK = <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.4" /></svg>
 
-function Lesson({ lesson: l, label, Nav, onMove, done, parts, video, moment, bar }: { video: LessonVideoView | null; lesson: Track['levels'][0]['chapters'][0]['lessons'][0]; label: string; Nav: (p: { pos: string }) => JSX.Element; onMove: (part: LessonPart | 'mark') => void; done: boolean; parts: LessonPart[]; moment: { says: string; recap: string } | null; bar: LessonBarView }) {
+function Lesson({ lesson: l, label, Nav, onMove, done, parts, video, moment, bar, start }: { start: JSX.Element | null; video: LessonVideoView | null; lesson: Track['levels'][0]['chapters'][0]['lessons'][0]; label: string; Nav: (p: { pos: string }) => JSX.Element; onMove: (part: LessonPart | 'mark') => void; done: boolean; parts: LessonPart[]; moment: { says: string; recap: string } | null; bar: LessonBarView }) {
   const [input, setInput] = useState(l.tryIt.starter)
   const [result, setResult] = useState<TryResult | null>(null)
   const [picked, setPicked] = useState<number | null>(null)
@@ -112,6 +114,7 @@ function Lesson({ lesson: l, label, Nav, onMove, done, parts, video, moment, bar
   const answered = done || parts.includes('exercise')
   return (
     <div>
+      {start}
       <p className="text-sm text-etyme-muted">{label}</p>
       <Nav pos="top" />
       <h1 className="text-2xl mb-2 font-serif">{l.title}</h1>
