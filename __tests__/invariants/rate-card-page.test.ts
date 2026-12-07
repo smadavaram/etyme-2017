@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { PRICING as P } from '@/lib/money/pricing-flow'
-import { AFFILIATE_TERMS, PAYOUT_MINIMUM_CENTS } from '@/lib/money/affiliate-commission'
+import { PUBLIC_WORDS_PENDING as P } from '@/lib/money/pricing-flow'
+import { PAYOUT_MINIMUM_CENTS } from '@/lib/money/affiliate-commission'
 import { COMPANY_PAGES, PRICING, copyOfCompanyPage } from '@/lib/public-site/company'
 import { dollars } from '@/lib/public-site/pricing-words'
 import { PRICE, PLANS, homeBodyLines } from '@/lib/public-site/home-page-words'
@@ -47,9 +47,9 @@ describe('The rate card page (decision 169)', () => {
     expect(text()).toContain('No card is kept on file.')
   })
 
-  it('the affiliate terms are the money module’s: 40% for 12 paid months, then 20%, paid out from $50', () => {
-    expect(text()).toContain(`${AFFILIATE_TERMS.firstYearBp / 100}% for ${AFFILIATE_TERMS.firstYearMonths} paid months`)
-    expect(text()).toContain(`${AFFILIATE_TERMS.afterBp / 100}% after that`)
+  it('the affiliate terms on the page stay as published until Sharath approves the decision 175 words: 40% for 12 paid months, then 20%, paid out from $50', () => {
+    expect(text()).toContain(`${P.partnerFirstBp / 100}% for ${P.partnerFirstMonths} paid months`)
+    expect(text()).toContain(`${P.partnerAfterBp / 100}% after that`)
     expect(text()).toContain('Paid out from $50')
   })
 
