@@ -1086,6 +1086,8 @@ model Company {
   /// The tenant's site settings (records 111, 79). The template is a layout, never a look; branding is the next four fields.
   /// New tenants start on STATIC (record 164); a stored value is kept as stored.
   siteTemplate               SiteTemplate             @default(STATIC)
+  /// Decision 179: the skin (a look over any template: type scale, spacing, surfaces). Null is the template's default skin.
+  siteSkin                   String?
   /// A reference to the logo: an https address or a stored file's id, as the Owner gave it. Null is the neutral default.
   siteLogoRef                String?
   /// Branding colors as #RRGGBB. Null is the neutral default.
@@ -12365,6 +12367,10 @@ enum SiteTemplate {
   TIMELINE_FEED
   MARKETPLACE
   JOB_BOARD
+  /// Decision 179: the rebuilt templates. Every stored value above still reads, mapped to its nearest new template.
+  LAUNCH
+  ESTABLISHED
+  COMMUNITY
 }
 
 enum ProposalState {
