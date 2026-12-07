@@ -77,84 +77,119 @@ export function LessonShell({ tenant, firm, version, track, lessonKey, video = n
       </aside>
       <article className="min-w-0">
         {kept !== null && <p className="learn-ok learn-prose mb-3" role="status" data-kept="">We kept {kept} {kept === 1 ? 'lesson' : 'lessons'} you finished before you signed in. They are on your record now.</p>}
-        {cur && step?.kind === 'lesson' && <Lesson key={cur.l.key} video={video} lesson={cur.l} label={positionOf(track, step)} Nav={Nav} onMove={(part) => onMove(cur.l.key, part)} done={lessonDone(progress, cur.l.key)} parts={partsOf(progress, cur.l.key)} moment={moment} />}
+        {cur && step?.kind === 'lesson' && <Lesson key={cur.l.key} video={video} lesson={cur.l} label={positionOf(track, step)} Nav={Nav} onMove={(part) => onMove(cur.l.key, part)} done={lessonDone(progress, cur.l.key)} parts={partsOf(progress, cur.l.key)} moment={moment} bar={barOf(track, step, progress, prev && href(prev), next && href(next))} />}
         {step && step.kind !== 'lesson' && <StepPage step={step} track={track} progress={progress} complete={complete} href={href} Nav={Nav} tenant={tenant} firm={firm} signedIn={signedIn} passed={passed} submissions={submissions} />}
       </article>
     </div>
   )
 }
 
-function Lesson({ lesson: l, label, Nav, onMove, done, parts, video, moment }: { video: LessonVideoView | null; lesson: Track['levels'][0]['chapters'][0]['lessons'][0]; label: string; Nav: (p: { pos: string }) => JSX.Element; onMove: (part: LessonPart | 'mark') => void; done: boolean; parts: LessonPart[]; moment: { says: string; recap: string } | null }) {
+/** The bar at the foot of a lesson (Sharath, 2026-12-07): Previous, the chapter's lessons as dots, and Next, which turns to the filled button once the lesson is done. */
+type LessonBarView = { prev: string | null; next: string | null; dots: boolean[]; at: number; where: string }
+
+function LessonBar({ bar, done }: { bar: LessonBarView; done: boolean }) {
+  return (
+    <nav className="learn-lessonbar" aria-label="Lessons" data-lesson-bar="">
+      {bar.prev ? <a href={bar.prev} aria-label="Previous lesson"><span aria-hidden="true">←</span> <span className="learn-bar-word">Previous</span></a> : <span />}
+      <div className="learn-lessonbar-mid">
+        <div className="learn-dots" aria-hidden="true">{bar.dots.map((d, n) => <i key={n} className={n === bar.at ? 'is-here' : d ? 'is-done' : ''} />)}</div>
+        <small>{bar.where}</small>
+      </div>
+      {bar.next ? <a href={bar.next} aria-label="Next lesson" className={`learn-next${done ? ' is-go' : ''}`}><span className="learn-bar-word">{done ? 'Next lesson' : 'Next'}</span> <span aria-hidden="true">→</span></a> : <span />}
+    </nav>
+  )
+}
+
+const TICK = <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.4" /></svg>
+
+function Lesson({ lesson: l, label, Nav, onMove, done, parts, video, moment, bar }: { video: LessonVideoView | null; lesson: Track['levels'][0]['chapters'][0]['lessons'][0]; label: string; Nav: (p: { pos: string }) => JSX.Element; onMove: (part: LessonPart | 'mark') => void; done: boolean; parts: LessonPart[]; moment: { says: string; recap: string } | null; bar: LessonBarView }) {
   const [input, setInput] = useState(l.tryIt.starter)
   const [result, setResult] = useState<TryResult | null>(null)
   const [picked, setPicked] = useState<number | null>(null)
   const [run, setRun] = useState<RunState>('idle')
   const ex = picked == null ? null : checkExercise(l, picked)
+  const tried = done || parts.includes('try')
+  const answered = done || parts.includes('exercise')
   return (
     <div>
       <p className="text-sm text-etyme-muted">{label}</p>
       <Nav pos="top" />
       <h1 className="text-2xl mb-2 font-serif">{l.title}</h1>
+      {l.introduces.length > 0 && <p className="learn-chips" data-new-words="">{l.introduces.map((w) => <span key={w} className="learn-chip">New word: {w}</span>)}</p>}
       {VISUALS[l.key] && <Flowchart chart={VISUALS[l.key]} />}
+      <h2 className="learn-h2"><span className="learn-num" aria-hidden="true">1</span>Read</h2>
       <p className="learn-prose mt-3">{l.intro}</p>
       <VideoSlot video={video} />
-      <h2 className="text-lg font-semibold mt-6 mb-2">Example</h2>
+      <h2 className="learn-h2"><span className="learn-num" aria-hidden="true">2</span>Example</h2>
       <Example example={l.example} />
-      <h2 className="text-lg font-semibold mt-6 mb-2">Try it yourself</h2>
-      <div className="learn-try">
-        <p className="mb-2">{l.tryIt.prompt}</p>
-        <textarea aria-label="Your text" value={input} onChange={(e) => { setInput(e.target.value); if (run === 'done') setRun('idle') }} />
-        <button type="button" className="learn-run mt-2" data-run={run} aria-busy={run === 'busy'} disabled={run === 'busy'}
-          onClick={() => { setRun('busy'); setResult(null); window.setTimeout(() => { const r = evaluateTryIt(l, input); setResult(r); setRun('done'); if (r.passed && !done) onMove('try') }, 250) }}>
-          <span aria-hidden="true">{RUN_LABEL[run].icon}</span> {RUN_LABEL[run].word}
-        </button>
-        <div className="learn-out mt-3" aria-live="polite" data-has-result={result ? 'yes' : 'no'}>
-          {result ? (
-            <div className="learn-fade">
-              <p className="font-semibold">{result.output}</p>
-              <p className="mt-2 text-sm text-etyme-muted">{TRY_CHECKS}</p>
-              <ul className="mt-1 space-y-1">{result.lines.map((ln) => <li key={ln.text} className={ln.ok ? 'learn-ok' : 'learn-no'}><span aria-hidden="true">{ln.ok ? '✓ ' : '✗ '}</span><span className="sr-only">{ln.ok ? 'Done: ' : 'Missing: '}</span>{ln.text}{ln.mine && <span className="block text-etyme-ink" data-mine>{ln.mine}</span>}</li>)}</ul>
+      <section className="learn-turn" aria-labelledby={`turn-${l.key}`} data-your-turn="">
+        <div className="learn-turn-head"><h2 id={`turn-${l.key}`}>Your turn</h2><span data-turn-count="">{(tried ? 1 : 0) + (answered ? 1 : 0)} of 2 done</span></div>
+        <div className="learn-task" data-task-done={tried ? 'yes' : 'no'}>
+          <span className="learn-tick">{tried && TICK}</span>
+          <div className="min-w-0">
+            <h3 className="font-semibold mb-1">Try it yourself</h3>
+            <div className="learn-try">
+              <p className="mb-2">{l.tryIt.prompt}</p>
+              <textarea aria-label="Your text" value={input} onChange={(e) => { setInput(e.target.value); if (run === 'done') setRun('idle') }} />
+              <button type="button" className="learn-run mt-2" data-run={run} aria-busy={run === 'busy'} disabled={run === 'busy'}
+                onClick={() => { setRun('busy'); setResult(null); window.setTimeout(() => { const r = evaluateTryIt(l, input); setResult(r); setRun('done'); if (r.passed && !done) onMove('try') }, 250) }}>
+                <span aria-hidden="true">{RUN_LABEL[run].icon}</span> {RUN_LABEL[run].word}
+              </button>
+              <div className="learn-out mt-3" aria-live="polite" data-has-result={result ? 'yes' : 'no'}>
+                {result ? (
+                  <div className="learn-fade">
+                    <p className={`font-semibold ${result.passed ? 'learn-said-yes' : 'learn-said-no'}`}>{result.output}</p>
+                    <p className="mt-2 text-sm text-etyme-muted">{TRY_CHECKS}</p>
+                    <ul className="mt-1 space-y-1">{result.lines.map((ln) => <li key={ln.text} className={ln.ok ? 'learn-ok' : 'learn-no'}><span aria-hidden="true">{ln.ok ? '✓ ' : '✗ '}</span><span className="sr-only">{ln.ok ? 'Done: ' : 'Missing: '}</span>{ln.text}{ln.mine && <span className="block text-etyme-ink" data-mine>{ln.mine}</span>}</li>)}</ul>
+                  </div>
+                ) : <p className="text-etyme-muted">{run === 'busy' ? 'Checking your text.' : TRY_IT_WAITING}</p>}
+              </div>
             </div>
-          ) : <p className="text-etyme-muted">{run === 'busy' ? 'Checking your text.' : TRY_IT_WAITING}</p>}
+          </div>
         </div>
-      </div>
-      <h2 className="text-lg font-semibold mt-6 mb-2">Exercise</h2>
-      <p id={`q-${l.key}`}>{l.exercise.question}</p>
-      <div role="group" aria-labelledby={`q-${l.key}`}>
-        {l.exercise.choices.map((c, n) => {
-          const st = choiceState(picked, n, ex ? ex.right : null)
-          return (
-            <button type="button" key={c} className="learn-choice" data-state={st} aria-pressed={picked === n}
-              onClick={() => { setPicked(n); if (checkExercise(l, n).right && !done) onMove('exercise') }}>
-              <span aria-hidden="true" className="learn-choice-icon">{CHOICE_MARK[st].icon}</span>
-              <span>{c}</span>
-              {st !== 'idle' && <span className="sr-only"> ({CHOICE_MARK[st].word})</span>}
-            </button>
-          )
-        })}
-      </div>
-      <div className="mt-3 min-h-[44px]" aria-live="polite">
-        {ex && <p className={`learn-fade ${ex.right ? 'learn-ok' : 'learn-no'}`}><span aria-hidden="true">{ex.right ? '✓ ' : '✗ '}</span>{ex.says}</p>}
-      </div>
-      <div className="learn-done-rule mt-4" data-lesson-done={done ? 'yes' : 'no'}>
-        {done
-          ? <p className="learn-ok"><span aria-hidden="true">✓ </span>Lesson done.</p>
-          : <>
-              <p className="text-etyme-muted">{DONE_RULE}</p>
-              <ul className="mt-1 tabular-nums">
-                <li data-part="try">{parts.includes('try') ? '✓' : '○'} Try it yourself: {parts.includes('try') ? 'passed' : 'not passed yet'}</li>
-                <li data-part="exercise">{parts.includes('exercise') ? '✓' : '○'} Exercise: {parts.includes('exercise') ? 'answered right' : 'not answered right yet'}</li>
-              </ul>
-              <button type="button" className="underline mt-1" data-mark-done onClick={() => onMove('mark')}>Mark this lesson done</button>
-            </>}
-      </div>
+        <div className="learn-task" data-task-done={answered ? 'yes' : 'no'}>
+          <span className="learn-tick">{answered && TICK}</span>
+          <div className="min-w-0">
+            <h3 className="font-semibold mb-1">Exercise</h3>
+            <p id={`q-${l.key}`}>{l.exercise.question}</p>
+            <div role="group" aria-labelledby={`q-${l.key}`}>
+              {l.exercise.choices.map((c, n) => {
+                const st = choiceState(picked, n, ex ? ex.right : null)
+                return (
+                  <button type="button" key={c} className="learn-choice" data-state={st} aria-pressed={picked === n}
+                    onClick={() => { setPicked(n); if (checkExercise(l, n).right && !done) onMove('exercise') }}>
+                    <span aria-hidden="true" className="learn-choice-icon">{CHOICE_MARK[st].icon}</span>
+                    <span>{c}</span>
+                    {st !== 'idle' && <span className="sr-only"> ({CHOICE_MARK[st].word})</span>}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="mt-3 min-h-[44px]" aria-live="polite">
+              {ex && <p className={`learn-fade ${ex.right ? 'learn-ok' : 'learn-no'}`}><span aria-hidden="true">{ex.right ? '✓ ' : '✗ '}</span>{ex.says}</p>}
+            </div>
+          </div>
+        </div>
+        <div className="learn-done-rule" data-lesson-done={done ? 'yes' : 'no'}>
+          {done
+            ? <p className="learn-ok"><span aria-hidden="true">✓ </span>Lesson done.</p>
+            : <>
+                <p className="text-etyme-muted">{DONE_RULE}</p>
+                <ul className="mt-1 tabular-nums">
+                  <li data-part="try">{parts.includes('try') ? '✓' : '○'} Try it yourself: {parts.includes('try') ? 'passed' : 'not passed yet'}</li>
+                  <li data-part="exercise">{parts.includes('exercise') ? '✓' : '○'} Exercise: {parts.includes('exercise') ? 'answered right' : 'not answered right yet'}</li>
+                </ul>
+                <button type="button" className="underline mt-1" data-mark-done onClick={() => onMove('mark')}>Mark this lesson done</button>
+              </>}
+        </div>
+      </section>
       {moment && (
         <div className="learn-moment learn-fade" role="status" data-chapter-done="">
           <span aria-hidden="true" className="learn-moment-mark">✓</span>
           <div><p className="font-semibold">{moment.says}</p><p className="mt-1"><a className="underline" href={moment.recap}>Read the chapter recap</a></p></div>
         </div>
       )}
-      <Nav pos="bottom" />
+      <LessonBar bar={bar} done={done} />
     </div>
   )
 }
@@ -249,6 +284,14 @@ function StepPage({ step, track, progress, complete, href, Nav, tenant, firm, si
       {complete && <JoinPanel tenant={tenant} firm={firm} signedIn={signedIn} />}
     </div>
   )
+}
+
+/** The lesson bar's facts (Sharath, 2026-12-07): the chapter's lessons as done or not, where this one sits, and the short place line. */
+export function barOf(track: Track, step: Extract<Step, { kind: 'lesson' }>, progress: LearnProgress, prev: string | null, next: string | null): LessonBarView {
+  const chapters = track.levels.flatMap((lv) => lv.chapters)
+  const n = lessonNumber(step.chapter, step.lesson.key)
+  const where = `Chapter ${chapters.indexOf(step.chapter) + 1} · ${n ? `Lesson ${n.n} of ${n.of}` : 'Bridge'}`
+  return { prev, next, dots: step.chapter.lessons.map((x) => lessonDone(progress, x.key)), at: step.chapter.lessons.findIndex((x) => x.key === step.lesson.key), where }
 }
 
 /** Where a lesson sits: "Simple · Chapter 3 of 9 · Lesson 6 of 7 · <chapter>". */

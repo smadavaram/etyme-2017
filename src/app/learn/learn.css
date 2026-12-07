@@ -108,3 +108,42 @@
 
 /* A locked project step (P-006): a small badge naming the chapter to finish, never a paragraph. */
 .learn-badge { display: inline-block; margin-left: .4rem; padding: 0 .45rem; border: 1px solid #E3DFD5; border-radius: 999px; background: #E7E4DA; font-size: .8rem; white-space: nowrap; }
+
+/* The lesson flow (Sharath, 2026-12-07: "the whole course need to flow like this"): numbered sections, new words as chips,
+   bold outlined boxes with a flat ink shadow, a "Your turn" panel whose tasks tick green, and a bar that shows where you are.
+   Fills take the firm's own accent where it has one. */
+.learn-h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; margin: 28px 0 10px; }
+.learn-num { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; background: var(--ink); color: var(--raised); font-size: 14px; font-weight: 800; }
+.learn-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.learn-chip { display: inline-flex; align-items: center; border: 1.5px solid var(--violet); background: var(--violet-wash); color: var(--violet-p); border-radius: 99px; padding: 2px 12px; font-size: 14px; font-weight: 700; }
+.learn-flow, .learn-example { border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); border-radius: var(--r-lg); }
+.learn-example { background: #FFFDF6; }
+.learn-turn { margin-top: 32px; background: var(--raised); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; }
+.learn-turn-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; background: var(--learn-accent, var(--violet)); color: var(--raised); }
+.learn-turn-head h2 { margin: 0; font-size: 18px; font-weight: 800; }
+.learn-turn-head span { background: var(--raised); color: var(--ink); border-radius: 99px; padding: 2px 10px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.learn-task { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 16px; border-bottom: 1.5px solid var(--rule); }
+.learn-tick { width: 26px; height: 26px; margin-top: 2px; border: 2px solid var(--ink); border-radius: 6px; background: var(--raised); color: var(--raised); display: grid; place-items: center; }
+.learn-tick svg { width: 16px; height: 16px; }
+.learn-task[data-task-done="yes"] .learn-tick { background: var(--green-p); border-color: var(--green-p); }
+.learn-turn .learn-try { border: 0; padding: 0; background: transparent; }
+.learn-try textarea { border: 2px solid var(--ink); }
+.learn-run { background: var(--learn-accent, var(--violet)); color: var(--raised); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); font-weight: 800; }
+.learn-run:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.learn-said-no { color: var(--danger); }
+.learn-said-yes { color: var(--green-p); }
+.learn-turn .learn-choice { border: 2px solid var(--ink); background: var(--surface); }
+.learn-turn .learn-done-rule { padding: 12px 16px 16px; font-size: 15px; }
+.learn-lessonbar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 12px; margin-top: 24px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--raised); border: 2px solid var(--ink); border-radius: var(--r-lg); }
+.learn-lessonbar a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.learn-lessonbar-mid { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.learn-lessonbar-mid small { font-size: 12px; color: var(--muted); }
+.learn-dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.learn-dots i { width: 12px; height: 12px; border-radius: 99px; border: 2px solid var(--ink); background: var(--raised); }
+.learn-dots i.is-done { background: var(--green-p); border-color: var(--green-p); }
+.learn-dots i.is-here { width: 28px; background: var(--learn-accent, var(--violet)); border-color: var(--learn-accent, var(--violet)); }
+.learn-next { border: 2px solid var(--ink); border-radius: var(--r); padding: 0 14px; }
+.learn-next.is-go { background: var(--learn-accent, var(--violet)); color: var(--raised) !important; box-shadow: 3px 3px 0 var(--ink); }
+@media (max-width: 560px) { .learn-bar-word { display: none; } }
+[data-look="friendly"] .learn-turn, [data-look="friendly"] .learn-lessonbar { border-radius: 22px; }
+@media (prefers-reduced-motion: reduce) { .learn-run:active { transform: none; } }
