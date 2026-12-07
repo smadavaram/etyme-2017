@@ -8,6 +8,7 @@
 
 | In flight | Where | Gate |
 |---|---|---|
+| Completion timeline (checked) | docs/plans/completion-timeline-2026-12-07.md | 0 of the completion list retested; 23 built and waiting for retest; about 39 weekends open. Proposes a retest-only weekend Dec 12–13 and money integrity first; new work waits unless Pax rules an exception. For Pax |
 | Layer 9: ERP/accounting integration (Pax, 2026-12-07) | booked, starts after the billing module finishes | Unified accounting service first (docs/integrations/erp-accounting-top20-2026-12-07.md); branch only; report when staged |
 | Template rebuild (179): NOT done | branch only, no deploy word | Open: Pax visual pass; skin picker in Settings missing; scenarios ran on test data, not the seeded world; Tapin lanes not confirmed on its record |
 | Batch cut-learn2 (LearnAI directory + free lessons, founder course, tenant-address fix + live at creation) | cut a3a7e42c8, release check green | Pax's deploy word |
