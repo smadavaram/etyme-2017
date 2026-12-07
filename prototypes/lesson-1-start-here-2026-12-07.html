@@ -1,0 +1,184 @@
+<title>Meet Maple Mart</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: the first page a learner opens, before any lesson
+   IDEA one picture of the shop every lesson happens in, then the one job the course follows, then lesson 1 as approved
+   PICTURE how Maple Mart runs: suppliers -> the shop -> customers, goods one way and money the other; then the Monday order in four steps
+   COLOUR the approved lesson look: canvas, ink borders and hard shadows, violet for action, green for money and done
+   TYPE serif title + Inter heavy labels + Plex Mono for paper
+   LAYOUT laptop: three boxes in a row; phone: the same boxes stacked, arrows turned down
+   Every fact on this page is already in the course text (it-upgrade-simple, -medium, -complex). Nothing invented. */
+:root{color-scheme:light;--canvas:#F0EEE6;--surface:#FBFAF7;--raised:#FFFFFF;--sunk:#E7E4DA;--ink:#1F1E1D;--muted:#6B6862;--rule:#E3DFD5;--violet:#5228FF;--violet-t:#4421D6;--wash:#EDE9FF;--att:#C0622E;--att-wash:#F8EDE6;--ok:#4F6F52;--ok-wash:#E9F2E9;--serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--hard:4px 4px 0 var(--ink)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.gut{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--ink);color:#fff;display:flex;align-items:center;gap:16px;min-height:56px;flex-wrap:wrap;padding-block:8px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logo i{font-style:normal;color:#00C800}
+.top .course{color:#CFCBC2;font-size:14px}
+main{max-width:1100px;margin:0 auto;padding-block:20px 48px}
+.crumb{font-size:14px;color:var(--muted);margin:0}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:var(--violet-t);margin:10px 0 4px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(28px,3.4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:4px 0 10px}
+.lead{font-size:18px;max-width:60ch;margin:0 0 18px}
+h2{font-size:18px;font-weight:800;margin:30px 0 12px;display:flex;align-items:center;gap:10px}
+.num{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;font-weight:800}
+p{margin:0 0 12px;max-width:68ch}
+
+/* Picture 1: how the shop runs */
+.pic{container-type:inline-size;background:var(--raised);border:2px solid var(--ink);border-radius:12px;box-shadow:var(--hard);padding:16px;margin:0 0 18px}
+.pic figcaption{font-weight:800;font-size:16px;margin-bottom:14px}
+.run{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1.35fr) 120px minmax(0,.9fr);align-items:center;gap:6px}
+.node{border:2px solid var(--ink);border-radius:10px;padding:12px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.node h3{margin:0;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.node h3 svg{width:22px;height:22px;flex:none}
+.node ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}
+.node li{display:flex;gap:8px;align-items:flex-start}
+.node li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-top:7px}
+.shop{background:#fff;box-shadow:var(--hard)}
+.shop .bits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bit{border:1.5px solid var(--ink);border-radius:8px;padding:6px 8px;font-size:13px;background:var(--surface);position:relative}
+.bit b{display:block;font-size:14px}
+.bit.paper{font-family:var(--mono);background:#FFFDF6;border-radius:3px}
+.pin{position:absolute;top:-11px;right:-6px;background:var(--violet);color:#fff;font:800 11px/1 Inter,sans-serif;padding:4px 7px;border-radius:999px;border:2px solid var(--ink);white-space:nowrap}
+.lanes{display:flex;flex-direction:column;justify-content:center;gap:14px}
+.lane{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;text-align:center;line-height:1.25}
+.lane svg{width:100%;max-width:104px;height:18px}
+.lane.goods{color:var(--ink)}
+.lane.money{color:var(--ok)}
+.key{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key svg{width:34px;height:12px}
+@container (max-width:720px){
+  .run{grid-template-columns:minmax(0,1fr)}
+  .lanes{flex-direction:row;justify-content:center;gap:22px;padding-block:4px}
+  .lane svg{width:52px;height:18px;max-width:none;transform:rotate(90deg);margin:16px 0}
+}
+
+/* Picture 2: the Monday order */
+.job{background:var(--raised);border:2px solid var(--ink);border-radius:12px;box-shadow:var(--hard);padding:16px;margin:0 0 18px;container-type:inline-size}
+.job figcaption{font-weight:800;font-size:16px;margin-bottom:4px}
+.job .sub{font-size:14px;color:var(--muted);margin:0 0 14px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;counter-reset:s}
+.steps li{position:relative;border:2px solid var(--ink);border-radius:10px;background:var(--surface);padding:10px 12px;font-size:15px;font-weight:600;counter-increment:s;display:flex;gap:10px;align-items:flex-start}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:800}
+.steps li:not(:last-child)::after{content:"";position:absolute;right:-22px;top:50%;width:16px;height:16px;transform:translateY(-50%);background:no-repeat center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8h10M8 3l5 5-5 5' fill='none' stroke='%231F1E1D' stroke-width='2.4'/%3E%3C/svg%3E")}
+.steps li.yes{background:var(--wash);border-color:var(--violet)}
+.steps li.yes::before{background:var(--violet)}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.who div{border-radius:10px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.who .now{background:var(--sunk)}
+.who .end{background:var(--ok-wash)}
+.who b{display:block;font-size:14px}
+@container (max-width:720px){
+  .steps{grid-template-columns:minmax(0,1fr);gap:22px}
+  .steps li:not(:last-child)::after{right:auto;left:20px;top:auto;bottom:-20px;transform:rotate(90deg)}
+  .who{grid-template-columns:minmax(0,1fr)}
+}
+
+/* The three levels as one road */
+.road{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.road li{border:2px solid var(--ink);border-radius:10px;padding:10px 12px;background:var(--raised);font-size:14px}
+.road li b{display:block;font-size:14px;color:var(--violet-t)}
+.road li.here{box-shadow:var(--hard)}
+@media(max-width:720px){.road{grid-template-columns:minmax(0,1fr)}}
+
+.divider{display:flex;align-items:center;gap:12px;margin:34px 0 6px;color:var(--muted);font-size:14px;font-weight:700}
+.divider::before,.divider::after{content:"";flex:1;border-top:2px solid var(--ink)}
+.chip{display:inline-flex;align-items:center;border:1.5px solid var(--violet);background:var(--wash);color:var(--violet-t);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;margin:0 0 6px}
+.paperex{font-family:var(--mono);background:#FFFDF6;border:2px solid var(--ink);border-radius:12px;box-shadow:var(--hard);padding:14px 16px;font-size:15px;white-space:pre-wrap;margin:0}
+.after{margin-top:22px;font-size:14px;color:var(--muted)}
+</style>
+
+<header class="top gut">
+  <span class="logo">et<i>y</i>me</span>
+  <span class="course">LearnAI · IT — Upgrade</span>
+</header>
+
+<main class="gut">
+  <p class="crumb">Simple · Chapter 1 of 9 · Before lesson 1</p>
+  <p class="eyebrow">Start here</p>
+  <h1>Meet Maple Mart</h1>
+  <p class="lead">Every lesson happens at one small grocery. Here is how it runs, and the one job you will hand to software, step by step.</p>
+
+  <figure class="pic" aria-labelledby="pic1">
+    <figcaption id="pic1">How Maple Mart runs</figcaption>
+    <div class="run">
+      <div class="node">
+        <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17V8h11v9M14 11h4l3 3v3h-7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="18" r="2" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18" r="2" fill="#fff" stroke="currentColor" stroke-width="2"/></svg>Suppliers</h3>
+        <ul><li>The dairy</li><li>The bakery, shut on Sundays</li></ul>
+      </div>
+
+      <div class="lanes" aria-hidden="true">
+        <div class="lane goods"><svg viewBox="0 0 104 18" preserveAspectRatio="none"><path d="M2 9h92M88 3l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>goods and a delivery note</div>
+        <div class="lane money"><svg viewBox="0 0 104 18" preserveAspectRatio="none"><path d="M102 9H10M16 3l-8 6 8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="6 4"/></svg>Milo pays the dairy</div>
+      </div>
+
+      <div class="node shop">
+        <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Maple Mart, a small grocery</h3>
+        <div class="bits">
+          <div class="bit"><b>Milo</b>the owner</div>
+          <div class="bit"><b>Sam</b>works there</div>
+          <div class="bit"><span class="pin">Lesson 1</span><b>The shelves</b>the milk shelf is half empty</div>
+          <div class="bit paper"><b>The stock sheet</b>what is on the shelves</div>
+          <div class="bit"><b>The till</b>a till note each day</div>
+          <div class="bit paper"><b>The delivery note</b>what came in</div>
+        </div>
+      </div>
+
+      <div class="lanes" aria-hidden="true">
+        <div class="lane goods"><svg viewBox="0 0 104 18" preserveAspectRatio="none"><path d="M2 9h92M88 3l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>groceries</div>
+        <div class="lane money"><svg viewBox="0 0 104 18" preserveAspectRatio="none"><path d="M102 9H10M16 3l-8 6 8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="6 4"/></svg>they pay at the till</div>
+      </div>
+
+      <div class="node">
+        <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Customers</h3>
+        <ul><li>Buy what is on the shelves</li></ul>
+      </div>
+    </div>
+    <p class="key" aria-hidden="true">
+      <span><svg viewBox="0 0 34 12"><path d="M1 6h28M24 1l6 5-6 5" fill="none" stroke="#1F1E1D" stroke-width="2.2"/></svg>goods</span>
+      <span><svg viewBox="0 0 34 12"><path d="M33 6H5M10 1L4 6l6 5" fill="none" stroke="#4F6F52" stroke-width="2.2" stroke-dasharray="5 3"/></svg>money</span>
+    </p>
+    <p class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">The dairy and the bakery bring goods and a delivery note to Maple Mart, and Milo pays the dairy. Customers buy groceries and pay at the till.</p>
+  </figure>
+
+  <figure class="job" aria-labelledby="pic2">
+    <figcaption id="pic2">The one job this course follows: the Monday order</figcaption>
+    <p class="sub">Every Monday the shelves are counted and a list of what to order is made.</p>
+    <ol class="steps">
+      <li>Check the stock</li>
+      <li>Write the order</li>
+      <li class="yes">Wait for Milo’s yes</li>
+      <li>Pay</li>
+    </ol>
+    <div class="who">
+      <div class="now"><span><b>In lesson 1</b>Milo does every step himself. A chat can only answer his questions.</span></div>
+      <div class="end"><span><b>By the end</b>An agent does the steps. It waits for Milo’s yes before it pays.</span></div>
+    </div>
+  </figure>
+
+  <h2>Three levels, three projects on the same job</h2>
+  <ol class="road">
+    <li class="here"><b>Simple: you start here</b>Plan one weekly job at Maple Mart</li>
+    <li><b>Medium</b>Wire Maple Mart’s reorder agent, from the tool to the gateway</li>
+    <li><b>Complex</b>Make Maple Mart’s order agent production-ready</li>
+  </ol>
+
+  <div class="divider">Lesson 1 of 6</div>
+  <h1 style="font-size:clamp(24px,3vw,34px)">A chat that only answers</h1>
+  <span class="chip">New word: chatbot</span>
+  <h2><span class="num" aria-hidden="true">1</span>Read</h2>
+  <p>Milo owns Maple Mart, a small grocery. One morning the milk shelf is half empty. He types into a chat on his laptop: “Milk is short today. What now?” A chatbot is a program that answers typed questions in a chat. It writes one answer, and then it stops. Calling the dairy is still Milo’s job.</p>
+  <h2><span class="num" aria-hidden="true">2</span>Example</h2>
+  <pre class="paperex">Milo at Maple Mart types
+  Milk is short today. What now?
+
+The chatbot answers
+  Call the dairy and ask for an early delivery.
+
+Then it stops. Milo makes the call.</pre>
+  <p class="after">Your turn and the lesson bar follow here, as in the lesson you approved.</p>
+</main>
