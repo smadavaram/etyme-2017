@@ -39,7 +39,7 @@ beforeAll(async () => {
 describe('a tenant address is always its own door (decision 174)', () => {
   it('a brand-new tenant created now has its site on its record and its address opens its own door, never the home page', async () => {
     const owner = await prisma.person.create({ data: { name: 'Nadia Okafor', primaryEmail: 'nadia@brightfield.example' } })
-    const made = await createCompany({ name: 'Brightfield Talent', kind: 'VENDOR', slug: 'brightfield-talent', domain: 'brightfield.example', byPersonId: owner.id, seatAsOwner: true })
+    const made = await createCompany({ name: 'Brightfield Talent', kind: 'VENDOR', slug: 'brightfield-talent', domain: 'brightfield.example', byPersonId: owner.id, seatAsOwner: true, claimDomain: true, startsSetup: true })
     const row = await prisma.company.findUniqueOrThrow({ where: { id: made.company.id }, select: { siteLiveAt: true, siteTemplate: true } })
     expect(row.siteLiveAt, 'the site is on the record the moment the tenant exists').not.toBeNull()
     expect(row.siteTemplate).toBe('STATIC')
@@ -59,7 +59,7 @@ describe('a tenant address is always its own door (decision 174)', () => {
 
   it('a firm another firm wrote down has no site, and its address says it is not set up rather than showing the home page', async () => {
     const lister = await prisma.person.create({ data: { name: 'Owen Hart', primaryEmail: 'owen@listing.example' } })
-    const shell = await createCompany({ name: 'Quillfield Labor', kind: 'VENDOR', slug: 'quillfield-labor', domain: null, byPersonId: lister.id, seatAsOwner: false })
+    const shell = await createCompany({ name: 'Quillfield Labor', kind: 'VENDOR', slug: 'quillfield-labor', domain: null, byPersonId: lister.id, seatAsOwner: false, claimDomain: false, startsSetup: false })
     const row = await prisma.company.findUniqueOrThrow({ where: { id: shell.company.id }, select: { siteLiveAt: true } })
     expect(row.siteLiveAt).toBeNull()
     expect(await rewrittenTo('quillfield-labor.etyme.com')).toBe('https://quillfield-labor.etyme.com/site/quillfield-labor')
