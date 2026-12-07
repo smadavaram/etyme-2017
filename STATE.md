@@ -11,10 +11,10 @@
 | Tenant pages: agency-first skins + AI edits on the firm's own key (164, 167) | branch only; docs/screens/agency-skins/ | Pax's visual pass, then deploy |
 | LearnAI step 1 (content fixes): done on branch | docs/screens/learnai-step1/ | Pax's review; 1-2-4 line from the tester |
 | LearnAI complete course (168) | LIVE 8b76679 | A signed-in read of the new table |
-| Pricing, the complete flow (169): seats, 2% + 2%, credits, pay by link, affiliates | branch only; docs/screens/pricing-169/ | The owner's payment key, a person's yes per charge type, Pax's visual pass |
+| Pricing, the adopted spec (175, superseding 169's terms): $19 seats, flow 3/1 owned and 2/2 originated, client fee 1% ($25 floor, $99 all-in cap, $199 minimum), credit packages 650/3,300/13,300, caps, partner tracks | branch only; prototype docs/screens/pricing-adopted/ | Full suite green, Pax's screenshot pass, Sharath's yes on the public words; the owner's payment key; blocked items in 175 |
 | Business course from one video (queued) | docs/learnai/video-sources.md | After AI from Zero is complete; needs the transcript |
 | Three doors (170): agency teams, vendor portal, resume portal | branch; docs/screens/three-doors/ | Pax's visual pass |
-| Founder course: engine, doors and the 22 lessons (171) | branch only | Pax visual pass; the 3/1 vs 2/2 flow split needs a ruling (169) |
+| Founder course: engine, doors and the 22 lessons (171) | branch only | Pax visual pass; the workbook's flow lines now follow 175 |
 | Tenant address fallback fix (174) | branch | Cut + release check, Pax deploy word, gate 5 |
 | /learnai course directory + free lessons signed out + Etyme consent card (168 amendment) | branch | release check on the cut, then Pax |
 | About page with the mission (165) | prototype: claude.ai/artifact/Npuxf5umAH4rkAeCSGgv3e | Sharath's yes, then build |

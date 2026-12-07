@@ -1465,8 +1465,14 @@ yearly fees are dropped; $20 per active contractor a month for a client,
 first site free; everything a customer pays stays within 1–2% of its
 contractor spend. Supplier rates still unpublished.
 
-**The complete flow (Sharath via Pax, 2026-12-06 → 169; supersedes 155's
-copy and 163):** seats $10 a month for admins and users after 60 free days;
+**The adopted spec (Pax and Sharath, 2026-12-07 → 175; supersedes 169's
+terms):** seats $19; flow 3% buyer / 1% seller on owned flow, 2% / 2% on
+originated; a client pays 1% of each active contractor's billed month ($25
+floor, $99 all-in cap, $199 minimum); AI in packages at about 3¢ a credit,
+drawn only on completed actions; daily and weekly caps; referral 30% → 10%.
+
+**The complete flow (Sharath via Pax, 2026-12-06 → 169; superseded by 175
+where they differ):** seats $10 a month for admins and users after 60 free days;
 consultants and workers are never seats and never charged; 2% to the buyer
 plus 2% to the seller on money through Etyme; prepaid credits ($20 minimum),
 a package, or BYOK, an empty balance stops and offers a top-up link; every
