@@ -13314,7 +13314,8 @@ model PlatformLedgerEntry {
 
 /// Decision 177: a closed month, locked with the report computed from the ledger at close.
 model MonthClose {
-  month            String   @id
+  id               String   @id @default(cuid())
+  month            String   @unique
   lockedAt         DateTime @default(now())
   lockedByPersonId String
   report           Json
