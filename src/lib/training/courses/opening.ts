@@ -17,6 +17,12 @@ export function routeFor(tenant: string, answer: string): string | null {
   return OPENING_CARDS.some((c) => c.track === answer) ? `/learn/${tenant}/${answer}` : null
 }
 
+/**
+ * Pure. The founder course (decision 171) is open on the learning pages, but it
+ * is not an answer to "What are you?" and never routed from the door.
+ */
+export const courseIsOpen = (key: string): boolean => trackIsOpen(key) || key === 'founder'
+
 /** Pure. A track is open to learners only when its card says live; content alone never opens it. */
 export function trackIsOpen(key: string): boolean {
   return OPENING_CARDS.some((c) => c.track === key && c.live)

@@ -77,14 +77,14 @@ export function LessonShell({ tenant, firm, version, track, lessonKey, video = n
       </aside>
       <article className="min-w-0">
         {kept !== null && <p className="learn-ok learn-prose mb-3" role="status" data-kept="">We kept {kept} {kept === 1 ? 'lesson' : 'lessons'} you finished before you signed in. They are on your record now.</p>}
-        {cur && step?.kind === 'lesson' && <Lesson key={cur.l.key} video={video} lesson={cur.l} label={positionOf(track, step)} Nav={Nav} onMove={(part) => onMove(cur.l.key, part)} done={lessonDone(progress, cur.l.key)} parts={partsOf(progress, cur.l.key)} moment={moment} />}
+        {cur && step?.kind === 'lesson' && <Lesson key={cur.l.key} video={video} lesson={cur.l} label={positionOf(track, step)} Nav={Nav} onMove={(part) => onMove(cur.l.key, part)} done={lessonDone(progress, cur.l.key)} parts={partsOf(progress, cur.l.key)} moment={moment} workbook={track.key === 'founder' ? '/dashboard/founder' : null} />}
         {step && step.kind !== 'lesson' && <StepPage step={step} track={track} progress={progress} complete={complete} href={href} Nav={Nav} tenant={tenant} firm={firm} signedIn={signedIn} passed={passed} submissions={submissions} />}
       </article>
     </div>
   )
 }
 
-function Lesson({ lesson: l, label, Nav, onMove, done, parts, video, moment }: { video: LessonVideoView | null; lesson: Track['levels'][0]['chapters'][0]['lessons'][0]; label: string; Nav: (p: { pos: string }) => JSX.Element; onMove: (part: LessonPart | 'mark') => void; done: boolean; parts: LessonPart[]; moment: { says: string; recap: string } | null }) {
+function Lesson({ lesson: l, label, Nav, onMove, done, parts, video, moment, workbook }: { workbook?: string | null; video: LessonVideoView | null; lesson: Track['levels'][0]['chapters'][0]['lessons'][0]; label: string; Nav: (p: { pos: string }) => JSX.Element; onMove: (part: LessonPart | 'mark') => void; done: boolean; parts: LessonPart[]; moment: { says: string; recap: string } | null }) {
   const [input, setInput] = useState(l.tryIt.starter)
   const [result, setResult] = useState<TryResult | null>(null)
   const [picked, setPicked] = useState<number | null>(null)
@@ -97,6 +97,7 @@ function Lesson({ lesson: l, label, Nav, onMove, done, parts, video, moment }: {
       <h1 className="text-2xl mb-2 font-serif">{l.title}</h1>
       {VISUALS[l.key] && <Flowchart chart={VISUALS[l.key]} />}
       <p className="learn-prose mt-3">{l.intro}</p>
+      {workbook && <p className="learn-prose mt-2" data-workbook-link><a className="underline" href={workbook}>Open your workbook</a>: this chapter&rsquo;s work is written there.</p>}
       <VideoSlot video={video} />
       <h2 className="text-lg font-semibold mt-6 mb-2">Example</h2>
       <Example example={l.example} />
@@ -237,8 +238,8 @@ function StepPage({ step, track, progress, complete, href, Nav, tenant, firm, si
       {!complete && <p className="mb-2">Finish every lesson and pass every project (a person confirms the grade, pass mark {PASS_MARK}) to tick these off.</p>}
       <h2 className="text-lg font-semibold mt-4">What you are now good at</h2>
       <ul className="mt-1 space-y-1">{track.goodAt.map((g) => <li key={g}>{complete ? '✓ ' : '○ '}{g}</li>)}</ul>
-      <p className="mt-3" data-higher-levels>{HIGHER_LEVELS_HEADING}</p>
-      <ul className="mt-1 space-y-1">{HIGHER_GOOD_AT.map((o) => <li key={o.line}>{complete ? '✓ ' : '○ '}{o.line}</li>)}</ul>
+      {track.key !== 'founder' && <><p className="mt-3" data-higher-levels>{HIGHER_LEVELS_HEADING}</p>
+      <ul className="mt-1 space-y-1">{HIGHER_GOOD_AT.map((o) => <li key={o.line}>{complete ? '✓ ' : '○ '}{o.line}</li>)}</ul></>}
       {complete && track.recap && <div className="mt-4"><h2 className="text-lg font-semibold">What you did</h2><ul className="list-disc pl-5">{track.recap.map((r) => <li key={r.goodAt}><strong>{r.goodAt}.</strong> {r.youDid}</li>)}</ul></div>}
       {complete && (signedIn
         ? <p className="mt-4 font-semibold" data-on-record="yes">Your completion is written on your own record. It names the course, the track and the month you finished. Below, you choose whether its page is shown, and you get a link you can share.</p>

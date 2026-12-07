@@ -8,6 +8,8 @@ import { SERIF } from '@/lib/public-site/grid'
  * Server-rendered, so a signed-out visitor sees all of it.
  */
 export function Curriculum({ tenant, track }: { tenant: string; track: Track }) {
+  // The 3-hour split is the AI course's alone (decision 168); the founder course shows its own total only.
+  const split = track.key !== 'founder'
   const lessonCount = track.levels.reduce((n, lv) => n + lv.chapters.reduce((m, c) => m + c.lessons.length, 0), 0)
   return (
     <section data-curriculum={track.key} className="mt-8" aria-labelledby="curriculum-h">
@@ -17,12 +19,12 @@ export function Curriculum({ tenant, track }: { tenant: string; track: Track }) 
           {track.levels.length} levels · {lessonCount} lessons · {track.levels.length} projects · {aboutTime(trackMinutes(track))}
         </p>
       </div>
-      <div className="mt-3 flex flex-wrap gap-2 text-[13px]" data-three-hour-split>
+      {split && <div className="mt-3 flex flex-wrap gap-2 text-[13px]" data-three-hour-split>
         <span className="rounded-full bg-etyme-action px-3 py-1 font-semibold text-white" data-three-hour-minutes={threeHourMinutes(track)}>{THREE_HOUR_LABEL} · levels 1–{THREE_HOUR_LEVELS} · {aboutTime(threeHourMinutes(track))}</span>
         {track.levels.length > THREE_HOUR_LEVELS && (
           <span className="rounded-full border border-etyme-rule bg-etyme-raised px-3 py-1 text-etyme-muted" data-advanced-minutes={advancedMinutes(track)}>{ADVANCED_LABEL} · {aboutTime(advancedMinutes(track))}</span>
         )}
-      </div>
+      </div>}
       <div className="mt-4 grid gap-3">
         {track.levels.map((lv, i) => (
           <details key={lv.key} open={i === 0} data-curriculum-level={lv.key}
@@ -31,7 +33,7 @@ export function Curriculum({ tenant, track }: { tenant: string; track: Track }) 
               <span className="flex min-w-0 items-center gap-3">
                 <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-md bg-etyme-action text-[13px] font-semibold text-white group-open:bg-etyme-ink">{i + 1}</span>
                 <span className="text-[16px] font-semibold">{lv.title}</span>
-                {i >= THREE_HOUR_LEVELS && <span className="hidden rounded bg-etyme-sunk px-1.5 py-0.5 font-mono text-[10.5px] uppercase tracking-wider text-etyme-muted sm:inline" data-advanced-badge>{ADVANCED_LABEL}</span>}
+                {split && i >= THREE_HOUR_LEVELS && <span className="hidden rounded bg-etyme-sunk px-1.5 py-0.5 font-mono text-[10.5px] uppercase tracking-wider text-etyme-muted sm:inline" data-advanced-badge>{ADVANCED_LABEL}</span>}
               </span>
               <span className="shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-etyme-muted" data-level-minutes={levelMinutes(lv)}>{aboutTime(levelMinutes(lv))}</span>
             </summary>

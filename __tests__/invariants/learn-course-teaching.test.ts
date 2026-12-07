@@ -5,18 +5,18 @@
  */
 import { describe, it, expect } from 'vitest'
 import { trackOf, lessonsOf } from '@/lib/training/courses/index'
-import type { Lesson, TrackKey } from '@/lib/training/courses/types'
+import type { Lesson, AiTrackKey } from '@/lib/training/courses/types'
 import { VISUALS } from '@/lib/training/courses/visuals'
 import { mentionsPrice } from '@/lib/training/courses/shape'
 
-const TRACKS: TrackKey[] = ['it-upgrade', 'entry', 'non-it', 'kids']
-const lessonsIn = (t: TrackKey): Lesson[] => lessonsOf(trackOf(t)!).map((s) => s.lesson)
-const building = (t: TrackKey, term: string): Lesson => {
+const TRACKS: AiTrackKey[] = ['it-upgrade', 'entry', 'non-it', 'kids']
+const lessonsIn = (t: AiTrackKey): Lesson[] => lessonsOf(trackOf(t)!).map((s) => s.lesson)
+const building = (t: AiTrackKey, term: string): Lesson => {
   const l = lessonsIn(t).find((x) => x.introduces.includes(term))
   if (!l) throw new Error(`${t}: no lesson builds ${term}`)
   return l
 }
-const firstChapter = (t: TrackKey): Lesson[] => trackOf(t)!.levels[0].chapters[0].lessons
+const firstChapter = (t: AiTrackKey): Lesson[] => trackOf(t)!.levels[0].chapters[0].lessons
 
 describe('a model invents what it does not know', () => {
   it('every track’s first chapter teaches that a model invents confidently, with a worked example and the checking habit', () => {
@@ -102,13 +102,13 @@ describe('the word token', () => {
  * Course QA round 1, part C, items 16 to 20 and visual 7 (Pax's ruling on
  * Sharath's "fix it all", 2026-12-03).
  */
-const byKey = (t: TrackKey, key: string): Lesson => {
+const byKey = (t: AiTrackKey, key: string): Lesson => {
   const l = lessonsIn(t).find((x) => x.key === key)
   if (!l) throw new Error(`${t}: no lesson ${key}`)
   return l
 }
-const ADULT: TrackKey[] = ['it-upgrade', 'entry', 'non-it']
-const CLOSING: Record<TrackKey, string> = { 'it-upgrade': 'it-3-9-7', entry: 'entry-3-9-7', 'non-it': 'nonit-3-9-7', kids: 'kids-3-9-7' }
+const ADULT: AiTrackKey[] = ['it-upgrade', 'entry', 'non-it']
+const CLOSING: Record<AiTrackKey, string> = { 'it-upgrade': 'it-3-9-7', entry: 'entry-3-9-7', 'non-it': 'nonit-3-9-7', kids: 'kids-3-9-7' }
 
 describe('what is never sent to a model', () => {
   it('every adult track’s Medium gateway lesson names personal data, pay details and health notes as never sent, and says what to do instead', () => {
@@ -132,7 +132,7 @@ describe('what is never sent to a model', () => {
 
 describe('when a fix makes things worse', () => {
   it('every track shows which version of the instructions was live for a request, and going back to the last one that worked', () => {
-    const keys: Record<TrackKey, string> = { 'it-upgrade': 'request ID', entry: 'request number', 'non-it': 'request tag', kids: 'job number' }
+    const keys: Record<AiTrackKey, string> = { 'it-upgrade': 'request ID', entry: 'request number', 'non-it': 'request tag', kids: 'job number' }
     for (const t of TRACKS) {
       const l = building(t, keys[t])
       expect(l.example.text, t).toMatch(/makes? (things |answers |it )?worse|orders get worse/)

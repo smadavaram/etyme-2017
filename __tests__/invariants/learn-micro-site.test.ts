@@ -65,7 +65,8 @@ describe('the opening screen', () => {
   })
   it('the track page and the lesson page ask whether the track is open before they render it', () => {
     expect(src(join(root, 'src/app/learn/[tenant]/[track]/page.tsx'))).toMatch(/trackIsOpen\(track\) \? trackOf\(track\)/)
-    expect(src(join(root, 'src/app/learn/[tenant]/[track]/[lesson]/page.tsx'))).toMatch(/trackIsOpen\(track\) \? trackOf\(track\)/)
+    // The founder course (decision 171) is open on the lesson page too, through courseIsOpen, which asks trackIsOpen first.
+    expect(src(join(root, 'src/app/learn/[tenant]/[track]/[lesson]/page.tsx'))).toMatch(/(trackIsOpen|courseIsOpen)\(track\) \? trackOf\(track\)/)
   })
   it('an answer routes to its track and an unknown answer goes nowhere', () => {
     expect(routeFor('tapin', 'it-upgrade')).toBe('/learn/tapin/it-upgrade')

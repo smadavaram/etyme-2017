@@ -5,7 +5,10 @@
  * track files; the shape tests in `shape.ts` say what is still missing.
  */
 
-export type TrackKey = 'kids' | 'entry' | 'non-it' | 'it-upgrade'
+/** The four tracks of the AI course. */
+export type AiTrackKey = 'kids' | 'entry' | 'non-it' | 'it-upgrade'
+/** 'founder' is the founder course (decision 171), its own course beside the four AI tracks. */
+export type TrackKey = AiTrackKey | 'founder'
 export type LevelKey = 'simple' | 'medium' | 'complex'
 
 /**
