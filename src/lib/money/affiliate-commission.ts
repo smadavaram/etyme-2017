@@ -20,7 +20,7 @@
  * the full payment before any tax: never more than the rate says.
  */
 
-export const AFFILIATE_TERMS = { firstYearBp: 3000, afterBp: 1000, firstYearMonths: 12 } as const
+export const AFFILIATE_TERMS = { firstYearBp: 3000, afterBp: 1000, firstYearMonths: 24 } as const
 
 /** Record 140: a payout below this rolls forward into the next statement. */
 export const PAYOUT_MINIMUM_CENTS = 5000

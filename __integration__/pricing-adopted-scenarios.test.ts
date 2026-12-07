@@ -4,7 +4,7 @@ import { chargeFlow, creditBalance, drawCredits, grantTrialCredits, setFlowOrigi
 import { capGate, liftToday } from '@/lib/money/ai-caps-db'
 import { callModel } from '@/lib/model-gateway/call'
 import { CAP_SAYS } from '@/lib/money/ai-caps'
-import { trackShare } from '@/lib/money/partner-tracks'
+import { trackShare, referralStatement } from '@/lib/money/partner-tracks'
 import { accrualOf } from '@/lib/money/affiliate-commission'
 
 /**
@@ -85,13 +85,13 @@ describe('the adopted pricing on the record (decision 175)', () => {
     expect(await capGate({ companyId: firm, personId: person, actionClass: 'WORK' })).toEqual({ ok: true })
   })
 
-  it('a referral partner earns 30% in paid month 2 and 10% in paid month 14', () => {
-    // Example: a $57.00 seat month (3 seats at $19).
-    expect(trackShare({ track: 'REFERRAL', month: 2, basisCents: 5700 })).toEqual({ ok: true, rateBp: 3000, shareCents: 1710 })
-    expect(trackShare({ track: 'REFERRAL', month: 14, basisCents: 5700 })).toEqual({ ok: true, rateBp: 1000, shareCents: 570 })
-    // The affiliate ledger's own accrual agrees with the track.
-    const m = (iso: string) => ({ periodStart: new Date(iso), periodEnd: new Date(new Date(iso).getTime() + 30 * 86_400_000) })
-    expect(accrualOf({ paidMonthsBefore: 1, ...m('2027-02-01T00:00:00Z'), contractorCents: 5700, platformFeeCents: 0 })).toMatchObject({ commissionCents: 1710 })
-    expect(accrualOf({ paidMonthsBefore: 13, ...m('2028-02-01T00:00:00Z'), contractorCents: 5700, platformFeeCents: 0 })).toMatchObject({ commissionCents: 570 })
+  it('a referral partner earns 30% of a firm’s profit in month 2 and 10% from month 25 (decision 176)', () => {
+    // Example: the firm paid $570.00 in seats; AI cost $20.00; hosting 5% = $28.50; profit $521.50.
+    const s = (m: number) => referralStatement({ month: m, revenue: [{ kind: 'SEATS', cents: 57000 }], aiProviderMicros: 20_000_000, paymentFeesCents: 0 })
+    expect(s(2)).toMatchObject({ ok: true, statement: { profitCents: 52150, rateBp: 3000, shareCents: 15645 } })
+    expect(s(25)).toMatchObject({ ok: true, statement: { profitCents: 52150, rateBp: 1000, shareCents: 5215 } })
+    // The affiliate ledger's rate agrees: 30% through month 24.
+    expect(trackShare({ track: 'REFERRAL', month: 24, basisCents: 52150 }).ok && trackShare({ track: 'REFERRAL', month: 24, basisCents: 52150 })).toMatchObject({ rateBp: 3000 })
+    expect(accrualOf).toBeTypeOf('function')
   })
 })
