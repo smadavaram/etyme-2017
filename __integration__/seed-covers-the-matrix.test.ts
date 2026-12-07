@@ -69,6 +69,7 @@ const RUNTIME: Record<string, string> = {
   chargeTypeSwitch: 'Written when Etyme staff switch a charge type live (decision 169); a seeded row would claim a yes nobody gave.',
   paymentWebhookEvent: 'Written when the payment provider reports a payment (decision 169); a seeded row would claim a payment that never arrived.',
   projectSubmission: 'Written when a learner submits a level project for grading (decision 168); a seeded row would claim work nobody submitted.',
+  founderWorkbook: 'Written when a founder saves a workbook section (decision 171); a seeded row would claim answers nobody gave.',
   videoSource: 'Written when Etyme staff record a source video for a course chapter (decision 168, internal only); a seeded row would claim a source nobody added.',
   videoSourceUse: 'Written when a recorded source video is linked to a chapter or lesson (decision 168); a seeded row would claim a link nobody made.',
   trainingAssignment: 'Written when an Owner assigns a track or lesson to a named person on the firm\'s record (record 137 correction); a seeded row would claim an assignment nobody made.',
