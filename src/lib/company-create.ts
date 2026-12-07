@@ -184,6 +184,10 @@ export async function createCompany(input: CreateCompanyInput, db: Db = prisma):
       // A public page only for a firm somebody there runs. A counterparty
       // another firm wrote down has none until somebody at it joins.
       siteLiveAt: input.seatAsOwner ? now : null,
+      // Live at creation (Pax, 2026-12-07, decision 174): a firm founded by
+      // its own people has its door live the moment it exists. The Owner may
+      // still switch the Website off. A counterparty shell gets nothing.
+      ...(input.seatAsOwner ? { pluginsOn: ['WEBSITE'] } : {}),
       // On Etyme from the moment somebody there signs up: a seat is
       // possession (the rule seed-world states for the seeded firms). A
       // counterparty somebody else writes down stays a shell — not on

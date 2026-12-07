@@ -556,6 +556,7 @@ Full text → 40, 11, 56, 68, 72.
 - **A tenant's address is always its own door** (Pax, 2026-12-07 → 174): the edge
   never falls back to Etyme's home page; no door to show reads "This site is not
   set up yet." with a 404; only www and the bare address serve the main site.
+  A tenant founded by its own people is live at creation (Pax, amends 121/123).
 - **LearnAI is a free, complete course** (Sharath, 2026-12-06 → 168): any tenant
   assigns it; free courses open to all; signed in saves progress; projects and
   completions need sign-in; a signed-in Etyme user says yes once on a card;

@@ -44,10 +44,7 @@ describe('a tenant address is always its own door (decision 174)', () => {
     expect(row.siteLiveAt, 'the site is on the record the moment the tenant exists').not.toBeNull()
     expect(row.siteTemplate).toBe('STATIC')
     expect(await rewrittenTo('brightfield-talent.etyme.com')).toBe('https://brightfield-talent.etyme.com/site/brightfield-talent')
-    // Off by default (records 121, 123): the door says it is not set up yet.
-    expect(await door('brightfield-talent')).toBe('NOT_SET_UP')
-    // The Owner switches the Website on: the same address draws her page, nothing else to provision.
-    await prisma.company.update({ where: { id: made.company.id }, data: { pluginsOn: { push: 'WEBSITE' } } })
+    // Live at creation (Pax, 2026-12-07): the door draws her page straight away, no switch needed.
     expect(await door('brightfield-talent')).toBe('PAGE')
     expect((await publicSite('brightfield-talent'))?.name).toBe('Brightfield Talent')
   })

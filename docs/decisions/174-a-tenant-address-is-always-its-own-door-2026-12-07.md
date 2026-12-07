@@ -59,3 +59,23 @@ That is the owner's rule to change, not a build choice.
 | 3 Scenarios | `__integration__/tenant-hosts.test.ts`, 5: brand-new tenant, existing tenant, written-down firm, unknown address, www/apex |
 | 4 Integration | On the next cut |
 | 5 Live validation | Pax, after the deploy word |
+
+## Amendment: live at creation (Pax, 2026-12-07)
+
+> Brand-new tenant page: it goes live at creation. Creating a tenant
+> auto-provisions its site/door on its record (default template + skin,
+> branding from Settings). Never "not set up" waiting on the Owner, and never
+> a silent fallback to the main site.
+
+| Case | Door |
+|---|---|
+| A firm founded by its own people (`createCompany`, `seatAsOwner`) | Live at once: `siteLiveAt` now, Website switched on, Pages template, branding from Settings |
+| A counterparty another firm wrote down | No site: "This site is not set up yet." (404) |
+| An unknown address | "This site is not set up yet." (404) |
+| Grandfathered tenants | Unchanged |
+
+The Owner may still switch the Website off. This amends records 121 and 123
+("a site goes public only after the Owner's branding yes, the firm's own
+domain and any compliance pass") for a tenant's own door. Those were owner
+rules; the amendment is Pax's ruling under the tester-decides-architecture
+rule (123), flagged to the owner.
