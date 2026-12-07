@@ -9,10 +9,11 @@ Effort figures are the readers' estimates in weekends, not measurements.
 | Status | Items |
 |---|---:|
 | Retested in production | **0** |
-| Built, not retested | 23 |
-| Partly built | 19 |
-| Not started | 20 |
-| Waiting on Sharath or the tester | 11 |
+| Built, not retested | 16 |
+| Partly built | 17 |
+| Not started | 18 |
+| Waiting on Sharath or the tester | 10 |
+| **All 61 items** | |
 
 | Area (source) | Open work, in weekends |
 |---|---:|
@@ -24,11 +25,15 @@ Effort figures are the readers' estimates in weekends, not measurements.
 | Pack batches 2–5 (105): census import, money loop, candidate tracker, queue seeds | 3.5 |
 | Tapin: colors, monthly pay in arrears, timesheet on import, walk defects | 4.5 |
 | Ask Etyme at 90% (needs the model key) | 4 |
-| **Total, before retests** | **about 39** |
+| **Total of these areas** | **about 39** |
+
+The readers' raw sum over every partly built and not started row is 55
+weekends; it double-counts the finish-gate rows ("retest Layers 4 and 5",
+"five firms live"), which overlap the areas above. 39 is the better figure.
 
 ## 2. The finding that changes the plan
 
-**Nothing on the completion list has passed a production retest.** 23 items
+**Nothing on the completion list has passed a production retest.** 16 items
 are built and waiting only for the tester. Under "the app is completed before
 anything new is built", the branch's new work (pricing and billing 175–177,
 template rebuild 179, LearnAI stitch, Layer 9, Trainings, Websites) sits
@@ -38,7 +43,7 @@ behind this list. The earlier timeline put new work first; it was wrong.
 
 | Weekend | Deploy | Why first |
 |---|---|---|
-| Dec 12–13 | **No build.** The tester retests the 23 built items in Tapin production | Free: clears a third of the list with no code |
+| Dec 12–13 | **No build.** The tester retests the 16 built items in Tapin production | Free: clears a third of the list with no code |
 | Dec 19–20 | Money integrity, part 1: whole cents audit, void + credit note releasing lines | Trust flow; before the first pay period |
 | Dec 26–27 | **Freeze:** first pay period starts Dec 27. Only payroll fixes | Tapin's first payroll comes first |
 | Jan 2–3 | Money integrity, part 2: ledger row per money event, over-bill second approver | Trust flow |
