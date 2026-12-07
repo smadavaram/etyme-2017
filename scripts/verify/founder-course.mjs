@@ -1,6 +1,6 @@
 // Founder course string test (decision 171, validation gate 1). Read-only, signed out.
 // The course page is public and lists the 22 lessons with lengths and no 3-hour split;
-// a founder lesson sends a signed-out visitor to sign in and back; the directory lists the course.
+// a founder lesson opens signed out with the not-saved bar (free course, 168 amended); the directory lists the course.
 //   node scripts/verify/founder-course.mjs https://www.etyme.com --tenant=tapin
 // The surfaces this check opens, read by scripts/feature-map.ts.
 export const ROUTES = ['/learnai', '/learn/[tenant]/[track]', '/learn/[tenant]/[track]/[lesson]']
@@ -29,8 +29,8 @@ for (const vp of WIDTHS) {
   r.ok(`the course page does not scroll sideways at ${w}`, !(await scrollsSideways(p)))
 
   res = await p.goto(`${a.base}/learn/${tenant}/founder/${first}`, { waitUntil: 'domcontentloaded' })
-  r.ok(`a founder lesson sends a signed-out visitor to sign in at ${w}`, p.url().includes('/login'), p.url().replace(a.base, ''))
-  r.ok(`sign-in returns to the same lesson at ${w}`, decodeURIComponent(p.url()).includes(`/founder/${first}`))
+  r.ok(`a founder lesson opens signed out at ${w}`, !p.url().includes('/login') && res?.status() === 200, p.url().replace(a.base, ''))
+  r.ok(`it says progress is not saved at ${w}`, /not signed in, so your progress isn.t saved/i.test(await p.locator('body').innerText()))
   await p.close()
 }
 await b.close()
