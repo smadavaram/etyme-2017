@@ -13244,9 +13244,6 @@ model EtymeInvoice {
   chargeId          String?
   sourceKey         String        @unique
   createdByPersonId String?
-  lines             EtymeInvoiceLine[]
-  creditNotes       EtymeCreditNote[]
-  reminders         DunningReminder[]
 
   @@index([tenantCompanyId, issuedAt])
   @@index([status])
@@ -13255,7 +13252,6 @@ model EtymeInvoice {
 model EtymeInvoiceLine {
   id          String  @id @default(cuid())
   invoiceId   String
-  invoice     EtymeInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
   /// SEATS · CLIENT_FEE · FLOW_BUYER · FLOW_SELLER · CREDIT_PACKAGE · SERVICE · ROYALTY · TAX
   kind        String
   description String
@@ -13272,7 +13268,6 @@ model EtymeCreditNote {
   id         String   @id @default(cuid())
   number     String   @unique
   invoiceId  String
-  invoice    EtymeInvoice  @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
   reason     String
   amountCents Int
   byPersonId String
@@ -13281,11 +13276,10 @@ model EtymeCreditNote {
   @@index([invoiceId])
 }
 
-/// Decision 177: a payment reminder for an unpaid invoice, at due, +7 and +14 days, each once.
+/// Decision 177: a payment reminder for an unpaid invoice, at the due date, once. Kept history: the invoice id is a plain column, as on every kept table.
 model DunningReminder {
   id        String   @id @default(cuid())
   invoiceId String
-  invoice   EtymeInvoice  @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
   step      Int
   sentAt    DateTime @default(now())
   linkUrl   String?
