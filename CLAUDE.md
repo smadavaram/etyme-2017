@@ -1481,10 +1481,9 @@ lifetime deal yet. Goal $50,000 a month, users above revenue.
 
 **Public pricing changed 2026-12-04 (Sharath via Pax → 155; its copy superseded by 169):** the hiring
 firm's record is free; suppliers and contractors join free; suppliers pay on
-the supply side; agent actions metered, rates published before billing;
-consulting $200 an hour. No client or supplier rate, platform fee or 60-day
+the supply side; agent actions metered, rates published before billing. No client or supplier rate, platform fee or 60-day
 trial is shown. Learn AI: "Free for the first 100 learners. $7.99 after.",
-no list price. No SOC 2 copy anywhere.
+no list price.
 
 **No platform fee** (Sharath, 2026-12-06 → 163): superseded by 169 and 175.
 
@@ -1492,7 +1491,7 @@ no list price. No SOC 2 copy anywhere.
 terms):** seats $19; a client pays 1% of each active contractor's billed month,
 capped by its bill rate ($99 at $60/h or more, $49 under $60, $25 under $30; a
 boundary takes the higher band), $199 minimum, no floor; the supplier a flat 2% of
-every transaction (Sharath, 2026-12-08, replacing option b and the 3%/1% split);
+every transaction (Sharath, 2026-12-08);
 the cap covers flow only: client seats bill at $19 (viewers free) and client AI
 draws on the client's own packages;
 day 61 unpaid is read-only (confirmed); AI in packages at about 3¢ a credit,
