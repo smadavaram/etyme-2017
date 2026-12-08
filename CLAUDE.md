@@ -469,9 +469,8 @@ Full text → 40, 11, 56, 68, 72.
   107's weekend-only deploys). A green cut releases the same day on Pax's
   word; every gate holds; a finding goes into the next daily cut.
 - **PR #631 merges on green CI without the owner's word** (→ 151).
-- **Pax decides deployments** (owner, 2026-11-27 → 131): when and which
-  batch, including an exception to the weekend rule. Every gate still
-  holds, and a deploy authorization never merges a pull request.
+- **Pax is retired for now** (Sharath, 2026-12-08 → 190): his rulings stand;
+  deploys, rulings and acceptance are Sharath's again, in this chat.
 - **The fix list is worked in layers, each its own deploy** (founder,
   2026-11-15). Tapin first, as the live tenant that runs its whole
   business on Etyme. A layer is built and deployed, the tester retests
