@@ -22,7 +22,6 @@ import { WeekPanel } from '@/components/settings/week-panel'
 import { PayrollPanel, goToFirstPayDay } from '@/components/settings/payroll-panel'
 import { AskEtymePanel } from '@/components/settings/ask-etyme-panel'
 import { HomePagePanel } from '@/components/settings/home-page-panel'
-import { PluginsPanel } from '@/components/settings/plugins-panel'
 import { CoursesOnPagePanel } from '@/components/settings/courses-on-page-panel'
 import { JobBoardPanel } from '@/components/settings/job-board-panel'
 import { SendingDomainPanel } from '@/components/settings/sending-domain-panel'
@@ -472,7 +471,6 @@ function CompanyTab({ data, send, busy, openModel }: { data: Settings; send: Sen
         </Panel>
       )}
       <HomePagePanel />
-      <PluginsPanel />
       <CoursesOnPagePanel />
       <JobBoardPanel />
       <Panel

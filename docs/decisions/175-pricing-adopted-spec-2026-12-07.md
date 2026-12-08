@@ -96,3 +96,87 @@ skill naming its action class (only the site editor does today).
 **Simpler bills (Sharath, 2026-12-07):** one statement a month per tenant (`monthlyStatement`: seats in one line, a flow line per client, "AI usage: N actions", package purchases as paid lines, partner earnings, then the balance); one flow invoice a month per client, Net 30, one reminder at the due date, new flow paused 15 days past due (`FLOW_TERMS`, `flowPaused`). Dollars and counts, never credits.
 
 Open: whether day 61 read-only still applies to seats (Pax's rules do not say; flagged). Receipts as PDFs are not built.
+
+## Amendment — the client fee and day 61 (Sharath, 2026-12-07)
+
+Sharath: "Client fee (b), and day-61 read-only is fine."
+
+| Question | Ruled |
+|---|---|
+| Client fee | **Option (b):** per active contractor, the client's buyer share of the flow fee on that month's billing (3% owned, 2% originated), capped at $99 a contractor; at least $199 a month for the firm; **no per-contractor floor.** Option (a) (1%, $25 floor) is retired |
+| Day 61 | An unpaid firm goes read-only from day 61: nothing deleted, agents stop (decision 126, as built in `lifecycleOf`) |
+
+Built on the branch: `contractorFeeCents` and `clientMonthFee` in
+`src/lib/money/pricing-flow.ts` now compute (b); the tests carry the worked
+examples ($22/h → $99.00 cap; $15/h → $72.00; $10/h → $48.00 owned, $32.00
+originated; three $75/h → $297.00; small client → $199.00 minimum).
+
+**One point kept as it was, for Sharath to confirm:** what the fee covers. Under
+175 the fee is all-in (seats and AI allowance inside it). Pax's (b) caps the
+flow share; whether client seats are now billed on top is not said, so the
+build keeps them inside the fee until Sharath says otherwise.
+
+## Amendment — client seats and AI sit outside the fee (Sharath via Pax, 2026-12-07)
+
+Closes the point left open above.
+
+| Rule | Ruled |
+|---|---|
+| The $99 cap and $199 minimum | Apply to the buyer flow fee only |
+| Client seats | $19 a seat a month for the client's own staff who work in the system; viewers stay free |
+| Client AI | The client's personal-agent AI draws on the client's own prepaid packages, metered per action, shown on its Usage page |
+
+Built on the branch: the client fee carries no AI allowance and covers the
+buyer flow fee only; a client's month invoice now carries its seats line
+beside the client fee (example: one working seat $19.00 + fee $199.00 =
+$218.00). The fee formula itself (48c592290) is unchanged.
+
+## Amendment — the flow-fee cap is banded by bill rate (Sharath, 2026-12-07, 10:10 MT, via Pax)
+
+Replaces the flat $99 cap. Per active contractor, by the hourly bill rate on
+its contract as recorded; a rate exactly on a boundary takes the higher band.
+
+| Bill rate | Cap a month |
+|---|---:|
+| $60.00 an hour or more | $99 |
+| $30.00 to $59.99 | $49 |
+| under $30.00 | $25 |
+
+Unchanged: the $199 monthly minimum; the cap covers the buyer flow fee only
+(client seats $19 and client AI packages stay separate).
+
+Built on the branch: `clientFeeCapCents` and the banded `contractorFeeCents`
+in `src/lib/money/pricing-flow.ts`; a month with a contractor whose bill rate
+is not recorded is refused, never guessed. Tests at $60.00, $59.99, $30.00,
+$29.99. No deploy: the pricing deploy keeps its existing gates.
+
+**Flagged for Pax, not changed:** the relay says "the buyer-side 2% is what gets
+capped". The build keeps 175's split (3% buyer on owned flow, 2% on originated).
+If the buyer share is now 2% on all flow, that is a separate money ruling.
+**Also flagged:** a contract billed by the day or month has no hourly rate; the
+build refuses it until Sharath says how its band is chosen.
+
+## Amendment — client 1% capped, supplier a flat 2% (Sharath, 2026-12-08)
+
+Sharath: "On the client side ... 1% of the bill ... On the supply side, we
+thought we'll stick to 2% of the transaction at the start." Asked whether 1% is
+viable, he took Forge's recommendation, then: "Okay, let's go ahead and complete it."
+Replaces option (b) and the 3% / 1% and 2% / 2% splits.
+
+| Side | Rule |
+|---|---|
+| Client | 1% of each active contractor's monthly bill, capped by its bill rate ($99 at $60/h or more, $49 under $60, $25 under $30; a boundary takes the higher band); no floor; at least $199 a month per client |
+| Supplier | A flat 2% of every transaction, whoever brought the work |
+| Unchanged | Client seats $19 (viewers free); client AI from its own packages; the $199 minimum |
+
+Viability worked at 160 hours a month (examples, not a forecast): $25/h → $105
+to Etyme per contractor; $45/h → $193; $75/h → $339. About 265 active
+contractors reach the recorded $50,000-a-month goal (decision 144), about 315
+after partner shares. **Review trigger:** when five real firms are live, compare
+real cost per firm to these figures; if the supplier side brings in under about
+$150 a contractor, raise the client minimum first, not the percentages.
+
+Built on the branch: `PRICING.flowBp` is 1% client / 2% supplier for owned and
+originated flow; the client fee is 1% capped by band. The founder-course lesson
+"The honest cost lines" now teaches the new split. Unit tests pass; the
+database scenario test could not run locally (no database password).

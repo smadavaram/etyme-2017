@@ -4,8 +4,8 @@
  * cents; AI is counted in credits.
  *
  *   seats   $19 a month per admin or user seat, after 60 free days
- *   flow    on money through Etyme: 3% buyer / 1% seller where the firm owns
- *           the flow, 2% / 2% where Etyme originated it
+ *   flow    on money through Etyme: 1% client (inside its capped client fee)
+ *           and a flat 2% supplier, whoever brought the work (2026-12-08)
  *   AI      prepaid packages of credits (Starter 100 for $20, Growth 600 for
  *           $99, Agency 3,000 for $399), non-expiring; a completed action
  *           draws Quick 1, Work 4 or Deep 16; the trial grants 100 once; the
@@ -16,13 +16,20 @@
  * Kept free of imports so a public page and a browser screen may read it.
  */
 
+/**
+ * Whose flow a line is. Kept as a recorded fact on the sell line and its
+ * ledger; since 2026-12-08 it changes no rate (decision 189, rule 1).
+ */
 export type FlowOrigin = 'OWNED' | 'ORIGINATED'
 
 export const PRICING = {
   seatCentsPerMonth: 1900,
   freeDays: 60,
-  /** Decision 175: the split follows whose flow it is. */
-  flowBp: { OWNED: { buyer: 300, seller: 100 }, ORIGINATED: { buyer: 200, seller: 200 } } as Record<FlowOrigin, { buyer: number; seller: number }>,
+  /** Sharath, 2026-12-08 (amends 175): the client pays 1% (inside its capped client fee), the supplier a flat 2%, whoever brought the work. */
+  flowBuyerBp: 100,
+  flowSellerBp: 200,
+  /** Read by the founder workbook (etyme-supply's file) only; both keys carry the one flat split. Nothing in Money reads it. */
+  flowBp: { OWNED: { buyer: 100, seller: 200 }, ORIGINATED: { buyer: 100, seller: 200 } } as Record<FlowOrigin, { buyer: number; seller: number }>,
   /** The small top-up path, kept behind a switch that is off: packages are the sold unit (decision 175). */
   creditMinimumCents: 2000,
 } as const
@@ -93,62 +100,75 @@ export function bpOf(cents: number, bp: number): number {
 
 /**
  * The flow fee on one settled payment, in the payment's own currency
- * (decision 175). Owned flow: 3% to the buyer, 1% to the seller. Flow Etyme
- * originated: 2% each. Each side rounds half up to the cent on its own. A
- * line with no origin recorded is OWNED, the default.
+ * (decision 189, rule 1): 1% to the client, 2% to the supplier, one flat
+ * split whoever brought the work. Each side rounds half up to the cent on its own.
  */
-export function flowCharges(i: { settledCents: number; currency: string; origin?: FlowOrigin }):
-  { ok: false; says: string } | { ok: true; currency: string; origin: FlowOrigin; buyerBp: number; sellerBp: number; buyerCents: number; sellerCents: number } {
+export function flowCharges(i: { settledCents: number; currency: string }):
+  { ok: false; says: string } | { ok: true; currency: string; buyerBp: number; sellerBp: number; buyerCents: number; sellerCents: number } {
   if (!isCents(i.settledCents) || i.settledCents === 0) return { ok: false, says: 'A flow charge is taken on a settled payment above zero, in whole cents.' }
   const currency = (i.currency ?? '').trim().toUpperCase()
   if (!/^[A-Z]{3}$/.test(currency)) return { ok: false, says: 'Say the payment’s currency as its three-letter code.' }
-  const origin: FlowOrigin = i.origin ?? 'OWNED'
-  const split = PRICING.flowBp[origin]
-  if (!split) return { ok: false, says: 'A flow is either the firm’s own or one Etyme originated.' }
-  return { ok: true, currency, origin, buyerBp: split.buyer, sellerBp: split.seller, buyerCents: bpOf(i.settledCents, split.buyer), sellerCents: bpOf(i.settledCents, split.seller) }
+  const b = PRICING.flowBuyerBp, s = PRICING.flowSellerBp
+  return { ok: true, currency, buyerBp: b, sellerBp: s, buyerCents: bpOf(i.settledCents, b), sellerCents: bpOf(i.settledCents, s) }
 }
 
-// ── The client fee (Sharath, 2026-12-07, decision 175) ─────────────────
+// ── The client fee (Sharath, 2026-12-07, decision 175; option (b) chosen 2026-12-07) ──
 
 /**
- * What a client firm pays a month: 1% of each active contractor's billed
- * amount that month, at least $25 and at most $99 a contractor, and at least
- * $199 a month for the firm.
+ * What a client firm pays a month (Sharath chose option (b), 2026-12-07):
+ * for each active contractor, 1% of that month's billing (Sharath, 2026-12-08),
+ * capped by the contractor's bill rate as recorded (Sharath, 2026-12-07, 10:10 MT):
+ * $60.00 an hour or more → $99; under $60.00 → $49; under $30.00 → $25.
+ * A rate exactly on a boundary takes the higher band. At least $199 a month
+ * for the firm. No per-contractor floor. Option (a) (1%, $25 floor) is retired.
  *
- * The cap is all-in: the client's seats, its buyer share of the flow fee and
- * its AI allowance are inside it, never billed on top. A contractor who
- * billed nothing that month is not active and costs nothing. Suppliers pay
- * their seller share of flow and their own seats as before.
+ * The cap and the minimum apply to the buyer flow fee only (Sharath via Pax,
+ * 2026-12-07): the client's seats bill at the standard seat price for its
+ * own staff who work in the system (viewers are free), and its AI draws on
+ * its own prepaid packages, metered per action. Neither is inside the fee.
+ * A contractor who billed nothing that month is not active and costs nothing.
  */
 export const CLIENT_FEE = {
-  bp: 100, floorCents: 2500, capCents: 9900, minimumCents: 19900,
-  /** AI allowance inside the fee: 5 credits per active contractor a month, at least 50. */
-  allowancePerContractor: 5, allowanceMinimum: 50,
+  /** Cap bands by the contractor's hourly bill rate, highest first: rate ≥ atLeastCents takes capCents. */
+  capBands: [
+    { atLeastCents: 6000, capCents: 9900 },
+    { atLeastCents: 3000, capCents: 4900 },
+    { atLeastCents: 0, capCents: 2500 },
+  ],
+  minimumCents: 19900,
   /** Proposed, flagged to Pax: a supplier's own allowance per seat a month. */
   supplierAllowancePerSeat: 20,
 } as const
 
-/** One contractor's share of the client fee, or 0 when it billed nothing. */
-export function contractorFeeCents(billedCents: number): number {
+/** The cap for a contractor billed at this hourly rate (whole cents); a rate on a boundary takes the higher band. */
+export function clientFeeCapCents(rateCentsPerHour: number): number {
+  return CLIENT_FEE.capBands.find((b) => rateCentsPerHour >= b.atLeastCents)!.capCents
+}
+
+/** One contractor's share of the client fee, or 0 when it billed nothing: the buyer flow share, capped by its rate band. */
+export function contractorFeeCents(billedCents: number, rateCentsPerHour: number): number {
   if (!isCents(billedCents) || billedCents === 0) return 0
-  return Math.min(CLIENT_FEE.capCents, Math.max(CLIENT_FEE.floorCents, bpOf(billedCents, CLIENT_FEE.bp)))
+  return Math.min(clientFeeCapCents(rateCentsPerHour), bpOf(billedCents, PRICING.flowBuyerBp))
 }
 
 /**
  * The client's month. `contractors` is each contractor's billed cents that
- * month. Nothing is owed by a client with no contractors on its record; one
- * with any active contractor pays at least the minimum. The AI allowance
- * comes with the fee.
+ * month, `rates` each one's recorded hourly bill rate in cents (same order).
+ * A rate is required: without it the cap band cannot be chosen, and the
+ * month is refused rather than guessed. Nothing is owed by a client with no
+ * active contractor; one with any pays at least the minimum.
  */
-export function clientMonthFee(i: { contractors: readonly number[] }):
-  { ok: false; says: string } | { ok: true; active: number; perContractorCents: number[]; subtotalCents: number; totalCents: number; aiAllowanceCredits: number; includes: readonly ['SEATS', 'FLOW_BUYER', 'AI_ALLOWANCE'] } {
+export function clientMonthFee(i: { contractors: readonly number[]; rates: readonly number[] }):
+  { ok: false; says: string } | { ok: true; active: number; perContractorCents: number[]; subtotalCents: number; totalCents: number; includes: readonly ['FLOW_BUYER'] } {
   if (!i.contractors.every(isCents)) return { ok: false, says: 'A contractor’s billed amount is whole cents, never negative.' }
-  const perContractorCents = i.contractors.map(contractorFeeCents)
+  if (!Array.isArray(i.rates) || i.rates.length !== i.contractors.length || !i.rates.every(isCents)) {
+    return { ok: false, says: 'Each contractor needs the hourly bill rate on its contract, in whole cents, to choose its cap.' }
+  }
+  const perContractorCents = i.contractors.map((c, n) => contractorFeeCents(c, i.rates[n]))
   const active = perContractorCents.filter((c) => c > 0).length
   const subtotalCents = perContractorCents.reduce((n, c) => n + c, 0)
   const totalCents = active === 0 ? 0 : Math.max(CLIENT_FEE.minimumCents, subtotalCents)
-  const aiAllowanceCredits = active === 0 ? 0 : Math.max(CLIENT_FEE.allowanceMinimum, active * CLIENT_FEE.allowancePerContractor)
-  return { ok: true, active, perContractorCents, subtotalCents, totalCents, aiAllowanceCredits, includes: ['SEATS', 'FLOW_BUYER', 'AI_ALLOWANCE'] as const }
+  return { ok: true, active, perContractorCents, subtotalCents, totalCents, includes: ['FLOW_BUYER'] as const }
 }
 
 /** A supplier's monthly AI allowance from its seats (proposed, flagged). */

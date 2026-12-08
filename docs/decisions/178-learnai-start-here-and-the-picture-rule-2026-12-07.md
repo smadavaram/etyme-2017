@@ -95,6 +95,19 @@ hand-off its four-line example lists.
 
 Gallery: https://claude.ai/artifact/4f2ueBdjxoseZtYrSyAQAg.
 
+## A lesson learned, Dec 7
+
+Sharath: "I cannot type answers above the Run field." A bar fixed to the
+screen's edge steps aside while a text box has the cursor. Check a phone with
+the keyboard open.
+
+## In CLAUDE.md, Dec 8
+
+The build branch left CLAUDE.md 16 words under its 17,000-word cap. The rule
+line for this record and the lesson above are folded into one line there:
+"Start here, pictures by rule; a fixed bar yields to typing (Sharath → 178)."
+The full text is this record.
+
 ## The founder course, Dec 8
 
 Sharath: "Can you finish the second course and submit to Etyme build upon my

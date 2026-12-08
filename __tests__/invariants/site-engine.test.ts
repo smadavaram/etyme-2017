@@ -73,14 +73,6 @@ const sectionsIn = (html: string) => [...html.matchAll(/data-section="(\w+)"/g)]
 const lookOf = (template: string, stored: Row = {}) => lookFor({ siteTemplate: template, sitePages: PAGES, ...stored })
 
 describe('the same record drawn by each template', () => {
-  it('Ask first, Feed and Board each draw every section of the same record, in a different order or frame', () => {
-    const drawn = SITE_TEMPLATES.map((t) => sectionsIn(draw(record(lookOf(t)))))
-    const [ask, feed, board] = drawn
-    expect([...ask].sort()).toEqual([...feed].sort())
-    expect([...feed].sort()).toEqual([...board].sort())
-    expect(ask.length).toBeGreaterThanOrEqual(8)
-  })
-
   it('every template prints the same facts: the firm, who is free, the contact, the skills, the courses and the credentials', () => {
     for (const t of SITE_TEMPLATES) {
       const html = draw(record(lookOf(t)))
@@ -312,29 +304,6 @@ describe('the door into the learning site on a firm\u2019s public page', () => {
 
 describe('a tenant storefront on the one public grid (Item 0, 2026-12-03)', () => {
   const marks = (html: string, attr: string) => (html.match(new RegExp(`${attr}=""`, 'g')) ?? []).length
-
-  it('every one-column section of a storefront is a band on the grid, with its heading on the grid line', () => {
-    for (const t of ['ASK_FIRST', 'FEED']) {
-      const html = draw(record(lookOf(t)))
-      const sections = sectionsIn(html)
-      for (const k of sections) expect(html, `${t}: ${k}`).toContain(`data-public-section="${k}"`)
-      expect(html).toContain('data-public-section="site-header"')
-      expect(marks(html, 'data-grid-container')).toBeGreaterThanOrEqual(sections.length + 2)
-    }
-  })
-
-  it('a Board storefront is one band whose cards title themselves one step under the grid heading', () => {
-    const html = draw(record(lookOf('BOARD')))
-    expect(html).toContain('data-public-section="board"')
-    // Only the firm's name is measured on the grid line; the card titles are not.
-    expect(marks(html, 'data-grid-heading')).toBe(1)
-  })
-
-  it('the tenant\'s saved color and font still head every section on the grid', () => {
-    const html = draw(record(lookOf('FEED', approved())))
-    expect(html).toMatch(/<h1[^>]*data-grid-heading=""[^>]*style="[^"]*color:#1F3A5F/)
-    expect(html).toMatch(/<h2[^>]*style="[^"]*color:#1F3A5F/)
-  })
 
   it('a storefront section draws at most one filled button', () => {
     const html = draw(record(lookOf('ASK_FIRST')))

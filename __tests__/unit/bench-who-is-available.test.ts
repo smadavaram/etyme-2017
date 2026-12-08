@@ -33,9 +33,8 @@ describe('who sees the Send who is available control', () => {
   })
   it('where Outreach is off the screen says so and links to where the Owner switches it on', () => {
     expect(whoIsAvailableShows({ permissions: reads, companyKind: 'VENDOR', pluginsOn: [] })).toBe('SWITCHED_OFF')
-    expect(OUTREACH_SWITCH_HREF).toBe('/dashboard/settings?tab=company')
-    const settings = readFileSync(join(root, 'app/dashboard/settings/page.tsx'), 'utf8')
-    expect(settings).toMatch(/'Company'/)
+    expect(OUTREACH_SWITCH_HREF).toBe('/dashboard/settings/plugins')
+    const settings = readFileSync(join(root, 'app/dashboard/settings/plugins/page.tsx'), 'utf8')
     expect(settings).toMatch(/<PluginsPanel \/>/)
   })
 })

@@ -462,17 +462,17 @@ Full text → 40, 11, 56, 68, 72.
   five batches, each built, deployed once, then stopped for the tester's
   retest in production. Nothing is done until the retest passes. Fix
   what exists; an item not done in its batch is named, never swapped.
-- **One item ships each weekend to 2027-02-14** (2026-11-21 → 107),
-  from the pack (→ 105): one deploy, then stop. Done means the second
-  firm's team runs it on Monday, and the tester's production retest is
-  acceptance. A failed item is next weekend's first.
-- **Deploys happen on Saturday and Sunday only** (owner, 2026-11-21 →
-  107). No hotfix exception, not for money, not for security. A weekday
-  finding is logged NOT RELEASED and takes the weekend's first slot.
+- **Items ship as they pass** (2026-11-21 → 107, cadence changed by
+  188): the tester's production retest is acceptance; a failed item is
+  the next day's first.
+- **Build and release every day** (Sharath, 2026-12-07 → 188; replaces
+  107's weekend-only deploys). A green cut releases the same day on Pax's
+  word; every gate holds; a finding goes into the next daily cut.
 - **PR #631 merges on green CI without the owner's word** (→ 151).
-- **Pax decides deployments** (owner, 2026-11-27 → 131): when and which
-  batch, including an exception to the weekend rule. Every gate still
-  holds, and a deploy authorization never merges a pull request.
+- **Pax is retired for now** (Sharath, 2026-12-08 → 190): his rulings stand;
+  deploys, rulings and acceptance are Sharath's again, in this chat.
+- **The Dec 20 first release is frozen** (Sharath, 2026-12-08 → 191): seven
+  tracks, 45 days; build by Dec 13, validate and train Dec 14–19; nothing else.
 - **The fix list is worked in layers, each its own deploy** (founder,
   2026-11-15). Tapin first, as the live tenant that runs its whole
   business on Etyme. A layer is built and deployed, the tester retests
@@ -544,6 +544,9 @@ Full text → 40, 11, 56, 68, 72.
 - **The learning site is professional and one with the main site** (Sharath,
   2026-12-05 → 158): one shared chrome; the tripwire email capture first
   (the lead on the record, nothing sent without an approved pack); 19 items.
+- **The tenant door is three layers** (Pax, 2026-12-07 → 179; amends 164): template
+  (structure), skin (look), branding (the firm's); any mix renders. Line one is the
+  reader's problem, one filled action, proof from record counts. Four templates.
 - **A tenant's home page is one of six layouts** (Sharath, 2026-12-05 →
   164): pages (default), profile feed, ranked list, timeline, marketplace,
   job board; one record, its own branding, never a clone; Pax accepts each.
@@ -562,11 +565,25 @@ Full text → 40, 11, 56, 68, 72.
   completions need sign-in; a signed-in Etyme user says yes once on a card;
   /learnai is the course directory; text-first workbooks made from the videos he
   shares; projects scored with a pass mark, agents draft the grade, a person confirms.
-- **Lesson 1 opens on Start here** (Sharath, 2026-12-07 → 178): how Maple Mart runs
-  (in the founder course, Dana's agency),
-  one agent job from the track's own lesson 6, a dated timeline with what is ahead marked
-  expected, and the three projects. A lesson gets a picture only for steps in order,
-  something passing between parties, a choice by a rule, or a setup not yet seen.
+- **Start here, pictures by rule; a fixed bar yields to typing** (Sharath → 178).
+- **LearnAI flow rulings** (Pax, 2026-12-07 → 180): Etyme owns LearnAI and
+  issues the certificate; $7.99 by payment link on the main course only; the
+  free 100 counts signed-in learners; any firm assigns it; creators last, free.
+  `etyme-flow` proposes and never closes a decision.
+- **Modules ruled: security first, user benefit second** (Sharath, 2026-12-07 →
+  181 Trainings, 183 Websites, 184 Pods): lessons open signed out, a person
+  confirms every certificate, no paid course or payout before payouts are safe;
+  sites are views of the record, suppliers enter a program only by the client's
+  approval; pods: client-only acceptance, no approval by silence, no money
+  through Etyme, sub-vendor names stay hidden. Trainings: the name for firms
+  and learners, "certification" for a client; six events notify, two are cards.
+- **Jobs and pods run on matching and submission** (Sharath, 2026-12-07 → 185):
+  the dashboard carries the deal; a firm's site and any marketplace are
+  discovery only; team matching for pods joins Pods stage 1.
+- **Plugins sit under Settings, like connectors** (Sharath, 2026-12-07 →
+  182): Settings › Company › Plugins beside Integrations; Billing stays core,
+  never a plugin; connectors run integration jobs in Settings › Integrations,
+  on every party's menu; every plugin uses that one service.
 - **The founder course is an engine** (Pax, 2026-12-06 → 171): "Start Your AI
   Agency Tonight", free; seven workbook sections write to her record and set up
   her portal on her yes; no invented number, no promised income; setup never blocked.
@@ -740,7 +757,9 @@ Full text → 46, 47, 48, 41, 19, 55, 12, 20, 29, 35, 37, 64, 70, 71, 74.
   the buy line pays a supplier or runs payroll. A W2 line has no order.
   An order is called purchase order, sales order or work order by which
   end reads it (`lib/order-naming`). The master contract is the optional
-  profitability roll-up (`ProjectOrder`). The MSA is optional.
+  profitability roll-up (`ProjectOrder`). The MSA is optional. Sell and buy
+  are independent; the customer's PO belongs with the sell, ours with the
+  vendor buy; 2017's contract code is not a model (→ 188).
 - **Terms follow the agreement between each pair.** Rhythm and net days
   are read through one door, agreement first (`termsFor` in
   `lib/money/order-terms`); an order or a line differs only with a
@@ -1279,6 +1298,10 @@ Full text → 33, 34, 17, 20, 52, 57, 41, 65, 67, 71, 73, 74, 75, 76, 77.
   passes five gates in order: walk saved as a string test, unit green, 4–5 named
   scenarios incl. failures, Forge's integration on the cut, Pax's live validation
   twice. Done only after gate 5; reports use the five-gate line.
+- **Screen by screen** (Sharath, 2026-12-07 → 187): every tested transaction
+  is typed, clicked and saved on the screen, proven three ways, run twice by an
+  agent that did not build it. A walk writes to the database only under SETUP or
+  SHORTCUT tags; any shortcut makes the verdict AMBER (`walks-click-not-write`).
 - **The hardest things**: cycle generation; field-level permissions
   (every read path filters by context from the first commit);
   cross-vendor identity resolution (deterministic on consented
@@ -1320,8 +1343,8 @@ margin.
 
 | Party | The links | Folded inside them, as tabs |
 |---|---|---|
-| Client | Today · Network: Candidates, Suppliers · Jobs · Submissions · HR: Contracts, Timesheets, Expenses · Accounting: Payables, Reports · Settings | Conversations → Ask Etyme. By region → Today. Contacts, Agreements, Supplier scorecards → Suppliers. Interviews → Submissions. Ending soon, Past contractors, Tenure, Duplicate check, Compliance, Document requests → Contracts. AP, Budget, POs → Payables. Users & permissions, Team structure, Owners, Sign-in, Program team, MSPs, Sites, Cost centers, Import records, Plan & billing, Usage, Program twin, Org view, Data requests, Your data → Settings. |
-| Supplier | Today · Network: Candidates, Companies · Jobs · Submissions · HR: Contracts, Timesheets, Expenses · Accounting: Receivables, Payables, Payroll, Reports · Settings | Conversations → Ask Etyme. Rate history, Our scorecard → Today. Bench, Bench check-ins → Candidates. Training → Candidates, where the plugin is on. Suppliers, Customers, Contacts, Outreach → Companies. Leads, Questions, Shared with you → Jobs. Project teams, Proposals → Jobs, where the plugin is on. Interviews → Submissions. Sell contracts, Buy contracts, POs, Paperwork, Missing paperwork, Document requests, Screening packs, Compliance, Checklists, Notices, Check queue → Contracts. Rolloff → Timesheets. AR → Receivables. AP → Payables. Profitability → Reports. Commissions, Timesheet to payment → Payroll. Users & permissions, Team structure, Owners, Sign-in, Setup, Sites, Cost centers, Integrations, Import records, Plan & billing, Usage, Bench pay, Activity log, Data requests, Your data, DNR list → Settings. |
+| Client | Today · Network: Candidates, Suppliers · Jobs · Submissions · HR: Contracts, Timesheets, Expenses · Accounting: Payables, Reports · Settings | Conversations → Ask Etyme. By region → Today. Contacts, Agreements, Supplier scorecards → Suppliers. Interviews → Submissions. Ending soon, Past contractors, Tenure, Duplicate check, Compliance, Document requests → Contracts. AP, Budget, POs → Payables. Users & permissions, Team structure, Owners, Sign-in, Program team, MSPs, Sites, Cost centers, Integrations, Plugins, Import records, Plan & billing, Usage, Program twin, Org view, Data requests, Your data → Settings. |
+| Supplier | Today · Network: Candidates, Companies · Jobs · Submissions · HR: Contracts, Timesheets, Expenses · Accounting: Receivables, Payables, Payroll, Reports · Settings | Conversations → Ask Etyme. Rate history, Our scorecard → Today. Bench, Bench check-ins → Candidates. Training → Candidates, where the plugin is on. Suppliers, Customers, Contacts, Outreach → Companies. Leads, Questions, Shared with you → Jobs. Project teams, Proposals → Jobs, where the plugin is on. Interviews → Submissions. Sell contracts, Buy contracts, POs, Paperwork, Missing paperwork, Document requests, Screening packs, Compliance, Checklists, Notices, Check queue → Contracts. Rolloff → Timesheets. AR → Receivables. AP → Payables. Profitability → Reports. Commissions, Timesheet to payment → Payroll. Users & permissions, Team structure, Owners, Sign-in, Setup, Sites, Cost centers, Integrations, Plugins, Import records, Plan & billing, Usage, Bench pay, Activity log, Data requests, Your data, DNR list → Settings. |
 | Integrator | Today · Network: Candidates, Companies · Jobs · Submissions · HR: Contracts, Timesheets, Expenses · Accounting: Receivables, Payables, Payroll, Reports · Settings | The supplier's, with no Leads and no Questions: its jobs arrive from the client it already has, and only a staffing firm's public page has an Ask box. |
 | MSP | Today · Network: Companies · Jobs · Submissions · HR: Contracts, Timesheets, Expenses · Accounting: Receivables, Payables, Reports · Settings | The supplier's, with no Candidates under Network, no Payroll link and no Our scorecard: an MSP places nobody and pays nobody. AR → Receivables. AP → Payables. Profitability → Reports. Suppliers, Supplier scorecards, Customers, Contacts, Outreach → Companies. |
 | One-person firm | Your work · Timesheets · Bills · Contracts · Paperwork · Settings | Conversations → Ask Etyme. Your page, Who has you → Your work. Expenses → Timesheets. AR → Bills. POs → Contracts. Your paperwork, Compliance → Paperwork. Your data → Settings. |
@@ -1446,34 +1469,31 @@ company is a free user in another's record, a supplier's own clients
 included. The pricing strategy (→ 127) is for approval only; no agent
 quotes its numbers until locked. LOCKED Nov 25 (→ 127): $20 per active
 contractor a month for Enterprise, Starter $19.99 per contractor a month plus a $1,000
-annual platform fee with a floor of $199 a month, Enterprise the same rate
-plus a $12,000 annual platform fee, usage metered per
-action by capability tier, about 15% off usage for paying a year ahead.
+annual platform fee (later superseded, → 175).
 Editions at launch: User, Starter, Enterprise. Consulting is $200 an hour.
 Affiliates earn 40% of a referred tenant's subscription for 12 paid
 months, then 20% for as long as it pays (→ 140).
 Sharath, 2026-11-30 (→ 144): the Enterprise platform fee starts only past
 the one-site pilot; founding firms' $1,000 fee is waived in year one; Learn
 AI is free until 500 finishers (first 500 free for good), then $7 vs $15 is
-tested; a review form is emailed after 30 minutes in the course; no
-lifetime deal yet. Goal $50,000 a month, users above revenue.
+tested; no lifetime deal yet.
 
 **Public pricing changed 2026-12-04 (Sharath via Pax → 155; its copy superseded by 169):** the hiring
 firm's record is free; suppliers and contractors join free; suppliers pay on
-the supply side; agent actions metered, rates published before billing;
-consulting $200 an hour. No client or supplier rate, platform fee or 60-day
+the supply side; agent actions metered, rates published before billing. No client or supplier rate, platform fee or 60-day
 trial is shown. Learn AI: "Free for the first 100 learners. $7.99 after.",
-no list price. No SOC 2 copy anywhere.
+no list price.
 
-**No platform fee (Sharath, 2026-12-06 → 163; superseded by 169):** the $12,000 and $1,000
-yearly fees are dropped; $20 per active contractor a month for a client,
-first site free; everything a customer pays stays within 1–2% of its
-contractor spend. Supplier rates still unpublished.
+**No platform fee** (Sharath, 2026-12-06 → 163): superseded by 169 and 175.
 
 **The adopted spec (Pax and Sharath, 2026-12-07 → 175; supersedes 169's
-terms):** seats $19; flow 3% buyer / 1% seller on owned flow, 2% / 2% on
-originated; a client pays 1% of each active contractor's billed month ($25
-floor, $99 all-in cap, $199 minimum); AI in packages at about 3¢ a credit,
+terms):** seats $19; a client pays 1% of each active contractor's billed month,
+capped by its bill rate ($99 at $60/h or more, $49 under $60, $25 under $30; a
+boundary takes the higher band), $199 minimum, no floor; the supplier a flat 2% of
+every transaction (Sharath, 2026-12-08); charged only on payment settled through Etyme; an agency may absorb a client's fee (→ 189);
+the cap covers flow only: client seats bill at $19 (viewers free) and client AI
+draws on the client's own packages;
+day 61 unpaid is read-only (confirmed); AI in packages at about 3¢ a credit,
 drawn only on completed actions; daily and weekly caps; packages only, no
 top-up unit. One partner program: 30% of net earnings for 24 months, then
 15% while active (a quarter's new members ≥ 30% of last year's), the rate
@@ -1483,11 +1503,13 @@ notes; proration to the day; one statement a month in dollars and counts;
 flow invoiced per client Net 30, one reminder at due, new flow paused 15
 days past due, never an automatic charge; USD, tax $0 "not yet calculated"; Superadmin closes and locks a
 month. Settings › Company: Plan & billing (Owner, Finance), Usage (Owner).
+Hosting (subdomain, custom domain, certificate) is inside the seat price,
+never a line of its own; only flow and metered AI charge apart (Sharath, 06:49 → 183).
+The trainer pays a course's AI from a per-course budget; dry pauses agent
+help, enrollment stays open; course prices stay off to about Feb 2027 (→ 181).
 
 **The complete flow (Sharath via Pax, 2026-12-06 → 169; superseded by 175
-where they differ):** seats $10 a month for admins and users after 60 free days;
-consultants and workers are never seats and never charged; 2% to the buyer
-plus 2% to the seller on money through Etyme; prepaid credits ($20 minimum),
+where they differ):** consultants and workers are never seats and never charged; prepaid credits ($20 minimum),
 a package, or BYOK, an empty balance stops and offers a top-up link; every
 charge is a payment link, no card on file; each charge type stays off until
 a person switches it live. Pages say "credits", never "tokens".
@@ -1681,5 +1703,5 @@ When the owner corrects you, add the lesson here as one line so it is not repeat
   (now the prototype sales page, decision 162), never from an older live page.
 - Any instruction to build a course or lessons from a video (YouTube or other)
   always uses the `video-to-workbook` skill in `.claude/skills/` (Sharath, 2026-12-06).
-- A bar fixed to the screen's edge steps aside while a text box has the cursor; check a
-  phone with the keyboard open (Sharath, 2026-12-07: "I cannot type answers above the Run field").
+- Dashboards let the data speak: no paragraphs, actions as brand-kit icons with a
+  label on hover, status as badges (Sharath, 2026-12-08; enforces 159).

@@ -54,12 +54,22 @@ describe('the billing module on the record (decision 177)', () => {
     expect(await prisma.platformLedgerEntry.findFirst({ where: { note: { contains: inv.number }, amountCents: -1900 } })).toMatchObject({ kind: 'REVENUE' })
   })
 
+  it('a credit note for one refund, asked for twice, is issued once', async () => {
+    const inv = await invoiceFor('scn-credit-once', D('2026-12-31'))
+    const one = await issueCreditNote({ invoiceId: inv.id, amountCents: 900, reason: 'Refund of a settled payment.', byPersonId: staffId, sourceKey: 'refund:scn-1', now: D('2026-12-31') }, prisma)
+    const two = await issueCreditNote({ invoiceId: inv.id, amountCents: 900, reason: 'Refund of a settled payment.', byPersonId: staffId, sourceKey: 'refund:scn-1', now: D('2026-12-31') }, prisma)
+    expect([one.ok && one.already, two.ok && two.already]).toEqual([false, true])
+    expect(await prisma.etymeCreditNote.count({ where: { invoiceId: inv.id } })).toBe(1)
+  })
+
   it('a firm goes read-only on day 61 unpaid, and an invoice paid with its reference brings it back', async () => {
     await prisma.company.update({ where: { id: firm }, data: { paidThrough: null } })
     expect(await tenantIsReadOnly(firm, D('2026-03-03'), {})).toBe(true)
     const inv = await invoiceFor('scn-lifecycle', D('2026-03-03'), D('2026-04-03'))
     expect(await markEtymeInvoicePaid({ invoiceId: inv.id, reference: '', byPersonId: staffId, now: D('2026-03-04') }, prisma)).toMatchObject({ ok: false })
     expect(await markEtymeInvoicePaid({ invoiceId: inv.id, reference: 'BANK-55120', byPersonId: staffId, now: D('2026-03-04') }, prisma)).toMatchObject({ ok: true })
+    // Rule 6: the row names who confirmed it, when, and against which proof.
+    expect(await prisma.etymeInvoice.findUniqueOrThrow({ where: { id: inv.id } })).toMatchObject({ status: 'PAID', confirmedByPersonId: staffId, proofReference: 'BANK-55120' })
     expect(await tenantIsReadOnly(firm, D('2026-03-05'), {})).toBe(false)
   })
 

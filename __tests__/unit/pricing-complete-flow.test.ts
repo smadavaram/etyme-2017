@@ -46,14 +46,15 @@ describe('seats (decision 169)', () => {
 })
 
 describe('the flow charge (decision 175)', () => {
-  it('flow Etyme originated is 2% + 2% on the settled amount, in its currency, to the cent', () => {
-    // Example: a $10,000.00 invoice paid through Etyme: $200.00 from the buyer, $200.00 from the seller.
-    expect(flowCharges({ settledCents: 1_000_000, currency: 'usd', origin: 'ORIGINATED' })).toMatchObject({ ok: true, currency: 'USD', buyerCents: 20000, sellerCents: 20000 })
-    // Example: $1,234.56 → 2% is $24.6912, rounded half up to $24.69.
-    expect(flowCharges({ settledCents: 123456, currency: 'USD', origin: 'ORIGINATED' })).toMatchObject({ ok: true, buyerCents: 2469, sellerCents: 2469 })
+  it('flow is 1% from the client and 2% from the supplier on the settled amount, in its currency, to the cent', () => {
+    // Example: a $10,000.00 invoice paid through Etyme: $100.00 from the client, $200.00 from the supplier.
+    expect(flowCharges({ settledCents: 1_000_000, currency: 'usd' })).toMatchObject({ ok: true, currency: 'USD', buyerCents: 10000, sellerCents: 20000 })
+    // Example: $1,234.56 → 1% is $12.3456 → $12.35; 2% is $24.6912 → $24.69.
+    expect(flowCharges({ settledCents: 123456, currency: 'USD' })).toMatchObject({ ok: true, buyerCents: 1235, sellerCents: 2469 })
     // Example: 0.25 → half a cent rounds up to one cent.
     expect(bpOf(25, 200)).toBe(1)
-    expect(flowCharges({ settledCents: 50000, currency: 'CAD', origin: 'ORIGINATED' })).toMatchObject({ ok: true, currency: 'CAD', buyerCents: 1000, sellerCents: 1000 })
+    // Example: CA$500.00 → CA$5.00 from the client, CA$10.00 from the supplier.
+    expect(flowCharges({ settledCents: 50000, currency: 'CAD' })).toMatchObject({ ok: true, currency: 'CAD', buyerCents: 500, sellerCents: 1000 })
   })
 
   it('refuses a flow charge on nothing, on a fraction of a cent, or without a currency', () => {

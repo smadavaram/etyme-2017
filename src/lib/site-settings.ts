@@ -8,15 +8,16 @@ import { createHash } from 'crypto'
  * Pure. The routes read and write; this file decides.
  */
 
-export const SITE_TEMPLATES = ['ASK_FIRST', 'FEED', 'BOARD', 'STATIC', 'PROFILE_FEED', 'RANKED_FEED', 'TIMELINE_FEED', 'MARKETPLACE', 'JOB_BOARD'] as const
+export const SITE_TEMPLATES = ['ASK_FIRST', 'FEED', 'BOARD', 'STATIC', 'PROFILE_FEED', 'RANKED_FEED', 'TIMELINE_FEED', 'MARKETPLACE', 'JOB_BOARD', 'LAUNCH', 'ESTABLISHED', 'COMMUNITY'] as const
 export type SiteTemplateKey = (typeof SITE_TEMPLATES)[number]
 
 /**
- * Record 164: the six layouts a tenant is offered, the default first. The
- * three earlier templates still read for a tenant that stored one, and are
- * not offered again.
+ * Decision 179: the four templates a tenant is offered (structure only; the
+ * skin and the firm's branding are separate layers). Every earlier value
+ * still reads, mapped to its nearest new template (`templateFor` in
+ * `lib/public-site/door`), and is not offered again.
  */
-export const SITE_LAYOUTS = ['STATIC', 'PROFILE_FEED', 'RANKED_FEED', 'TIMELINE_FEED', 'MARKETPLACE', 'JOB_BOARD'] as const satisfies readonly SiteTemplateKey[]
+export const SITE_LAYOUTS = ['ESTABLISHED', 'LAUNCH', 'COMMUNITY', 'JOB_BOARD'] as const satisfies readonly SiteTemplateKey[]
 export const DEFAULT_SITE_TEMPLATE: SiteTemplateKey = 'STATIC'
 
 /** Plain names an Owner reads, never the machine key. A layout is named by its shape, never by another product. */
@@ -30,16 +31,17 @@ export const SITE_TEMPLATE_NAMES: Record<SiteTemplateKey, string> = {
   TIMELINE_FEED: 'Timeline',
   MARKETPLACE: 'Marketplace',
   JOB_BOARD: 'Job board',
+  LAUNCH: 'Launch',
+  ESTABLISHED: 'Established',
+  COMMUNITY: 'Community',
 }
 
 /** One line under each layout's name in the picker. */
 export const SITE_LAYOUT_SAYS: Record<(typeof SITE_LAYOUTS)[number], string> = {
-  STATIC: 'Your pages and sections, one after another.',
-  PROFILE_FEED: 'A cover, your profile, then updates as cards.',
-  RANKED_FEED: 'A dense numbered list, with a side column.',
-  TIMELINE_FEED: 'One narrow column of short updates.',
-  MARKETPLACE: 'Jobs and people as tiles in a grid.',
-  JOB_BOARD: 'Your open jobs first, grouped by area.',
+  ESTABLISHED: 'Your firm first: what you do, your record, then your people.',
+  LAUNCH: 'One bold promise and one action, for a firm starting out.',
+  COMMUNITY: 'Your updates and people first, for a firm that grows by referral.',
+  JOB_BOARD: 'Your open jobs first, then how to join.',
 }
 
 export function isOfferedLayout(v: unknown): v is (typeof SITE_LAYOUTS)[number] {

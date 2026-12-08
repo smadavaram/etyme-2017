@@ -5,7 +5,7 @@ import { Chip, ErrorState, LoadingState, Panel } from '@/components/ui'
 import { readJson } from '@/lib/read-response'
 import { centsWords } from '@/lib/money/pricing-flow'
 
-type Line = { line: string; amountCents: number }
+type Line = { line: string; cents: number }
 type Group = { lines: Line[]; totalCents: number }
 type Rec = { provider: string; gatewayMicros: number; invoiceMicros: number | null; varianceBp: number | null; flagged: boolean }
 type Books = {
@@ -15,7 +15,8 @@ type Books = {
   margin: { actionClass: string; completedActions: number; costMicros: number; costShareBp: number | null; flagged: boolean }[]
 }
 
-const usd = (micros: number) => centsWords(Math.round(micros / 10_000))
+const money = (c: number) => (c < 0 ? `−${centsWords(-c)}` : centsWords(c))
+const usd = (micros: number) => money(Math.round(micros / 10_000))
 const thisMonth = () => new Date().toISOString().slice(0, 7)
 
 /**
@@ -46,8 +47,8 @@ export function BooksPanel() {
 
   const group = (title: string, g: Group) => (
     <tr className="border-t border-etyme-rule"><td className="px-4 py-2 font-medium">{title}</td>
-      <td className="px-4 py-2 text-etyme-muted">{g.lines.map((l) => `${l.line} ${centsWords(l.amountCents)}`).join(' · ') || '—'}</td>
-      <td className="px-4 py-2 text-right">{centsWords(g.totalCents)}</td></tr>
+      <td className="px-4 py-2 text-etyme-muted">{g.lines.map((l) => `${l.line} ${money(l.cents)}`).join(' · ') || '—'}</td>
+      <td className="whitespace-nowrap px-4 py-2 text-right">{money(g.totalCents)}</td></tr>
   )
 
   return (
@@ -65,7 +66,7 @@ export function BooksPanel() {
             {group('Revenue', b.report.revenue)}
             {group('Costs', b.report.costs)}
             {group('Liabilities', b.report.liabilities)}
-            <tr className="border-t border-etyme-rule"><td className="px-4 py-2 font-medium">Net</td><td /><td className="px-4 py-2 text-right font-medium">{centsWords(b.report.netCents)}</td></tr>
+            <tr className="border-t border-etyme-rule"><td className="px-4 py-2 font-medium">Net</td><td /><td className="whitespace-nowrap px-4 py-2 text-right font-medium">{money(b.report.netCents)}</td></tr>
           </tbody></table>
           <table className="w-full text-[14px] tabular-nums" data-reconciliation>
             <thead><tr className="text-left text-[12px] text-etyme-muted"><th className="px-4 py-1 font-medium">AI provider · {b.reconciliation.length}</th><th className="px-4 py-1 text-right font-medium">Metered</th><th className="px-4 py-1 text-right font-medium">Invoice</th><th className="px-4 py-1 font-medium">Variance</th></tr></thead>

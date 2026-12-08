@@ -289,49 +289,51 @@ model Person {
   /// is behind this one is refused on its next request (lib/identity).
   /// Raised by "sign out everywhere" today, and by a directory that
   /// disables the person in pass 1's second stage.
-  sessionVersion               Int                     @default(0)
+  sessionVersion               Int                       @default(0)
   /// When it was last raised, and by whom, for the screen's one line.
   sessionsEndedAt              DateTime?
   sessionsEndedById            String?
   /// The identities a company's directory vouches for: issuer and subject.
   externalIdentities           ExternalIdentity[]
-  signInPoliciesSet            CompanySignInPolicy[]   @relation("signInPolicySetBy")
-  skillTargetsSet              SkillTarget[]           @relation("skillTargetSetBy")
+  signInPoliciesSet            CompanySignInPolicy[]     @relation("signInPolicySetBy")
+  skillTargetsSet              SkillTarget[]             @relation("skillTargetSetBy")
   /// Owners (2026-11-12): asks this person made or decided, and the proofs
   /// about them or recorded by them.
-  ownershipAsked               OwnershipRequest[]      @relation("ownershipAskedBy")
-  ownershipDecided             OwnershipRequest[]      @relation("ownershipDecidedBy")
-  ownerProofs                  OwnerProof[]            @relation("ownerProofOf")
-  ownerProofsRecorded          OwnerProof[]            @relation("ownerProofRecordedBy")
-  pageAsksTaken                PageAsk[]               @relation("pageAskAssignee")
-  pageAsksClosed               PageAsk[]               @relation("pageAskClosedBy")
-  identityProvidersSet         IdentityProvider[]      @relation("identityProviderSetBy")
-  scimTokensMade               ScimToken[]             @relation("scimTokenMadeBy")
-  directoryGroupRolesSet       DirectoryGroupRole[]    @relation("directoryGroupRoleSetBy")
+  ownershipAsked               OwnershipRequest[]        @relation("ownershipAskedBy")
+  ownershipDecided             OwnershipRequest[]        @relation("ownershipDecidedBy")
+  ownerProofs                  OwnerProof[]              @relation("ownerProofOf")
+  ownerProofsRecorded          OwnerProof[]              @relation("ownerProofRecordedBy")
+  pageAsksTaken                PageAsk[]                 @relation("pageAskAssignee")
+  pageAsksClosed               PageAsk[]                 @relation("pageAskClosedBy")
+  identityProvidersSet         IdentityProvider[]        @relation("identityProviderSetBy")
+  scimTokensMade               ScimToken[]               @relation("scimTokenMadeBy")
+  directoryGroupRolesSet       DirectoryGroupRole[]      @relation("directoryGroupRoleSetBy")
   signInFailures               SignInFailure[]
   adverseActionsGiven          AdverseAction[]
   // Who set an exchange rate (2026-10-27).
-  fxRatesSet                   FxRate[]                @relation("fxRateSetBy")
-  permissionsGranted           PermissionGrant[]       @relation("permissionGrantedBy")
-  permissionsRevoked           PermissionGrant[]       @relation("permissionRevokedBy")
-  submissionsSubmitted         Submission[]            @relation("submissionSubmittedBy")
-  commissionsEarned            ContractCommission[]    @relation("commissionEarnedBy")
-  commissionsSet               ContractCommission[]    @relation("commissionSetBy")
+  fxRatesSet                   FxRate[]                  @relation("fxRateSetBy")
+  permissionsGranted           PermissionGrant[]         @relation("permissionGrantedBy")
+  permissionsRevoked           PermissionGrant[]         @relation("permissionRevokedBy")
+  submissionsSubmitted         Submission[]              @relation("submissionSubmittedBy")
+  commissionsEarned            ContractCommission[]      @relation("commissionEarnedBy")
+  commissionsSet               ContractCommission[]      @relation("commissionSetBy")
   /// The second check before money is released (Layer 7, record 86).
   passkeys                     Passkey[]
   authenticatorApps            AuthenticatorApp[]
-  siteBrandingApprovals        Company[]               @relation("siteBrandingApprover")
-  siteCompliancePassesRecorded SiteCompliancePass[]    @relation("siteCompliancePassRecorder")
-  proposalsCreated             Proposal[]              @relation("proposalCreator")
-  proposalsApproved            Proposal[]              @relation("proposalApprover")
-  proposalsSubmitted           Proposal[]              @relation("proposalSubmitter")
-  certificationsSet            SupplierCertification[] @relation("certificationSetter")
-  ownershipAttestations        OwnershipAttestation[]  @relation("ownershipAttester")
-  diversityRegsMade            DiversityRegistration[] @relation("diversityRegistrationCreator")
-  diversityRegsSubmitted       DiversityRegistration[] @relation("diversityRegistrationSubmitter")
+  siteBrandingApprovals        Company[]                 @relation("siteBrandingApprover")
+  siteCompliancePassesRecorded SiteCompliancePass[]      @relation("siteCompliancePassRecorder")
+  proposalsCreated             Proposal[]                @relation("proposalCreator")
+  proposalsApproved            Proposal[]                @relation("proposalApprover")
+  proposalsSubmitted           Proposal[]                @relation("proposalSubmitter")
+  certificationsSet            SupplierCertification[]   @relation("certificationSetter")
+  ownershipAttestations        OwnershipAttestation[]    @relation("ownershipAttester")
+  diversityRegsMade            DiversityRegistration[]   @relation("diversityRegistrationCreator")
+  diversityRegsSubmitted       DiversityRegistration[]   @relation("diversityRegistrationSubmitter")
   /// Her own yes to updates from firms (record 117). Given by her, revocable. A yes counts only while updatesRevokedAt is null or older than updatesYesAt.
   updatesYesAt                 DateTime?
   updatesRevokedAt             DateTime?
+  vendorBillOverridesSeconded  VendorBillMatchOverride[] @relation("vendorBillOverrideSecond")
+  payStubs                     PayStub[]                 @relation("payStubPerson")
 
   @@index([name])
   @@index([createdAt])
@@ -1086,6 +1088,8 @@ model Company {
   /// The tenant's site settings (records 111, 79). The template is a layout, never a look; branding is the next four fields.
   /// New tenants start on STATIC (record 164); a stored value is kept as stored.
   siteTemplate               SiteTemplate             @default(STATIC)
+  /// Decision 179: the skin (a look over any template: type scale, spacing, surfaces). Null is the template's default skin.
+  siteSkin                   String?
   /// A reference to the logo: an https address or a stored file's id, as the Owner gave it. Null is the neutral default.
   siteLogoRef                String?
   /// Branding colors as #RRGGBB. Null is the neutral default.
@@ -1403,6 +1407,8 @@ model Company {
   /// firm as the supplier (record 87, Layer 9).
   supplierChangesToUs  SupplierChangeMessage[] @relation("supplierChangePayer")
   supplierChangesAbout SupplierChangeMessage[] @relation("supplierChangeSupplier")
+  payPeriods           PayPeriod[]             @relation("payPeriodOwner")
+  payStubs             PayStub[]               @relation("payStubOwner")
 
   @@index([listedById])
   @@index([siteBrandingApprovedById])
@@ -4602,7 +4608,11 @@ model SellContract {
   // How the end client splits this cost across their budgets.
   costAllocations ContractCostAllocation[]
 
-  billRate Int // cents per hour
+  billRate           Int // cents per rateUnit (an hour unless rateUnit says otherwise)
+  /// Rule 7: the unit billRate is stated in. Old rows are HOUR.
+  rateUnit           RateUnit @default(HOUR)
+  /// Rule 7: hours the contract states per day or month; governs the cap band where present (else 8 a day, 173.33 a month).
+  statedHoursPerUnit Decimal? @db.Decimal(6, 2)
 
   /// Hours in a week after which overtime is paid. Null is straight
   /// time, which is most corp-to-corp work and is the default because a
@@ -5038,6 +5048,7 @@ model BuyContract {
   /// When the reason was given.
   termsDifferAt     DateTime?
   commissions       ContractCommission[]
+  payStubs          PayStub[]            @relation("payStubLine")
 
   @@index([companyId, state])
   @@index([vendorCompanyId])
@@ -5819,6 +5830,21 @@ model Payment {
   appliedById String?
   appliedBy   Person?   @relation("paymentApplier", fields: [appliedById], references: [id])
 
+  /// Rule 6: REPORTED until matched by the rail or confirmed by staff. A new row is REPORTED,
+  /// so a payment nobody matched never reads as settled; rows from before the rule are set PAID once.
+  status              PaymentStatus     @default(REPORTED)
+  /// Who recorded the payment (appliedById is who applied it). A refund's approver may not be this person.
+  recordedByPersonId  String?
+  /// Rule 8: only ETYME_RAIL carries a flow fee.
+  settledVia          PaymentSettledVia @default(UNKNOWN)
+  /// The day it became PAID: by the rail match or by staff confirmation. Not receivedAt,
+  /// which is the entry or bank date. The fee follows the cash (191), so it reads this day.
+  settledAt           DateTime?
+  /// The staff member who confirmed it against bank proof.
+  confirmedByPersonId String?
+  /// The provider's or bank's own payment id. Unique, so a repeated event cannot mark a second payment PAID.
+  railReference       String?           @unique
+
   /// every invoice screen sums its payments
   @@index([invoiceId])
   @@index([payerCompanyId])
@@ -5826,6 +5852,19 @@ model Payment {
   @@index([receivedByCompanyId])
   @@index([appliedById])
   @@index([appliedAt])
+  @@index([recordedByPersonId])
+  @@index([confirmedByPersonId])
+}
+
+enum PaymentStatus {
+  REPORTED
+  PAID
+}
+
+enum PaymentSettledVia {
+  ETYME_RAIL
+  OUTSIDE
+  UNKNOWN
 }
 
 /// What a customer may owe us at once, before somebody has to approve it.
@@ -6045,6 +6084,12 @@ model VendorBillMatchOverride {
   byId   String
   by     Person @relation(fields: [byId], references: [id])
 
+  /// The second approver of an over-bill waiver. The waiver is live only once
+  /// this is set and differs from byId; that check is code.
+  secondById String?
+  secondBy   Person?   @relation("vendorBillOverrideSecond", fields: [secondById], references: [id])
+  secondAt   DateTime?
+
   /// What the receipt was worth when the exception was granted, so a later
   /// reader can tell whether the waiver still describes the same receipt.
   totalCentsAtOverride Int
@@ -6052,6 +6097,7 @@ model VendorBillMatchOverride {
 
   @@unique([vendorBillId, code]) // one live exception per check
   @@index([byId])
+  @@index([secondById])
 }
 
 // Owed between legal entities of the same company. Derived, never hand maintained.
@@ -6608,6 +6654,12 @@ enum PostingSource {
   MANUAL
   ALLOCATION
   REVERSAL
+  /// A payment received or made.
+  PAYMENT
+  CREDIT_NOTE
+  /// An invoice receipt typed in.
+  VENDOR_BILL
+  PAYMENT_RUN
 }
 
 model CostCenter {
@@ -8001,38 +8053,38 @@ model Course {
 }
 
 model Enrollment {
-  id             String           @id @default(cuid())
-  courseId       String
-  course         Course           @relation(fields: [courseId], references: [id])
-  personId       String
-  person         Person           @relation(fields: [personId], references: [id])
-  status         String           @default("ENROLLED") // ENROLLED · IN_PROGRESS · COMPLETED · DROPPED
-  enrolledAt     DateTime         @default(now())
-  completedAt    DateTime?
-  score          Int?
-  certificateUrl String?
+  id                 String              @id @default(cuid())
+  courseId           String
+  course             Course              @relation(fields: [courseId], references: [id])
+  personId           String
+  person             Person              @relation(fields: [personId], references: [id])
+  status             String              @default("ENROLLED") // ENROLLED · IN_PROGRESS · COMPLETED · DROPPED
+  enrolledAt         DateTime            @default(now())
+  completedAt        DateTime?
+  score              Int?
+  certificateUrl     String?
   /// The cohort she took the course in, where there was one (record 120).
-  cohortId       String?
-  cohort         Cohort?          @relation(fields: [cohortId], references: [id])
+  cohortId           String?
+  cohort             Cohort?             @relation(fields: [cohortId], references: [id])
   /// Record 133. The tenant the progress lives with: the adopter, where the
   /// course was adopted; Course.companyId is the creator.
-  companyId      String?
-  company        Company?         @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  adoptionId     String?
-  adoption       CourseAdoption?  @relation(fields: [adoptionId], references: [id])
-  trackKey       String?
+  companyId          String?
+  company            Company?            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  adoptionId         String?
+  adoption           CourseAdoption?     @relation(fields: [adoptionId], references: [id])
+  trackKey           String?
   /// Lessons done and answers given, by lesson key. Small; read with the row.
-  progress       Json?
-  assessments    Assessment[]
-  certifications Certification[]
-  benchAsks      BenchAsk[]
-  paths          LearningPath[]
-  credential     LearnCredential?
-  badges         LearnBadge[]
-  review         CourseReview?
+  progress           Json?
+  assessments        Assessment[]
+  certifications     Certification[]
+  benchAsks          BenchAsk[]
+  paths              LearningPath[]
+  credential         LearnCredential?
+  badges             LearnBadge[]
+  review             CourseReview?
   projectSubmissions ProjectSubmission[]
   /// ISO week keys ("2026-W48") in which she did any lesson work, appended on a progress write. The streak counts runs of them; nothing is ever taken away.
-  activityWeeks  String[]         @default([])
+  activityWeeks      String[]            @default([])
 
   @@unique([courseId, personId])
   @@index([personId, status])
@@ -9502,9 +9554,29 @@ model CreditNote {
   createdById String?
   createdBy   Person?   @relation("creditNoteAuthor", fields: [createdById], references: [id])
 
+  lines CreditNoteLine[]
+
   @@index([invoiceId])
   @@index([reasonCode])
   @@index([createdById])
+}
+
+/// Which week, expense or milestone a credit note released, so the release can
+/// be shown and audited after the invoice lines are gone. Plain ids, no foreign
+/// key to InvoiceLine, because voiding deletes those rows.
+model CreditNoteLine {
+  id           String     @id @default(cuid())
+  creditNoteId String
+  creditNote   CreditNote @relation(fields: [creditNoteId], references: [id], onDelete: Cascade)
+
+  sellContractId String?
+  timesheetId    String?
+  expenseId      String?
+  milestoneId    String?
+  amountCents    Int
+  createdAt      DateTime @default(now())
+
+  @@index([creditNoteId])
 }
 
 /// One batch of supplier payments, grouped the only way money actually
@@ -9522,11 +9594,15 @@ model PaymentRun {
   paidAt       DateTime?
   totalCents   Int       @default(0)
 
-  createdById  String?
-  createdBy    Person?  @relation("paymentRunAuthor", fields: [createdById], references: [id])
-  approvedById String?
-  approvedBy   Person?  @relation("paymentRunApprover", fields: [approvedById], references: [id])
-  createdAt    DateTime @default(now())
+  createdById        String?
+  createdBy          Person?   @relation("paymentRunAuthor", fields: [createdById], references: [id])
+  approvedById       String?
+  approvedBy         Person?   @relation("paymentRunApprover", fields: [approvedById], references: [id])
+  /// The SecurityEvent id of the fresh second check behind the release. No relation,
+  /// as on AffiliatePayoutBatch.
+  secondCheckEventId String?
+  approvedAt         DateTime?
+  createdAt          DateTime  @default(now())
 
   items        PaymentRunItem[]
   feedMessages BillFeedMessage[]
@@ -12365,6 +12441,10 @@ enum SiteTemplate {
   TIMELINE_FEED
   MARKETPLACE
   JOB_BOARD
+  /// Decision 179: the rebuilt templates. Every stored value above still reads, mapped to its nearest new template.
+  LAUNCH
+  ESTABLISHED
+  COMMUNITY
 }
 
 enum ProposalState {
@@ -12917,15 +12997,15 @@ model Affiliate {
 
 /// Who referred a tenant, written once at activation (append-only). A null affiliate is the house's. A correction is a row in AffiliateAttributionCorrection, never an edit.
 model AffiliateAttribution {
-  id                 String   @id @default(cuid())
-  tenantCompanyId    String   @unique
+  id                  String       @id @default(cuid())
+  tenantCompanyId     String       @unique
   /// Null: the tenant belongs to the house.
-  affiliateId        String?
+  affiliateId         String?
   /// CODE, LINK, STAFF or HOUSE.
-  source             String
-  activatedAt        DateTime
-  recordedByPersonId String
-  createdAt          DateTime @default(now())
+  source              String
+  activatedAt         DateTime
+  recordedByPersonId  String
+  createdAt           DateTime     @default(now())
   /// Decision 175: REFERRAL (30% of subscription for 12 months, then 10%) or CLIENT_PARTNER
   /// (25% of the net flow fee months 1-24, then 10% while agency of record; 30% when it onboards and supports).
   track               PartnerTrack @default(REFERRAL)
@@ -13005,6 +13085,8 @@ model AffiliateCommissionEntry {
   sourceKey           String                  @unique
   receiptId           String
   reversalId          String?
+  /// A flow fee charge this share came from, so its reversal claws the share back.
+  chargeId            String?
   /// Signed: the subscription cents the rate applied to.
   basisCents          Int
   /// 4000 for months 1 to 12 from activation, 2000 after.
@@ -13021,6 +13103,7 @@ model AffiliateCommissionEntry {
   @@index([attributionId])
   @@index([tenantCompanyId])
   @@index([receiptId])
+  @@index([chargeId])
 }
 
 /// One affiliate's month, made from the ledger entries. A negative balance is carried to the next month. Append-only.
@@ -13100,35 +13183,66 @@ enum BillingChargeStatus {
   LINK_ISSUED
   PAID
   VOID
+  /// The settled payment under it was refunded or clawed back; a reversing charge or credit note names this one.
+  REVERSED
 }
 
 /// One charge to one firm, issued as one payment link.
 model BillingCharge {
-  id                String              @id @default(cuid())
-  tenantCompanyId   String
-  kind              BillingChargeKind
-  amountCents       Int
-  currency          String              @default("USD")
-  periodStart       DateTime?
-  periodEnd         DateTime?
-  seatCount         Int?
+  id                  String              @id @default(cuid())
+  tenantCompanyId     String
+  kind                BillingChargeKind
+  amountCents         Int
+  currency            String              @default("USD")
+  periodStart         DateTime?
+  periodEnd           DateTime?
+  seatCount           Int?
   /// The settled amount a flow charge is taken on, and its rate in basis points.
-  basisCents        Int?
-  rateBp            Int?
+  basisCents          Int?
+  rateBp              Int?
   /// What the charge is for, once: a seat month, a pack purchase, a settlement side.
-  sourceKey         String              @unique
-  status            BillingChargeStatus @default(NOT_LIVE)
-  linkId            String?
-  linkUrl           String?
-  issuedAt          DateTime?
-  paidAt            DateTime?
-  receiptRef        String?
-  createdByPersonId String?
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
+  sourceKey           String              @unique
+  status              BillingChargeStatus @default(NOT_LIVE)
+  linkId              String?
+  linkUrl             String?
+  issuedAt            DateTime?
+  paidAt              DateTime?
+  receiptRef          String?
+  createdByPersonId   String?
+  /// Rule 3 (Pax, 2026-12-07): the client invoice and the settled payment a flow fee was taken on.
+  sourceInvoiceId     String?
+  sourcePaymentId     String?
+  /// A reversing charge names the charge it reverses.
+  reversesChargeId    String?             @unique
+  /// Rule 2: the client whose 1% the supplier absorbed on this charge.
+  onBehalfOfCompanyId String?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
 
   @@index([tenantCompanyId, createdAt])
   @@index([status])
+  @@index([sourceInvoiceId])
+  @@index([sourcePaymentId])
+  @@index([onBehalfOfCompanyId])
+}
+
+/// Rule 2 (Pax, 2026-12-07): a supplier's choice to absorb one client's 1% flow fee. Append-only; the row with the highest seq is the current state, no row means not absorbed.
+model ClientFeeAbsorbChange {
+  id                String   @id @default(cuid())
+  supplierCompanyId String
+  clientCompanyId   String
+  /// 1, 2, 3 per supplier and client. Unique, so two writers cannot both be "the latest".
+  seq               Int
+  fromAbsorb        Boolean
+  toAbsorb          Boolean
+  byPersonId        String
+  reason            String
+  at                DateTime @default(now())
+
+  @@unique([supplierCompanyId, clientCompanyId, seq])
+  @@index([supplierCompanyId, clientCompanyId, at])
+  @@index([clientCompanyId])
+  @@index([byPersonId])
 }
 
 enum CreditEntryKind {
@@ -13161,6 +13275,12 @@ model CreditLedgerEntry {
   createdAt       DateTime        @default(now())
 
   @@index([tenantCompanyId, createdAt])
+}
+
+enum RateUnit {
+  HOUR
+  DAY
+  MONTH
 }
 
 enum FlowOrigin {
@@ -13218,39 +13338,101 @@ enum EtymeInvoiceStatus {
   /// Issued: never changed again. A correction is a credit note.
   ISSUED
   PAID
+  /// Rule 6: an Owner reported a payment with its reference; Etyme staff have not confirmed it.
+  REPORTED
 }
 
 /// Decision 177: Etyme's invoice to one firm (never a firm's own bill), issued once and never changed. USD only.
 model EtymeInvoice {
-  id                String        @id @default(cuid())
-  number            String        @unique
-  tenantCompanyId   String
+  id                  String             @id @default(cuid())
+  number              String             @unique
+  tenantCompanyId     String
   /// SUBSCRIPTION (the month) or SERVICE (implementation, royalties: off-catalog lines).
-  kind              String
-  periodStart       DateTime?
-  periodEnd         DateTime?
-  currency          String        @default("USD")
-  subtotalCents     Int
-  taxCents          Int           @default(0)
+  kind                String
+  periodStart         DateTime?
+  periodEnd           DateTime?
+  currency            String             @default("USD")
+  subtotalCents       Int
+  taxCents            Int                @default(0)
   /// "Tax not yet calculated" until a provider is chosen; never an invented rate.
-  taxNote           String?
-  totalCents        Int
-  status            EtymeInvoiceStatus @default(ISSUED)
-  issuedAt          DateTime      @default(now())
-  dueAt             DateTime
-  paidAt            DateTime?
-  payReference      String?
+  taxNote             String?
+  totalCents          Int
+  status              EtymeInvoiceStatus @default(ISSUED)
+  issuedAt            DateTime           @default(now())
+  dueAt               DateTime
+  paidAt              DateTime?
+  payReference        String?
+  /// Rule 6: the payer reports, staff confirm against bank proof. The payer never sets PAID.
+  reportedByPersonId  String?
+  reportedAt          DateTime?
+  reportReference     String?
+  confirmedByPersonId String?
+  confirmedAt         DateTime?
+  proofReference      String?
   /// The payment link's charge (decision 169), where one was recorded.
-  chargeId          String?
-  sourceKey         String        @unique
-  createdByPersonId String?
+  chargeId            String?
+  sourceKey           String             @unique
+  createdByPersonId   String?
 
   @@index([tenantCompanyId, issuedAt])
   @@index([status])
+  @@index([chargeId])
+  @@index([reportedByPersonId])
+  @@index([confirmedByPersonId])
+}
+
+/// Rule 6: every report of a payment on an Etyme invoice, kept. The invoice's report columns are the
+/// latest; this is the history, including reports staff refused.
+model EtymeInvoicePaymentReport {
+  id                 String    @id @default(cuid())
+  invoiceId          String
+  reportedByPersonId String
+  reference          String
+  reportedAt         DateTime  @default(now())
+  /// CONFIRMED or REFUSED, with who and when; null while it waits.
+  outcome            String?
+  decidedByPersonId  String?
+  decidedAt          DateTime?
+  proofReference     String?
+
+  @@index([invoiceId, reportedAt])
+  @@index([reportedByPersonId])
+  @@index([decidedByPersonId])
+}
+
+enum PaymentRefundStatus {
+  REQUESTED
+  APPROVED
+  REFUSED
+}
+
+/// Rule 6: a refund of a payment, maker-checker: an Etyme invoice's payment, or a client's Payment on a
+/// firm's invoice (whose refund reverses the flow fee, rule 3). Exactly one of the two is named. Code
+/// refuses an approver who recorded the payment or requested the refund, and approved refunds past the
+/// payment's amount.
+model PaymentRefund {
+  id                  String              @id @default(cuid())
+  etymeInvoiceId      String?
+  /// The client Payment refunded, where it is one.
+  paymentId           String?
+  /// Once per refund: the provider's refund id, or the bank reference. A repeat is refused.
+  sourceKey           String              @unique
+  requestedByPersonId String
+  approvedByPersonId  String?
+  status              PaymentRefundStatus @default(REQUESTED)
+  reason              String
+  amountCents         Int
+  at                  DateTime            @default(now())
+  decidedAt           DateTime?
+
+  @@index([etymeInvoiceId])
+  @@index([paymentId])
+  @@index([requestedByPersonId])
+  @@index([approvedByPersonId])
 }
 
 model EtymeInvoiceLine {
-  id          String  @id @default(cuid())
+  id          String @id @default(cuid())
   invoiceId   String
   /// SEATS · CLIENT_FEE · FLOW_BUYER · FLOW_SELLER · CREDIT_PACKAGE · SERVICE · ROYALTY · TAX
   kind        String
@@ -13265,15 +13447,20 @@ model EtymeInvoiceLine {
 
 /// Decision 177: a correction to an issued invoice, referencing it. Append-only.
 model EtymeCreditNote {
-  id         String   @id @default(cuid())
-  number     String   @unique
-  invoiceId  String
-  reason     String
+  id          String   @id @default(cuid())
+  number      String   @unique
+  invoiceId   String
+  reason      String
   amountCents Int
-  byPersonId String
-  issuedAt   DateTime @default(now())
+  byPersonId  String
+  /// The fee charge this credit note reverses, where it reverses one.
+  chargeId    String?
+  /// Once per cause (a refund's id, a staff correction's key): a repeat returns the note already issued.
+  sourceKey   String?  @unique
+  issuedAt    DateTime @default(now())
 
   @@index([invoiceId])
+  @@index([chargeId])
 }
 
 /// Decision 177: a payment reminder for an unpaid invoice, at the due date, once. Kept history: the invoice id is a plain column, as on every kept table.
@@ -13339,10 +13526,14 @@ model ChargeTypeSwitch {
 
 /// Each payment provider event, once: a repeat is a no-op.
 model PaymentWebhookEvent {
-  id         String   @id
-  type       String
-  chargeId   String?
-  receivedAt DateTime @default(now())
+  id          String    @id
+  type        String
+  chargeId    String?
+  receivedAt  DateTime  @default(now())
+  /// Set in the same transaction as the PAID update; null means a retry reprocesses it.
+  processedAt DateTime?
+
+  @@index([chargeId])
 }
 
 // ---------------------------------------------------------------------------
@@ -13458,4 +13649,52 @@ model PublishDraft {
   @@unique([companyId, sourceKind, sourceRef])
   @@index([companyId, state])
   @@index([decisionId])
+}
+
+/// A pay period as written. Its calc and pay days are written once and never
+/// recomputed, so a holiday added later never moves a pay day already written.
+model PayPeriod {
+  id          String   @id @default(cuid())
+  companyId   String
+  company     Company  @relation("payPeriodOwner", fields: [companyId], references: [id], onDelete: Cascade)
+  periodStart DateTime @db.Date
+  periodEnd   DateTime @db.Date
+  calcDate    DateTime @db.Date
+  payDate     DateTime @db.Date
+  frequency   String
+  writtenAt   DateTime @default(now())
+
+  /// The provider file generated from this period: a second generation with
+  /// a different hash is detectable.
+  fileHash          String?
+  fileGeneratedAt   DateTime?
+  fileGeneratedById String?
+
+  stubs PayStub[]
+
+  @@unique([companyId, periodStart, periodEnd])
+  @@index([companyId, payDate])
+}
+
+/// A pay stub as issued. Fixed once issued: later rate or holiday changes never alter it.
+model PayStub {
+  id            String      @id @default(cuid())
+  companyId     String
+  company       Company     @relation("payStubOwner", fields: [companyId], references: [id], onDelete: Cascade)
+  payPeriodId   String
+  payPeriod     PayPeriod   @relation(fields: [payPeriodId], references: [id], onDelete: Cascade)
+  personId      String
+  person        Person      @relation("payStubPerson", fields: [personId], references: [id])
+  buyContractId String
+  buyContract   BuyContract @relation("payStubLine", fields: [buyContractId], references: [id])
+  currency      String
+  hours         Int
+  grossCents    Int
+  lines         Json
+  issuedAt      DateTime    @default(now())
+
+  @@unique([payPeriodId, personId, buyContractId])
+  @@index([companyId])
+  @@index([personId])
+  @@index([buyContractId])
 }

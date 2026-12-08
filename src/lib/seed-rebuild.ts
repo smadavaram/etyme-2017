@@ -105,6 +105,8 @@ export const DELETE_ORDER = [
   // The money loop's month, a decision a person opened and the record
   // ledger (2026-11-21) name a firm, a legal entity, people and a sell
   // line, so they go before all of them; a month names its decision.
+  // A written pay period and its issued stubs (2026-12-08) name a firm, a person and a buy line.
+  'PayStub', 'PayPeriod',
   'PayrollDraft', 'MoneyChain', 'DecisionItem', 'RecordAction',
   // The ledger of every email attempt (2026-11-22) names a firm and the
   // person who acted by id alone, so it goes before both.
@@ -146,6 +148,8 @@ export const DELETE_ORDER = [
   'AffiliateAttestation', 'CreatorMeterEvent',
   // Pricing, the complete flow (decision 169): charges, credits, the live switches and payment events, kept the same way.
   'BillingCharge', 'CreditLedgerEntry', 'ChargeTypeSwitch', 'PaymentWebhookEvent',
+  // The settled pricing (decision 189): absorb choices, refunds and payment reports, kept the same way.
+  'ClientFeeAbsorbChange', 'PaymentRefund', 'EtymeInvoicePaymentReport',
   // The adopted pricing (decision 175): flow-origin changes, AI caps and one-day lifts, kept the same way.
   'FlowOriginChange', 'AiCapSetting', 'AiCapLift',
   // Etyme's own books (decision 177): its invoices to firms, credit notes, reminders, the platform ledger and the close, kept the same way.
@@ -195,7 +199,7 @@ export const DELETE_ORDER = [
   'SupplierCertification', 'OwnershipAttestation', 'DiversityRegistration',
   'DocumentShareItem', 'DocumentShareAccess', 'SiteCompliancePass', 'DocFile', 'WeekApprovalFile', 'WeekApprovalContract', 'DocumentRequirement', 'ImportRow', 'Holiday',
   'PacketItem', 'WebhookDelivery', 'CompanyDomain', 'SubdomainAlias', 'CustomDomain', 'Check', 'TextMessage',
-  'CreditNote', 'PaymentRunItem', 'ClassificationCall', 'ExemptAssertion', 'MarketingLead',
+  'CreditNoteLine', 'CreditNote', 'PaymentRunItem', 'ClassificationCall', 'ExemptAssertion', 'MarketingLead',
   'ReconciliationRun', 'SourcedContact', 'DataRequest', 'LegalHold', 'BreachCompany', 'CensusFile',
   'CensusRead', 'OrderMilestone', 'Role', 'ConsultantProfile', 'VisaPetition', 'ApprovalRule', 'Submission',
   // A firm's acceptance of an expense (2026-10-19) goes before the expense,
@@ -232,7 +236,7 @@ export const DELETE_ORDER = [
  * stops here. A demo row that points at one of them is not a thread to
  * the real world: deleting the demo row takes nothing real away.
  */
-export const KEPT = ['JobRun', 'Incident', 'MarketingLead', 'SecurityEvent', 'Affiliate', 'AffiliateAttribution', 'AffiliateAttributionCorrection', 'SubscriptionReceipt', 'SubscriptionReceiptReversal', 'AffiliateCommissionEntry', 'AffiliateStatement', 'AffiliatePayoutBatch', 'AffiliatePayoutItem', 'AffiliateAttestation', 'CreatorMeterEvent', 'BillingCharge', 'CreditLedgerEntry', 'ChargeTypeSwitch', 'PaymentWebhookEvent', 'FlowOriginChange', 'AiCapSetting', 'AiCapLift', 'EtymeInvoiceLine', 'EtymeCreditNote', 'DunningReminder', 'EtymeInvoice', 'PlatformLedgerEntry', 'MonthClose', 'ProviderInvoice'] as const
+export const KEPT = ['JobRun', 'Incident', 'MarketingLead', 'SecurityEvent', 'Affiliate', 'AffiliateAttribution', 'AffiliateAttributionCorrection', 'SubscriptionReceipt', 'SubscriptionReceiptReversal', 'AffiliateCommissionEntry', 'AffiliateStatement', 'AffiliatePayoutBatch', 'AffiliatePayoutItem', 'AffiliateAttestation', 'CreatorMeterEvent', 'BillingCharge', 'CreditLedgerEntry', 'ChargeTypeSwitch', 'PaymentWebhookEvent', 'ClientFeeAbsorbChange', 'PaymentRefund', 'EtymeInvoicePaymentReport', 'FlowOriginChange', 'AiCapSetting', 'AiCapLift', 'EtymeInvoiceLine', 'EtymeCreditNote', 'DunningReminder', 'EtymeInvoice', 'PlatformLedgerEntry', 'MonthClose', 'ProviderInvoice'] as const
 
 /**
  * Parents with no owner of their own, deleted once the demo world was
@@ -326,6 +330,36 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'PlatformLedgerEntry.byPersonId': { as: 'RECORD' },
   'MonthClose.lockedByPersonId': { as: 'RECORD' },
   'ProviderInvoice.enteredByPersonId': { as: 'RECORD' },
+  // The settled pricing (decision 189): money history, kept whatever it names.
+  'Payment.recordedByPersonId': { as: 'RECORD' },
+  // Settlement (2026-12-08): who confirmed it, kept as history.
+  'Payment.confirmedByPersonId': { as: 'RECORD' },
+  // The fresh second check behind a payment run's release (2026-12-08).
+  'PaymentRun.secondCheckEventId': { as: 'RECORD' },
+  // What a credit note released (2026-12-08): plain ids, the lines they named are gone.
+  'CreditNoteLine.sellContractId': { as: 'RECORD' },
+  'CreditNoteLine.timesheetId': { as: 'RECORD' },
+  'CreditNoteLine.expenseId': { as: 'RECORD' },
+  'CreditNoteLine.milestoneId': { as: 'RECORD' },
+  'PayPeriod.fileGeneratedById': { as: 'RECORD' },
+  'AffiliateCommissionEntry.chargeId': { as: 'RECORD' },
+  'BillingCharge.sourceInvoiceId': { as: 'RECORD' },
+  'BillingCharge.sourcePaymentId': { as: 'RECORD' },
+  'BillingCharge.reversesChargeId': { as: 'RECORD' },
+  'BillingCharge.onBehalfOfCompanyId': { as: 'RECORD' },
+  'ClientFeeAbsorbChange.supplierCompanyId': { as: 'RECORD' },
+  'ClientFeeAbsorbChange.clientCompanyId': { as: 'RECORD' },
+  'ClientFeeAbsorbChange.byPersonId': { as: 'RECORD' },
+  'EtymeInvoice.reportedByPersonId': { as: 'RECORD' },
+  'EtymeInvoice.confirmedByPersonId': { as: 'RECORD' },
+  'EtymeInvoicePaymentReport.invoiceId': { as: 'RECORD' },
+  'EtymeInvoicePaymentReport.reportedByPersonId': { as: 'RECORD' },
+  'EtymeInvoicePaymentReport.decidedByPersonId': { as: 'RECORD' },
+  'PaymentRefund.etymeInvoiceId': { as: 'RECORD' },
+  'PaymentRefund.paymentId': { as: 'RECORD' },
+  'PaymentRefund.requestedByPersonId': { as: 'RECORD' },
+  'PaymentRefund.approvedByPersonId': { as: 'RECORD' },
+  'EtymeCreditNote.chargeId': { as: 'RECORD' },
   // The twin's ledger is history: who acted and about what, kept as it was.
   // The actor is a person's id or the twin's kind, so it is no row's key.
   'RecordAction.recordId': { as: 'RECORD' },

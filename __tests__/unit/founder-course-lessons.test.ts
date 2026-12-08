@@ -61,12 +61,12 @@ describe('the founder course lessons (decision 171)', () => {
     }
   })
 
-  it('lesson 5.2 names both flow splits: 3% buyer and 1% seller on owned work, 2% and 2% on work Etyme brought', () => {
+  it('lesson 5.2 teaches the one flow charge: the client 1% capped by the bill rate, the supplier a flat 2% (Sharath, 2026-12-08)', () => {
     const l = lessons.find((x) => x.key === 'founder-2-5-2')!
     const all = `${l.intro}\n${l.example.text}`
-    expect(all).toMatch(/3% to the buyer and 1% to the seller|3% buyer, 1% seller/)
-    expect(all).toMatch(/2% each|2% buyer, 2% seller/)
-    expect(all).not.toMatch(/\bthe 2%(?! each)/)
+    expect(all).toMatch(/1% of each/)
+    expect(all).toMatch(/supplier[^\n]*2%/)
+    expect(all).not.toMatch(/3%/)
   })
 
   it('each chapter ends in a workbook section the engine has, or the portal step', () => {

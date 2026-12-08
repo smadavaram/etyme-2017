@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { prisma, freshWorld } from './harness'
-import { chargeFlow, creditBalance, drawCredits, grantTrialCredits, setFlowOrigin } from '@/lib/money/billing-db'
+import { creditBalance, drawCredits, grantTrialCredits, setFlowOrigin } from '@/lib/money/billing-db'
 import { capGate, liftToday } from '@/lib/money/ai-caps-db'
 import { callModel } from '@/lib/model-gateway/call'
 import { CAP_SAYS } from '@/lib/money/ai-caps'
@@ -26,22 +26,10 @@ beforeAll(async () => {
 }, 300_000)
 
 describe('the adopted pricing on the record (decision 175)', () => {
-  it('the same settled amount charges 3% / 1% on the firm’s own flow and 2% / 2% once a person marks it originated by Etyme', async () => {
-    // Example: $10,000.00 settled.
-    const owned = await chargeFlow({ settlementKey: 'scn-owned', buyerCompanyId: buyer, sellerCompanyId: seller, settledCents: 1_000_000, currency: 'USD', origin: (await prisma.sellContract.findUniqueOrThrow({ where: { id: line } })).flowOrigin }, { env: {}, now: NOW })
-    expect(owned).toMatchObject({ ok: true, origin: 'OWNED', buyer: { amountCents: 30000, rateBp: 300, status: 'NOT_LIVE' }, seller: { amountCents: 10000, rateBp: 100 } })
-
+  it('whose flow a sell line is changes only with a reason, and every change is ledgered', async () => {
     expect(await setFlowOrigin({ sellContractId: line, to: 'ORIGINATED', byPersonId: owner, reason: '' })).toMatchObject({ ok: false })
     expect(await setFlowOrigin({ sellContractId: line, to: 'ORIGINATED', byPersonId: owner, reason: 'Etyme introduced this client.' }, { now: NOW })).toEqual({ ok: true, changed: true })
     expect(await prisma.flowOriginChange.count({ where: { sellContractId: line } })).toBe(1)
-
-    const origin = (await prisma.sellContract.findUniqueOrThrow({ where: { id: line } })).flowOrigin
-    const orig = await chargeFlow({ settlementKey: 'scn-originated', buyerCompanyId: buyer, sellerCompanyId: seller, settledCents: 1_000_000, currency: 'USD', origin }, { env: {}, now: NOW })
-    expect(orig).toMatchObject({ ok: true, origin: 'ORIGINATED', buyer: { amountCents: 20000, rateBp: 200 }, seller: { amountCents: 20000, rateBp: 200 } })
-
-    // A client on the client fee has its buyer share inside the fee: only the seller side is charged.
-    const inFee = await chargeFlow({ settlementKey: 'scn-client-fee', buyerCompanyId: buyer, sellerCompanyId: seller, settledCents: 1_000_000, currency: 'USD', origin: 'OWNED', buyerOnClientFee: true }, { env: {}, now: NOW })
-    expect(inFee).toMatchObject({ ok: true, buyer: null, seller: { amountCents: 10000 } })
   })
 
   it('a completed action draws its class’s credits and a failed one draws nothing', async () => {

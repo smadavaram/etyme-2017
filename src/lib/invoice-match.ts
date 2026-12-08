@@ -535,6 +535,9 @@ function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = 
       byName: o.by.name,
       at: o.createdAt,
       totalCentsAtOverride: o.invoiceTotalCentsAtOverride,
+      // InvoiceMatchOverride keeps no second approver yet (needs a schema
+      // change): explicitly opted out, so M4 does NOT hold for platform invoices.
+      second: 'NOT_KEPT' as const,
     })),
     decimalToCents(invoice.total, invoice.currency),
     invoice.currency,

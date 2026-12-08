@@ -2,10 +2,17 @@
 
 ## NOW — 2026-12-06 (read this first; older sections below are history)
 
+**2026-12-07 · LearnAI learner flow proven by doing (branch only, no deploy).** `scripts/verify/learner-flow.mjs`: local runs A and B 63 pass, 0 fail (1 skip: the $7.99 line is not built), production read-only runs 1 and 2 14/14. Three flow defects fixed with checks (Continue opened lesson 1; a taken /c address was suggested; the certificate named the track twice). The 158 inbox proof holds locally; a real inbox on production needs a person. Record: decision 168, last section.
+
 **Production:** `cc86ecf` (cut `364160b95`): LearnAI, tenant layouts + agency skins, AI site editor, three doors. Dec 6.
 
 | In flight | Where | Gate |
 |---|---|---|
+| Billing Fable review + CPA audit | docs/plans/billing-review-fable-2026-12-07.md | 43 confirmed (3 blockers, 29 major, 11 minor), 6 split; audit: not ready to bill. Fixes queue as sprint WP 6.1 before the 10,000-transaction walk |
+| Two-week sprint WBS (Dec 8–21) | docs/plans/wbs-two-week-sprint-2026-12-07.md | 22 work packages, about 36 weekends of work on parallel streams; needs Pax's sprint exception, daily retests and Sharath's day-1 list. For Pax |
+| Completion timeline (checked) | docs/plans/completion-timeline-2026-12-07.md | 0 of the completion list retested; 16 built and waiting for retest; 61 items; about 39 weekends open. Proposes a retest-only weekend Dec 12–13 and money integrity first; new work waits unless Pax rules an exception. For Pax |
+| Layer 9: ERP/accounting integration (Pax, 2026-12-07) | booked, starts after the billing module finishes | Unified accounting service first (docs/integrations/erp-accounting-top20-2026-12-07.md); branch only; report when staged |
+| Template rebuild (179): NOT done | branch only, no deploy word | Open: Pax visual pass; skin picker in Settings missing; scenarios ran on test data, not the seeded world; Tapin lanes not confirmed on its record |
 | Batch cut-learn2 (LearnAI directory + free lessons, founder course, tenant-address fix + live at creation) | cut a3a7e42c8, release check green | Pax's deploy word |
 | Billing module + Etyme's books (177), Pax's ten rulings (175), one partner program (176) | branch only | Pax: ruling 8 contradicts itself (cap $99 below minimum $199); day 61 for seats? |
 | Item E: feature map (307 surfaces, 26 checked) + saved read-only checks + defect rule (172) | branch; `npm run verify` | Run after every deploy |
@@ -772,3 +779,9 @@ Not met. No batch has been retested.
 10. ANSWERED by record 107: the pack's batch 1 first. The rest of
     the handover's Batch 1: week 3, a delegated decision (record 108).
 11. May the digest scanner read mail, and by which door (point 2)?
+
+## 2026-12-07 · Decision 179, the door rebuilt in three layers
+
+Built on the branch, not deployed: four templates × three skins × the
+firm's branding; old layouts mapped; skin picker not built yet. Awaiting
+Pax's integration on the cut.

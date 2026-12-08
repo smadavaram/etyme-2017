@@ -24,6 +24,9 @@ import { plainDate, daySpan } from '@/lib/plain-date'
 import { paidBook, paidKey, PAYROLL_RUN } from '@/lib/payroll-paid'
 import { workedOutKeys, isWorkedOut, payCovers, coversLeft } from '@/lib/money/payroll-worked-out'
 import { companyPayPeriods } from '@/lib/money/company-pay-periods'
+import { periodFor as storedPeriodFor } from '@/lib/money/stored-pay-periods'
+import { storedPeriods, recordPayFile, writePayPeriods } from '@/lib/money/stored-pay-periods-db'
+import { reportError } from '@/lib/alerts'
 import {
   periodsAround, periodHolding, periodLabel, periodWords, periodShownSays, calendarMonthSays,
   calendarMonthWaitsSays, firstDayStep, FIRST_DAY_HREF,
@@ -115,7 +118,11 @@ export async function GET(request: NextRequest) {
       { status: 422 }
     )
   }
-  const shownPeriod: PayPeriodOn | null = dayAsked ? periodHolding(dayAsked, co.rhythm, co.rule) : null
+  // A written period is read as written, so a holiday added after it was
+  // written never moves its pay day (docs/decisions/92); a period not
+  // written yet is the arithmetic (lib/money/stored-pay-periods).
+  const written = co.byPeriod ? await storedPeriods(companyId) : []
+  const shownPeriod: PayPeriodOn | null = dayAsked ? storedPeriodFor(dayAsked, written, co.rhythm, co.rule) : null
   const asPeriod = (p: PayPeriodOn): Period => ({
     start: new Date(`${p.start}T00:00:00.000Z`),
     end: new Date(`${p.end}T00:00:00.000Z`),
@@ -1117,10 +1124,42 @@ export async function GET(request: NextRequest) {
         { status: 409 }
       )
     }
-    return new NextResponse(payFileCsv(items, shownPeriod), {
+    const csv = payFileCsv(items, shownPeriod)
+    // The file handed to the provider is fingerprinted on its written
+    // period, and each person's stub is written from the same rows. Only a
+    // seat that runs payroll makes the period's file: a reader's download,
+    // or a file narrowed by ?status=, is a copy and records nothing. The
+    // period is written first, so a real company has a row to record on.
+    // A failure to record never withholds the file on pay day.
+    const makesTheFile = Boolean(shownPeriod) && !status && hasPermission(caller.permissions, 'payroll.run')
+    let fileRecord: Awaited<ReturnType<typeof recordPayFile>> | null = null
+    if (makesTheFile && shownPeriod) {
+      try {
+        await writePayPeriods(companyId, shownPeriod.end, { personId: caller.person.id, name: caller.person.name })
+        fileRecord = await recordPayFile({
+          companyId, periodStart: shownPeriod.start, periodEnd: shownPeriod.end, csv, byId: caller.person.id,
+          paidAlready: items.some((r) => r.paidSoFar != null),
+          rows: items.map((r) => ({
+            buyContractId: r.buyContractId,
+            person: { id: r.person.id, name: r.person.name },
+            payCurrency: r.payCurrency,
+            hours: r.toPay?.hours ?? r.totalApprovedHours,
+            grossCents: r.toPay?.grossCents ?? r.grossPay,
+            overtimeHours: r.toPay?.overtimeHours ?? r.overtimeHours ?? 0,
+            premiumCents: r.toPay?.premiumCents ?? r.premiumCents ?? 0,
+            rates: r.toPay?.rates ?? r.rates ?? null,
+            rateCents: r.toPay?.rateCents ?? r.payRate ?? null,
+          })),
+        })
+      } catch (err) {
+        await reportError('payroll: recording the pay file', err, { companyId })
+      }
+    }
+    return new NextResponse(csv, {
       headers: {
         'content-type': 'text/csv; charset=utf-8',
         'content-disposition': `attachment; filename="${shownPeriod ? payFileName(shownPeriod) : monthPayFileName(monthAsked!)}"`,
+        ...(fileRecord?.changed ? { 'x-pay-file-changed': encodeURIComponent(fileRecord.changed) } : {}),
       },
     })
   }

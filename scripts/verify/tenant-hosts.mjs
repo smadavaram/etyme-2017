@@ -11,7 +11,9 @@ import http from 'node:http'
 import https from 'node:https'
 import { args, report } from './lib.mjs'
 
-const HOME_MARK = 'Enterprise contingent workforce management'
+// The home page's own hero line. The badge words also sit in every page's
+// meta description, so they cannot tell the home page from any other.
+const HOME_MARK = 'Every contractor. Every supplier.'
 const NOT_SET_UP = 'This site is not set up yet.'
 
 const a = args()

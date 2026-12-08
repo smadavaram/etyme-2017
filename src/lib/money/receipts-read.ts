@@ -120,6 +120,7 @@ export async function receiptsFor(companyId: string, role: ReaderRole, viewerId:
         hard: check?.hard?.says ?? null,
         waivers: b.matchOverrides.map((o) => ({
           code: o.code, reason: o.reason, byName: o.by.name, at: o.createdAt, totalCentsAtOverride: o.totalCentsAtOverride,
+          second: { byId: o.byId, secondById: o.secondById ?? null, secondByName: o.secondBy?.name ?? null },
         })),
       },
       role,

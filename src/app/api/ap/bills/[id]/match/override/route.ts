@@ -7,11 +7,13 @@ import { checkKeyedReceipt, asKeyed, KEYED_SELECT } from '@/lib/money/keyed-rece
 import { booksFor, noteMoneyRead } from '@/lib/money/seated-books'
 import { waiveDesk } from '@/lib/money/pay-desk'
 import { amount } from '@/lib/money-display'
+import { OVER_BILL_CODES } from '@/lib/money/keyed-lines'
 import type { CompanyKind } from '@/lib/company-defaults'
 
 /**
  * POST   /api/ap/bills/:id/match/override   { code, reason }
  * DELETE /api/ap/bills/:id/match/override?code=PO_BALANCE
+ * PATCH  /api/ap/bills/:id/match/override   { code }  — the second approver
  *
  * An exception on an invoice receipt somebody typed in from a supplier's
  * invoice — the mirror of `/api/invoices/:id/match/override` for one the
@@ -133,7 +135,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   await prisma.vendorBillMatchOverride.upsert({
     where: { vendorBillId_code: { vendorBillId: id, code } },
     create: { vendorBillId: id, code, reason, byId: caller.person.id, totalCentsAtOverride: bill.totalCents },
-    update: { reason, byId: caller.person.id, totalCentsAtOverride: bill.totalCents, createdAt: new Date() },
+    // Re-recording is a new judgment: any earlier second approval no longer covers it.
+    update: { reason, byId: caller.person.id, totalCentsAtOverride: bill.totalCents, createdAt: new Date(), secondById: null, secondAt: null },
   })
 
   const fresh = await prisma.vendorBill.findUniqueOrThrow({ where: { id }, select: KEYED_SELECT })
@@ -177,7 +180,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       remainingFailures: stillFailing.map((c) => c.reason),
       message: after.match.matched
         ? `Exception recorded on ${vendorName}’s invoice ${bill.number} for ${amount(bill.totalCents, bill.currency)}. It can be paid now, and carries the exception with it.`
-        : `Exception recorded, but ${vendorName}’s invoice ${bill.number} still does not pass: ${stillFailing[0].reason.replace(/[.\s]+$/, '')}.`,
+        : after.awaitingSecond && OVER_BILL_CODES.has(code)
+          ? `Exception recorded on ${vendorName}’s invoice ${bill.number}. ${after.awaitingSecond}`
+          : `Exception recorded, but ${vendorName}’s invoice ${bill.number} still does not pass: ${stillFailing[0].reason.replace(/[.\s]+$/, '')}.`,
     },
   })
 }
@@ -229,6 +234,107 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 
   return NextResponse.json({
     data: { vendorBillId: id, code, matched: after.match.matched, message: 'Exception withdrawn.' },
+  })
+}
+
+/**
+ * The second approver on an over-bill (M4). An exception that lets a
+ * receipt be paid for more than stands behind it (`OVER_BILL_CODES`)
+ * counts only once a second person at a desk that pays agrees. Nobody
+ * seconds their own; a re-recorded exception needs its second again.
+ */
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { caller, error } = await getCallerContext(request)
+  if (error) return error
+  const { id } = await params
+  const body = await request.json().catch(() => ({}))
+  const code = String(body.code ?? '')
+  const desk = await deskFor(request, caller, id)
+  if (desk.error) return desk.error
+  const { bill, reading } = desk
+  const vendorName = bill.vendorCompany.name
+  const existing = await prisma.vendorBillMatchOverride.findUnique({
+    where: { vendorBillId_code: { vendorBillId: id, code } },
+    include: { by: { select: { name: true } } },
+  })
+  if (!existing) {
+    return NextResponse.json(
+      { error: { code: 'NOT_FOUND', message: `There is no exception on ${vendorName}’s invoice ${bill.number} for that check.` } },
+      { status: 404 }
+    )
+  }
+  if (!OVER_BILL_CODES.has(code)) {
+    return NextResponse.json(
+      { error: { code: 'NO_SECOND_NEEDED', message: `This exception does not bill more than stands behind ${vendorName}’s invoice ${bill.number}, so it needs no second approver.` } },
+      { status: 409 }
+    )
+  }
+  if (existing.byId === caller.person.id) {
+    return NextResponse.json(
+      { error: { code: 'FORBIDDEN', message: `You recorded this exception, so a second person must agree to it.` } },
+      { status: 403 }
+    )
+  }
+  if (existing.totalCentsAtOverride !== bill.totalCents) {
+    return NextResponse.json(
+      { error: { code: 'INVALID_STATE', message: `The exception was for ${amount(existing.totalCentsAtOverride, bill.currency)}; the invoice receipt is now ${amount(bill.totalCents, bill.currency)}. Record the exception again first.` } },
+      { status: 409 }
+    )
+  }
+  if (bill.status === 'CANCELLED' || bill.status === 'PAID') {
+    return NextResponse.json(
+      { error: { code: 'INVALID_STATE', message: `${vendorName}’s invoice ${bill.number} is ${bill.status === 'PAID' ? 'paid' : 'cancelled'}, so there is nothing left to agree to.` } },
+      { status: 409 }
+    )
+  }
+  const before = await checkKeyedReceipt(asKeyed(bill), 'pay')
+  if (!before.match.checks.some((c) => c.code === code && c.outcome === 'FAIL')) {
+    return NextResponse.json(
+      { error: { code: 'NOT_FAILING', message: `“${CHECK_NAME[code as MatchCode] ?? code}” is not failing on ${vendorName}’s invoice ${bill.number}, so there is nothing to agree to.` } },
+      { status: 409 }
+    )
+  }
+  if (existing.secondById) {
+    return NextResponse.json(
+      { error: { code: 'INVALID_STATE', message: `A second person already agreed to this exception on ${vendorName}’s invoice ${bill.number}.` } },
+      { status: 409 }
+    )
+  }
+  noteMoneyRead(reading, `Invoice receipt ${bill.number} exception seconded`)
+  // Guarded write: only the exception this person read — same recorder,
+  // same reason, same total, not yet seconded. A re-recording in between
+  // changes one of these, and the second lands on nothing.
+  const written = await prisma.vendorBillMatchOverride.updateMany({
+    where: {
+      vendorBillId: id, code, byId: existing.byId, reason: existing.reason,
+      totalCentsAtOverride: existing.totalCentsAtOverride, secondById: null,
+    },
+    data: { secondById: caller.person.id, secondAt: new Date() },
+  })
+  if (written.count !== 1) {
+    return NextResponse.json(
+      { error: { code: 'CONFLICT', message: `The exception on ${vendorName}’s invoice ${bill.number} changed while you were reading it. Open it again and read the new reason before agreeing.` } },
+      { status: 409 }
+    )
+  }
+  const fresh = await prisma.vendorBill.findUniqueOrThrow({ where: { id }, select: KEYED_SELECT })
+  const after = await checkKeyedReceipt(asKeyed(fresh), 'pay')
+  if (bill.status === 'DISPUTED' && after.match.matched) {
+    await prisma.vendorBill.update({ where: { id }, data: { status: 'RECEIVED' } })
+  }
+  await prisma.automationLog.create({
+    data: {
+      companyId: reading.companyId,
+      // A listed action (lib/autonomy is Platform's); the payload says it is the second.
+      action: 'INVOICE_MATCH_OVERRIDDEN',
+      summary: `${caller.person.name} agreed to ${existing.by.name}’s exception on ${vendorName}’s invoice ${bill.number}`,
+      reason: existing.reason,
+      payload: { seconded: true, vendorBillId: id, number: bill.number, code, byId: existing.byId, secondById: caller.person.id, totalCents: bill.totalCents },
+      reversible: true,
+    },
+  })
+  return NextResponse.json({
+    data: { vendorBillId: id, code, matched: after.match.matched, message: `Second approval recorded on ${vendorName}’s invoice ${bill.number}.` },
   })
 }
 

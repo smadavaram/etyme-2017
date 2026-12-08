@@ -590,8 +590,8 @@ const PART_2: Level = {
           intro:
             'Margin is not profit until every cost comes off. ' +
             'Etyme’s own costs are lines too: team seats, the flow charge, and AI credits. ' +
-            'The flow charge depends on where the work came from. ' +
-            'On work your firm already owns: 3% to the buyer and 1% to the seller. On work Etyme brought you: 2% each.',
+            'The flow charge is the same wherever the work came from. ' +
+            'Your client pays 1% of each contractor’s bill, capped by the bill rate. Your firm, as the supplier, pays 2%.',
           introduces: ['cost line', 'flow charge'],
           uses: ['margin'],
           example: {
@@ -599,8 +599,8 @@ const PART_2: Level = {
             text:
               'Section 5, How you profit (example numbers)\n' +
               '  Team seats       a monthly charge for each seat, after 60 free days\n' +
-              '  Flow charge      your own client: 3% buyer, 1% seller\n' +
-              '                   a client Etyme brought: 2% buyer, 2% seller\n' +
+              '  Flow charge      your client: 1% of each bill, capped by the rate\n' +
+              '                   your firm, as the supplier: 2%\n' +
               '  AI credits       what your agent used\n' +
               'Every line is shown. None is hidden in the margin.',
           },
@@ -615,11 +615,11 @@ const PART_2: Level = {
             expected: 'Yes. Seats, the flow charge, and credits: each one a line on your sheet.',
           },
           exercise: {
-            question: 'Dana brings her own long-time client onto Etyme. What is the flow charge on that work?',
-            choices: ['2% from her client, 2% from Dana', '3% from her client, 1% from Dana', 'Nothing'],
+            question: 'Dana brings her own long-time client onto Etyme. What does her firm pay as the supplier?',
+            choices: ['1%', '2%', 'Nothing'],
             correctIndex: 1,
-            reason: 'On work the firm already owns, the buyer pays 3% and the seller 1%. Her client is the buyer.',
-            whyNot: ['That is for work Etyme brought her.', '', 'Money through Etyme always carries a flow charge.'],
+            reason: 'The supplier pays a flat 2%, whoever brought the work.',
+            whyNot: ['1% is what her client pays, capped by the bill rate.', '', 'Money through Etyme always carries a flow charge.'],
           },
         }),
         lesson({

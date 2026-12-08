@@ -14,7 +14,7 @@ export const WHO_GETS_IT: { value: WhoGetsIt; label: string }[] = [
 ]
 
 /** Where the Outreach switch lives (Settings, Company, Plugins panel). */
-export const OUTREACH_SWITCH_HREF = '/dashboard/settings?tab=company'
+export const OUTREACH_SWITCH_HREF = '/dashboard/settings/plugins'
 export const OUTREACH_OFF_SAYS = 'Outreach is off for your firm, so no letter about who is available can be raised from here. The Owner switches it on in Settings, Company.'
 
 /**

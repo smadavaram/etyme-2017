@@ -25,15 +25,30 @@ export async function browser() {
   }
 }
 
-/** A list of named results; the check exits 1 when any fails. */
+/**
+ * A list of named results; the check exits 1 when any fails.
+ *
+ * Screen by screen (decision 187): `saved(label)` counts a Save pressed on a
+ * screen; `shortcut(label, why)` records a step done without the screen. Any
+ * shortcut makes the verdict AMBER, never green, and the closing line counts
+ * screens, Saves, checks and shortcuts so a reader sees what was clicked.
+ */
 export function report(name) {
   const rows = []
+  const tally = { screens: 0, saves: 0, shortcuts: [] }
   return {
     ok(label, pass, detail = '') { rows.push({ label, pass: Boolean(pass), detail }) },
     skip(label, why) { rows.push({ label, pass: null, detail: why }) },
+    screen() { tally.screens++ },
+    saved() { tally.saves++ },
+    shortcut(label, why) { tally.shortcuts.push(`${label}: ${why}`) },
     done() {
       for (const r of rows) console.log(`${r.pass === null ? 'SKIP' : r.pass ? 'PASS' : 'FAIL'}  ${name} · ${r.label}${r.detail ? `  (${r.detail})` : ''}`)
+      for (const s of tally.shortcuts) console.log(`SHORTCUT  ${name} · ${s}`)
       const failed = rows.filter((r) => r.pass === false).length
+      const checks = rows.filter((r) => r.pass !== null).length
+      const verdict = failed ? 'RED' : tally.shortcuts.length ? 'AMBER' : 'GREEN'
+      console.log(`${verdict}  ${name} · ${tally.screens} screens · ${tally.saves} Saves · ${checks} checks · ${failed} failed · ${tally.shortcuts.length} shortcuts`)
       if (failed) process.exitCode = 1
       return failed
     },

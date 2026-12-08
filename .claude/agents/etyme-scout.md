@@ -50,3 +50,7 @@ hedges is a scout nobody believes.
 
 Write, edit, or suggest an implementation. You are the map, not the
 route.
+
+## Skills you call
+
+Load `etyme-guardrails` first. Then: etyme-escalation (read only). A rule lives in one skill (`etyme-skill-map`); call it by name, never copy it into a brief.

@@ -1,3 +1,4 @@
+import { UNPAID_INVOICE_STATUSES } from './billing-status'
 /**
  * Etyme's own books against the record (decision 177, §10–§11): its invoices
  * to firms (issued once, never changed; a correction is a credit note),
@@ -14,6 +15,7 @@ import {
   closeReport, creditNoteOk, dunningDue, mayPost, monthKey, reconcile, CURRENCY,
   type InvoiceLineDraft, type LedgerKind,
 } from './billing-module'
+import { paymentStep } from './tenant-fee'
 
 type Db = PrismaClient
 const DAY_MS = 86_400_000
@@ -22,6 +24,7 @@ const DAY_MS = 86_400_000
 const LEDGER_OF: Record<string, { kind: LedgerKind; line: string } | null> = {
   SEATS: { kind: 'REVENUE', line: 'Seats' },
   CLIENT_FEE: { kind: 'REVENUE', line: 'Client fees' },
+  CLIENT_FEE_ABSORBED: { kind: 'REVENUE', line: 'Client fees' },
   FLOW_BUYER: { kind: 'REVENUE', line: 'Flow fees' },
   FLOW_SELLER: { kind: 'REVENUE', line: 'Flow fees' },
   CREDIT_PACKAGE: { kind: 'LIABILITY', line: 'Unused credits' },
@@ -94,8 +97,12 @@ export async function issueEtymeInvoice(
 }
 
 /** A correction to an issued invoice: a credit note that references it, posted as negative revenue in the current month. */
-export async function issueCreditNote(i: { invoiceId: string; amountCents: number; reason: string; byPersonId: string; now?: Date }, db: Db = defaultDb) {
+export async function issueCreditNote(i: { invoiceId: string; amountCents: number; reason: string; byPersonId: string; sourceKey?: string; now?: Date }, db: Db = defaultDb) {
   const now = i.now ?? new Date()
+  // A refund passes its own id. A staff correction with no key is keyed on what it says, so a retried click issues it once.
+  const sourceKey = (i.sourceKey ?? '').trim() || `staff:${i.invoiceId}:${i.amountCents}:${(i.reason ?? '').trim()}`
+  const found = await db.etymeCreditNote.findUnique({ where: { sourceKey } })
+  if (found) return { ok: true as const, creditNote: found, already: true }
   const head = await db.etymeInvoice.findUnique({ where: { id: i.invoiceId } })
   const inv = head && { ...head, lines: await linesOf(head.id, db), creditNotes: await db.etymeCreditNote.findMany({ where: { invoiceId: head.id } }) }
   if (!inv) return { ok: false as const, says: 'There is no such invoice.' }
@@ -105,11 +112,16 @@ export async function issueCreditNote(i: { invoiceId: string; amountCents: numbe
   const month = monthKey(now)
   const gate = mayPost({ month, lockedMonths: await lockedMonths(db) })
   if (!gate.ok) return gate
-  const note = await db.etymeCreditNote.create({ data: { number: await nextNumber('CN', now, db), invoiceId: inv.id, reason: i.reason.trim(), amountCents: i.amountCents, byPersonId: i.byPersonId, issuedAt: now } })
   const firstRevenue = inv.lines.map((l) => LEDGER_OF[l.kind]).find((t) => t?.kind === 'REVENUE')
-  await postLedger({ month, kind: 'REVENUE', line: firstRevenue?.line ?? 'Services', amountCents: -i.amountCents, sourceKey: `cn:${note.id}`, tenantCompanyId: inv.tenantCompanyId, note: `${note.number} corrects ${inv.number}: ${note.reason}`, byPersonId: i.byPersonId }, db)
+  // The note and its ledger line are written together, or neither is.
+  const note = await db.$transaction(async (tx) => {
+    const n = await tx.etymeCreditNote.create({ data: { number: await nextNumber('CN', now, tx as Db), invoiceId: inv.id, reason: i.reason.trim(), amountCents: i.amountCents, byPersonId: i.byPersonId, issuedAt: now, sourceKey } })
+    const posted = await postLedger({ month, kind: 'REVENUE', line: firstRevenue?.line ?? 'Services', amountCents: -i.amountCents, sourceKey: `cn:${n.id}`, tenantCompanyId: inv.tenantCompanyId, note: `${n.number} corrects ${inv.number}: ${n.reason}`, byPersonId: i.byPersonId }, tx as Db)
+    if (!posted.ok) throw new Error(posted.says)
+    return n
+  })
   void emit({ type: 'billing.credit_note_issued', companyId: inv.tenantCompanyId, subjectType: 'EtymeCreditNote', subjectId: note.id, actorPersonId: i.byPersonId, payload: { number: note.number, invoice: inv.number, amountCents: i.amountCents } })
-  return { ok: true as const, creditNote: note }
+  return { ok: true as const, creditNote: note, already: false }
 }
 
 /**
@@ -121,24 +133,31 @@ export async function markEtymeInvoicePaid(i: { invoiceId: string; reference: st
   const now = i.now ?? new Date()
   const paidOn = i.paidOn ?? now
   if (paidOn.getTime() > now.getTime()) return { ok: false as const, says: 'A paid date that has not happened yet is not recorded.' }
-  if (!(i.reference ?? '').trim()) return { ok: false as const, says: 'Give the payment’s reference.' }
+  const proof = (i.reference ?? '').trim()
+  if (!proof) return { ok: false as const, says: 'Give the payment’s reference.' }
   const inv = await db.etymeInvoice.findUnique({ where: { id: i.invoiceId } })
   if (!inv) return { ok: false as const, says: 'There is no such invoice.' }
   if (inv.status === 'PAID') return { ok: true as const, already: true }
-  await db.etymeInvoice.update({ where: { id: inv.id }, data: { status: 'PAID', paidAt: paidOn, payReference: i.reference.trim() } })
+  // Rule 6: staff confirm against the bank's proof, reported or not, and never a payment they reported.
+  const step = paymentStep(inv.status === 'REPORTED' ? 'REPORTED' : null, { by: 'STAFF', act: 'CONFIRM', bankProof: proof, personId: i.byPersonId }, inv.reportedByPersonId)
+  if (!step.ok) return step
+  await db.etymeInvoice.update({ where: { id: inv.id }, data: { status: 'PAID', paidAt: paidOn, payReference: proof, confirmedByPersonId: i.byPersonId, confirmedAt: now, proofReference: proof } })
+  if (inv.status === 'REPORTED') {
+    await db.etymeInvoicePaymentReport.updateMany({ where: { invoiceId: inv.id, outcome: null }, data: { outcome: 'CONFIRMED', decidedByPersonId: i.byPersonId, decidedAt: now, proofReference: proof } })
+  }
   if (inv.kind === 'SUBSCRIPTION' && inv.periodEnd) {
     const c = await db.company.findUnique({ where: { id: inv.tenantCompanyId }, select: { paidThrough: true } })
     if (!c?.paidThrough || c.paidThrough.getTime() < inv.periodEnd.getTime()) {
       await db.company.update({ where: { id: inv.tenantCompanyId }, data: { paidThrough: inv.periodEnd } })
     }
   }
-  void emit({ type: 'billing.invoice_paid', companyId: inv.tenantCompanyId, subjectType: 'EtymeInvoice', subjectId: inv.id, actorPersonId: i.byPersonId, payload: { number: inv.number, reference: i.reference.trim() } })
+  void emit({ type: 'billing.invoice_paid', companyId: inv.tenantCompanyId, subjectType: 'EtymeInvoice', subjectId: inv.id, actorPersonId: i.byPersonId, payload: { number: inv.number, reference: proof } })
   return { ok: true as const, already: false }
 }
 
 /** Sends the reminder owed at the due date, once, saying how to pay. Nothing is charged. */
 export async function runDunning(now: Date = new Date(), db: Db = defaultDb, env: Record<string, string | undefined> = process.env) {
-  const heads = await db.etymeInvoice.findMany({ where: { status: 'ISSUED', dueAt: { lte: now } } })
+  const heads = await db.etymeInvoice.findMany({ where: { status: { in: UNPAID_INVOICE_STATUSES }, dueAt: { lte: now } } })
   const sentRows = heads.length ? await db.dunningReminder.findMany({ where: { invoiceId: { in: heads.map((h) => h.id) } } }) : []
   const open = heads.map((h) => ({ ...h, reminders: sentRows.filter((r) => r.invoiceId === h.id) }))
   const sent: { invoiceId: string; step: number }[] = []

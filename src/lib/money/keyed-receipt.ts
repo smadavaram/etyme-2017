@@ -114,6 +114,8 @@ export interface KeyedCheck {
   duplicate: { number: string; says: string } | null
   /** An exception recorded for a different total, and so no longer standing — the sentence. */
   voidedWaiver: string | null
+  /** An over-bill exception recorded and still waiting for a second person — the sentence. */
+  awaitingSecond?: string | null
   /**
    * The period the receipt covers: the one typed in, else the span of
    * what its lines bill. Null on a total with no period.
@@ -282,6 +284,7 @@ export async function checkKeyedReceipt(r: KeyedReceipt, then: 'record' | 'pay')
   return {
     match, notAccepted, hard, workOrderId, duplicate,
     voidedWaiver: waivers.voided,
+    awaitingSecond: waivers.awaitingSecond,
     period: r.periodStart && r.periodEnd ? { start: r.periodStart, end: r.periodEnd } : null,
   }
 }
@@ -884,7 +887,7 @@ async function checkLines(
     receiptSays: says,
   })
 
-  return { match, notAccepted, hard, workOrderId: ctx.workOrderId, duplicate, voidedWaiver: ctx.waivers.voided, period, linePeople }
+  return { match, notAccepted, hard, workOrderId: ctx.workOrderId, duplicate, voidedWaiver: ctx.waivers.voided, awaitingSecond: ctx.waivers.awaitingSecond, period, linePeople }
 }
 
 // ── The payer's gate on a typed-in receipt ────────────────────────────
@@ -926,7 +929,7 @@ export function keyedStateRefusal(
 export function keyedPayGate(
   bill: { number: string; status: string; totalCents: number; paidCents: number; currency: string },
   vendorName: string,
-  check: Pick<KeyedCheck, 'match' | 'hard'> & { voidedWaiver?: string | null } | null,
+  check: Pick<KeyedCheck, 'match' | 'hard'> & { voidedWaiver?: string | null; awaitingSecond?: string | null } | null,
 ): KeyedGate {
   const byState = keyedStateRefusal(bill, vendorName)
   if (byState) return byState
@@ -949,7 +952,9 @@ export function keyedPayGate(
     says:
       `${vendorName}’s invoice ${bill.number} for ${amount(bill.totalCents, bill.currency)} does not pass the check now: ` +
       `${first.reason.replace(/[.\s]+$/, '')}. ` +
-      (waivable
+      (waivable && check.awaitingSecond
+        ? `${check.awaitingSecond} Recording it again would start over; a second person at a role that pays agrees to it on Payables.`
+        : waivable
         ? `${check.voidedWaiver ? `${check.voidedWaiver} ` : ''}Record an exception with a reason on it if the difference should be paid, or ask ${vendorName} for a corrected invoice.`
         : `Nobody can wave this through.`),
   }
@@ -981,7 +986,7 @@ export interface KeyedBankHold {
 export async function keyedPayGateNow(
   bill: { number: string; status: string; totalCents: number; paidCents: number; currency: string; companyId: string; vendorCompanyId: string },
   vendorName: string,
-  check: Pick<KeyedCheck, 'match' | 'hard'> & { voidedWaiver?: string | null } | null,
+  check: Pick<KeyedCheck, 'match' | 'hard'> & { voidedWaiver?: string | null; awaitingSecond?: string | null } | null,
   viewerId: string | null,
 ): Promise<KeyedGate & { bank?: KeyedBankHold }> {
   const gate = keyedPayGate(bill, vendorName, check)
@@ -1011,7 +1016,10 @@ export const KEYED_SELECT = {
     orderBy: { createdAt: 'asc' },
   },
   matchOverrides: {
-    select: { code: true, reason: true, createdAt: true, totalCentsAtOverride: true, by: { select: { name: true } } },
+    select: {
+      code: true, reason: true, createdAt: true, totalCentsAtOverride: true, by: { select: { name: true } },
+      byId: true, secondById: true, secondBy: { select: { name: true } },
+    },
   },
 } as const
 
@@ -1047,7 +1055,10 @@ export function asKeyed(b: {
     id: string; timesheetId: string | null; expenseId: string | null; milestoneId: string | null; personId: string | null
     hours: { toString(): string } | null; rateCents: number | null; amountCents: number
   }[]
-  matchOverrides?: { code: string; reason: string; createdAt: Date; totalCentsAtOverride: number; by: { name: string } }[]
+  matchOverrides?: {
+    code: string; reason: string; createdAt: Date; totalCentsAtOverride: number; by: { name: string }
+    byId?: string; secondById?: string | null; secondBy?: { name: string } | null
+  }[]
 }): KeyedReceipt {
   return {
     id: b.id,
@@ -1075,6 +1086,10 @@ export function asKeyed(b: {
     })),
     waivers: (b.matchOverrides ?? []).map((o) => ({
       code: o.code, reason: o.reason, byName: o.by.name, at: o.createdAt, totalCentsAtOverride: o.totalCentsAtOverride,
+      // No byId selected means nothing is known about a second: left undefined, it waits (fail closed).
+      second: o.byId !== undefined
+        ? { byId: o.byId, secondById: o.secondById ?? null, secondByName: o.secondBy?.name ?? null }
+        : undefined,
     })),
   }
 }

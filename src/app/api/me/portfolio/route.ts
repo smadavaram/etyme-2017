@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSessionEmail } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { checkSlug, checkBioEdit, bioModelAvailable, buildPortfolio } from '@/lib/consultant-portfolio'
-import { factsFor, addressTaken, suggestAddress, ownPageFor, ensureOwnPage } from '@/lib/portfolio-data'
+import { factsFor, addressTaken, suggestFreeAddress, ownPageFor, ensureOwnPage } from '@/lib/portfolio-data'
 import { readOwnSkills } from '@/lib/bench-filter'
 import {
   correctEducation, educationEmptySays, educationShown, readEducationCorrection,
@@ -89,7 +89,7 @@ export async function GET(_request: NextRequest) {
       url: p.slug ? `/c/${p.slug}` : null,
       // Held forever so an old link never lands on somebody else.
       previousAddresses: p.previousSlugs,
-      suggestion: p.slug ? null : suggestAddress(person.name),
+      suggestion: p.slug ? null : await suggestFreeAddress(person.name, p.id ?? undefined),
       on: p.pageLiveAt !== null,
       liveSince: p.pageLiveAt?.toISOString().slice(0, 10) ?? null,
       headline: p.bioHeadline,

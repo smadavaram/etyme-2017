@@ -14,7 +14,7 @@ export function MicroHome({ tenant, tracks }: { tenant: string; tracks: T[] }) {
   useEffect(() => {
     let alive = true
     Promise.all(tracks.map(async (t) => {
-      let p = readProgress(safeParse(localStorage.getItem(storageKey(tenant, t.key))))
+      let p = readProgress(safeParse(sessionStorage.getItem(storageKey(tenant, t.key)))) // where the lesson writes it signed out (use-progress)
       let path: Live = null
       let finished = false
       try {

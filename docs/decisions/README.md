@@ -190,7 +190,20 @@ built, every release check, every walk and every deploy.
 | 172 | Feature map, saved checks, and the defect rule — 2026-12-06 | 349 | [172-feature-map-saved-checks-defect-rule-2026-12-06.md](172-feature-map-saved-checks-defect-rule-2026-12-06.md) |
 | 173 | The validation pipeline — 2026-12-06 | 179 | [173-the-validation-pipeline-2026-12-06.md](173-the-validation-pipeline-2026-12-06.md) |
 | 174 | A tenant's address is always its own door — 2026-12-07 | 469 | [174-a-tenant-address-is-always-its-own-door-2026-12-07.md](174-a-tenant-address-is-always-its-own-door-2026-12-07.md) |
-| 175 | Pricing, the adopted spec, and Sharath's three rulings — 2026-12-07 | 964 | [175-pricing-adopted-spec-2026-12-07.md](175-pricing-adopted-spec-2026-12-07.md) |
+| 175 | Pricing, the adopted spec, and Sharath's three rulings — 2026-12-07 | 2231 | [175-pricing-adopted-spec-2026-12-07.md](175-pricing-adopted-spec-2026-12-07.md) |
 | 176 | Partner profit share, and implementation kept separate — 2026-12-07 | 248 | [176-partner-profit-share-and-implementation-2026-12-07.md](176-partner-profit-share-and-implementation-2026-12-07.md) |
 | 177 | The billing module and Etyme's own books — 2026-12-07 | 544 | [177-billing-module-and-etymes-books-2026-12-07.md](177-billing-module-and-etymes-books-2026-12-07.md) |
-| 178 | LearnAI: Start here, and when a lesson gets a picture — 2026-12-07 | 899 | [178-learnai-start-here-and-the-picture-rule-2026-12-07.md](178-learnai-start-here-and-the-picture-rule-2026-12-07.md) |
+| 178 | LearnAI: Start here, and when a lesson gets a picture — 2026-12-07 | 1208 | [178-learnai-start-here-and-the-picture-rule-2026-12-07.md](178-learnai-start-here-and-the-picture-rule-2026-12-07.md) |
+| 179 | The tenant door, rebuilt in three layers — 2026-12-07 | 330 | [179-the-tenant-door-rebuilt-in-three-layers-2026-12-07.md](179-the-tenant-door-rebuilt-in-three-layers-2026-12-07.md) |
+| 180 | LearnAI flow rulings, and the flow lead as a proposing reviewer — 2026-12-07 | 324 | [180-learnai-flow-rulings-and-the-flow-reviewer-2026-12-07.md](180-learnai-flow-rulings-and-the-flow-reviewer-2026-12-07.md) |
+| 181 | The Trainings module: design and rulings — 2026-12-07 | 1666 | [181-trainings-module-design-draft-2026-12-07.md](181-trainings-module-design-draft-2026-12-07.md) |
+| 182 | Plugins live under Settings, like connectors — 2026-12-07 | 165 | [182-plugins-under-settings-like-connectors-2026-12-07.md](182-plugins-under-settings-like-connectors-2026-12-07.md) |
+| 183 | The Websites module: requirements, conflicts resolved — 2026-12-07 | 546 | [183-websites-module-requirements-2026-12-07.md](183-websites-module-requirements-2026-12-07.md) |
+| 184 | The Pods module: requirements, conflicts resolved — 2026-12-07 | 434 | [184-pods-module-requirements-2026-12-07.md](184-pods-module-requirements-2026-12-07.md) |
+| 185 | Jobs and pods run on matching and submission, not a marketplace — 2026-12-07 | 283 | [185-jobs-and-pods-run-on-matching-not-a-marketplace-2026-12-07.md](185-jobs-and-pods-run-on-matching-not-a-marketplace-2026-12-07.md) |
+| 186 | Employer of record: a draft for Sharath's ruling — 2026-12-07 | 354 | [186-employer-of-record-draft-2026-12-07.md](186-employer-of-record-draft-2026-12-07.md) |
+| 187 | Screen by screen: every tested transaction is clicked, never written — 2026-12-07 | 355 | [187-screen-by-screen-testing-2026-12-07.md](187-screen-by-screen-testing-2026-12-07.md) |
+| 188 | Build and release every day; contracts are independent sell and buy, joined by a master — 2026-12-07 | 308 | [188-build-and-release-every-day-2026-12-07.md](188-build-and-release-every-day-2026-12-07.md) |
+| 189 | The pricing model is settled: fee on payment, absorb, day 61 — 2026-12-08 | 556 | [189-pricing-model-settled-2026-12-08.md](189-pricing-model-settled-2026-12-08.md) |
+| 190 | Pax is retired for now; the owner works with Forge directly — 2026-12-08 | 113 | [190-pax-retired-owner-works-with-forge-2026-12-08.md](190-pax-retired-owner-works-with-forge-2026-12-08.md) |
+| 191 | The Dec 20 first release is frozen — 2026-12-08 | 336 | [191-dec-20-first-release-frozen-2026-12-08.md](191-dec-20-first-release-frozen-2026-12-08.md) |

@@ -44,14 +44,16 @@ describe('the consolidated monthly invoice (decision 177)', () => {
     expect(r).toMatchObject({ ok: true, subtotalCents: 16781, taxCents: 0, taxNote: TAX_NOT_CALCULATED, totalCents: 16781 })
   })
 
-  it('a client’s month is its client fee: no separate seats and no buyer flow line', () => {
-    // Example: contractors billed $3,520.00 and $12,000.00 → $35.20 + $99.00 = $134.20, raised to the $199.00 minimum.
+  it('a client’s month is its seats at the standard price plus its capped client fee, with no separate buyer flow line', () => {
+    // Example: one working seat for the month, $19.00; contractors billed $3,520.00 and $12,000.00
+    // at $22 and $75 an hour → $25.00 + $99.00 = $124.00, raised to the $199.00 minimum. Total $218.00.
     const r = monthInvoiceLines({
       seats: { seatDays: 31, days: 31, amountCents: 1900 },
-      clientContractorsBilledCents: [352000, 1200000],
+      clientFee: { totalCents: 19900, activeOnChargedDays: 2 },
       flow: [{ side: 'BUYER', rateBp: 300, basisCents: 1_552_000 }],
     })
-    expect(r.ok && r.lines.map((l) => [l.kind, l.amountCents])).toEqual([['CLIENT_FEE', 19900], ['TAX', 0]])
+    expect(r.ok && r.lines.map((l) => [l.kind, l.amountCents])).toEqual([['SEATS', 1900], ['CLIENT_FEE', 19900], ['TAX', 0]])
+    expect(r).toMatchObject({ ok: true, totalCents: 21800 })
   })
 
   it('service lines bill implementation at $200 an hour to a client and $150 an hour to a partner', () => {

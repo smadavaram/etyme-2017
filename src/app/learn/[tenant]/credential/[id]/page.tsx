@@ -34,7 +34,8 @@ export default async function CredentialPage({ params }: { params: Promise<{ ten
     <article>
       <h1 data-grid-heading="" className={`${TYPE.heading} mb-4`} style={SERIF}>{COMPLETION_PAGE_TITLE}</h1>
       <div className="learn-card" style={{ minHeight: 0 }}>
-      <p className="text-lg">{v.courseTitle}{v.trackTitle ? ` — ${v.trackTitle}` : ''}</p>
+      {/* The course row's title already ends with its track (learn-db); the track is not said twice (learner-flow walk, 2026-12-07). */}
+      <p className="text-lg" data-completion-title>{v.courseTitle}{v.trackTitle && !v.courseTitle.endsWith(` — ${v.trackTitle}`) && v.courseTitle !== v.trackTitle ? ` — ${v.trackTitle}` : ''}</p>
       <p><strong>{v.learnerName}</strong> finished this course.</p>
       {v.trackTitle !== 'Start Your AI Agency Tonight' && <p className="mt-1 text-sm text-etyme-muted" data-completion-scope>{THREE_HOUR_LABEL} (Beginner and Intermediate), and {ADVANCED_LABEL}.</p>}
       <dl className="mt-4 grid grid-cols-1 sm:grid-cols-[120px_1fr] gap-y-1 text-sm">

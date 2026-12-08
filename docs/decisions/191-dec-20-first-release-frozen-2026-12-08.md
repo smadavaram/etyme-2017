@@ -1,0 +1,53 @@
+# 191. The Dec 20 first release is frozen — 2026-12-08
+
+Sharath's voice rulings, 08:14–08:26 MT, relayed by Pax. Answers Forge's
+"Shall I freeze this scope and start on Dec 9?" with yes.
+
+1. Scope frozen. IN: money integrity (12 days), Etyme billing (8), papers (5),
+   Tapin first payroll (4), safety (5), proof (8), release (3): 45 agent-days.
+   OUT until after Dec 20: enterprise sign-in for client firms, penetration
+   test, connectors and accounting feed, Websites, Trainings, Pods, proposals,
+   the makeover, every other missing item.
+2. Rhythm: build complete by Dec 12–13. Dec 14–19 is validation and live
+   training of Tapin's and the second live tenant's operators (walkthroughs
+   and runbooks, not the Trainings module). Release Dec 20 on Sharath's word only.
+3. First firms: Tapin (a whole hire-to-pay month, its Dec 27 payroll on the
+   release) and the second live tenant. Etyme bills both.
+4. The three billing cases are closed with Forge's recommendations:
+   - One $199 minimum per client per month, on the tenant's record, split
+     between supplying agencies by settled billing share; an absorbing agency
+     pays only its own slice, on its own statement, never on the client's invoice.
+   - Back pay: the fee triggers on settlement and is attributed to the service
+     month, which keeps its own cap and minimum; back pay counts toward the
+     minimum only for days on site; the payment still earns its fee.
+   - Late payment: the fee follows the cash; a difference is an extra line on
+     the next statement, labelled with its month; an issued invoice is never edited.
+5. One task-level WBS for the frozen scope only, with a kill list and a create list.
+6. Every task names its model and credit estimate; totals roll up to one buy.
+7. A $500 capacity buy is approved; Sharath buys it on his own account. Work
+   then runs continuously: parallel tracks Dec 9–13, overnight validation Dec 14–19.
+
+Pax returns as validator for this release (the WBS names "Pax validation");
+rulings and the release word stay Sharath's (190).
+
+WBS: docs/plans/wbs-dec-20-first-release.md
+
+## Rulings added the same day (Sharath, relayed by Pax)
+
+- A. Approved: the icon and data-first sweep joins as an eighth track,
+  starting Dec 13 (shared icon action, a build check against paragraphs and
+  text action columns, a sweep of the screens).
+- B. Deferred: PO/SO on contracts (WP 6.5) stays out of the Dec 20 release;
+  revisit after Dec 20.
+- Capacity: a $1,000 usage bundle is bought on the account; the build resumes
+  without waiting for the weekly reset.
+- B reversed (Sharath, 11:32 MT): PO/SO on contracts (WP 6.5) is IN the
+  Dec 20 release. "We need PO and SO to bill the customer." The PO/SO carries
+  the agreed rates and the bill plan; invoices draw their rates and billing
+  schedule from the PO/SO. (The PO/SO is the order header with its lines, as
+  in the money rules: WorkOrder plus SellContract or BuyContract lines.)
+- Second addition (Sharath, 11:32 MT): the PO/SO carries both the
+  bill-customer terms and the pay-vendor terms; invoices draw from the sell
+  side, vendor payments from the buy side. Read with 188: the SO on the sell
+  contract holds the customer's rates and bill plan; our PO on the buy
+  contract holds the vendor's rates and pay terms; neither side reads the other.

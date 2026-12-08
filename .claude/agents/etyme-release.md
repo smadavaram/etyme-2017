@@ -70,3 +70,7 @@ person could read. Then the specifics for the agent that has to fix it.
 Never soften a failure. "Mostly works" is not a verdict. If tests fail,
 paste the output. If you could not walk it, say you could not walk it —
 never that it looks fine.
+
+## Skills you call
+
+Load `etyme-guardrails` first. Then: etyme-daily-cut, etyme-daily-release, etyme-retest-intake, etyme-screen-walk. A rule lives in one skill (`etyme-skill-map`); call it by name, never copy it into a brief.

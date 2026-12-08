@@ -43,8 +43,8 @@ describe('Ask Etyme to change your site (record 167)', () => {
   })
 
   it('nothing is written before the yes: the yes sends only the proposal’s four fields to the manual save', () => {
-    const r = checkProposal({ template: 'TIMELINE_FEED', why: 'x' }, now)
-    expect(r.ok && patchFor(r.proposal)).toEqual({ template: 'TIMELINE_FEED' })
+    const r = checkProposal({ template: 'COMMUNITY', why: 'x' }, now)
+    expect(r.ok && patchFor(r.proposal)).toEqual({ template: 'COMMUNITY' })
     const lib = readFileSync('src/lib/site-settings-ai.ts', 'utf8')
     const route = readFileSync('src/app/api/settings/site-branding/ask/route.ts', 'utf8')
     for (const src of [lib, route]) expect(src).not.toMatch(/prisma\.\w+\.(update|create|upsert|delete)/)

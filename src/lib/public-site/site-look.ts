@@ -41,6 +41,7 @@ const ORDERS: Record<SiteTemplateKey, SectionKey[]> = {
   ASK_FIRST: ASK_FIRST_ORDER, FEED: FEED_ORDER, BOARD: FEED_ORDER,
   STATIC: STATIC_ORDER, PROFILE_FEED: FEED_ORDER, RANKED_FEED: FEED_ORDER, TIMELINE_FEED: FEED_ORDER,
   MARKETPLACE: JOBS_ORDER, JOB_BOARD: JOBS_ORDER,
+  LAUNCH: ASK_FIRST_ORDER, ESTABLISHED: STATIC_ORDER, COMMUNITY: FEED_ORDER,
 }
 
 /** The order a template reads the sections in. A template never removes one that is present. */
@@ -88,6 +89,8 @@ export type SiteLook = {
   social: SocialLink[]
   /** The Owner's choice to show the contact block. Hiding is never gated on the yes: it only takes a block away. */
   showContact: boolean
+  /** Decision 179: the stored skin, or null for the template's default. A skin is a look, never the firm's branding. */
+  skin: string | null
 }
 
 export type StoredSite = {
@@ -100,6 +103,7 @@ export type StoredSite = {
   siteCoverRef?: string | null
   siteFaviconRef?: string | null
   siteShowContact?: boolean | null
+  siteSkin?: string | null
   siteSocialLinks?: unknown
   sitePages?: unknown
   siteBrandingApprovedAt?: Date | null
@@ -150,6 +154,7 @@ export function lookFor(c: StoredSite): SiteLook {
     faviconUrl: branded ? httpsOnly(b.faviconRef) : null,
     social: branded ? b.socialLinks ?? [] : [],
     showContact: b.showContact !== false,
+    skin: c.siteSkin ?? null,
   }
 }
 
