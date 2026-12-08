@@ -181,7 +181,7 @@ export async function chargeSeatMonth(i: { companyId: string; monthStart: Date; 
 /**
  * The flow fee on one settled payment (decision 175): one charge to the
  * buyer, one to the seller, at the split for whose flow it is. Owned
- * (the default): 3% / 1%. Originated by Etyme: 2% / 2%. Consolidated monthly
+ * or originated alike (Sharath, 2026-12-08): 1% client / 2% supplier. Consolidated monthly
  * invoicing on Net terms is not wired yet (it waits on the payment rails).
  */
 export async function chargeFlow(

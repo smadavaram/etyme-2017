@@ -4,8 +4,8 @@
  * cents; AI is counted in credits.
  *
  *   seats   $19 a month per admin or user seat, after 60 free days
- *   flow    on money through Etyme: 3% buyer / 1% seller where the firm owns
- *           the flow, 2% / 2% where Etyme originated it
+ *   flow    on money through Etyme: 1% client (inside its capped client fee)
+ *           and a flat 2% supplier, whoever brought the work (2026-12-08)
  *   AI      prepaid packages of credits (Starter 100 for $20, Growth 600 for
  *           $99, Agency 3,000 for $399), non-expiring; a completed action
  *           draws Quick 1, Work 4 or Deep 16; the trial grants 100 once; the
@@ -21,8 +21,8 @@ export type FlowOrigin = 'OWNED' | 'ORIGINATED'
 export const PRICING = {
   seatCentsPerMonth: 1900,
   freeDays: 60,
-  /** Decision 175: the split follows whose flow it is. */
-  flowBp: { OWNED: { buyer: 300, seller: 100 }, ORIGINATED: { buyer: 200, seller: 200 } } as Record<FlowOrigin, { buyer: number; seller: number }>,
+  /** Sharath, 2026-12-08 (amends 175): the client pays 1% (inside its capped client fee), the supplier a flat 2%, whoever brought the work. */
+  flowBp: { OWNED: { buyer: 100, seller: 200 }, ORIGINATED: { buyer: 100, seller: 200 } } as Record<FlowOrigin, { buyer: number; seller: number }>,
   /** The small top-up path, kept behind a switch that is off: packages are the sold unit (decision 175). */
   creditMinimumCents: 2000,
 } as const
@@ -93,8 +93,8 @@ export function bpOf(cents: number, bp: number): number {
 
 /**
  * The flow fee on one settled payment, in the payment's own currency
- * (decision 175). Owned flow: 3% to the buyer, 1% to the seller. Flow Etyme
- * originated: 2% each. Each side rounds half up to the cent on its own. A
+ * (decision 175, amended 2026-12-08): 1% to the client, 2% to the supplier,
+ * owned or originated alike. Each side rounds half up to the cent on its own. A
  * line with no origin recorded is OWNED, the default.
  */
 export function flowCharges(i: { settledCents: number; currency: string; origin?: FlowOrigin }):
@@ -112,9 +112,8 @@ export function flowCharges(i: { settledCents: number; currency: string; origin?
 
 /**
  * What a client firm pays a month (Sharath chose option (b), 2026-12-07):
- * for each active contractor, the client's buyer share of the flow fee on
- * that month's billing (3% on owned flow, 2% on originated), capped by the
- * contractor's bill rate as recorded (Sharath, 2026-12-07, 10:10 MT):
+ * for each active contractor, 1% of that month's billing (Sharath, 2026-12-08),
+ * capped by the contractor's bill rate as recorded (Sharath, 2026-12-07, 10:10 MT):
  * $60.00 an hour or more → $99; under $60.00 → $49; under $30.00 → $25.
  * A rate exactly on a boundary takes the higher band. At least $199 a month
  * for the firm. No per-contractor floor. Option (a) (1%, $25 floor) is retired.

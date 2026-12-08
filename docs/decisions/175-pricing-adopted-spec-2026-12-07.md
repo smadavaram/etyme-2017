@@ -155,3 +155,28 @@ capped". The build keeps 175's split (3% buyer on owned flow, 2% on originated).
 If the buyer share is now 2% on all flow, that is a separate money ruling.
 **Also flagged:** a contract billed by the day or month has no hourly rate; the
 build refuses it until Sharath says how its band is chosen.
+
+## Amendment — client 1% capped, supplier a flat 2% (Sharath, 2026-12-08)
+
+Sharath: "On the client side ... 1% of the bill ... On the supply side, we
+thought we'll stick to 2% of the transaction at the start." Asked whether 1% is
+viable, he took Forge's recommendation, then: "Okay, let's go ahead and complete it."
+Replaces option (b) and the 3% / 1% and 2% / 2% splits.
+
+| Side | Rule |
+|---|---|
+| Client | 1% of each active contractor's monthly bill, capped by its bill rate ($99 at $60/h or more, $49 under $60, $25 under $30; a boundary takes the higher band); no floor; at least $199 a month per client |
+| Supplier | A flat 2% of every transaction, whoever brought the work |
+| Unchanged | Client seats $19 (viewers free); client AI from its own packages; the $199 minimum |
+
+Viability worked at 160 hours a month (examples, not a forecast): $25/h → $105
+to Etyme per contractor; $45/h → $193; $75/h → $339. About 265 active
+contractors reach the recorded $50,000-a-month goal (decision 144), about 315
+after partner shares. **Review trigger:** when five real firms are live, compare
+real cost per firm to these figures; if the supplier side brings in under about
+$150 a contractor, raise the client minimum first, not the percentages.
+
+Built on the branch: `PRICING.flowBp` is 1% client / 2% supplier for owned and
+originated flow; the client fee is 1% capped by band. The founder-course lesson
+"The honest cost lines" now teaches the new split. Unit tests pass; the
+database scenario test could not run locally (no database password).
