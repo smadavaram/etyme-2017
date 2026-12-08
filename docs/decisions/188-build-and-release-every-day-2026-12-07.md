@@ -30,3 +30,11 @@ The 2017 contract code is not ported. The model stands as decision 47 records it
 
 Work package 6.5 of the sprint shows the PO and agreements on each contract
 (docs/plans/contracts-2017-review-2026-12-07.md).
+
+## Clarified by Sharath, 2026-12-08
+
+"Buy contracts will have POs. Sell contracts will have SOs (PO issued by layer
+above)." The order a firm issues to its supplier is a PO on the buy contract.
+The PO the layer above issues to the firm reads as an SO on the firm's sell
+contract: one document, named by the end that reads it (`lib/order-naming`:
+the buyer reads "Purchase order", the seller reads "Sales order").
