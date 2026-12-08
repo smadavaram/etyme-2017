@@ -5825,8 +5825,9 @@ model Payment {
   appliedById String?
   appliedBy   Person?   @relation("paymentApplier", fields: [appliedById], references: [id])
 
-  /// Rule 6: REPORTED until matched by the rail or confirmed by staff. Old rows are PAID.
-  status             PaymentStatus     @default(PAID)
+  /// Rule 6: REPORTED until matched by the rail or confirmed by staff. A new row is REPORTED,
+  /// so a payment nobody matched never reads as settled; rows from before the rule are set PAID once.
+  status             PaymentStatus     @default(REPORTED)
   /// Who recorded the payment (appliedById is who applied it). A refund's approver may not be this person.
   recordedByPersonId String?
   /// Rule 8: only ETYME_RAIL carries a flow fee.
@@ -13162,7 +13163,7 @@ model BillingCharge {
   sourceInvoiceId     String?
   sourcePaymentId     String?
   /// A reversing charge names the charge it reverses.
-  reversesChargeId    String?
+  reversesChargeId    String?             @unique
   /// Rule 2: the client whose 1% the supplier absorbed on this charge.
   onBehalfOfCompanyId String?
   createdAt           DateTime            @default(now())
@@ -13172,21 +13173,23 @@ model BillingCharge {
   @@index([status])
   @@index([sourceInvoiceId])
   @@index([sourcePaymentId])
-  @@index([reversesChargeId])
   @@index([onBehalfOfCompanyId])
 }
 
-/// Rule 2 (Pax, 2026-12-07): a supplier's choice to absorb one client's 1% flow fee. Append-only; the latest row is the current state, no row means not absorbed.
+/// Rule 2 (Pax, 2026-12-07): a supplier's choice to absorb one client's 1% flow fee. Append-only; the row with the highest seq is the current state, no row means not absorbed.
 model ClientFeeAbsorbChange {
   id                String   @id @default(cuid())
   supplierCompanyId String
   clientCompanyId   String
+  /// 1, 2, 3 per supplier and client. Unique, so two writers cannot both be "the latest".
+  seq               Int
   fromAbsorb        Boolean
   toAbsorb          Boolean
   byPersonId        String
   reason            String
   at                DateTime @default(now())
 
+  @@unique([supplierCompanyId, clientCompanyId, seq])
   @@index([supplierCompanyId, clientCompanyId, at])
   @@index([clientCompanyId])
   @@index([byPersonId])
@@ -13328,16 +13331,42 @@ model EtymeInvoice {
   @@index([confirmedByPersonId])
 }
 
+/// Rule 6: every report of a payment on an Etyme invoice, kept. The invoice's report columns are the
+/// latest; this is the history, including reports staff refused.
+model EtymeInvoicePaymentReport {
+  id                 String    @id @default(cuid())
+  invoiceId          String
+  reportedByPersonId String
+  reference          String
+  reportedAt         DateTime  @default(now())
+  /// CONFIRMED or REFUSED, with who and when; null while it waits.
+  outcome            String?
+  decidedByPersonId  String?
+  decidedAt          DateTime?
+  proofReference     String?
+
+  @@index([invoiceId, reportedAt])
+  @@index([reportedByPersonId])
+  @@index([decidedByPersonId])
+}
+
 enum PaymentRefundStatus {
   REQUESTED
   APPROVED
   REFUSED
 }
 
-/// Rule 6: a refund of an Etyme invoice payment, maker-checker. Code refuses an approver who recorded the payment or requested the refund.
+/// Rule 6: a refund of a payment, maker-checker: an Etyme invoice's payment, or a client's Payment on a
+/// firm's invoice (whose refund reverses the flow fee, rule 3). Exactly one of the two is named. Code
+/// refuses an approver who recorded the payment or requested the refund, and approved refunds past the
+/// payment's amount.
 model PaymentRefund {
   id                  String              @id @default(cuid())
-  etymeInvoiceId      String
+  etymeInvoiceId      String?
+  /// The client Payment refunded, where it is one.
+  paymentId           String?
+  /// Once per refund: the provider's refund id, or the bank reference. A repeat is refused.
+  sourceKey           String              @unique
   requestedByPersonId String
   approvedByPersonId  String?
   status              PaymentRefundStatus @default(REQUESTED)
@@ -13347,6 +13376,7 @@ model PaymentRefund {
   decidedAt           DateTime?
 
   @@index([etymeInvoiceId])
+  @@index([paymentId])
   @@index([requestedByPersonId])
   @@index([approvedByPersonId])
 }
