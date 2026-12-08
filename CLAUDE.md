@@ -495,8 +495,8 @@ Full text → 40, 11, 56, 68, 72.
   The bar is enterprise-ERP stability: every message has a status on the
   record, nothing is lost silently, a failure can be reprocessed, a
   duplicate is never posted twice, and anything short of that is labeled
-  as what it is, never "connected". Signing goes through the client's own
-  e-signature app; Etyme builds none.
+  as what it is, never "connected". Contracts are signed in the client's own
+  e-signature app; everyday forms are signed in-app by a logged click (→ 192).
 - **The founder's eight answers** (→ 80): a client uses its own directory
   where it has one, else invitation only; one named scanning service;
   passkey first, authenticator app as fallback, for money and bank acts;
@@ -1704,5 +1704,7 @@ When the owner corrects you, add the lesson here as one line so it is not repeat
   always uses the `video-to-workbook` skill in `.claude/skills/` (Sharath, 2026-12-06).
 - Dashboards let the data speak: no paragraphs, actions as brand-kit icons with a
   label on hover, status as badges (Sharath, 2026-12-08; enforces 159).
-- Don't escalate simple questions: settle an implementation choice (e.g. when a pay
-  stub is fixed) yourself from the rules of record and say what you chose (Sharath, 2026-12-08).
+- Don't escalate simple questions: settle implementation and product-scope choices
+  (when a pay stub is fixed, e-signature scope) from the rules of record, record them,
+  and say what you chose. Escalate only a real act on money, signing, a person or an
+  outside send (Sharath, 2026-12-08).
