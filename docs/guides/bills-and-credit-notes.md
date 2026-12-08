@@ -18,7 +18,7 @@ For Accounts Receivable and Owners at suppliers, primes and MSPs: raise a bill, 
 ## Send a bill again
 
 1. Open a bill that reads **Sent, not yet paid** or **Part paid**.
-2. Press **Send again**. A bill sent a few minutes ago is refused.
+2. Press **Send again**. Within five minutes of the last sending, it is refused.
 
 ## Withdraw a draft
 
