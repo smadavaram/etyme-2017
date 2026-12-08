@@ -51,7 +51,7 @@ describe('scenario 3: a refund after the month was invoiced', () => {
     expect(again).toMatchObject({ ok: true, subtotalCents: 19800, totalCents: 19900 })
     const partnerPaid = 8910
     expect(invoiced.ok && again.ok && creditNoteFor({ invoicedFeeCents: invoiced.totalCents, creditedBeforeCents: 0, extraBilledBeforeCents: 0, recomputedFeeCents: again.totalCents, partnerShareBpAtInvoice: 3000, partnerPaidCents: partnerPaid, partnerReversedBeforeCents: 0 }))
-      .toEqual({ ok: true, creditCents: 9800, partnerReversalCents: 2940 })
+      .toEqual({ ok: true, creditCents: 9800, partnerReversalCents: 2940, extraLine: null })
     expect(next).toMatchObject({ ok: true, perContractor: [{ contractorId: 'a', netCents: 1_200_000, feeCents: 9900 }], totalCents: 19900 })
   })
   it('when the refund leaves the month at the $199 minimum, nothing is credited', () => {
@@ -59,7 +59,7 @@ describe('scenario 3: a refund after the month was invoiced', () => {
     const before = clientCycleFee({ clientActivatedAt: ACTIVE, cycleIndex: 3, settlements: [pay('a', 1_200_000), pay('b', 2_000_000)], rates, consultants: onSite('a', 'b') })
     const after = clientCycleFee({ clientActivatedAt: ACTIVE, cycleIndex: 3, settlements: [pay('a', 1_200_000), refundOf('a', 1_200_000, '2026-05-20', '2026-04-20'), pay('b', 2_000_000)], rates, consultants: onSite('a', 'b') })
     expect([before.ok && before.totalCents, after.ok && after.totalCents]).toEqual([19900, 19900])
-    expect(creditNoteFor({ invoicedFeeCents: 19900, creditedBeforeCents: 0, extraBilledBeforeCents: 0, recomputedFeeCents: 19900, partnerShareBpAtInvoice: 3000, partnerPaidCents: 5970, partnerReversedBeforeCents: 0 })).toEqual({ ok: true, creditCents: 0, partnerReversalCents: 0 })
+    expect(creditNoteFor({ invoicedFeeCents: 19900, creditedBeforeCents: 0, extraBilledBeforeCents: 0, recomputedFeeCents: 19900, partnerShareBpAtInvoice: 3000, partnerPaidCents: 5970, partnerReversedBeforeCents: 0 })).toEqual({ ok: true, creditCents: 0, partnerReversalCents: 0, extraLine: null })
   })
 })
 
