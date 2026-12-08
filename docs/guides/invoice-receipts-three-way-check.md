@@ -1,0 +1,106 @@
+# Invoice receipts, the three-way check, holds and the second approver
+
+For AP clerks, Finance and Owners at clients and primes: how a supplier's invoice is checked, held and paid.
+
+## The three-way check
+
+Etyme checks three things against each other before it pays:
+
+| Leg | What it is |
+|---|---|
+| Order | The purchase order or work order: the rate, the ceiling, the dates |
+| Receipt | The signed timesheet (or the accepted expense or milestone) |
+| Supplier's invoice | The invoice receipt you record, or the invoice the supplier sent |
+
+There is no "approved for payment" status. Passing the check is the approval.
+
+## The one gate
+
+Every payment goes through one gate, `mayPayInvoiceReceipt`. In order, it asks:
+
+1. Is the invoice submitted, not held, cancelled or already paid?
+2. Does it pass the three-way check now?
+3. Are the supplier's bank details checked by your company?
+
+
+## Record an invoice receipt
+
+1. Open **Accounting › Payables**.
+2. Press **Record an invoice receipt**.
+3. Fill in **Supplier**, **The supplier's invoice number**, **Period from**, **Period to** and the lines.
+4. Add each line with **Add a week**, **Add an expense** or **Add a milestone**.
+5. Save. The receipt opens with **The three-way check, as it stands now**.
+
+## Record the day an invoice arrived
+
+Either party may record it. On "receipt date" terms, it starts the due-date clock. A future date is refused.
+
+## Waive a failed check
+
+1. On the receipt, find the check that **fails**.
+2. Press **Waive with a reason**.
+3. Fill in **Why this difference should be paid**. It stays with the receipt for good.
+4. Press **Waive with this reason**.
+
+A waiver covers that total only.
+
+### The second approver
+
+An over-bill waiver needs a second person. These are the quantity check (more hours than accepted) and the PO balance check.
+
+- The person who recorded the waiver cannot be the second approver.
+- Until a second person agrees, the receipt does not pass.
+- For invoices a supplier sent through Etyme: **Not live yet**.
+
+### Checks nobody can waive
+
+Duplicates, no approved timesheet, wrong rate, bad line math, wrong header total. Fix the record.
+
+## Put an invoice on hold
+
+1. Open the invoice from Payables.
+2. Choose to hold it and say why.
+3. The supplier is told: "[Your firm] put bill [number] on hold: [reason]."
+4. To lift it, release the hold. It returns to submitted and can be paid.
+
+You can hold an invoice that is submitted or part paid.
+
+## Pay an invoice receipt
+
+1. Open the receipt.
+2. Press **Pay**.
+3. Fill in **Paid on**, **How it was paid** and **Reference**.
+4. Press **Pay [amount] to [supplier]**.
+
+If the bank is not checked, compare the shown details with the supplier's proof. Press **They match: record the check**.
+
+## Rules worth knowing
+
+- **A week your company has not accepted blocks the receipt.** Accept the week first.
+- **The 0.5% hours tolerance decides what is raised to a person.** It never decides what is paid. Payment needs the accepted hours at the contract rate.
+- **No PO:** if the client requires a PO, the check fails without one. An invoice without a PO, approved first by the engagement owner: **Not live yet**.
+- **A bank change holds payment.** Your company confirms it by call back. Payment opens 72 hours later.
+
+## What stops you
+
+| The screen says | The fix |
+|---|---|
+| "Invoice [number] has not been submitted yet. Your supplier sends it through the three-way check first; it can be paid once it has." | Wait for the supplier to submit it. |
+| "Invoice [number] is on hold. Lift the hold on its page first, then pay it." | Lift the hold. |
+| "Invoice [number] does not pass the check now: [what fails]. Fix it or record an exception with a reason on its page, then pay it." | Fix the record, or waive with a reason. |
+| "[Firm] has not accepted [person]'s week of [date]. Accept it first, then pay this invoice." | Approve the timesheet. |
+| "It counts once a second person, not [name], agrees to it." | Ask a second person to agree. |
+| "[Supplier] changed its bank details, so payment to [supplier] is held." | Confirm by call back. Wait 72 hours. |
+| "Say why. This travels with the invoice receipt, and the next person to read it will be an auditor." | Give a reason of five or more letters. |
+| "Say why it is on hold. The supplier and the next AP clerk to open it will read it." | Give a hold reason. |
+| "Only the AP clerk, or whoever pays invoices, can put a payment on hold. Ask whoever runs accounts payable." | Ask for that role. |
+
+## Who can do this
+
+| Task | Who |
+|---|---|
+| Record an invoice receipt | AP & Payroll, Finance or AP clerk |
+| Waive a check | A seat with `payments.record` |
+| Put on hold or lift a hold | A seat with `payments.record`, at the firm that pays |
+| Pay | A seat with `payments.record` |
+| Second approver | Any permitted seat except the person who waived |
