@@ -42,8 +42,13 @@ describe('a bill nobody was sent is drafted or raised, never sent', () => {
     for (const s of ['CANCELLED', 'VOID']) {
       expect(isSent(s)).toBe(false)
       expect(drawsOnOrder(s)).toBe(false)
-      expect(billStateWord(s)).toBe('Cancelled')
     }
+    expect(billStateWord('CANCELLED')).toBe('Cancelled')
+  })
+
+  it('a voided bill reads "Void" to both firms, never "Cancelled"', () => {
+    expect(billStateWord('VOID', 'SENDER')).toBe('Void')
+    expect(billStateWord('VOID', 'PAYER')).toBe('Void')
   })
 
   it('the firm asked to pay reads a bill it was never sent as not submitted yet', () => {

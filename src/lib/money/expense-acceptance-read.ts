@@ -13,7 +13,7 @@
 
 import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db'
-import { minorPerUnit } from '@/lib/money'
+import { minorFromWhole } from '@/lib/money'
 import { laddersOver } from '@/lib/work-chain-read'
 import type { AcceptanceRow, ExpenseOnRecord, Leg, LegAgreement } from '@/lib/money/expense-acceptance'
 import { acceptanceChain, waitingOn, APPROVED_BY_EMPLOYER } from '@/lib/money/expense-acceptance'
@@ -160,7 +160,7 @@ export function expenseOf(e: ExpenseRow): ExpenseOnRecord {
     id: e.id, companyId: e.companyId, companyName: e.company.name,
     personId: e.personId, personName: e.person.name,
     category: e.category, billable: e.billable, status: e.status,
-    totalCents: Math.round(parseFloat(e.total.toString()) * minorPerUnit(currency)),
+    totalCents: minorFromWhole(e.total, currency),
     currency, periodStart: e.periodStart,
   }
 }

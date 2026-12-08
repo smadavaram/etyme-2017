@@ -9,6 +9,7 @@ import { paymentReference } from '@/lib/money/run-file'
 import { tellPaidOrReport, toldSays } from '@/lib/money/paid-notice'
 import { reportError } from '@/lib/alerts'
 import { remittanceAdvice } from '@/lib/ap-delay'
+import { releasedWithCheck } from '@/lib/money/payment-run-check'
 
 /**
  * The confirmation from the payer's own system, as one function the
@@ -31,6 +32,18 @@ export async function confirmRunPayments(
   const personId = realPersonId(caller)
   if (!personId) {
     return { status: 403, body: { error: { code: 'FORBIDDEN', message: 'A payment is recorded by a person, and this request names none.' } } }
+  }
+  // Nothing is marked paid on an approved run that has no fresh second check behind it (WBS M6).
+  const held = await prisma.paymentRun.findUnique({
+    where: { id: read.runId },
+    select: { companyId: true, status: true, createdById: true, approvedById: true, approvedAt: true, secondCheckEventId: true },
+  })
+  if (held && held.companyId === companyId) {
+    const released = releasedWithCheck(held)
+    if (!released.ok) {
+      await logPaymentRefused({ companyId, byPersonId: personId, door: 'RUN_CONFIRM', why: 'SECOND_CHECK', says: released.says, runId: read.runId })
+      return { status: 422, body: { error: { code: 'NOT_APPROVED', message: released.says } } }
+    }
   }
   // In a client's program the payer is the client, whose book this is, and the
   // person acts as the office's seat there. The record names both (`seatMayPay`
@@ -117,6 +130,7 @@ export async function confirmRunPayments(
               payerReference: row.payerReference,
               etymeReference: paymentReference(row.runItemId),
               runId: read.runId,
+              runItemId: row.runItemId,
               appliedById: personId,
               appliedByName,
             })

@@ -148,7 +148,7 @@ export default function PasswordPage() {
             {said && !said.field && <FormMessage tone={said.tone}>{said.text}</FormMessage>}
             {!state.hasPassword && (
               <p className="text-[12px] leading-relaxed text-etyme-muted">
-                You need to have signed in within the last 15 minutes. If it says to sign in again, sign out, sign in with Google or Microsoft, and come back here.
+                Needs a sign-in in the last 15 minutes. If refused, sign out, sign in again, and return.
               </p>
             )}
             <SubmitButton pending={pending} className="w-full sm:w-auto">

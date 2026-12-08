@@ -88,4 +88,30 @@ export function paidChargeOf(event: unknown): { eventId: string; type: string; c
   return { eventId: e.id, type: e.type, chargeId, linkId, reference }
 }
 
-export const PAID_EVENT_TYPES: readonly string[] = ['checkout.session.completed']
+/**
+ * B6: a client payment the rail reports, where the link carries its Payment id.
+ * The amount is the provider's own whole minor units, the currency upper-cased;
+ * either missing is null, and the match then leaves it for staff.
+ */
+export function railPaymentOf(event: unknown): { eventId: string; type: string; paymentId: string; paidCents: number | null; paidCurrency: string | null; railReference: string | null; settled: boolean } | null {
+  const e = event as { id?: unknown; type?: unknown; data?: { object?: { id?: unknown; metadata?: { paymentId?: unknown }; payment_intent?: unknown; amount_total?: unknown; currency?: unknown; payment_status?: unknown } } }
+  if (typeof e?.id !== 'string' || typeof e?.type !== 'string') return null
+  const o = e.data?.object
+  const paymentId = typeof o?.metadata?.paymentId === 'string' && o.metadata.paymentId.trim() ? o.metadata.paymentId : null
+  if (!paymentId) return null
+  const paidCents = typeof o?.amount_total === 'number' && Number.isInteger(o.amount_total) ? o.amount_total : null
+  const paidCurrency = typeof o?.currency === 'string' && o.currency.trim() ? o.currency.trim().toUpperCase() : null
+  const railReference = typeof o?.payment_intent === 'string' ? o.payment_intent : null
+  // A completed checkout on a bank debit is not money arrived: it says
+  // payment_status 'unpaid' and settles, or fails, days later. Only 'paid'
+  // is settled; anything else stays open until the provider says it paid.
+  const settled = o?.payment_status === 'paid'
+  return { eventId: e.id, type: e.type, paymentId, paidCents, paidCurrency, railReference, settled }
+}
+
+/**
+ * The reports that can say money arrived: a checkout completed (paid by
+ * card at once), and a bank debit that settled later. A debit that failed
+ * is not here: nothing was marked paid on its completed report.
+ */
+export const PAID_EVENT_TYPES: readonly string[] = ['checkout.session.completed', 'checkout.session.async_payment_succeeded']

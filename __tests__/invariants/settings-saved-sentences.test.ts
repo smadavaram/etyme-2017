@@ -64,7 +64,7 @@ describe('saving the payroll setting says what is true', () => {
 
   it('the Cycles panel under the day-off choices no longer says a change applies from the next contract', () => {
     const page = src('src/app/dashboard/settings/page.tsx')
-    expect(page).toContain('Dates already written on a placement’s “What is due” list keep their dates. Placements recorded from now on take the new rule.')
+    expect(page).toContain('Dates already written on a placement’s “What is due” list keep their dates. New ones follow it.')
     expect(page).not.toContain('A change here applies from the next contract.')
   })
 })

@@ -449,7 +449,7 @@ function OneSite({ site, read, onBack, onSaved, onNext, eyebrow }: {
         <section className="space-y-2 border-t border-etyme-rule pt-4">
           <h2 className="font-serif text-[18px] text-etyme-ink">This site</h2>
           {site.isPrimary ? (
-            <p className="text-[13px] text-etyme-muted">This is your primary site. A new job opens here unless somebody picks another. To remove it, make another site primary first.</p>
+            <p className="text-[13px] text-etyme-muted">Primary site: new jobs open here. To remove it, make another site primary first.</p>
           ) : read.region ? (
             <p className="text-[13px] text-etyme-muted">Your primary site is set by whoever reads every region.</p>
           ) : (

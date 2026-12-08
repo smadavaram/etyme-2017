@@ -17,6 +17,11 @@ import { payWaitsAt } from '@/lib/money/pay-waits'
 import { mayOpen, refusal, PAYABLE } from '@/lib/money/desks'
 import { approverSays } from '@/lib/money/pay-desk'
 import { reportError } from '@/lib/alerts'
+import { spendCheck } from '@/lib/identity/second-check'
+import type { CheckAct } from '@/lib/identity/second-check-words'
+import {
+  PAYMENT_RUN_ACT, RUN_CHECK_SAYS, runCheckOffered, checkApprovesRun, releasedWithCheck,
+} from '@/lib/money/payment-run-check'
 import type { CompanyKind } from '@/lib/company-defaults'
 import {
   proposeRun, remittanceAdvice, mayApproveRun,
@@ -141,7 +146,9 @@ export async function GET(request: NextRequest) {
   const reader = realPersonId(caller) ?? ''
   const whoApproves = approverSays(caller.company.kind as CompanyKind)
   const mayRelease = hasPermission(caller.permissions, 'payments.record')
-  const runs = loaded.map(({ createdById, ...r }) => {
+  const checkOffered = runCheckOffered()
+  const runs = loaded.map(({ createdById, approvedById, secondCheckEventId, ...r }) => {
+    const released = releasedWithCheck({ status: r.status, createdById, approvedById, approvedAt: r.approvedAt, secondCheckEventId })
     const verdict = r.status === 'DRAFT' && mayRelease
       ? mayApproveRun({ status: r.status, createdById }, reader, whoApproves)
       : null
@@ -150,7 +157,13 @@ export async function GET(request: NextRequest) {
       // Approving pays, so where the company waits for a verified Owner
       // Approve it is not drawn; the page's own payWaits line says why,
       // with its link, once rather than per run.
-      approve: verdict ? (payWaits ? { may: false, says: null } : { may: verdict.ok, says: verdict.ok ? null : verdict.says }) : null,
+      // Where this deployment does not offer the run's second check, the
+      // PATCH refuses every approval, so the button is not drawn; the
+      // reason is said once, on `runCheck`, not per run.
+      approve: verdict ? (payWaits || !checkOffered ? { may: false, says: null } : { may: verdict.ok, says: verdict.ok ? null : verdict.says }) : null,
+      // An approved run with no fresh second check behind it: nothing leaves on it (WBS M6).
+      checked: r.status === 'APPROVED' ? !!secondCheckEventId : null,
+      held: released.ok ? null : released.says,
       // A paid run's advice says the day its confirmation paid it.
       advice: r.status === 'PAID' ? remittanceAdvice(paidRunAdvice(r), caller.company!.name) : [],
     }
@@ -181,6 +194,8 @@ export async function GET(request: NextRequest) {
       },
       advice: remittanceAdvice(proposed, caller.company.name),
       runs,
+      // Said once for the page, not per run: whether a run can be approved here at all.
+      runCheck: { offered: checkOffered, says: checkOffered ? null : RUN_CHECK_SAYS.notOffered },
       note:
         'One currency, one day, one advice per supplier. An invoice receipt that misses a run is ' +
         'listed with the reason — "it was not picked up" is not an answer anybody can act on.',
@@ -434,10 +449,39 @@ export async function PATCH(request: NextRequest) {
       await logPaymentRefused({ companyId, byPersonId: personId, door: 'RUN_APPROVE', why: 'OWNER_NOT_VERIFIED', says: approveOwner.says, runId: run.id })
       return NextResponse.json(gateRefusal(approveOwner), { status: 403 })
     }
+    // A fresh second check for this run, by the approver, spent once
+    // (record 86; WBS M6). Refused, never approved without it.
+    if (!runCheckOffered()) {
+      await logPaymentRefused({ companyId, byPersonId: personId, door: 'RUN_APPROVE', why: 'SECOND_CHECK', says: RUN_CHECK_SAYS.notOffered, runId: run.id })
+      return NextResponse.json({ error: { code: 'NOT_READY', message: RUN_CHECK_SAYS.notOffered } }, { status: 503 })
+    }
+    if (!body.proof) {
+      return NextResponse.json(
+        { error: { code: 'SECOND_CHECK', message: RUN_CHECK_SAYS.needed, act: PAYMENT_RUN_ACT, subjectId: run.id } },
+        { status: 403 }
+      )
+    }
+    const spent = await spendCheck({ proof: body.proof, personId: personId!, companyId, act: PAYMENT_RUN_ACT as CheckAct, subjectId: run.id })
+    if (!spent.ok) {
+      await logPaymentRefused({ companyId, byPersonId: personId, door: 'RUN_APPROVE', why: 'SECOND_CHECK', says: spent.says, runId: run.id })
+      return NextResponse.json({ error: { code: spent.code, message: spent.says } }, { status: spent.status })
+    }
+    const passedId = spent.check.passedId
+    const [passed, spentRow, holder] = await Promise.all([
+      prisma.securityEvent.findUnique({ where: { id: passedId }, select: { id: true, event: true, actorPersonId: true, targetKind: true, targetId: true, at: true } }),
+      prisma.securityEvent.findUnique({ where: { id: `used_${passedId}` }, select: { event: true, targetKind: true, targetId: true } }),
+      prisma.paymentRun.findFirst({ where: { secondCheckEventId: passedId }, select: { id: true } }),
+    ])
+    const now = new Date()
+    const checked = checkApprovesRun({ runId: run.id, approverId: personId!, passed, spent: spentRow, heldByRunId: holder?.id ?? null, now })
+    if (!checked.ok) {
+      await logPaymentRefused({ companyId, byPersonId: personId, door: 'RUN_APPROVE', why: 'SECOND_CHECK', says: checked.says, runId: run.id })
+      return NextResponse.json({ error: { code: 'SECOND_CHECK', message: checked.says } }, { status: 403 })
+    }
     // Conditional on the run still being the draft that was read.
     const approved = await prisma.paymentRun.updateMany({
       where: { id, status: 'DRAFT' },
-      data: { status: 'APPROVED', approvedById: personId },
+      data: { status: 'APPROVED', approvedById: personId, approvedAt: now, secondCheckEventId: passedId },
     })
     if (approved.count !== 1) {
       return NextResponse.json(
@@ -450,7 +494,7 @@ export async function PATCH(request: NextRequest) {
       data: {
         run: updated,
         note:
-          `Approved by somebody other than whoever assembled it. Nothing is paid until the ` +
+          `Approved by somebody other than whoever assembled it, after a fresh second check. Nothing is paid until the ` +
           `run is marked paid — approval is a decision, not a transfer.`,
       },
     })
@@ -565,7 +609,7 @@ async function loadPayable(companyId: string) {
       where: { companyId },
       select: {
         id: true, currency: true, status: true, scheduledFor: true, paidAt: true,
-        totalCents: true, createdById: true,
+        totalCents: true, createdById: true, approvedById: true, approvedAt: true, secondCheckEventId: true,
         items: {
           select: {
             vendorBillId: true, amountCents: true,

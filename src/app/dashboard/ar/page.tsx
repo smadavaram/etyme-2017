@@ -12,6 +12,7 @@ import { refusalOf, refusedRead } from '@/lib/money/refused-read'
 import { usePageSection } from '@/components/page-section'
 import { payDesk } from '@/lib/money/pay-desk'
 import { WriteOffForm, writeOffBody } from './write-off'
+import { IconAction } from '@/components/ui/icon-action'
 
 /**
  * Accounts receivable.
@@ -80,7 +81,7 @@ const TABS: { key: Tab; label: string }[] = [
 ]
 
 export default function ArPage() {
-  const { company, loading: sessionLoading } = useSession()
+  const { company, roleName, loading: sessionLoading } = useSession()
   // The section of the reader's own menu, read off the identity the
   // sidebar is drawn from; null while unknown, and then nothing is drawn.
   const section = usePageSection('/dashboard/ar')
@@ -131,6 +132,7 @@ export default function ArPage() {
       <PageHead
         eyebrow={section}
         title="Accounts receivable (AR)"
+        actions={roleName === 'Owner' ? <IconAction icon="settings" label="Who pays each client’s fee" href="/dashboard/ar/client-fee" /> : undefined}
         subtitle={<>
           Aged from the day each bill fell due, so a client on sixty-day terms is
           not shown as late on day forty-five. A part payment is chased for the

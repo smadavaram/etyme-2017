@@ -266,7 +266,7 @@ export function ImportDialog({ onClose, onApplied, opening }: { onClose: () => v
               <div className="text-[13px]">
                 <p className="eyebrow mb-1">Not seated yet ({preview.invitations.length})</p>
                 <p className="text-etyme-muted">
-                  These people are in your directory and hold no seat here. An import never makes a seat; invite them under <a className="text-etyme-action-press" href="/dashboard/access">Users & permissions</a>, then import again to place them.
+                  In your directory, no seat here. Invite them in <a className="text-etyme-action-press" href="/dashboard/access">Users & permissions</a>, then import again.
                 </p>
                 <p className="mt-1">{preview.invitations.slice(0, 12).map((p) => p.name).join(', ')}{preview.invitations.length > 12 ? ` and ${preview.invitations.length - 12} more` : ''}.</p>
               </div>

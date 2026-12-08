@@ -30,6 +30,8 @@ vi.mock('@/lib/owner-proof', () => ({ needsVerifiedOwnerAt: (...a: unknown[]) =>
 vi.mock('@/lib/setup-gates', () => ({ mayPayFirm: (...a: unknown[]) => bankGate(...a) }))
 // The chase that follows a payment (lib/money/money-owed-chase) has its own tests; here the payment's notice is what is read.
 vi.mock('@/lib/money/money-owed-chase', () => ({ closeChaseOnPayment: async () => undefined }))
+// The journal entry is proved against the database (a-ledger-entry-for-every-money-event); here it is a no-op.
+vi.mock('@/lib/money/ledger-events', () => ({ bookEvent: async () => 'entry' }))
 vi.mock('@/lib/alerts', () => ({ reportError: (...a: unknown[]) => reportError(...a) }))
 
 import { paidNotice, tellSupplierPaid, tellPaidOrReport, toldSays, suppliersBillHref, type PaidFacts } from '@/lib/money/paid-notice'
@@ -329,8 +331,8 @@ describe('a company waiting for a verified Owner sees the sentence and no Pay co
 
   it('Payables says the line at the top, and the payment run draws no Mark it paid or confirmation while it waits', () => {
     expect(AP_PAGE).toContain('<OwnerGateLine line={data.payWaits} />')
-    expect(AP_PAGE).toContain("{r.status === 'APPROVED' && !data?.payWaits && (\n                    <ConfirmRunPaid")
-    expect(AP_PAGE).toContain("{r.status === 'APPROVED' && !data?.payWaits && (\n                    <MarkRunPaid")
+    expect(AP_PAGE).toContain("{r.status === 'APPROVED' && !r.held && !data?.payWaits && (\n                    <ConfirmRunPaid")
+    expect(AP_PAGE).toContain("{r.status === 'APPROVED' && !r.held && !data?.payWaits && (\n                    <MarkRunPaid")
     expect(read('src/app/api/ap/route.ts').match(/payWaits,/g)?.length).toBe(3)
     expect(RUNS).toContain('payWaitsAt(companyId)')
   })

@@ -325,7 +325,7 @@ describe('a typed-in invoice receipt is paid on the same check as a platform inv
     const run = await prisma.paymentRun.create({
       data: {
         companyId: s.cs, currency: 'USD', status: 'APPROVED', scheduledFor: new Date(), totalCents: 38 * s.rate,
-        createdById: people[0]?.personId ?? null, approvedById: people[1]?.personId ?? null,
+        createdById: people[0]?.personId ?? null, approvedById: people[1]?.personId ?? null, approvedAt: new Date(), secondCheckEventId: 'fixture-second-check',
         items: { create: [{ vendorBillId: s.twin, amountCents: 38 * s.rate }] },
       },
     })
@@ -839,7 +839,7 @@ describe('a typed-in receipt is matched line by line, its differences waived wit
     const run = await prisma.paymentRun.create({
       data: {
         companyId: s.cs, currency: 'USD', status: 'APPROVED', scheduledFor: new Date(), totalCents: 150_000,
-        createdById: other.id, approvedById: other.id,
+        createdById: null, approvedById: other.id, approvedAt: new Date(), secondCheckEventId: 'fixture-second-check',
         items: { create: [{ vendorBillId: id, amountCents: 150_000 }] },
       },
     })

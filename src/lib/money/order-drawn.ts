@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db'
-import { decimalsFor } from '@/lib/money'
+import { minorFromWhole } from '@/lib/money'
 import { DRAWS_NOTHING } from '@/lib/money/bill-state'
 
 /**
@@ -54,7 +54,7 @@ export async function drawnOnOrder(
   const foreign: string[] = []
   for (const i of invoices) {
     if (i.currency.toUpperCase() !== ccy) foreign.push(i.number)
-    else cents += Math.round(parseFloat(String(i.total)) * 10 ** decimalsFor(ccy))
+    else cents += minorFromWhole(String(i.total), ccy)
   }
   for (const r of receipts) {
     if (r.currency.toUpperCase() !== ccy) foreign.push(r.number)

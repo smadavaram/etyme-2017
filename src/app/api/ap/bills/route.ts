@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { bookEvent } from '@/lib/money/ledger-events'
 import { needsVerifiedOwnerAt, gateRefusal } from '@/lib/owner-proof'
 import { checkPayeeBank } from '@/lib/money/bank-check-read'
 import { alreadyOnABill } from '@/lib/money/billed-elsewhere'
@@ -11,7 +12,7 @@ import { staffOnly } from '@/lib/seat'
 import {
   mayOpen, refusal, mayRecordSupplierInvoice, PAYABLE, NOT_THE_PAYING_DESK,
 } from '@/lib/money/desks'
-import { decimalsFor } from '@/lib/money'
+import { minorFromWhole, typedAmount } from '@/lib/money'
 import { canAttachPoToBuyContract } from '@/lib/purchase-order'
 import { exceptionQueue, CHECK_PHRASE } from '@/lib/three-way-match'
 import {
@@ -152,14 +153,14 @@ export async function POST(request: NextRequest) {
   // Accepted in whole currency, the way it reads on the supplier's
   // invoice, and stored in minor units like everything else. The exponent
   // comes from the currency.
-  const totalValue = Number(body.total)
-  if (!Number.isFinite(totalValue) || totalValue <= 0) {
+  const typedTotal = typedAmount(body.total, currency, 'An invoice is for a positive amount', false)
+  if (!typedTotal.ok) {
     return NextResponse.json(
-      { error: { code: 'VALIDATION', message: 'An invoice is for a positive amount', field: 'total' } },
+      { error: { code: 'VALIDATION', message: typedTotal.says, field: 'total' } },
       { status: 422 }
     )
   }
-  const totalCents = Math.round(totalValue * 10 ** decimalsFor(currency))
+  const totalCents = typedTotal.minor
 
   // ── Its lines, where the clerk typed them ──────────────────────────
   //
@@ -602,7 +603,8 @@ export async function POST(request: NextRequest) {
     })
   }
 
-  const bill = await prisma.vendorBill.create({
+  const bill = await prisma.$transaction(async (tx) => {
+  const row = await tx.vendorBill.create({
     data: {
       companyId,
       vendorCompanyId,
@@ -642,6 +644,18 @@ export async function POST(request: NextRequest) {
         : {}),
     },
     select: { id: true, number: true, totalCents: true, currency: true, dueAt: true, status: true },
+  })
+  // What the supplier is owed, on the payer's books, on this transaction
+  // (M3). A receipt that fails the three-way check is held, and a held
+  // receipt is not a debt yet: it is booked when the check clears
+  // (match/override), the way a held credit note waits to be applied.
+  if (statusAfterMatch !== 'DISPUTED') {
+    await bookEvent(tx, {
+      kind: 'RECEIPT_TYPED_IN', vendorBillId: row.id, payerCompanyId: companyId, amountCents: totalCents,
+      currency, receivedAt, receiptNumber: number, projectOrderId,
+    })
+  }
+  return row
   })
 
   // A bill that did not match is a decision for the AP desk, not a row
@@ -868,7 +882,7 @@ export async function PATCH(request: NextRequest) {
   const addCents =
     paidValue == null
       ? bill.totalCents - bill.paidCents
-      : Math.round(paidValue * 10 ** decimalsFor(bill.currency))
+      : minorFromWhole(String(body.amount), bill.currency)
 
   if (!Number.isFinite(addCents) || addCents <= 0) {
     return NextResponse.json(

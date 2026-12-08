@@ -1160,6 +1160,8 @@ export async function GET(request: NextRequest) {
         'content-type': 'text/csv; charset=utf-8',
         'content-disposition': `attachment; filename="${shownPeriod ? payFileName(shownPeriod) : monthPayFileName(monthAsked!)}"`,
         ...(fileRecord?.changed ? { 'x-pay-file-changed': encodeURIComponent(fileRecord.changed) } : {}),
+        // Stubs kept as issued because pay in the period already went out: how many, so the screen can say so.
+        ...(fileRecord && fileRecord.notStubbed.length > 0 ? { 'x-pay-stubs-kept': String(fileRecord.notStubbed.length) } : {}),
       },
     })
   }

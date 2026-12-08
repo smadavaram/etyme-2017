@@ -43,7 +43,7 @@ export const BILL_NEVER_COUNTED: readonly string[] = ['CANCELLED', 'VOID']
  */
 export const DRAWS_NOTHING: readonly string[] = [...BILL_NOT_SENT, ...BILL_NEVER_COUNTED]
 
-export type BillStage = 'DRAFTED' | 'RAISED' | 'SENT' | 'PART_PAID' | 'PAID' | 'ON_HOLD' | 'DISPUTED' | 'CANCELLED'
+export type BillStage = 'DRAFTED' | 'RAISED' | 'SENT' | 'PART_PAID' | 'PAID' | 'ON_HOLD' | 'DISPUTED' | 'CANCELLED' | 'VOIDED'
 
 /** The stage a status is in. An unknown status reads as sent: it is past the two states that are not. */
 export function billStage(status: string): BillStage {
@@ -54,8 +54,8 @@ export function billStage(status: string): BillStage {
     case 'PAID': return 'PAID'
     case 'HELD': return 'ON_HOLD'
     case 'DISPUTED': return 'DISPUTED'
-    case 'CANCELLED':
-    case 'VOID': return 'CANCELLED'
+    case 'CANCELLED': return 'CANCELLED'
+    case 'VOID': return 'VOIDED'
     default: return 'SENT'
   }
 }
@@ -83,6 +83,7 @@ const SENDER_WORD: Record<BillStage, string> = {
   ON_HOLD: 'On hold at the payer',
   DISPUTED: 'Disputed by the payer',
   CANCELLED: 'Cancelled',
+  VOIDED: 'Void',
 }
 
 const PAYER_WORD: Record<BillStage, string> = {
@@ -94,6 +95,7 @@ const PAYER_WORD: Record<BillStage, string> = {
   ON_HOLD: 'On hold',
   DISPUTED: 'Disputed',
   CANCELLED: 'Cancelled',
+  VOIDED: 'Void',
 }
 
 /**

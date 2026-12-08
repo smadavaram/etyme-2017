@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { bookEvent } from '@/lib/money/ledger-events'
 import { hasPermission } from '@/lib/permissions'
 import { getCallerContext, realPersonId, refusalFor } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { staffOnly } from '@/lib/seat'
 import { mayOpen, refusal, RECEIVABLE } from '@/lib/money/desks'
-import { fromPrismaDecimal, decimalsFor } from '@/lib/money'
+import { fromPrismaDecimal, typedAmount, wholeForColumn } from '@/lib/money'
 import {
   checkCreditNote, disputesView, ageInvoice, creditsByInvoice, netOfCredits,
   CREDIT_REASONS, CREDIT_REASON_LABEL, PROCESS_FAULT_REASONS,
@@ -230,15 +231,14 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const per = 10 ** decimalsFor(invoice.currency)
-  const value = Number(body.amount)
-  if (!Number.isFinite(value)) {
+  const typed = typedAmount(body.amount, invoice.currency, 'A credit note is for a positive amount.')
+  if (!typed.ok) {
     return NextResponse.json(
-      { error: { code: 'VALIDATION', message: 'A credit note needs an amount', field: 'amount' } },
+      { error: { code: 'VALIDATION', message: typed.says, field: 'amount' } },
       { status: 422 }
     )
   }
-
+  const amountMinor = typed.minor
   const already = invoice.creditNotes.reduce(
     (n, c) => n + fromPrismaDecimal(c.amount, invoice.currency).minor,
     0
@@ -248,7 +248,7 @@ export async function POST(request: NextRequest) {
     currency: invoice.currency,
     reasonCode: String(body.reasonCode ?? ''),
     note: body.note ? String(body.note) : null,
-    amountMinor: Math.round(value * per),
+    amountMinor: amountMinor,
     invoiceTotalMinor: fromPrismaDecimal(invoice.total, invoice.currency).minor,
     alreadyCreditedMinor: already,
   })
@@ -267,7 +267,7 @@ export async function POST(request: NextRequest) {
   const postedAt = invoice.issuedAt ?? invoice.periodEnd
 
   const entry = onCreditNote(
-    Math.round(value * per),
+    amountMinor,
     postedAt,
     invoice.number,
     verdict.reasonCode!
@@ -281,10 +281,22 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const created = await prisma.creditNote.create({
+  const created = await prisma.$transaction(async (tx) => {
+  // The bill row is locked and read again, so a void at the same moment
+  // and this credit cannot both land: the second finds the first done.
+  await tx.$queryRaw`SELECT id FROM "Invoice" WHERE id = ${invoice.id} FOR UPDATE`
+  const now = await tx.invoice.findUniqueOrThrow({
+    where: { id: invoice.id },
+    select: { status: true, creditNotes: { select: { amount: true } } },
+  })
+  const creditedNow = now.creditNotes.reduce((n, c) => n + fromPrismaDecimal(c.amount, invoice.currency).minor, 0)
+  if (['DRAFT', 'CANCELLED', 'VOID'].includes(now.status) || creditedNow !== already) {
+    throw new CreditMoved(`Bill ${invoice.number} changed a moment ago. Open it again before crediting it.`)
+  }
+  const note = await tx.creditNote.create({
     data: {
       invoiceId: invoice.id,
-      amount: value,
+      amount: wholeForColumn(amountMinor, invoice.currency),
       reasonCode: verdict.reasonCode!,
       note: body.note ? String(body.note) : null,
       // Applied straight away unless somebody explicitly holds it. An
@@ -295,6 +307,22 @@ export async function POST(request: NextRequest) {
     },
     select: { id: true, amount: true, reasonCode: true, issuedAt: true, appliedAt: true },
   })
+  // On the books when it is applied, on this transaction (M3). A held note
+  // has not reduced the debt, so it is not booked.
+  if (note.appliedAt) {
+    await bookEvent(tx, {
+      kind: 'CREDIT_APPLIED', creditNoteId: note.id, issuerCompanyId: companyId, amountCents: amountMinor,
+      currency: invoice.currency, billPostedAt: postedAt, billNumber: invoice.number, reasonCode: verdict.reasonCode!,
+    })
+  }
+  return note
+  }).catch((err: unknown) => {
+    if (err instanceof CreditMoved) return err
+    throw err
+  })
+  if (created instanceof CreditMoved) {
+    return NextResponse.json({ error: { code: 'INVALID_STATE', message: created.message } }, { status: 409 })
+  }
 
   return NextResponse.json(
     {
@@ -317,3 +345,5 @@ export async function POST(request: NextRequest) {
     { status: 201 }
   )
 }
+
+class CreditMoved extends Error {}

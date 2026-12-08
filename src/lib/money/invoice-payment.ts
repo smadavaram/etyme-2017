@@ -2,9 +2,10 @@ import { needsVerifiedOwnerAt } from '@/lib/owner-proof'
 import type { Prisma } from '@prisma/client'
 import { emit, type EmitParams } from '@/lib/events'
 import { fromUnits } from '@/lib/money-display'
-import { fromPrismaDecimal, toDecimal } from '@/lib/money'
+import { columnRefuses, fromPrismaDecimal, toDecimal, wholeForColumn } from '@/lib/money'
 import { partiesOf } from '@/lib/money/invoice-parties'
 import { mayPayFirm } from '@/lib/setup-gates'
+import { bookEvent } from '@/lib/money/ledger-events'
 import type { ItemKey } from '@/lib/setup-checklist'
 import { tellPaidOrReport, type PaidFacts } from '@/lib/money/paid-notice'
 import { closeChaseOnPayment } from '@/lib/money/money-owed-chase'
@@ -170,6 +171,15 @@ export async function recordInvoicePayment(
   if (invoice.status === 'CANCELLED') {
     return { ok: false, code: 'INVALID_STATE', says: `Cannot record payment on a cancelled ${doc}` }
   }
+  if (invoice.status === 'VOID') {
+    return {
+      ok: false,
+      code: 'INVALID_STATE',
+      says: `${Doc} ${invoice.number} was voided, so it takes no payment. Record the payment against the bill that replaced it.`,
+    }
+  }
+  const columnSays = columnRefuses(currency)
+  if (columnSays) return { ok: false, code: 'VALIDATION', says: columnSays }
   if (invoice.status === 'PAID') {
     return { ok: false, code: 'INVALID_STATE', says: `${Doc} is already fully paid` }
   }
@@ -237,8 +247,12 @@ export async function recordInvoicePayment(
 
   const newPaidCents = paidCents + amountCents
   const status: 'PAID' | 'PARTIALLY_PAID' = newPaidCents >= totalCents ? 'PAID' : 'PARTIALLY_PAID'
+  // Numbers for the log and the event, as they always were; text for the
+  // Decimal columns, so no float reaches them (M1, whole cents).
   const amount = toDecimal({ minor: amountCents, currency })
   const newPaid = toDecimal({ minor: newPaidCents, currency })
+  const amountColumn = wholeForColumn(amountCents, currency)
+  const newPaidColumn = wholeForColumn(newPaidCents, currency)
 
   // Conditional on the figure it was read at, before anything else is
   // written: two presses at once (the receipt's page and the chat's Pay
@@ -247,8 +261,8 @@ export async function recordInvoicePayment(
   // payer's book never holds two payments for one balance and the supplier
   // is told once. The same guard the typed-in receipt's write keeps.
   const moved = await tx.invoice.updateMany({
-    where: { id: invoiceId, paid: invoice.paid, status: { notIn: ['PAID', 'CANCELLED'] } },
-    data: { paid: newPaid, status },
+    where: { id: invoiceId, paid: invoice.paid, status: { notIn: ['PAID', 'CANCELLED', 'VOID'] } },
+    data: { paid: newPaidColumn, status },
   })
   if (moved.count !== 1) {
     return {
@@ -261,7 +275,7 @@ export async function recordInvoicePayment(
   const payment = await tx.payment.create({
     data: {
       invoiceId,
-      amount,
+      amount: amountColumn,
       currency,
       method: method ?? null,
       reference: reference ?? null,
@@ -277,6 +291,11 @@ export async function recordInvoicePayment(
       payerCompany: { select: { name: true } },
       receivedByCompany: { select: { name: true } },
     },
+  })
+  // The cash on the books of the firm it landed with, on this transaction (M3).
+  await bookEvent(tx, {
+    kind: 'PAYMENT_RECEIVED', paymentId: payment.id, receivedByCompanyId: billedBy.id, payerCompanyId: billedTo.id,
+    amountCents, currency, receivedAt: payment.receivedAt, billNumber: invoice.number,
   })
 
   // Paid in full: the expenses that rode on this invoice are paid. When an

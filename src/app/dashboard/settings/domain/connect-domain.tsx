@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { readJson } from '@/lib/read-response'
 import { plainDate } from '@/lib/plain-date'
 import { stepsMailto, type ConnectDomainView } from '@/lib/domains-owned'
-import { Chip, Field, FormMessage, Input, LoadingState, ErrorState, SubmitButton } from '@/components/ui'
+import { Chip, Field, FormMessage, IconAction, Input, LoadingState, ErrorState, SubmitButton } from '@/components/ui'
 
 /**
  * Connect your domain (founder, "build it" on the drawing, 2026-11-12).
@@ -89,9 +89,7 @@ export function ConnectDomain({ suggested = '', onChanged }: { suggested?: strin
                       <td className="px-3 py-2 font-mono">{r.record.host}</td>
                       <td className="px-3 py-2">
                         <span className="break-all font-mono text-[12.5px]">{r.record.value}</span>{' '}
-                        <button type="button" onClick={() => copy(r.record!.value)} className="ml-1 text-[12px] font-semibold text-etyme-action underline-offset-2 hover:underline">
-                          {copied === r.record.value ? 'Copied' : 'Copy'}
-                        </button>
+                        <IconAction icon={copied === r.record.value ? 'check' : 'copy'} label={copied === r.record.value ? 'Copied' : 'Copy'} onClick={() => copy(r.record!.value)} />
                       </td>
                     </tr>
                   </tbody>

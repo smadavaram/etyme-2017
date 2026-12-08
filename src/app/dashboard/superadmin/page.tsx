@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import type { Route } from 'next'
 import { readJson } from '@/lib/read-response'
-import { PageHead, Panel, LoadingState, RefusedState, ErrorState } from '@/components/ui'
+import { PageHead, Panel, LoadingState, RefusedState, ErrorState, Chip, IconAction } from '@/components/ui'
 import { Field, Input, SubmitButton, FormMessage } from '@/components/ui/form'
 import { PLUGIN_REGISTRY } from '@/lib/plugin-registry'
 import { formatDay } from '@/lib/format-date'
@@ -264,10 +264,10 @@ function PluginListPanel() {
                     const on = f.pluginsOn.includes(p.key)
                     return (
                       <td key={p.key} className={cell}>
-                        <button type="button" onClick={() => void flip(f, p.key, !on)}
-                          className={`rounded-[8px] border px-2 py-1 text-[13px] ${on ? 'border-etyme-verified text-etyme-verified' : 'border-etyme-rule text-etyme-muted'}`}>
-                          {on ? 'On · switch off' : 'Off · switch on'}
-                        </button>
+                        <span className="inline-flex items-center gap-1">
+                          <Chip tone={on ? 'verified' : 'passive'}>{on ? 'On' : 'Off'}</Chip>
+                          <IconAction icon="swap" tone="muted" label={on ? `Switch ${p.label} off for ${f.name}` : `Switch ${p.label} on for ${f.name}`} onClick={() => void flip(f, p.key, !on)} />
+                        </span>
                       </td>
                     )
                   })}

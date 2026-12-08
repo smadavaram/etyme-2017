@@ -91,9 +91,12 @@ export async function recordPayFile(args: {
   const hash = payFileHash(args.csv)
   const changed = fileChangedSays(row.fileHash, row.fileGeneratedAt, hash, { paidAlready: args.paidAlready })
   const { stubs, refused } = stubsFor(row, args.rows)
-  // A stub is fixed once issued: a later file (a remainder after a paid
-  // run) never rewrites it. The remainder has no second stub yet, because
-  // the key allows one stub per person, line and period; it is named back.
+  // A stub follows the file until pay goes out. A file that replaces the
+  // period's file while nothing on it was paid is the pay that will go
+  // out, so her stub is rewritten to it. Once any pay in the period went
+  // out, a stub is fixed: a later file (a remainder after a paid run)
+  // never rewrites it, and the person is named back, because the key
+  // allows one stub per person, line and period.
   const notStubbed: string[] = []
   await prisma.$transaction(async (tx) => {
     await tx.payPeriod.update({
@@ -102,11 +105,15 @@ export async function recordPayFile(args: {
     })
     const issued = await tx.payStub.findMany({ where: { payPeriodId: row.id }, select: { personId: true, buyContractId: true } })
     const has = new Set(issued.map((i) => `${i.personId}|${i.buyContractId}`))
-    const fresh = stubs.filter((s) => {
-      if (!has.has(`${s.personId}|${s.buyContractId}`)) return true
-      notStubbed.push(s.personId)
-      return false
-    })
+    const fresh = stubs.filter((s) => !has.has(`${s.personId}|${s.buyContractId}`))
+    for (const s of stubs) {
+      if (!has.has(`${s.personId}|${s.buyContractId}`)) continue
+      if (args.paidAlready) { notStubbed.push(s.personId); continue }
+      await tx.payStub.update({
+        where: { payPeriodId_personId_buyContractId: { payPeriodId: row.id, personId: s.personId, buyContractId: s.buyContractId } },
+        data: { currency: s.currency, hours: s.hours, grossCents: s.grossCents, lines: s.lines, issuedAt: new Date() },
+      })
+    }
     if (fresh.length > 0) {
       await tx.payStub.createMany({
         data: fresh.map((s) => ({ companyId: args.companyId, payPeriodId: row.id, personId: s.personId, buyContractId: s.buyContractId, currency: s.currency, hours: s.hours, grossCents: s.grossCents, lines: s.lines })),
@@ -116,4 +123,30 @@ export async function recordPayFile(args: {
     }
   })
   return { recorded: true, changed, refused, notStubbed }
+}
+
+/**
+ * The stubs issued for one written period, as issued: read, never
+ * rewritten. Hours come back in hours (the row keeps hundredths).
+ */
+export async function issuedStubs(companyId: string, payPeriodId: string) {
+  const rows = await prisma.payStub.findMany({
+    where: { companyId, payPeriodId },
+    orderBy: { issuedAt: 'asc' },
+    select: {
+      id: true, personId: true, buyContractId: true, currency: true, hours: true, grossCents: true, lines: true, issuedAt: true,
+      person: { select: { name: true } },
+    },
+  })
+  return rows.map((r) => ({
+    id: r.id,
+    personId: r.personId,
+    name: r.person.name,
+    buyContractId: r.buyContractId,
+    currency: r.currency,
+    hours: r.hours / 100,
+    grossCents: r.grossCents,
+    lines: r.lines,
+    issuedAt: r.issuedAt,
+  }))
 }

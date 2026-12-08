@@ -73,7 +73,7 @@ async function approvedRun(): Promise<string> {
   const run = await prisma.paymentRun.create({
     data: {
       companyId: s.payer, currency: s.currency, status: 'APPROVED', scheduledFor: new Date(), totalCents: s.owed,
-      createdById: s.finance.id, approvedById: s.payroll.id,
+      createdById: s.finance.id, approvedById: s.payroll.id, approvedAt: new Date(), secondCheckEventId: 'fixture-second-check',
       items: { create: [{ vendorBillId: s.bill, amountCents: s.owed }] },
     },
     select: { id: true },
@@ -260,9 +260,11 @@ describe('every act that pays waits for a verified Owner', () => {
         as(PAYROLL)
         const run = await draftRun()
         try {
+          // The Owner gate passes; the next thing asked is the fresh second
+          // check for this run (WBS M6), walked in its own file.
           const approve = await json(await runs(req('PATCH', '/api/ap/payment-runs', { action: 'approve', id: run })))
-          expect(approve.status, JSON.stringify(approve.body)).toBe(200)
-          expect((await prisma.paymentRun.findUniqueOrThrow({ where: { id: run } })).status).toBe('APPROVED')
+          expect(approve.body?.error?.code, JSON.stringify(approve.body)).not.toBe('OWNER_NOT_VERIFIED')
+          expect(['SECOND_CHECK', 'NOT_READY']).toContain(approve.body?.error?.code)
         } finally {
           await dropRun(run)
         }

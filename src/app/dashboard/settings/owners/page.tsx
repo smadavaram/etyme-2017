@@ -257,7 +257,7 @@ export default function OwnersPage() {
 
       {r.narrowAdminOffered && (
         <Panel title="Admin runs the system. The Owner runs the business.">
-          <p className="text-[13.5px] text-etyme-ink">Admins here still hold money and contract work: payroll, paying and sending bills, signing, awarding, extending. Narrow them to people, roles, settings and integrations, and give money or contract work through Finance, AP & Payroll or Contract Manager.</p>
+          <p className="text-[13.5px] text-etyme-ink">Admins here still hold payroll, paying, bills, signing, awards and extensions.</p>
           <Field label="Why"><Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} /></Field>
           <div className="mt-2"><SubmitButton type="button" tone="secondary" pending={busy === 'narrow'} pendingLabel="Narrowing…" onClick={() => post('narrow', '/api/settings/owners', { action: 'narrow-admin', reason })}>Narrow Admin to people and settings</SubmitButton></div>
         </Panel>

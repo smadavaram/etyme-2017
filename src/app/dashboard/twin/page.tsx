@@ -91,8 +91,7 @@ function ActsPerDay({ days }: { days: DayCount[] }) {
         {days.map((d) => d.count).join(' · ')}
       </p>
       <p className="mt-1 text-[12.5px] text-etyme-muted">
-        A person’s yes or no on the web or on Teams, each of the last {days.length} days, oldest first: {total} in all.
-        Nothing the twin did on its own is counted.
+        Yes or no by a person, last {days.length} days, oldest first: {total} in all. Twin acts not counted.
       </p>
     </section>
   )

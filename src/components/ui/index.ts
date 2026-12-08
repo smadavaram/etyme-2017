@@ -13,3 +13,5 @@ export { Panel, Stat, Chip, Lbl, PageHead, CHIP_TONES, type ChipTone, type StatT
 export { Field, Input, Select, Textarea, Check, SubmitButton, FormMessage } from './form'
 export { DetailHead } from './detail-head'
 export { FilterChips, type FilterOption } from './filter-chips'
+export { IconAction, KitIconGlyph } from './icon-action'
+export { KIT_ICONS, type KitIcon } from './kit-icons'

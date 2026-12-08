@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { minorFromWhole } from '@/lib/money'
+import { minorFromWhole, wholeFromMinor } from '@/lib/money'
+import { sumMinor } from '@/lib/money/whole-cents'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { allocateAmount, formatShare, type AllocationShare } from '@/lib/cost-allocation'
@@ -246,7 +247,7 @@ export async function GET(
         costCenterName: null,
         glAccount: null,
         share: '100%',
-        amount: amountCents / 100,
+        amount: wholeFromMinor(amountCents, invoice.currency),
         codingOwner: parties.client?.name ?? 'Not yet attributed',
         codingIsPayers: true,
       })
@@ -268,7 +269,7 @@ export async function GET(
         costCenterName: alloc.costCenter.name,
         glAccount: alloc.glAccount ?? alloc.costCenter.glAccount,
         share: formatShare(part.shareBps),
-        amount: part.amountCents / 100,
+        amount: wholeFromMinor(part.amountCents, invoice.currency),
         codingOwner: alloc.costCenter.company.name,
         codingIsPayers: alloc.costCenter.companyId === parties.client?.id,
       })
@@ -283,10 +284,14 @@ export async function GET(
   // bill); a document in another currency withholds it with the sentence.
   const poState = await leftAfterThisBill(invoice)
 
-  const codedTotal = rows.reduce((sum, r) => sum + r.amount, 0)
-  const invoiceTotal = Number(invoice.total)
-  // Rounding is handled by largest remainder, so any drift here is a bug.
-  const balanced = Math.abs(codedTotal - invoiceTotal) < 0.005
+  // Whole cents (M1): the coded rows and the bill are compared in integer
+  // minor units, exactly. Rounding is handled by largest remainder, so
+  // any difference at all is a bug.
+  const codedMinor = sumMinor(rows.map((r) => r.amount), invoice.currency)
+  const invoiceMinor = minorFromWhole(invoice.total, invoice.currency)
+  const codedTotal = wholeFromMinor(codedMinor, invoice.currency)
+  const invoiceTotal = wholeFromMinor(invoiceMinor, invoice.currency)
+  const balanced = codedMinor === invoiceMinor
 
   if (request.nextUrl.searchParams.get('format') === 'csv') {
     return new NextResponse(toCsv(rows), {
@@ -398,7 +403,7 @@ export async function GET(
       })),
       reconciliation: {
         invoiceTotal,
-        codedTotal: Math.round(codedTotal * 100) / 100,
+        codedTotal,
         balanced,
         uncodedLines: uncoded,
         // True on a layer-cake leg: the codes shown belong to the end client,

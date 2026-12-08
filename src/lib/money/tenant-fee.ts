@@ -263,6 +263,24 @@ export function supplierCycleFee(i: { supplierActivatedAt: Date; cycleIndex: num
 // ── Rule 2 and rule 4: the statement lines ─────────────────────────────
 
 /** The kinds a line on Etyme's own invoice may carry: Etyme's fees and Etyme's own services, never staffing money. */
+const LATE_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
+const LATE_TAG = /\[service month (\d{4}-(?:0[1-9]|1[0-2]))\]$/
+
+/**
+ * Decision 191, late payment: a difference lands on the next statement as an
+ * extra line labeled with its month. The month is carried on the line's
+ * description in one fixed tag, written here (by `creditNoteFor` too) and
+ * read back by `lateMonthOf`.
+ */
+export function lateLineDescription(description: string, serviceMonth: string): string {
+  if (!LATE_MONTH.test(serviceMonth)) throw new Error('A service month is YYYY-MM.')
+  return `${description.replace(LATE_TAG, '').trim()} [service month ${serviceMonth}]`
+}
+
+export function lateMonthOf(description: string): string | null {
+  return LATE_TAG.exec(description)?.[1] ?? null
+}
+
 export const ETYME_LINE_KINDS = ['SEATS', 'CLIENT_FEE', 'CLIENT_FEE_ABSORBED', 'FLOW_BUYER', 'FLOW_SELLER', 'CREDIT_PACKAGE', 'CREDIT_PACK', 'SERVICE', 'ROYALTY', 'TAX'] as const
 export type FeeLineKind = 'CLIENT_FEE' | 'FLOW_SELLER' | 'CLIENT_FEE_ABSORBED'
 const FEE_KINDS = new Set<string>(ETYME_LINE_KINDS)
@@ -392,7 +410,7 @@ export function creditNoteFor(i: {
   if (i.recomputedFeeCents > standing) {
     // Decision 191, case 3: the fee follows the cash; the difference is an extra line on the next statement.
     if (!i.serviceMonth || !/^\d{4}-(0[1-9]|1[0-2])$/.test(i.serviceMonth)) return { ok: false, says: 'Name the month this payment belongs to, so its extra line is labeled.' }
-    return { ok: true, creditCents: 0, partnerReversalCents: 0, extraLine: { cents: i.recomputedFeeCents - standing, says: `Flow fee for ${i.serviceMonth}, on payments settled after that month was invoiced` } }
+    return { ok: true, creditCents: 0, partnerReversalCents: 0, extraLine: { cents: i.recomputedFeeCents - standing, says: lateLineDescription('Flow fee, on payments settled after that month was invoiced', i.serviceMonth) } }
   }
   const creditCents = standing - i.recomputedFeeCents
   // The partner's share of an extra line is not ruled, so a credit on a cycle that carries one is not split by guess.

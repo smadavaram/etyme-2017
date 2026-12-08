@@ -75,14 +75,14 @@ export function fromMinor(minor: number, currency: string): Money {
  */
 export function fromDecimal(value: number, currency: string): Money {
   return {
-    minor: Math.round(value * minorPerUnit(currency)),
+    minor: minorFromWhole(value, currency),
     currency: currency.toUpperCase(),
   }
 }
 
 /** From a Prisma Decimal, or anything that stringifies to a number. */
 export function fromPrismaDecimal(d: { toString(): string }, currency: string): Money {
-  return fromDecimal(parseFloat(d.toString()), currency)
+  return { minor: minorFromWhole(d, currency), currency: currency.toUpperCase() }
 }
 
 /**
@@ -96,7 +96,73 @@ export function fromPrismaDecimal(d: { toString(): string }, currency: string): 
  * test all read it here, so the exponent is decided once.
  */
 export function minorFromWhole(d: { toString(): string } | number, currency: string): number {
+  const exact = minorFromDigits(String(d).trim(), decimalsFor(currency))
+  if (exact !== null) return exact
   return Math.round(parseFloat(d.toString()) * minorPerUnit(currency))
+}
+
+/**
+ * Whole-currency digits to minor units without a float in between
+ * (M1, whole cents). "300.30" is 30030 exactly. Digits past the
+ * currency's exponent round half away from zero, as the database's own
+ * Decimal(12, 2) does on write. Null for anything that is not plain
+ * digits (an exponent, a word), and the caller falls back.
+ */
+function minorFromDigits(s: string, exp: number): number | null {
+  const m = /^([+-]?)(\d*)(?:\.(\d*))?$/.exec(s)
+  if (!m || (m[2] === '' && (m[3] ?? '') === '')) return null
+  const frac = m[3] ?? ''
+  const kept = (frac + '0'.repeat(exp)).slice(0, exp)
+  let minor = Number((m[2] || '0') + kept)
+  if ((frac[exp] ?? '0') >= '5') minor += 1
+  if (!Number.isSafeInteger(minor)) return null
+  return m[1] === '-' && minor !== 0 ? -minor : minor
+}
+
+/**
+ * Minor units to the whole-currency text a Decimal column is written
+ * with: 30030 USD is "300.30", 15000 JPY is "15000". A string, so no
+ * float ever reaches the column.
+ */
+export function wholeForColumn(minor: number, currency: string): string {
+  const exp = decimalsFor(currency)
+  const n = Math.round(minor)
+  const digits = String(Math.abs(n)).padStart(exp + 1, '0')
+  const whole = exp === 0 ? digits : `${digits.slice(0, -exp)}.${digits.slice(-exp)}`
+  return n < 0 ? `-${whole}` : whole
+}
+
+/**
+ * The money columns in whole currency (Invoice.total, Invoice.paid,
+ * Payment.amount, CreditNote.amount) hold two decimal places. A currency
+ * with three (the dinars) cannot be written there exactly, so it is
+ * refused in a sentence at every write, never rounded by the database.
+ * Null where the column holds the currency exactly.
+ */
+export function columnRefuses(currency: string): string | null {
+  const c = currency.toUpperCase()
+  return decimalsFor(c) > 2
+    ? `Amounts in ${c} carry three decimal places and Etyme's books hold two, so this is not written. Ask Etyme support to open ${c}.`
+    : null
+}
+
+/**
+ * A typed amount read once, and validated as the figure that is written
+ * (M1). Text or a number of plain digits only; the minor figure must be a
+ * whole number above zero, and the currency must fit the column.
+ */
+export function typedAmount(
+  raw: unknown,
+  currency: string,
+  says: string,
+  intoDecimalColumn = true
+): { ok: true; minor: number } | { ok: false; says: string } {
+  const column = intoDecimalColumn ? columnRefuses(currency) : null
+  if (column) return { ok: false, says: column }
+  if (typeof raw !== 'string' && typeof raw !== 'number') return { ok: false, says }
+  const minor = minorFromDigits(String(raw).trim(), decimalsFor(currency))
+  if (minor === null || !Number.isSafeInteger(minor) || minor <= 0) return { ok: false, says }
+  return { ok: true, minor }
 }
 
 /** The other way: minor units to the whole-currency figure a Decimal column stores. */

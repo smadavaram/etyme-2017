@@ -29,6 +29,7 @@ import { activateBody } from './activate-body'
 import { ActivatePanel } from './activate-panel'
 import { CommissionPanel } from './commission-panel'
 import { AllocationsPanel } from './allocations-panel'
+import { OrderPanel } from './order-panel'
 import { SignInLink } from '@/app/dashboard/conversations/sign-in-link'
 import { RecordPlacementModal, type StepLink } from './record-placement-modal'
 
@@ -605,6 +606,13 @@ function ContractDetailDrawer({
               </p>
               ) : null}
             </div>
+          </div>
+
+          {/* The order this line runs on: the sales order on a sell line, our
+              purchase order on a buy line (decision 191). */}
+          <div>
+            <p className="eyebrow mb-2">{contract.side === 'sell' ? 'Sales order' : 'Purchase order'}</p>
+            <OrderPanel key={`order-panel-${contract.id}`} contractId={contract.id} side={contract.side} />
           </div>
 
           {/* What this line and its order ask for on paper. Read-only here;

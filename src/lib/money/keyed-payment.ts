@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { bookEvent } from '@/lib/money/ledger-events'
 import { decimalsFor } from '@/lib/money'
 import { amount } from '@/lib/money-display'
 import { suppliersBillFor, type PaidFacts } from '@/lib/money/paid-notice'
@@ -56,6 +57,8 @@ export interface KeyedPaymentInput {
   etymeReference: string | null
   /** The run the payment went in. Null for a receipt paid on its own. */
   runId: string | null
+  /** The run line paid, where it went in a run: its entry is keyed on the line (M3). */
+  runItemId?: string | null
   /** How it was paid. A run's payment is PAYMENT_RUN. */
   method?: string | null
   appliedById: string
@@ -140,6 +143,14 @@ export async function recordKeyedPayment(tx: Tx, p: KeyedPaymentInput): Promise<
     },
     select: { id: true },
   })
+
+  // Cash out on the payer's books, on this transaction (M3): a run line
+  // under PAYMENT_RUN, keyed on the line; a receipt paid on its own under
+  // PAYMENT. One entry either way, so cash leaves the books once.
+  const bill = await tx.vendorBill.findUnique({ where: { id: p.billId }, select: { projectOrderId: true } })
+  await bookEvent(tx, p.runItemId
+    ? { kind: 'RUN_LINE_PAID', runItemId: p.runItemId, payerCompanyId: p.payerCompanyId, amountCents: p.amountCents, currency: p.currency, paidAt: p.paidAt, receiptNumber: p.number, projectOrderId: bill?.projectOrderId ?? null }
+    : { kind: 'RECEIPT_PAID', paymentId: payment.id, payerCompanyId: p.payerCompanyId, amountCents: p.amountCents, currency: p.currency, paidAt: p.paidAt, receiptNumber: p.number, projectOrderId: bill?.projectOrderId ?? null })
 
   await tx.automationLog.create({
     data: {

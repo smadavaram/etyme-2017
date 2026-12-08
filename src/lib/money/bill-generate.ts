@@ -36,7 +36,7 @@ import { milestoneOnlyLines } from '@/lib/money/milestone-only-lines'
 import { outcomeTeamLines } from '@/lib/money/team-lines'
 import { payToOnBill } from '@/lib/money/pay-to'
 import { completeCycles } from '@/lib/cycle-complete'
-import { sortForBill, expenseLine, expenseTotal, type LeftOff } from '@/lib/expense-billing'
+import { sortForBill, expenseLine, type LeftOff } from '@/lib/expense-billing'
 import { billsOnLeg, payersOwn, APPROVED_BY_EMPLOYER } from '@/lib/money/expense-acceptance'
 import { legsOverMany, acceptancesOn, expenseCurrency } from '@/lib/money/expense-acceptance-read'
 import { LINE_CURRENCY_SELECT } from '@/lib/expense-currency'
@@ -46,7 +46,7 @@ import {
   partnerFunctions, mayConsolidate, selfBilling, taxFor, dueOn, sendingAnchor, pastDueOnSending,
   type Place, type Party, type BillingTerms, type DueVerdict, type PastDueOnSending,
 } from '@/lib/billing-cascade'
-import { minorPerUnit } from '@/lib/money'
+import { columnRefuses, minorPerUnit, minorFromWhole, wholeForColumn } from '@/lib/money'
 import { drawnOnOrder } from '@/lib/money/order-drawn'
 import { fromUnits, amount } from '@/lib/money-display'
 import { descend } from '@/lib/work-chain'
@@ -1403,7 +1403,14 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
 
   const currency = lines[0]?.currency ?? expLines[0]?.currency ?? anchorContract.billCurrency // one currency per invoice, now checked
   const milestoneCents = milestones.reduce((sum, m) => sum + m.amountCents, 0)
-  const total = lines.reduce((sum, line) => sum + line.amountCents, 0) / minorPerUnit(currency) + expenseTotal(expLines, minorPerUnit(currency)) + milestoneCents / minorPerUnit(currency)
+  // Whole cents (M1): the bill is summed in integer minor units and only
+  // then turned into whole currency, once, for the Decimal column.
+  const billMinor = lines.reduce((sum, line) => sum + line.amountCents, 0) + expLines.reduce((sum, l) => sum + l.amountCents, 0) + milestoneCents
+  const total = billMinor / minorPerUnit(currency)
+  // The bill's total column holds two decimal places; a dinar's third is
+  // refused here in a sentence, never rounded on write (M1).
+  const columnSays = columnRefuses(currency)
+  if (columnSays) return reply(422, { error: { code: 'CURRENCY_NOT_HELD', message: columnSays } })
 
   // The order this bill draws on: the one its weeks' line is on, else —
   // on a bill of expenses alone — the one the line its expenses are
@@ -1433,9 +1440,9 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
       : null
     if (order && order.currency.toUpperCase() === String(currency).toUpperCase()) {
       const per = minorPerUnit(currency)
-      const ceilingMinor = Math.round(parseFloat(order.amount.toString()) * per)
+      const ceilingMinor = minorFromWhole(order.amount, currency)
       const drawn = await drawnOnOrder(order)
-      const thisMinor = Math.round(total * per)
+      const thisMinor = billMinor
       if (drawn.foreign.length === 0 && drawn.cents + thisMinor > ceilingMinor) {
         const left = Math.max(0, ceilingMinor - drawn.cents)
         return reply(422, {
@@ -1520,7 +1527,7 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
         customer: customerSite
           ? { country: customerSite.country, state: customerSite.state }
           : { country: vendorSite.country },
-        netMinor: Math.round(total * per),
+        netMinor: billMinor,
       })
     : null
 
@@ -1577,7 +1584,7 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
     periodEnd: period.end,
     periodLabel: period.label,
     currency,
-    totalMinor: Math.round(total * minorPerUnit(currency)),
+    totalMinor: billMinor,
     hours: Math.round(lines.reduce((n, l) => n + l.totalHours, 0) * 100) / 100,
     people: lines.map((l) => ({ personName: l.personName, hours: l.totalHours, amountMinor: l.amountCents })),
     timesheetIds: lines.flatMap((l) => l.timesheetIds),
@@ -1647,7 +1654,7 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
           taxTotalCents:
             tax?.rateBps == null
               ? null
-              : Math.round((Math.round(total * per) * tax.rateBps) / 10_000),
+              : Math.round((billMinor * tax.rateBps) / 10_000),
           lines: [...milestones.map((m) => ({
             sellContractId: null,
             personId: null,
@@ -1696,7 +1703,7 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
               : null,
           }))],
           currency,
-          total,
+          total: wholeForColumn(billMinor, currency),
           dueAt,
           // A draft stays inside the firm until somebody sends it
           // (lib/money/bill-send); everything else is raised as before.

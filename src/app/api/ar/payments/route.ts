@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { bookEvent } from '@/lib/money/ledger-events'
 import { invoicesRaisedBy } from '@/lib/money/invoice-parties'
 import { hasPermission } from '@/lib/permissions'
 import { getCallerContext, realPersonId, refusalFor } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { staffOnly } from '@/lib/seat'
 import { mayOpen, refusal, RECEIVABLE } from '@/lib/money/desks'
-import { decimalsFor, fromPrismaDecimal } from '@/lib/money'
+import { fromPrismaDecimal, typedAmount, wholeForColumn } from '@/lib/money'
+import { rollUpFigures } from '@/lib/money/whole-cents'
 import { unappliedCash, applyReceipt, type Receipt } from '@/lib/ar-ageing'
 
 /**
@@ -143,13 +145,14 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}))
 
   const currency = String(body.currency ?? 'USD').toUpperCase()
-  const value = Number(body.amount)
-  if (!Number.isFinite(value) || value <= 0) {
+  const typed = typedAmount(body.amount, currency, 'A receipt is money arriving, so a positive amount')
+  if (!typed.ok) {
     return NextResponse.json(
-      { error: { code: 'VALIDATION', message: 'A receipt is money arriving, so a positive amount', field: 'amount' } },
+      { error: { code: 'VALIDATION', message: typed.says, field: 'amount' } },
       { status: 422 }
     )
   }
+  const amountMinor = typed.minor
 
   const receivedAt = body.receivedAt ? new Date(String(body.receivedAt)) : new Date()
   if (Number.isNaN(receivedAt.getTime())) {
@@ -176,7 +179,7 @@ export async function POST(request: NextRequest) {
     const verdict = applyReceipt(
       {
         currency,
-        amountMinor: Math.round(value * 10 ** decimalsFor(currency)),
+        amountMinor: amountMinor,
         appliedToInvoiceId: null,
       },
       inv.forArithmetic
@@ -195,7 +198,7 @@ export async function POST(request: NextRequest) {
         invoiceId,
         payerCompanyId,
         receivedByCompanyId: companyId,
-        amount: value,
+        amount: wholeForColumn(amountMinor, currency),
         currency,
         method: body.method ? String(body.method) : null,
         reference: body.reference ? String(body.reference) : null,
@@ -207,6 +210,15 @@ export async function POST(request: NextRequest) {
     })
 
     if (invoiceId) await rollUpInvoice(tx, invoiceId)
+    // The cash on this firm's books, on this transaction (M3). Placing it
+    // against a bill later moves no cash and books nothing new.
+    const billNumber = invoiceId
+      ? (await tx.invoice.findUnique({ where: { id: invoiceId }, select: { number: true } }))?.number ?? null
+      : null
+    await bookEvent(tx, {
+      kind: 'PAYMENT_RECEIVED', paymentId: payment.id, receivedByCompanyId: companyId, payerCompanyId,
+      amountCents: amountMinor, currency, receivedAt: payment.receivedAt, billNumber,
+    })
     return payment
   })
 
@@ -375,23 +387,21 @@ async function rollUpInvoice(
     select: { amount: true },
   })
 
-  const paid = receipts.reduce(
-    (n: number, p: { amount: { toString(): string } }) => n + parseFloat(p.amount.toString()),
-    0
-  )
-  const total = parseFloat(inv.total.toString())
+  // Whole cents (M1): summed as integers, so 100.10 + 200.20 settles a
+  // 300.30 bill instead of falling a float's hair short of it.
+  const { paidMinor: paid, settled } = rollUpFigures(inv.total, receipts.map((r: { amount: { toString(): string } }) => r.amount), inv.currency)
 
   await tx.invoice.update({
     where: { id: invoiceId },
     data: {
-      paid,
+      paid: wholeForColumn(paid, inv.currency),
       // Settled only when it is actually settled. A status is what
       // somebody typed; this is what the money says.
       // A paid bill that is no longer paid in full is owed again: part paid
       // where some came in, sent where none did. Never back to ISSUED,
       // which means raised and never sent (lib/money/bill-state), and so
       // would drop a debt from the book and from the chase.
-      status: paid >= total ? 'PAID' : inv.status === 'PAID' ? (paid > 0 ? 'PARTIALLY_PAID' : 'SUBMITTED') : inv.status,
+      status: settled ? 'PAID' : inv.status === 'PAID' ? (paid > 0 ? 'PARTIALLY_PAID' : 'SUBMITTED') : inv.status,
     },
   })
 }

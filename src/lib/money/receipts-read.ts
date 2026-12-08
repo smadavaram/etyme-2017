@@ -14,7 +14,7 @@
 import { prisma } from '@/lib/db'
 import { checkKeyedReceipt, keyedPayGateNow, asKeyed, KEYED_SELECT } from '@/lib/money/keyed-receipt'
 import { receiptDoors, paymentSays, type Doors, type ReaderRole } from '@/lib/money/receipt-screen'
-import { decimalsFor } from '@/lib/money'
+import { minorFromWhole } from '@/lib/money'
 import { formatDay } from '@/lib/format-date'
 import type { MatchCheck } from '@/lib/three-way-match'
 import { payWaitsAt } from '@/lib/money/pay-waits'
@@ -160,7 +160,7 @@ export async function receiptsFor(companyId: string, role: ReaderRole, viewerId:
         paymentSays({
           paidBy: p.payerCompany?.name ?? 'This company',
           paidTo: p.receivedByCompany?.name ?? vendorName,
-          amountMinor: Math.round(parseFloat(p.amount.toString()) * 10 ** decimalsFor(p.currency)),
+          amountMinor: minorFromWhole(p.amount, p.currency),
           currency: p.currency,
           at: p.receivedAt,
           method: p.method,

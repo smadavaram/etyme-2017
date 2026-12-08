@@ -20,6 +20,8 @@ import { booksFrom, booksHref, withBooks, BOOKS_PARAM } from '@/lib/money/books-
 import { offersSendAgain } from '@/lib/money/bill-resend'
 import { offersSend, offersSubmit, sentInPlace } from '@/lib/money/bill-sent-view'
 import { billStateWord } from '@/lib/money/bill-state'
+import { VoidBill } from '../void-bill'
+import { hasPermission } from '@/lib/permissions'
 
 /** This endpoint returns whole currency units, not minor ones. */
 const amountFromUnits = (n: number) => amount(Math.round(n * 100))
@@ -509,6 +511,12 @@ export default function InvoiceDetail() {
             onCancel={() => setWithdrawingDraft(false)}
           />
         </div>
+      )}
+      {/* A raised or sent bill nobody has paid is voided, never deleted:
+          one credit note for the whole total, its weeks billable again. */}
+      {inv.direction === 'RECEIVABLE' && !readingInASeat && !session.loading && hasPermission(session.permissions, 'invoices.issue') && (
+        <VoidBill invoiceId={id} number={inv.number} status={inv.status}
+          onVoided={(says) => { showToast(says); void load() }} />
       )}
       {sendRefused && (inv.status === 'DRAFT' || inv.status === 'ISSUED') && (
         <div className="mb-6 rounded-lg border border-etyme-attention/30 bg-etyme-attention/5 p-4" role="alert">

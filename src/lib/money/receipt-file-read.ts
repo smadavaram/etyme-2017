@@ -1,3 +1,4 @@
+import { releasedWithCheck } from '@/lib/money/payment-run-check'
 import { prisma } from '@/lib/db'
 import { clientLineWhere } from '@/lib/money/team-lines'
 import { accessActor, recordAccess, recordRefusal } from '@/lib/access-log'
@@ -110,6 +111,7 @@ export async function loadRunReceipts(
     where: { id: runId },
     select: {
       id: true, companyId: true, status: true, currency: true, scheduledFor: true,
+      createdById: true, approvedById: true, approvedAt: true, secondCheckEventId: true,
       items: {
         select: {
           id: true, amountCents: true,
@@ -168,6 +170,11 @@ export async function loadRunReceipts(
           : `This run is ${run.status.toLowerCase()}, so there is nothing in it to send to your system.`,
     }
   }
+  // The invoice lines are how the client pays (record 87): money leaving.
+  // An approved run leaves only with its checker's fresh second check, the
+  // same rule the run file and the confirmation read (WBS M6).
+  const released = releasedWithCheck(run)
+  if (!released.ok) return { ok: false, status: 422, code: 'NOT_APPROVED', says: released.says }
   // Who approved each week, by name, in one read.
   const approverIds = new Set<string>()
   for (const i of run.items) for (const l of i.vendorBill.lines) {

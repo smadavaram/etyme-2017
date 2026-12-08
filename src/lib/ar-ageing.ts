@@ -1406,7 +1406,7 @@ export function checkCreditNote(i: CreditNoteInput): CreditNoteVerdict {
     )
   }
 
-  if (i.amountMinor <= 0) {
+  if (!Number.isSafeInteger(i.amountMinor) || i.amountMinor <= 0) {
     problems.push('A credit note is for a positive amount.')
   }
 

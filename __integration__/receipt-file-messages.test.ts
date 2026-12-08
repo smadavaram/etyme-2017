@@ -55,7 +55,7 @@ async function newRun(): Promise<string> {
   const run = await prisma.paymentRun.create({
     data: {
       companyId: s.payer, currency: s.currency, status: 'APPROVED', scheduledFor: new Date(), totalCents: s.total,
-      createdById: s.finance, approvedById: s.payroll,
+      createdById: s.finance, approvedById: s.payroll, approvedAt: new Date(), secondCheckEventId: 'fixture-second-check',
       items: { create: [{ vendorBillId: s.bill, amountCents: s.total }] },
     },
     select: { id: true },

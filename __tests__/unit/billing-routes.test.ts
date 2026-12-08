@@ -13,6 +13,8 @@ const who = vi.hoisted(() => ({ staff: false, role: 'Owner' }))
 vi.mock('@/lib/db', () => ({ prisma: db }))
 vi.mock('@/lib/access-log', () => ({ accessActor: () => ({}), recordRefusal: vi.fn(async () => {}), recordAccess: vi.fn(async () => {}) }))
 vi.mock('@/lib/money/billing-db', () => billing)
+const rail = vi.hoisted(() => ({ recordRailPayment: vi.fn() }))
+vi.mock('@/lib/money/rail-match-db', () => rail)
 vi.mock('@/lib/api-context', () => ({
   getCallerContext: async () => ({ caller: { company: { id: 'co1' }, context: { roleId: 'r1' }, person: { id: 'p1' }, isService: false, readOnly: false, staff: who.staff } }),
   realPersonId: () => 'p1',
@@ -96,6 +98,29 @@ describe('the provider’s paid report', () => {
     const r = await webhook(req('http://x/api/billing/webhook', body, { 'stripe-signature': sign(body, secret) }))
     expect(r.status).toBe(200)
     expect(billing.recordPaid).toHaveBeenCalledWith({ eventId: 'evt_1', type: 'checkout.session.completed', chargeId: null, linkId: 'plink_1', reference: 'pi_1' })
+  })
+})
+
+describe('B6: the rail report of a client payment', () => {
+  const secret = 'whsec_test'
+  const sign = (b: string, key: string) => { const t = Math.floor(Date.now() / 1000); return `t=${t},v1=${createHmac('sha256', key).update(`${t}.${b}`).digest('hex')}` }
+  const body = JSON.stringify({ id: 'evt_9', type: 'checkout.session.completed', data: { object: { id: 'cs_9', payment_intent: 'pi_9', amount_total: 19900, currency: 'usd', payment_status: 'paid', metadata: { paymentId: 'pay1' } } } })
+
+  it('a signed report naming a client payment goes to the rail match with the amount and currency the rail says arrived', async () => {
+    process.env.STRIPE_WEBHOOK_SECRET = secret
+    rail.recordRailPayment.mockReset().mockResolvedValue({ ok: true, paymentId: 'pay1', already: false })
+    billing.recordPaid.mockReset()
+    const r = await webhook(req('http://x/api/billing/webhook', body, { 'stripe-signature': sign(body, secret) }))
+    expect(r.status).toBe(200)
+    expect(rail.recordRailPayment).toHaveBeenCalledWith({ eventId: 'evt_9', type: 'checkout.session.completed', paymentId: 'pay1', paidCents: 19900, paidCurrency: 'USD', railReference: 'pi_9', settled: true })
+    expect(billing.recordPaid).not.toHaveBeenCalled()
+  })
+
+  it('a rail report that does not match answers unmatched with the reason, and nothing is marked paid', async () => {
+    process.env.STRIPE_WEBHOOK_SECRET = secret
+    rail.recordRailPayment.mockReset().mockResolvedValue({ ok: false, says: 'The amount that arrived differs from the amount asked, so staff check it before it is marked paid.' })
+    const r = await webhook(req('http://x/api/billing/webhook', body, { 'stripe-signature': sign(body, secret) }))
+    expect((await r.json()).data).toMatchObject({ unmatched: true, says: expect.stringContaining('differs') })
   })
 })
 

@@ -22,6 +22,8 @@ export type RunFileRead =
   | { ok: true; runId: string; file: RunFile }
   | { ok: false; status: 404 | 422; code: 'NOT_FOUND' | 'NOT_APPROVED'; says: string }
 
+import { releasedWithCheck } from '@/lib/money/payment-run-check'
+
 type Caller = Parameters<typeof accessActor>[0]
 
 export async function readRunFile(caller: Caller, companyId: string, runId: string): Promise<RunFileRead> {
@@ -29,6 +31,7 @@ export async function readRunFile(caller: Caller, companyId: string, runId: stri
     where: { id: runId },
     select: {
       id: true, companyId: true, status: true, currency: true, scheduledFor: true,
+      createdById: true, approvedById: true, approvedAt: true, secondCheckEventId: true,
       items: {
         select: {
           id: true, amountCents: true,
@@ -57,6 +60,9 @@ export async function readRunFile(caller: Caller, companyId: string, runId: stri
           : `This run is ${run.status.toLowerCase()}, so there is nothing in it to send to your payment system.`,
     }
   }
+  // The file is money leaving: only a run approved by its checker with a fresh second check.
+  const released = releasedWithCheck(run)
+  if (!released.ok) return { ok: false, status: 422, code: 'NOT_APPROVED', says: released.says }
 
   // The pay-to details on record: the row each payment goes to, through
   // the one reader the payment gate reads (`payToRow` in lib/money/pay-to),

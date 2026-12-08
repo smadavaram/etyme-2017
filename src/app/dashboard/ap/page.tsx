@@ -21,6 +21,7 @@ import { Receipts } from './receipts'
 import { DownloadRunFile, DownloadReceiptLines, ReceiptLineStates, AnswerFromYourSystem, ConfirmRunPaid, MarkRunPaid, RunConfirmSummary } from './payment-run-file'
 import type { ConfirmSummary } from '@/lib/money/run-confirm'
 import { formatDay } from '@/lib/format-date'
+import { useSecondCheck, askedFor } from '@/components/step-up/second-check-dialog'
 
 /**
  * Accounts payable.
@@ -872,6 +873,7 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
   const [failed, setFailed] = useState<string | null>(null)
   const [said, setSaid] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const check = useSecondCheck()
   const [payOn, setPayOn] = useState(() => new Date().toISOString().slice(0, 10))
   // What was said about one run, on that run's row: the route's sentence
   // after Approve, Mark it paid or Cancel, and what a confirmation did.
@@ -922,11 +924,21 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
     setBusy(true)
     setFailed(null)
     try {
-      const r = await fetch('/api/ap/payment-runs', {
+      const send = (proof?: string) => fetch('/api/ap/payment-runs', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, action }),
+        body: JSON.stringify({ id, action, ...(proof ? { proof } : {}) }),
       })
+      let r = await send()
+      // Approving asks for a fresh second check for this run; the route says which.
+      if (action === 'approve' && r.status === 403) {
+        const asked = askedFor(await r.clone().json().catch(() => null))
+        if (asked) {
+          const proof = await check.ask(asked.act, asked.subjectId)
+          if (!proof) return
+          r = await send(proof)
+        }
+      }
       const b = await readJson(r)
       setRowSaid((m) => ({ ...m, [id]: { says: b.data.note } }))
       await load()
@@ -951,6 +963,7 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
 
   return (
     <div className="space-y-4">
+      {check.dialog}
       <p className="max-w-[70ch] text-[13px] text-etyme-muted">{data?.note}</p>
 
       {/* Who runs payments, where this desk does not. What would go and
@@ -982,6 +995,10 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
           It releases nothing. Somebody other than you has to approve it.
         </span>
       </div>
+      )}
+
+      {data?.runCheck && !data.runCheck.offered && data.runCheck.says && runs.some((r) => r.status === 'DRAFT') && (
+        <p className="text-[13px] text-etyme-ink" data-run-check-not-offered>{data.runCheck.says}</p>
       )}
 
       {said && (
@@ -1083,6 +1100,8 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
                 )}
                 {r.createdBy && <span>assembled by {r.createdBy.name}</span>}
                 {r.approvedBy && <span>approved by {r.approvedBy.name}</span>}
+                {r.status === 'APPROVED' && r.checked && <span className="chip chip--verified" title="Approved after a fresh second check">checked</span>}
+                {r.held && <span className="chip chip--attention" title={r.held}>held: no second check</span>}
                 {r.paidAt && (
                   <span className="tabular-nums">
                     paid on {formatDay(r.paidAt)}
@@ -1136,13 +1155,13 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
                       Approve it
                     </button>
                   )}
-                  {r.status === 'APPROVED' && <DownloadRunFile runId={r.id} disabled={busy} />}
-                  {r.status === 'APPROVED' && <DownloadReceiptLines runId={r.id} disabled={busy} onOpenReceipts={onOpenReceipts} />}
-                  {r.status === 'APPROVED' && <ReceiptLineStates runId={r.id} />}
-                  {r.status === 'APPROVED' && !data?.payWaits && <AnswerFromYourSystem runId={r.id} onDone={() => void load()} />}
+                  {r.status === 'APPROVED' && !r.held && <DownloadRunFile runId={r.id} disabled={busy} />}
+                  {r.status === 'APPROVED' && !r.held && <DownloadReceiptLines runId={r.id} disabled={busy} onOpenReceipts={onOpenReceipts} />}
+                  {r.status === 'APPROVED' && !r.held && <ReceiptLineStates runId={r.id} />}
+                  {r.status === 'APPROVED' && !r.held && !data?.payWaits && <AnswerFromYourSystem runId={r.id} onDone={() => void load()} />}
                   {/* No Mark it paid or confirmation where the company still waits
                       for a verified Owner: the page's own line says why, with its link. */}
-                  {r.status === 'APPROVED' && !data?.payWaits && (
+                  {r.status === 'APPROVED' && !r.held && !data?.payWaits && (
                     <ConfirmRunPaid
                       runId={r.id}
                       onDone={(summary) => {
@@ -1151,7 +1170,7 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
                       }}
                     />
                   )}
-                  {r.status === 'APPROVED' && !data?.payWaits && (
+                  {r.status === 'APPROVED' && !r.held && !data?.payWaits && (
                     <MarkRunPaid
                       runId={r.id}
                       disabled={busy}

@@ -44,12 +44,12 @@ export default function BankCheckReportPage() {
       />
       <Panel title="The count" subtitle={data.says}>
         <p className="text-[14px] text-etyme-ink">
-          {data.held} suppliers would be held for every customer once the per-customer bank rule goes on, until each customer&apos;s Finance or AP clerk checks their bank again.
+          {data.held} suppliers held once the per-customer bank rule goes on, until each customer checks again.
         </p>
       </Panel>
       <Panel title="Which suppliers">
         <p className="text-[14px] text-etyme-muted">
-          This page gives counts only. Each firm reads its own held suppliers inside its own account, on the invoice receipt in Payables, where its Finance or AP clerk checks the bank.
+          Counts only. Each firm sees its own held suppliers in Payables.
         </p>
       </Panel>
     </div>

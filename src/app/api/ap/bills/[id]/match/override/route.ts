@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { bookEvent } from '@/lib/money/ledger-events'
 import { getCallerContext, type CallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { staffOnly } from '@/lib/seat'
@@ -145,7 +146,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   // The word on the receipt follows the check: disputed while something
   // still fails, received once nothing does.
   if (bill.status === 'DISPUTED' && stillFailing.length === 0) {
-    await prisma.vendorBill.update({ where: { id }, data: { status: 'RECEIVED' } })
+    // The check has cleared, so the receipt is now owed: booked on the
+    // payer's books in the same write (M3).
+    await prisma.$transaction(async (tx) => {
+      await tx.vendorBill.update({ where: { id }, data: { status: 'RECEIVED' } })
+      await bookEvent(tx, {
+        kind: 'RECEIPT_TYPED_IN', vendorBillId: id, payerCompanyId: fresh.companyId, amountCents: fresh.totalCents,
+        currency: fresh.currency, receivedAt: fresh.receivedAt ?? fresh.createdAt, receiptNumber: fresh.number,
+      })
+    })
   }
 
   await prisma.automationLog.create({
@@ -320,7 +329,15 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const fresh = await prisma.vendorBill.findUniqueOrThrow({ where: { id }, select: KEYED_SELECT })
   const after = await checkKeyedReceipt(asKeyed(fresh), 'pay')
   if (bill.status === 'DISPUTED' && after.match.matched) {
-    await prisma.vendorBill.update({ where: { id }, data: { status: 'RECEIVED' } })
+    // The check has cleared, so the receipt is now owed: booked on the
+    // payer's books in the same write (M3).
+    await prisma.$transaction(async (tx) => {
+      await tx.vendorBill.update({ where: { id }, data: { status: 'RECEIVED' } })
+      await bookEvent(tx, {
+        kind: 'RECEIPT_TYPED_IN', vendorBillId: id, payerCompanyId: fresh.companyId, amountCents: fresh.totalCents,
+        currency: fresh.currency, receivedAt: fresh.receivedAt ?? fresh.createdAt, receiptNumber: fresh.number,
+      })
+    })
   }
   await prisma.automationLog.create({
     data: {

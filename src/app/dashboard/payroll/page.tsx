@@ -4,6 +4,7 @@ import { readJson } from '@/lib/read-response'
 import { ratesSay } from '@/lib/money/pay-words'
 
 import { useEffect, useState, useCallback } from 'react'
+import { PAY_FILE_MADE } from './pay-stubs'
 import { useSession } from '@/components/session-provider'
 import { usePageSection } from '@/components/page-section'
 import { refusalOf, refusedRead } from '@/lib/money/refused-read'
@@ -18,6 +19,7 @@ import { formatMonth } from '@/lib/format-date'
 import { payrollRunSays, postedInMoreThanOneCurrency } from '@/lib/money/payroll-run-says'
 import { WindowRepair } from './window-repair'
 import PayrollDrafts from './payroll-drafts'
+import PayStubs from './pay-stubs'
 import { OwnerGateLine } from '@/components/owner-gate-line'
 import type { OwnerLine } from '@/lib/owner-gate'
 
@@ -895,6 +897,7 @@ export default function PayrollPage() {
       )}
       {runSaid && <p role="status" className="mb-2 text-[12.5px] text-etyme-verified">{runSaid}</p>}
       <PayrollDrafts />
+      <PayStubs />
 
       {/* Stats row — prototype Stat component pattern */}
       <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -1221,7 +1224,7 @@ function Statutory() {
             {data.deposits.schedule === 'MONTHLY' ? 'Monthly' : 'Semiweekly'}
           </p>
         </div>
-        <a className="btn-primary" href={data.csvUrl}>
+        <a className="btn-primary" href={data.csvUrl} onClick={() => window.dispatchEvent(new Event(PAY_FILE_MADE))}>
           Download the file for your bureau
         </a>
       </div>

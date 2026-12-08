@@ -40,7 +40,7 @@
  */
 
 import { prisma } from '@/lib/db'
-import { decimalsFor } from '@/lib/money'
+import { minorFromWhole } from '@/lib/money'
 import { priceByDay, ratePeriods, type RatePeriod } from '@/lib/contract-rate'
 import { payersBook } from '@/lib/money/payers-acceptance-read'
 import { notAcceptedSays, weekWord } from '@/lib/money/payers-acceptance'
@@ -335,7 +335,7 @@ async function orderFacts(
     id: order.id,
     number: order.number,
     status: order.status,
-    amountCents: Math.round(parseFloat(order.amount.toString()) * 10 ** decimalsFor(order.currency)),
+    amountCents: minorFromWhole(order.amount, order.currency),
     consumedCents: drawn.cents,
     startDate: order.startDate,
     endDate: order.endDate,
@@ -717,7 +717,7 @@ async function checkLines(
     for (const l of expenseLines) {
       const e = byId.get(l.expenseId!)
       if (!e) { refuse(l, `${n(l)} names an expense that is not on the record.`); continue }
-      const cents = Math.round(parseFloat(e.total.toString()) * 10 ** decimalsFor(currency))
+      const cents = minorFromWhole(e.total, currency)
       const what = `${e.person?.name ?? 'Somebody'}’s ${e.category.toLowerCase()} expense of ${plain(e.periodStart)}`
       personOf.set(l.id, e.person?.name ?? 'Expense')
       linePeople[l.id] = e.personId

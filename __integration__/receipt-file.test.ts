@@ -52,7 +52,7 @@ async function approvedRun(status = 'APPROVED'): Promise<string> {
   const run = await prisma.paymentRun.create({
     data: {
       companyId: s.payer, currency: s.currency, status, scheduledFor: new Date(), totalCents: s.total,
-      createdById: s.finance, approvedById: status === 'APPROVED' ? s.payroll : null,
+      createdById: s.finance, approvedById: status === 'APPROVED' ? s.payroll : null, approvedAt: status === 'APPROVED' ? new Date() : null, secondCheckEventId: status === 'APPROVED' ? 'fixture-second-check' : null,
       items: { create: [{ vendorBillId: s.bill, amountCents: s.total }] },
     },
     select: { id: true },

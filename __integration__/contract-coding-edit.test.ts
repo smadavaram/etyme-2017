@@ -51,7 +51,7 @@ const get = async (run: string, extra = '') => json(await lines(req('GET', `/api
 const rowIdOf = (csv: string) => { const [h, r] = parse(csv); return r[h.indexOf('etyme_row_id')] }
 async function newRun(): Promise<string> {
   const run = await prisma.paymentRun.create({
-    data: { companyId: s.payer, currency: s.currency, status: 'APPROVED', scheduledFor: new Date(), totalCents: s.total, createdById: s.finance, approvedById: s.payroll, items: { create: [{ vendorBillId: s.bill, amountCents: s.total }] } },
+    data: { companyId: s.payer, currency: s.currency, status: 'APPROVED', scheduledFor: new Date(), totalCents: s.total, createdById: s.finance, approvedById: s.payroll, approvedAt: new Date(), secondCheckEventId: 'fixture-second-check', items: { create: [{ vendorBillId: s.bill, amountCents: s.total }] } },
     select: { id: true },
   })
   return run.id

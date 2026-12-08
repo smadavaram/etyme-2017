@@ -1,0 +1,132 @@
+import { describe, it, expect, beforeAll } from 'vitest'
+import { as, req, json, prisma, freshWorld } from './harness'
+import { recordPayFile } from '@/lib/money/stored-pay-periods-db'
+import { GET as readStubs } from '@/app/api/payroll/stubs/route'
+import { GET as finalPay } from '@/app/api/payroll/final-pay/route'
+
+/**
+ * T3 on the seeded world. SETUP: one pay period row is written and the
+ * pay file is recorded through the library door the payroll route uses
+ * (lib/money/stored-pay-periods-db), because making a real period's file
+ * needs a seeded first Sunday the world does not carry. Every read is
+ * through the real routes, as real seats.
+ */
+
+let companyId = ''
+let ownerEmail = ''
+let ownerCtx = ''
+let line: { buyContractId: string; personId: string; name: string } = { buyContractId: '', personId: '', name: '' }
+
+describe('pay stubs and the final pay check', () => {
+  beforeAll(async () => {
+    await freshWorld()
+    const cands = await prisma.buyContractCandidate.findMany({
+      where: { buyContract: { vendorCompanyId: null } },
+      select: { buyContractId: true, personId: true, person: { select: { name: true } }, buyContract: { select: { companyId: true } } },
+      orderBy: { id: 'asc' },
+    })
+    for (const c of cands) {
+      const owner = await prisma.context.findFirst({
+        where: { companyId: c.buyContract.companyId, type: 'EMPLOYEE', revokedAt: null, role: { permissions: { has: '*' } } },
+        include: { person: true },
+      })
+      // The Owner reading is somebody else, so the read of her stub is a logged read of another person.
+      if (!owner || owner.personId === c.personId) continue
+      companyId = c.buyContract.companyId
+      ownerEmail = owner.person.primaryEmail
+      ownerCtx = owner.id
+      line = { buyContractId: c.buyContractId, personId: c.personId, name: c.person.name }
+      break
+    }
+    expect(companyId, 'a seeded W-2 pay line with an Owner seat').not.toBe('')
+    await prisma.payPeriod.create({
+      data: { companyId, periodStart: new Date('2031-03-02'), periodEnd: new Date('2031-03-15'), calcDate: new Date('2031-03-17'), payDate: new Date('2031-03-21'), frequency: 'BIWEEKLY' },
+    })
+  }, 600_000)
+
+  const row = (grossCents: number) => ({
+    buyContractId: line.buyContractId, person: { id: line.personId, name: line.name }, payCurrency: 'USD',
+    hours: 80, grossCents, overtimeHours: 0, premiumCents: 0, rates: null, rateCents: grossCents / 80,
+  })
+
+  const stubNow = () => prisma.payStub.findMany({ where: { companyId, personId: line.personId, buyContractId: line.buyContractId } })
+
+  it('a file that replaces the period’s file before anything was paid rewrites her stub to the pay that will go out', async () => {
+    const first = await recordPayFile({ companyId, periodStart: '2031-03-02', periodEnd: '2031-03-15', csv: 'a', byId: line.personId, rows: [row(410_000)], paidAlready: false })
+    expect(first.recorded).toBe(true)
+    const second = await recordPayFile({ companyId, periodStart: '2031-03-02', periodEnd: '2031-03-15', csv: 'b', byId: line.personId, rows: [row(400_000)], paidAlready: false })
+    expect(second.notStubbed).toEqual([])
+    const stubs = await stubNow()
+    expect(stubs).toHaveLength(1)
+    expect(stubs[0].grossCents).toBe(400_000)
+    expect(stubs[0].hours).toBe(8000)
+  })
+
+  it('a pay stub is never rewritten once pay in the period went out, and the person left on it is named back', async () => {
+    const later = await recordPayFile({ companyId, periodStart: '2031-03-02', periodEnd: '2031-03-15', csv: 'c', byId: line.personId, rows: [row(999_900)], paidAlready: true })
+    expect(later.notStubbed).toEqual([line.personId])
+    expect((await stubNow())[0].grossCents).toBe(400_000)
+  })
+
+  it('a seat that reads payroll sees the issued stubs of the period, totaled per currency, and each read is logged', async () => {
+    as(ownerEmail)
+    const before = await prisma.accessLog.count({ where: { subjectId: line.personId, action: 'PAYROLL_VIEW' } })
+    const r = await json(await readStubs(req('GET', '/api/payroll/stubs?period=2031-03-02', undefined, { 'x-context-id': ownerCtx })))
+    expect(r.status, JSON.stringify(r.body)).toBe(200)
+    expect(r.body.data.period.payOn).toBe('2031-03-21')
+    const mine = r.body.data.stubs.find((s: { personId: string }) => s.personId === line.personId)
+    expect(mine.hours).toBe(80)
+    expect(mine.grossCents).toBe(400_000)
+    expect(r.body.data.totals.USD).toBeGreaterThanOrEqual(400_000)
+    await new Promise((res) => setTimeout(res, 300))
+    const after = await prisma.accessLog.count({ where: { subjectId: line.personId, action: 'PAYROLL_VIEW' } })
+    expect(after).toBeGreaterThan(before)
+  })
+
+  it('a period nobody wrote is refused in a sentence rather than read as empty', async () => {
+    as(ownerEmail)
+    const r = await json(await readStubs(req('GET', '/api/payroll/stubs?period=2031-01-01', undefined, { 'x-context-id': ownerCtx })))
+    expect(r.status).toBe(404)
+    expect(r.body.error.message).toBe('No pay period starting 2031-01-01 is written.')
+  })
+
+  it('final pay names the regular pay day and gives no deadline, because no state rule is confirmed with a source', async () => {
+    await prisma.buyContractCandidate.update({
+      where: { buyContractId_personId: { buyContractId: line.buyContractId, personId: line.personId } },
+      data: { endDate: new Date('2031-03-10') },
+    })
+    as(ownerEmail)
+    const r = await json(await finalPay(req('GET', `/api/payroll/final-pay?buyContract=${line.buyContractId}&person=${line.personId}`, undefined, { 'x-context-id': ownerCtx })))
+    expect(r.status, JSON.stringify(r.body)).toBe(200)
+    expect(r.body.data.lastDay).toBe('2031-03-10')
+    expect(r.body.data.deadline).toBeNull()
+    expect(r.body.data.source).toBeNull()
+    expect(r.body.data.says).toMatch(/gives no (final pay )?deadline/)
+  })
+
+  it('final pay asked on a pay line another company pays reads as not found', async () => {
+    const other = await prisma.buyContractCandidate.findFirst({
+      where: { buyContract: { companyId: { not: companyId } } }, select: { buyContractId: true, personId: true },
+    })
+    expect(other, 'a pay line another company pays').toBeTruthy()
+    if (!other) return
+    as(ownerEmail)
+    const r = await json(await finalPay(req('GET', `/api/payroll/final-pay?buyContract=${other.buyContractId}&person=${other.personId}`, undefined, { 'x-context-id': ownerCtx })))
+    expect(r.status).toBe(404)
+  })
+
+  it('a seat that does not read payroll is refused pay stubs in a sentence, and the refusal is logged first', async () => {
+    const seat = await prisma.context.findFirst({
+      where: { companyId, type: 'EMPLOYEE', revokedAt: null, role: { NOT: [{ permissions: { has: '*' } }, { permissions: { has: 'payroll.read' } }] } },
+      include: { person: true },
+    })
+    expect(seat, 'a seat without payroll.read').toBeTruthy()
+    if (!seat) return
+    as(seat.person.primaryEmail)
+    const before = await prisma.accessLog.count({ where: { actorPersonId: seat.personId, allowed: false } })
+    const r = await json(await readStubs(req('GET', '/api/payroll/stubs', undefined, { 'x-context-id': seat.id })))
+    expect(r.status).toBe(403)
+    expect(typeof r.body.error.message).toBe('string')
+    expect(await prisma.accessLog.count({ where: { actorPersonId: seat.personId, allowed: false } })).toBeGreaterThan(before)
+  })
+})

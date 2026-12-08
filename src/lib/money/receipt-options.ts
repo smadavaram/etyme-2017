@@ -27,7 +27,7 @@ import { priceByDay } from '@/lib/contract-rate'
 import { ladderFor } from '@/lib/work-chain-read'
 import { descend } from '@/lib/work-chain'
 import { termsFor, ORDER_HEADER_SELECT, AGREEMENT_TERMS_SELECT, SELL_LINE_TERMS_SELECT } from '@/lib/money/order-terms'
-import { decimalsFor } from '@/lib/money'
+import { minorFromWhole } from '@/lib/money'
 import { billsToPayer, payersOwn, APPROVED_BY_EMPLOYER } from '@/lib/money/expense-acceptance'
 import { acceptancesOn, legsFor, legsOverMany } from '@/lib/money/expense-acceptance-read'
 import { formatDay } from '@/lib/format-date'
@@ -319,7 +319,7 @@ export async function lineOptionsFor(
     const leg = billsToPayer(e, chains.get(e.sellContractId) ?? [], buy.supplierSellContractId, supplierLeg)
     if (!leg.bills) continue
     const label = `${e.person?.name ?? 'Somebody'} · ${e.category.toLowerCase()} · ${formatDay(e.periodStart)}`
-    const claimed = Math.round(parseFloat(e.total.toString()) * 10 ** decimalsFor(currency))
+    const claimed = minorFromWhole(e.total, currency)
     // Raised on this firm's own book: its own approval stands.
     if (e.companyId === companyId) {
       offered.push({ id: e.id, says: label, amountMinor: claimed })

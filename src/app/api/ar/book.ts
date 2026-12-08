@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db'
-import { fromPrismaDecimal, minorPerUnit } from '@/lib/money'
+import { fromPrismaDecimal, minorFromWhole } from '@/lib/money'
 import { ageBook, type ArInvoice, type Book } from '@/lib/ar-ageing'
 import { resolveBillingTerms } from '@/lib/billing-cascade'
 import { invoicesRaisedBy, partiesOf } from '@/lib/money/invoice-parties'
@@ -163,9 +163,8 @@ export function customerOf(i: RawReceivable) {
  */
 export function toArInvoices(raw: RawReceivable[]): ArInvoice[] {
   return raw.map((i) => {
-    const per = minorPerUnit(i.currency)
     const receipts = i.payments.reduce(
-      (n, p) => n + Math.round(parseFloat(p.amount.toString()) * per),
+      (n, p) => n + minorFromWhole(p.amount, i.currency),
       0
     )
     const lastAt = i.payments.reduce<Date | null>(

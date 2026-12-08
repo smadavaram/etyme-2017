@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { reverseBooking } from '@/lib/money/ledger-events'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { staffOnly } from '@/lib/seat'
@@ -138,6 +139,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       data: { status: 'CANCELLED' },
     })
     if (m.count !== 1) return false
+    // What the receipt booked as owed to the supplier comes off the books
+    // with it (M3), so the corrected invoice is not owed twice.
+    await reverseBooking(tx, {
+      source: 'VENDOR_BILL', sourceId: bill.id, at: new Date(),
+      memo: `Invoice receipt ${bill.number} cancelled`,
+    })
     await tx.automationLog.create({
       data: {
         companyId: reading.companyId,

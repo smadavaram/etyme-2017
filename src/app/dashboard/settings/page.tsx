@@ -281,7 +281,7 @@ export default function SettingsPage() {
         <p className="mb-5 text-[13px] text-etyme-muted">
           {/* The setup checklist (2026-10-28): every item, done, skipped or to do. */}
           <Link href={'/dashboard/settings/setup' as any} className="text-etyme-action-press">Setup checklist</Link>
-          {' '}— your company, addresses, sites, the people in charge, papers, bank details and your domain, one at a time.
+          {' '}— company, addresses, sites, people in charge, papers, bank and domain.
           {/* Owners is a pill of its own under People since 2026-11-13. */}
         </p>
       )}
@@ -745,7 +745,7 @@ function RolesTab({ data, send, busy }: { data: Settings; send: SendFn; busy: bo
               </button>
             </div>
             {open === r.id && r.canDo.count === 0 && (
-              <p className="mt-2 text-[12.5px] text-etyme-muted">Sees their own work and their own hours, nothing else. Give a person another role from Users &amp; permissions to let them do more.</p>
+              <p className="mt-2 text-[12.5px] text-etyme-muted">Sees their own work and hours only. Give another role in Users &amp; permissions.</p>
             )}
             {open === r.id && r.canDo.count > 0 && (
               <div className="mt-2 flex flex-wrap gap-1">
@@ -1105,7 +1105,7 @@ function WeekendShiftPanel({ data, send, busy }: { data: Settings; send: SendFn;
       </div>
       {!data.canEdit && <p className="text-[12px] text-etyme-muted pb-3">{ONLY_OWNER_OR_ADMIN}</p>}
       <p className="text-[12px] text-etyme-muted border-t border-etyme-rule pt-3 mt-1">
-        Dates already written on a placement’s “What is due” list keep their dates. Placements recorded from now on take the new rule.
+        Dates already written on a placement’s “What is due” list keep their dates. New ones follow it.
       </p>
     </Panel>
   )

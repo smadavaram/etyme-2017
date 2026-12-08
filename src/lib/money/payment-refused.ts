@@ -44,7 +44,7 @@ export type PaymentRefusedDoor =
   /** A reserve settled when somebody leaves. */
   | 'RESERVE_EXIT'
 
-export type PaymentRefusedWhy = 'MATCH_FAILED' | 'BANK_NOT_CHECKED' | 'OWNER_NOT_VERIFIED'
+export type PaymentRefusedWhy = 'MATCH_FAILED' | 'BANK_NOT_CHECKED' | 'OWNER_NOT_VERIFIED' | 'SECOND_CHECK'
 
 export interface PaymentRefused {
   /** The paying company, whose log it is. */
@@ -80,6 +80,7 @@ const WHY_WORDS: Record<PaymentRefusedWhy, string> = {
   MATCH_FAILED: 'it did not pass the three-way check',
   BANK_NOT_CHECKED: 'the supplier’s bank details were not checked',
   OWNER_NOT_VERIFIED: 'the company is still waiting for a verified Owner',
+  SECOND_CHECK: 'it had no fresh second check by the person releasing it',
 }
 
 /** What a payment refusal is: a code a rule gave, or none. */

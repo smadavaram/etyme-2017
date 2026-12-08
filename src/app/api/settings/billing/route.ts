@@ -7,6 +7,7 @@ import { hasPermission } from '@/lib/permissions'
 import { monthBounds, monthOf } from '@/lib/usage/tenant-usage'
 import { readBilling } from '@/lib/money/billing-db'
 import { readFirmInvoices } from '@/lib/money/etyme-books-db'
+import { firmStatement } from '@/lib/money/etyme-statement'
 import { mayReadFirmBilling, TAX_NOT_CALCULATED, REFUND_RULE } from '@/lib/money/billing-module'
 
 /**
@@ -40,6 +41,12 @@ export async function GET(request: NextRequest) {
   const ids = rows.map((r) => r.chargeId).filter((x): x is string => !!x)
   const links = ids.length ? await prisma.billingCharge.findMany({ where: { id: { in: ids } }, select: { id: true, linkUrl: true } }) : []
   const linkOf = new Map(links.map((l) => [l.id, l.linkUrl]))
-  const invoices = rows.map((r) => ({ ...r, payLinkUrl: payLinkShown(r.status) && r.chargeId ? linkOf.get(r.chargeId) ?? null : null }))
-  return NextResponse.json({ data: { billing, invoices, mayBuy: role?.name === 'Owner', taxNote: TAX_NOT_CALCULATED, refundRule: REFUND_RULE } }, { headers: NO_STORE })
+  // Each invoice read back as its statement (B3): lines in words, late lines with their month, credits, the net.
+  const statements = rows.map((r) => firmStatement(r))
+  // A pay link charges the invoice's original total. Once a credit note
+  // stands against it the link would ask for more than is due, so it is
+  // not shown; the statement names the amount due instead.
+  const credited = (i: number) => rows[i].creditNotes.reduce((t, c) => t + c.amountCents, 0) > 0
+  const invoices = rows.map((r, i) => ({ ...r, payLinkUrl: payLinkShown(r.status) && r.chargeId && !credited(i) ? linkOf.get(r.chargeId) ?? null : null }))
+  return NextResponse.json({ data: { billing, invoices, statements, mayBuy: role?.name === 'Owner', taxNote: TAX_NOT_CALCULATED, refundRule: REFUND_RULE } }, { headers: NO_STORE })
 }

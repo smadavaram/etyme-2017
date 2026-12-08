@@ -100,7 +100,7 @@ export default function PeriodPage() {
       <Panel title="Payroll summary">
         {data.chains.length === 0 ? (
           <p className="text-[14px] text-etyme-muted">
-            Nobody’s {data.monthWords} is started yet. A seat that runs payroll starts a live month on the consultants page, or loads a past one as closed below.
+            Nobody’s {data.monthWords} is started yet. Payroll starts it on the consultants page.
           </p>
         ) : (
           <>

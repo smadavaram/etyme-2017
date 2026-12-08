@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { PAID_EVENT_TYPES, PAYMENT_WEBHOOK_ENV, paidChargeOf, signatureOk } from '@/lib/money/pay-link'
+import { PAID_EVENT_TYPES, PAYMENT_WEBHOOK_ENV, paidChargeOf, railPaymentOf, signatureOk } from '@/lib/money/pay-link'
 import { recordPaid } from '@/lib/money/billing-db'
+import { recordRailPayment } from '@/lib/money/rail-match-db'
 
 /**
  * POST /api/billing/webhook — the payment provider's report that a link was
@@ -18,6 +19,12 @@ export async function POST(request: NextRequest) {
   const paid = paidChargeOf(event)
   if (!paid) return NextResponse.json({ error: { code: 'VALIDATION', message: 'Not a report.' } }, { status: 400 })
   if (!PAID_EVENT_TYPES.includes(paid.type)) return NextResponse.json({ data: { ignored: true } })
+  // B6: a client payment is marked PAID only on a match; anything else stays open for staff.
+  const rail = railPaymentOf(event)
+  if (rail) {
+    const m = await recordRailPayment(rail)
+    return NextResponse.json({ data: m.ok ? { paymentId: m.paymentId, already: m.already } : { unmatched: true, says: m.says } })
+  }
   const r = await recordPaid(paid)
   return NextResponse.json({ data: r.ok ? { chargeId: r.chargeId, already: r.already } : { unmatched: true } })
 }
