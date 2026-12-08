@@ -206,4 +206,4 @@ built, every release check, every walk and every deploy.
 | 189 | The pricing model is settled: fee on payment, absorb, day 61 — 2026-12-08 | 556 | [189-pricing-model-settled-2026-12-08.md](189-pricing-model-settled-2026-12-08.md) |
 | 190 | Pax is retired for now; the owner works with Forge directly — 2026-12-08 | 113 | [190-pax-retired-owner-works-with-forge-2026-12-08.md](190-pax-retired-owner-works-with-forge-2026-12-08.md) |
 | 191 | The Dec 20 first release is frozen — 2026-12-08 | 336 | [191-dec-20-first-release-frozen-2026-12-08.md](191-dec-20-first-release-frozen-2026-12-08.md) |
-| 192 | E-signature is a hybrid — 2026-12-08 | 20 | [192-e-signature-hybrid-2026-12-08.md](192-e-signature-hybrid-2026-12-08.md) |
+| 192 | E-signature is a hybrid, chosen by each company — 2026-12-08 | 30 | [192-e-signature-hybrid-2026-12-08.md](192-e-signature-hybrid-2026-12-08.md) |

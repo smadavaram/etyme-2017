@@ -495,8 +495,8 @@ Full text → 40, 11, 56, 68, 72.
   The bar is enterprise-ERP stability: every message has a status on the
   record, nothing is lost silently, a failure can be reprocessed, a
   duplicate is never posted twice, and anything short of that is labeled
-  as what it is, never "connected". Contracts are signed in the client's own
-  e-signature app; everyday forms are signed in-app by a logged click (→ 192).
+  as what it is, never "connected". Each company chooses its signing: Etyme's
+  own sealed signing or its own e-signature app, per document type (→ 192).
 - **The founder's eight answers** (→ 80): a client uses its own directory
   where it has one, else invitation only; one named scanning service;
   passkey first, authenticator app as fallback, for money and bank acts;
