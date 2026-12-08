@@ -471,6 +471,8 @@ Full text → 40, 11, 56, 68, 72.
 - **PR #631 merges on green CI without the owner's word** (→ 151).
 - **Pax is retired for now** (Sharath, 2026-12-08 → 190): his rulings stand;
   deploys, rulings and acceptance are Sharath's again, in this chat.
+- **The Dec 20 first release is frozen** (Sharath, 2026-12-08 → 191): seven
+  tracks, 45 days; build by Dec 13, validate and train Dec 14–19; nothing else.
 - **The fix list is worked in layers, each its own deploy** (founder,
   2026-11-15). Tapin first, as the live tenant that runs its whole
   business on Etyme. A layer is built and deployed, the tester retests
@@ -1466,9 +1468,7 @@ company is a free user in another's record, a supplier's own clients
 included. The pricing strategy (→ 127) is for approval only; no agent
 quotes its numbers until locked. LOCKED Nov 25 (→ 127): $20 per active
 contractor a month for Enterprise, Starter $19.99 per contractor a month plus a $1,000
-annual platform fee with a floor of $199 a month, Enterprise the same rate
-plus a $12,000 annual platform fee, usage metered per
-action by capability tier, about 15% off usage for paying a year ahead.
+annual platform fee (later superseded, → 175).
 Editions at launch: User, Starter, Enterprise. Consulting is $200 an hour.
 Affiliates earn 40% of a referred tenant's subscription for 12 paid
 months, then 20% for as long as it pays (→ 140).
