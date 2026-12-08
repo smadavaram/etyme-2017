@@ -186,7 +186,7 @@ html:has([data-lesson-bar]) { scroll-padding-bottom: 96px; }
   .learn-here-lanes { flex-direction: row; justify-content: center; gap: 22px; padding-block: 4px; }
   .learn-here-lane svg { width: 52px; max-width: none; transform: rotate(90deg); margin: 16px 0; }
 }
-.learn-here-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; counter-reset: step; }
+.learn-here-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 26px; counter-reset: step; }
 .learn-here-steps li { position: relative; display: flex; gap: 10px; align-items: flex-start; border: 2px solid var(--ink); border-radius: 10px; background: var(--surface); padding: 10px 12px; font-size: 15px; font-weight: 600; counter-increment: step; }
 .learn-here-steps li::before { content: counter(step); flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 99px; background: var(--ink); color: var(--raised); font-size: 13px; font-weight: 800; }
 .learn-here-steps li:not(:last-child)::after { content: "→"; position: absolute; right: -21px; top: 50%; transform: translateY(-50%); font-weight: 800; font-size: 18px; }
@@ -198,7 +198,7 @@ html:has([data-lesson-bar]) { scroll-padding-bottom: 96px; }
 .learn-here-who .is-now { background: var(--sunk); }
 .learn-here-who .is-end { background: var(--green-wash); }
 @container (max-width: 700px) {
-  .learn-here-steps { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .learn-here-steps { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .learn-here-steps li:not(:last-child)::after { content: "↓"; right: auto; left: 18px; top: auto; bottom: -22px; transform: none; }
   .learn-here-who { grid-template-columns: minmax(0, 1fr); }
 }

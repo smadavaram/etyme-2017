@@ -12,7 +12,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { course, lessonsOf, trackOf } from '@/lib/training/courses/index'
 import { LessonShell } from '@/app/learn/_components/lesson-shell'
-import { START_HERE, AI_TIMELINE } from '@/lib/training/courses/start-here'
+import { START_HERE, AI_TIMELINE, FOUNDER_START_HERE } from '@/lib/training/courses/start-here'
 import { namedCompanies } from '@/lib/positioning'
 import type { AiTrackKey, Track } from '@/lib/training/courses/types'
 
@@ -37,9 +37,40 @@ describe('lesson 1 of every track opens on Start here', () => {
     })
   }
 
-  it('the founder course, a course of its own, opens its first lesson without Maple Mart', () => {
+  it('the founder course, a course of its own, opens its first lesson on Dana’s agency, never on Maple Mart, and lesson 2 does not', () => {
+    // Sharath, 2026-12-08: "finish the second course ... just like the previous one".
     const founder = trackOf('founder')!
-    expect(render(founder, lessons(founder)[0].key)).not.toContain('data-start-here')
+    const [first, second] = lessons(founder)
+    const html = render(founder, first.key)
+    expect(html.indexOf('data-start-here')).toBeGreaterThan(-1)
+    expect(html.indexOf('data-start-here')).toBeLessThan(html.indexOf('<h1'))
+    expect(html).toContain('Meet Dana’s agency')
+    expect(html).not.toContain('Maple Mart')
+    expect(html).toContain(`${founder.levels[0].title}: you start here`)
+    expect(html).not.toContain('Lesson 6 word')
+    expect(render(founder, second.key)).not.toContain('data-start-here')
+  })
+})
+
+describe('the founder course’s Start here holds only what its own lessons already say', () => {
+  const founder = trackOf('founder')!
+  const text = said(founder)
+  it('every person, paper, worker and client on Dana’s picture is in the founder lessons, and one is lesson 1’s', () => {
+    const v = FOUNDER_START_HERE
+    for (const b of v.shop.bits) expect(text, b.name).toContain(bare(b.name))
+    for (const s of [...v.suppliers.items, ...v.customers.items]) expect(text, s).toContain(bare(s))
+    expect(v.shop.bits.filter((b) => b.lesson1)).toHaveLength(1)
+  })
+  it('the five steps are the lines of the founder checklist in lesson 22, word for word and in order', () => {
+    const job = FOUNDER_START_HERE.job
+    const from = lessons(founder).find((l) => l.key === job.jobFrom)!
+    expect(lessons(founder).indexOf(from) + 1).toBe(FOUNDER_START_HERE.labels!.endLesson)
+    let at = 0
+    for (const s of job.steps) {
+      const i = from.example.text.indexOf(s, at)
+      expect(i, s).toBeGreaterThan(-1)
+      at = i
+    }
   })
 })
 
@@ -137,6 +168,6 @@ describe('Start here uses the lesson’s full width', () => {
 
 describe('Start here names no real company or product', () => {
   it('nothing on the picture, the job or the timeline names a company', () => {
-    expect(namedCompanies(JSON.stringify({ START_HERE, AI_TIMELINE }))).toEqual([])
+    expect(namedCompanies(JSON.stringify({ START_HERE, AI_TIMELINE, FOUNDER_START_HERE }))).toEqual([])
   })
 })

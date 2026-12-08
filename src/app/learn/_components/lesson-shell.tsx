@@ -18,7 +18,7 @@ import { VISUALS } from '@/lib/training/courses/visuals'
 import { HIGHER_LEVELS_HEADING, HIGHER_GOOD_AT } from '@/lib/training/courses/outcomes'
 import { Flowchart } from './flowchart'
 import { StartHere } from './start-here'
-import { START_HERE, AI_TIMELINE } from '@/lib/training/courses/start-here'
+import { startHereOf, AI_TIMELINE } from '@/lib/training/courses/start-here'
 import { sidebarOf, choiceState, CHOICE_MARK, RUN_LABEL, TRY_IT_WAITING, TRY_CHECKS, drawingLines, lookOf, chapterDone, finishesChapter, chapterDoneSays, projectBrief, chapterLabel, lessonNumber, PROJECT_HONEST, type RunState } from '@/lib/training/courses/lesson-ui'
 import type { LearnProgress } from '@/lib/training/learn-progress'
 
@@ -91,7 +91,7 @@ export function LessonShell({ tenant, firm, version, track, lessonKey, video = n
           </div>
         )}
         {kept !== null && <p className="learn-ok learn-prose mb-3" role="status" data-kept="">We kept {kept} {kept === 1 ? 'lesson' : 'lessons'} you finished before you signed in. They are on your record now.</p>}
-        {cur && step?.kind === 'lesson' && <Lesson key={cur.l.key} video={video} lesson={cur.l} label={positionOf(track, step)} Nav={Nav} onMove={(part) => onMove(cur.l.key, part)} done={lessonDone(progress, cur.l.key)} parts={partsOf(progress, cur.l.key)} moment={moment} workbook={track.key === 'founder' ? '/dashboard/founder' : null} bar={barOf(track, step, progress, prev && href(prev), next && href(next))} start={cur.l.key === keys[0] && track.key !== 'founder' ? <StartHere view={START_HERE[track.key]} projects={track.levels.map((lv) => ({ level: lv.title, title: lv.project.title }))} timeline={AI_TIMELINE} /> : null} />}
+        {cur && step?.kind === 'lesson' && <Lesson key={cur.l.key} video={video} lesson={cur.l} label={positionOf(track, step)} Nav={Nav} onMove={(part) => onMove(cur.l.key, part)} done={lessonDone(progress, cur.l.key)} parts={partsOf(progress, cur.l.key)} moment={moment} workbook={track.key === 'founder' ? '/dashboard/founder' : null} bar={barOf(track, step, progress, prev && href(prev), next && href(next))} start={cur.l.key === keys[0] ? <StartHere view={startHereOf(track.key)} projects={track.levels.map((lv) => ({ level: lv.title, title: lv.project.title }))} timeline={AI_TIMELINE} /> : null} />}
         {step && step.kind !== 'lesson' && <StepPage step={step} track={track} progress={progress} complete={complete} href={href} Nav={Nav} tenant={tenant} firm={firm} signedIn={signedIn} passed={passed} submissions={submissions} />}
       </article>
     </div>
