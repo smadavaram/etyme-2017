@@ -59,3 +59,14 @@ invariant says a stub never changes. Answer: **a stub is written only
 when the pay is released.** Before release a replaced pay file changes
 only the draft; she never sees a stub that later changes. Once written,
 a stub is never updated, upserted or deleted.
+
+## Ruling: pay frequency is always the company's choice (Sharath, 2026-12-08)
+
+"The paydays are always configurable by that company. They could be
+bi-weekly, weekly, monthly. So you should allow for that options."
+Every pay path (stored pay periods, pay stubs, the payroll file, the
+dry run) supports all four company settings: WEEKLY, BIWEEKLY,
+SEMIMONTHLY, MONTHLY, with the company's own pay day. Tapin's schedule
+is set in its Settings by its payroll seat; T1 is no longer a ruling.
+Found gap: stored pay periods (M5) refused SEMIMONTHLY and MONTHLY;
+queued as task T5.
