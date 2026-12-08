@@ -1,7 +1,7 @@
 ---
 name: etyme-daily-cut
 description: The daily build — gather packages that passed every gate into a cut branch, run one full release check on a quiet copy, and produce a preview. ALWAYS use at the end of each build day.
-metadata: { author: etyme, decision: "173, 107, 131" }
+metadata: { author: etyme, layer: "flow", decision: "173, 107, 131" }
 ---
 
 # Daily cut
@@ -16,3 +16,6 @@ metadata: { author: etyme, decision: "173, 107, 131" }
 | 6 | Post the cut line: packages, release check counts, walk verdicts |
 
 A red check stops the cut: route each red to its owner; nothing is swapped in.
+
+## Calls
+`etyme-guardrails` first.

@@ -88,3 +88,6 @@ page was wrong: accounts receivable still read "not started" after it had
 been built and tested. A page describing what is true is wrong within a
 month. A test is wrong for exactly one commit.
 
+## Skills you call
+
+Load `etyme-guardrails` first. Then: etyme-escalation (hands off, never builds). A rule lives in one skill (`etyme-skill-map`); call it by name, never copy it into a brief.

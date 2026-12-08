@@ -1,7 +1,7 @@
 ---
 name: etyme-fable-review
 description: Adversarial review of money or security code by the strongest model — find defects by lens, two skeptics try to refute each, keep only confirmed ones. ALWAYS use before any money, billing, payroll, bank, permission or cross-tenant package is called built.
-metadata: { author: etyme, decision: "187" }
+metadata: { author: etyme, layer: "block", decision: "187" }
 ---
 
 # Fable review
@@ -15,4 +15,4 @@ metadata: { author: etyme, decision: "187" }
 4. Read only. Fixes go back to `etyme-work-package` step 3.
 5. Report: confirmed (by severity), split votes, refuted count.
 
-Run as a workflow with model `fable` on every agent. Never name a model in the repo.
+Run as a workflow with model `fable` on every agent. Calls `etyme-guardrails`.

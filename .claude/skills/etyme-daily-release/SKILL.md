@@ -1,7 +1,7 @@
 ---
 name: etyme-daily-release
 description: Release a green cut to production — only on Pax's word for that cut — by replay through the gates, then health, smoke and read-only verify against production. ALWAYS use for any production deploy.
-metadata: { author: etyme, decision: "131, 107, 172" }
+metadata: { author: etyme, layer: "flow", decision: "131, 107, 172" }
 ---
 
 # Release
@@ -16,4 +16,4 @@ Releases run every day (decision 188, Sharath); there is no weekend window.
 4. `npm run verify -- https://www.etyme.com --commit=<sha>` read only.
 5. Report the release line to Pax; the tester retests the next morning.
 
-Never: load or simulation on production, a secret in chat, writing seats or records.
+Calls `etyme-guardrails`.

@@ -1,7 +1,7 @@
 ---
 name: etyme-escalation
 description: Decide whether a question goes to Sharath, to Pax, to the tester, or is settled by the rules of record, and send it as one card with a recommendation. ALWAYS use when a work package hits a choice it cannot settle from CLAUDE.md and docs/decisions, or when a skill step cannot be done as written.
-metadata: { author: etyme, decision: "94, 108, 123, 131, 187" }
+metadata: { author: etyme, layer: "block", decision: "94, 108, 123, 131, 187" }
 ---
 
 # Escalation
@@ -48,3 +48,6 @@ its one-to-four lines in the same commit, and the parked item resumes.
 - Day 61: when the first paid month starts after the 60 free days.
 - Recording a payment: who may mark an invoice paid; second person.
 - The cap band for a contract billed by the day or the month.
+
+## Calls
+`etyme-guardrails` first.

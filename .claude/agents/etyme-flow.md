@@ -45,3 +45,7 @@ and never seen Etyme, does the right thing on the first try.
 A table per journey: step | today | proposed | steps saved. Then the
 decisions you propose, one line each with your recommendation and the rule
 behind it, for the approval chain to rule. Short lines only.
+
+## Skills you call
+
+Load `etyme-guardrails` first. Then: etyme-escalation (proposes, never closes). A rule lives in one skill (`etyme-skill-map`); call it by name, never copy it into a brief.

@@ -132,3 +132,7 @@ fix it yourself.
 - **Silence about a gap.** Reporting a feature as done when a column
   exists and nothing writes to it. Adding a column is not building a
   feature.
+
+## Skills you call
+
+Load `etyme-guardrails` first. Then: etyme-schema-change (start), etyme-fable-review, etyme-escalation. A rule lives in one skill (`etyme-skill-map`); call it by name, never copy it into a brief.

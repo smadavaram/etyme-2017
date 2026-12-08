@@ -1,7 +1,7 @@
 ---
 name: etyme-schema-change
 description: Make one change to prisma/schema.prisma at a time, through etyme-architect, with a safe migration and data move, never during a release check. ALWAYS use when any work package needs a new column, table, enum value or relation, or changes an existing one.
-metadata: { author: etyme, decision: "CLAUDE.md Several agents at once; 173, 187" }
+metadata: { author: etyme, layer: "block", decision: "CLAUDE.md Several agents at once; 173, 187" }
 ---
 
 # Schema change
@@ -23,14 +23,14 @@ collide there, so changes queue: one at a time, owned by `etyme-architect`.
 | 6 Prove | The package's tests and the invariants that read the schema (domain-ownership, contract tests) pass | Green |
 | 7 Release note | Name the table to read after deploy; one read-only request on it proves the column exists (CLAUDE.md lesson) | Note in the cut line |
 
-## Never
-- A schema change while a release check runs (it voids the check).
-- Removing a column, a table or an enum value without a ruling and a two-step
-  release (stop writing, then remove in a later cut).
-- Money or tenure columns without a Fable review (`etyme-fable-review`).
-- Anything that crosses tenants, or stores a secret, a full bank number or a
-  social security number outside the sealed fields.
+## Rules for this block
+- Not while a release check runs (it voids the check).
+- Removing a column, table or enum value needs a ruling and two cuts (stop
+  writing, then remove).
+- Money or tenure columns: `etyme-fable-review`.
+- Nothing crosses tenants; secrets, full bank numbers and social security
+  numbers stay in sealed fields.
 
-## Escalate (`etyme-escalation`)
-A field whose meaning is a money or legal rule nobody has ruled; two packages
-that need the same column with different meanings.
+## Calls
+`etyme-guardrails`. An unruled meaning, or two packages wanting one column two
+ways: `etyme-escalation`.
