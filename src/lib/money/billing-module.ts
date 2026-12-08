@@ -15,7 +15,7 @@
  *               over 2% is flagged before close
  */
 
-import { PRICING, CLIENT_FEE, bpOf, clientMonthFee, PACKAGES, type PackageKey } from './pricing-flow'
+import { PRICING, CLIENT_FEE, bpOf, PACKAGES, type PackageKey } from './pricing-flow'
 
 const DAY_MS = 86_400_000
 const isCents = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0
@@ -76,24 +76,28 @@ export interface InvoiceLineDraft { kind: LineKind; description: string; quantit
  */
 export function monthInvoiceLines(i: {
   seats?: { seatDays: number; days: number; amountCents: number } | null
-  clientContractorsBilledCents?: readonly number[] | null
-  /** Each contractor's recorded hourly bill rate in cents, same order: it chooses the cap band. */
-  clientContractorRatesCents?: readonly number[] | null
+  /**
+   * The client's fee for the cycle, worked out by clientCycleFee in tenant-fee
+   * (decision 189: settled payments, day 61, the cap and the minimum). Never
+   * worked out here a second way.
+   */
+  clientFee?: { totalCents: number; activeOnChargedDays: number } | null
   flow?: readonly { side: 'BUYER' | 'SELLER'; rateBp: number; basisCents: number }[]
   packages?: readonly PackageKey[]
   services?: readonly { description: string; hours: number; ratePerHourCents: number }[]
   royalties?: readonly { description: string; amountCents: number }[]
 }): { ok: true; lines: InvoiceLineDraft[]; subtotalCents: number; taxCents: 0; taxNote: string; totalCents: number } | { ok: false; says: string } {
   const lines: InvoiceLineDraft[] = []
-  const onClientFee = Array.isArray(i.clientContractorsBilledCents)
+  const onClientFee = i.clientFee != null
   if (i.seats && i.seats.amountCents > 0) {
     lines.push({ kind: 'SEATS', description: `Team seats, ${i.seats.seatDays} seat-days of ${i.seats.days}`, quantity: i.seats.seatDays, unitCents: PRICING.seatCentsPerMonth, amountCents: i.seats.amountCents })
   }
   if (onClientFee) {
-    const fee = clientMonthFee({ contractors: i.clientContractorsBilledCents!, rates: i.clientContractorRatesCents ?? [] })
-    if (!fee.ok) return fee
+    const fee = i.clientFee!
+    if (!isCents(fee.totalCents)) return { ok: false, says: 'The client fee is whole cents, never negative.' }
     if (fee.totalCents > 0) {
-      lines.push({ kind: 'CLIENT_FEE', description: `Client fee, ${fee.active} active contractor${fee.active === 1 ? '' : 's'} (buyer flow fee, capped by bill rate, $199 minimum)`, quantity: fee.active, unitCents: 0, amountCents: fee.totalCents })
+      const n = fee.activeOnChargedDays
+      lines.push({ kind: 'CLIENT_FEE', description: `Client fee, ${n} active contractor${n === 1 ? '' : 's'} (1% of settled payments, capped by bill rate, $199 minimum)`, quantity: n, unitCents: 0, amountCents: fee.totalCents })
     }
   }
   for (const f of i.flow ?? []) {

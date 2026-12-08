@@ -179,29 +179,10 @@ export async function chargeSeatMonth(i: { companyId: string; monthStart: Date; 
   return { ok: true as const, charge }
 }
 
-/**
- * The flow fee on one settled payment (decision 175): one charge to the
- * buyer, one to the seller, at the split for whose flow it is. Owned
- * or originated alike (Sharath, 2026-12-08): 1% client / 2% supplier. Consolidated monthly
- * invoicing on Net terms is not wired yet (it waits on the payment rails).
- */
-export async function chargeFlow(
-  i: {
-    settlementKey: string; buyerCompanyId: string; sellerCompanyId: string; settledCents: number; currency: string; origin?: FlowOrigin; personId?: string | null
-    /** Sharath, 2026-12-07: a client on the client fee has its buyer share inside the fee's all-in cap, never charged on top. */
-    buyerOnClientFee?: boolean
-  },
-  deps: BillingDeps = {},
-) {
-  const f = flowCharges({ settledCents: i.settledCents, currency: i.currency, origin: i.origin })
-  if (!f.ok) return f
-  const base = { currency: f.currency, basisCents: i.settledCents, createdByPersonId: i.personId ?? null }
-  const buyer = i.buyerOnClientFee
-    ? null
-    : await recordCharge({ ...base, tenantCompanyId: i.buyerCompanyId, kind: 'FLOW_BUYER', amountCents: f.buyerCents, rateBp: f.buyerBp, sourceKey: `flow:${i.settlementKey}:buyer` }, deps)
-  const seller = await recordCharge({ ...base, tenantCompanyId: i.sellerCompanyId, kind: 'FLOW_SELLER', amountCents: f.sellerCents, rateBp: f.sellerBp, sourceKey: `flow:${i.settlementKey}:seller` }, deps)
-  return { ok: true as const, origin: f.origin, buyer, seller }
-}
+// The flow fee is not charged per payment. Decision 189 bills it once a
+// cycle from settled payments (clientCycleFee and supplierCycleFee in
+// tenant-fee), with the cap, the minimum, day 61 and rule 8. The per-payment
+// chargeFlow was removed so the two can never both be wired.
 
 /** A person sets whose flow a sell line is (decision 175), with a reason; every change is ledgered. */
 export async function setFlowOrigin(i: { sellContractId: string; to: FlowOrigin; byPersonId: string; reason: string }, deps: BillingDeps = {}) {
@@ -234,25 +215,39 @@ export async function recordPaid(
 ): Promise<{ ok: true; chargeId: string; already: boolean } | { ok: false; says: string }> {
   const db = deps.db ?? defaultDb
   const now = deps.now ?? new Date()
-  if (await db.paymentWebhookEvent.findUnique({ where: { id: r.eventId } })) {
-    return { ok: true, chargeId: r.chargeId ?? '', already: true }
-  }
+  const seen = await db.paymentWebhookEvent.findUnique({ where: { id: r.eventId } })
+  // Only an event that finished is a repeat; one stopped halfway is worked again.
+  if (seen?.processedAt) return { ok: true, chargeId: seen.chargeId ?? r.chargeId ?? '', already: true }
   const charge = r.chargeId
     ? await db.billingCharge.findUnique({ where: { id: r.chargeId } })
     : r.linkId ? await db.billingCharge.findFirst({ where: { linkId: r.linkId } }) : null
-  await db.paymentWebhookEvent.create({ data: { id: r.eventId, type: r.type, chargeId: charge?.id ?? null } })
-  if (!charge) return { ok: false, says: 'No charge matches this payment.' }
-  if (chargeIsSettledOrClosed(charge.status)) return { ok: true, chargeId: charge.id, already: true }
-  await db.billingCharge.update({ where: { id: charge.id }, data: { status: 'PAID', paidAt: now, receiptRef: r.reference } })
-  if (charge.kind === 'CREDIT_PACK') {
-    const pkg = packageByCents(charge.amountCents)
-    await db.creditLedgerEntry.create({
-      data: {
-        tenantCompanyId: charge.tenantCompanyId, kind: pkg ? 'PACKAGE' : 'PURCHASE', cents: charge.amountCents,
-        credits: pkg ? PACKAGES[pkg].credits : null, packageKey: pkg, chargeId: charge.id, sourceKey: `purchase:${charge.id}`,
-      },
-    })
+  const keep = (processedAt: Date | null) => db.paymentWebhookEvent.upsert({
+    where: { id: r.eventId }, create: { id: r.eventId, type: r.type, chargeId: charge?.id ?? null, processedAt }, update: { chargeId: charge?.id ?? null, processedAt },
+  })
+  if (!charge) { await keep(null); return { ok: false, says: 'No charge matches this payment.' } }
+  if (charge.status === 'PAID') { await keep(now); return { ok: true, chargeId: charge.id, already: true } }
+  if (chargeIsSettledOrClosed(charge.status)) {
+    // Money arrived on a charge that was voided or reversed. It is never swallowed: the webhook is refused and the event stays open.
+    await keep(null)
+    // No event type for this exists yet (lib/events is conversation's); the refusal and the open event are the record.
+    console.error(`billing: payment event ${r.eventId} arrived on ${charge.status} charge ${charge.id}`)
+    return { ok: false, says: 'A payment arrived on a charge that was voided or reversed. Etyme staff check it before anything is recorded.' }
   }
+  await db.$transaction(async (tx) => {
+    await tx.billingCharge.update({ where: { id: charge.id }, data: { status: 'PAID', paidAt: now, receiptRef: r.reference } })
+    if (charge.kind === 'CREDIT_PACK') {
+      const pkg = packageByCents(charge.amountCents)
+      await tx.creditLedgerEntry.create({
+        data: {
+          tenantCompanyId: charge.tenantCompanyId, kind: pkg ? 'PACKAGE' : 'PURCHASE', cents: charge.amountCents,
+          credits: pkg ? PACKAGES[pkg].credits : null, packageKey: pkg, chargeId: charge.id, sourceKey: `purchase:${charge.id}`,
+        },
+      })
+    }
+    await tx.paymentWebhookEvent.upsert({
+      where: { id: r.eventId }, create: { id: r.eventId, type: r.type, chargeId: charge.id, processedAt: now }, update: { chargeId: charge.id, processedAt: now },
+    })
+  })
   if (charge.kind === 'SEATS' && charge.periodStart && charge.periodEnd) {
     await markSubscriptionPaid({
       tenantCompanyId: charge.tenantCompanyId, periodStart: charge.periodStart, periodEnd: charge.periodEnd,

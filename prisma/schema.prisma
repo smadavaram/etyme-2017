@@ -13405,6 +13405,8 @@ model EtymeCreditNote {
   byPersonId  String
   /// The fee charge this credit note reverses, where it reverses one.
   chargeId    String?
+  /// Once per cause (a refund's id, a staff correction's key): a repeat returns the note already issued.
+  sourceKey   String?  @unique
   issuedAt    DateTime @default(now())
 
   @@index([invoiceId])

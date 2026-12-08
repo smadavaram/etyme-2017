@@ -2966,10 +2966,10 @@ export const MATRIX: L1[] = [
             'Rule 6: the payer never records its own payment as paid; a reported payment reads "reported" until the rail matches it or staff confirm it against bank proof; whoever recorded a payment cannot approve its refund',
             'Rule 7: the contract\u2019s stated hours set the band where present; otherwise a day rate is divided by 8 and a month rate by 173.33, compared unrounded, and a boundary takes the higher band',
             'Rule 8: the flow fee applies only when client and supplier are both on the record and the invoice is issued and its payment matched in Etyme; flow invoiced and collected outside carries no flow fee, only seats',
-            'PARTIAL 2026-12-08, etyme-architect: the schema (payment status defaulting to reported, settled-via, unique reversal, absorb ledger with a sequence, refunds naming an Etyme invoice or a client payment once each, payment-report history) and the closed-status guards. NOT BUILT: the fee arithmetic of rules 1, 2, 3, 5 and 7, the absorb setting screen, staff confirmation and refund routes, the webhook writing processedAt, and the statement line',
+            'PARTIAL 2026-12-08, etyme-architect: the schema (payment status defaulting to reported, settled-via, unique reversal, absorb ledger with a sequence, refunds naming an Etyme invoice or a client payment once each, payment-report history) and the closed-status guards. Fee arithmetic of all 8 rules built as pure functions in tenant-fee.ts (etyme-money, 2026-12-08); four cases refused until ruled. NOT BUILT: the database writer of the monthly fee, the absorb setting screen, staff confirmation and refund routes, the webhook writing processedAt, and the statement line',
           ],
-          implementedBy: ['prisma/schema.prisma', 'src/lib/seed-rebuild.ts', 'src/lib/money/billing-status.ts', 'src/lib/money/billing-db.ts', 'src/lib/money/etyme-books-db.ts'],
-          testedBy: ['__tests__/unit/billing-status.test.ts', '__tests__/invariants/seed-rebuild.test.ts'] },
+          implementedBy: ['prisma/schema.prisma', 'src/lib/seed-rebuild.ts', 'src/lib/money/billing-status.ts', 'src/lib/money/billing-db.ts', 'src/lib/money/etyme-books-db.ts', 'src/lib/money/tenant-fee.ts'],
+          testedBy: ['__tests__/unit/billing-status.test.ts', '__tests__/invariants/seed-rebuild.test.ts', '__tests__/unit/tenant-fee.test.ts', '__integration__/tenant-fee-scenarios.test.ts'] },
       ]},
       { code: 'L2.4.2', name: 'Accounts receivable', domain: 'MONEY', processes: [
         { code: 'L3.4.2.1', name: 'AR aging and dunning', owner: 'AR clerk', status: B,

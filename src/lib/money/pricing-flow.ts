@@ -16,12 +16,19 @@
  * Kept free of imports so a public page and a browser screen may read it.
  */
 
+/**
+ * Whose flow a line is. Kept as a recorded fact on the sell line and its
+ * ledger; since 2026-12-08 it changes no rate (decision 189, rule 1).
+ */
 export type FlowOrigin = 'OWNED' | 'ORIGINATED'
 
 export const PRICING = {
   seatCentsPerMonth: 1900,
   freeDays: 60,
   /** Sharath, 2026-12-08 (amends 175): the client pays 1% (inside its capped client fee), the supplier a flat 2%, whoever brought the work. */
+  flowBuyerBp: 100,
+  flowSellerBp: 200,
+  /** Read by the founder workbook (etyme-supply's file) only; both keys carry the one flat split. Nothing in Money reads it. */
   flowBp: { OWNED: { buyer: 100, seller: 200 }, ORIGINATED: { buyer: 100, seller: 200 } } as Record<FlowOrigin, { buyer: number; seller: number }>,
   /** The small top-up path, kept behind a switch that is off: packages are the sold unit (decision 175). */
   creditMinimumCents: 2000,
@@ -93,19 +100,16 @@ export function bpOf(cents: number, bp: number): number {
 
 /**
  * The flow fee on one settled payment, in the payment's own currency
- * (decision 175, amended 2026-12-08): 1% to the client, 2% to the supplier,
- * owned or originated alike. Each side rounds half up to the cent on its own. A
- * line with no origin recorded is OWNED, the default.
+ * (decision 189, rule 1): 1% to the client, 2% to the supplier, one flat
+ * split whoever brought the work. Each side rounds half up to the cent on its own.
  */
-export function flowCharges(i: { settledCents: number; currency: string; origin?: FlowOrigin }):
-  { ok: false; says: string } | { ok: true; currency: string; origin: FlowOrigin; buyerBp: number; sellerBp: number; buyerCents: number; sellerCents: number } {
+export function flowCharges(i: { settledCents: number; currency: string }):
+  { ok: false; says: string } | { ok: true; currency: string; buyerBp: number; sellerBp: number; buyerCents: number; sellerCents: number } {
   if (!isCents(i.settledCents) || i.settledCents === 0) return { ok: false, says: 'A flow charge is taken on a settled payment above zero, in whole cents.' }
   const currency = (i.currency ?? '').trim().toUpperCase()
   if (!/^[A-Z]{3}$/.test(currency)) return { ok: false, says: 'Say the payment’s currency as its three-letter code.' }
-  const origin: FlowOrigin = i.origin ?? 'OWNED'
-  const split = PRICING.flowBp[origin]
-  if (!split) return { ok: false, says: 'A flow is either the firm’s own or one Etyme originated.' }
-  return { ok: true, currency, origin, buyerBp: split.buyer, sellerBp: split.seller, buyerCents: bpOf(i.settledCents, split.buyer), sellerCents: bpOf(i.settledCents, split.seller) }
+  const b = PRICING.flowBuyerBp, s = PRICING.flowSellerBp
+  return { ok: true, currency, buyerBp: b, sellerBp: s, buyerCents: bpOf(i.settledCents, b), sellerCents: bpOf(i.settledCents, s) }
 }
 
 // ── The client fee (Sharath, 2026-12-07, decision 175; option (b) chosen 2026-12-07) ──
@@ -142,9 +146,9 @@ export function clientFeeCapCents(rateCentsPerHour: number): number {
 }
 
 /** One contractor's share of the client fee, or 0 when it billed nothing: the buyer flow share, capped by its rate band. */
-export function contractorFeeCents(billedCents: number, rateCentsPerHour: number, origin: FlowOrigin = 'OWNED'): number {
+export function contractorFeeCents(billedCents: number, rateCentsPerHour: number): number {
   if (!isCents(billedCents) || billedCents === 0) return 0
-  return Math.min(clientFeeCapCents(rateCentsPerHour), bpOf(billedCents, PRICING.flowBp[origin].buyer))
+  return Math.min(clientFeeCapCents(rateCentsPerHour), bpOf(billedCents, PRICING.flowBuyerBp))
 }
 
 /**
@@ -154,13 +158,13 @@ export function contractorFeeCents(billedCents: number, rateCentsPerHour: number
  * month is refused rather than guessed. Nothing is owed by a client with no
  * active contractor; one with any pays at least the minimum.
  */
-export function clientMonthFee(i: { contractors: readonly number[]; rates: readonly number[]; origins?: readonly FlowOrigin[] }):
+export function clientMonthFee(i: { contractors: readonly number[]; rates: readonly number[] }):
   { ok: false; says: string } | { ok: true; active: number; perContractorCents: number[]; subtotalCents: number; totalCents: number; includes: readonly ['FLOW_BUYER'] } {
   if (!i.contractors.every(isCents)) return { ok: false, says: 'A contractor’s billed amount is whole cents, never negative.' }
   if (!Array.isArray(i.rates) || i.rates.length !== i.contractors.length || !i.rates.every(isCents)) {
     return { ok: false, says: 'Each contractor needs the hourly bill rate on its contract, in whole cents, to choose its cap.' }
   }
-  const perContractorCents = i.contractors.map((c, n) => contractorFeeCents(c, i.rates[n], i.origins?.[n] ?? 'OWNED'))
+  const perContractorCents = i.contractors.map((c, n) => contractorFeeCents(c, i.rates[n]))
   const active = perContractorCents.filter((c) => c > 0).length
   const subtotalCents = perContractorCents.reduce((n, c) => n + c, 0)
   const totalCents = active === 0 ? 0 : Math.max(CLIENT_FEE.minimumCents, subtotalCents)

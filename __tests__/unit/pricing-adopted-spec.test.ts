@@ -21,31 +21,26 @@ describe('seats (decision 175)', () => {
 })
 
 describe('the flow split (Sharath, 2026-12-08: client 1%, supplier a flat 2%)', () => {
-  it('owned flow is 1% to the client and 2% to the supplier, to the cent', () => {
+  it('a settled payment is 1% to the client and 2% to the supplier, to the cent', () => {
     // Example: $10,000.00 settled: $100.00 client (inside its capped client fee), $200.00 supplier.
-    expect(flowCharges({ settledCents: 1_000_000, currency: 'USD', origin: 'OWNED' })).toEqual({ ok: true, currency: 'USD', origin: 'OWNED', buyerBp: 100, sellerBp: 200, buyerCents: 10000, sellerCents: 20000 })
+    expect(flowCharges({ settledCents: 1_000_000, currency: 'USD' })).toEqual({ ok: true, currency: 'USD', buyerBp: 100, sellerBp: 200, buyerCents: 10000, sellerCents: 20000 })
   })
 
-  it('flow Etyme brought in is charged the same: 1% client, 2% supplier', () => {
-    expect(flowCharges({ settledCents: 1_000_000, currency: 'USD', origin: 'ORIGINATED' })).toEqual({ ok: true, currency: 'USD', origin: 'ORIGINATED', buyerBp: 100, sellerBp: 200, buyerCents: 10000, sellerCents: 20000 })
-  })
-
-  it('a line with no origin recorded is the firm’s own flow', () => {
-    expect(flowCharges({ settledCents: 1_000_000, currency: 'USD' })).toMatchObject({ origin: 'OWNED', buyerCents: 10000, sellerCents: 20000 })
+  it('whoever brought the work is no longer an input to the fee (decision 189)', () => {
+    // @ts-expect-error origin was removed from the flow fee on 2026-12-08
+    expect(flowCharges({ settledCents: 1_000_000, currency: 'USD', origin: 'ORIGINATED' })).not.toHaveProperty('origin')
   })
 
   it('each side rounds half up to the cent on its own', () => {
     // Example: $1,234.56: 1% = $12.3456 → $12.35; 2% = $24.6912 → $24.69.
-    expect(flowCharges({ settledCents: 123456, currency: 'USD', origin: 'OWNED' })).toMatchObject({ buyerCents: 1235, sellerCents: 2469 })
+    expect(flowCharges({ settledCents: 123456, currency: 'USD' })).toMatchObject({ buyerCents: 1235, sellerCents: 2469 })
     // Example: $0.50: 1% is half a cent, rounded up to $0.01; 2% is exactly $0.01.
-    expect(flowCharges({ settledCents: 50, currency: 'USD', origin: 'OWNED' })).toMatchObject({ buyerCents: 1, sellerCents: 1 })
+    expect(flowCharges({ settledCents: 50, currency: 'USD' })).toMatchObject({ buyerCents: 1, sellerCents: 1 })
   })
 
-  it('the total fee is 3% whichever way the flow came', () => {
-    for (const origin of ['OWNED', 'ORIGINATED'] as const) {
-      const f = flowCharges({ settledCents: 2_500_000, currency: 'USD', origin })
-      expect(f.ok && f.buyerCents + f.sellerCents).toBe(75000)
-    }
+  it('the total fee is 3%', () => {
+    const f = flowCharges({ settledCents: 2_500_000, currency: 'USD' })
+    expect(f.ok && f.buyerCents + f.sellerCents).toBe(75000)
   })
 })
 
@@ -186,7 +181,7 @@ describe('one partner program (Sharath, 2026-12-06; decision 176 as amended)', (
 
 describe('the client fee: 1% of each contractor’s bill, capped by its bill rate (Sharath, 2026-12-07 and 2026-12-08)', () => {
   const h = (rateCents: number, hours = 160) => rateCents * hours
-  const fee = (rate: number, origin?: 'OWNED' | 'ORIGINATED') => contractorFeeCents(h(rate), rate, origin)
+  const fee = (rate: number) => contractorFeeCents(h(rate), rate)
 
   it('a $75-an-hour contractor is capped at $99.00 (1% of $12,000.00 is $120.00)', () => {
     expect(fee(7500)).toBe(9900)
@@ -217,7 +212,7 @@ describe('the client fee: 1% of each contractor’s bill, capped by its bill rat
   })
 
   it('work Etyme brought in is charged the same 1%: $10 an hour pays $16.00', () => {
-    expect(fee(1000, 'ORIGINATED')).toBe(1600)
+    expect(fee(1000)).toBe(1600)
   })
 
   it('a contractor who billed nothing that month is not active and costs nothing', () => {
