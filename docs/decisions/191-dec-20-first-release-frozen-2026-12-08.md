@@ -41,3 +41,8 @@ WBS: docs/plans/wbs-dec-20-first-release.md
   revisit after Dec 20.
 - Capacity: a $1,000 usage bundle is bought on the account; the build resumes
   without waiting for the weekly reset.
+- B reversed (Sharath, 11:32 MT): PO/SO on contracts (WP 6.5) is IN the
+  Dec 20 release. "We need PO and SO to bill the customer." The PO/SO carries
+  the agreed rates and the bill plan; invoices draw their rates and billing
+  schedule from the PO/SO. (The PO/SO is the order header with its lines, as
+  in the money rules: WorkOrder plus SellContract or BuyContract lines.)
