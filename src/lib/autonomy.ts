@@ -142,6 +142,16 @@ export type Act =
 // ── The things we do that nobody asked for ─────────────
 
 const UNPROMPTED: Record<string, { rung: Rung; basis: Basis; says: string }> = {
+  RAIL_PAYMENT_MATCHED: {
+    rung: 'L5',
+    basis: 'RULE',
+    says: 'The payment service reported a payment that matched the amount and currency owed, so it marked the payment paid. It moved no money.',
+  },
+  RAIL_REPORT_LEFT_OPEN: {
+    rung: 'L0',
+    basis: 'RULE',
+    says: 'The payment service reported a payment that did not match, so it left the payment open and wrote down why. It changed nothing.',
+  },
   DUE_CYCLES_SCAN: {
     rung: 'L0',
     basis: 'RULE',
@@ -526,7 +536,7 @@ const ENFORCEMENT: Record<string, { outcome: Outcome; basis: Basis; says: string
 
 const ATTRIBUTED: Record<string, { basis: Basis }> = {}
 const RULE_ATTRIBUTED = [
-  'ACCESS_GRANTED', 'ACCESS_REINSTATED', 'ACCESS_REVOKED', 'PAY_PERIODS_WRITTEN',
+  'ACCESS_GRANTED', 'ACCESS_REINSTATED', 'ACCESS_REVOKED', 'PAY_PERIODS_WRITTEN', 'INVOICE_VOIDED',
   'ACCESS_SUSPENDED', 'ADDRESS_CHANGED', 'AGREEMENT_AMENDED',
   'AGREEMENT_ENDED', 'AGREEMENT_SIGNED', 'ALUMNI_ASK_BACK',
   'API_KEY_ISSUED', 'API_KEY_REVOKED', 'APPROVAL_RULE_CREATED',

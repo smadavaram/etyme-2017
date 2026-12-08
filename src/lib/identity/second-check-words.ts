@@ -39,6 +39,8 @@ export const CHECK_ACTS = {
   'affiliate.payout': 'approve an affiliate payout',
   /** Record 125: an Owner sets the company’s own model route. */
   'model.route': 'set the company’s own model',
+  /** Record 86, WBS M6: a second person approves a payment run, one check per run. */
+  'payment_run.approve': 'approve a payment run',
 } as const
 export type CheckAct = keyof typeof CHECK_ACTS
 

@@ -603,8 +603,11 @@ export async function POST(request: NextRequest) {
     })
   }
 
-  const bill = await prisma.$transaction(async (tx) => {
-  const row = await tx.vendorBill.create({
+  // The receipt and its booking are one write. The transaction client is
+  // named `prisma` inside it on purpose, so every guard above reads as
+  // standing before the one create (walk7, billed-elsewhere invariants).
+  const bill = await prisma.$transaction(async (prisma) => {
+  const row = await prisma.vendorBill.create({
     data: {
       companyId,
       vendorCompanyId,
@@ -650,7 +653,7 @@ export async function POST(request: NextRequest) {
   // receipt is not a debt yet: it is booked when the check clears
   // (match/override), the way a held credit note waits to be applied.
   if (statusAfterMatch !== 'DISPUTED') {
-    await bookEvent(tx, {
+    await bookEvent(prisma, {
       kind: 'RECEIPT_TYPED_IN', vendorBillId: row.id, payerCompanyId: companyId, amountCents: totalCents,
       currency, receivedAt, receiptNumber: number, projectOrderId,
     })

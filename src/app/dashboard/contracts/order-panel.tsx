@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Field, FormMessage, Input, Select, SubmitButton, Textarea } from '@/components/ui/form'
 import { IconAction } from '@/components/ui/icon-action'
 import { ORDER_FORM_FIELDS } from './order-form'
+import { RHYTHM_CHOICES } from '@/lib/money/order-terms'
 
 /**
  * The order on one line, on the contract screen (decision 191): the sales
@@ -19,9 +20,8 @@ interface Read {
   says?: string
 }
 
-const RHYTHMS: [string, string][] = [
-  ['', 'As agreed'], ['WEEKLY', 'Weekly'], ['BIWEEKLY', 'Every other week'], ['SEMIMONTHLY', 'Twice a month'], ['MONTHLY', 'Monthly'],
-]
+// The rhythms the one terms door reads (termsFor), so the screen never saves one it would refuse.
+const RHYTHMS: (readonly [string, string])[] = [['', 'As agreed'], ...RHYTHM_CHOICES]
 
 export function OrderPanel({ contractId, side }: { contractId: string; side: 'sell' | 'buy' }) {
   const [read, setRead] = useState<Read | null>(null)
@@ -103,7 +103,7 @@ export function OrderPanel({ contractId, side }: { contractId: string; side: 'se
               <Field label="Authorized amount" error={err('amount')}>
                 <Input type="number" min="1" step="0.01" value={values.amount ?? ''} onChange={set('amount')} required />
               </Field>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <Field label="Starts" error={err('startDate')}>
                   <Input type="date" value={values.startDate ?? ''} onChange={set('startDate')} />
                 </Field>
@@ -111,7 +111,7 @@ export function OrderPanel({ contractId, side }: { contractId: string; side: 'se
                   <Input type="date" value={values.endDate ?? ''} onChange={set('endDate')} />
                 </Field>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <Field label={side === 'sell' ? 'Bill every' : 'Pay every'} error={err('billFrequency')}>
                   <Select value={values.billFrequency ?? ''} onChange={set('billFrequency')}>
                     {RHYTHMS.map(([v, w]) => <option key={v} value={v}>{w}</option>)}

@@ -5,7 +5,7 @@ import { POST as approve } from '@/app/api/timesheets/[id]/approve/route'
 import { POST as recordBill, GET as exceptions, PATCH as payBill } from '@/app/api/ap/bills/route'
 import { GET as runPreview, PATCH as runAct } from '@/app/api/ap/payment-runs/route'
 import { POST as cancelReceipt } from '@/app/api/ap/bills/[id]/cancel/route'
-import { POST as waive, DELETE as unwaive } from '@/app/api/ap/bills/[id]/match/override/route'
+import { POST as waive, DELETE as unwaive, PATCH as agree } from '@/app/api/ap/bills/[id]/match/override/route'
 import { GET as unappliedCash } from '@/app/api/ar/payments/route'
 import { POST as generate } from '@/app/api/invoices/generate/route'
 import { POST as sendBill } from '@/app/api/invoices/[id]/submit/route'
@@ -376,7 +376,22 @@ describe('a typed-in receipt is matched line by line, its differences waived wit
     return json(await waive(req('POST', `/api/ap/bills/${id}/match/override`, { code, reason }), params(id)))
   }
 
+  // A second person at Computer Systems, in the same paying role as the
+  // seeded seat, to agree to an over-bill exception (M4). Made here, never in the seed.
+  const CS_SECOND = 'second-payables@computer-systems-walk.invalid'
+  const second = async (number: string, code = 'QUANTITY') => {
+    const id = await idOf(number)
+    return json(await agree(req('PATCH', `/api/ap/bills/${id}/match/override`, { code }), params(id)))
+  }
+
   beforeAll(async () => {
+    const csSeat = await prisma.context.findFirstOrThrow({
+      where: { companyId: s.cs, person: { primaryEmail: CS } },
+    })
+    const who = await prisma.person.create({ data: { name: 'Ines Okafor', primaryEmail: CS_SECOND } })
+    await prisma.context.create({
+      data: { personId: who.id, companyId: s.cs, roleId: csSeat.roleId, type: 'EMPLOYEE', grantReason: 'second approver walk' },
+    })
     const last = await prisma.timesheet.findUniqueOrThrow({ where: { id: s.week } })
     const helena = await prisma.person.findFirstOrThrow({ where: { name: 'Helena Marsh' } })
     const plus = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000)
@@ -505,7 +520,7 @@ describe('a typed-in receipt is matched line by line, its differences waived wit
     expect(r.body.error.checks.find((c: any) => c.code === 'HEADER_TOTAL').outcome).toBe('FAIL')
   })
 
-  it('a difference the paying team waives with a reason is paid, and the waiver dies if the total changes', async () => {
+  it('a difference the paying team waives with a reason is paid only once a second payables person agrees, never the person who recorded it, and the waiver dies if the total changes', async () => {
     const id = await idOf('CE-HM-L1')
     as(CS)
     const refused = await pay(id)
@@ -523,7 +538,17 @@ describe('a typed-in receipt is matched line by line, its differences waived wit
 
     const w = await waiveAs(CS, 'CE-HM-L1', 'QUANTITY')
     expect(w.status, JSON.stringify(w.body)).toBe(200)
-    expect(w.body.data.matched).toBe(true)
+    // Billing more than was accepted needs a second, different person (M4).
+    expect(w.body.data.matched).toBe(false)
+    expect(w.body.data.message).toMatch(/counts once a second person, not [^,]+, agrees to it\./)
+    as(CS)
+    const self = await second('CE-HM-L1')
+    expect(self.status, 'the person who recorded the exception cannot be its second approver').toBe(403)
+    expect(self.body.error.message).toMatch(/a second person must agree/)
+    as(CS_SECOND)
+    const agreed = await second('CE-HM-L1')
+    expect(agreed.status, JSON.stringify(agreed.body)).toBe(200)
+    expect(agreed.body.data.matched).toBe(true)
     const row = await prisma.vendorBillMatchOverride.findUniqueOrThrow({ where: { vendorBillId_code: { vendorBillId: id, code: 'QUANTITY' } } })
     expect(row).toMatchObject({ reason: 'Two hours of handover the client asked for in writing.', totalCentsAtOverride: 42 * s.rate })
     expect((await prisma.vendorBill.findUniqueOrThrow({ where: { id } })).status).toBe('RECEIVED')
@@ -538,6 +563,10 @@ describe('a typed-in receipt is matched line by line, its differences waived wit
     expect((await prisma.vendorBill.findUniqueOrThrow({ where: { id } })).status).toBe('DISPUTED')
     expect((await pay(id)).status).toBe(409)
     expect((await waiveAs(CS, 'CE-HM-L1', 'QUANTITY')).status).toBe(200)
+    // Recorded again, it waits for its second again.
+    expect((await pay(id)).status, 'a re-recorded exception needs its second again').toBe(409)
+    as(CS_SECOND)
+    expect((await second('CE-HM-L1')).body.data.matched).toBe(true)
 
     // The receipt corrected to forty-one hours is a different claim: the
     // exception was for forty-two, so it no longer covers it.

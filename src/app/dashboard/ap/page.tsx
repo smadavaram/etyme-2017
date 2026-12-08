@@ -1158,7 +1158,7 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
                   {r.status === 'APPROVED' && !r.held && <DownloadRunFile runId={r.id} disabled={busy} />}
                   {r.status === 'APPROVED' && !r.held && <DownloadReceiptLines runId={r.id} disabled={busy} onOpenReceipts={onOpenReceipts} />}
                   {r.status === 'APPROVED' && !r.held && <ReceiptLineStates runId={r.id} />}
-                  {r.status === 'APPROVED' && !r.held && !data?.payWaits && <AnswerFromYourSystem runId={r.id} onDone={() => void load()} />}
+                  {r.status === 'APPROVED' && !data?.payWaits && !r.held && <AnswerFromYourSystem runId={r.id} onDone={() => void load()} />}
                   {/* No Mark it paid or confirmation where the company still waits
                       for a verified Owner: the page's own line says why, with its link. */}
                   {r.status === 'APPROVED' && !r.held && !data?.payWaits && (

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import {
-  CLEANUP_PHRASE, SEED_CV_TEXT, SEED_CREDIT_NOTE, SEED_MATCH_OVERRIDE, SEED_VISA_FILED_NOTE, SEED_VISA_FILES,
+  CLEANUP_PHRASE, PRODUCT_LEDGER_SOURCES, SEED_CV_TEXT, SEED_CREDIT_NOTE, SEED_MATCH_OVERRIDE, SEED_VISA_FILED_NOTE, SEED_VISA_FILES,
 } from '@/lib/seed-cleanup'
 
 /**
@@ -20,13 +20,19 @@ const SRC = files(join(__dirname, '../../src'))
 const read = (rel: string) => readFileSync(join(__dirname, '../../src', rel), 'utf8')
 
 describe('what the cleanup deletes by', () => {
-  it("no code outside the seed writes a journal entry, a journal line or a ledger account, which is what makes a seed's entry in a real firm's books recognizable", () => {
+  it("only the seed and the money-event ledger write journal entries, journal lines or ledger accounts, so the cleanup's key can tell the two apart", () => {
     const writes = /\b(journalEntry|journalLine|ledgerAccount)\.(create|createMany|createManyAndReturn|upsert)\b/
     const writers = SRC.filter((f) => writes.test(readFileSync(f, 'utf8'))).map((f) => f.split('/src/')[1])
-    // If a product route starts writing the books, a real firm's entry is
-    // no longer the seed's by where it sits, and lib/seed-cleanup's
-    // journal marker has to be rethought before it is run again.
-    expect(writers).toEqual(['lib/seed-order-to-cash.ts'])
+    // A third writer means lib/seed-cleanup's key has to be rethought
+    // before the cleanup is run again.
+    expect(writers.sort()).toEqual(['lib/money/ledger-events.ts', 'lib/seed-order-to-cash.ts'])
+  })
+
+  it('every source the money-event ledger books under is refused by the cleanup, so a real booking is never taken as the seed\'s', () => {
+    const events = read('lib/money/ledger-events.ts')
+    const booked = new Set([...events.matchAll(/source:\s*'([A-Z_]+)'/g)].map((m) => m[1]))
+    for (const s of ['PAYMENT', 'PAYMENT_RUN', 'CREDIT_NOTE', 'VENDOR_BILL']) expect(booked.has(s) || events.includes(`'${s}'`)).toBe(true)
+    for (const s of booked) expect(PRODUCT_LEDGER_SOURCES.has(s)).toBe(true)
   })
 
   it("the seed's CV is matched whole, and a real CV using the same phrase is not", () => {

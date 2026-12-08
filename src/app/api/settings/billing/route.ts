@@ -1,3 +1,4 @@
+import { reportingErrors } from '@/lib/alerts'
 import { payLinkShown } from '@/lib/money/billing-status'
 import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext } from '@/lib/api-context'
@@ -20,7 +21,7 @@ import { mayReadFirmBilling, TAX_NOT_CALCULATED, REFUND_RULE } from '@/lib/money
 const READ = 'TENANT_BILLING_READ' as string as AccessAction
 const NO_STORE = { 'Cache-Control': 'no-store' }
 
-export async function GET(request: NextRequest) {
+export const GET = reportingErrors('settings/billing GET', async (request: NextRequest) => {
   const { caller, error } = await getCallerContext(request)
   if (error) return error
   const companyId = caller.company?.id ?? null
@@ -49,4 +50,4 @@ export async function GET(request: NextRequest) {
   const credited = (i: number) => rows[i].creditNotes.reduce((t, c) => t + c.amountCents, 0) > 0
   const invoices = rows.map((r, i) => ({ ...r, payLinkUrl: payLinkShown(r.status) && r.chargeId && !credited(i) ? linkOf.get(r.chargeId) ?? null : null }))
   return NextResponse.json({ data: { billing, invoices, statements, mayBuy: role?.name === 'Owner', taxNote: TAX_NOT_CALCULATED, refundRule: REFUND_RULE } }, { headers: NO_STORE })
-}
+})

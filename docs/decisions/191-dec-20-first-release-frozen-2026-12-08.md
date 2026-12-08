@@ -51,3 +51,11 @@ WBS: docs/plans/wbs-dec-20-first-release.md
   side, vendor payments from the buy side. Read with 188: the SO on the sell
   contract holds the customer's rates and bill plan; our PO on the buy
   contract holds the vendor's rates and pay terms; neither side reads the other.
+
+## Ruling: when a pay stub is fixed (Sharath, 2026-12-08)
+
+Asked: a replaced pay file rewrote an issued stub, while the pay-stub
+invariant says a stub never changes. Answer: **a stub is written only
+when the pay is released.** Before release a replaced pay file changes
+only the draft; she never sees a stub that later changes. Once written,
+a stub is never updated, upserted or deleted.

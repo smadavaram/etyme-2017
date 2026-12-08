@@ -1,3 +1,4 @@
+import { reportingErrors } from '@/lib/alerts'
 import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext, refusalFor } from '@/lib/api-context'
 import { hasPermission } from '@/lib/permissions'
@@ -15,7 +16,7 @@ import { finalPayDeadline, type Separation } from '@/lib/money/final-pay'
  * her work site (lib/money/final-pay). Otherwise the deadline is null and
  * the sentence says why. Nothing here pays or schedules anything.
  */
-export async function GET(request: NextRequest) {
+export const GET = reportingErrors('payroll/final-pay GET', async (request: NextRequest) => {
   const { caller, error } = await getCallerContext(request)
   if (error) return error
   const companyId = caller.company?.id
@@ -91,4 +92,4 @@ export async function GET(request: NextRequest) {
     lastDay, written, workState: usStates[0] ?? null, separation: (sep as Separation | null) ?? null,
   })
   return NextResponse.json({ data: answer })
-}
+})

@@ -360,6 +360,17 @@ const FREQUENCIES: Record<string, Frequency> = {
   MONTHLY: 'MONTHLY',
 }
 
+/**
+ * The billing rhythms this door reads, in the words a screen offers them.
+ * A screen that sets an order's rhythm offers these and nothing else, so it
+ * can never save a value termsFor would refuse to read.
+ */
+const RHYTHM_WORDS: Record<keyof typeof FREQUENCIES, string> = {
+  WEEKLY: 'Weekly', BIWEEKLY: 'Every other week', SEMIMONTHLY: 'Twice a month', MONTHLY: 'Monthly',
+}
+export const RHYTHM_CHOICES: readonly (readonly [Frequency, string])[] =
+  Object.entries(FREQUENCIES).map(([key, f]) => [f, RHYTHM_WORDS[key] ?? key] as const)
+
 const ANCHORS: Record<string, Anchor> = {
   CALENDAR: 'CALENDAR',
   CONTRACT: 'CONTRACT',

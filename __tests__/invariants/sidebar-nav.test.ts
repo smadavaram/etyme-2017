@@ -897,7 +897,9 @@ describe('a menu offers only what this seat can actually open', () => {
     const route = join(API, routeDir, 'route.ts')
     if (!existsSync(route)) return null
     const src = readFileSync(route, 'utf8')
-    const start = src.indexOf('export async function GET')
+    // A handler wrapped in reportingErrors is still the GET handler.
+    const plain = src.indexOf('export async function GET')
+    const start = plain >= 0 ? plain : src.indexOf('export const GET = reportingErrors(')
     if (start < 0) return null
     const after = src.indexOf('export async function', start + 10)
     const body = src.slice(start, after < 0 ? src.length : after)

@@ -7,6 +7,7 @@
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { prisma as defaultDb } from '@/lib/db'
+import { visibleToReader } from './team-lines'
 import { absorbState, nextAbsorbChange, type AbsorbStep } from './absorb-setting'
 
 type Db = PrismaClient
@@ -15,7 +16,7 @@ export interface AbsorbRow { clientCompanyId: string; name: string; onEtyme: boo
 
 /** Every client this supplier bills on a sell contract, with the absorb choice now. */
 export async function absorbClients(supplierCompanyId: string, db: Db = defaultDb): Promise<AbsorbRow[]> {
-  const sells = await db.sellContract.findMany({ where: { companyId: supplierCompanyId }, select: { clientCompanyId: true }, distinct: ['clientCompanyId'] })
+  const sells = await db.sellContract.findMany({ where: visibleToReader({ companyId: supplierCompanyId }, supplierCompanyId), select: { clientCompanyId: true }, distinct: ['clientCompanyId'] })
   const ids = sells.map((s) => s.clientCompanyId).filter((id) => id !== supplierCompanyId)
   if (ids.length === 0) return []
   const [firms, changes] = await Promise.all([
@@ -32,7 +33,7 @@ export async function absorbClients(supplierCompanyId: string, db: Db = defaultD
 /** Append the Owner's change, or refuse it in a sentence. */
 export async function changeAbsorb(i: { supplierCompanyId: string; clientCompanyId: string; byPersonId: string; toAbsorb: unknown; reason: unknown }, db: Db = defaultDb): Promise<AbsorbStep> {
   const [sells, client, entries] = await Promise.all([
-    db.sellContract.count({ where: { companyId: i.supplierCompanyId, clientCompanyId: i.clientCompanyId } }),
+    db.sellContract.count({ where: visibleToReader({ companyId: i.supplierCompanyId, clientCompanyId: i.clientCompanyId }, i.supplierCompanyId) }),
     db.company.findUnique({ where: { id: i.clientCompanyId }, select: { claimedAt: true } }),
     db.clientFeeAbsorbChange.findMany({ where: { supplierCompanyId: i.supplierCompanyId, clientCompanyId: i.clientCompanyId }, select: { seq: true, fromAbsorb: true, toAbsorb: true } }),
   ])

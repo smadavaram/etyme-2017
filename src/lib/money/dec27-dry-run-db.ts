@@ -14,6 +14,7 @@
  */
 
 import { prisma } from '@/lib/db'
+import { termsFor } from '@/lib/money/order-terms'
 import { runPayroll } from '@/lib/money/payroll-run'
 import type { RunDetail } from '@/lib/money/payroll-draft'
 import { DEC27_PERIOD, dryRunReport, refuseUnlessLocal, writesDuring, type DryRunReport, type DryRunTally } from '@/lib/money/dec27-dry-run'
@@ -48,6 +49,9 @@ async function personFor(name: string, local: string) {
   return (await prisma.person.findUnique({ where: { primaryEmail } })) ?? prisma.person.create({ data: { name, primaryEmail } })
 }
 
+/** The dry-run firm's W2 pay rhythm, written on each buy line. */
+const W2_LINE_TERMS = { payFrequency: 'MONTHLY', payAnchor: 'CALENDAR', payStraddle: 'SPLIT' } as const
+
 /** Writes the world afresh: an earlier dry-run firm by the same slug is removed first. */
 export async function buildTapinShapedWorld(): Promise<DryRunWorld> {
   // It deletes and writes companies, so it refuses any database but a local one, whoever calls it.
@@ -56,10 +60,11 @@ export async function buildTapinShapedWorld(): Promise<DryRunWorld> {
   const earlier = await prisma.company.findMany({ where: { slug: { in: [DRY_RUN_SLUG, `${DRY_RUN_SLUG}-client`] } }, select: { id: true } })
   const ids = earlier.map((c) => c.id)
   if (ids.length > 0) {
-    const sells = await prisma.sellContract.findMany({ where: { companyId: { in: ids } }, select: { id: true } })
-    await prisma.workAssertion.deleteMany({ where: { timesheet: { sellContractId: { in: sells.map((x) => x.id) } } } })
-    await prisma.timesheet.deleteMany({ where: { sellContractId: { in: sells.map((x) => x.id) } } })
-    await prisma.contractLink.deleteMany({ where: { sellContractId: { in: sells.map((x) => x.id) } } })
+    // Removed by the dry-run firm's own company id, every line of its own, hidden or not.
+    const own = { sellContract: { companyId: { in: ids } } }
+    await prisma.workAssertion.deleteMany({ where: { timesheet: own } })
+    await prisma.timesheet.deleteMany({ where: own })
+    await prisma.contractLink.deleteMany({ where: own })
     await prisma.sellContract.deleteMany({ where: { companyId: { in: ids } } })
     await prisma.buyContract.deleteMany({ where: { companyId: { in: ids } } })
     await prisma.company.deleteMany({ where: { id: { in: ids } } })
@@ -80,6 +85,12 @@ export async function buildTapinShapedWorld(): Promise<DryRunWorld> {
   await prisma.context.create({ data: { personId: owner.id, companyId: firm.id, type: 'EMPLOYEE', roleId: ownerRole.id } as any })
 
   const start = d('2026-12-01')
+  // A W2 line has no order, so the line's own rhythm is the one the door reads.
+  // Read it back through termsFor before writing, so the world is the one meant.
+  const read = termsFor('BUY', W2_LINE_TERMS)
+  if (read.frequency !== 'MONTHLY' || read.anchor !== 'CALENDAR' || read.straddle !== 'SPLIT') {
+    throw new Error('The dry-run world would be read on a different pay rhythm than the one it means to write.')
+  }
   const buyContractIds: string[] = []
   for (const p of DRY_RUN_PEOPLE) {
     const person = await personFor(p.name, p.key)
@@ -90,7 +101,7 @@ export async function buildTapinShapedWorld(): Promise<DryRunWorld> {
     const buy = await prisma.buyContract.create({
       data: {
         companyId: firm.id, contractType: 'W2', state: 'IN_PROGRESS', startDate: start, payCurrency: 'USD',
-        payFrequency: 'MONTHLY', payAnchor: 'CALENDAR', payStraddle: 'SPLIT',
+        ...W2_LINE_TERMS,
         candidates: { create: { personId: person.id, payRate: p.payRate, startDate: start } },
       } as any,
     })

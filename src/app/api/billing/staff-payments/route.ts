@@ -1,3 +1,4 @@
+import { reportingErrors } from '@/lib/alerts'
 import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext, realPersonId } from '@/lib/api-context'
 import { accessActor, recordAccess, recordRefusal, type AccessAction } from '@/lib/access-log'
@@ -33,16 +34,16 @@ async function staff(request: NextRequest, action: AccessAction) {
   return { caller, by: realPersonId(caller) as string }
 }
 
-export async function GET(request: NextRequest) {
+export const GET = reportingErrors('billing/staff-payments GET', async (request: NextRequest) => {
   const s = await staff(request, READ)
   if ('error' in s && s.error) return s.error
   const { caller, by } = s as Exclude<typeof s, { error: unknown }>
   const data = await readStaffPayments()
   await recordAccess([caller.person.id], { ...accessActor(caller), action: READ, reason: `Read Etyme’s payment queue: ${data.reported.length} reported, ${data.refunds.length} refunds.` })
   return NextResponse.json({ data: { ...data, me: by } }, { headers: { 'Cache-Control': 'no-store' } })
-}
+})
 
-export async function POST(request: NextRequest) {
+export const POST = reportingErrors('billing/staff-payments POST', async (request: NextRequest) => {
   const s = await staff(request, WRITE)
   if ('error' in s && s.error) return s.error
   const { caller, by } = s as Exclude<typeof s, { error: unknown }>
@@ -65,4 +66,4 @@ export async function POST(request: NextRequest) {
   }
   await recordAccess([caller.person.id], { ...accessActor(caller), action: WRITE, reason: `Etyme’s payment queue: ${String(body.act)}.` })
   return NextResponse.json({ data: r })
-}
+})

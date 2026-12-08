@@ -1,3 +1,4 @@
+import { reportingErrors } from '@/lib/alerts'
 import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext, refusalFor } from '@/lib/api-context'
 import { hasPermission } from '@/lib/permissions'
@@ -13,7 +14,7 @@ import { storedPeriods, issuedStubs } from '@/lib/money/stored-pay-periods-db'
  * file, from the same rows, and is fixed once issued. This route only
  * reads. Totals are per currency, never added across currencies.
  */
-export async function GET(request: NextRequest) {
+export const GET = reportingErrors('payroll/stubs GET', async (request: NextRequest) => {
   const { caller, error } = await getCallerContext(request)
   if (error) return error
   const companyId = caller.company?.id
@@ -51,4 +52,4 @@ export async function GET(request: NextRequest) {
       totals,
     },
   })
-}
+})

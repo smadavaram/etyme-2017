@@ -10,6 +10,7 @@ import { mayPinToOrder, mayPinBuyLine } from '@/lib/money/order-first-line'
 import { orderOnEmploymentLineRefusal } from '@/lib/purchase-order'
 import { ORDER_HEADER_SELECT, SELL_LINE_TERMS_SELECT } from '@/lib/money/order-terms'
 import { orderSlotFor, ownSideTerms, lineCopyOfTerms, planBadges, type ContractForOrder } from '@/lib/money/contract-order'
+import { visibleToReader } from '@/lib/money/team-lines'
 import { POST as raiseOrder } from '@/app/api/purchase-orders/route'
 
 /**
@@ -34,10 +35,11 @@ import { POST as raiseOrder } from '@/app/api/purchase-orders/route'
 
 type Ctx = { params: Promise<{ id: string }> }
 
-async function lineFor(id: string, side: 'sell' | 'buy') {
+async function lineFor(id: string, side: 'sell' | 'buy', readerCompanyId: string) {
   if (side === 'sell') {
-    const s = await prisma.sellContract.findUnique({
-      where: { id },
+    // The client filter: a hidden member line of outcome work is read only by the firm that sells it.
+    const s = await prisma.sellContract.findFirst({
+      where: visibleToReader({ id }, readerCompanyId),
       select: {
         id: true, companyId: true, clientCompanyId: true, workOrderId: true, billRate: true, billCurrency: true,
         billFrequency: true, billAnchor: true, billStraddle: true, paymentTerms: true, paymentTermsFrom: true,
@@ -91,7 +93,7 @@ async function open(request: NextRequest, id: string, writing: boolean): Promise
   if (!side) {
     return { refusal: NextResponse.json({ error: { code: 'VALIDATION', message: 'Say which line this is: the sell line or the buy line.', field: 'side' } }, { status: 422 }) }
   }
-  const line = await lineFor(id, side)
+  const line = await lineFor(id, side, desk.companyId)
   if (!line || line.contract.companyId !== desk.companyId) {
     // Written before the refusal is sent (CLAUDE.md, 2026-10-08).
     await recordRefusal([{ companyId: line?.contract.companyId ?? desk.companyId }], {

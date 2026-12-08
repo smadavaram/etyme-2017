@@ -1,3 +1,4 @@
+import { reportingErrors } from '@/lib/alerts'
 import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext, refusalFor } from '@/lib/api-context'
 import { hasPermission } from '@/lib/permissions'
@@ -14,7 +15,7 @@ import { storedPeriods, writePayPeriods } from '@/lib/money/stored-pay-periods-d
  * A period once written keeps its pay day: a holiday added later moves
  * only periods not written yet (the Owner's answer, docs/decisions/92).
  */
-export async function GET(request: NextRequest) {
+export const GET = reportingErrors('payroll/periods GET', async (request: NextRequest) => {
   const { caller, error } = await getCallerContext(request)
   if (error) return error
   const companyId = caller.company?.id
@@ -27,9 +28,9 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     data: rows.map((r) => ({ id: r.id, ...asPeriodOn(r), frequency: r.frequency, fileMadeAt: r.fileGeneratedAt ?? null })),
   })
-}
+})
 
-export async function POST(request: NextRequest) {
+export const POST = reportingErrors('payroll/periods POST', async (request: NextRequest) => {
   const { caller, error } = await getCallerContext(request)
   if (error) return error
   const companyId = caller.company?.id
@@ -50,4 +51,4 @@ export async function POST(request: NextRequest) {
   const r = await writePayPeriods(companyId, through, { personId: caller.person.id, name: caller.person.name })
   if (!r.ok) return NextResponse.json({ error: { code: 'NOT_BY_PERIOD', field: 'through', message: r.message } }, { status: 409 })
   return NextResponse.json({ data: { written: r.written } })
-}
+})
