@@ -42,3 +42,18 @@ open billing questions. Sharath's own rulings of 2026-12-08 follow.
 
 Schema and three guards, commit c00ece351, red on the seed-rebuild invariant;
 the money builder stopped on the questions above.
+
+## Sharath's answers to the open questions, 2026-12-08 ("Yes to all")
+
+1. The $199 minimum counts from the client's 60 free days: after day 60, any
+   month with at least one active consultant carries it.
+2. The per-contractor cap fills across the month's settled payments; a refund
+   frees that room; the fee is invoiced once a month; the minimum applies in a
+   month with no settled payment, under answer 1.
+3. A firm activated on the 31st (or 29th, 30th) is billed on the last day of
+   a shorter month; the first statement is prorated over the days in that cycle.
+4. A day or month rate converted to hourly is compared unrounded against the
+   $30 and $60 lines; a boundary takes the higher band.
+5. The Stripe/ACH rail only matches and records; Etyme never holds money.
+6. Forge adds the delivery-matrix row "Etyme bills its tenants" with the eight
+   points as its tasks.
