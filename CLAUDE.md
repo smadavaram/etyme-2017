@@ -1491,7 +1491,7 @@ no list price.
 terms):** seats $19; a client pays 1% of each active contractor's billed month,
 capped by its bill rate ($99 at $60/h or more, $49 under $60, $25 under $30; a
 boundary takes the higher band), $199 minimum, no floor; the supplier a flat 2% of
-every transaction (Sharath, 2026-12-08);
+every transaction (Sharath, 2026-12-08); charged only on payment settled through Etyme; an agency may absorb a client's fee (→ 189);
 the cap covers flow only: client seats bill at $19 (viewers free) and client AI
 draws on the client's own packages;
 day 61 unpaid is read-only (confirmed); AI in packages at about 3¢ a credit,
@@ -1510,9 +1510,7 @@ The trainer pays a course's AI from a per-course budget; dry pauses agent
 help, enrollment stays open; course prices stay off to about Feb 2027 (→ 181).
 
 **The complete flow (Sharath via Pax, 2026-12-06 → 169; superseded by 175
-where they differ):** seats $10 a month for admins and users after 60 free days;
-consultants and workers are never seats and never charged; 2% to the buyer
-plus 2% to the seller on money through Etyme; prepaid credits ($20 minimum),
+where they differ):** consultants and workers are never seats and never charged; prepaid credits ($20 minimum),
 a package, or BYOK, an empty balance stops and offers a top-up link; every
 charge is a payment link, no card on file; each charge type stays off until
 a person switches it live. Pages say "credits", never "tokens".
