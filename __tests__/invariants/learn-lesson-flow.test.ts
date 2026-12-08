@@ -10,6 +10,7 @@ import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { course, lessonsOf, trackOf } from '@/lib/training/courses/index'
+import { FOUNDER_TRACK } from '@/lib/training/courses/founder'
 import { stepsOf, type Step } from '@/lib/training/courses/structure'
 import { LessonShell, barOf } from '@/app/learn/_components/lesson-shell'
 import type { Track } from '@/lib/training/courses/types'
@@ -132,9 +133,9 @@ describe('the look is bold and takes the firm’s own color', () => {
 })
 
 describe('the whole course flows the same way', () => {
-  it('every lesson in every track draws the numbered parts, Your turn and the bar, with one dot per lesson in its chapter', () => {
+  it('every lesson in every track, and in the founder course, draws the numbered parts, Your turn and the bar, with one dot per lesson in its chapter', () => {
     let n = 0
-    for (const t of course().tracks) {
+    for (const t of [...course().tracks, FOUNDER_TRACK]) {
       for (const s of stepsOf(t)) {
         if (s.kind !== 'lesson') continue
         const html = render(t, s.key)

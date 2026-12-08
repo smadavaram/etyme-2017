@@ -95,6 +95,27 @@ hand-off its four-line example lists.
 
 Gallery: https://claude.ai/artifact/4f2ueBdjxoseZtYrSyAQAg.
 
+## The founder course, Dec 8
+
+Sharath: "Can you finish the second course and submit to Etyme build upon my
+approval?" The second course is "Start Your AI Agency Tonight" (→ 171). It
+now meets the same bar as the four LearnAI tracks.
+
+| Part | What it does now |
+|---|---|
+| Start here | Lesson 1 opens on "Meet Dana’s agency": people doing the work, her agency, her clients, and her first five steps (lesson 22’s example, in order). Same frame as Maple Mart, its own words. |
+| Pictures | The rule read all 22 lessons: 2 drawn (the runway choice, 2-3-3; which breakeven is yours, 2-3-4), 20 none. |
+| Try-its | Every try-it goes through the same truth and other-words checks as the AI tracks. 14 accept other wording; 8 are exempt for a reason the test works out. |
+| Exercises | No right answer is copied from the lesson’s example (1-1-1, 1-1-3, 2-5-2 changed). |
+
+Two limits, said plainly: lesson 3-6-1 checks one cover plus three words, not
+three covers ("cyber, car, home" passes), and a short word is found inside a
+longer one ("new" inside "renew"). Fixing either changes the checker, shared
+by every track.
+
+Nothing goes to the build thread before Sharath’s yes. Decision 191 froze the
+Dec 20 release, so this ships after Dec 20 unless he adds it.
+
 ## Checks
 
 `learn-start-here.test.ts`, `learn-picture-decisions.test.ts`. Picture pair:

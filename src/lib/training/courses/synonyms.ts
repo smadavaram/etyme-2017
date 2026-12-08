@@ -192,4 +192,6 @@ export const NAMED: ReadonlySet<string> = new Set([
   'toy', 'toy maker', 'brush', 'eraser', 'magnet', 'string', 'packet', 'fridge', 'fruit', 'bags', 'tape', 'freezer', 'closing', 'sheet', 'shelf', 'box', 'crates', 'color',
   'poster board', 'graphics', 'citation', 'chunk', 'connection server', 'prompt injection', 'fine-tuning', 'fine tuning', 'markdown', 'mark down',
   'gateway', 'add-on', 'reward trap', 'reward hacking', 'old card', 'tag', 'code', 'program', 'agent', 'drift',
+  // The founder course: the unit a runway is written in, and the five insurance covers by their names.
+  'month', 'months', 'errors and omissions', 'general liability', 'cyber', 'workers compensation', 'umbrella',
 ])
