@@ -1,0 +1,86 @@
+# Etyme's own bill to your firm: statement, fee, minimum, payments and refunds
+
+For Owners and Finance at a firm on Etyme: how to read what Etyme bills you, and how it is paid.
+
+## What is on Etyme's bill
+
+Etyme sends one statement a month, in US dollars and counts. It bills its own fees only, never staffing money.
+
+| Line on the statement | What it is | Figure in the code |
+|---|---|---|
+| Seats | Each admin or user seat, after 60 free days | $19 a month |
+| Client fee | The client's flow fee: 1% of payments settled, capped per contractor | Cap $99, $49 or $25 a contractor |
+| Client fee you pay | A client's fee your firm chose to pay | Same as the client's fee |
+| Flow fee | The supplier's fee on payments settled | 2% |
+| Tax not yet calculated | Tax is not worked out yet | $0 |
+
+## The client fee cap and the $199 minimum
+
+- The cap is chosen by the contractor's bill rate: $99 at $60 an hour or more, $49 under $60, $25 under $30.
+- A rate exactly on a boundary takes the higher band.
+- The client fee is at least $199 a cycle, when a contractor was on site on a charged day.
+- The fee is earned only on a payment settled through Etyme, with both firms on Etyme.
+
+**When several agencies serve one client and one pays the client's fee:** the fee is split by each agency's share of payments settled. The agency that pays covers only its own share, and the client pays the rest.
+
+## Read your plan and statements
+
+1. Open **Settings › Company › Plan & billing**.
+2. The plan panel shows the day you are paid through and the amount due. Only the Owner sees it.
+3. The table lists each invoice: Invoice, Month, Total, Credited, Amount due, Status.
+4. Press **Show statement lines** to see each line. Press **Hide statement lines** to close them.
+5. Press **Pay invoice** where an invoice has a pay link.
+
+| Status badge | Meaning |
+|---|---|
+| Due | Not paid yet |
+| Reported, waiting for Etyme | A payment was reported; Etyme has not confirmed it |
+| Paid | Etyme confirmed the payment |
+| Credited in full | Credit notes cover the whole invoice |
+
+## Pay a client's fee for them (Owner only)
+
+1. Open the client fee page (`/dashboard/ar/client-fee`). It lists each client and "Who pays the 1%".
+2. Press **Pay this client's fee**, or **Client pays its fee** to undo it.
+3. Fill **Reason (required)** and save.
+4. The screen says: "Saved. You pay this client's fee. Which month it starts from is waiting on a ruling."
+
+Which month a change starts from is **Not live yet**. A change made on or after the first of a month waits for a person to decide that month.
+
+## How a payment becomes Paid
+
+1. Your firm never marks itself paid.
+2. A payment from the payment provider is marked Paid only when it matches: same reference, same amount, same currency.
+3. Anything else stays "Reported, waiting for Etyme" until Etyme's staff confirm it against the bank's proof.
+4. The person who reported a payment never confirms it.
+
+A screen for your firm to report a bank payment is **Not live yet**.
+
+## Refunds and corrections
+
+- An invoice is never edited. A correction is a credit note against it.
+- A refund is asked for by one Etyme staff member and approved by a second.
+- The person who recorded the payment never approves its refund.
+- A refund after a cycle is invoiced comes back as a credit note.
+- Credits: "Credits never expire and are not refunded, except where the law requires it. (Owner to confirm.)"
+
+## What stops you
+
+| The screen says | What to do |
+|---|---|
+| "Your firm's billing is read by its Owner and Finance." | Ask your Owner, or a seat that reads bills. |
+| "Who pays a client's fee is set by the firm's Owner." | Ask your Owner. |
+| "Give a reason for the change. It is kept on the record." | Fill the reason. |
+| "You can pay the fee only for a client you bill on a contract." | Pick a client you bill. |
+| "The payer cannot mark its own payment paid. Report it with its reference, and Etyme confirms it against the bank." | Wait for Etyme's confirmation. |
+| "The amount that arrived differs from the amount asked, so staff check it before it is marked paid." | Wait for staff to check it. |
+| "This contractor has no bill rate recorded, so the cap cannot be chosen." | Record the bill rate on the contract. |
+
+## Who can do this
+
+| Task | Who |
+|---|---|
+| See the plan panel | The firm's Owner |
+| Read Plan & billing | The Owner and seats that read bills (Finance); never an Admin |
+| Pay a client's fee | The firm's Owner |
+| Confirm a payment, refuse a report, ask for or decide a refund | Etyme's Superadmin staff only, two different people for a refund |

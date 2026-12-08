@@ -1,0 +1,86 @@
+# Papers needed to start: I-9, right to work, insurance
+
+For HR, compliance officers, suppliers and hiring managers: what papers a person needs before work starts, and what the screen says when one is missing.
+
+## The rule in one table
+
+| Paper | If it is missing or lapsed | Can it be waived? |
+|---|---|---|
+| I-9 | Stops the start | No |
+| Proof of right to work (work authorization) | Stops the start | No |
+| Supplier insurance certificate, lapsed or never recorded | Stops the start | No |
+| Certificate of good standing, lapsed | Stops the start | No |
+| Any paper the document type marks "Stops work" | Stops the start | Yes, with a reason, unless it is work authorization |
+| Everything else (background check, degree, agreements) | Warns; you give a reason and go ahead | Yes, with a reason |
+
+A country or worker rule that regulatory has not confirmed warns and never stops a start.
+
+## 1. From award to a draft contract
+
+1. The client awards the person. The contract is written as a draft.
+2. People at the supplier who handle contracts (`assignments.write`) are told: "Paper the contract".
+3. If nobody holds that permission, the screen says to give somebody the Contract Manager role on Users & permissions, "or nobody can start them".
+
+## 2. See which papers the line needs
+
+1. Open **Contracts**, then the person's line.
+2. Read **Papers for this line**: paper, asked, received, examined, missing, owed by.
+3. Press **Ask again** beside a missing row.
+4. To change the set, open **Paperwork** (the document-set page). The line above the list says, for example, "This line asks for 3 documents."
+
+Chips:
+
+| Chip | Meaning |
+|---|---|
+| Stops work | Missing means no start |
+| Required | Missing gives a warning |
+| Waived | Somebody gave a reason, on the record |
+| Waiver refused | That paper cannot be waived |
+
+## 3. Examine a paper that arrived
+
+1. Open **Contracts › Paperwork**.
+2. A paper that came in and nobody has looked at reads **Arrived, not examined**.
+3. Open it and examine it. For an I-9, name the document shown. Only an edition the issuer printed and had not retired is accepted.
+4. Once examined, it reads **On file**. A paper the holder keeps and nobody examined reads **On file, not examined**.
+
+Nothing reads "On file" without the file or the provider's verdict. A background check shows the provider's own word and reference.
+
+## 4. Waive a paper (where allowed)
+
+1. On the document-set page, choose **Waive** on the row.
+2. Type why the line does not need it. Your name and reason go on the record.
+
+## 5. Activate the start
+
+1. Open **Contracts**, then the line, and press **Activate**.
+2. If everything is on file, the screen says "[Name] is cleared to start. Everything required is on file."
+3. If something warns, all warnings are shown at once. Type one reason and press **Activate with this reason**.
+4. When it goes ahead, the screen says "[Name] has started — work may begin", or "[Name] is cleared to start on [day]".
+
+## What stops you
+
+| The screen says | What to do |
+|---|---|
+| "[Name] cannot start without [papers]." | Get each paper on file and examined, then press Activate again. |
+| "[Paper] cannot be waived. Nobody may agree to work without authorization, however urgent the start is. Get it on file, then activate." | Collect the work authorization. It cannot be skipped. |
+| "Nobody can start through [supplier] …" with the date the certificate lapsed | "Ask [supplier] for the renewed certificate. Once it is on file, the start goes ahead." |
+| "Say why this line does not need [paper]. The reason goes on the record with your name, and whoever audits this will read it." | Type a reason, then waive again. |
+| "[N] warnings to answer before this start. … One reason answers all of them, and it is recorded beside each." | Type one reason and press Activate with this reason. |
+| "[Someone] said the person who started is not the [Name] who was interviewed. Check with the supplier first, or give a reason to start anyway." | Check with the supplier. A Yes from the hiring manager clears it. |
+| Terms not agreed (the terms sentence) | "The firm that pays the person states the terms on the placement's terms page, and the person agrees them on their own page." |
+| "You cannot ask yourself for a document. Put your own papers on file from Paperwork instead." | Use Your paperwork. |
+
+## Who can do this
+
+| Task | Permission the route checks |
+|---|---|
+| Send for verification, activate, pause, resume | `assignments.write` |
+| End or cancel a contract | `assignments.terminate` |
+| Change or waive a line's paper set | `governance.write` or `privacy.manage`, at the buying company or in a seat the client granted |
+| Examine a paper | The firm's paperwork team; a client may examine a paper its supplier filed |
+| Petitions, posted notices, public access files | HR and compliance officers (`governance.read`) |
+
+## Not live yet
+
+- Papers sent by forwarded email. That door stays closed.
