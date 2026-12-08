@@ -68,7 +68,7 @@ A supplier raises bills under **Accounting › Receivables** (the Bills page).
 
 ## The money loop (one placement, one period)
 
-A loop walks seven states, one at a time, never back: timesheet owed, timesheet received, reconciled, invoiced, payment pending, paid not confirmed, confirmed and closed. It opens at `/dashboard/money-loop`; it is not on the menu.
+A loop walks seven states, one at a time, never back: timesheet owed, timesheet received, reconciled, invoiced, payment pending, paid not confirmed, confirmed and closed. It opens from **Accounting › Payroll › Timesheet to payment**, for a seat that holds `payroll.read`.
 
 1. Open the period. A period that has not begun cannot open.
 2. Move one state forward. Receiving the timesheet, invoicing and paying each ask the amount a person states.
