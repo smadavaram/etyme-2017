@@ -43,7 +43,7 @@ Credits are estimates: tokens in millions and dollars at a blended rate per tier
 | R1 | Release | Daily cut and full release check on a quiet copy | Forge build | Dec 9-19 | Opus-low | 8 | $10 |
 | R2 | Release | Operator walkthroughs and runbooks for Tapin and the second tenant | Forge build | Dec 14-19 | Opus-low | 4 | $5 |
 | R3 | Release | Release on Sharath's word; smoke; read-only verify | Sharath ruling | Dec 20 | Opus-low | 1 | $1 |
-| C1 | PO/SO | SO on the sell contract and PO on the buy contract, each with + Add; agreed rates and the bill plan on the order; invoices draw rates and schedule from it (191) | Forge build | Dec 13-14 | Opus-high | 6 | $12 |
+| C1 | PO/SO | SO on the sell contract and PO on the buy contract, each with + Add; agreed rates and the bill plan on the order; invoices draw rates and schedule from the sell side, vendor payments from the buy side (191) | Forge build | Dec 13-14 | Opus-high | 6 | $12 |
 | C2 | PO/SO | Strongest-model review of C1 | Forge build | Dec 14 | Fable | 3 | $12 |
 | D1 | Data first | Shared icon action, build check on paragraphs and text action columns, sweep of the screens (191, track 8) | Forge build | Dec 13-15 | Sonnet | 25 | $15 |
 | X1 | Release | Orchestration: routing, commits, reports | Forge build | Dec 9-20 | Opus-high | 15 | $30 |

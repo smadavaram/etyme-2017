@@ -46,3 +46,8 @@ WBS: docs/plans/wbs-dec-20-first-release.md
   the agreed rates and the bill plan; invoices draw their rates and billing
   schedule from the PO/SO. (The PO/SO is the order header with its lines, as
   in the money rules: WorkOrder plus SellContract or BuyContract lines.)
+- Second addition (Sharath, 11:32 MT): the PO/SO carries both the
+  bill-customer terms and the pay-vendor terms; invoices draw from the sell
+  side, vendor payments from the buy side. Read with 188: the SO on the sell
+  contract holds the customer's rates and bill plan; our PO on the buy
+  contract holds the vendor's rates and pay terms; neither side reads the other.
