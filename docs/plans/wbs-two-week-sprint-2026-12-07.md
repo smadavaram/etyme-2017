@@ -61,6 +61,31 @@ security packages get a Fable review before they are called built.
 | 6.5 | Contracts as Sharath reads them (docs/plans/contracts-2017-review-2026-12-07.md): the customer PO shown and added on the sell contract, our PO to a supplier on the vendor buy contract, agreements listed on each contract; `BuyContract.msaId` queued through the architect | demand → architect | 1.5 | 2 | |
 | | **Total** | | **about 37.5** | | |
 
+### 2b. The ten product skills, staged (Pax, 2026-12-08)
+
+Validated build order from the Architect pack. Payroll is integrated, never built
+(first rail named in the pack). Background checks are a rail inside the placement
+flow, not a plugin. Money postures (payroll pricing, pass-through fees, envelope
+cost) are Sharath's: nothing that depends on them is built until he rules.
+Days are Forge's estimates for the work beyond what the 111-capability study
+already counts (see the reconciliation, docs/plans/ten-pieces-reconciliation-2026-12-08.md).
+
+| WP | Skill | Package | Order | Already counted in the 111 | New days | Review | Waits on |
+|---|---|---|---:|---|---:|---|---|
+| 7.1 | etyme-book-import | Bring-your-book importer, done-for-you slice | 1 | P5 import (2.5) | 2 | Fable | – |
+| 7.2 | etyme-link-action | Approvers who never sign in: one-time emailed links | 1 | none | 2 | Fable | – |
+| 7.3 | etyme-compliance-radar | Compliance workbench for HR and the compliance officer | 2 | A8 compliance watch (2) | 2 | Fable | – |
+| 7.4 | etyme-background-check | Background-check rail in the placement flow, FCRA steps | 2 | none | 3 | Fable | provider key |
+| 7.5 | etyme-signing-rail | E-signature through the client's own app | 3 | Agreements PART | 3 | Fable | envelope cost (Sharath) for any charge |
+| 7.6 | etyme-trust-pack | Trust pack: DPA, retention, security status | 3 | P6 attestation (2) | 1 | – | – |
+| 7.7 | etyme-coi-watch | Supplier insurance certificates watched; lapse blocks | 3 | R1 insurance block (1) | 1.5 | Fable | – |
+| 7.8 | etyme-contract-events | Conversion and falloff events | 4 | none | 2.5 | Fable | fee postures (Sharath) |
+| 7.9 | etyme-payroll-cycle | Payroll cycle on the integrated rail | 4 | M14 payroll export (0.5) | 3 | Fable | payroll pricing (Sharath) |
+| 7.10 | etyme-cross-submit | Cross-tenant submission: Stage 2, design only | 5 | Bill across parties MISS | 0.5 | – | first anchor demand |
+| | | **New days** | | | **20.5** | | |
+
+Standing rule from 2026-12-08 (Pax): a cross-tenant submission never moves a worker without her own yes.
+
 **Out of the two weeks:** Pods contracts and milestones (Pods is not built, decision 184), Ask Etyme at 90% (needs the key, then a measured
 run), five firms live and the second and third firms onboarded (market work,
 people), the digest scanner (waits on 105), and new work (templates, LearnAI,
