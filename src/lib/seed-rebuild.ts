@@ -105,6 +105,8 @@ export const DELETE_ORDER = [
   // The money loop's month, a decision a person opened and the record
   // ledger (2026-11-21) name a firm, a legal entity, people and a sell
   // line, so they go before all of them; a month names its decision.
+  // A written pay period and its issued stubs (2026-12-08) name a firm, a person and a buy line.
+  'PayStub', 'PayPeriod',
   'PayrollDraft', 'MoneyChain', 'DecisionItem', 'RecordAction',
   // The ledger of every email attempt (2026-11-22) names a firm and the
   // person who acted by id alone, so it goes before both.
@@ -197,7 +199,7 @@ export const DELETE_ORDER = [
   'SupplierCertification', 'OwnershipAttestation', 'DiversityRegistration',
   'DocumentShareItem', 'DocumentShareAccess', 'SiteCompliancePass', 'DocFile', 'WeekApprovalFile', 'WeekApprovalContract', 'DocumentRequirement', 'ImportRow', 'Holiday',
   'PacketItem', 'WebhookDelivery', 'CompanyDomain', 'SubdomainAlias', 'CustomDomain', 'Check', 'TextMessage',
-  'CreditNote', 'PaymentRunItem', 'ClassificationCall', 'ExemptAssertion', 'MarketingLead',
+  'CreditNoteLine', 'CreditNote', 'PaymentRunItem', 'ClassificationCall', 'ExemptAssertion', 'MarketingLead',
   'ReconciliationRun', 'SourcedContact', 'DataRequest', 'LegalHold', 'BreachCompany', 'CensusFile',
   'CensusRead', 'OrderMilestone', 'Role', 'ConsultantProfile', 'VisaPetition', 'ApprovalRule', 'Submission',
   // A firm's acceptance of an expense (2026-10-19) goes before the expense,
@@ -330,6 +332,16 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'ProviderInvoice.enteredByPersonId': { as: 'RECORD' },
   // The settled pricing (decision 189): money history, kept whatever it names.
   'Payment.recordedByPersonId': { as: 'RECORD' },
+  // Settlement (2026-12-08): who confirmed it, kept as history.
+  'Payment.confirmedByPersonId': { as: 'RECORD' },
+  // The fresh second check behind a payment run's release (2026-12-08).
+  'PaymentRun.secondCheckEventId': { as: 'RECORD' },
+  // What a credit note released (2026-12-08): plain ids, the lines they named are gone.
+  'CreditNoteLine.sellContractId': { as: 'RECORD' },
+  'CreditNoteLine.timesheetId': { as: 'RECORD' },
+  'CreditNoteLine.expenseId': { as: 'RECORD' },
+  'CreditNoteLine.milestoneId': { as: 'RECORD' },
+  'PayPeriod.fileGeneratedById': { as: 'RECORD' },
   'AffiliateCommissionEntry.chargeId': { as: 'RECORD' },
   'BillingCharge.sourceInvoiceId': { as: 'RECORD' },
   'BillingCharge.sourcePaymentId': { as: 'RECORD' },

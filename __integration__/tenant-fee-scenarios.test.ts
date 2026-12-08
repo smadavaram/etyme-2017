@@ -14,7 +14,7 @@ const D = (s: string) => new Date(`${s}T00:00:00Z`)
 const hr = (d: number): RateFact => ({ rateCents: Math.round(d * 100), unit: 'HOUR', currency: 'USD' })
 const ACTIVE = D('2026-01-15') // day 61 is 2026-03-16; cycle 3 runs 2026-04-15 to 2026-05-14
 const pay = (contractorId: string, cents: number, on = '2026-04-20'): Settlement => ({ contractorId, cents, currency: 'USD', on: D(on) })
-const refundOf = (contractorId: string, cents: number, on: string, paidOn: string): Settlement => ({ contractorId, cents: -cents, currency: 'USD', on: D(on), paymentSettledOn: D(paidOn) })
+const refundOf = (contractorId: string, cents: number, on: string, paidOn: string): Settlement => ({ contractorId, cents: -cents, currency: 'USD', on: D(on), paymentSettledOn: D(paidOn), paymentServiceOn: D(paidOn) })
 const onSite = (...ids: string[]): ConsultantSpan[] => ids.map((contractorId) => ({ contractorId, from: D('2026-01-15'), to: null }))
 const lines = (absorb: boolean) => { const r = statementLines({ clientFeeCents: 19900, agencies: [{ agencyId: 'A', agencyFeeCents: 46400, absorb }] }); if (!r.ok) throw new Error(r.says); return r.lines }
 
@@ -50,7 +50,7 @@ describe('scenario 3: a refund after the month was invoiced', () => {
     expect(invoiced.ok && invoiced.totalCents).toBe(29700)
     expect(again).toMatchObject({ ok: true, subtotalCents: 19800, totalCents: 19900 })
     const partnerPaid = 8910
-    expect(invoiced.ok && again.ok && creditNoteFor({ invoicedFeeCents: invoiced.totalCents, creditedBeforeCents: 0, recomputedFeeCents: again.totalCents, partnerShareBpAtInvoice: 3000, partnerPaidCents: partnerPaid, partnerReversedBeforeCents: 0 }))
+    expect(invoiced.ok && again.ok && creditNoteFor({ invoicedFeeCents: invoiced.totalCents, creditedBeforeCents: 0, extraBilledBeforeCents: 0, recomputedFeeCents: again.totalCents, partnerShareBpAtInvoice: 3000, partnerPaidCents: partnerPaid, partnerReversedBeforeCents: 0 }))
       .toEqual({ ok: true, creditCents: 9800, partnerReversalCents: 2940 })
     expect(next).toMatchObject({ ok: true, perContractor: [{ contractorId: 'a', netCents: 1_200_000, feeCents: 9900 }], totalCents: 19900 })
   })
@@ -59,7 +59,7 @@ describe('scenario 3: a refund after the month was invoiced', () => {
     const before = clientCycleFee({ clientActivatedAt: ACTIVE, cycleIndex: 3, settlements: [pay('a', 1_200_000), pay('b', 2_000_000)], rates, consultants: onSite('a', 'b') })
     const after = clientCycleFee({ clientActivatedAt: ACTIVE, cycleIndex: 3, settlements: [pay('a', 1_200_000), refundOf('a', 1_200_000, '2026-05-20', '2026-04-20'), pay('b', 2_000_000)], rates, consultants: onSite('a', 'b') })
     expect([before.ok && before.totalCents, after.ok && after.totalCents]).toEqual([19900, 19900])
-    expect(creditNoteFor({ invoicedFeeCents: 19900, creditedBeforeCents: 0, recomputedFeeCents: 19900, partnerShareBpAtInvoice: 3000, partnerPaidCents: 5970, partnerReversedBeforeCents: 0 })).toEqual({ ok: true, creditCents: 0, partnerReversalCents: 0 })
+    expect(creditNoteFor({ invoicedFeeCents: 19900, creditedBeforeCents: 0, extraBilledBeforeCents: 0, recomputedFeeCents: 19900, partnerShareBpAtInvoice: 3000, partnerPaidCents: 5970, partnerReversedBeforeCents: 0 })).toEqual({ ok: true, creditCents: 0, partnerReversalCents: 0 })
   })
 })
 

@@ -136,6 +136,15 @@ export interface Settlement {
    * frees nothing because it earned nothing.
    */
   paymentSettledOn?: Date | null
+  /**
+   * Decision 191, case 2: the day the work was done. A payment's fee is
+   * attributed to the cycle of its service day (a refund to its payment's
+   * service day, `paymentServiceOn`), so each service month keeps its own cap
+   * and minimum. Absent, the settlement day stands in, which is right only for
+   * work paid in the cycle it was done; a writer that knows the week passes it.
+   */
+  serviceOn?: Date | null
+  paymentServiceOn?: Date | null
 }
 
 /** One contractor's time at the client: first day and last day on site, inclusive. */
@@ -170,21 +179,29 @@ type Window = { start: number; endExcl: number; from: number }
 function feeDay(s: Settlement): { ok: true; t: number } | { ok: false; says: string } {
   if (!Number.isInteger(s.cents)) return { ok: false, says: 'A payment is whole cents.' }
   if ((s.currency ?? '').toUpperCase() !== 'USD') return { ok: false, says: 'A payment not in US dollars is never added to dollar fees. This cycle waits for a person.' }
-  if (s.cents >= 0) return { ok: true, t: s.on.getTime() }
-  if (!s.paymentSettledOn) return { ok: false, says: 'A refund must name the day its payment settled, so the fee it reverses is the right one.' }
-  return { ok: true, t: s.paymentSettledOn.getTime() }
+  if (s.cents >= 0) return { ok: true, t: (s.serviceOn ?? s.on).getTime() }
+  // A refund counts where its payment's fee counted. The settlement day alone cannot say that,
+  // because a payment counts by its service day; guessing would put the reversal in the wrong month.
+  if (!s.paymentServiceOn) return { ok: false, says: 'A refund must name the service day of the payment it reverses, so the fee it reverses is in the right month.' }
+  return { ok: true, t: s.paymentServiceOn.getTime() }
 }
 
-function netByContractor(settlements: readonly Settlement[], w: Window): { ok: true; net: Map<string, number> } | { ok: false; says: string } {
+function netByContractor(settlements: readonly Settlement[], w: Window): { ok: true; net: Map<string, number>; undated: Set<string> } | { ok: false; says: string } {
+  const undated = new Set<string>()
   const net = new Map<string, number>()
   for (const s of settlements) {
     const d = feeDay(s)
     if (!d.ok) return d
+    // Work done in the free days and paid after them: whether it earns a fee is not ruled (189, 191).
+    if (s.cents > 0 && s.serviceOn && s.serviceOn.getTime() < w.from && s.on.getTime() >= w.from
+      && ((d.t >= w.start && d.t < w.endExcl) || (s.on.getTime() >= w.start && s.on.getTime() < w.endExcl)))
+      return { ok: false, says: 'A payment settled after the 60 free days for work done inside them is not ruled. It waits for a ruling before any fee is worked out.' }
     if (d.t < w.start || d.t >= w.endExcl || d.t < w.from) continue
     net.set(s.contractorId, (net.get(s.contractorId) ?? 0) + s.cents)
+    if (s.cents > 0 && !s.serviceOn) undated.add(s.contractorId)
   }
   for (const [id, n] of net) if (n < 0) return { ok: false, says: `More was refunded for ${id} than was paid in this cycle. A person checks the refunds before a fee is worked out.` }
-  return { ok: true, net }
+  return { ok: true, net, undated }
 }
 
 /**
@@ -206,6 +223,12 @@ export function clientCycleFee(i: ClientCycleInput): ClientCycleFee {
     if (!(s.from instanceof Date) || (s.to != null && s.to.getTime() < s.from.getTime())) return { ok: false, says: 'A contractor’s last day is before her first day. Correct the dates first.' }
     if (charged > 0 && s.from.getTime() < w.endExcl && (s.to == null || s.to.getTime() >= firstCharged)) active.add(s.contractorId)
   }
+  // 191 case 2: back pay keeps its service month's cap. A payment with no service day stands in
+  // for the cycle it settled in only where she was on site in that cycle; otherwise it is refused.
+  for (const id of n.undated) {
+    const onSiteInCycle = (i.consultants ?? []).some((s) => s.contractorId === id && s.from.getTime() < w.endExcl && (s.to == null || s.to.getTime() >= w.start))
+    if (!onSiteInCycle) return { ok: false, says: `${id} was paid this cycle but was not on site in it, and the payment names no service day. Name the week it pays for, so its own month's cap applies.` }
+  }
   const perContractor: { contractorId: string; netCents: number; capCents: number; feeCents: number }[] = []
   for (const [contractorId, netCents] of [...n.net.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     const r = i.rates[contractorId]
@@ -213,7 +236,7 @@ export function clientCycleFee(i: ClientCycleInput): ClientCycleFee {
     const cap = capForRate(r)
     if (!cap.ok) return cap
     const feeCents = netCents === 0 ? 0 : Math.min(cap.capCents, bpOf(netCents, PRICING.flowBuyerBp))
-    if (feeCents > 0 && !active.has(contractorId)) return { ok: false, says: 'A contractor was paid for this cycle but was not on site on a charged day. Whether she counts toward the minimum is not ruled yet, so this cycle waits for a person.' }
+    // Decision 191, case 2: a payment still earns its fee; only days on site bring the minimum.
     perContractor.push({ contractorId, netCents, capCents: cap.capCents, feeCents })
   }
   const subtotalCents = perContractor.reduce((t, p) => t + p.feeCents, 0)
@@ -250,19 +273,81 @@ export interface FeeLine { tenant: 'CLIENT' | 'AGENCY'; agencyId: string | null;
  * Who pays what for one client in a cycle. Each agency pays its own 2%. With
  * absorb on, the agency's statement carries the client's fee exactly, as its
  * own line, and the client's carries nothing. Where the client has more than
- * one agency in the cycle and any of them absorbs, who pays which part of the
- * client's fee (and of the $199 minimum) is not ruled, so this refuses.
+ * one agency in the cycle and any of them absorbs, each absorbing agency pays
+ * only its own slice (splitClientFee) and the client pays the rest (191).
  */
-export function statementLines(i: { clientFeeCents: number; agencies: readonly { agencyId: string; agencyFeeCents: number; absorb: boolean }[] }):
-  { ok: true; lines: FeeLine[] } | { ok: false; says: string } {
+export function statementLines(i: {
+  clientFeeCents: number
+  agencies: readonly { agencyId: string; agencyFeeCents: number; absorb: boolean }[]
+  /** Each agency's slice of the client's fee (splitClientFee). Needed only where more than one agency serves the client and one absorbs. */
+  slices?: Readonly<Record<string, number>>
+}): { ok: true; lines: FeeLine[] } | { ok: false; says: string } {
   if (!isCents(i.clientFeeCents) || i.agencies.some((a) => !isCents(a.agencyFeeCents))) return { ok: false, says: 'Fees are whole cents, never negative.' }
   if (i.agencies.length === 0 && i.clientFeeCents > 0) return { ok: false, says: 'A client fee with no agency behind it is not billed. A person checks the cycle.' }
   const absorbing = i.agencies.filter((a) => a.absorb)
-  if (absorbing.length > 0 && i.agencies.length > 1) return { ok: false, says: 'This client works with more than one agency and one pays the client’s fee. How that fee and the minimum are split is not ruled yet, so this statement waits for Sharath.' }
   const lines: FeeLine[] = i.agencies.map((a) => ({ tenant: 'AGENCY', agencyId: a.agencyId, kind: 'FLOW_SELLER', cents: a.agencyFeeCents, says: 'Flow fee, 2% of payments settled' }))
-  if (absorbing.length === 1) lines.push({ tenant: 'AGENCY', agencyId: absorbing[0].agencyId, kind: 'CLIENT_FEE_ABSORBED', cents: i.clientFeeCents, says: 'Client fee you chose to pay' })
-  else lines.push({ tenant: 'CLIENT', agencyId: null, kind: 'CLIENT_FEE', cents: i.clientFeeCents, says: 'Flow fee, 1% capped per contractor' })
+  if (absorbing.length === 0) {
+    lines.push({ tenant: 'CLIENT', agencyId: null, kind: 'CLIENT_FEE', cents: i.clientFeeCents, says: 'Flow fee, 1% capped per contractor' })
+    return { ok: true, lines }
+  }
+  if (i.agencies.length === 1) {
+    lines.push({ tenant: 'AGENCY', agencyId: absorbing[0].agencyId, kind: 'CLIENT_FEE_ABSORBED', cents: i.clientFeeCents, says: 'Client fee you chose to pay' })
+    return { ok: true, lines }
+  }
+  // Decision 191, case 1: an absorbing agency pays only its own slice; the rest stays on the client's invoice.
+  const slices = i.slices
+  if (!slices || i.agencies.some((a) => !isCents(slices[a.agencyId]))) return { ok: false, says: 'This client works with more than one agency and one pays the client’s fee, so each agency’s slice must be worked out first.' }
+  const listed = new Set(i.agencies.map((a) => a.agencyId))
+  if (Object.keys(slices).some((k) => !listed.has(k))) return { ok: false, says: 'A slice of the client’s fee belongs to an agency not on this statement, so part of the fee would be billed to nobody. A person checks the cycle.' }
+  if (Object.values(slices).reduce((t, v) => t + v, 0) !== i.clientFeeCents) return { ok: false, says: 'The agencies’ slices do not add up to the client’s fee. A person checks the cycle.' }
+  let clientCents = 0
+  for (const a of i.agencies) {
+    if (a.absorb) lines.push({ tenant: 'AGENCY', agencyId: a.agencyId, kind: 'CLIENT_FEE_ABSORBED', cents: slices[a.agencyId], says: 'Your share of the client fee, which you chose to pay' })
+    else clientCents += slices[a.agencyId]
+  }
+  lines.push({ tenant: 'CLIENT', agencyId: null, kind: 'CLIENT_FEE', cents: clientCents, says: 'Flow fee, 1% capped per contractor' })
   return { ok: true, lines }
+}
+
+/**
+ * Decision 191, case 1: the client's one fee a cycle, split between its
+ * supplying agencies. Each agency carries its own contractors' capped fees;
+ * the part the $199 minimum raises the fee by is split by each agency's share
+ * of the cycle's settled payments, largest remainder, ties by agency id, so
+ * the slices add to the cent. A cycle raised to the minimum with nothing
+ * settled has no share to split by, and is refused.
+ */
+export function splitClientFee(i: {
+  fee: Extract<ClientCycleFee, { ok: true }>
+  /** Which agency supplies each contractor paid in the cycle. */
+  agencyOf: Readonly<Record<string, string>>
+  /** Every agency serving the client in the cycle, so one with no settled payment gets a slice of zero. */
+  agencyIds: readonly string[]
+  /** The cycle's settlements: a contractor whose payments name another agency, or two, is refused. */
+  settlements: readonly Settlement[]
+}): { ok: true; slices: Record<string, number> } | { ok: false; says: string } {
+  const slices: Record<string, number> = {}
+  const settled: Record<string, number> = {}
+  for (const id of i.agencyIds) { slices[id] = 0; settled[id] = 0 }
+  for (const p of i.fee.perContractor) {
+    const a = i.agencyOf[p.contractorId]
+    if (!a || !(a in slices)) return { ok: false, says: 'A contractor paid this cycle has no supplying agency on the record, so the client’s fee cannot be split.' }
+    // How one capped fee divides between two agencies in one cycle is not ruled, so it is refused, never guessed.
+    if (i.settlements.some((s) => s.contractorId === p.contractorId && s.agencyId != null && s.agencyId !== a))
+      return { ok: false, says: `${p.contractorId} was paid through more than one agency this cycle, or through another agency than the record names. A person decides how her fee is split.` }
+    slices[a] += p.feeCents
+    settled[a] += p.netCents
+  }
+  const topUp = i.fee.totalCents - i.fee.subtotalCents
+  if (topUp === 0) return { ok: true, slices }
+  const totalSettled = Object.values(settled).reduce((t, v) => t + v, 0)
+  if (totalSettled === 0) return { ok: false, says: 'Nothing settled this cycle, so the minimum has no share to split by. A person decides who pays it.' }
+  const ids = [...i.agencyIds].sort()
+  const parts = ids.map((id) => ({ id, whole: Math.floor((topUp * settled[id]) / totalSettled), rem: (topUp * settled[id]) % totalSettled }))
+  let left = topUp - parts.reduce((t, p) => t + p.whole, 0)
+  for (const p of [...parts].sort((x, y) => y.rem - x.rem || x.id.localeCompare(y.id))) { if (left === 0) break; if (p.rem > 0) { p.whole += 1; left -= 1 } }
+  for (const p of parts) slices[p.id] += p.whole
+  return { ok: true, slices }
 }
 
 export const totalFor = (lines: readonly FeeLine[], tenant: FeeLine['tenant'], agencyId?: string): number =>
@@ -288,21 +373,32 @@ export function absorbNow(entries: readonly { seq: number; absorb: boolean }[]):
  * in. The issued invoice is never edited. The partner gives back her share
  * of everything credited so far at the rate she was paid at, never more than
  * she was paid, less what she already gave back. A recomputed fee above what
- * was invoiced is refused: how a payment that became chargeable after its
- * cycle was invoiced is billed is not ruled.
+ * was invoiced is an extra line on the next statement, labeled with its
+ * month (191, case 3). The partner's share of that extra line is not ruled
+ * and is not worked out here.
  */
 export function creditNoteFor(i: {
   invoicedFeeCents: number; creditedBeforeCents: number; recomputedFeeCents: number
+  /** Extra lines already billed for this cycle on later statements (191, case 3). */
+  extraBilledBeforeCents: number
   partnerShareBpAtInvoice: number; partnerPaidCents: number; partnerReversedBeforeCents: number
-}): { ok: true; creditCents: number; partnerReversalCents: number } | { ok: false; says: string } {
-  const all = [i.invoicedFeeCents, i.creditedBeforeCents, i.recomputedFeeCents, i.partnerShareBpAtInvoice, i.partnerPaidCents, i.partnerReversedBeforeCents]
+  /** The service month the cycle belongs to, YYYY-MM, for the extra line's label. */
+  serviceMonth?: string
+}): { ok: true; creditCents: number; partnerReversalCents: number; extraLine: { cents: number; says: string } | null } | { ok: false; says: string } {
+  const all = [i.invoicedFeeCents, i.creditedBeforeCents, i.extraBilledBeforeCents, i.recomputedFeeCents, i.partnerShareBpAtInvoice, i.partnerPaidCents, i.partnerReversedBeforeCents]
   if (!all.every(isCents)) return { ok: false, says: 'Fees and the partner rate are whole, never negative.' }
-  const standing = i.invoicedFeeCents - i.creditedBeforeCents
+  const standing = i.invoicedFeeCents + i.extraBilledBeforeCents - i.creditedBeforeCents
   if (standing < 0) return { ok: false, says: 'More was credited than was invoiced. A person checks this invoice.' }
-  if (i.recomputedFeeCents > standing) return { ok: false, says: 'This cycle now owes more than was invoiced. How a late payment is billed is not ruled yet, so it waits for Sharath.' }
+  if (i.recomputedFeeCents > standing) {
+    // Decision 191, case 3: the fee follows the cash; the difference is an extra line on the next statement.
+    if (!i.serviceMonth || !/^\d{4}-(0[1-9]|1[0-2])$/.test(i.serviceMonth)) return { ok: false, says: 'Name the month this payment belongs to, so its extra line is labeled.' }
+    return { ok: true, creditCents: 0, partnerReversalCents: 0, extraLine: { cents: i.recomputedFeeCents - standing, says: `Flow fee for ${i.serviceMonth}, on payments settled after that month was invoiced` } }
+  }
   const creditCents = standing - i.recomputedFeeCents
+  // The partner's share of an extra line is not ruled, so a credit on a cycle that carries one is not split by guess.
+  if (creditCents > 0 && i.extraBilledBeforeCents > 0) return { ok: false, says: 'This month already carries an extra line, and the partner’s share of a credit against it is not ruled. A person decides it.' }
   const owedBackSoFar = Math.min(i.partnerPaidCents, bpOf(i.creditedBeforeCents + creditCents, i.partnerShareBpAtInvoice))
-  return { ok: true, creditCents, partnerReversalCents: Math.max(0, owedBackSoFar - i.partnerReversedBeforeCents) }
+  return { ok: true, creditCents, partnerReversalCents: Math.max(0, owedBackSoFar - i.partnerReversedBeforeCents), extraLine: null }
 }
 
 // ── Rule 6: who may say a payment is paid, and who may approve a refund ──
@@ -355,4 +451,18 @@ export function mayApproveRefund(i: {
 /** A refund names exactly one thing it refunds: an Etyme invoice or a client payment. */
 export function refundTargetValid(i: { etymeInvoiceId?: string | null; paymentId?: string | null }): boolean {
   return Boolean(i.etymeInvoiceId) !== Boolean(i.paymentId)
+}
+
+/**
+ * B6: the rail marks a payment PAID only when what arrived matches what was
+ * asked: same currency, same whole cents, and a reference. Anything else
+ * leaves it for staff, with the reason.
+ */
+export function railMatch(i: { askedCents: number; askedCurrency: string; paidCents: number | null; paidCurrency: string | null; railReference: string | null }):
+  { ok: true } | { ok: false; says: string } {
+  if (!i.railReference?.trim()) return { ok: false, says: 'The rail sent no reference, so staff confirm this payment against the bank.' }
+  if (i.paidCents == null || !isCents(i.paidCents) || !i.paidCurrency) return { ok: false, says: 'The rail did not say how much arrived, so staff confirm this payment against the bank.' }
+  if (i.paidCurrency.toUpperCase() !== (i.askedCurrency ?? '').toUpperCase()) return { ok: false, says: 'The payment arrived in another currency. It is never converted by guess; staff check it.' }
+  if (i.paidCents !== i.askedCents) return { ok: false, says: 'The amount that arrived differs from the amount asked, so staff check it before it is marked paid.' }
+  return { ok: true }
 }

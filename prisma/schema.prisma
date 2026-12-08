@@ -289,49 +289,51 @@ model Person {
   /// is behind this one is refused on its next request (lib/identity).
   /// Raised by "sign out everywhere" today, and by a directory that
   /// disables the person in pass 1's second stage.
-  sessionVersion               Int                     @default(0)
+  sessionVersion               Int                       @default(0)
   /// When it was last raised, and by whom, for the screen's one line.
   sessionsEndedAt              DateTime?
   sessionsEndedById            String?
   /// The identities a company's directory vouches for: issuer and subject.
   externalIdentities           ExternalIdentity[]
-  signInPoliciesSet            CompanySignInPolicy[]   @relation("signInPolicySetBy")
-  skillTargetsSet              SkillTarget[]           @relation("skillTargetSetBy")
+  signInPoliciesSet            CompanySignInPolicy[]     @relation("signInPolicySetBy")
+  skillTargetsSet              SkillTarget[]             @relation("skillTargetSetBy")
   /// Owners (2026-11-12): asks this person made or decided, and the proofs
   /// about them or recorded by them.
-  ownershipAsked               OwnershipRequest[]      @relation("ownershipAskedBy")
-  ownershipDecided             OwnershipRequest[]      @relation("ownershipDecidedBy")
-  ownerProofs                  OwnerProof[]            @relation("ownerProofOf")
-  ownerProofsRecorded          OwnerProof[]            @relation("ownerProofRecordedBy")
-  pageAsksTaken                PageAsk[]               @relation("pageAskAssignee")
-  pageAsksClosed               PageAsk[]               @relation("pageAskClosedBy")
-  identityProvidersSet         IdentityProvider[]      @relation("identityProviderSetBy")
-  scimTokensMade               ScimToken[]             @relation("scimTokenMadeBy")
-  directoryGroupRolesSet       DirectoryGroupRole[]    @relation("directoryGroupRoleSetBy")
+  ownershipAsked               OwnershipRequest[]        @relation("ownershipAskedBy")
+  ownershipDecided             OwnershipRequest[]        @relation("ownershipDecidedBy")
+  ownerProofs                  OwnerProof[]              @relation("ownerProofOf")
+  ownerProofsRecorded          OwnerProof[]              @relation("ownerProofRecordedBy")
+  pageAsksTaken                PageAsk[]                 @relation("pageAskAssignee")
+  pageAsksClosed               PageAsk[]                 @relation("pageAskClosedBy")
+  identityProvidersSet         IdentityProvider[]        @relation("identityProviderSetBy")
+  scimTokensMade               ScimToken[]               @relation("scimTokenMadeBy")
+  directoryGroupRolesSet       DirectoryGroupRole[]      @relation("directoryGroupRoleSetBy")
   signInFailures               SignInFailure[]
   adverseActionsGiven          AdverseAction[]
   // Who set an exchange rate (2026-10-27).
-  fxRatesSet                   FxRate[]                @relation("fxRateSetBy")
-  permissionsGranted           PermissionGrant[]       @relation("permissionGrantedBy")
-  permissionsRevoked           PermissionGrant[]       @relation("permissionRevokedBy")
-  submissionsSubmitted         Submission[]            @relation("submissionSubmittedBy")
-  commissionsEarned            ContractCommission[]    @relation("commissionEarnedBy")
-  commissionsSet               ContractCommission[]    @relation("commissionSetBy")
+  fxRatesSet                   FxRate[]                  @relation("fxRateSetBy")
+  permissionsGranted           PermissionGrant[]         @relation("permissionGrantedBy")
+  permissionsRevoked           PermissionGrant[]         @relation("permissionRevokedBy")
+  submissionsSubmitted         Submission[]              @relation("submissionSubmittedBy")
+  commissionsEarned            ContractCommission[]      @relation("commissionEarnedBy")
+  commissionsSet               ContractCommission[]      @relation("commissionSetBy")
   /// The second check before money is released (Layer 7, record 86).
   passkeys                     Passkey[]
   authenticatorApps            AuthenticatorApp[]
-  siteBrandingApprovals        Company[]               @relation("siteBrandingApprover")
-  siteCompliancePassesRecorded SiteCompliancePass[]    @relation("siteCompliancePassRecorder")
-  proposalsCreated             Proposal[]              @relation("proposalCreator")
-  proposalsApproved            Proposal[]              @relation("proposalApprover")
-  proposalsSubmitted           Proposal[]              @relation("proposalSubmitter")
-  certificationsSet            SupplierCertification[] @relation("certificationSetter")
-  ownershipAttestations        OwnershipAttestation[]  @relation("ownershipAttester")
-  diversityRegsMade            DiversityRegistration[] @relation("diversityRegistrationCreator")
-  diversityRegsSubmitted       DiversityRegistration[] @relation("diversityRegistrationSubmitter")
+  siteBrandingApprovals        Company[]                 @relation("siteBrandingApprover")
+  siteCompliancePassesRecorded SiteCompliancePass[]      @relation("siteCompliancePassRecorder")
+  proposalsCreated             Proposal[]                @relation("proposalCreator")
+  proposalsApproved            Proposal[]                @relation("proposalApprover")
+  proposalsSubmitted           Proposal[]                @relation("proposalSubmitter")
+  certificationsSet            SupplierCertification[]   @relation("certificationSetter")
+  ownershipAttestations        OwnershipAttestation[]    @relation("ownershipAttester")
+  diversityRegsMade            DiversityRegistration[]   @relation("diversityRegistrationCreator")
+  diversityRegsSubmitted       DiversityRegistration[]   @relation("diversityRegistrationSubmitter")
   /// Her own yes to updates from firms (record 117). Given by her, revocable. A yes counts only while updatesRevokedAt is null or older than updatesYesAt.
   updatesYesAt                 DateTime?
   updatesRevokedAt             DateTime?
+  vendorBillOverridesSeconded  VendorBillMatchOverride[] @relation("vendorBillOverrideSecond")
+  payStubs                     PayStub[]                 @relation("payStubPerson")
 
   @@index([name])
   @@index([createdAt])
@@ -1405,6 +1407,8 @@ model Company {
   /// firm as the supplier (record 87, Layer 9).
   supplierChangesToUs  SupplierChangeMessage[] @relation("supplierChangePayer")
   supplierChangesAbout SupplierChangeMessage[] @relation("supplierChangeSupplier")
+  payPeriods           PayPeriod[]             @relation("payPeriodOwner")
+  payStubs             PayStub[]               @relation("payStubOwner")
 
   @@index([listedById])
   @@index([siteBrandingApprovedById])
@@ -5044,6 +5048,7 @@ model BuyContract {
   /// When the reason was given.
   termsDifferAt     DateTime?
   commissions       ContractCommission[]
+  payStubs          PayStub[]            @relation("payStubLine")
 
   @@index([companyId, state])
   @@index([vendorCompanyId])
@@ -5827,11 +5832,18 @@ model Payment {
 
   /// Rule 6: REPORTED until matched by the rail or confirmed by staff. A new row is REPORTED,
   /// so a payment nobody matched never reads as settled; rows from before the rule are set PAID once.
-  status             PaymentStatus     @default(REPORTED)
+  status              PaymentStatus     @default(REPORTED)
   /// Who recorded the payment (appliedById is who applied it). A refund's approver may not be this person.
-  recordedByPersonId String?
+  recordedByPersonId  String?
   /// Rule 8: only ETYME_RAIL carries a flow fee.
-  settledVia         PaymentSettledVia @default(UNKNOWN)
+  settledVia          PaymentSettledVia @default(UNKNOWN)
+  /// The day it became PAID: by the rail match or by staff confirmation. Not receivedAt,
+  /// which is the entry or bank date. The fee follows the cash (191), so it reads this day.
+  settledAt           DateTime?
+  /// The staff member who confirmed it against bank proof.
+  confirmedByPersonId String?
+  /// The provider's or bank's own payment id. Unique, so a repeated event cannot mark a second payment PAID.
+  railReference       String?           @unique
 
   /// every invoice screen sums its payments
   @@index([invoiceId])
@@ -5841,6 +5853,7 @@ model Payment {
   @@index([appliedById])
   @@index([appliedAt])
   @@index([recordedByPersonId])
+  @@index([confirmedByPersonId])
 }
 
 enum PaymentStatus {
@@ -6071,6 +6084,12 @@ model VendorBillMatchOverride {
   byId   String
   by     Person @relation(fields: [byId], references: [id])
 
+  /// The second approver of an over-bill waiver. The waiver is live only once
+  /// this is set and differs from byId; that check is code.
+  secondById String?
+  secondBy   Person?   @relation("vendorBillOverrideSecond", fields: [secondById], references: [id])
+  secondAt   DateTime?
+
   /// What the receipt was worth when the exception was granted, so a later
   /// reader can tell whether the waiver still describes the same receipt.
   totalCentsAtOverride Int
@@ -6078,6 +6097,7 @@ model VendorBillMatchOverride {
 
   @@unique([vendorBillId, code]) // one live exception per check
   @@index([byId])
+  @@index([secondById])
 }
 
 // Owed between legal entities of the same company. Derived, never hand maintained.
@@ -6634,6 +6654,12 @@ enum PostingSource {
   MANUAL
   ALLOCATION
   REVERSAL
+  /// A payment received or made.
+  PAYMENT
+  CREDIT_NOTE
+  /// An invoice receipt typed in.
+  VENDOR_BILL
+  PAYMENT_RUN
 }
 
 model CostCenter {
@@ -9528,9 +9554,29 @@ model CreditNote {
   createdById String?
   createdBy   Person?   @relation("creditNoteAuthor", fields: [createdById], references: [id])
 
+  lines CreditNoteLine[]
+
   @@index([invoiceId])
   @@index([reasonCode])
   @@index([createdById])
+}
+
+/// Which week, expense or milestone a credit note released, so the release can
+/// be shown and audited after the invoice lines are gone. Plain ids, no foreign
+/// key to InvoiceLine, because voiding deletes those rows.
+model CreditNoteLine {
+  id           String     @id @default(cuid())
+  creditNoteId String
+  creditNote   CreditNote @relation(fields: [creditNoteId], references: [id], onDelete: Cascade)
+
+  sellContractId String?
+  timesheetId    String?
+  expenseId      String?
+  milestoneId    String?
+  amountCents    Int
+  createdAt      DateTime @default(now())
+
+  @@index([creditNoteId])
 }
 
 /// One batch of supplier payments, grouped the only way money actually
@@ -9548,11 +9594,15 @@ model PaymentRun {
   paidAt       DateTime?
   totalCents   Int       @default(0)
 
-  createdById  String?
-  createdBy    Person?  @relation("paymentRunAuthor", fields: [createdById], references: [id])
-  approvedById String?
-  approvedBy   Person?  @relation("paymentRunApprover", fields: [approvedById], references: [id])
-  createdAt    DateTime @default(now())
+  createdById        String?
+  createdBy          Person?   @relation("paymentRunAuthor", fields: [createdById], references: [id])
+  approvedById       String?
+  approvedBy         Person?   @relation("paymentRunApprover", fields: [approvedById], references: [id])
+  /// The SecurityEvent id of the fresh second check behind the release. No relation,
+  /// as on AffiliatePayoutBatch.
+  secondCheckEventId String?
+  approvedAt         DateTime?
+  createdAt          DateTime  @default(now())
 
   items        PaymentRunItem[]
   feedMessages BillFeedMessage[]
@@ -13599,4 +13649,52 @@ model PublishDraft {
   @@unique([companyId, sourceKind, sourceRef])
   @@index([companyId, state])
   @@index([decisionId])
+}
+
+/// A pay period as written. Its calc and pay days are written once and never
+/// recomputed, so a holiday added later never moves a pay day already written.
+model PayPeriod {
+  id          String   @id @default(cuid())
+  companyId   String
+  company     Company  @relation("payPeriodOwner", fields: [companyId], references: [id], onDelete: Cascade)
+  periodStart DateTime @db.Date
+  periodEnd   DateTime @db.Date
+  calcDate    DateTime @db.Date
+  payDate     DateTime @db.Date
+  frequency   String
+  writtenAt   DateTime @default(now())
+
+  /// The provider file generated from this period: a second generation with
+  /// a different hash is detectable.
+  fileHash          String?
+  fileGeneratedAt   DateTime?
+  fileGeneratedById String?
+
+  stubs PayStub[]
+
+  @@unique([companyId, periodStart, periodEnd])
+  @@index([companyId, payDate])
+}
+
+/// A pay stub as issued. Fixed once issued: later rate or holiday changes never alter it.
+model PayStub {
+  id            String      @id @default(cuid())
+  companyId     String
+  company       Company     @relation("payStubOwner", fields: [companyId], references: [id], onDelete: Cascade)
+  payPeriodId   String
+  payPeriod     PayPeriod   @relation(fields: [payPeriodId], references: [id], onDelete: Cascade)
+  personId      String
+  person        Person      @relation("payStubPerson", fields: [personId], references: [id])
+  buyContractId String
+  buyContract   BuyContract @relation("payStubLine", fields: [buyContractId], references: [id])
+  currency      String
+  hours         Int
+  grossCents    Int
+  lines         Json
+  issuedAt      DateTime    @default(now())
+
+  @@unique([payPeriodId, personId, buyContractId])
+  @@index([companyId])
+  @@index([personId])
+  @@index([buyContractId])
 }

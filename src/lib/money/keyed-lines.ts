@@ -135,6 +135,31 @@ export interface StoredWaiver {
   at: Date
   /** What the receipt was worth when the exception was granted. */
   totalCentsAtOverride: number
+  /**
+   * Who recorded it and who agreed (M4). Required, so a reader cannot
+   * forget it: an over-bill waiver with nothing here waits for a second
+   * person (fail closed). 'NOT_KEPT' is the explicit opt-out for a store
+   * with no second-approver column: today only a platform invoice's
+   * exception (`InvoiceMatchOverride`), which is why M4 does not hold for
+   * platform invoices yet.
+   */
+  second?: { byId: string; secondById: string | null; secondByName?: string | null } | 'NOT_KEPT'
+}
+
+/**
+ * The exceptions that let a receipt be paid for MORE than what stands
+ * behind it: more hours than accepted (QUANTITY), more than the order has
+ * left (PO_BALANCE). An over-bill is live only once a second person, not
+ * the one who recorded it, agrees (decision 104, WBS M4).
+ */
+export const OVER_BILL_CODES: ReadonlySet<string> = new Set(['QUANTITY', 'PO_BALANCE'])
+
+/** Does this stored waiver still wait for its second approver? */
+export function awaitsSecond(w: StoredWaiver): boolean {
+  if (!OVER_BILL_CODES.has(w.code)) return false
+  if (w.second === 'NOT_KEPT') return false
+  if (!w.second) return true
+  return !w.second.secondById || w.second.secondById === w.second.byId
 }
 
 /**
@@ -158,12 +183,14 @@ export function liveWaivers(
   currency: string,
   /** What the sentence calls the document: a typed-in receipt, or an invoice a supplier sent here. */
   noun: 'receipt' | 'invoice' = 'receipt',
-): { live: MatchOverride[]; voided: string | null } {
+): { live: MatchOverride[]; voided: string | null; awaitingSecond: string | null } {
   const live: MatchOverride[] = []
   const stale: StoredWaiver[] = []
+  const waiting: StoredWaiver[] = []
   for (const w of stored) {
     if (!(w.code in OVERRIDABLE) || !OVERRIDABLE[w.code as MatchCode]) continue
     if (w.totalCentsAtOverride !== totalCents) { stale.push(w); continue }
+    if (awaitsSecond(w)) { waiting.push(w); continue }
     live.push({ code: w.code as MatchCode, reason: w.reason, byName: w.byName, at: w.at })
   }
   const first = stale[0]
@@ -172,6 +199,10 @@ export function liveWaivers(
     voided: first
       ? `The exception ${first.byName} recorded was for ${said(first.totalCentsAtOverride, currency)}; the ${noun} is now ` +
         `${said(totalCents, currency)}, so it no longer covers it. Record the exception again if it still stands.`
+      : null,
+    awaitingSecond: waiting[0]
+      ? `The exception ${waiting[0].byName} recorded bills more than stands behind this ${noun}. ` +
+        `It counts once a second person, not ${waiting[0].byName}, agrees to it.`
       : null,
   }
 }

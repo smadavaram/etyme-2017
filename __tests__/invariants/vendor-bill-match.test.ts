@@ -463,6 +463,8 @@ describe('A typed-in invoice receipt is matched line by line, like a platform in
 describe('Exceptions on a typed-in receipt describe one total', () => {
   const waiver = (code: string, totalCentsAtOverride: number) => ({
     code, reason: 'Order being topped up this week', byName: 'Dana Whitfield', at: NOW, totalCentsAtOverride,
+    // Seconded by a different person (M4); an over-bill with no second waits.
+    second: { byId: 'dana', secondById: 'raj' },
   })
 
   it('a difference the paying team waives with a reason stands while the receipt is for the total it was waived at', () => {
@@ -588,7 +590,7 @@ describe('The Accounts payable screen offers on an invoice receipt only what its
 
   it('a waived difference names who waived it and why, the total it was waived at, and that it no longer covers the receipt if the total changes', () => {
     const at = new Date('2026-10-18T15:00:00Z')
-    const w = { code: 'QUANTITY', reason: 'Two hours of handover the client asked for in writing.', byName: 'Dana Park', at, totalCentsAtOverride: 495_600 }
+    const w = { code: 'QUANTITY', reason: 'Two hours of handover the client asked for in writing.', byName: 'Dana Park', at, totalCentsAtOverride: 495_600, second: { byId: 'dana', secondById: 'raj' } }
     const live = receiptDoors(held({ status: 'RECEIVED', waivers: [w] }), PAYS, { ok: true })
     expect(live.waivers[0]).toMatchObject({ live: true, byName: 'Dana Park' })
     expect(live.waivers[0].says).toBe(

@@ -483,6 +483,9 @@ export const DOMAINS: Domain[] = [
       'lib/staff-bootstrap', 'app/api/staff', 'docs/run-etyme-on-etyme.md',
       // The production model register to set, and the key names to fill (record 148).
       'docs/model-routing-register.md',
+      // S3 and S4 of the Dec 20 release: the staging environment and the
+      // rollback of a schema change, as scripts and the runbooks that use them.
+      'docs/runbooks', 'scripts/staging-env.sh', 'scripts/schema-rollback.sh',
       // Its screens: the program owner's page, the role-contract and rule-set
       // editors. The conversation panel on it is conversation's.
       'app/dashboard/twin',

@@ -19,7 +19,7 @@
  */
 
 import { CHECK_NAME, OVERRIDABLE, type MatchCheck, type MatchCode } from '@/lib/three-way-match'
-import { liveWaivers, type StoredWaiver } from '@/lib/money/keyed-lines'
+import { liveWaivers, awaitsSecond, type StoredWaiver } from '@/lib/money/keyed-lines'
 import { amount } from '@/lib/money-display'
 import { decimalsFor } from '@/lib/money'
 import { formatDay } from '@/lib/format-date'
@@ -75,6 +75,8 @@ export interface WaiverRead {
   at: Date
   /** Still covers the receipt at its total now. */
   live: boolean
+  /** Recorded, total unchanged, waiting for a second person (M4). */
+  awaitingSecond: boolean
   says: string
 }
 
@@ -142,6 +144,7 @@ export function receiptDoors(
     .filter((w) => OVERRIDABLE[w.code as MatchCode] === true)
     .map((w) => {
       const stands = liveCodes.has(w.code as MatchCode) && w.totalCentsAtOverride === r.totalCents
+      const waiting = !stands && w.totalCentsAtOverride === r.totalCents && awaitsSecond(w)
       return {
         code: w.code,
         name: name(w.code),
@@ -149,9 +152,12 @@ export function receiptDoors(
         byName: w.byName,
         at: w.at,
         live: stands,
+        awaitingSecond: waiting,
         says:
           `Waived by ${w.byName} on ${waivedOn(w.at)}, at ${amount(w.totalCentsAtOverride, r.currency)}: “${w.reason}” ` +
-          (stands
+          (waiting
+            ? `It counts once a second person, not ${w.byName}, agrees to it.`
+            : stands
             ? 'It no longer covers this invoice receipt if the total changes.'
             : `The invoice receipt is now ${amount(r.totalCents, r.currency)}, so it no longer covers it.`),
       }

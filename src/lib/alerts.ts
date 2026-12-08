@@ -195,3 +195,50 @@ export async function finishRun(id: string | null, job: string, outcome: RunOutc
   }
   return told
 }
+
+/**
+ * S1 (Dec 20 release): a route that throws is written down and staff are
+ * told, instead of the throw reaching only a log nobody opens.
+ *
+ * Next 14 has no server hook for an uncaught route error, so a route opts
+ * in by wrapping its handler: `export const GET = reportingErrors('Bills
+ * list', async (req) => ...)`. The report is awaited before the 500 goes
+ * out, for the same reason a refusal's access-log row is: a serverless
+ * host may stop the function the moment the response leaves.
+ *
+ * The answer never says staff were told, because the email may not leave
+ * (no staff address, no sender). It says the failure was recorded, which
+ * is true whenever the Incident row was written, and the console line
+ * stands in when even the database is down.
+ */
+export const FAILED_SENTENCE = 'Something failed on our side and it has been recorded. Try again in a minute.'
+
+export function reportingErrors<A extends unknown[]>(
+  where: string,
+  handler: (...args: A) => Promise<Response>
+): (...args: A) => Promise<Response> {
+  return async (...args: A) => {
+    try {
+      return await handler(...args)
+    } catch (err) {
+      const first = args[0] as { nextUrl?: { pathname?: string }; url?: string } | undefined
+      let path: string | null = first?.nextUrl?.pathname ?? null
+      if (!path && typeof first?.url === 'string') {
+        try { path = new URL(first.url).pathname } catch { path = null }
+      }
+      await reportError(where, err, { side: 'SERVER', path })
+      return Response.json({ error: { message: FAILED_SENTENCE } }, { status: 500 })
+    }
+  }
+}
+
+/**
+ * Whether production failures can reach anybody, said plainly. Read by
+ * the staging and release scripts before a cut; never a secret's value.
+ */
+export function alertsReady(): { ready: boolean; missing: string[] } {
+  const missing: string[] = []
+  if (staffAddresses().length === 0) missing.push('ETYME_STAFF_EMAILS names no staff address.')
+  if (!emailSender()) missing.push('No email sender is configured (RESEND_API_KEY and NOTIFY_FROM_EMAIL).')
+  return { ready: missing.length === 0, missing }
+}
