@@ -1704,3 +1704,5 @@ When the owner corrects you, add the lesson here as one line so it is not repeat
   always uses the `video-to-workbook` skill in `.claude/skills/` (Sharath, 2026-12-06).
 - Dashboards let the data speak: no paragraphs, actions as brand-kit icons with a
   label on hover, status as badges (Sharath, 2026-12-08; enforces 159).
+- Don't escalate simple questions: settle an implementation choice (e.g. when a pay
+  stub is fixed) yourself from the rules of record and say what you chose (Sharath, 2026-12-08).
