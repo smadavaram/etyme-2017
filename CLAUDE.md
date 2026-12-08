@@ -1475,8 +1475,7 @@ months, then 20% for as long as it pays (→ 140).
 Sharath, 2026-11-30 (→ 144): the Enterprise platform fee starts only past
 the one-site pilot; founding firms' $1,000 fee is waived in year one; Learn
 AI is free until 500 finishers (first 500 free for good), then $7 vs $15 is
-tested; a review form is emailed after 30 minutes in the course; no
-lifetime deal yet. Goal $50,000 a month, users above revenue.
+tested; no lifetime deal yet.
 
 **Public pricing changed 2026-12-04 (Sharath via Pax → 155; its copy superseded by 169):** the hiring
 firm's record is free; suppliers and contractors join free; suppliers pay on
@@ -1703,3 +1702,5 @@ When the owner corrects you, add the lesson here as one line so it is not repeat
   (now the prototype sales page, decision 162), never from an older live page.
 - Any instruction to build a course or lessons from a video (YouTube or other)
   always uses the `video-to-workbook` skill in `.claude/skills/` (Sharath, 2026-12-06).
+- Dashboards let the data speak: no paragraphs, actions as brand-kit icons with a
+  label on hover, status as badges (Sharath, 2026-12-08; enforces 159).
