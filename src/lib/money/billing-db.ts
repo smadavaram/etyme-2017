@@ -1,3 +1,4 @@
+import { chargeIsSettledOrClosed } from './billing-status'
 /**
  * The billing ledger (decision 169): charges, payment links, credits and the
  * provider's paid reports. Every money row is written here and nowhere else.
@@ -64,7 +65,7 @@ export async function recordCharge(
 export async function issueLink(chargeId: string, deps: BillingDeps = {}) {
   const db = deps.db ?? defaultDb
   const ch = await db.billingCharge.findUniqueOrThrow({ where: { id: chargeId } })
-  if (ch.status === 'LINK_ISSUED' || ch.status === 'PAID' || ch.status === 'VOID') return ch
+  if (ch.status === 'LINK_ISSUED' || chargeIsSettledOrClosed(ch.status)) return ch
   const link = await createPaymentLink(
     { chargeId: ch.id, amountCents: ch.amountCents, currency: ch.currency, description: `Etyme: ${KIND_SAYS[ch.kind as ChargeKind]}` },
     { env: deps.env, fetch: deps.fetch },
@@ -241,7 +242,7 @@ export async function recordPaid(
     : r.linkId ? await db.billingCharge.findFirst({ where: { linkId: r.linkId } }) : null
   await db.paymentWebhookEvent.create({ data: { id: r.eventId, type: r.type, chargeId: charge?.id ?? null } })
   if (!charge) return { ok: false, says: 'No charge matches this payment.' }
-  if (charge.status === 'PAID') return { ok: true, chargeId: charge.id, already: true }
+  if (chargeIsSettledOrClosed(charge.status)) return { ok: true, chargeId: charge.id, already: true }
   await db.billingCharge.update({ where: { id: charge.id }, data: { status: 'PAID', paidAt: now, receiptRef: r.reference } })
   if (charge.kind === 'CREDIT_PACK') {
     const pkg = packageByCents(charge.amountCents)

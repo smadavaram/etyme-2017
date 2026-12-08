@@ -4604,7 +4604,11 @@ model SellContract {
   // How the end client splits this cost across their budgets.
   costAllocations ContractCostAllocation[]
 
-  billRate Int // cents per hour
+  billRate           Int // cents per rateUnit (an hour unless rateUnit says otherwise)
+  /// Rule 7: the unit billRate is stated in. Old rows are HOUR.
+  rateUnit           RateUnit @default(HOUR)
+  /// Rule 7: hours the contract states per day or month; governs the cap band where present (else 8 a day, 173.33 a month).
+  statedHoursPerUnit Decimal? @db.Decimal(6, 2)
 
   /// Hours in a week after which overtime is paid. Null is straight
   /// time, which is most corp-to-corp work and is the default because a
@@ -5821,6 +5825,13 @@ model Payment {
   appliedById String?
   appliedBy   Person?   @relation("paymentApplier", fields: [appliedById], references: [id])
 
+  /// Rule 6: REPORTED until matched by the rail or confirmed by staff. Old rows are PAID.
+  status             PaymentStatus     @default(PAID)
+  /// Who recorded the payment (appliedById is who applied it). A refund's approver may not be this person.
+  recordedByPersonId String?
+  /// Rule 8: only ETYME_RAIL carries a flow fee.
+  settledVia         PaymentSettledVia @default(UNKNOWN)
+
   /// every invoice screen sums its payments
   @@index([invoiceId])
   @@index([payerCompanyId])
@@ -5828,6 +5839,18 @@ model Payment {
   @@index([receivedByCompanyId])
   @@index([appliedById])
   @@index([appliedAt])
+  @@index([recordedByPersonId])
+}
+
+enum PaymentStatus {
+  REPORTED
+  PAID
+}
+
+enum PaymentSettledVia {
+  ETYME_RAIL
+  OUTSIDE
+  UNKNOWN
 }
 
 /// What a customer may owe us at once, before somebody has to approve it.
@@ -8003,38 +8026,38 @@ model Course {
 }
 
 model Enrollment {
-  id             String           @id @default(cuid())
-  courseId       String
-  course         Course           @relation(fields: [courseId], references: [id])
-  personId       String
-  person         Person           @relation(fields: [personId], references: [id])
-  status         String           @default("ENROLLED") // ENROLLED · IN_PROGRESS · COMPLETED · DROPPED
-  enrolledAt     DateTime         @default(now())
-  completedAt    DateTime?
-  score          Int?
-  certificateUrl String?
+  id                 String              @id @default(cuid())
+  courseId           String
+  course             Course              @relation(fields: [courseId], references: [id])
+  personId           String
+  person             Person              @relation(fields: [personId], references: [id])
+  status             String              @default("ENROLLED") // ENROLLED · IN_PROGRESS · COMPLETED · DROPPED
+  enrolledAt         DateTime            @default(now())
+  completedAt        DateTime?
+  score              Int?
+  certificateUrl     String?
   /// The cohort she took the course in, where there was one (record 120).
-  cohortId       String?
-  cohort         Cohort?          @relation(fields: [cohortId], references: [id])
+  cohortId           String?
+  cohort             Cohort?             @relation(fields: [cohortId], references: [id])
   /// Record 133. The tenant the progress lives with: the adopter, where the
   /// course was adopted; Course.companyId is the creator.
-  companyId      String?
-  company        Company?         @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  adoptionId     String?
-  adoption       CourseAdoption?  @relation(fields: [adoptionId], references: [id])
-  trackKey       String?
+  companyId          String?
+  company            Company?            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  adoptionId         String?
+  adoption           CourseAdoption?     @relation(fields: [adoptionId], references: [id])
+  trackKey           String?
   /// Lessons done and answers given, by lesson key. Small; read with the row.
-  progress       Json?
-  assessments    Assessment[]
-  certifications Certification[]
-  benchAsks      BenchAsk[]
-  paths          LearningPath[]
-  credential     LearnCredential?
-  badges         LearnBadge[]
-  review         CourseReview?
+  progress           Json?
+  assessments        Assessment[]
+  certifications     Certification[]
+  benchAsks          BenchAsk[]
+  paths              LearningPath[]
+  credential         LearnCredential?
+  badges             LearnBadge[]
+  review             CourseReview?
   projectSubmissions ProjectSubmission[]
   /// ISO week keys ("2026-W48") in which she did any lesson work, appended on a progress write. The streak counts runs of them; nothing is ever taken away.
-  activityWeeks  String[]         @default([])
+  activityWeeks      String[]            @default([])
 
   @@unique([courseId, personId])
   @@index([personId, status])
@@ -12923,15 +12946,15 @@ model Affiliate {
 
 /// Who referred a tenant, written once at activation (append-only). A null affiliate is the house's. A correction is a row in AffiliateAttributionCorrection, never an edit.
 model AffiliateAttribution {
-  id                 String   @id @default(cuid())
-  tenantCompanyId    String   @unique
+  id                  String       @id @default(cuid())
+  tenantCompanyId     String       @unique
   /// Null: the tenant belongs to the house.
-  affiliateId        String?
+  affiliateId         String?
   /// CODE, LINK, STAFF or HOUSE.
-  source             String
-  activatedAt        DateTime
-  recordedByPersonId String
-  createdAt          DateTime @default(now())
+  source              String
+  activatedAt         DateTime
+  recordedByPersonId  String
+  createdAt           DateTime     @default(now())
   /// Decision 175: REFERRAL (30% of subscription for 12 months, then 10%) or CLIENT_PARTNER
   /// (25% of the net flow fee months 1-24, then 10% while agency of record; 30% when it onboards and supports).
   track               PartnerTrack @default(REFERRAL)
@@ -13011,6 +13034,8 @@ model AffiliateCommissionEntry {
   sourceKey           String                  @unique
   receiptId           String
   reversalId          String?
+  /// A flow fee charge this share came from, so its reversal claws the share back.
+  chargeId            String?
   /// Signed: the subscription cents the rate applied to.
   basisCents          Int
   /// 4000 for months 1 to 12 from activation, 2000 after.
@@ -13027,6 +13052,7 @@ model AffiliateCommissionEntry {
   @@index([attributionId])
   @@index([tenantCompanyId])
   @@index([receiptId])
+  @@index([chargeId])
 }
 
 /// One affiliate's month, made from the ledger entries. A negative balance is carried to the next month. Append-only.
@@ -13106,35 +13132,64 @@ enum BillingChargeStatus {
   LINK_ISSUED
   PAID
   VOID
+  /// The settled payment under it was refunded or clawed back; a reversing charge or credit note names this one.
+  REVERSED
 }
 
 /// One charge to one firm, issued as one payment link.
 model BillingCharge {
-  id                String              @id @default(cuid())
-  tenantCompanyId   String
-  kind              BillingChargeKind
-  amountCents       Int
-  currency          String              @default("USD")
-  periodStart       DateTime?
-  periodEnd         DateTime?
-  seatCount         Int?
+  id                  String              @id @default(cuid())
+  tenantCompanyId     String
+  kind                BillingChargeKind
+  amountCents         Int
+  currency            String              @default("USD")
+  periodStart         DateTime?
+  periodEnd           DateTime?
+  seatCount           Int?
   /// The settled amount a flow charge is taken on, and its rate in basis points.
-  basisCents        Int?
-  rateBp            Int?
+  basisCents          Int?
+  rateBp              Int?
   /// What the charge is for, once: a seat month, a pack purchase, a settlement side.
-  sourceKey         String              @unique
-  status            BillingChargeStatus @default(NOT_LIVE)
-  linkId            String?
-  linkUrl           String?
-  issuedAt          DateTime?
-  paidAt            DateTime?
-  receiptRef        String?
-  createdByPersonId String?
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
+  sourceKey           String              @unique
+  status              BillingChargeStatus @default(NOT_LIVE)
+  linkId              String?
+  linkUrl             String?
+  issuedAt            DateTime?
+  paidAt              DateTime?
+  receiptRef          String?
+  createdByPersonId   String?
+  /// Rule 3 (Pax, 2026-12-07): the client invoice and the settled payment a flow fee was taken on.
+  sourceInvoiceId     String?
+  sourcePaymentId     String?
+  /// A reversing charge names the charge it reverses.
+  reversesChargeId    String?
+  /// Rule 2: the client whose 1% the supplier absorbed on this charge.
+  onBehalfOfCompanyId String?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
 
   @@index([tenantCompanyId, createdAt])
   @@index([status])
+  @@index([sourceInvoiceId])
+  @@index([sourcePaymentId])
+  @@index([reversesChargeId])
+  @@index([onBehalfOfCompanyId])
+}
+
+/// Rule 2 (Pax, 2026-12-07): a supplier's choice to absorb one client's 1% flow fee. Append-only; the latest row is the current state, no row means not absorbed.
+model ClientFeeAbsorbChange {
+  id                String   @id @default(cuid())
+  supplierCompanyId String
+  clientCompanyId   String
+  fromAbsorb        Boolean
+  toAbsorb          Boolean
+  byPersonId        String
+  reason            String
+  at                DateTime @default(now())
+
+  @@index([supplierCompanyId, clientCompanyId, at])
+  @@index([clientCompanyId])
+  @@index([byPersonId])
 }
 
 enum CreditEntryKind {
@@ -13167,6 +13222,12 @@ model CreditLedgerEntry {
   createdAt       DateTime        @default(now())
 
   @@index([tenantCompanyId, createdAt])
+}
+
+enum RateUnit {
+  HOUR
+  DAY
+  MONTH
 }
 
 enum FlowOrigin {
@@ -13224,39 +13285,74 @@ enum EtymeInvoiceStatus {
   /// Issued: never changed again. A correction is a credit note.
   ISSUED
   PAID
+  /// Rule 6: an Owner reported a payment with its reference; Etyme staff have not confirmed it.
+  REPORTED
 }
 
 /// Decision 177: Etyme's invoice to one firm (never a firm's own bill), issued once and never changed. USD only.
 model EtymeInvoice {
-  id                String        @id @default(cuid())
-  number            String        @unique
-  tenantCompanyId   String
+  id                  String             @id @default(cuid())
+  number              String             @unique
+  tenantCompanyId     String
   /// SUBSCRIPTION (the month) or SERVICE (implementation, royalties: off-catalog lines).
-  kind              String
-  periodStart       DateTime?
-  periodEnd         DateTime?
-  currency          String        @default("USD")
-  subtotalCents     Int
-  taxCents          Int           @default(0)
+  kind                String
+  periodStart         DateTime?
+  periodEnd           DateTime?
+  currency            String             @default("USD")
+  subtotalCents       Int
+  taxCents            Int                @default(0)
   /// "Tax not yet calculated" until a provider is chosen; never an invented rate.
-  taxNote           String?
-  totalCents        Int
-  status            EtymeInvoiceStatus @default(ISSUED)
-  issuedAt          DateTime      @default(now())
-  dueAt             DateTime
-  paidAt            DateTime?
-  payReference      String?
+  taxNote             String?
+  totalCents          Int
+  status              EtymeInvoiceStatus @default(ISSUED)
+  issuedAt            DateTime           @default(now())
+  dueAt               DateTime
+  paidAt              DateTime?
+  payReference        String?
+  /// Rule 6: the payer reports, staff confirm against bank proof. The payer never sets PAID.
+  reportedByPersonId  String?
+  reportedAt          DateTime?
+  reportReference     String?
+  confirmedByPersonId String?
+  confirmedAt         DateTime?
+  proofReference      String?
   /// The payment link's charge (decision 169), where one was recorded.
-  chargeId          String?
-  sourceKey         String        @unique
-  createdByPersonId String?
+  chargeId            String?
+  sourceKey           String             @unique
+  createdByPersonId   String?
 
   @@index([tenantCompanyId, issuedAt])
   @@index([status])
+  @@index([chargeId])
+  @@index([reportedByPersonId])
+  @@index([confirmedByPersonId])
+}
+
+enum PaymentRefundStatus {
+  REQUESTED
+  APPROVED
+  REFUSED
+}
+
+/// Rule 6: a refund of an Etyme invoice payment, maker-checker. Code refuses an approver who recorded the payment or requested the refund.
+model PaymentRefund {
+  id                  String              @id @default(cuid())
+  etymeInvoiceId      String
+  requestedByPersonId String
+  approvedByPersonId  String?
+  status              PaymentRefundStatus @default(REQUESTED)
+  reason              String
+  amountCents         Int
+  at                  DateTime            @default(now())
+  decidedAt           DateTime?
+
+  @@index([etymeInvoiceId])
+  @@index([requestedByPersonId])
+  @@index([approvedByPersonId])
 }
 
 model EtymeInvoiceLine {
-  id          String  @id @default(cuid())
+  id          String @id @default(cuid())
   invoiceId   String
   /// SEATS · CLIENT_FEE · FLOW_BUYER · FLOW_SELLER · CREDIT_PACKAGE · SERVICE · ROYALTY · TAX
   kind        String
@@ -13271,15 +13367,18 @@ model EtymeInvoiceLine {
 
 /// Decision 177: a correction to an issued invoice, referencing it. Append-only.
 model EtymeCreditNote {
-  id         String   @id @default(cuid())
-  number     String   @unique
-  invoiceId  String
-  reason     String
+  id          String   @id @default(cuid())
+  number      String   @unique
+  invoiceId   String
+  reason      String
   amountCents Int
-  byPersonId String
-  issuedAt   DateTime @default(now())
+  byPersonId  String
+  /// The fee charge this credit note reverses, where it reverses one.
+  chargeId    String?
+  issuedAt    DateTime @default(now())
 
   @@index([invoiceId])
+  @@index([chargeId])
 }
 
 /// Decision 177: a payment reminder for an unpaid invoice, at the due date, once. Kept history: the invoice id is a plain column, as on every kept table.
@@ -13345,10 +13444,14 @@ model ChargeTypeSwitch {
 
 /// Each payment provider event, once: a repeat is a no-op.
 model PaymentWebhookEvent {
-  id         String   @id
-  type       String
-  chargeId   String?
-  receivedAt DateTime @default(now())
+  id          String    @id
+  type        String
+  chargeId    String?
+  receivedAt  DateTime  @default(now())
+  /// Set in the same transaction as the PAID update; null means a retry reprocesses it.
+  processedAt DateTime?
+
+  @@index([chargeId])
 }
 
 // ---------------------------------------------------------------------------

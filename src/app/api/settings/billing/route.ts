@@ -1,3 +1,4 @@
+import { payLinkShown } from '@/lib/money/billing-status'
 import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext } from '@/lib/api-context'
 import { accessActor, recordRefusal, type AccessAction } from '@/lib/access-log'
@@ -39,6 +40,6 @@ export async function GET(request: NextRequest) {
   const ids = rows.map((r) => r.chargeId).filter((x): x is string => !!x)
   const links = ids.length ? await prisma.billingCharge.findMany({ where: { id: { in: ids } }, select: { id: true, linkUrl: true } }) : []
   const linkOf = new Map(links.map((l) => [l.id, l.linkUrl]))
-  const invoices = rows.map((r) => ({ ...r, payLinkUrl: r.status === 'ISSUED' && r.chargeId ? linkOf.get(r.chargeId) ?? null : null }))
+  const invoices = rows.map((r) => ({ ...r, payLinkUrl: payLinkShown(r.status) && r.chargeId ? linkOf.get(r.chargeId) ?? null : null }))
   return NextResponse.json({ data: { billing, invoices, mayBuy: role?.name === 'Owner', taxNote: TAX_NOT_CALCULATED, refundRule: REFUND_RULE } }, { headers: NO_STORE })
 }

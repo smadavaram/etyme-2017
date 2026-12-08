@@ -1,3 +1,4 @@
+import { UNPAID_INVOICE_STATUSES } from './billing-status'
 /**
  * Etyme's own books against the record (decision 177, §10–§11): its invoices
  * to firms (issued once, never changed; a correction is a credit note),
@@ -138,7 +139,7 @@ export async function markEtymeInvoicePaid(i: { invoiceId: string; reference: st
 
 /** Sends the reminder owed at the due date, once, saying how to pay. Nothing is charged. */
 export async function runDunning(now: Date = new Date(), db: Db = defaultDb, env: Record<string, string | undefined> = process.env) {
-  const heads = await db.etymeInvoice.findMany({ where: { status: 'ISSUED', dueAt: { lte: now } } })
+  const heads = await db.etymeInvoice.findMany({ where: { status: { in: UNPAID_INVOICE_STATUSES }, dueAt: { lte: now } } })
   const sentRows = heads.length ? await db.dunningReminder.findMany({ where: { invoiceId: { in: heads.map((h) => h.id) } } }) : []
   const open = heads.map((h) => ({ ...h, reminders: sentRows.filter((r) => r.invoiceId === h.id) }))
   const sent: { invoiceId: string; step: number }[] = []
