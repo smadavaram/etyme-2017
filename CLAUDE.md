@@ -1486,10 +1486,7 @@ consulting $200 an hour. No client or supplier rate, platform fee or 60-day
 trial is shown. Learn AI: "Free for the first 100 learners. $7.99 after.",
 no list price. No SOC 2 copy anywhere.
 
-**No platform fee (Sharath, 2026-12-06 → 163; superseded by 169):** the $12,000 and $1,000
-yearly fees are dropped; $20 per active contractor a month for a client,
-first site free; everything a customer pays stays within 1–2% of its
-contractor spend. Supplier rates still unpublished.
+**No platform fee** (Sharath, 2026-12-06 → 163): superseded by 169 and 175.
 
 **The adopted spec (Pax and Sharath, 2026-12-07 → 175; supersedes 169's
 terms):** seats $19; a client pays 1% of each active contractor's billed month,
