@@ -66,6 +66,7 @@ describe('item 28: the remaining flowcharts', () => {
     expect(new Set(keys).size).toBe(keys.length)
     // Decision 158, item 9, adds three: the Kids server path and tool, skill or neither on Entry Level and Non-IT.
     // Decision 178 adds 51, one for each lesson the picture rule marked needed (Sharath, 2026-12-07: "yes to all").
-    expect(keys.length).toBe(6 + 19 + 3 + 51)
+    // The founder course adds 2 by the same rule, its two choices whose example shows one side (Sharath, 2026-12-08).
+    expect(keys.length).toBe(6 + 19 + 3 + 51 + 2)
   })
 })

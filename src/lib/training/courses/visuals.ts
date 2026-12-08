@@ -668,6 +668,30 @@ Object.assign(VISUALS, {
   },
 })
 
+// Decision 178's rule applied to the founder course (decision 171). Sharath, 2026-12-08: "finish the second course
+// ... just like the previous one". Two lessons teach a choice by a rule whose example shows only one side; the other
+// 20 need none (picture-decisions.ts). Every figure is the lesson's own example, said as an example.
+Object.assign(VISUALS, {
+  'founder-2-3-3': {
+    title: 'The bridge against the runway',
+    question: 'Compare the bridge with the runway, both in months',
+    branch: true,
+    steps: [
+      { label: 'Fits inside the runway', detail: 'Example numbers: a runway of 4 months, and first revenue in 3, written as a guess.' },
+      { label: 'Longer than the runway', detail: 'The savings run out before revenue. Start part time, or save first.' },
+    ],
+  },
+  'founder-2-3-4': {
+    title: 'Which breakeven is yours',
+    question: 'Employed or owner: pick the branch that is true today',
+    branch: true,
+    steps: [
+      { label: 'Employed', detail: 'Your freedom number: base salary ÷ 12.' },
+      { label: 'Owner', detail: 'Firm costs + your draw, what you pay yourself. Example numbers: 4,000 + 6,000 = 10,000 dollars a month.' },
+    ],
+  },
+})
+
 /**
  * The priority visuals of course QA round 1, item 28, and where each sits
  * on every track that teaches its idea (decision 158, item 9). A track that

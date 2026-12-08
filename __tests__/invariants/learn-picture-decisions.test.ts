@@ -5,11 +5,14 @@
  * it has a picture, needs one, or needs none, and why.
  */
 import { describe, it, expect } from 'vitest'
-import { course, lessonsOf } from '@/lib/training/courses/index'
+import { course, lessonsOf, trackOf } from '@/lib/training/courses/index'
 import { VISUALS } from '@/lib/training/courses/visuals'
 import { PICTURES, PICTURE_TESTS } from '@/lib/training/courses/picture-decisions'
 
-const lessons = course().tracks.flatMap((t) => lessonsOf(t).map((x) => x.lesson))
+// The four AI tracks, then the founder course (decision 171), judged by the same rule on 2026-12-08
+// (Sharath: "finish the second course ... just like the previous one").
+const founder = lessonsOf(trackOf('founder')!).map((x) => x.lesson)
+const lessons = [...course().tracks.flatMap((t) => lessonsOf(t).map((x) => x.lesson)), ...founder]
 const keys = lessons.map((l) => l.key)
 const norm = (s: string) => s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').toLowerCase()
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length
@@ -18,6 +21,11 @@ describe('every lesson says whether it gets a picture', () => {
   it('each lesson in every track has exactly one picture decision, and no decision names a lesson the course does not have', () => {
     expect(keys.length).toBeGreaterThan(200)
     expect(Object.keys(PICTURES).sort()).toEqual([...keys].sort())
+  })
+
+  it('the founder course’s 22 lessons are judged by the same rule, each drawn or none, and none waits as needed', () => {
+    expect(founder).toHaveLength(22)
+    for (const l of founder) expect(['drawn', 'none'], l.key).toContain(PICTURES[l.key]?.decision)
   })
 
   it('a lesson reads as drawn exactly when it has its picture', () => {
