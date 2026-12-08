@@ -31,3 +31,13 @@ Pax returns as validator for this release (the WBS names "Pax validation");
 rulings and the release word stay Sharath's (190).
 
 WBS: docs/plans/wbs-dec-20-first-release.md
+
+## Rulings added the same day (Sharath, relayed by Pax)
+
+- A. Approved: the icon and data-first sweep joins as an eighth track,
+  starting Dec 13 (shared icon action, a build check against paragraphs and
+  text action columns, a sweep of the screens).
+- B. Deferred: PO/SO on contracts (WP 6.5) stays out of the Dec 20 release;
+  revisit after Dec 20.
+- Capacity: a $1,000 usage bundle is bought on the account; the build resumes
+  without waiting for the weekly reset.
