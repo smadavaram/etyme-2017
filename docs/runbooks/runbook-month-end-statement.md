@@ -22,7 +22,7 @@ A service invoice ($200 an hour to a client, $150 to a partner) goes through the
 
 1. On the Superadmin page, find the panel **Etyme's books**.
 2. Pick the **Month**.
-3. Read the ledger entries, the close report and the AI cost reconciliation. A model whose metered cost is more than 2% off the provider's invoice is flagged.
+3. Read the revenue ledger, the close report and the AI cost reconciliation. A model whose metered cost is more than 2% off the provider's invoice is flagged.
 4. Press **Close {month}**, for example **Close 2026-11**.
 5. The screen says "{month} is closed." The chip reads **Closed**.
 
@@ -46,10 +46,10 @@ A closed month takes no new entry, invoice or credit note. A correction goes int
 
 ## 5. Ask for and decide a refund
 
-1. On **Payments to Etyme**, find the paid invoice under the paid invoices table.
+1. On **Payments to Etyme**, find the invoice in the **Paid invoices** table.
 2. Enter **Refund ($)** and **Reason**. Ask for the refund.
 3. The screen says "Refund asked for. Another person approves it."
-4. A second staff member opens the refunds waiting table and decides.
+4. A second staff member opens **Refunds waiting** and decides.
 
 Approving a refund is Not live yet. How a refunded invoice is corrected on the books is not ruled. The row reads **Approval waits on a ruling**. A second person may refuse it; the screen says "Refund refused."
 
@@ -77,6 +77,8 @@ Approving a refund is Not live yet. How a refunded invoice is corrected on the b
 | "You reported this payment, so another person confirms or refuses it." | Ask a second staff member. |
 | "Only a reported payment is refused." | The invoice is not reported; check its status. |
 | "Say why the report is refused." | Fill the reason. |
+| "Say why this payment is refunded." | Fill the reason. |
+| "{number} was already recorded as paid. Nothing was changed." | Nothing to do. |
 | "Only a payment confirmed as paid is refunded." | Confirm the payment first. |
 | "A refund is above zero, in whole cents." | Enter a positive amount. |
 | "This refund is more than is left of the payment." | Lower the amount. |

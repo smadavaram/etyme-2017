@@ -2,7 +2,7 @@
 
 For Payroll, HR and workers: how Etyme gives your payroll provider hours and gross pay, and what a pay stub shows.
 
-Etyme gives hours and gross pay. It does not work out tax, move money or hold W-4s and bank details for the provider's run. The screen says: "Your payroll provider collects each person's W-4, bank details and tax number. This file carries hours and gross pay."
+Etyme gives hours and gross pay. It does not work out tax or move money. The screen says: "Your payroll provider collects each person's W-4, bank details and tax number. This file carries hours and gross pay."
 
 ## 1. Download the pay file for a period
 
@@ -19,10 +19,11 @@ One line per person with hours in the period. Figures are in whole currency.
 
 | Column | Meaning |
 |---|---|
+| Name, Pay rate, Currency | The person, the rate and the currency |
 | Hours, Overtime hours, Overtime premium, Gross pay | What is still to pay |
 | Paid already | What earlier runs paid in this period |
 | Period start, Period end, Pay day | The period and its pay day |
-| Status | "Part paid", or "Paid" with nothing left to pay |
+| Status | "Not worked out yet", "Worked out, not paid", "Part paid", "Paid" or "Nothing to pay" |
 | Held off this pay | A week held for an answer |
 
 Hours already paid are taken off, so no week is paid twice.

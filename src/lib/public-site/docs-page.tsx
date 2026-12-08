@@ -11,6 +11,7 @@ import { PrevNext, type SeqLink } from './sequence'
 import { DemoLink } from './demo-link'
 import { demoNote } from './steps'
 import type { DemoTarget } from './flow'
+import { guideDoc, guideRoute, GUIDES_HOME, type Block } from './docs/guides'
 
 /**
  * The documentation pages, one screen each. Decided by the founder,
@@ -33,6 +34,7 @@ import type { DemoTarget } from './flow'
 const HOME: SeqLink = { href: '/docs', label: DOCS_HOME.title }
 
 const MORE: SeqLink[] = [
+  { href: '/docs/guides', label: 'Guides' },
   { href: '/docs/who-does-what', label: WHO_DOES_WHAT.title },
   { href: '/docs/time-and-money', label: 'Time and money' },
   { href: '/docs/integrations', label: 'Integrations' },
@@ -275,6 +277,81 @@ export function DocsSlugView({ slug }: { slug: string }) {
   const r = referenceAt(slug)
   if (r) return <ReferenceDocView doc={r} />
   return null
+}
+
+// ── A guide ───────────────────────────────────────────────────────────
+
+/** **bold**, `code` and [links](/x) inside a line of a guide. */
+function Inline({ text }: { text: string }) {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g)
+  return (
+    <>
+      {parts.map((x, i) => {
+        if (/^\*\*.+\*\*$/.test(x)) return <b key={i} className="font-semibold">{x.slice(2, -2)}</b>
+        if (/^`.+`$/.test(x)) return <code key={i} className="font-mono text-[13px]">{x.slice(1, -1)}</code>
+        const m = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(x)
+        if (m) return <a key={i} href={m[2]} className="text-etyme-action-press hover:underline">{m[1]}</a>
+        return <span key={i}>{x}</span>
+      })}
+    </>
+  )
+}
+
+function GuideBlock({ b }: { b: Block }) {
+  const text = 'text-[15px] leading-relaxed text-etyme-ink'
+  switch (b.kind) {
+    case 'h1':
+    case 'h2': return <H2><Inline text={b.text} /></H2>
+    case 'h3': return <h3 className="mt-6 text-[16px] font-semibold text-etyme-ink"><Inline text={b.text} /></h3>
+    case 'p': return <p className={`mt-3 ${text}`}><Inline text={b.text} /></p>
+    case 'ul': return <ul className={`mt-3 list-disc space-y-1.5 pl-5 ${text}`}>{b.items.map((x, i) => <li key={i}><Inline text={x} /></li>)}</ul>
+    case 'ol': return <ol className={`mt-3 list-decimal space-y-1.5 pl-5 ${text}`}>{b.items.map((x, i) => <li key={i}><Inline text={x} /></li>)}</ol>
+    case 'pre': return <pre className="mt-3 overflow-x-auto rounded-xl border border-etyme-rule bg-etyme-sunk px-4 py-3 font-mono text-[12.5px] text-etyme-ink">{b.text}</pre>
+    case 'table': return (
+      <div className="mt-3 overflow-x-auto rounded-xl border border-etyme-rule bg-etyme-raised">
+        <table className="w-full border-collapse text-[14px] tabular-nums">
+          <thead><tr>{b.head.map((c, i) => <th key={i} className="border-b border-etyme-rule px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-etyme-faint"><Inline text={c} /></th>)}</tr></thead>
+          <tbody>{b.rows.map((r, j) => <tr key={j} className="border-b border-etyme-rule last:border-b-0">{r.map((c, i) => <td key={i} className="px-3 py-2.5 align-top leading-snug text-etyme-ink"><Inline text={c} /></td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    )
+  }
+}
+
+/** The page at /docs/guides/[slug], or null where there is none. */
+export function GuidePageView({ slug }: { slug: string }) {
+  const d = guideDoc(slug)
+  if (!d || !d.group) return null
+  return (
+    <Page here={guideRoute(slug)} eyebrow={`Guide · ${d.group}`} title={d.title} lede={d.lede}>
+      {d.blocks.map((b, i) => <GuideBlock key={i} b={b} />)}
+    </Page>
+  )
+}
+
+/** The page at /docs/guides: every guide, grouped by the four steps, then Payroll, Papers and Your Etyme bill. */
+export function GuidesHomeView() {
+  return (
+    <Page here="/docs/guides" title={GUIDES_HOME.title} lede={GUIDES_HOME.lede}>
+      {GUIDES_HOME.groups.map((g) => (
+        <section key={g.heading}>
+          <H2>{g.heading}</H2>
+          <ul className="mt-3 divide-y divide-etyme-rule rounded-xl border border-etyme-rule bg-etyme-raised">
+            {g.guides.map((x) => (
+              <li key={x.slug}>
+                <a href={guideRoute(x.slug)} className="block px-4 py-3 text-[15px] font-semibold text-etyme-ink hover:bg-etyme-sunk">{x.label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </Page>
+  )
+}
+
+export function guideMetadata(slug: string) {
+  const d = guideDoc(slug)
+  return d ? { title: `${d.title} — documentation`, description: d.lede } : { title: 'Documentation' }
 }
 
 // ── A tab's title and a search result's line ──────────────────────────

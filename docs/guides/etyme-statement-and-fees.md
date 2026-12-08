@@ -12,6 +12,9 @@ Etyme sends one statement a month, in US dollars and counts. It bills its own fe
 | Client fee | The client's flow fee: 1% of payments settled, capped per contractor | Cap $99, $49 or $25 a contractor |
 | Client fee you pay | A client's fee your firm chose to pay | Same as the client's fee |
 | Flow fee | The supplier's fee on payments settled | 2% |
+| AI credits package | A package of AI credits | The package price |
+| Services | Consulting work | As billed |
+| Royalty | A royalty line | As billed |
 | Tax not yet calculated | Tax is not worked out yet | $0 |
 
 ## The client fee cap and the $199 minimum
@@ -26,8 +29,8 @@ Etyme sends one statement a month, in US dollars and counts. It bills its own fe
 ## Read your plan and statements
 
 1. Open **Settings › Company › Plan & billing**.
-2. The plan panel shows the day you are paid through and the amount due. Only the Owner sees it.
-3. The table lists each invoice: Invoice, Month, Total, Credited, Amount due, Status.
+2. The plan panel shows the day you are paid through and the amount due. Only the Owner sees it. Credited shows only where a credit note exists.
+3. The table lists each invoice: Invoice, Month, Due, Total, Credited, Amount due, Status.
 4. Press **Show statement lines** to see each line. Press **Hide statement lines** to close them.
 5. Press **Pay invoice** where an invoice has a pay link.
 

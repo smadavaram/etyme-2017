@@ -12,14 +12,15 @@ These are the default roles Etyme gives a supplier. A client's paying role is th
 | Admin, before a verified Owner | Yes | Yes | Yes | No | No | Margin only, not profit and loss |
 | Admin, after a verified Owner | No | No | No | No | No | No |
 | Finance | Yes | Yes | Yes | Yes, first choice | Yes | Profit and loss |
-| AP & Payroll | No | Yes | Yes | Where no Finance seat | No | No |
-| Accounts Receivable | Yes | Records what a client paid | No | Where no Finance seat | No | No |
+| AP & Payroll | No | Yes | Yes | Where no Finance seat | Where no Finance seat | No |
+| Accounts Receivable | Yes | Records payments (holds `payments.record`) | No | Where no Finance seat | No | No |
 | HR | No | No | No | No | No | No |
 | Account manager | No | No | No | No | No | No |
 | Recruiter | No | No | No | No | No | No |
 | AP Clerk (client) | No | Yes | No | Where no Finance seat | Where no Finance seat | No |
 
 - Send a bill is `invoices.issue`. Pay an invoice is `payments.record`. Read margin is `margin.read` or `pnl.read`.
+- At an MSP, the AP Clerk also sends bills (`invoices.issue`).
 - Pay rates show only to `consultants.cost`: AP & Payroll, Finance, the Owner, and the Admin before a verified Owner.
 
 ## Give a person a money role
@@ -38,7 +39,7 @@ These are the default roles Etyme gives a supplier. A client's paying role is th
 
 At a company formed under the proof rule, these acts wait until an Owner is verified:
 
-Paying a firm, paying your people, changing bank details, signing an agreement, changing the company type, changing sign-in, giving access by team or company, and passing ownership.
+Paying a firm, paying your people, changing bank details, signing an agreement, changing the company type, changing sign-in, giving access by team or company, passing ownership, switching a plugin, and approving an affiliate payout.
 
 To verify an Owner, open **Setup › Prove ownership**. Prove the domain by one DNS record, or by your own directory. Then complete the identity check.
 
@@ -71,7 +72,7 @@ A company formed earlier waits for nothing.
 
 - **Change roles:** a seat holding `team.manage` (the Owner and the Admin).
 - **Read who holds what:** the Owner, and a seat that manages roles or reads the approval rules.
-- **Give access by team or company:** the Owner only, once verified.
+- **Give access by team or company:** the Owner, once verified, or a person the Owner gave that right to by name.
 - **Keep codes:** Finance and the Owner. Where no Finance seat exists, a seat that records payments. Never the Admin.
 
 Not live yet: a role request approved by three people (asked, assigned, approved).

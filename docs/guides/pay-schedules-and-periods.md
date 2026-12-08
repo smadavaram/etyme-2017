@@ -23,23 +23,26 @@ The Payroll panel in Settings offers four pay periods. Nothing else.
 1. Open **Settings**, then the **Payroll** panel.
 2. Under **Pay period**, press one choice.
 3. For a weekly choice, pick **Worked out on** and **Paid on**.
-4. Type the day in **The Sunday your pay periods are counted from**..
+4. Type the day in **The Sunday your pay periods are counted from**.
 5. For a monthly choice, pick each **Pay day** and **Worked out**.
 6. Press **Save payroll**.
-7. If you moved the Sunday after it was set, a second box asks. Press **Yes, count pay periods from the new Sunday**.
+7. If your company has run payroll and you change the Sunday, a second box asks. Press **Yes, count pay periods from the new Sunday**.
 
 After Save, the panel says what changed:
 
-- Weekly choices: "Saved. The Payroll page and each worker's own page use these pay periods now."
-- Every saved change adds: "Pay days already written on a placement's "What is due" list keep their dates."
-- A weekly choice with no Sunday set: a W-2 placement cannot be recorded by hand until the Sunday is set.
+- A weekly choice with the Sunday set: "Saved. The Payroll page and each worker's own page use these pay periods now."
+- A monthly choice: "Saved. Placements recorded from now on take these pay dates."
+- Both add: "Pay days already written on a placement's "What is due" list keep their dates."
+- A weekly choice with no Sunday set says a W-2 placement cannot be recorded by hand until the Sunday is set.
+- Until then, the Payroll page lists pay by calendar month.
 
 ## Weekends and holidays
 
 1. Open **Settings**, then **When a date lands on a weekend or a holiday**.
-2. For **Pay**, the default is **The working day before**. A Saturday pay day moves back to Friday.
-3. For **Bill**, the default is **The working day after**. A Saturday bill date moves forward to Monday.
-4. **Leave it where it falls** keeps the date on the weekend or holiday.
+2. For **Hours**, the default is **The working day after**. This moves when hours are due and approved.
+3. For **Pay**, the default is **The working day before**. A Saturday pay day moves back to Friday.
+4. For **Bill**, the default is **The working day after**. A Saturday bill date moves forward to Monday.
+5. **Leave it where it falls** keeps the date on the weekend or holiday.
 
 ## Written pay days never move
 
@@ -55,7 +58,9 @@ After Save, the panel says what changed:
 | "Twice a month needs two different pay days, such as the 15th and the 28th." | Pick two different days. |
 | "Once a month needs one pay day, such as the 28th." | Pick one day. |
 | "A pay day is from the 1st to the 28th of the month, because every month has a 28th. Pick 28 for the last day of the month." | Pick a day from 1 to 28. |
-| "Pay is worked out from 0 to 30 days after the period ends." | Pick 0 to 30. Paid on and Worked out have the same limit. |
+| "Pay is worked out from 0 to 30 days after the period ends." | Pick 0 to 30 for Worked out on. |
+| "Pay day is from 0 to 30 days after the period ends." | Pick 0 to 30 for Paid on. |
+| "Pay is worked out from 0 to 30 days before the pay day." | Pick 0 to 30 for Worked out. |
 | "Enter the first pay period's first day as a date, such as Dec 6, 2026." | Type a real date. It must be a Sunday. |
 | "Payroll is set up by a company, and you are not signed in at one." | Sign in at your company. |
 | "No pay period can be written until the Owner or an Admin sets the Sunday the first pay period starts on, in Settings." | Set the first Sunday. |

@@ -46,7 +46,7 @@ For Finance, AP clerks and Owners: how to build a payment run, approve it after 
 | `amount`, `currency`, `due_date` | What to pay and when |
 | `bank_name`, `account_name`, `account_last4` | The checked account |
 
-At release, every invoice receipt is checked again. One that no longer passes stops the whole run.
+When you record the run paid, every invoice receipt is checked again. One that no longer passes stops the whole run. So does a supplier whose bank details nobody checked.
 
 ## 5. Record it paid
 
@@ -79,6 +79,8 @@ Each supplier paid is told, in the app and by email where email can leave. The p
 | "Approving a payment run needs a fresh second check, and this deployment does not offer that check yet. ..." | Write to support@etyme.com. |
 | "This run was approved without a fresh second check, so nothing leaves on it. ..." | Cancel it and assemble it again. |
 | "This run is a draft. Somebody other than whoever assembled it approves it first; ..." | Get it approved, then download. |
+| "This run is not released: one invoice receipt in it no longer passes the three-way check. ..." | Cancel the run and assemble it again. |
+| "This run is not released. ... Cancel the run and assemble it again without them, or check their details first." | Check the supplier's bank details, or assemble again without them. |
 | "Enter the reference your bank or payment system gave this payment, then mark it paid." | Type the reference. |
 | "Enter the day the money left, then mark it paid." | Type the paid date. |
 | "...has not happened yet. A confirmation says the day money left." | A future paid date is refused. Use the real day. |

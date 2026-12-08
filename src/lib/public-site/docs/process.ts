@@ -198,10 +198,10 @@ export const STEP_PAGES: StepPage[] = [
     slug: 'invoices',
     n: 4,
     title: 'Invoices',
-    lede: 'Each supplier sends its invoice for approved weeks. You approve what matches, and your own system pays it.',
-    home: 'each supplier sends its invoice, you approve what matches',
+    lede: 'Each supplier sends a bill for approved weeks. You receive it as an invoice receipt, and your own system pays it.',
+    home: 'each supplier sends a bill, you pay what matches',
     flow: [
-      { who: 'SUPPLIER', role: 'Supplier', t: 'Sends its invoice for approved weeks' },
+      { who: 'SUPPLIER', role: 'Supplier', t: 'Sends its bill for approved weeks' },
       { who: 'CLIENT', role: 'AP clerk', t: 'Receives it as an invoice receipt' },
       { who: 'RULES', role: 'The rules', t: 'Run the three-way check' },
       { who: 'CLIENT', role: 'AP clerk', t: 'Approves a payment run of what matched' },

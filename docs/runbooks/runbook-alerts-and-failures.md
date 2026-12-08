@@ -11,7 +11,6 @@ For Etyme operators: how a failure reaches you, how to read it, and what to do n
 5. The subject reads `Etyme: <place> failed — <first 100 characters>`.
 6. When a screen breaks in the browser, the page posts to `/api/incidents`. That writes a row too.
 7. The daily job sends a heartbeat email every run, good day or bad.
-
 8. Subjects read `Etyme <job>: all N jobs ran` or `Etyme <job>: X of N jobs failed`. No heartbeat means the alert channel is down.
 
 ## 2. Read health first
@@ -28,7 +27,7 @@ For Etyme operators: how a failure reaches you, how to read it, and what to do n
 | `NOT_CONFIGURED` | No `DATABASE_URL`. | Add it. |
 
 4. Read `data.deploy.says`. It names the commit being served.
-5. Health returns 200 when the database and `NEXTAUTH_SECRET` are fine, else 503.
+5. Health returns 200 when the database is `READY` and `NEXTAUTH_SECRET` is set. Otherwise it returns 503.
 
 ## 3. Then read /ready
 
@@ -37,7 +36,7 @@ For Etyme operators: how a failure reaches you, how to read it, and what to do n
 
 | State | Meaning |
 |---|---|
-| `MISSING` | Nothing is set up. It cannot happen. |
+| `MISSING` | Nothing is set up, so it cannot happen. |
 | `SET` | Set up, never used on this deployment. |
 | `PROVEN` | It happened here at least once. |
 | `OFF` | Switched off on purpose. |
@@ -50,6 +49,7 @@ For Etyme operators: how a failure reaches you, how to read it, and what to do n
 |---|---|---|
 | Any wrapped route (500) | "Something failed on our side and it has been recorded. Try again in a minute." | An Incident row was written. |
 | A broken screen | "This page stopped working." with **Try again** and **Back to your work** | The browser reported it. |
+| The whole app broken | "Etyme stopped working." then "We have been told. Try again in a moment." | The browser reported it. |
 | `/api/incidents` (201) | "Recorded. Somebody will look." | Row written. |
 
 A refused read of someone's data is logged before the refusal goes out. If that write fails, staff are alerted.
@@ -65,13 +65,14 @@ A refused read of someone's data is logged before the refusal goes out. If that 
 |---|---|
 | `PENDING` | Queued, not tried yet. |
 | `SENT` | The receiver answered 2xx. |
-| `FAILED` | Will retry later. The note says why. |
-| `ABANDONED` | Given up. The note says why. |
+| `FAILED` | Will retry later. The note says why. Waits grow: 30 seconds, 2 minutes, 8 minutes, 30 minutes, 2 hours. |
+| `ABANDONED` | Given up after 6 tries, or at once on a 4xx answer (except 408 and 429). The note says why. |
 
 3. Five abandoned deliveries in a day switch the subscription off. The activity log gets a `WEBHOOK_DISABLED` row.
-4. Ask the receiver to fix their endpoint, then switch the subscription back on. Nothing is lost. Delivery resumes where it stopped.
-5. To resend one now, POST the `deliveryId` to the same route with the cron secret. It answers "Delivered." or "Still not getting through."
-6. "No such delivery" (404) means the id is wrong.
+4. Ask the receiver to fix their endpoint, then switch the subscription back on. Events not yet queued are then sent in order.
+5. Abandoned deliveries are not sent again on their own. Resend each one, as in the next step.
+6. To resend one now, POST the `deliveryId` to the same route with the cron secret. It answers "Delivered." or "Still not getting through."
+7. "No such delivery" (404) means the id is wrong.
 
 ## 6. A failed email
 

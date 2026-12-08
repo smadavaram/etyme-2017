@@ -90,7 +90,7 @@ A restore loses every write made after the snapshot. Say so before you run it. O
 | `refused: fill the missing variables first.` | Set each variable that `check` named as `missing:`. |
 | `warning: PRODUCTION_DATABASE_HOST is not set, so the script cannot prove this is not production.` | Set the production host name in the Preview scope. |
 | `refused: this is production. Set ROLLBACK_PRODUCTION=yes for this one run, on the owner's word.` | Get Sharath's word, then set it for that one run. |
-| `DATABASE_URL is not set` | Set it in your shell before any rollback command. |
+| `DATABASE_URL: DATABASE_URL is not set` | Set it in your shell before any rollback command. |
 
 ## Who can do this
 

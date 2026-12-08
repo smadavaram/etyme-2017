@@ -71,6 +71,7 @@ Every Calculate and Process run writes one activity log row by itself. It names 
 | The sentence you see | The fix |
 |---|---|
 | "The dry run needs DATABASE_URL pointing at a local database. Nothing was run." | Set DATABASE_URL to a local database. |
+| "The dry run could not read DATABASE_URL, so it ran nothing. Point it at a local database." | Fix DATABASE_URL so it names a local database. |
 | "The dry run runs on a local database only, and DATABASE_URL points at [host]. Nothing was run." | Point it at a local copy. Never at staging or production. |
 | A sentence that begins with what you were doing, such as Running payroll, and names who to ask | Your seat lacks the payroll permission. Ask your Owner. |
 | A sentence that says the company needs a verified Owner | Process waits for a verified Owner. The Owner finishes that step first. |

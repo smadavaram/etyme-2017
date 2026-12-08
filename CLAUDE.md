@@ -468,7 +468,6 @@ Full text → 40, 11, 56, 68, 72.
 - **Build and release every day** (Sharath, 2026-12-07 → 188; replaces
   107's weekend-only deploys). A green cut releases the same day on Pax's
   word; every gate holds; a finding goes into the next daily cut.
-- **PR #631 merges on green CI without the owner's word** (→ 151).
 - **Pax is retired for now** (Sharath, 2026-12-08 → 190): his rulings stand;
   deploys, rulings and acceptance are Sharath's again, in this chat.
 - **The Dec 20 first release is frozen** (Sharath, 2026-12-08 → 191): seven
@@ -1483,8 +1482,6 @@ the supply side; agent actions metered, rates published before billing. No clien
 trial is shown. Learn AI: "Free for the first 100 learners. $7.99 after.",
 no list price.
 
-**No platform fee** (Sharath, 2026-12-06 → 163): superseded by 169 and 175.
-
 **The adopted spec (Pax and Sharath, 2026-12-07 → 175; supersedes 169's
 terms):** seats $19; a client pays 1% of each active contractor's billed month,
 capped by its bill rate ($99 at $60/h or more, $49 under $60, $25 under $30; a
@@ -1704,7 +1701,5 @@ When the owner corrects you, add the lesson here as one line so it is not repeat
   always uses the `video-to-workbook` skill in `.claude/skills/` (Sharath, 2026-12-06).
 - Dashboards let the data speak: no paragraphs, actions as brand-kit icons with a
   label on hover, status as badges (Sharath, 2026-12-08; enforces 159).
-- Don't escalate simple questions: settle implementation and product-scope choices
-  (when a pay stub is fixed, e-signature scope) from the rules of record, record them,
-  and say what you chose. Escalate only a real act on money, signing, a person or an
-  outside send (Sharath, 2026-12-08).
+- Settle implementation and product-scope choices from the record, record them and
+  say what you chose; escalate only real money, signing, people or outside-send acts (Sharath, 2026-12-08).

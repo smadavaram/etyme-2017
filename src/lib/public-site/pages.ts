@@ -26,6 +26,7 @@
 
 import { STEP_PAGES } from './docs/process'
 import { TOPICS, topicRoute } from './docs/topics'
+import { GUIDES, guideRoute } from './docs/guides'
 import { PARTY_PAGES, SEGMENT_PAGES } from './parties'
 import { FOLDED } from './folded'
 
@@ -46,6 +47,12 @@ export type PageKind =
    * by link or advertising, never from the home page's menu.
    */
   | 'PARTY'
+  /**
+   * A guide (2026-12-08): step by step for one job, its whole text, as a
+   * legal page shows its whole text. Read by every marketing guard but
+   * the one-screen word cap.
+   */
+  | 'GUIDE'
   /** Terms, privacy, the DPA — regulatory's words, read by the guard for price and AI only. */
   | 'LEGAL'
 
@@ -110,6 +117,8 @@ export const PUBLIC_PAGES: PublicPage[] = [
     routeFile: `${SITE_GROUP}/docs/[slug]/page.tsx`,
   })),
   ...nestedDocPages(),
+  { route: '/docs/guides', title: 'Guides', kind: 'DOCS', routeFile: `${SITE_GROUP}/docs/guides/page.tsx` },
+  ...GUIDES.map((g) => ({ route: guideRoute(g.slug), title: g.label, kind: 'GUIDE' as const, routeFile: `${SITE_GROUP}/docs/guides/[slug]/page.tsx` })),
 
   { route: '/security', title: 'Security position', kind: 'COMPANY', routeFile: `${SITE_GROUP}/security/page.tsx` },
   { route: '/about', title: 'About Etyme', kind: 'COMPANY', routeFile: `${SITE_GROUP}/about/page.tsx` },

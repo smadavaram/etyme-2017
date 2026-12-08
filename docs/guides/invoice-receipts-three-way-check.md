@@ -33,7 +33,11 @@ Every payment goes through one gate, `mayPayInvoiceReceipt`. In order, it asks:
 
 ## Record the day an invoice arrived
 
-Either party may record it. On "receipt date" terms, it starts the due-date clock. A future date is refused.
+Either party to the invoice may record it. On "receipt date" terms, it starts the due-date clock.
+
+- A date in the future is refused.
+- A date before the invoice was raised is refused.
+- A button for this on the invoice page: **Not live yet**. Today it exists only as the route behind the page.
 
 ## Waive a failed check
 
@@ -46,10 +50,17 @@ A waiver covers that total only.
 
 ### The second approver
 
-An over-bill waiver needs a second person. These are the quantity check (more hours than accepted) and the PO balance check.
+An over-bill waiver needs a second person. Two checks are over-bills:
+
+- the quantity check: more hours than were accepted;
+- the PO balance check: more than the order has left.
+
+Rules:
 
 - The person who recorded the waiver cannot be the second approver.
 - Until a second person agrees, the receipt does not pass.
+- Recording the waiver again clears any earlier second approval.
+- A button for the second person on the receipt screen: **Not live yet**.
 - For invoices a supplier sent through Etyme: **Not live yet**.
 
 ### Checks nobody can waive
@@ -58,12 +69,12 @@ Duplicates, no approved timesheet, wrong rate, bad line math, wrong header total
 
 ## Put an invoice on hold
 
-1. Open the invoice from Payables.
-2. Choose to hold it and say why.
-3. The supplier is told: "[Your firm] put bill [number] on hold: [reason]."
-4. To lift it, release the hold. It returns to submitted and can be paid.
+This applies to an invoice a supplier sent through Etyme. A hold button on the invoice page: **Not live yet**. The rules below are what the hold does once it is used.
 
-You can hold an invoice that is submitted or part paid.
+- Only the firm that pays may hold an invoice, and it must say why.
+- You can hold an invoice that is submitted or part paid.
+- The supplier is told: "[Your firm] put bill [number] on hold: [reason]. Nothing is paid on it until they lift the hold."
+- Lifting the hold returns the invoice to submitted. It can then be paid once it passes the check.
 
 ## Pay an invoice receipt
 
@@ -89,7 +100,7 @@ If the bank is not checked, compare the shown details with the supplier's proof.
 | "Invoice [number] is on hold. Lift the hold on its page first, then pay it." | Lift the hold. |
 | "Invoice [number] does not pass the check now: [what fails]. Fix it or record an exception with a reason on its page, then pay it." | Fix the record, or waive with a reason. |
 | "[Firm] has not accepted [person]'s week of [date]. Accept it first, then pay this invoice." | Approve the timesheet. |
-| "It counts once a second person, not [name], agrees to it." | Ask a second person to agree. |
+| "It counts once a second person, not [name], agrees to it." | A second person agrees. The screen button for this is **Not live yet**. |
 | "[Supplier] changed its bank details, so payment to [supplier] is held." | Confirm by call back. Wait 72 hours. |
 | "Say why. This travels with the invoice receipt, and the next person to read it will be an auditor." | Give a reason of five or more letters. |
 | "Say why it is on hold. The supplier and the next AP clerk to open it will read it." | Give a hold reason. |

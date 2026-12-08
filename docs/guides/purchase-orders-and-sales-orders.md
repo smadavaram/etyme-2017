@@ -76,7 +76,7 @@ The order's dates are shown beside a line and never applied to it. A line keeps 
 | "[Number] is closed, so nothing more can be paid on it. Raise a new one to [supplier]." | Raise a new order. |
 | "[Short] [ref] is in [currency] and this line is in [currency], so its ceiling could not apply. Pick an order in [currency], or add a new one." | Pick an order in the line's currency. |
 
-If the order is the buyer's to raise and the buyer is on Etyme, you are refused. The sentence names who at the buyer may raise it.
+If you record an order for a client that is on Etyme, you are refused. The order is the client's to raise. The sentence names who at the buyer may raise it.
 
 ## Who can do this
 
@@ -86,4 +86,4 @@ If the order is the buyer's to raise and the buyer is on Etyme, you are refused.
 | Raise or change an order | `orders.raise` |
 | Add an order to a line | `orders.raise` |
 
-Every refusal is logged before it is sent.
+A refusal to record an order for another firm is logged before it is sent.

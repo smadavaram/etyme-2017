@@ -19,8 +19,9 @@ import { ModulePageView } from '@/lib/public-site/module-page'
 import { PartyPageView } from '@/lib/public-site/party-page'
 import { PARTY_PAGES, everyDoorView } from '@/lib/public-site/parties'
 import {
-  StepPageView, TopicPageView, DocsHomeView, DocsSlugView, docsSequence,
+  StepPageView, TopicPageView, DocsHomeView, DocsSlugView, docsSequence, GuidesHomeView, GuidePageView,
 } from '@/lib/public-site/docs-page'
+import { GUIDES, guideRoute } from '@/lib/public-site/docs/guides'
 import { STEP_PAGES, stepRoute, STEP_HEADINGS } from '@/lib/public-site/docs/process'
 import { TOPICS, topicRoute } from '@/lib/public-site/docs/topics'
 import { DOCS_HOME, WHO_DOES_WHAT, REFERENCE, docRoutes, docSlugs, copyOfDoc as copyOfDocFor } from '@/lib/public-site/docs/index'
@@ -224,6 +225,9 @@ const DOC_PAGES: [string, string][] = [
   ['/docs', html(createElement(DocsHomeView))],
   ...docSlugs().map((slug) => [`/docs/${slug}`, html(createElement(DocsSlugView, { slug }))] as [string, string]),
   ...TOPICS.map((t) => [topicRoute(t), html(createElement(TopicPageView, { group: t.group, slug: t.slug }))] as [string, string]),
+  // The guides page and every guide, since 2026-12-08.
+  ['/docs/guides', html(createElement(GuidesHomeView))],
+  ...GUIDES.map((g) => [guideRoute(g.slug), html(createElement(GuidePageView, { slug: g.slug }))] as [string, string]),
 ]
 
 /** What an old address answers with: the place it redirects to, or the error it throws. */
@@ -352,7 +356,7 @@ describe('The documentation is the four steps and the end of the work, then your
     expect(DOCS_HOME.groups[0].links.map((l) => l.k)).toEqual(['Step 1', 'Step 2', 'Step 3', 'Step 4', 'After'])
     expect(links(1)).toEqual(['Customers', 'Suppliers', 'Contractors'])
     expect(links(2)).toEqual(['Who matches a job', 'Screening', 'Who applied'])
-    expect(links(3)).toEqual(['Who does what', 'Time and money', 'Integrations', 'Security'])
+    expect(links(3)).toEqual(['Guides', 'Who does what', 'Time and money', 'Integrations', 'Security'])
     for (const g of DOCS_HOME.groups) for (const l of g.links) expect(pageAt(l.href), l.href).toBeTruthy()
   })
 
@@ -382,7 +386,7 @@ describe('The documentation is the four steps and the end of the work, then your
   it('every page of the documentation is registered, and every one is drawn', () => {
     for (const r of docRoutes()) expect(pageAt(r), r).toBeTruthy()
     for (const [route, page] of DOC_PAGES) expect(page, route).toContain('<h1')
-    expect(docRoutes()).toHaveLength(1 + STEP_PAGES.length + 1 + REFERENCE.length + TOPICS.length)
+    expect(docRoutes()).toHaveLength(1 + STEP_PAGES.length + 1 + REFERENCE.length + 1 + TOPICS.length)
   })
 })
 
@@ -522,7 +526,11 @@ describe('Every step page is the same one screen', () => {
 
   it('no step page carries the old furniture: stations tables, glossaries, codes, value streams, lanes or a party switcher', () => {
     for (const [route, page] of DOC_PAGES) {
-      expect(page, route).not.toMatch(/Etyme says|value stream|\bL[1-4](\.\d+)+\b|Stations|How to read a drawing|Read it as|integration point|lane/i)
+      // A guide's table may head a column "You read it as" (what an order is
+      // called from each side); that is the trade's words, not the old
+      // drawings' "Read it as" legend, so guides skip that one phrase.
+      const drawn = route.startsWith('/docs/guides/') ? page.replace(/You read it as/g, '') : page
+      expect(drawn, route).not.toMatch(/Etyme says|value stream|\bL[1-4](\.\d+)+\b|Stations|How to read a drawing|Read it as|integration point|lane/i)
       expect(page, route).not.toContain('<img')
     }
   })

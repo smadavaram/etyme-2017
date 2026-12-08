@@ -11,7 +11,7 @@ For Etyme operators: how a new company is made, seated and set up, and how to ch
 3. **Seat the Owner and prove ownership.** Open **Setup › Prove ownership**. Two proofs are needed:
    - the domain: one DNS record under **Setup › Your domain**, or the company's own directory under Sign-in;
    - the person: an identity check by a provider. Ask support@etyme.com for one.
-   Then the person becomes the Owner. A one-person firm has no domain to prove.
+   Then the person becomes the Owner. A one-person firm proves the person only: it has no domain to prove.
 4. **Choose the sign-in mode.** Under **Settings › Sign-in**, the Owner picks directory only, invitation only or hybrid, with a reason. Directory only must be chosen from a session the company's directory signed in.
 5. **Invite seats with roles.** Under **Settings › Users & permissions**, give each person the role for what they do.
 6. **Set the week and pay schedule.** Open **Setup › How you work**. The week runs Sunday to Saturday. Change days off, the hours-due day and the pay period. A change applies from the next week and the next contract.
@@ -34,7 +34,7 @@ For Etyme operators: how a new company is made, seated and set up, and how to ch
 | Bank details (not for a client) | Nobody pays this company until its bank details are checked. |
 | Your companies, Your team, Integrations, Automatic forwarding | Nothing stops. |
 | Your domain | Colleagues join by invitation only. |
-| Prove ownership | Paying, bank details, signing, company type, sign-in mode and access by team wait. |
+| Prove ownership (only for a company formed under the proof rule) | Paying, bank details, signing, company type, sign-in mode and access by team wait. |
 
 
 ## What stops you
@@ -46,7 +46,8 @@ For Etyme operators: how a new company is made, seated and set up, and how to ch
 | "Both proofs first: … is still to come." | Finish the missing proof. |
 | "[Company] already has its Owners. Ask one of them to pass ownership to you from Settings → Owners." | Ask an Owner. |
 | "An integration cannot change how people sign in. An Owner has to decide this." | Sign in as a person. |
-| "Say why, in a sentence. It is kept beside the change." | Add a reason. |
+| "Say why, in a sentence. It is kept beside the change." | Add a reason for the sign-in change. |
+| "Give a reason for the change. It is kept on the record." | Add a reason for who pays the fee. |
 | "Who pays a client's fee is set by the firm's Owner." | Use the Owner's seat. |
 | "You can pay the fee only for a client you bill on a contract." | Write the contract first. |
 | "[domain] is a personal mail provider, not a company's domain. Use the company's own work domain." | Use the work domain. |

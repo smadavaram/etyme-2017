@@ -41,6 +41,7 @@
 import { STEP_PAGES, stepPageAt, stepRoute, stepEyebrow, STEP_HEADINGS, REFUSAL_KIND } from './process'
 import { TOPICS, topicAt, topicRoute, topicsIn, GROUP_TITLE } from './topics'
 import { flowWords } from '../flow'
+import { wordsOfGuide, copyOfGuidesHome } from './guides'
 
 // ── The documentation home ────────────────────────────────────────────
 
@@ -72,6 +73,9 @@ export const DOCS_HOME = {
     {
       heading: 'More',
       links: [
+        // The guides (2026-12-08): step by step, listed on their own page
+        // so this one still fits one screen.
+        { t: 'Guides', href: '/docs/guides' },
         { t: 'Who does what', href: '/docs/who-does-what' },
         { t: 'Time and money', href: '/docs/time-and-money' },
         { t: 'Integrations', href: '/docs/integrations' },
@@ -238,6 +242,11 @@ export function copyOfDoc(path: string): { hero: string[]; body: string[] } | nu
     }
   }
   const [group, slug, extra] = path.split('/')
+  if (path === 'guides') return copyOfGuidesHome()
+  if (group === 'guides' && slug && !extra) {
+    const words = wordsOfGuide(slug)
+    if (words.length) return { hero: words.slice(0, 2), body: words.slice(2) }
+  }
   if (slug && !extra) {
     const t = topicAt(group, slug)
     if (t) return { hero: [t.title, t.lede], body: [GROUP_TITLE[t.group], ...t.lines] }
@@ -254,5 +263,5 @@ export function copyOfDocsHome(): { hero: string[]; body: string[] } {
 
 /** Every page under /docs, as routes, in reading order. */
 export function docRoutes(): string[] {
-  return ['/docs', ...docSlugs().map((s) => `/docs/${s}`), ...TOPICS.map(topicRoute)]
+  return ['/docs', ...docSlugs().map((s) => `/docs/${s}`), '/docs/guides', ...TOPICS.map(topicRoute)]
 }

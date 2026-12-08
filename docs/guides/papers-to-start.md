@@ -25,7 +25,7 @@ A country or worker rule that regulatory has not confirmed warns and never stops
 
 1. Open **Contracts**, then the person's line.
 2. Read **Papers for this line**: paper, asked, received, examined, missing, owed by.
-3. Press **Ask again** beside a missing row.
+3. Press **Ask** beside a missing row to ask again.
 4. To change the set, open **Paperwork** (the document-set page). The line above the list says, for example, "This line asks for 3 documents."
 
 Chips:
@@ -63,7 +63,7 @@ Nothing reads "On file" without the file or the provider's verdict. A background
 | The screen says | What to do |
 |---|---|
 | "[Name] cannot start without [papers]." | Get each paper on file and examined, then press Activate again. |
-| "[Paper] cannot be waived. Nobody may agree to work without authorization, however urgent the start is. Get it on file, then activate." | Collect the work authorization. It cannot be skipped. |
+| "[Paper] cannot be taken off a line. Nobody may agree to work without authorization, however urgent the start is. Get it on file, then activate." | Collect the work authorization. It cannot be skipped. |
 | "Nobody can start through [supplier] …" with the date the certificate lapsed | "Ask [supplier] for the renewed certificate. Once it is on file, the start goes ahead." |
 | "Say why this line does not need [paper]. The reason goes on the record with your name, and whoever audits this will read it." | Type a reason, then waive again. |
 | "[N] warnings to answer before this start. … One reason answers all of them, and it is recorded beside each." | Type one reason and press Activate with this reason. |

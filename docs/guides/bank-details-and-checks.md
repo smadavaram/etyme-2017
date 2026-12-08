@@ -88,7 +88,7 @@ Writing payment details also waits for a verified Owner, refused in a sentence n
 |---|---|
 | See payment details | A seat with `invoices.read` |
 | Add, change or remove payment details | A seat with `settings.manage`, at a company with a verified Owner |
-| Check a supplier's bank | A seat with `payments.record` (the AP clerk or Finance) |
+| Check a supplier's bank | A seat with `payments.record` (the AP clerk or Finance). An Owner holds every permission, so an Owner may check too, and is named last. |
 | Confirm a change by call back | The same checking seat |
 | Reveal a full tax ID | An Owner of that company, signed in as herself, after a second check |
 
