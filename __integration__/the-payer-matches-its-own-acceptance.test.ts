@@ -541,6 +541,15 @@ describe('a typed-in receipt is matched line by line, its differences waived wit
     // Billing more than was accepted needs a second, different person (M4).
     expect(w.body.data.matched).toBe(false)
     expect(w.body.data.message).toMatch(/counts once a second person, not [^,]+, agrees to it\./)
+    // Until the second person agrees, the receipt stays disputed and nothing is paid on it.
+    expect((await prisma.vendorBill.findUniqueOrThrow({ where: { id } })).status).toBe('DISPUTED')
+    as(CS)
+    const early = await pay(id)
+    expect(early.status, 'an over-bill exception nobody has seconded pays nothing').toBe(409)
+    expect((await prisma.vendorBill.findUniqueOrThrow({ where: { id } })).paidCents).toBe(0)
+    // The supplier is never the second approver on what it billed.
+    as(TECWYN)
+    expect((await second('CE-HM-L1')).status).toBe(404)
     as(CS)
     const self = await second('CE-HM-L1')
     expect(self.status, 'the person who recorded the exception cannot be its second approver').toBe(403)
@@ -868,7 +877,8 @@ describe('a typed-in receipt is matched line by line, its differences waived wit
     const run = await prisma.paymentRun.create({
       data: {
         companyId: s.cs, currency: 'USD', status: 'APPROVED', scheduledFor: new Date(), totalCents: 150_000,
-        createdById: null, approvedById: other.id, approvedAt: new Date(), secondCheckEventId: 'fixture-second-check',
+        // Assembled by one person and approved by another: a run with no maker would pass the maker-checker rule by saying nothing.
+        createdById: people[0].personId, approvedById: other.id, approvedAt: new Date(), secondCheckEventId: 'fixture-second-check',
         items: { create: [{ vendorBillId: id, amountCents: 150_000 }] },
       },
     })

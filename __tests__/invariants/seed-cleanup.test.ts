@@ -33,6 +33,13 @@ describe('what the cleanup deletes by', () => {
     const booked = new Set([...events.matchAll(/source:\s*'([A-Z_]+)'/g)].map((m) => m[1]))
     for (const s of ['PAYMENT', 'PAYMENT_RUN', 'CREDIT_NOTE', 'VENDOR_BILL']) expect(booked.has(s) || events.includes(`'${s}'`)).toBe(true)
     for (const s of booked) expect(PRODUCT_LEDGER_SOURCES.has(s)).toBe(true)
+    // The type every booking is written under names the same sources and
+    // no other, so a source passed as a variable is held to the list too.
+    const union = /export type LedgerSource = ([^\n]+)/.exec(events)?.[1] ?? ''
+    expect([...union.matchAll(/'([A-Z_]+)'/g)].map((m) => m[1]).sort()).toEqual([...PRODUCT_LEDGER_SOURCES].sort())
+    expect([...booked].sort()).toEqual([...PRODUCT_LEDGER_SOURCES].sort())
+    // And the cleanup's own key refuses them before it reads anything else.
+    expect(read('lib/seed-cleanup.ts')).toMatch(/if \(!s\) return false\s+(?:\/\/[^\n]*\s+)?if \(PRODUCT_LEDGER_SOURCES\.has\(e\.source\)\) return false/)
   })
 
   it("the seed's CV is matched whole, and a real CV using the same phrase is not", () => {

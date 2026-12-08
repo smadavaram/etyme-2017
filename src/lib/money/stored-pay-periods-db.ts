@@ -68,10 +68,19 @@ export async function writePayPeriods(
   return { ok: true, written: r.count }
 }
 
+const periodRow = (companyId: string, periodStart: string, periodEnd: string) =>
+  prisma.payPeriod.findUnique({
+    where: { companyId_periodStart_periodEnd: { companyId, periodStart: asDate(periodStart), periodEnd: asDate(periodEnd) } },
+  })
+
 /**
- * Record that a period's pay file was made, and write its stubs from the
- * same rows, in one transaction. Returns the sentence to show when the
- * file differs from the one made before, and any row refused a stub.
+ * Record that a period's pay file was made. The file is the draft: a file
+ * that replaces it changes only the draft (its fingerprint and who made
+ * it), and never a stub. A stub is written only when the pay is released
+ * (`releaseStubs`; Sharath, 2026-12-08, docs/decisions/191). Returns the
+ * sentence to show when the file differs from the one made before, any
+ * row that could not have a stub, and the people on the file whose stub
+ * was already issued and so stays as issued.
  * Does nothing where the period is not written: the file stays the file.
  */
 export async function recordPayFile(args: {
@@ -84,45 +93,43 @@ export async function recordPayFile(args: {
   /** True where any row on the file has pay already sent in the period. */
   paidAlready: boolean
 }): Promise<{ recorded: boolean; changed: string | null; refused: Array<{ name: string; says: string }>; notStubbed: string[] }> {
-  const row = await prisma.payPeriod.findUnique({
-    where: { companyId_periodStart_periodEnd: { companyId: args.companyId, periodStart: asDate(args.periodStart), periodEnd: asDate(args.periodEnd) } },
-  })
+  const row = await periodRow(args.companyId, args.periodStart, args.periodEnd)
   if (!row) return { recorded: false, changed: null, refused: [], notStubbed: [] }
   const hash = payFileHash(args.csv)
   const changed = fileChangedSays(row.fileHash, row.fileGeneratedAt, hash, { paidAlready: args.paidAlready })
   const { stubs, refused } = stubsFor(row, args.rows)
-  // A stub follows the file until pay goes out. A file that replaces the
-  // period's file while nothing on it was paid is the pay that will go
-  // out, so her stub is rewritten to it. Once any pay in the period went
-  // out, a stub is fixed: a later file (a remainder after a paid run)
-  // never rewrites it, and the person is named back, because the key
-  // allows one stub per person, line and period.
-  const notStubbed: string[] = []
-  await prisma.$transaction(async (tx) => {
-    await tx.payPeriod.update({
-      where: { id: row.id },
-      data: { fileHash: hash, fileGeneratedAt: new Date(), fileGeneratedById: args.byId },
-    })
-    const issued = await tx.payStub.findMany({ where: { payPeriodId: row.id }, select: { personId: true, buyContractId: true } })
-    const has = new Set(issued.map((i) => `${i.personId}|${i.buyContractId}`))
-    const fresh = stubs.filter((s) => !has.has(`${s.personId}|${s.buyContractId}`))
-    for (const s of stubs) {
-      if (!has.has(`${s.personId}|${s.buyContractId}`)) continue
-      if (args.paidAlready) { notStubbed.push(s.personId); continue }
-      await tx.payStub.update({
-        where: { payPeriodId_personId_buyContractId: { payPeriodId: row.id, personId: s.personId, buyContractId: s.buyContractId } },
-        data: { currency: s.currency, hours: s.hours, grossCents: s.grossCents, lines: s.lines, issuedAt: new Date() },
-      })
-    }
-    if (fresh.length > 0) {
-      await tx.payStub.createMany({
-        data: fresh.map((s) => ({ companyId: args.companyId, payPeriodId: row.id, personId: s.personId, buyContractId: s.buyContractId, currency: s.currency, hours: s.hours, grossCents: s.grossCents, lines: s.lines })),
-        // Two downloads at once: the unique key keeps the first stub.
-        skipDuplicates: true,
-      })
-    }
+  await prisma.payPeriod.update({
+    where: { id: row.id },
+    data: { fileHash: hash, fileGeneratedAt: new Date(), fileGeneratedById: args.byId },
   })
+  const issued = await prisma.payStub.findMany({ where: { payPeriodId: row.id }, select: { personId: true, buyContractId: true } })
+  const has = new Set(issued.map((i) => `${i.personId}|${i.buyContractId}`))
+  const notStubbed = stubs.filter((s) => has.has(`${s.personId}|${s.buyContractId}`)).map((s) => s.personId)
   return { recorded: true, changed, refused, notStubbed }
+}
+
+/**
+ * Write the stubs of pay being released, create-only. A person, line and
+ * period that already has a stub keeps it as issued: a second release
+ * writes no second stub and changes nothing. Does nothing where the
+ * period is not written.
+ */
+export async function releaseStubs(args: {
+  companyId: string
+  periodStart: string
+  periodEnd: string
+  rows: readonly StubSource[]
+}): Promise<{ written: number; refused: Array<{ name: string; says: string }> }> {
+  const row = await periodRow(args.companyId, args.periodStart, args.periodEnd)
+  if (!row) return { written: 0, refused: [] }
+  const { stubs, refused } = stubsFor(row, args.rows)
+  if (stubs.length === 0) return { written: 0, refused }
+  const r = await prisma.payStub.createMany({
+    data: stubs.map((s) => ({ companyId: args.companyId, payPeriodId: row.id, personId: s.personId, buyContractId: s.buyContractId, currency: s.currency, hours: s.hours, grossCents: s.grossCents, lines: s.lines })),
+    // The unique key keeps the stub already issued; nothing is overwritten.
+    skipDuplicates: true,
+  })
+  return { written: r.count, refused }
 }
 
 /**

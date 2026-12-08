@@ -1126,7 +1126,8 @@ export async function GET(request: NextRequest) {
     }
     const csv = payFileCsv(items, shownPeriod)
     // The file handed to the provider is fingerprinted on its written
-    // period, and each person's stub is written from the same rows. Only a
+    // period. The file is the draft: no stub is written here; stubs are
+    // written when the pay is released (docs/decisions/191). Only a
     // seat that runs payroll makes the period's file: a reader's download,
     // or a file narrowed by ?status=, is a copy and records nothing. The
     // period is written first, so a real company has a row to record on.
@@ -1160,7 +1161,7 @@ export async function GET(request: NextRequest) {
         'content-type': 'text/csv; charset=utf-8',
         'content-disposition': `attachment; filename="${shownPeriod ? payFileName(shownPeriod) : monthPayFileName(monthAsked!)}"`,
         ...(fileRecord?.changed ? { 'x-pay-file-changed': encodeURIComponent(fileRecord.changed) } : {}),
-        // Stubs kept as issued because pay in the period already went out: how many, so the screen can say so.
+        // Stubs already issued for people on this file, kept as issued: how many, so the screen can say so.
         ...(fileRecord && fileRecord.notStubbed.length > 0 ? { 'x-pay-stubs-kept': String(fileRecord.notStubbed.length) } : {}),
       },
     })

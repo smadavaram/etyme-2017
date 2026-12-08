@@ -1,12 +1,15 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { as, req, json, prisma, freshWorld } from './harness'
-import { recordPayFile } from '@/lib/money/stored-pay-periods-db'
+import { recordPayFile, releaseStubs } from '@/lib/money/stored-pay-periods-db'
 import { GET as readStubs } from '@/app/api/payroll/stubs/route'
 import { GET as finalPay } from '@/app/api/payroll/final-pay/route'
+import { runPayroll } from '@/lib/money/payroll-run'
+import { buildTapinShapedWorld, type DryRunWorld } from '@/lib/money/dec27-dry-run-db'
+import { DEC27_PERIOD } from '@/lib/money/dec27-dry-run'
 
 /**
  * T3 on the seeded world. SETUP: one pay period row is written and the
- * pay file is recorded through the library door the payroll route uses
+ * pay file is recorded and the pay released through the library door the payroll route uses
  * (lib/money/stored-pay-periods-db), because making a real period's file
  * needs a seeded first Sunday the world does not carry. Every read is
  * through the real routes, as real seats.
@@ -51,15 +54,26 @@ describe('pay stubs and the final pay check', () => {
 
   const stubNow = () => prisma.payStub.findMany({ where: { companyId, personId: line.personId, buyContractId: line.buyContractId } })
 
-  it('a file that replaces the period’s file before anything was paid rewrites her stub to the pay that will go out', async () => {
+  it('a file that replaces the period’s file before release changes only the draft and writes no stub; release writes one stub with the released pay, and a second release writes no second stub', async () => {
     const first = await recordPayFile({ companyId, periodStart: '2031-03-02', periodEnd: '2031-03-15', csv: 'a', byId: line.personId, rows: [row(410_000)], paidAlready: false })
     expect(first.recorded).toBe(true)
     const second = await recordPayFile({ companyId, periodStart: '2031-03-02', periodEnd: '2031-03-15', csv: 'b', byId: line.personId, rows: [row(400_000)], paidAlready: false })
     expect(second.notStubbed).toEqual([])
+    expect(await stubNow()).toHaveLength(0)
+    const period = await prisma.payPeriod.findFirstOrThrow({ where: { companyId, periodStart: new Date('2031-03-02') } })
+    expect(period.fileGeneratedAt).not.toBeNull()
+    const released = await releaseStubs({ companyId, periodStart: '2031-03-02', periodEnd: '2031-03-15', rows: [row(400_000)] })
+    expect(released.written).toBe(1)
     const stubs = await stubNow()
     expect(stubs).toHaveLength(1)
     expect(stubs[0].grossCents).toBe(400_000)
     expect(stubs[0].hours).toBe(8000)
+    const again = await releaseStubs({ companyId, periodStart: '2031-03-02', periodEnd: '2031-03-15', rows: [row(999_900)] })
+    expect(again.written).toBe(0)
+    const after = await stubNow()
+    expect(after).toHaveLength(1)
+    expect(after[0].grossCents).toBe(400_000)
+    expect(after[0].issuedAt.getTime()).toBe(stubs[0].issuedAt.getTime())
   })
 
   it('a pay stub is never rewritten once pay in the period went out, and the person left on it is named back', async () => {
@@ -128,5 +142,61 @@ describe('pay stubs and the final pay check', () => {
     expect(r.status).toBe(403)
     expect(typeof r.body.error.message).toBe('string')
     expect(await prisma.accessLog.count({ where: { actorPersonId: seat.personId, allowed: false } })).toBeGreaterThan(before)
+  })
+})
+
+/**
+ * The same ruling through the payroll run itself (docs/decisions/191), on
+ * the Tapin-shaped firm the Dec 27 dry run builds: four W2 people paid
+ * every other week. SETUP is that world; every step after it is the run's
+ * own Calculate and Process, the two presses the Payroll page makes.
+ */
+describe('a pay stub is written when the payroll run releases the pay', () => {
+  let w: DryRunWorld
+  const press = (action: 'calculate' | 'process') =>
+    runPayroll({ companyId: w.firmId, buyContractIds: w.buyContractIds, period: { ...DEC27_PERIOD }, action, runBy: { id: w.ownerId, name: w.ownerName } })
+  const stubs = async () =>
+    (await prisma.payStub.findMany({ where: { companyId: w.firmId }, select: { hours: true, grossCents: true, issuedAt: true, person: { select: { name: true } } } }))
+      .sort((a, b) => a.person.name.localeCompare(b.person.name))
+  const figures = async () => (await stubs()).map((s) => [s.person.name, s.hours, s.grossCents])
+
+  beforeAll(async () => { w = await buildTapinShapedWorld() }, 600_000)
+
+  it('working the period out writes no stub', async () => {
+    const worked = await press('calculate')
+    expect(worked.status, JSON.stringify(worked.body)).toBe(200)
+    expect(await stubs()).toEqual([])
+  })
+
+  it('releasing the pay writes one stub per person paid, at the hours and gross pay released, even where no pay file was ever downloaded', async () => {
+    // Nobody downloaded a pay file, so no pay period is written yet.
+    expect(await prisma.payPeriod.count({ where: { companyId: w.firmId } })).toBe(0)
+    const released = await press('process')
+    expect(released.status, JSON.stringify(released.body)).toBe(200)
+    expect(released.body.data.stubsWritten).toBe(4)
+    expect(await figures()).toEqual([
+      ['Asha Menon', 8000, 360_000],
+      ['Ben Carver', 7200, 360_000],
+      // His 46-hour week is held, so the stub is the week that was paid.
+      ['Chen Li', 4000, 160_000],
+      // Her second week was not accepted, so the stub is the week that was paid.
+      ['Dana Ortiz', 4000, 168_000],
+    ])
+    // Each stub is exactly what the run said it paid that person.
+    for (const d of released.body.data.details as Array<{ personName: string; totalHours: number; grossPay: number }>) {
+      const mine = (await stubs()).find((s) => s.person.name === d.personName)!
+      expect([mine.hours, mine.grossCents]).toEqual([Math.round(d.totalHours * 100), d.grossPay])
+    }
+    const period = await prisma.payPeriod.findFirstOrThrow({ where: { companyId: w.firmId } })
+    expect([period.periodStart.toISOString().slice(0, 10), period.periodEnd.toISOString().slice(0, 10)]).toEqual([DEC27_PERIOD.start, DEC27_PERIOD.end])
+  })
+
+  it('pressing Process again on the paid period pays nothing, writes no stub and changes none', async () => {
+    const before = await stubs()
+    const again = await press('process')
+    expect(again.status, JSON.stringify(again.body)).toBe(200)
+    expect(again.body.data.stubsWritten).toBe(0)
+    expect(again.body.data.totalGrossPay).toBe(0)
+    expect(await stubs()).toEqual(before)
   })
 })

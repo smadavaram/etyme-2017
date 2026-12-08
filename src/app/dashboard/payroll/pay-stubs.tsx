@@ -5,8 +5,8 @@ import { amount } from '@/lib/money-display'
 import { plainDate } from '@/lib/plain-date'
 import { Chip, IconAction } from '@/components/ui'
 
-/** Said by the payroll page when the pay file is downloaded: the act that issues the stubs. */
-export const PAY_FILE_MADE = 'etyme:pay-file-made'
+/** Said by the payroll page when a run releases the pay: the act that issues the stubs (docs/decisions/191). */
+export const PAY_RELEASED = 'etyme:pay-released'
 
 interface StubRow { id: string; personId: string; name: string; buyContractId: string; currency: string; hours: number; grossCents: number; issuedAt: string }
 interface StubsView { period: { start: string; end: string; payOn: string } | null; periods: string[]; stubs: StubRow[]; totals: Record<string, number> }
@@ -31,13 +31,13 @@ export default function PayStubs() {
       .catch(() => {})
   }, [])
   useEffect(() => { load() }, [load])
-  // The stubs are written when the pay file is made, so the section reads
-  // again after the download (it arrives a moment later) and on return.
+  // The stubs are written when the pay is released, so the section reads
+  // again after the run (they are written a moment after it) and on return.
   useEffect(() => {
     const again = () => { load(); setTimeout(() => load(), 2500) }
-    window.addEventListener(PAY_FILE_MADE, again)
+    window.addEventListener(PAY_RELEASED, again)
     window.addEventListener('focus', again)
-    return () => { window.removeEventListener(PAY_FILE_MADE, again); window.removeEventListener('focus', again) }
+    return () => { window.removeEventListener(PAY_RELEASED, again); window.removeEventListener('focus', again) }
   }, [load])
 
   const askFinalPay = (s: StubRow, separation?: 'VOLUNTARY' | 'INVOLUNTARY') => {
@@ -51,7 +51,7 @@ export default function PayStubs() {
       .catch(() => {})
   }
 
-  // No written period with a file yet: nothing to show. A period picked
+  // No written period yet: nothing to show. A period picked
   // that holds no stubs keeps the section and its picker, and says so.
   if (!view || (view.periods.length === 0 && (!view.period || view.stubs.length === 0))) return null
   const totals = Object.entries(view.totals).map(([c, v]) => amount(v, c)).join(' · ')

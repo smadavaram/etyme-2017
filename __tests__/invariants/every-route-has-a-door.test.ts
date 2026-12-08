@@ -123,15 +123,23 @@ function helpersThatOpen(file: string, src: string): Set<string> {
   return names
 }
 
+/**
+ * An exported handler: `export async function GET`, or the same handler
+ * wrapped so its errors are reported, `export const GET = reportingErrors(`
+ * (lib/alerts). A wrapped handler is still a handler and still needs a door.
+ */
+const HANDLER = /^export\s+(?:(?:async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE)\b|const\s+(GET|POST|PUT|PATCH|DELETE)\s*=\s*reportingErrors\()/
+const verbOf = (c: string) => { const m = c.match(HANDLER); return m ? m[1] ?? m[2] : undefined }
+
 /** Each exported handler in the file that reaches no door. */
-function handlersWithoutADoor(file: string): string[] {
-  const src = stripComments(readFileSync(file, 'utf8'))
+function handlersWithoutADoor(file: string, raw: string = readFileSync(file, 'utf8')): string[] {
+  const src = stripComments(raw)
   const opens = helpersThatOpen(file, src)
   const calls = (chunk: string) => DOOR.test(chunk) || [...opens].some((h) => new RegExp(`\\b${h}\\(`).test(chunk))
 
   // Functions in the same file that reach a door, followed through calls.
-  const chunks = src.split(/(?=^(?:export\s+)?(?:async\s+)?function\s+\w+|^(?:export\s+)?const\s+\w+\s*=\s*async)/m)
-  const nameOf = (c: string) => (c.match(/function\s+(\w+)/) ?? c.match(/const\s+(\w+)\s*=/))?.[1]
+  const chunks = src.split(/(?=^(?:export\s+)?(?:async\s+)?function\s+\w+|^(?:export\s+)?const\s+\w+\s*=\s*async|^export\s+const\s+(?:GET|POST|PUT|PATCH|DELETE)\s*=\s*reportingErrors\()/m)
+  const nameOf = (c: string) => verbOf(c) ?? (c.match(/function\s+(\w+)/) ?? c.match(/const\s+(\w+)\s*=/))?.[1]
   let grew = true
   while (grew) {
     grew = false
@@ -142,9 +150,9 @@ function handlersWithoutADoor(file: string): string[] {
     }
   }
   return chunks
-    .filter((c) => /^export\s+(?:async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE)\b/.test(c))
+    .filter((c) => HANDLER.test(c))
     .filter((c) => !calls(c))
-    .map((c) => c.match(/function\s+(\w+)/)![1])
+    .map((c) => verbOf(c)!)
 }
 
 const keyOf = (file: string) => relative(API, dirname(file)).split(sep).join('/')
@@ -165,6 +173,19 @@ describe('every route that touches company data goes through the one door', () =
       'These routes never resolve a seat. Call getCallerContext and act only on caller.company, ' +
         'or name the route in NO_SEAT_NEEDED with the reason it needs no seat:\n  ' + unaccounted.join('\n  ')
     ).toEqual([])
+  })
+
+  it('a handler wrapped in reportingErrors is still read as a handler, so wrapping one never takes it out of this check', () => {
+    const at = join(API, 'payroll/periods/route.ts')
+    const open = "import { reportingErrors } from '@/lib/alerts'\nexport const GET = reportingErrors('x GET', async () => {\n  return Response.json({ data: 1 })\n})\n\nexport const POST = reportingErrors('x POST', async (request: Request) => {\n  const { caller, error } = await getCallerContext(request)\n  return error ?? Response.json({ data: caller.person.id })\n})\n"
+    expect(handlersWithoutADoor(at, open)).toEqual(['GET'])
+    // And every handler wrapped in the app today is one this check reads.
+    const wrapped = routeFiles().flatMap((f) =>
+      [...stripComments(readFileSync(f, 'utf8')).matchAll(/^export\s+const\s+(GET|POST|PUT|PATCH|DELETE)\s*=\s*(\w+)/gm)]
+        .filter((m) => !VERBS.test(m[2]))
+        .map((m) => `${keyOf(f)} ${m[1]} = ${m[2]}(`))
+    expect(wrapped.filter((w) => !w.endsWith('= reportingErrors(')), 'a handler exported through a wrapper this check does not read').toEqual([])
+    expect(wrapped.length).toBeGreaterThan(0)
   })
 
   it('the import routes and a company’s locations go through the door and never read a company from the request', () => {

@@ -20,6 +20,8 @@ import { daySpan, plainDate } from '@/lib/plain-date'
 import { workedOutKeys, isWorkedOut, notWorkedOutSays, payCovers, type NotWorkedOut } from '@/lib/money/payroll-worked-out'
 import { overtimeNotPaidFor, type OvertimeNotPaid } from '@/lib/money/overtime-not-paid'
 import { repostPayFor } from '@/lib/order-postings'
+import { releaseStubs, writePayPeriods } from '@/lib/money/stored-pay-periods-db'
+import type { StubSource } from '@/lib/money/stored-pay-periods'
 import { windowBehind, daysPastWindow, weeksPastWindow, hoursIn, windowHeldSays } from '@/lib/money/outside-pay-window'
 
 /**
@@ -220,6 +222,9 @@ export async function runPayroll({ companyId, buyContractIds, period, action, ru
   // The sheets each person is paid on in this run, for the line that says
   // what was billed as overtime and not paid (lib/money/overtime-not-paid).
   const sheetsRun = new Set<string>()
+  // What this run releases, per person and line, for the stubs written
+  // once the pay is released (docs/decisions/191): never before.
+  const stubRows: StubSource[] = []
 
   try {
     const result = await prisma.$transaction(async (tx) => {
@@ -576,6 +581,16 @@ export async function runPayroll({ companyId, buyContractIds, period, action, ru
           const grossPay =
             [...byRate.entries()].reduce((n, [r, h]) => n + Math.round(Math.round(h * 100) / 100 * r), 0) + premiumCents
           const totalHours = Math.round(lines.reduce((n, l) => n + l.hours, 0) * 100) / 100
+          if (payPeriod) {
+            stubRows.push({
+              buyContractId: bc.id, person: { id: cand.personId, name: cand.person.name }, payCurrency: bc.payCurrency,
+              hours: totalHours, grossCents: grossPay,
+              overtimeHours: Math.round(lines.reduce((n, l) => n + (l.overtimeHours ?? 0), 0) * 100) / 100,
+              premiumCents,
+              rates: [...byRate.entries()].map(([rateCents, h]) => ({ rateCents, hours: Math.round(h * 100) / 100 })),
+              rateCents: null,
+            })
+          }
 
           processed.push({
             buyContractId: bc.id,
@@ -692,6 +707,25 @@ export async function runPayroll({ companyId, buyContractIds, period, action, ru
       return processed
     })
 
+    // The pay is released: each person's stub is written now, create-only.
+    // The period is written first, as the pay file does, so a release made
+    // before any file was downloaded still has a row to stub on: without
+    // it the pay went and no stub could ever be written (review,
+    // 2026-12-08). A stub already issued stays as issued, so a second
+    // release writes no second stub. A stub that could not be written is
+    // reported, never a failed run: the pay went.
+    let stubsWritten = 0
+    if (action === 'process' && !dryRun && askedIsOwn && asked && 'start' in asked && stubRows.length > 0) {
+      try {
+        const end = asked.end.toISOString().slice(0, 10)
+        const row = await writePayPeriods(companyId, end, { personId: runBy.id, name: runBy.name })
+        if (!row.ok) reportError('Writing the pay period of a released run failed:', new Error(row.message))
+        stubsWritten = (await releaseStubs({ companyId, periodStart: askedKey!, periodEnd: end, rows: stubRows })).written
+      } catch (err) {
+        reportError('Writing the pay stubs of a released run failed:', err)
+      }
+    }
+
     const totalGross = result.reduce((s, p) => s + p.grossPay, 0)
     // Said, not added. `totalGrossPay` below is kept for the callers that
     // already read it and is only a sum worth trusting while the batch is
@@ -750,6 +784,8 @@ export async function runPayroll({ companyId, buyContractIds, period, action, ru
         // Weeks whose postings were restated so the premium this run paid
         // is in the books, and any that could not be, each with why.
         books,
+        // Pay stubs this release wrote; a stub already issued is never rewritten.
+        stubsWritten,
         // The pay day of the company's own period this run was for, the
         // day the Payroll row and the pay file name; null for a calendar
         // month, which has no one pay day of the company's.

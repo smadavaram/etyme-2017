@@ -146,10 +146,16 @@ export function periodFor(
   rhythm: PayRhythm,
   rule: DayOffRule = {},
 ): PayPeriodOn | null {
-  // A row written under another frequency is not this rhythm's period: it
-  // could never be run (payroll-run asks the computed period).
+  // A row written under another frequency, or under a first Sunday the
+  // company has since moved, is not this rhythm's period: it could never
+  // be run (payroll-run asks the computed period), and Settings says the
+  // Payroll page uses the new periods at once. So the row is read only
+  // where it is the same two dates the rhythm gives; what it then keeps
+  // is its pay day, as written (docs/decisions/92).
+  const computed = payPeriodHolding(day, rhythm, rule)
   const row = storedHolding(day, written, rhythm.payPeriod)
-  return row ? asPeriodOn(row) : payPeriodHolding(day, rhythm, rule)
+  if (row && (!computed || (keyOf(row.periodStart) === computed.start && keyOf(row.periodEnd) === computed.end))) return asPeriodOn(row)
+  return computed
 }
 
 // ── T2: the pay file handed to the outside provider ───────────────────

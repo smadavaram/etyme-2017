@@ -180,6 +180,17 @@ describe('pay period findings fixed on 2026-12-08', () => {
     expect(periodFor('2026-12-29', [old], weekly)!.end).toBe('2027-01-02')
   })
 
+  it('a period written under a first Sunday the company has since moved is not read as the period holding a day, and a period that is still the company’s own keeps its written pay day', () => {
+    const old: StoredPeriod = { periodStart: '2026-12-27', periodEnd: '2027-01-09', calcDate: '2027-01-13', payDate: '2027-01-15', frequency: 'BIWEEKLY' }
+    // The first Sunday moved a week on: the Payroll page uses the new periods at once.
+    const moved: PayRhythm = { ...tapin, payFirstPeriodStart: '2027-01-03' }
+    const now = periodFor('2027-01-05', [old], moved)!
+    expect([now.start, now.end]).toEqual(['2027-01-03', '2027-01-16'])
+    // Unmoved, the same row is the period, with the pay day as written even after a holiday lands on it.
+    const kept = periodFor('2027-01-05', [old], tapin, { holidays: ['2027-01-15'] })!
+    expect([kept.start, kept.end, kept.payOn]).toEqual(['2026-12-27', '2027-01-09', '2027-01-15'])
+  })
+
   it('final pay for a last day past the written periods says no written pay day covers it rather than naming one', () => {
     const p: StoredPeriod = { periodStart: '2026-12-27', periodEnd: '2027-01-09', calcDate: '2027-01-13', payDate: '2027-01-15', frequency: 'BIWEEKLY' }
     const r = finalPayCheck('2027-02-01', [p])

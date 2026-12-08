@@ -10,9 +10,9 @@ import { storedPeriods, issuedStubs } from '@/lib/money/stored-pay-periods-db'
  * GET /api/payroll/stubs                  the stubs of the latest written period that has any
  * GET /api/payroll/stubs?period=YYYY-MM-DD the stubs of the period starting that day
  *
- * A stub is written when a seat that runs payroll makes the period's pay
- * file, from the same rows, and is fixed once issued. This route only
- * reads. Totals are per currency, never added across currencies.
+ * A stub is written when a payroll run releases the pay, from the hours
+ * and gross pay released, and is fixed once issued (docs/decisions/191).
+ * This route only reads. Totals are per currency, never added across currencies.
  */
 export const GET = reportingErrors('payroll/stubs GET', async (request: NextRequest) => {
   const { caller, error } = await getCallerContext(request)

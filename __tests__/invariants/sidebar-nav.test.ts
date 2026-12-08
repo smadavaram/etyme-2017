@@ -901,8 +901,10 @@ describe('a menu offers only what this seat can actually open', () => {
     const plain = src.indexOf('export async function GET')
     const start = plain >= 0 ? plain : src.indexOf('export const GET = reportingErrors(')
     if (start < 0) return null
-    const after = src.indexOf('export async function', start + 10)
-    const body = src.slice(start, after < 0 ? src.length : after)
+    // The handler ends where the next one starts, wrapped or not, so a
+    // gate on the POST below is never read as the GET's.
+    const next = src.slice(start + 10).search(/export async function|export const [A-Z]+ = reportingErrors\(/)
+    const body = src.slice(start, next < 0 ? src.length : start + 10 + next)
     const first = body.match(/if \(\s*!(hasPermission|hasAnyPermission|mayOpen|mayRead)\(/)
     // The Owner's grant at its reach (2026-11-09, demand's 37c14618b): a
     // route that refuses on `!<reach>.has`, where <reach> is

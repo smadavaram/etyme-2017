@@ -4,7 +4,7 @@ import { readJson } from '@/lib/read-response'
 import { ratesSay } from '@/lib/money/pay-words'
 
 import { useEffect, useState, useCallback } from 'react'
-import { PAY_FILE_MADE } from './pay-stubs'
+import { PAY_RELEASED } from './pay-stubs'
 import { useSession } from '@/components/session-provider'
 import { usePageSection } from '@/components/page-section'
 import { refusalOf, refusedRead } from '@/lib/money/refused-read'
@@ -464,6 +464,8 @@ export default function PayrollPage() {
         throw new Error(body.error?.message ?? `HTTP ${res.status}`)
       }
       setRunSaid(payrollRunSays(action, body.data ?? {}))
+      // Releasing the pay is what issues the stubs, so the Pay stubs section reads again.
+      if (action === 'process') window.dispatchEvent(new Event(PAY_RELEASED))
 
       // Refresh
       fetchPayroll()
@@ -1224,7 +1226,7 @@ function Statutory() {
             {data.deposits.schedule === 'MONTHLY' ? 'Monthly' : 'Semiweekly'}
           </p>
         </div>
-        <a className="btn-primary" href={data.csvUrl} onClick={() => window.dispatchEvent(new Event(PAY_FILE_MADE))}>
+        <a className="btn-primary" href={data.csvUrl}>
           Download the file for your bureau
         </a>
       </div>

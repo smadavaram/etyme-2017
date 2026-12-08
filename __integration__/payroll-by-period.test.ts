@@ -391,7 +391,17 @@ describe('one door and one answer for the company’s periods', () => {
     expect((await rows('2026-12-06')).noHolidays).toBeNull()
   })
 
+  // SETUP for the two cases below: they read a period nobody has written.
+  // A period once written keeps its pay day whatever is changed after it
+  // (docs/decisions/92; lib/money/stored-pay-periods), and the cases above
+  // wrote Dec 6 – Dec 19 by downloading its pay file.
+  const noPeriodWritten = async () => {
+    await prisma.payStub.deleteMany({ where: { companyId: firmId } })
+    await prisma.payPeriod.deleteMany({ where: { companyId: firmId } })
+  }
+
   it('a company with no holidays on its calendar is told a pay day on a public holiday is not moved, and where to add them', async () => {
+    await noPeriodWritten()
     const kept = await prisma.holiday.findMany({ where: { companyId: firmId } })
     await prisma.holiday.deleteMany({ where: { companyId: firmId } })
     try {
@@ -408,6 +418,7 @@ describe('one door and one answer for the company’s periods', () => {
   })
 
   it('a period whose pay day falls on or before its last day says so on its line', async () => {
+    await noPeriodWritten()
     await prisma.company.update({ where: { id: firmId }, data: { payCalcOffsetDays: 0, payDayOffsetDays: 0 } })
     try {
       const data = await rows('2026-12-06')
