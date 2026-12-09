@@ -20,7 +20,8 @@ One package, one owner agent, one code area. Escalate, never improvise.
 | 4 Own tests | Run only the files covering the package, by name | Green |
 | 5 Screen walk | Skill `etyme-screen-walk`, run twice by an agent that did not build it | GREEN, or AMBER with every shortcut named |
 | 6 Review | Money or security: skill `etyme-fable-review`. Screens: desktop + phone pair | No confirmed blocker |
-| 7 Report | The five-gate line (173), commit by explicit path, push to the branch | STATE.md row updated |
+| 7 Docs | Update docs/guides, docs/runbooks, the decision register and the map source for everything changed (195) | Doc files listed beside code files |
+| 8 Report | The five-gate line (173), screenshot pairs (194), commit by explicit path, push to the branch | STATE.md row updated |
 
 ## Calls
 `etyme-guardrails` first. A choice the record does not settle, or a step that
