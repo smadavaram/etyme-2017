@@ -176,6 +176,13 @@ for (let i = 0; i < 120; i++) {
   await new Promise((r) => setTimeout(r, 1000))
 }
 
+// --exec="<command>" runs one command (a probe) with the seats in its environment instead of the walks.
+if (argv.exec) {
+  const code = await new Promise((res) => spawn('sh', ['-c', String(argv.exec)], { cwd: ROOT, env: { ...process.env, ...secrets, ...records, WALK_BASE: BASE, DATABASE_URL: '' }, stdio: 'inherit' }).on('close', res))
+  stop()
+  process.exit(code ?? 1)
+}
+
 const ORDER = ['walk-i9', 'walk-insurance', 'walk-activate', 'walk-offer', 'walk-award', 'walk-timesheet', 'walk-bill', 'walk-invoice-receipt', 'walk-payment-run', 'walk-payroll-file', 'walk-statement', 'walk-absorb', 'walk-confirm-payment', 'walk-refund']
 const only = argv.only ? String(argv.only).split(',') : ORDER
 const verdicts = []
