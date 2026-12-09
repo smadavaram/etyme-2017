@@ -3,18 +3,18 @@
   "figures": {
     "soRate": 11000,
     "payRate": 7000,
-    "lineRate": null,
-    "hours": null,
-    "amount": null,
-    "total": null,
-    "period": null,
-    "due": null,
-    "journalEntries": 0,
-    "delivery": 0,
-    "goodsReceipt": 0,
-    "ar": 0,
+    "lineRate": 11000,
+    "hours": 40,
+    "amount": 440000,
+    "total": "4400",
+    "period": "2026-12-01..2026-12-05",
+    "due": "2027-01-04",
+    "journalEntries": 3,
+    "delivery": 280000,
+    "goodsReceipt": 440000,
+    "ar": 440000,
     "grirCleared": 0,
-    "grirOpen": 0
+    "grirOpen": 440000
   },
   "steps": [
     {
@@ -50,74 +50,74 @@
     {
       "name": "06-worker-files-week",
       "seat": "Worker",
-      "result": "DEFECT",
-      "detail": "no + New button to file a week"
+      "result": "done on screen",
+      "detail": "40.0 h, week of 2026-11-29"
     },
     {
       "name": "07-client-approves",
       "seat": "Hiring manager (client)",
-      "result": "not reached",
-      "detail": "stopped at 06-worker-files-week"
+      "result": "done on screen",
+      "detail": ""
     },
     {
       "name": "08-supplier-accepts",
       "seat": "AP & Payroll (supplier)",
-      "result": "not reached",
-      "detail": "stopped at 06-worker-files-week"
+      "result": "done on screen",
+      "detail": ""
     },
     {
       "name": "09-bill-drawn",
       "seat": "Accounts receivable (supplier)",
-      "result": "not reached",
-      "detail": "stopped at 06-worker-files-week"
+      "result": "done on screen",
+      "detail": "cmxg6gu1z008gtwevzbu1a8gy"
     },
     {
       "name": "10-bill-sent",
       "seat": "Accounts receivable (supplier)",
-      "result": "not reached",
-      "detail": "stopped at 06-worker-files-week"
+      "result": "done on screen",
+      "detail": ""
     },
     {
       "name": "11-invoice-receipt",
       "seat": "AP clerk (client)",
-      "result": "not reached",
-      "detail": "stopped at 06-worker-files-week"
+      "result": "done on screen",
+      "detail": "IN_OI4Y9L_001 arrived: IN_OI4Y9L_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted"
     },
     {
       "name": "12-three-way-check",
       "seat": "AP clerk (client)",
-      "result": "not reached",
-      "detail": "stopped at 06-worker-files-week"
+      "result": "done on screen",
+      "detail": "matches · 40 h signed, 40 h billed Ask Tecwyn Inc."
     },
     {
       "name": "13-payment-run-draft",
       "seat": "AP clerk (client)",
-      "result": "not reached",
-      "detail": "stopped at 06-worker-files-week"
+      "result": "DEFECT",
+      "detail": "Assemble a draft run could not be pressed: nothing proposed to pay"
     },
     {
       "name": "14-payment-run-approved",
       "seat": "Second person (client)",
       "result": "not reached",
-      "detail": "stopped at 06-worker-files-week"
+      "detail": "stopped at 13-payment-run-draft"
     },
     {
       "name": "15-payment-recorded",
       "seat": "AP clerk (client)",
       "result": "not reached",
-      "detail": "stopped at 06-worker-files-week"
+      "detail": "stopped at 13-payment-run-draft"
     },
     {
       "name": "16-etyme-fee",
       "seat": "Owner (supplier)",
       "result": "not reached",
-      "detail": "stopped at 06-worker-files-week"
+      "detail": "stopped at 13-payment-run-draft"
     },
     {
       "name": "17-monthly-statement",
       "seat": "Owner (supplier)",
       "result": "not reached",
-      "detail": "stopped at 06-worker-files-week"
+      "detail": "stopped at 13-payment-run-draft"
     }
   ]
 }
