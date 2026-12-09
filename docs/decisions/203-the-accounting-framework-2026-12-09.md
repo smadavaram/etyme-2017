@@ -87,3 +87,7 @@ A company setting, per kind of worker (W-2, 1099, C2C, supplier):
 is paid back on approval. A partly paid bill pays back nothing until the line is paid. Under
 decision 202 Etyme never blocks this choice; the worker's own page shows the reason it waits
 ("Waiting for Acme to pay bill 1042") and how long it has waited.
+
+Default changed (Sharath, 2026-12-09: "Especially expenses people practically reimburse when
+client pays"): for an expense billed to a client, the default is "when the client pays". An
+expense not billed to anyone stays "on approval". A company may switch either.
