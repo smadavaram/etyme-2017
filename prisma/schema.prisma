@@ -855,44 +855,60 @@ model Company {
   /// The days nobody is expected to work, 0 = Sunday through 6 = Saturday.
   /// A day off decides what a sheet expects and what a date shifts around,
   /// never what a worker may file. Empty means every day is a working day.
-  daysOff              Int[]     @default([0, 6])
+  daysOff                   Int[]     @default([0, 6])
   /// The weekday after a week ends on which its hours are due. Default Monday.
-  hoursDueWeekday      Int       @default(1)
+  hoursDueWeekday           Int       @default(1)
   /// The weekday by which a week's hours must be approved. Default Wednesday.
-  approveByWeekday     Int       @default(3)
+  approveByWeekday          Int       @default(3)
   /// Extra weeks approvers are given past that weekday: 0 or 1, never more,
   /// because every day an approval waits the bill and the pay wait behind it.
-  approvalExtraWeeks   Int       @default(0)
+  approvalExtraWeeks        Int       @default(0)
   /// When somebody last answered the questions above. Null: nobody has, and
   /// the defaults stand.
-  weekSettingsSetAt    DateTime?
+  weekSettingsSetAt         DateTime?
   /// The person who last answered them.
-  weekSettingsSetById  String?
+  weekSettingsSetById       String?
   // ── Payroll: the company's choice ──────────────────────────────────
   //
   // The founder, 2026-10-07: "Give choice to businesses when they want to
   // configure payroll." The defaults are today's packs; a company may
   // change them. Read and written only through src/lib/payroll-settings.ts.
   /// How often pay is run: WEEKLY, BIWEEKLY, SEMIMONTHLY or MONTHLY.
-  payPeriod            String    @default("BIWEEKLY")
+  payPeriod                 String    @default("BIWEEKLY")
   /// Weekly and biweekly: days after the period's Saturday that pay is worked out (4 = Wednesday).
-  payCalcOffsetDays    Int       @default(4)
+  payCalcOffsetDays         Int       @default(4)
   /// Weekly and biweekly: days after the period's Saturday that pay is paid (6 = Friday).
-  payDayOffsetDays     Int       @default(6)
+  payDayOffsetDays          Int       @default(6)
   /// Semimonthly and monthly: the pay days of the month, 1 to 28, where 28 means month end.
-  payDaysOfMonth       Int[]     @default([28])
+  payDaysOfMonth            Int[]     @default([28])
   /// Semimonthly and monthly: how many days before the pay day pay is worked out (28 - 3 = the 25th).
-  payCalcDaysBefore    Int       @default(3)
+  payCalcDaysBefore         Int       @default(3)
   /// Every week and every other week: the Sunday the company's first pay
   /// period starts on, a calendar day. Periods run forward and back from it
   /// in whole Sunday-to-Saturday weeks. Null: nobody has said it, and no
   /// period is guessed. The founder, 2026-11-14: "W2 first, outside payroll
   /// provider, biweekly"; the Owner gives the day.
-  payFirstPeriodStart  DateTime? @db.Date
+  payFirstPeriodStart       DateTime? @db.Date
   /// When somebody last answered the payroll questions. Null: the defaults stand.
-  paySettingsSetAt     DateTime?
+  paySettingsSetAt          DateTime?
   /// The person who last answered them.
-  paySettingsSetById   String?
+  paySettingsSetById        String?
+  // ── Accounting: the company's rules on the one ledger (record 203) ──
+  // Read and written only through src/lib/money/accounting-settings-db.ts.
+  /// How salaries leave: ETYME_FILE (Etyme's bank file, via 1210 Bank clearing) or OWN_ERP.
+  paymentPathPayroll        String    @default("ETYME_FILE")
+  /// How suppliers are paid: ETYME_FILE or OWN_ERP.
+  paymentPathVendor         String    @default("ETYME_FILE")
+  /// Who remits payroll taxes: PROVIDER or FIRM.
+  payrollTaxRemitter        String    @default("PROVIDER")
+  /// The salary run opens this many working days before pay day.
+  salaryRunLeadDays         Int       @default(3)
+  /// W-2 pay waits on CLIENT_APPROVAL or EMPLOYER_ACCEPTANCE (record 202).
+  w2PayWaitsOn              String    @default("CLIENT_APPROVAL")
+  /// When somebody last answered the accounting questions. Null: the defaults stand.
+  accountingSettingsSetAt   DateTime?
+  /// The person who last answered them.
+  accountingSettingsSetById String?
   // ── Setup: five steps, then it stops ───────────────────────────────
   //
   // The founder, 2026-10-07: after the first sign-in a new company walks
@@ -903,13 +919,13 @@ model Company {
   /// When this company began setup. Null for a company formed before the
   /// steps existed, or recorded by somebody else as a counterparty: setup
   /// is never asked of it and the dashboard never reminds it.
-  setupStartedAt       DateTime?
+  setupStartedAt            DateTime?
   /// When every step had an answer, done or skipped. After this the steps
   /// are never shown again unless somebody follows the dashboard's link back.
-  setupFinishedAt      DateTime?
+  setupFinishedAt           DateTime?
   /// One entry per step answered: { COMPANY | WORK | PEOPLE | TEAM:
   /// { outcome: DONE | SKIPPED, byId, at } }. Who answered and when.
-  setupSteps           Json?
+  setupSteps                Json?
   // ── The admin's setup checklist (founder, 2026-10-22; "Build it",
   // 2026-10-28) ─────────────────────────────────────────────────────
   //
@@ -921,52 +937,52 @@ model Company {
   // (the rules) and src/lib/setup-checklist-state.ts (the record).
   /// The name on the company's tax registration and its bills, where it
   /// differs from the name people use. Null reads as `name`.
-  legalName            String?
+  legalName                 String?
   /// "Doing business as": the trading name, where there is one.
-  dba                  String?
+  dba                       String?
   /// The year the company was established, as the company says it.
-  establishedYear      Int?
+  establishedYear           Int?
   /// The company's own website, as somebody typed it. Never fetched in
   /// this wave: the guarded website read is not built.
-  website              String?
+  website                   String?
   /// Where the logo is kept, an address this deployment serves.
-  logoUrl              String?
+  logoUrl                   String?
   /// The main phone number, as the company writes it.
-  phone                String?
+  phone                     String?
   /// The billing address is the legal address unless somebody says not.
   /// A `CompanyAddress` of kind BILLING is read only when this is false.
-  billingSameAsLegal   Boolean   @default(true)
+  billingSameAsLegal        Boolean   @default(true)
   /// Where suppliers send invoices and clients send remittances: a shared
   /// mailbox, not a person, so it is a column and not a person in charge.
-  accountsEmail        String?
+  accountsEmail             String?
   // Where a supplier sits in the chain when they sign up: PRIME holds the
   // client agreement, BENCH sells through other suppliers. The same company
   // is often both — Infosys is prime to one client and buys bench from
   // three firms in the same week — so this shapes the first screens and can
   // be changed without migrating anything. Null for clients and MSPs.
-  supplierPosture      String?
+  supplierPosture           String?
   /// Who last changed the company's type (kind and posture) after sign-up,
   /// and when: only its Owner, from Settings → Company (the founder's
   /// Tapin, 2026-11-02). Null until anybody does. A record of a person,
   /// never followed, like reportingCurrencySetById.
-  kindSetById          String?
-  kindSetAt            DateTime?
+  kindSetById               String?
+  kindSetAt                 DateTime?
   /// When the rule "the first person is an Admin; Owner is earned by proof"
   /// began to apply to this company (founder, 2026-11-11): set by the
   /// sign-up doors at creation from 2026-11-12. Null for every company
   /// formed before, which is treated as having a verified Owner, so nothing
   /// is taken from a company already trading.
-  ownerProofRequiredAt DateTime?
+  ownerProofRequiredAt      DateTime?
   /// When somebody holding both proofs (lib/owner-proof) became its Owner,
   /// and who. A record of a person, never followed, like kindSetById.
-  ownerVerifiedAt      DateTime?
-  ownerVerifiedById    String?
-  currency             String    @default("USD")
+  ownerVerifiedAt           DateTime?
+  ownerVerifiedById         String?
+  currency                  String    @default("USD")
   // Where this company's people are already looking. When it is set,
   // business notifications post there; when it is not, they fall back to
   // email, and when there is no email either the notification says so
   // rather than sitting in the app pretending it was sent.
-  teamsWebhookUrl      String?
+  teamsWebhookUrl           String?
 
   /// The words on their public page.
   ///

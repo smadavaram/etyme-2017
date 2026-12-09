@@ -413,10 +413,20 @@ export async function burdenRate(
  * other signatures in one read, the ladder in one recursive query, every
  * rate on the ladder in one — and written in one statement.
  */
-export async function postAssertion(assertionId: string, byId?: string | null) {
-  const posted = await postAssertions([assertionId], byId)
+export async function postAssertion(assertionId: string, byId?: string | null, opts?: BookingOpts) {
+  const posted = await postAssertions([assertionId], byId, opts)
   if (posted.failed.length > 0) throw posted.failed[0].error
   return posted.found.length > 0 ? posted.rows : null
+}
+
+/**
+ * How the journal entries behind the rows are booked. By default each call
+ * books its own. A caller posting many weeks at once (the seed, against a
+ * query budget) passes `defer`: the rows written are added to it, and the
+ * caller books them all in one `bookWrittenRows` call.
+ */
+export interface BookingOpts {
+  defer?: PostingLite[]
 }
 
 /** What `postAssertions` wrote, and which of the signatures asked for could not post. */
@@ -452,7 +462,7 @@ export interface PostedSignatures {
  * direct placement's pair and a stand-in are never both written), so the
  * rows are the same.
  */
-export async function postAssertions(assertionIds: readonly string[], byId?: string | null): Promise<PostedSignatures> {
+export async function postAssertions(assertionIds: readonly string[], byId?: string | null, opts?: BookingOpts): Promise<PostedSignatures> {
   const ids = [...new Set(assertionIds)]
   const out: PostedSignatures = { rows: [], found: [], failed: [] }
   if (ids.length === 0) return out
@@ -516,7 +526,8 @@ export async function postAssertions(assertionIds: readonly string[], byId?: str
     // side, goods receipt on the PO side (record 196). Where another call
     // wrote some of these a moment ago, the rows on the books are read:
     // every signature's this call posted, the middle firms' beside it too.
-    if (count === out.rows.length) await bookWrittenRows(out.rows as PostingLite[])
+    if (count === out.rows.length && opts?.defer) opts.defer.push(...(out.rows as PostingLite[]))
+    else if (count === out.rows.length) await bookWrittenRows(out.rows as PostingLite[])
     else await bookAcceptances([...new Set([...out.found, ...out.rows.map((r) => r.sourceId).filter((x): x is string => !!x)])])
   }
   return out

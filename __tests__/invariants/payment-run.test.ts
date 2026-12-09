@@ -89,10 +89,20 @@ describe('A run is one currency, and everything else is left out with a reason',
     expect(run.excluded[0].says).toContain('ends the argument in their favor')
   })
 
-  it('a bill nobody has approved is left out, because a run releases money rather than deciding', () => {
+  // Rewritten 2026-12-09: CLAUDE.md "No approved-for-payment status exists or
+  // is added. The match is the approval." A received receipt nobody checked
+  // is still left out; one that passes the check is payable.
+  it('a received invoice receipt that has not passed the three-way check is left out, because a run releases money rather than deciding', () => {
     const run = proposeRun([bill({ status: 'RECEIVED' })], 'USD', PAY_DAY)
+    expect(run.lines).toEqual([])
     expect(run.excluded[0].reason).toBe('NOT_APPROVED')
     expect(run.excluded[0].says).toContain('not the place to decide whether an invoice is right')
+  })
+
+  it('a received invoice receipt that passes the three-way check enters the run, because the match is the approval', () => {
+    const run = proposeRun([bill({ status: 'RECEIVED', matched: true })], 'USD', PAY_DAY)
+    expect(run.excluded).toEqual([])
+    expect(run.lines.map((l) => l.billId)).toEqual(['b1'])
   })
 
   it('a bill already in a live run cannot enter a second one', () => {

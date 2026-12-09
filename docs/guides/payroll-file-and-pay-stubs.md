@@ -84,6 +84,34 @@ It shows her last day and the pay day of its period.
 
 The state deadline is **Not live yet**. No state rule is confirmed with a source, so the screen gives no deadline. It asks you to check the date with HR before the last day. With no state on the site, it says the state is not recorded.
 
+## 7. Bring back the provider's register
+
+After the provider runs payroll, bring its register back for that released run: one row per person with person, gross, net, withholdings and employer taxes.
+
+| Check | What happens |
+|---|---|
+| Net + withholdings = gross for every person | The payroll result posts: Dr 2400 Payroll clearing + Dr 5100 Employer burden / Cr 2410 Net pay, 2420 Withholdings, 2200 Payroll taxes. The release alone clears 2150 |
+| Gross differs from what was released | The difference posts to 5000 Consultant pay as a payroll true-up, with its reason. The released figure is read from the books, never typed in |
+| Net + withholdings is not gross | Refused in a sentence naming the person. Nothing posts |
+| An amount below zero | Refused in a sentence naming the person. Nothing posts |
+| A row names somebody the run did not pay | Refused in a sentence naming the row. Nothing posts |
+| The run was never released | Refused: release the run first. Nothing posts |
+| The same run brought back twice | Posts once, per company |
+
+Not on a screen yet: the register is read by `importPayrollRegister`.
+
+## 8. Accounting settings (decision 203)
+
+| Setting | Choices | Default |
+|---|---|---|
+| How salaries are paid | Etyme's bank file / your own system | Etyme's bank file |
+| How suppliers are paid | Etyme's bank file / your own system | Etyme's bank file |
+| Who pays payroll taxes | Payroll provider / your firm | Payroll provider |
+| Salary run opens | 0 to 10 working days before pay day | 3 |
+| W-2 pay waits on | Client approval / your acceptance | Client approval |
+
+Etyme's bank file: release posts Dr 2410 (Dr 2100 for a supplier) / Cr 1210 Bank clearing. The bank's confirmation posts Dr 1210 / Cr 1200 Cash. Your own system: Etyme posts no cash entry and marks the item paid on your system's answer.
+
 ## What stops you
 
 | The sentence | The fix |

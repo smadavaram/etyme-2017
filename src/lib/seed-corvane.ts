@@ -668,7 +668,8 @@ async function plants(ctx: Ctx, region: RegionKey): Promise<void> {
     }
   }
   for (const [by, ids] of bySigner) {
-    const posted = await postAssertions(ids, by)
+    // Booked below, all at once, by `bookPostings`.
+    const posted = await postAssertions(ids, by, { defer: [] })
     if (posted.failed.length > 0) throw posted.failed[0].error
   }
   // And booked, a balanced entry per posting in its own currency: the base

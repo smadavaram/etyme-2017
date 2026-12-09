@@ -9,7 +9,7 @@
     "total": "4400",
     "period": "2026-12-01..2026-12-05",
     "due": "2027-01-04",
-    "journalEntries": 3,
+    "journalEntries": 4,
     "delivery": 280000,
     "goodsReceipt": 440000,
     "ar": 440000,
@@ -69,7 +69,7 @@
       "name": "09-bill-drawn",
       "seat": "Accounts receivable (supplier)",
       "result": "done on screen",
-      "detail": "cmxg9nv0e008ghmmddaudy5uw"
+      "detail": "cmxgehwtn008eaos6dcg7vu5a"
     },
     {
       "name": "10-bill-sent",
@@ -81,7 +81,7 @@
       "name": "11-invoice-receipt",
       "seat": "AP clerk (client)",
       "result": "done on screen",
-      "detail": "IN_ZSSSMK_001 arrived: IN_ZSSSMK_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted"
+      "detail": "IN_1ERIHY_001 arrived: IN_1ERIHY_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted"
     },
     {
       "name": "12-three-way-check",

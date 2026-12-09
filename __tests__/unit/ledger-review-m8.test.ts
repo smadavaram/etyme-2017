@@ -11,19 +11,19 @@ import { billSentEvent } from '@/lib/money/bill-send'
 const AT = new Date('2026-12-06T00:00:00.000Z')
 
 describe('a bill sent books what the client owes, tax beside the work', () => {
-  it('a bill of $1,000 of work with $80 tax beside it books $1,080 receivable, $1,000 revenue and $80 sales tax', () => {
+  it('a bill of $1,000 of work with $80 tax beside it books $1,080 receivable, $1,000 out of unbilled revenue and $80 sales tax', () => {
     const ev = billSentEvent({ id: 'inv-1', number: 'B-1', total: 1000, currency: 'USD' }, { taxTotalCents: 80_00, issuedAt: AT, clientCompanyId: 'corvane' }, 'prime', AT)!
     const e = bookingFor(ev).entry
     expect(wellFormed(e)).toEqual([])
     expect(e.lines.find((l) => l.accountCode === '1100')).toMatchObject({ debitCents: 1_080_00 })
-    expect(e.lines.find((l) => l.accountCode === '4000')).toMatchObject({ creditCents: 1_000_00 })
+    expect(e.lines.find((l) => l.accountCode === '1150')).toMatchObject({ creditCents: 1_000_00 })
     expect(e.lines.find((l) => l.accountCode === '2250')).toMatchObject({ creditCents: 80_00 })
   })
 
-  it('a bill with no tax on it books receivable and revenue at the work alone', () => {
+  it('a bill with no tax on it moves the work alone from unbilled revenue to the receivable', () => {
     const ev = billSentEvent({ id: 'inv-2', number: 'B-2', total: 1000, currency: 'USD' }, { taxTotalCents: null, issuedAt: null, clientCompanyId: null }, 'prime', AT)!
     const e = bookingFor(ev).entry
-    expect(e.lines.find((l) => l.accountCode === '4000')).toMatchObject({ creditCents: 1_000_00 })
+    expect(e.lines.find((l) => l.accountCode === '1150')).toMatchObject({ creditCents: 1_000_00 })
     expect(e.lines.find((l) => l.accountCode === '2250')).toBeUndefined()
   })
 })

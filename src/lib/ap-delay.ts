@@ -1025,6 +1025,13 @@ export interface PayableBill {
    * (`keyedPayGate` in lib/money/keyed-receipt). Never paid in a run.
    */
   refused?: string | null
+  /**
+   * True where the receipt passes the one payment gate now (the three-way
+   * check and the bank). The match is the approval (CLAUDE.md, "No
+   * approved-for-payment status exists or is added"): a received receipt
+   * that passes is payable without anybody pressing Approve.
+   */
+  matched?: boolean
 }
 
 export type ExclusionReason =
@@ -1119,7 +1126,7 @@ export function proposeRun(
       refuse('MATCH_FAILED', b.refused)
       continue
     }
-    if (b.status !== 'APPROVED') {
+    if (b.status !== 'APPROVED' && !b.matched) {
       refuse(
         'NOT_APPROVED',
         `${b.number} is ${b.status.toLowerCase()} and has not been approved for payment. ` +

@@ -69,7 +69,17 @@ describe('each acceptance of a week books delivery and goods receipt in each fir
     expect(gr.lines.every((l) => l.personId === s.helena)).toBe(true)
   })
 
-  it('the firm in the middle accepting books delivery on its sales order: cost of sales against GR/IR', async () => {
+  it('the client’s approval books the top seller’s revenue earned, unbilled revenue against revenue, in its own books', async () => {
+    const a = await live('CLIENT_APPROVAL')
+    const { postings, entries } = await entriesOf(a.id)
+    const revenue = postings.find((p) => p.kind === 'REVENUE')!
+    const e = entries.find((x) => x.sourceId === revenue.id)!
+    expect(e.companyId).toBe(revenue.companyId)
+    expect(hit(e, '1150')!.debitCents).toBe(revenue.txAmountCents)
+    expect(hit(e, '4000')!.creditCents).toBe(revenue.txAmountCents)
+  })
+
+  it('the firm in the middle accepting books contract labor against GR/IR on its buy line, and the firm below earns its revenue', async () => {
     as(CS)
     const r = await sign(s.week)
     expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
@@ -78,9 +88,13 @@ describe('each acceptance of a week books delivery and goods receipt in each fir
     const pay = postings.find((p) => p.kind === 'PAY' && p.companyId === s['world-computer-systems'])!
     const e = entries.find((x) => x.sourceId === pay.id)!
     expect(e.companyId).toBe(s['world-computer-systems'])
-    expect(hit(e, '5000')!.debitCents).toBe(-pay.txAmountCents)
+    expect(hit(e, '5050')!.debitCents).toBe(-pay.txAmountCents)
     expect(hit(e, '2160')!.creditCents).toBe(-pay.txAmountCents)
     expect(e.lines[0].clientCompanyId).toBe(s['world-northbend'])
+    const below = postings.find((p) => p.kind === 'REVENUE' && p.companyId !== s['world-computer-systems'])!
+    const earned = entries.find((x) => x.sourceId === below.id)!
+    expect(hit(earned, '1150')!.debitCents).toBe(below.txAmountCents)
+    expect(hit(earned, '4000')!.creditCents).toBe(below.txAmountCents)
   })
 
   it('the employer accepting its own W-2 person’s week books delivery against accrued wages', async () => {
@@ -110,19 +124,20 @@ describe('each acceptance of a week books delivery and goods receipt in each fir
     const before = await entriesOf(old.id)
     const r = await say(s.week, { supersedes: old.id, hours: Number(old.hours) - 2, note: 'Two hours were a site outage.' })
     expect(r.status, JSON.stringify(r.body)).toBe(200)
-    const original = before.entries.find((e) => !e.sourceId!.startsWith('gr:'))!
+    const cost = (x: { lines: { account: { code: string } }[] }) => !!hit(x as never, '2160')
+    const original = before.entries.find((e) => !e.sourceId!.startsWith('gr:') && cost(e))!
     const reversal = await prisma.journalEntry.findFirst({ where: { reversalOfId: original.id }, select: { source: true, lines: { select: { debitCents: true, creditCents: true, account: { select: { code: true } } } } } })
     expect(reversal?.source).toBe('REVERSAL')
     expect(hit(reversal!, '2160')!.debitCents).toBe(hit(original, '2160')!.creditCents)
     const fresh = await live('PASS_THROUGH')
     const now = await entriesOf(fresh.id)
-    const e = now.entries.find((x) => !x.sourceId!.startsWith('gr:'))!
+    const e = now.entries.find((x) => !x.sourceId!.startsWith('gr:') && cost(x))!
     expect(hit(e, '2160')!.creditCents).toBeLessThan(hit(original, '2160')!.creditCents)
     // Unchanged on the original.
     expect((await prisma.journalEntry.findUniqueOrThrow({ where: { id: original.id }, select: { memo: true } })).memo).toBeTruthy()
   })
 
-  it('a bill sent books the receivable against revenue in the sender’s books, once, through the one sending both Send doors call', async () => {
+  it('a bill sent moves unbilled revenue to the receivable in the sender’s books, once, through the one sending both Send doors call', async () => {
     // SETUP, as the raised-bill walk does: a bill raised and not sent, on
     // Brightmoor's order from Northbend.
     const [nb, bm] = await Promise.all(['world-northbend', 'world-brightmoor'].map((slug) => prisma.company.findUniqueOrThrow({ where: { slug }, select: { id: true } })))
@@ -150,7 +165,8 @@ describe('each acceptance of a week books delivery and goods receipt in each fir
     const cents = Math.round(Number(raised.total) * 100)
     expect(e.companyId).toBe(seller)
     expect(hit(e, '1100')!.debitCents).toBe(cents)
-    expect(hit(e, '4000')!.creditCents).toBe(cents - (raised.taxTotalCents ?? 0))
+    expect(hit(e, '1150')!.creditCents).toBe(cents - (raised.taxTotalCents ?? 0))
+    expect(hit(e, '4000')).toBeUndefined()
     expect(e.lines[0].clientCompanyId).toBe(raised.invoiceLines[0].sellContract!.clientCompanyId)
     await send().catch(() => null) // a second send is refused or books nothing
     expect(await prisma.journalEntry.count({ where: { source: 'INVOICE', sourceId: raised.id } })).toBe(1)

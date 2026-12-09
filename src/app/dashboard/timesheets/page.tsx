@@ -255,6 +255,8 @@ interface FilingRung {
   contractId: string
   site: string
   employer: string
+  /** No two alike (filingLabels): role, then start date, never a rate. */
+  label: string
   weeks: FilingWeek[]
 }
 
@@ -401,9 +403,7 @@ function CreateTimesheetModal({
             >
               <option value="">Choose a placement…</option>
               {rungs.map((r) => (
-                <option key={r.contractId} value={r.contractId}>
-                  {r.site} — employed by {r.employer}
-                </option>
+                <option key={r.contractId} value={r.contractId}>{r.label}</option>
               ))}
             </select>
           </div>

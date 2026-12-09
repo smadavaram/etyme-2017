@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/db'
-import { onAcceptance, type AcceptanceKind } from '@/lib/gl'
-import { book, type Booking } from '@/lib/money/ledger-events'
+import { entryFor, onAcceptance, type AcceptanceKind } from '@/lib/gl'
+import { bookMany, type Booking } from '@/lib/money/ledger-events'
 import { reportError } from '@/lib/alerts'
 
 /**
@@ -9,18 +9,19 @@ import { reportError } from '@/lib/alerts'
  * Derived from the order postings the acceptance already writes
  * (lib/order-postings), never typed. One posting row is one journal entry:
  *
- *   REVENUE on a client's own approval  → the client's goods receipt:
+ *   REVENUE → the seller's revenue earned, unbilled: Dr 1150 / Cr 4000.
+ *       On a client's own approval, also the client's goods receipt:
  *       Dr Contract labor / Cr GR/IR, at the PO rate (the supplier's bill
  *       rate) times the hours accepted. In the client's books.
- *   PAY or PREMIUM, the firm's own payroll → delivery, own W-2:
- *       Dr COGS / Cr Accrued wages. In the employer's books.
- *   PAY or PREMIUM, bought from a supplier → delivery, sub-supplied:
- *       Dr COGS / Cr GR/IR, on the firm's own sales line. This is also the
- *       firm's goods receipt on its PO: one cost, booked once.
+ *   PAY or PREMIUM, the firm's own payroll → Dr Consultant pay 5000 /
+ *       Cr Accrued wages 2150, on the buy line. In the employer's books.
+ *   PAY or PREMIUM, bought from a supplier → Dr Contract labor 5050 /
+ *       Cr GR/IR 2160, on the buy line: the firm's goods receipt on its PO.
  *
- * A REVENUE row is not revenue in the books: revenue is booked when the
- * bill is sent. BURDEN is an estimate for the margin screen; employer taxes
- * are booked at payroll release from the provider's figures.
+ * The bill moves revenue from unbilled to AR (Dr 1100 / Cr 1150), so
+ * revenue is credited once (records 200, 203). BURDEN is an estimate for
+ * the margin screen; employer taxes are booked at payroll release from the
+ * provider's figures.
  *
  * A reversal posting (an acceptance withdrawn or corrected) books the same
  * lines swapped, pointing at the entry it reverses. Nothing is edited.
@@ -56,35 +57,72 @@ export interface AcceptanceContext {
   ownPayroll: boolean
 }
 
-/** The journal entry one posting books, or null where it books none. */
-export function acceptanceBooking(p: PostingLite, ctx: AcceptanceContext): Booking | null {
-  if (!p.txAmountCents) return null
+/**
+ * The day an entry is dated (record 203, row 3): the day worked while its
+ * month is open; once that month is closed, the first day of the first
+ * open month. `closedThrough` is the last day of the last closed month,
+ * or null where the firm has closed nothing.
+ */
+export function bookedOn(worked: Date, closedThrough: Date | null): Date {
+  if (!closedThrough || worked.getTime() > closedThrough.getTime()) return worked
+  return new Date(Date.UTC(closedThrough.getUTCFullYear(), closedThrough.getUTCMonth() + 1, 1))
+}
+
+/**
+ * The journal entries one posting books (records 200 and 203), none where
+ * it books none:
+ *
+ *   REVENUE       the seller earns it at approval: Dr Unbilled 1150 /
+ *                 Cr Revenue 4000, in the seller's books, on its sell line.
+ *                 On the client's own approval, the client's goods receipt
+ *                 too: Dr Contract labor 5050 / Cr GR/IR 2160.
+ *   PAY, PREMIUM  the cost, on the buy line and the person, never on the
+ *                 sales order: own W-2 Dr Consultant pay 5000 (premium
+ *                 5010) / Cr Accrued wages 2150; bought from a supplier
+ *                 Dr Contract labor 5050 / Cr GR/IR 2160.
+ *   BURDEN        an estimate for the margin screen; books nothing.
+ *
+ * A firm in the middle posts both: its sell line when the firm above
+ * accepts, its buy line when it accepts the firm below (row 8).
+ */
+export function acceptanceBookings(p: PostingLite, ctx: AcceptanceContext, closedThrough: Date | null = null): Booking[] {
+  if (!p.txAmountCents) return []
   const reversal = p.source === 'REVERSAL' && !!p.reversalOfId
   const source = reversal ? 'REVERSAL' : 'TIMESHEET'
   const original = reversal ? p.reversalOfId! : p.id
+  const postedAt = bookedOn(p.postedAt, closedThrough)
 
   if (p.kind === 'REVENUE') {
-    if (ctx.role !== 'CLIENT_APPROVAL' || !p.clientCompanyId) return null
-    // Revenue is positive in the seller's books; in the client's books the
-    // same figure is a cost received. A reversal row carries the opposite sign.
-    return {
-      companyId: p.clientCompanyId, source, sourceId: `gr:${p.id}`, currency: p.txCurrency,
-      personId: p.personId, clientCompanyId: null, projectOrderId: null,
-      reverses: reversal ? { source: 'TIMESHEET', sourceId: `gr:${original}` } : null,
-      entry: onAcceptance({ kind: 'GOODS_RECEIPT', amountCents: p.txAmountCents, postedAt: p.postedAt, says: p.says }),
+    const out: Booking[] = [{
+      companyId: p.companyId, source, sourceId: p.id, currency: p.txCurrency,
+      personId: p.personId, clientCompanyId: p.clientCompanyId, projectOrderId: p.projectOrderId,
+      reverses: reversal ? { source: 'TIMESHEET', sourceId: original } : null,
+      entry: entryFor({ kind: 'REVENUE', amountCents: p.txAmountCents, postedAt, says: p.says }),
+    }]
+    if (ctx.role === 'CLIENT_APPROVAL' && p.clientCompanyId) {
+      // In the client's books the same figure is a cost received.
+      out.push({
+        companyId: p.clientCompanyId, source, sourceId: `gr:${p.id}`, currency: p.txCurrency,
+        personId: p.personId, clientCompanyId: null, projectOrderId: null,
+        reverses: reversal ? { source: 'TIMESHEET', sourceId: `gr:${original}` } : null,
+        entry: onAcceptance({ kind: 'GOODS_RECEIPT', amountCents: p.txAmountCents, postedAt, says: p.says }),
+      })
     }
+    return out
   }
   if (p.kind === 'PAY' || p.kind === 'PREMIUM') {
     const kind: AcceptanceKind = ctx.ownPayroll ? 'DELIVERY_OWN' : 'DELIVERY_SUB'
     // A cost is negative in the order's books; a reversal of one is positive.
-    return {
+    // Tagged to the buy line (read from the posting) and the person; no
+    // sales order or master contract rides on a cost (record 200).
+    return [{
       companyId: p.companyId, source, sourceId: p.id, currency: p.txCurrency,
-      personId: p.personId, clientCompanyId: p.clientCompanyId, projectOrderId: p.projectOrderId,
+      personId: p.personId, clientCompanyId: p.clientCompanyId, projectOrderId: null,
       reverses: reversal ? { source: 'TIMESHEET', sourceId: original } : null,
-      entry: onAcceptance({ kind, amountCents: -p.txAmountCents, postedAt: p.postedAt, says: p.says, premium: p.kind === 'PREMIUM' }),
-    }
+      entry: onAcceptance({ kind, amountCents: -p.txAmountCents, postedAt, says: p.says, premium: p.kind === 'PREMIUM' }),
+    }]
   }
-  return null
+  return []
 }
 
 const SELECT = {
@@ -120,14 +158,23 @@ export async function contextsFor(rows: readonly PostingLite[]): Promise<Map<str
 }
 
 /** Books the journal entries behind these postings. Idempotent: an entry already booked stays. */
-export async function bookPostingRows(rows: readonly PostingLite[]): Promise<number> {
-  if (rows.length === 0) return 0
+export async function bookPostingRows(given: readonly PostingLite[]): Promise<number> {
+  if (given.length === 0) return 0
+  // A reversal needs its original on the books to point at. A week accepted
+  // before the books existed has none, so its original is booked in the
+  // same batch, ahead of the reversal; one already booked is skipped.
+  const have = new Set(given.map((r) => r.id))
+  const missing = [...new Set(given.filter((r) => r.reversalOfId && !have.has(r.reversalOfId)).map((r) => r.reversalOfId!))]
+  const originals = missing.length > 0
+    ? await prisma.orderPosting.findMany({ where: { id: { in: missing } }, select: { ...SELECT, sourceId: true } })
+    : []
+  const rows = [...originals, ...given]
   const ctx = await contextsFor(rows)
-  const bookings = rows.map((r) => acceptanceBooking(r, ctx.get(r.id)!)).filter((b): b is Booking => !!b)
+  const bookings = rows.flatMap((r) => acceptanceBookings(r, ctx.get(r.id)!))
   if (bookings.length === 0) return 0
-  await prisma.$transaction(async (tx) => {
-    for (const b of bookings) await book(tx, b)
-  })
+  // A handful of statements however many weeks: the seed posts every
+  // signed week of the demo world through here against a query budget.
+  await bookMany(bookings)
   return bookings.length
 }
 

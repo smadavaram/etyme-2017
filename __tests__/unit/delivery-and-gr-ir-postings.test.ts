@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { balance, wellFormed, onAcceptance, onSupplierInvoice, onPayrollRelease, onInvoice, onReceipt, onCreditNote, onPayment, DEFAULT_ACCOUNTS, type Entry } from '@/lib/gl'
 import { bookingFor } from '@/lib/money/ledger-events'
-import { acceptanceBooking, type PostingLite } from '@/lib/money/acceptance-journal'
+import { acceptanceBookings, bookedOn, type PostingLite, type AcceptanceContext } from '@/lib/money/acceptance-journal'
+import { lineOfPosting } from '@/lib/money/ledger-views'
 import { ownerFigures, grirFrom, ownerFlags, type LineRow } from '@/lib/money/ledger-views'
 import { BOOKS_STATS, JOURNAL_COLUMNS, SOURCE_WORD, marginSays } from '@/app/dashboard/reports/books-words'
 import { monthOf } from '@/app/api/ap/books'
@@ -21,24 +22,30 @@ const posting = (over: Partial<PostingLite>): PostingLite => ({
   says: '40 hours accepted', source: 'TIMESHEET', sourceId: 'sig-1', reversalOfId: null, projectOrderId: 'order-prime',
   personId: 'ana', clientCompanyId: 'corvane', sellContractId: 'sell-prime', buyContractId: 'buy-prime', ...over,
 })
+/** The one entry a posting books in the books named (the first, where unnamed). */
+const acceptanceBooking = (p: PostingLite, ctx: AcceptanceContext, firm?: string) => {
+  const all = acceptanceBookings(p, ctx)
+  return (firm ? all.find((b) => b.companyId === firm) : all[0]) ?? null
+}
 const line = (e: Entry, code: string) => e.lines.find((l) => l.accountCode === code)
 const rows = (e: Entry, currency = 'USD'): LineRow[] => e.lines.map((l) => ({ code: l.accountCode, debitCents: l.debitCents, creditCents: l.creditCents, currency }))
 
 describe('a week accepted books delivery on the sales side and a goods receipt on the PO side', () => {
   it('a full week accepted by the client books a goods receipt in the client’s books: contract labor against GR/IR at the PO rate times the hours', () => {
-    const b = acceptanceBooking(posting({ id: 'rev-1', companyId: 'prime', kind: 'REVENUE', txAmountCents: 4_000_00 }), { role: 'CLIENT_APPROVAL', ownPayroll: false })!
+    const b = acceptanceBooking(posting({ id: 'rev-1', companyId: 'prime', kind: 'REVENUE', txAmountCents: 4_000_00 }), { role: 'CLIENT_APPROVAL', ownPayroll: false }, 'corvane')!
     expect(b.companyId).toBe('corvane')
     expect(line(b.entry, '5050')).toMatchObject({ debitCents: 4_000_00 })
     expect(line(b.entry, '2160')).toMatchObject({ creditCents: 4_000_00 })
     expect(b.sourceId).toBe('gr:rev-1')
   })
 
-  it('the prime’s acceptance of hours from its sub books delivery on its sales order: cost of sales against GR/IR', () => {
+  it('the prime’s acceptance of hours from its sub books contract labor against GR/IR on its buy line, never on the sales order', () => {
     const b = acceptanceBooking(posting({}), { role: 'PASS_THROUGH', ownPayroll: false })!
     expect(b.companyId).toBe('prime')
-    expect(line(b.entry, '5000')).toMatchObject({ debitCents: 3_200_00 })
+    expect(line(b.entry, '5050')).toMatchObject({ debitCents: 3_200_00 })
     expect(line(b.entry, '2160')).toMatchObject({ creditCents: 3_200_00 })
-    expect(b.projectOrderId).toBe('order-prime')
+    expect(b.projectOrderId).toBeNull()
+    expect(b.personId).toBe('ana')
   })
 
   it('the employer’s acceptance of its own W-2 person books delivery against accrued wages, not GR/IR', () => {
@@ -55,8 +62,48 @@ describe('a week accepted books delivery on the sales side and a goods receipt o
     expect(line(partial.entry, '2160')!.creditCents / 32).toBe(line(full.entry, '2160')!.creditCents / 40)
   })
 
-  it('a seller’s revenue posting is not booked as revenue at acceptance: revenue waits for the bill', () => {
-    expect(acceptanceBooking(posting({ kind: 'REVENUE', txAmountCents: 3_200_00 }), { role: 'PASS_THROUGH', ownPayroll: false })).toBeNull()
+  it('a seller’s revenue is earned at approval: unbilled revenue against revenue, in the seller’s books, at hours times the sales order rate', () => {
+    const b = acceptanceBooking(posting({ id: 'rev-sub', companyId: 'sub', kind: 'REVENUE', txAmountCents: 3_200_00 }), { role: 'PASS_THROUGH', ownPayroll: false })!
+    expect(b).toMatchObject({ companyId: 'sub', source: 'TIMESHEET', sourceId: 'rev-sub', projectOrderId: 'order-prime' })
+    expect(line(b.entry, '1150')).toMatchObject({ debitCents: 3_200_00 })
+    expect(line(b.entry, '4000')).toMatchObject({ creditCents: 3_200_00 })
+  })
+
+  it('the client’s approval books the top seller’s revenue and the client’s goods receipt, each in its own books', () => {
+    const all = acceptanceBookings(posting({ id: 'rev-1', kind: 'REVENUE', txAmountCents: 4_000_00 }), { role: 'CLIENT_APPROVAL', ownPayroll: false })
+    expect(all.map((b) => [b.companyId, b.sourceId])).toEqual([['prime', 'rev-1'], ['corvane', 'gr:rev-1']])
+  })
+
+  it('a firm in the middle posts both its sell line and its buy line for the same week', () => {
+    const sold = acceptanceBooking(posting({ id: 'rev-1', kind: 'REVENUE', txAmountCents: 4_000_00 }), { role: 'CLIENT_APPROVAL', ownPayroll: false }, 'prime')!
+    const bought = acceptanceBooking(posting({}), { role: 'PASS_THROUGH', ownPayroll: false })!
+    const [f] = ownerFigures([...rows(sold.entry), ...rows(bought.entry)])
+    expect(f).toMatchObject({ earnedCents: 4_000_00, costCents: 3_200_00, marginCents: 800_00 })
+  })
+
+  it('a withdrawn approval reverses the unbilled revenue entry', () => {
+    const r = acceptanceBooking(posting({ id: 'rr', kind: 'REVENUE', source: 'REVERSAL', reversalOfId: 'rev-1', txAmountCents: -4_000_00 }), { role: 'PASS_THROUGH', ownPayroll: false })!
+    expect(r).toMatchObject({ companyId: 'prime', source: 'REVERSAL', reverses: { source: 'TIMESHEET', sourceId: 'rev-1' } })
+    expect(line(r.entry, '4000')).toMatchObject({ debitCents: 4_000_00 })
+    expect(line(r.entry, '1150')).toMatchObject({ creditCents: 4_000_00 })
+  })
+
+  it('revenue and cost are dated the day worked while that month is open', () => {
+    expect(bookedOn(new Date('2026-11-30T00:00:00Z'), null)).toEqual(new Date('2026-11-30T00:00:00Z'))
+    expect(bookedOn(new Date('2026-11-30T00:00:00Z'), new Date('2026-10-31T00:00:00Z'))).toEqual(new Date('2026-11-30T00:00:00Z'))
+  })
+
+  it('a day worked in a closed month is dated the first day of the first open month', () => {
+    expect(bookedOn(new Date('2026-11-30T00:00:00Z'), new Date('2026-11-30T00:00:00Z'))).toEqual(new Date('2026-12-01T00:00:00Z'))
+    expect(bookedOn(new Date('2026-10-12T00:00:00Z'), new Date('2026-11-30T00:00:00Z'))).toEqual(new Date('2026-12-01T00:00:00Z'))
+    const b = acceptanceBookings(posting({ postedAt: new Date('2026-11-02T00:00:00Z') }), { role: 'PASS_THROUGH', ownPayroll: false }, new Date('2026-11-30T00:00:00Z'))[0]
+    expect(b.entry.postedAt).toEqual(new Date('2026-12-01T00:00:00Z'))
+  })
+
+  it('a cost reads on its buy line in the journal, and revenue on its sell line', () => {
+    expect(lineOfPosting({ sellContractId: 'sell-abc123', buyContractId: 'buy-xyz789' }, false)).toBe('PO line xyz789')
+    expect(lineOfPosting({ sellContractId: 'sell-abc123', buyContractId: null }, false)).toBe('SO line abc123')
+    expect(lineOfPosting({ sellContractId: 'sell-abc123', buyContractId: null }, true)).toBe('PO line abc123')
   })
 
   it('an overtime premium accepted goes to its own cost line', () => {
@@ -76,13 +123,13 @@ describe('a withdrawn acceptance is reversed, never edited', () => {
     expect(reversal.source).toBe('REVERSAL')
     expect(reversal.reverses).toEqual({ source: 'TIMESHEET', sourceId: 'p1' })
     expect(line(reversal.entry, '2160')).toMatchObject({ debitCents: 3_200_00 })
-    expect(line(reversal.entry, '5000')).toMatchObject({ creditCents: 3_200_00 })
+    expect(line(reversal.entry, '5050')).toMatchObject({ creditCents: 3_200_00 })
     const both = [...rows(original.entry), ...rows(reversal.entry)]
     expect(grirFrom(both)).toEqual([{ currency: 'USD', cents: 0 }])
   })
 
   it('a reversed client approval reverses the client’s goods receipt too', () => {
-    const r = acceptanceBooking(posting({ id: 'rr', kind: 'REVENUE', source: 'REVERSAL', reversalOfId: 'rev-1', txAmountCents: -4_000_00 }), { role: 'CLIENT_APPROVAL', ownPayroll: false })!
+    const r = acceptanceBooking(posting({ id: 'rr', kind: 'REVENUE', source: 'REVERSAL', reversalOfId: 'rev-1', txAmountCents: -4_000_00 }), { role: 'CLIENT_APPROVAL', ownPayroll: false }, 'corvane')!
     expect(r.companyId).toBe('corvane')
     expect(r.reverses).toEqual({ source: 'TIMESHEET', sourceId: 'gr:rev-1' })
     expect(line(r.entry, '2160')).toMatchObject({ debitCents: 4_000_00 })
@@ -133,16 +180,31 @@ describe('a supplier invoice clears GR/IR and puts any difference on a named var
 })
 
 describe('bills, payments and credit notes', () => {
-  it('a bill sent books the receivable against revenue in the sender’s books', () => {
+  it('a bill sent moves unbilled revenue to the receivable and never credits revenue a second time', () => {
     const b = bookingFor({ kind: 'BILL_SENT', invoiceId: 'inv-1', issuerCompanyId: 'prime', clientCompanyId: 'corvane', amountCents: 4_000_00, currency: 'USD', sentAt: WEEK, billNumber: 'B-1' })
     expect(b).toMatchObject({ companyId: 'prime', source: 'INVOICE', sourceId: 'inv-1', clientCompanyId: 'corvane' })
     expect(line(b.entry, '1100')).toMatchObject({ debitCents: 4_000_00 })
-    expect(line(b.entry, '4000')).toMatchObject({ creditCents: 4_000_00 })
+    expect(line(b.entry, '1150')).toMatchObject({ creditCents: 4_000_00 })
+    expect(line(b.entry, '4000')).toBeUndefined()
+  })
+
+  it('a voided bill moves the receivable back to unbilled revenue, and revenue stays as earned', () => {
+    const billed = onInvoice(4_000_00, WEEK, 'B-1')
+    const voided = { ...billed, lines: billed.lines.map((l) => ({ ...l, debitCents: l.creditCents, creditCents: l.debitCents })) }
+    const earned = acceptanceBooking(posting({ id: 'rev-1', kind: 'REVENUE', txAmountCents: 4_000_00 }), { role: 'PASS_THROUGH', ownPayroll: false })!.entry
+    const [f] = ownerFigures([...rows(earned), ...rows(billed), ...rows(voided)])
+    expect(f).toMatchObject({ earnedCents: 4_000_00, owedToYouCents: 0 })
+  })
+
+  it('a credit note takes revenue back from the receivable, never from unbilled', () => {
+    const e = onCreditNote(500_00, WEEK, 'B-1', 'RATE')
+    expect(line(e, '1100')).toMatchObject({ creditCents: 500_00 })
+    expect(line(e, '1150')).toBeUndefined()
   })
 
   it('tax on a bill sent is owed to the state, never revenue', () => {
     const e = onInvoice(1_080_00, WEEK, 'B-2', 80_00)
-    expect(line(e, '4000')).toMatchObject({ creditCents: 1_000_00 })
+    expect(line(e, '1150')).toMatchObject({ creditCents: 1_000_00 })
     expect(line(e, '2250')).toMatchObject({ creditCents: 80_00 })
   })
 
@@ -196,20 +258,22 @@ describe('month end and the two views', () => {
 
   it('the owner reads earned, cost, margin and what is owed both ways, with no debit or credit', () => {
     const delivered = acceptanceBooking(posting({}), { role: 'PASS_THROUGH', ownPayroll: false })!.entry
+    const earned = acceptanceBooking(posting({ id: 'rev-1', kind: 'REVENUE', txAmountCents: 4_000_00 }), { role: 'CLIENT_APPROVAL', ownPayroll: false }, 'prime')!.entry
     const billed = onInvoice(4_000_00, WEEK, 'B-1')
-    const [f] = ownerFigures([...rows(delivered), ...rows(billed)])
+    const [f] = ownerFigures([...rows(delivered), ...rows(earned), ...rows(billed)])
     expect(f).toMatchObject({ currency: 'USD', earnedCents: 4_000_00, costCents: 3_200_00, marginCents: 800_00, marginBps: 2_000, owedToYouCents: 4_000_00, deliveredNotInvoicedCents: 3_200_00 })
     expect(Object.keys(f).some((k) => /debit|credit/i.test(k))).toBe(false)
   })
 
   it('each currency is its own figure on the owner’s view, never added together', () => {
-    const usd = rows(onInvoice(1_000_00, WEEK, 'B-1'))
-    const inr = rows(onInvoice(50_000_00, WEEK, 'B-2'), 'INR')
+    const earned = (n: number) => acceptanceBooking(posting({ kind: 'REVENUE', txAmountCents: n }), { role: 'PASS_THROUGH', ownPayroll: false })!.entry
+    const usd = rows(earned(1_000_00))
+    const inr = rows(earned(50_000_00), 'INR')
     expect(ownerFigures([...usd, ...inr]).map((f) => [f.currency, f.earnedCents])).toEqual([['INR', 50_000_00], ['USD', 1_000_00]])
   })
 
   it('a margin under target is flagged as a badge, not a paragraph', () => {
-    const [f] = ownerFigures([...rows(onInvoice(1_000_00, WEEK, 'B')), ...rows(acceptanceBooking(posting({ txAmountCents: -950_00 }), { role: 'PASS_THROUGH', ownPayroll: false })!.entry)])
+    const [f] = ownerFigures([...rows(acceptanceBooking(posting({ kind: 'REVENUE', txAmountCents: 1_000_00 }), { role: 'PASS_THROUGH', ownPayroll: false })!.entry), ...rows(acceptanceBooking(posting({ txAmountCents: -950_00 }), { role: 'PASS_THROUGH', ownPayroll: false })!.entry)])
     expect(ownerFlags(f)).toEqual(['Margin under target'])
   })
 })
@@ -219,7 +283,7 @@ describe('every entry balances and carries its assignment', () => {
     const acc = [
       acceptanceBooking(posting({}), { role: 'PASS_THROUGH', ownPayroll: false })!,
       acceptanceBooking(posting({ companyId: 'sub' }), { role: 'EMPLOYER_ACCEPTANCE', ownPayroll: true })!,
-      acceptanceBooking(posting({ id: 'r', kind: 'REVENUE', txAmountCents: 4_000_00 }), { role: 'CLIENT_APPROVAL', ownPayroll: false })!,
+      ...acceptanceBookings(posting({ id: 'r', kind: 'REVENUE', txAmountCents: 4_000_00 }), { role: 'CLIENT_APPROVAL', ownPayroll: false }),
       acceptanceBooking(posting({ id: 'x', source: 'REVERSAL', reversalOfId: 'p1', txAmountCents: 3_200_00 }), { role: 'PASS_THROUGH', ownPayroll: false })!,
     ]
     return [
@@ -243,7 +307,7 @@ describe('every entry balances and carries its assignment', () => {
       expect(assignment!.source).toBeTruthy()
     }
     const sales = acceptanceBooking(posting({}), { role: 'PASS_THROUGH', ownPayroll: false })!
-    expect(sales).toMatchObject({ companyId: 'prime', clientCompanyId: 'corvane', projectOrderId: 'order-prime', personId: 'ana', sourceId: 'p1' })
+    expect(sales).toMatchObject({ companyId: 'prime', clientCompanyId: 'corvane', projectOrderId: null, personId: 'ana', sourceId: 'p1' })
   })
 
   it('every account an entry reaches is on the starting chart', () => {
@@ -264,7 +328,7 @@ describe('every entry balances and carries its assignment', () => {
 
 describe('the Books and Journal tabs show every field in plain words', () => {
   it('the Books tab shows earned, cost, margin, owed to you, owed to suppliers, accepted-not-invoiced and wages owed', () => {
-    expect(BOOKS_STATS.map((s) => s.label)).toEqual(['Earned (billed)', 'Cost of the hours', 'Margin', 'Owed to you', 'You owe suppliers', 'Accepted, not invoiced yet', 'Wages owed'])
+    expect(BOOKS_STATS.map((s) => s.label)).toEqual(['Earned', 'Cost of the hours', 'Margin', 'Owed to you', 'You owe suppliers', 'Accepted, not invoiced yet', 'Wages owed'])
     expect(BOOKS_STATS.every((s) => !/debit|credit|GR\/IR/i.test(s.label))).toBe(true)
   })
 
@@ -277,13 +341,13 @@ describe('the Books and Journal tabs show every field in plain words', () => {
     expect(JOURNAL_COLUMNS.map((c) => c.label)).toEqual(['Date', 'Event', 'Person', 'Client', 'Order', 'Line', 'Period', 'Lines', 'Amount', 'Check'])
     const row = {
       id: 'e', postedAt: '2026-12-06', source: 'TIMESHEET', memo: 'm', reverses: false, balanced: true,
-      assignment: { firm: 'Prime', client: 'Corvane', order: 'Plant 4', line: 'SO line abc123', person: 'Ana', period: '2026-12' },
+      assignment: { firm: 'Prime', client: 'Corvane', order: 'Plant 4', line: 'PO line abc123', person: 'Ana', period: '2026-12' },
       lines: [
         { code: '5000', account: 'Consultant pay', debitCents: 100, creditCents: 0, currency: 'USD', memo: null },
         { code: '2160', account: 'GR/IR', debitCents: 0, creditCents: 100, currency: 'USD', memo: null },
       ],
     }
-    expect(JOURNAL_COLUMNS.map((c) => c.value(row))).toEqual(['2026-12-06', 'Week accepted', 'Ana', 'Corvane', 'Plant 4', 'SO line abc123', '2026-12', 'Dr 5000 100; Cr 2160 100', 100, 'Balanced'])
+    expect(JOURNAL_COLUMNS.map((c) => c.value(row))).toEqual(['2026-12-06', 'Week accepted', 'Ana', 'Corvane', 'Plant 4', 'PO line abc123', '2026-12', 'Dr 5000 100; Cr 2160 100', 100, 'Balanced'])
   })
 
   it('every journal event has a plain name', () => {

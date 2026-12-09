@@ -9,7 +9,7 @@ type Cents = Exclude<{ [K in keyof OwnerFigures]: OwnerFigures[K] extends number
 
 /** The owner's figures, in plain words. No debit, no credit. */
 export const BOOKS_STATS: { key: Cents; label: string }[] = [
-  { key: 'earnedCents', label: 'Earned (billed)' },
+  { key: 'earnedCents', label: 'Earned' },
   { key: 'costCents', label: 'Cost of the hours' },
   { key: 'marginCents', label: 'Margin' },
   { key: 'owedToYouCents', label: 'Owed to you' },

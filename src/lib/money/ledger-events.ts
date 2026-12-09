@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
+import { prisma } from '@/lib/db'
 import { DEFAULT_ACCOUNTS, onCreditNote, onInvoice, onPayment, onPayrollRelease, onReceipt, onSupplierInvoice, wellFormed, type Entry } from '@/lib/gl'
 
 /**
@@ -23,7 +25,8 @@ import { DEFAULT_ACCOUNTS, onCreditNote, onInvoice, onPayment, onPayrollRelease,
  *                (2100) at what was billed, and any difference to a named
  *                price or quantity variance (record 196).
  *   INVOICE      a bill sent, booked by the firm that sent it: Dr AR /
- *                Cr Revenue (and sales tax where the bill carries it).
+ *                Cr Unbilled revenue (and sales tax where the bill carries
+ *                it). Revenue was booked at approval (records 200, 203).
  *   PAYROLL      a payroll release, booked by the employer: Accrued wages
  *                cleared, against the provider's figures where known, else
  *                gross to Payroll clearing.
@@ -168,6 +171,103 @@ export async function book(tx: Tx, b: Booking): Promise<string> {
     select: { id: true },
   })
   return head.id
+}
+
+/**
+ * Many bookings in a few statements, however many there are: one read for
+ * what is on the books, one for each firm's chart, one for what they
+ * reverse, then every entry and every line in one transaction. Same
+ * outcome as `book` one at a time: an entry already booked stays, a
+ * lopsided one is refused before anything is written, a reversal points at
+ * its original (in the books already or in this same list).
+ */
+export async function bookMany(bookings: readonly Booking[]): Promise<number> {
+  if (bookings.length === 0) return 0
+  for (const b of bookings) {
+    const problems = wellFormed(b.entry)
+    if (problems.length > 0) throw new NotBookable(`The entry does not balance: ${problems.join(' ')}`)
+  }
+  const key = (source: string, sourceId: string) => `${source}\u0000${sourceId}`
+  const wanted = [...new Set([...bookings.map((b) => b.sourceId), ...bookings.flatMap((b) => (b.reverses ? [b.reverses.sourceId] : []))])]
+  const onBooks = new Map<string, { id: string; reversed: boolean }>()
+  for (const e of await prisma.journalEntry.findMany({
+    where: { sourceId: { in: wanted } }, select: { id: true, source: true, sourceId: true, reverses: { select: { id: true } } },
+  })) onBooks.set(key(e.source, e.sourceId!), { id: e.id, reversed: !!e.reverses })
+
+  const fresh: Booking[] = []
+  const idOf = new Map<string, string>()
+  for (const b of bookings) {
+    const k = key(b.source, b.sourceId)
+    if (onBooks.has(k) || idOf.has(k)) continue
+    idOf.set(k, randomUUID())
+    fresh.push(b)
+  }
+  if (fresh.length === 0) return 0
+
+  // Each firm's chart, the starting accounts filled in where missing.
+  const companies = [...new Set(fresh.map((b) => b.companyId))]
+  const codes = [...new Set(fresh.flatMap((b) => b.entry.lines.map((l) => l.accountCode)))]
+  const accountOf = new Map<string, string>()
+  const read = async () => {
+    for (const a of await prisma.ledgerAccount.findMany({ where: { companyId: { in: companies }, code: { in: codes } }, select: { id: true, companyId: true, code: true } })) {
+      accountOf.set(`${a.companyId}:${a.code}`, a.id)
+    }
+  }
+  await read()
+  const missing = fresh.flatMap((b) => b.entry.lines.map((l) => ({ companyId: b.companyId, code: l.accountCode })))
+    .filter((m) => !accountOf.has(`${m.companyId}:${m.code}`))
+  if (missing.length > 0) {
+    const seen = new Set<string>()
+    const data = missing.flatMap((m) => {
+      const k = `${m.companyId}:${m.code}`
+      const a = DEFAULT_ACCOUNTS.find((x) => x.code === m.code)
+      if (!a || seen.has(k)) return []
+      seen.add(k)
+      return [{ companyId: m.companyId, code: a.code, name: a.name, type: a.type, normalSide: a.normalSide }]
+    })
+    if (data.length > 0) await prisma.ledgerAccount.createMany({ data, skipDuplicates: true })
+    await read()
+  }
+  for (const b of fresh) {
+    const lacking = b.entry.lines.map((l) => l.accountCode).filter((c) => !accountOf.has(`${b.companyId}:${c}`))
+    if (lacking.length > 0) throw new NotBookable(`No account ${lacking.join(', ')} on this company’s chart, so the entry is not booked.`)
+  }
+
+  const claimed = new Set<string>()
+  const heads: Prisma.JournalEntryCreateManyInput[] = fresh.map((b) => {
+    let reversalOfId: string | null = null
+    if (b.reverses) {
+      const rk = key(b.reverses.source, b.reverses.sourceId)
+      const there = onBooks.get(rk)
+      const target = there ? (there.reversed ? null : there.id) : idOf.get(rk) ?? null
+      // An entry is reversed once (reversalOfId is unique).
+      if (target && !claimed.has(target)) { reversalOfId = target; claimed.add(target) }
+    }
+    return {
+      id: idOf.get(key(b.source, b.sourceId))!, companyId: b.companyId, postedAt: b.entry.postedAt,
+      source: b.source, sourceId: b.sourceId, memo: b.entry.memo, projectOrderId: b.projectOrderId ?? null, reversalOfId,
+    }
+  })
+  const lines: Prisma.JournalLineCreateManyInput[] = fresh.flatMap((b) => b.entry.lines.map((l) => ({
+    entryId: idOf.get(key(b.source, b.sourceId))!, accountId: accountOf.get(`${b.companyId}:${l.accountCode}`)!,
+    debitCents: l.debitCents, creditCents: l.creditCents, currency: b.currency,
+    clientCompanyId: b.clientCompanyId ?? null, personId: b.personId ?? null, memo: l.memo ?? null,
+  })))
+  // Originals before the reversals in this same list that point at them.
+  const ids = new Set(heads.map((h) => h.id!))
+  const first = heads.filter((h) => !h.reversalOfId || !ids.has(h.reversalOfId))
+  const then = heads.filter((h) => h.reversalOfId && ids.has(h.reversalOfId))
+  // Another call may book the same entry between the read above and this
+  // write. Its entry stays; this batch skips it and writes lines only for
+  // the entries it inserted, so one collision never loses the rest.
+  return prisma.$transaction(async (tx) => {
+    await tx.journalEntry.createMany({ data: first, skipDuplicates: true })
+    if (then.length > 0) await tx.journalEntry.createMany({ data: then, skipDuplicates: true })
+    const mine = new Set((await tx.journalEntry.findMany({ where: { id: { in: [...ids] } }, select: { id: true } })).map((e) => e.id))
+    const ours = lines.filter((l) => mine.has(l.entryId))
+    if (ours.length > 0) await tx.journalLine.createMany({ data: ours })
+    return mine.size
+  }, { timeout: 60_000 })
 }
 
 /** The event, described and booked in one call. */

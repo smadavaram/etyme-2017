@@ -785,3 +785,6 @@ Not met. No batch has been retested.
 Built on the branch, not deployed: four templates × three skins × the
 firm's branding; old layouts mapped; skin picker not built yet. Awaiting
 Pax's integration on the cut.
+
+## Schema queue
+- 2026-12-09 decision 203 (Task B): Company gains paymentPathPayroll, paymentPathVendor, payrollTaxRemitter, salaryRunLeadDays, w2PayWaitsOn, accountingSettingsSetAt, accountingSettingsSetById; all defaulted or nullable, additive. Read by src/lib/money/accounting-settings-db.ts. Status: applied locally, awaiting cut. Release note: after deploy, one read-only select of Company.paymentPathPayroll proves it.

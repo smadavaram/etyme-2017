@@ -36,13 +36,14 @@ What a supplier sends as a bill, its client records as an invoice receipt.
 
 ## One ledger row per money event
 
-Each money event books one journal entry, in each firm's own books, in the same save as the record where it can. A retry never books twice. Every entry balances. Records 196 and 197.
+Each money event books one journal entry, in each firm's own books, in the same save as the record where it can. A retry never books twice. Every entry balances. Records 196, 197, 200 and 203.
 
 | Event | Sales side (the firm selling the hours) | PO side (the firm buying the hours) |
 |---|---|---|
-| Week accepted | Own W-2: Dr Cost of sales 5000 / Cr Accrued wages 2150. Bought from a supplier: Dr Cost of sales 5000 / Cr GR/IR 2160 | Client: Dr Contract labor 5050 / Cr GR/IR 2160, at the PO rate times the hours accepted |
+| Week approved or accepted | Revenue earned: Dr Unbilled revenue 1150 / Cr Revenue 4000, at the hours times the sales order rate, on the sell line | Own W-2: Dr Consultant pay 5000 / Cr Accrued wages 2150. Bought from a supplier (the client too): Dr Contract labor 5050 / Cr GR/IR 2160, at the PO rate times the hours accepted. On the buy line and the person, never the sales order |
 | Acceptance withdrawn or corrected | The same lines swapped, then a new entry. Never an edit | Same |
-| Bill sent | Dr Receivable 1100 / Cr Revenue 4000 (tax to Sales tax payable 2250) | — |
+| Bill sent | Dr Receivable 1100 / Cr Unbilled revenue 1150 (tax to Sales tax payable 2250). Revenue is never credited twice | — |
+| Bill voided | The bill's entry swapped: back to unbilled, ready to bill again | — |
 | Invoice receipt typed in | — | Dr GR/IR 2160 / Cr Payable 2100. A difference goes to Purchase quantity variance 5920 (hours) or Purchase price variance 5910 (rate) |
 | Payment received | Dr Bank 1200 / Cr Receivable 1100 | — |
 | Supplier paid, or a payment run line | — | Dr Payable 2100 / Cr Bank 1200 |
@@ -50,9 +51,11 @@ Each money event books one journal entry, in each firm's own books, in the same 
 | Payroll released | Dr Accrued wages 2150 / Cr Payroll clearing 2400 (gross). Split into net pay 2410, withholdings 2420 and employer taxes 2200 only from the payroll provider's figures | — |
 | Month end | GR/IR 2160 is the accrual: accepted, not yet invoiced | Same |
 
-Partial acceptance books only the hours accepted. Revenue waits for the bill; acceptance books the cost. Employer burden stays a margin estimate and books no entry; employer taxes come from the provider.
+Partial acceptance books only the hours accepted. A firm in the middle books both lines for one week. Its revenue posts when the firm above accepts. Its cost posts when it accepts the firm below. An entry is dated the day worked while that month is open. A closed month moves it to the first open month. Employer burden stays a margin estimate and books no entry; employer taxes come from the provider.
 
 **Every entry carries its assignment**, derived from the record, never typed: firm (whose books), client, order, line, person, period.
+
+**The hire-to-pay walk checks these entries on the records** (`scripts/walk-world/tie-out.mjs`, decision 203): unbilled at approval, AR from unbilled at the bill, the cost on the buy line and the person, GR/IR cleared by the receipt, and, where the client pays by Etyme's bank file, AP to Bank clearing 1210 to Bank 1200. Every entry must balance. Its table is `tie-out.md` beside each run's screenshots.
 
 ## Two views of the ledger
 
@@ -60,7 +63,7 @@ Both under **Accounting › Reports**, for a seat that reads margin. A client re
 
 | Tab | For | Shows |
 |---|---|---|
-| Books | The owner | Earned (billed), cost of the hours, margin, owed to you, you owe suppliers, accepted not invoiced yet, wages owed. Badges: Margin under target, Invoiced above accepted hours. No debits or credits |
+| Books | The owner | Earned, cost of the hours, margin, owed to you, you owe suppliers, accepted not invoiced yet, wages owed. Badges: Margin under target, Invoiced above accepted hours. No debits or credits |
 | Journal | The bookkeeper or accountant | Every entry: date, event, person, client, order, line, period, its lines (Dr/Cr, account), amount, balance check. GR/IR at month end. Exports as CSV |
 
 ## Etyme never moves money

@@ -176,7 +176,7 @@ export async function journalView(companyId: string, from: Date, to: Date, take 
     const posting = postingOf.get(sid.replace(/^gr:/, ''))
     const isGr = sid.startsWith('gr:')
     const line = posting
-      ? isGr ? `PO line ${short(posting.sellContractId)}` : `SO line ${short(posting.sellContractId)}${posting.buyContractId ? ` · PO line ${short(posting.buyContractId)}` : ''}`
+      ? lineOfPosting(posting, isGr)
       : e.source === 'INVOICE' ? `Bill ${invNo.get(sid) ?? short(sid)}`
         : e.source === 'VENDOR_BILL' ? `Invoice receipt ${billNo.get(sid.replace(/:reversal$/, '')) ?? short(sid)}`
           : null
@@ -204,6 +204,17 @@ export async function journalView(companyId: string, from: Date, to: Date, take 
       balanced: debit === credit,
     }
   })
+}
+
+/**
+ * The line an acceptance entry sits on (record 200): a cost on its buy
+ * line, never the sales order; revenue on the sell line; a client's goods
+ * receipt on the supplier's line, which is the client's PO line.
+ */
+export function lineOfPosting(p: { sellContractId: string | null; buyContractId: string | null }, goodsReceipt: boolean): string {
+  if (goodsReceipt) return `PO line ${short(p.sellContractId)}`
+  if (p.buyContractId) return `PO line ${short(p.buyContractId)}`
+  return `SO line ${short(p.sellContractId)}`
 }
 
 function short(id: string | null | undefined): string {

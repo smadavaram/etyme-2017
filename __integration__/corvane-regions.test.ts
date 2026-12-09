@@ -134,18 +134,21 @@ describe('Corvane Packaging, as the drawing has it', () => {
     expect(Object.fromEntries(over)).toEqual(Object.fromEntries(corvaneHeldFacts().byCurrency.map((c) => [c.currency, c.minor])))
   })
 
-  it('every signed week behind a receipt is on the books, each line in its own firm’s home currency', async () => {
+  it('every signed week behind a receipt is on the books, revenue, pay and premium each its own entry, each line in its own firm’s home currency', async () => {
     const firms = await prisma.company.findMany({
       where: { OR: [{ slug: 'world-corvane' }, { slug: { startsWith: 'world-cv-' } }] }, select: { id: true, homeCurrency: true },
     })
     const home = new Map(firms.map((f) => [f.id, f.homeCurrency]))
-    const postings = await prisma.orderPosting.findMany({ where: { companyId: { in: [...home.keys()] } }, select: { id: true, companyId: true, currency: true } })
+    const postings = await prisma.orderPosting.findMany({ where: { companyId: { in: [...home.keys()] } }, select: { id: true, companyId: true, currency: true, kind: true, txAmountCents: true } })
     expect(postings.length).toBeGreaterThan(0)
     for (const p of postings) expect(p.currency, `posting ${p.id}`).toBe(home.get(p.companyId))
+    // Record 203: revenue, pay and premium each book an entry; burden is a
+    // margin estimate and books none.
+    const booking = postings.filter((p) => ['REVENUE', 'PAY', 'PREMIUM'].includes(p.kind) && p.txAmountCents !== 0)
     const entries = await prisma.journalEntry.findMany({
       where: { sourceId: { in: postings.map((p) => p.id) } }, select: { companyId: true, lines: { select: { currency: true } } },
     })
-    expect(entries.length).toBe(postings.length)
+    expect(entries.length).toBe(booking.length)
     for (const e of entries) for (const l of e.lines) expect(l.currency).toBe(home.get(e.companyId))
   })
 

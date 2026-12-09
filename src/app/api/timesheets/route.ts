@@ -26,6 +26,7 @@ import { topDown } from './chain-turn'
 import { approvalWordsReadLog } from './approval-by-email'
 import { approvalWordsFor, readWeekChains, recordedContactsFor } from '@/lib/week-approval'
 import { rungsToFile, openWeeks } from '@/lib/consultant-portfolio'
+import { filingLabels } from '@/lib/consultant-portfolio/filing-labels'
 import { maySign, type Sheet } from '@/lib/timesheet-signatures'
 import { weekActOf } from '@/lib/notify/week-words'
 import {
@@ -1574,10 +1575,11 @@ async function ownFiling(personId: string) {
   const mine = await prisma.sellContract.findMany({
     where: { personId },
     select: {
-      id: true, personId: true, companyId: true, clientCompanyId: true, state: true, startDate: true, endDate: true,
+      id: true, personId: true, companyId: true, clientCompanyId: true, endClientCompanyId: true, state: true, startDate: true, endDate: true,
       company: { select: { name: true } },
       endClientCompany: { select: { name: true } },
       clientCompany: { select: { name: true } },
+      requirement: { select: { title: true } },
     },
   })
   if (mine.length === 0) return []
@@ -1590,6 +1592,7 @@ async function ownFiling(personId: string) {
       state: c.state,
       startDate: c.startDate.toISOString().slice(0, 10),
       endDate: c.endDate?.toISOString().slice(0, 10) ?? null,
+      endClientCompanyId: c.endClientCompanyId,
     })),
     today
   )
@@ -1601,7 +1604,21 @@ async function ownFiling(personId: string) {
       _count: { select: { invoiceLines: true, overtimeDecisions: true, timeOffDraws: true } },
     },
   })
-  return rungs.map((r) => {
+  // One label per option, no two alike: the role, then the start date,
+  // where the client and the employer are the same (never a rate).
+  const labels = filingLabels(rungs.map((r) => {
+    const c = mine.find((x) => x.id === r.id)!
+    return {
+      contractId: r.id,
+      site: c.endClientCompany?.name ?? null,
+      client: c.clientCompany?.name ?? null,
+      payer: c.company.name,
+      job: c.requirement?.title ?? null,
+      startDate: r.startDate,
+      endDate: r.endDate,
+    }
+  }))
+  return rungs.map((r, i) => {
     const c = mine.find((x) => x.id === r.id)!
     const here = weeks.filter((w) => w.sellContractId === r.id)
     const filed = here.map((w) => ({
@@ -1623,6 +1640,7 @@ async function ownFiling(personId: string) {
       contractId: r.id,
       site: c.endClientCompany?.name ?? c.clientCompany?.name ?? c.company.name,
       employer: c.company.name,
+      label: labels[i],
       weeks: [...sentBack, ...openWeeks(r, filed, today).map((w) => ({ ...w, again: false }))],
     }
   })

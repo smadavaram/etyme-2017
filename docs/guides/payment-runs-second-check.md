@@ -22,6 +22,7 @@ For Finance, AP clerks and Owners: how to build a payment run, approve it after 
 1. Go to **Accounting › Payables**, then the **AP** tab.
 2. Choose the **Paying on** date.
 3. Read **What would go**: the total, the suppliers and the invoice receipts.
+   A typed-in invoice receipt goes in once it passes the three-way check. Nobody approves it first: the match is the approval.
 4. Read **Looked at and left out**. Each receipt left out says why.
 5. Press **Assemble a draft run**. The run appears under **Runs** as a draft.
 

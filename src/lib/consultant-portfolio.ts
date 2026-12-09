@@ -1198,6 +1198,19 @@ export interface WorkRung {
   startDate: string
   /** YYYY-MM-DD, or null where the placement is open-ended. */
   endDate: string | null
+  /** The client where she works, where the record names it. Two rungs
+   *  naming different end clients are two placements. */
+  endClientCompanyId?: string | null
+}
+
+/** Whether two rungs of one person are the same placement: the same end
+ *  client where both name one, and dates that overlap (lead's ruling,
+ *  2026-12-09: the bottom rung is decided per placement). */
+function samePlacement(a: WorkRung, b: WorkRung): boolean {
+  if (a.endClientCompanyId && b.endClientCompanyId && a.endClientCompanyId !== b.endClientCompanyId) return false
+  const aEnd = a.endDate ? toDay(a.endDate) : Infinity
+  const bEnd = b.endDate ? toDay(b.endDate) : Infinity
+  return toDay(a.startDate) <= bEnd && toDay(b.startDate) <= aEnd
 }
 
 /** How long after the last day the final week may still be filed. */
@@ -1243,7 +1256,9 @@ export function rungsToFile(all: WorkRung[], today: string): WorkRung[] {
     return false
   })
   return live.filter((c) => {
-    const buyers = all.filter((o) => o.id !== c.id && o.personId === c.personId).map((o) => o.clientCompanyId)
+    const buyers = all
+      .filter((o) => o.id !== c.id && o.personId === c.personId && samePlacement(o, c))
+      .map((o) => o.clientCompanyId)
     return !buyers.includes(c.companyId)
   })
 }

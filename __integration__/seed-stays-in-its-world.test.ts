@@ -157,13 +157,15 @@ describe('the demo world seeds itself and nothing else', () => {
     expect(await prisma.paymentRun.count({ where: { companyId: real.supplier } })).toBe(0)
   })
 
-  it('the world’s own books are still written: every posting on the roster has its entry, and every entry balances', async () => {
+  it('the world’s own books are still written: every revenue, pay and premium posting on the roster has its entry, burden none, and every entry balances', async () => {
     const world = await prisma.company.findMany({ where: { slug: { in: [...WORLD_SLUGS] } }, select: { id: true } })
     const ids = world.map((c) => c.id)
-    const postings = await prisma.orderPosting.findMany({ where: { companyId: { in: ids } }, select: { id: true } })
+    const postings = await prisma.orderPosting.findMany({ where: { companyId: { in: ids } }, select: { id: true, kind: true, txAmountCents: true } })
     expect(postings.length).toBeGreaterThan(0)
+    // Record 203: revenue, pay and premium each book an entry; burden books none.
+    const booking = postings.filter((p) => ['REVENUE', 'PAY', 'PREMIUM'].includes(p.kind) && p.txAmountCents !== 0)
     const booked = await prisma.journalEntry.count({ where: { sourceId: { in: postings.map((p) => p.id) } } })
-    expect(booked).toBe(postings.length)
+    expect(booked).toBe(booking.length)
     const lopsided = (await prisma.$queryRawUnsafe(
       `SELECT count(*)::int AS n FROM (
          SELECT e.id FROM "JournalEntry" e LEFT JOIN "JournalLine" l ON l."entryId" = e.id

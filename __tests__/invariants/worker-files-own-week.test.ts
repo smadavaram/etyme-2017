@@ -55,6 +55,30 @@ describe('which contract a worker files against', () => {
     expect(rungsToFile([ended], TODAY)).toHaveLength(0)
   })
 
+  it('a firm that buys her on one placement still has her file on its own direct placement at another client', () => {
+    // Computer Systems buys Helena from Tecwyn for Northbend, and also
+    // places her itself at Harrow Mills on a placement that started later.
+    const harrow: WorkRung = {
+      id: 'cs-to-harrow', personId: 'helena', companyId: 'cs', clientCompanyId: 'harrow',
+      endClientCompanyId: 'harrow', state: 'IN_PROGRESS', startDate: '2026-09-01', endDate: null,
+    }
+    const chain = [
+      { ...top, endClientCompanyId: 'northbend' },
+      { ...bottom, endClientCompanyId: 'northbend' },
+      harrow,
+    ]
+    expect(rungsToFile(chain, TODAY).map((r) => r.id).sort()).toEqual(['cs-to-harrow', 'tecwyn-to-cs'])
+  })
+
+  it('a rung from a placement that ended before this one started does not hide this one', () => {
+    const old: WorkRung = {
+      id: 'old-sub-to-cs', personId: 'helena', companyId: 'oldsub', clientCompanyId: 'cs',
+      state: 'ENDED', startDate: '2025-01-01', endDate: '2025-12-31',
+    }
+    const direct: WorkRung = { ...top, id: 'cs-direct', startDate: '2026-03-12' }
+    expect(rungsToFile([old, direct], TODAY).map((r) => r.id)).toEqual(['cs-direct'])
+  })
+
   it('a paused, draft or cancelled placement takes no hours', () => {
     for (const state of ['PAUSED', 'DRAFT', 'CANCELLED', 'PENDING_VERIFICATION']) {
       expect(rungsToFile([{ ...bottom, state }], TODAY)).toHaveLength(0)

@@ -41,37 +41,91 @@ export async function tieOut(ctx = {}, want = {}) {
     const run = bill && clientId ? await db.paymentRunItem.findFirst({ where: { amountCents: billCents, run: { companyId: clientId } }, include: { run: true }, orderBy: { id: 'desc' } }).catch(() => null) : null
     tie('Payment run holds the receipt', usd(billCents), run ? `on a run, ${run.run?.status ?? '?'}` : 'no run', run ? true : null)
 
-    // ── The journal (decision 196): delivery and GR/IR at approval, AR at bill, GR/IR cleared by the receipt ──
-    const sigs = week ? await db.workAssertion.findMany({ where: { timesheetId: week.id }, select: { id: true, companyId: true, role: true } }) : []
-    const posts = sigs.length ? await db.orderPosting.findMany({ where: { source: 'TIMESHEET', sourceId: { in: sigs.map((x) => x.id) } }, select: { id: true } }) : []
-    const pids = posts.map((x) => x.id)
-    const accEntries = pids.length ? await db.journalEntry.findMany({ where: { source: { in: ['TIMESHEET', 'REVERSAL'] }, sourceId: { in: [...pids, ...pids.map((i) => `gr:${i}`)] } }, include: { lines: { include: { account: true } } } }) : []
-    const sum = (es, code, side) => es.flatMap((e) => e.lines).filter((l) => l.account.code === code).reduce((n, l) => n + Number(l[side] ?? 0), 0)
-    const hrs = accepted ?? 0
-    const deliveryWant = Math.round(hrs * Number(PAY) * 100), grWant = Math.round(hrs * Number(BILL) * 100)
-    const delivery = accEntries.filter((e) => e.companyId !== clientId)
-    const gr = accEntries.filter((e) => e.companyId === clientId)
-    const dCost = sum(delivery, '5000', 'debitCents') + sum(delivery, '5010', 'debitCents')
-    const dOwed = sum(delivery, '2150', 'creditCents') + sum(delivery, '2160', 'creditCents')
-    tie('Journal: delivery at approval (supplier books) Dr COGS / Cr Accrued wages', `${usd(deliveryWant)} (${hrs} h × $${PAY})`, `${delivery.length} entries, Dr COGS ${usd(dCost)} Cr ${usd(dOwed)}`, week ? delivery.length > 0 && dCost === deliveryWant && dOwed === deliveryWant : null)
-    const grDr = sum(gr, '5050', 'debitCents'), grCr = sum(gr, '2160', 'creditCents')
-    tie('Journal: goods receipt at approval (client books) Dr Contract labor / Cr GR/IR', `${usd(grWant)} (${hrs} h × $${BILL})`, `${gr.length} entries, Dr 5050 ${usd(grDr)} Cr 2160 ${usd(grCr)}`, week ? gr.length > 0 && grDr === grWant && grCr === grWant : null)
-    const entries = bill ? await db.journalEntry.findMany({ where: { source: 'INVOICE', sourceId: bill.id }, include: { lines: { include: { account: true } } } }) : []
-    const arDr = sum(entries, '1100', 'debitCents'), revCr = sum(entries, '4000', 'creditCents')
-    tie('Journal: AR at bill (supplier books) Dr AR / Cr Revenue', usd(billCents), `${entries.length} entries, Dr 1100 ${usd(arDr)} Cr 4000 ${usd(revCr)}`, bill ? entries.length === 1 && arDr === billCents && revCr === billCents : null)
+    // ── The journal (decision 203): unbilled at approval, AR from unbilled at send, buy-line tags,
+    //    GR/IR cleared by the receipt, AP to 1210 to 1200 on the Etyme-file path, every entry balanced ──
+    const sigs = week ? await db.workAssertion.findMany({ where: { timesheetId: week.id }, select: { id: true } }) : []
+    const posts = sigs.length ? await db.orderPosting.findMany({ where: { source: 'TIMESHEET', sourceId: { in: sigs.map((x) => x.id) } }, select: { id: true, kind: true, buyContractId: true } }) : []
+    const inc = { lines: { include: { account: true } } }
+    const accEntries = posts.length ? await db.journalEntry.findMany({ where: { source: { in: ['TIMESHEET', 'REVERSAL'] }, sourceId: { in: [...posts.map((x) => x.id), ...posts.map((x) => `gr:${x.id}`)] } }, include: inc }) : []
+    const kindOf = new Map(posts.map((x) => [x.id, x]))
+    const supplierId = so?.companyId ?? null
+    const ofKind = (k) => accEntries.filter((e) => e.companyId === supplierId && kindOf.get(e.sourceId)?.kind === k)
+    const costKinds = ['PAY', 'PREMIUM']
+    const cost = accEntries.filter((e) => e.companyId === supplierId && costKinds.includes(kindOf.get(e.sourceId)?.kind))
+    const billEntries = bill ? await db.journalEntry.findMany({ where: { source: 'INVOICE', sourceId: bill.id }, include: inc }) : []
     const vbs = week && clientId ? await db.vendorBillLine.findMany({ where: { timesheetId: week.id, vendorBill: { companyId: clientId } }, select: { vendorBillId: true } }) : []
     const vbIds = [...new Set(vbs.map((x) => x.vendorBillId))]
-    const recEntries = vbIds.length ? await db.journalEntry.findMany({ where: { source: 'VENDOR_BILL', sourceId: { in: vbIds } }, include: { lines: { include: { account: true } } } }) : []
-    const clrDr = sum(recEntries, '2160', 'debitCents'), apCr = sum(recEntries, '2100', 'creditCents')
-    const grirOpen = grCr - sum(gr, '2160', 'debitCents') - clrDr + sum(recEntries, '2160', 'creditCents')
-    tie('Journal: invoice receipt clears GR/IR (client books) Dr GR/IR / Cr AP', `Dr 2160 ${usd(grWant)}, GR/IR left $0.00`, `${vbIds.length} receipt record(s), ${recEntries.length} entries, Dr 2160 ${usd(clrDr)} Cr 2100 ${usd(apCr)}, GR/IR left ${usd(grirOpen)}`, week && gr.length ? recEntries.length > 0 && clrDr === grWant && grirOpen === 0 : null)
-    const payEntries = run ? await db.journalEntry.findMany({ where: { source: 'PAYMENT_RUN', sourceId: run.id }, include: { lines: { include: { account: true } } } }) : []
-    tie('Journal: payment (client books) Dr AP / Cr Bank', usd(billCents), run ? `${payEntries.length} entries, Dr 2100 ${usd(sum(payEntries, '2100', 'debitCents'))} Cr 1200 ${usd(sum(payEntries, '1200', 'creditCents'))}` : 'no run', run && run.run?.status === 'PAID' ? payEntries.length === 1 && sum(payEntries, '2100', 'debitCents') === billCents : null)
-    const all = [...accEntries, ...entries, ...recEntries, ...payEntries]
-    const unbalanced = all.filter((e) => e.lines.reduce((n, l) => n + l.debitCents - l.creditCents, 0) !== 0)
-    tie('Journal: every entry balanced (debits = credits)', `${all.length} of ${all.length}`, `${all.length - unbalanced.length} of ${all.length}`, all.length ? unbalanced.length === 0 : false)
+    const recEntries = vbIds.length ? await db.journalEntry.findMany({ where: { source: 'VENDOR_BILL', sourceId: { in: vbIds } }, include: inc }) : []
+    const payEntries = run ? await db.journalEntry.findMany({ where: { companyId: clientId, source: 'PAYMENT_RUN', sourceId: { startsWith: run.id } }, include: inc }) : []
+    const client = clientId ? await db.company.findUnique({ where: { id: clientId }, select: { paymentPathVendor: true } }) : null
+    const checks = checks203({
+      hrs: accepted ?? 0, BILL, PAY, personId: so?.personId ?? null, buyId: buy?.buyContractId ?? null, path: client?.paymentPathVendor ?? 'ETYME_FILE',
+      billCents, runPaid: run?.run?.status === 'PAID', reached: { week: !!week, bill: !!bill, receipt: !!week && !!clientId },
+      sell: ofKind('REVENUE'), cost, costPostings: cost.map((e) => kindOf.get(e.sourceId)),
+      gr: accEntries.filter((e) => e.companyId === clientId), bill: billEntries, receipt: recEntries, pay: payEntries,
+    })
+    for (const c of checks) tie(c.what, c.expected, c.actual, c.ok)
+    const all = [...accEntries, ...billEntries, ...recEntries, ...payEntries]
+    const sumOf = (es, code, side) => es.flatMap((e) => e.lines).filter((l) => l.account.code === code).reduce((n, l) => n + Number(l[side] ?? 0), 0)
+    const dCost = sumOf(cost, '5000', 'debitCents') + sumOf(cost, '5010', 'debitCents'), grDr = sumOf(all, '5050', 'debitCents'), arDr = sumOf(billEntries, '1100', 'debitCents'), clrDr = sumOf(recEntries, '2160', 'debitCents')
+    const grirOpen = sumOf(all, '2160', 'creditCents') - sumOf(all, '2160', 'debitCents')
     tie('Etyme fee lines = fee arithmetic on the settled amount', 'settled amount × fee rate', ctx.feeSays ?? 'not read', ctx.feeOk ?? null)
     ctx.figures = { soRate: so?.billRate ?? null, payRate: buy?.payRate ?? null, lineRate: line?.rateCents ?? null, hours: line ? Number(line.hours) : null, amount: line?.amountCents ?? null, total: bill ? String(bill.total) : null, period: bill ? `${bill.periodStart.toISOString().slice(0, 10)}..${bill.periodEnd.toISOString().slice(0, 10)}` : null, due: bill?.dueAt?.toISOString().slice(0, 10) ?? null, journalEntries: all.length, delivery: dCost, goodsReceipt: grDr, ar: arDr, grirCleared: clrDr, grirOpen }
   } finally { await db.$disconnect() }
   return ['| What | Expected | Record | Verdict |', '|---|---|---|---|', ...rows].join('\n')
+}
+
+// ── Decision 203, as pure checks on entries already read (unit-tested in walk-tie-out-203.test.ts) ──
+// Each entry is { projectOrderId, lines: [{ debitCents, creditCents, personId, account: { code } }] }.
+export function checks203(x) {
+  const { hrs, BILL, PAY, personId, buyId, path, billCents, runPaid } = x
+  const reached = { week: true, bill: true, receipt: true, ...(x.reached ?? {}) }
+  const usd = (c) => (c == null ? '—' : `$${(Number(c) / 100).toFixed(2)}`)
+  const sum = (es, code, side) => es.flatMap((e) => e.lines).filter((l) => l.account.code === code).reduce((n, l) => n + Number(l[side] ?? 0), 0)
+  const sellWant = Math.round(hrs * Number(BILL) * 100), costWant = Math.round(hrs * Number(PAY) * 100)
+  const out = []
+  const row = (what, expected, actual, ok) => out.push({ what, expected, actual, ok })
+
+  const s1150 = sum(x.sell, '1150', 'debitCents'), s4000 = sum(x.sell, '4000', 'creditCents')
+  row('Approval, sell line (supplier books): Dr 1150 Unbilled / Cr 4000 Revenue', `${usd(sellWant)} (${hrs} h × $${BILL})`, `${x.sell.length} entries, Dr 1150 ${usd(s1150)} Cr 4000 ${usd(s4000)}`,
+    reached.week ? x.sell.length > 0 && s1150 === sellWant && s4000 === sellWant : null)
+
+  const c5000 = sum(x.cost, '5000', 'debitCents') + sum(x.cost, '5010', 'debitCents'), c2150 = sum(x.cost, '2150', 'creditCents')
+  row('Approval, W-2 buy line (supplier books): Dr 5000 Consultant pay / Cr 2150 Accrued wages', `${usd(costWant)} (${hrs} h × $${PAY})`, `${x.cost.length} entries, Dr 5000 ${usd(c5000)} Cr 2150 ${usd(c2150)}`,
+    reached.week ? x.cost.length > 0 && c5000 === costWant && c2150 === costWant : null)
+
+  const tagged = x.cost.length > 0 && x.costPostings.length === x.cost.length && x.costPostings.every((p) => p && buyId && p.buyContractId === buyId)
+    && x.cost.every((e) => !e.projectOrderId && e.lines.every((l) => l.personId === personId))
+  row('Buy-line tags: the cost entry carries the buy line and the person, never the sales order', `buy line ${buyId ?? '—'}, person on every line, no master contract`,
+    x.cost.length ? `buy line ${x.costPostings.map((p) => p?.buyContractId ?? 'none').join(', ')}; person ${x.cost.every((e) => e.lines.every((l) => l.personId === personId)) ? 'on every line' : 'missing'}; master contract ${x.cost.some((e) => e.projectOrderId) ? 'set' : 'none'}` : 'no cost entry',
+    reached.week ? tagged : null)
+
+  const g5050 = sum(x.gr, '5050', 'debitCents'), g2160 = sum(x.gr, '2160', 'creditCents')
+  row('Approval, goods receipt (client books): Dr 5050 Contract labor / Cr 2160 GR/IR', usd(sellWant), `${x.gr.length} entries, Dr 5050 ${usd(g5050)} Cr 2160 ${usd(g2160)}`,
+    reached.week ? x.gr.length > 0 && g5050 === sellWant && g2160 === sellWant : null)
+
+  const b1100 = sum(x.bill, '1100', 'debitCents'), b1150 = sum(x.bill, '1150', 'creditCents'), b4000 = sum(x.bill, '4000', 'creditCents')
+  const unbilledLeft = s1150 - sum(x.sell, '1150', 'creditCents') - b1150 + sum(x.bill, '1150', 'debitCents')
+  row('Bill sent (supplier books): Dr 1100 AR / Cr 1150 Unbilled, no second revenue', `${usd(billCents)}, Cr 4000 $0.00, unbilled left $0.00`,
+    `${x.bill.length} entries, Dr 1100 ${usd(b1100)} Cr 1150 ${usd(b1150)} Cr 4000 ${usd(b4000)}, unbilled left ${usd(unbilledLeft)}`,
+    reached.bill && billCents != null ? x.bill.length === 1 && b1100 === billCents && b1150 === billCents && b4000 === 0 && unbilledLeft === 0 : null)
+
+  const r2160 = sum(x.receipt, '2160', 'debitCents'), r2100 = sum(x.receipt, '2100', 'creditCents')
+  const grirOpen = g2160 - sum(x.gr, '2160', 'debitCents') - r2160 + sum(x.receipt, '2160', 'creditCents')
+  row('Invoice receipt (client books): Dr 2160 GR/IR / Cr 2100 AP, GR/IR cleared', `Dr 2160 ${usd(sellWant)}, GR/IR left $0.00`, `${x.receipt.length} entries, Dr 2160 ${usd(r2160)} Cr 2100 ${usd(r2100)}, GR/IR left ${usd(grirOpen)}`,
+    reached.receipt && x.gr.length ? x.receipt.length > 0 && r2160 === sellWant && r2100 === sellWant && grirOpen === 0 : null)
+
+  const p2100 = sum(x.pay, '2100', 'debitCents'), p1210in = sum(x.pay, '1210', 'creditCents'), p1210out = sum(x.pay, '1210', 'debitCents'), p1200 = sum(x.pay, '1200', 'creditCents')
+  const paySays = `${x.pay.length} entries, Dr 2100 ${usd(p2100)}, 1210 Cr ${usd(p1210in)} Dr ${usd(p1210out)}, Cr 1200 ${usd(p1200)}`
+  if (path === 'OWN_ERP') {
+    row('Payment, own system (client books): no cash entry, marked paid on the answer', 'no entry', paySays, runPaid ? x.pay.length === 0 : null)
+  } else {
+    row('Payment, Etyme bank file (client books): Dr 2100 / Cr 1210, then Dr 1210 / Cr 1200', `${usd(billCents)} through 1210, 1210 left $0.00`, paySays,
+      runPaid ? p2100 === billCents && p1210in === billCents && p1210out === billCents && p1200 === billCents : null)
+  }
+
+  const all = [...x.sell, ...x.cost, ...x.gr, ...x.bill, ...x.receipt, ...x.pay]
+  const bad = all.filter((e) => e.lines.reduce((n, l) => n + l.debitCents - l.creditCents, 0) !== 0)
+  row('Every entry balanced (debits = credits)', `${all.length} of ${all.length}`, `${all.length - bad.length} of ${all.length}`, all.length ? bad.length === 0 : false)
+  return out
 }

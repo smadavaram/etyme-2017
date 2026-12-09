@@ -629,9 +629,13 @@ async function loadPayable(companyId: string) {
   // A week the payer has not accepted keeps the invoice over it out of
   // every run. Asked only of what a run could otherwise pay — approved,
   // with something left owing, against a buy contract and a period.
+  // Received or approved: the match is the approval (CLAUDE.md, "No
+  // approved-for-payment status exists or is added"), so a received receipt
+  // that passes the one gate is payable without a separate Approve.
+  const askable = (status: string) => status === 'APPROVED' || status === 'RECEIVED'
   const notAccepted = new Map<string, string>()
   for (const b of bills) {
-    if (b.status !== 'APPROVED' || b.totalCents - b.paidCents <= 0) continue
+    if (!askable(b.status) || b.totalCents - b.paidCents <= 0) continue
     if (!b.buyContractId || !b.periodStart || !b.periodEnd) continue
     const book = await payersBook({
       buyContractId: b.buyContractId, periodStart: b.periodStart, periodEnd: b.periodEnd, then: 'pay',
@@ -643,15 +647,18 @@ async function loadPayable(companyId: string) {
   // once is not payable for ever. A receipt whose order has since filled,
   // or whose week another receipt was paid for, is left out with why.
   const refused = new Map<string, string>()
+  const matched = new Set<string>()
   for (const b of bills) {
-    if (b.status !== 'APPROVED' || b.totalCents - b.paidCents <= 0 || notAccepted.has(b.id)) continue
+    if (!askable(b.status) || b.totalCents - b.paidCents <= 0 || notAccepted.has(b.id)) continue
     const gate = await mayPayKeyedReceipt(b.id)
     if (gate && !gate.ok) refused.set(b.id, gate.says)
+    else if (gate?.ok) matched.add(b.id)
   }
 
   const payable: PayableBill[] = bills.map((b) => ({
     notAccepted: notAccepted.get(b.id) ?? null,
     refused: refused.get(b.id) ?? null,
+    matched: matched.has(b.id),
     id: b.id,
     number: b.number,
     vendorCompanyId: b.vendorCompany.id,

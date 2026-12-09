@@ -18,6 +18,10 @@ For workers, hiring managers, and a supplier's AP and payroll team: how a week o
 
 You cannot file days in the future or days outside your placement. You cannot file a day another week already covers.
 
+**Choose a placement.** Each option names the client and your employer. Two placements at the same client through the same employer also show the role, then the start date. No option shows a rate.
+
+**Which line you file on.** On each placement you file on your employer's line, the bottom of that chain. A firm that buys you on one placement and employs you directly on another still shows you both.
+
 ## Approve a timesheet (client)
 
 1. Open **HR › Timesheets**.

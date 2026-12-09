@@ -65,6 +65,7 @@ import { rolesFor } from '@/lib/company-defaults'
 import { DEMO_MONTHLY_PAY, writeCyclesFor } from '@/lib/contract-cycles'
 import { completeCycle } from '@/lib/cycle-complete'
 import { postAssertion } from '@/lib/order-postings'
+import { bookWrittenRows, type PostingLite } from '@/lib/money/acceptance-journal'
 import { shareOf, type Share } from '@/lib/seed-steps'
 import type { SeedContext } from '@/lib/seed-order-to-cash'
 
@@ -562,6 +563,7 @@ export async function postBenchProfitWeeks(ctx: SeedContext, share?: Share): Pro
   const has = (rows: { kind: string; companyId: string }[], kind: string, mine: boolean, companyId: string) =>
     rows.some((r) => r.kind === kind && (r.companyId === companyId) === mine)
   let posted = 0
+  const toBook: PostingLite[] = []
   for (const a of mine) {
     const rows = written.get(a.id) ?? []
     const complete =
@@ -569,7 +571,9 @@ export async function postBenchProfitWeeks(ctx: SeedContext, share?: Share): Pro
       : a.role === 'PASS_THROUGH' ? has(rows, 'REVENUE', false, a.companyId) && has(rows, 'PAY', true, a.companyId)
       : rows.some((r) => r.kind === 'PAY') && rows.some((r) => r.kind === 'BURDEN')
     if (complete) continue
-    posted += ((await postAssertion(a.id, a.byId)) ?? []).filter(Boolean).length
+    posted += ((await postAssertion(a.id, a.byId, { defer: toBook })) ?? []).filter(Boolean).length
   }
+  // Booked once for the share, not once a week.
+  await bookWrittenRows(toBook)
   return posted
 }

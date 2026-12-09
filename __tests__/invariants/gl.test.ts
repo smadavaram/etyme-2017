@@ -99,11 +99,11 @@ describe('Earning, invoicing, collecting and paying are four separate facts', ()
     expect(e.lines.map((l) => l.accountCode)).not.toContain('1100')
   })
 
-  it('a bill sent raises the receivable and books the revenue together', () => {
+  it('a bill sent raises the receivable from revenue already earned at approval, never crediting revenue twice', () => {
     const e = onInvoice(960_000, AT, 'INV-1042')
     expect(balance(e).balanced).toBe(true)
     expect(e.lines[0]).toMatchObject({ accountCode: '1100', debitCents: 960_000 })
-    expect(e.lines[1]).toMatchObject({ accountCode: '4000', creditCents: 960_000 })
+    expect(e.lines[1]).toMatchObject({ accountCode: '1150', creditCents: 960_000 })
   })
 
   it('collecting cash clears the receivable and changes no margin at all', () => {

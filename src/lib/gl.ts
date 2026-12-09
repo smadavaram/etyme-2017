@@ -54,6 +54,10 @@ export const DEFAULT_ACCOUNTS: Account[] = [
   { code: '1100', name: 'Accounts receivable', type: 'ASSET', normalSide: 'DEBIT' },
   { code: '1150', name: 'Unbilled revenue', type: 'ASSET', normalSide: 'DEBIT' },
   { code: '1200', name: 'Cash', type: 'ASSET', normalSide: 'DEBIT' },
+  // Money released by Etyme's bank file and not yet confirmed by the bank
+  // (record 203, row 2). Only on the bank-file path; when the company's own
+  // system pays, Etyme posts no cash entry at all.
+  { code: '1210', name: 'Bank clearing', type: 'ASSET', normalSide: 'DEBIT' },
   { code: '2100', name: 'Accounts payable', type: 'LIABILITY', normalSide: 'CREDIT' },
   { code: '2150', name: 'Accrued wages', type: 'LIABILITY', normalSide: 'CREDIT' },
   // Goods received, invoice not yet received (record 196). Credited when a
@@ -167,18 +171,17 @@ export function entryFor(p: {
 }
 
 /**
- * A bill sent: the receivable and the revenue, together (record 196).
- *
- * Revenue is recognized when the bill goes, not when the week is
- * accepted: acceptance books the cost (delivery), the bill books the
- * sale. Tax on the bill is owed to the state, never revenue.
+ * A bill sent: the receivable raised from unbilled revenue (records 200,
+ * 203). Revenue was earned when the week was approved (Dr 1150 / Cr 4000);
+ * the bill moves it to AR and never credits revenue a second time. Tax on
+ * the bill is owed to the state, never revenue.
  */
 export function onInvoice(amountCents: number, postedAt: Date, ref: string, taxCents = 0): Entry {
   const n = Math.abs(amountCents)
   const tax = Math.min(Math.max(0, Math.round(taxCents)), n)
   const lines: Line[] = [
     { accountCode: '1100', debitCents: n, creditCents: 0, memo: 'Receivable raised' },
-    { accountCode: '4000', debitCents: 0, creditCents: n - tax, memo: 'Revenue on the bill' },
+    { accountCode: '1150', debitCents: 0, creditCents: n - tax, memo: 'Unbilled revenue billed' },
   ]
   if (tax > 0) lines.push({ accountCode: '2250', debitCents: 0, creditCents: tax, memo: 'Sales tax on the bill' })
   return { postedAt, memo: `Billed ${ref}`, lines: lines.filter((l) => l.debitCents + l.creditCents > 0) }
@@ -260,9 +263,10 @@ export function onPayment(
  *
  *   GOODS_RECEIPT  the firm buys the hours for its own use (an end client):
  *                  Dr Contract labor / Cr GR/IR, at the PO rate.
- *   DELIVERY_SUB   the firm sells the hours on and bought them from a
- *                  supplier: Dr COGS / Cr GR/IR, on its sales order.
- *   DELIVERY_OWN   the firm employs the person: Dr COGS / Cr Accrued wages.
+ *   DELIVERY_SUB   the firm bought the hours from a supplier: Dr Contract
+ *                  labor / Cr GR/IR, on its buy line (records 200, 203).
+ *   DELIVERY_OWN   the firm employs the person: Dr Consultant pay /
+ *                  Cr Accrued wages, on its buy line.
  *
  * A negative amount is a withdrawn acceptance: the same lines, swapped.
  */
@@ -277,12 +281,12 @@ export function onAcceptance(a: {
   premium?: boolean
 }): Entry {
   const n = Math.abs(a.amountCents)
-  const cost = a.kind === 'GOODS_RECEIPT' ? '5050' : a.premium ? '5010' : '5000'
+  const cost = a.kind === 'DELIVERY_OWN' ? (a.premium ? '5010' : '5000') : '5050'
   const owed = a.kind === 'DELIVERY_OWN' ? '2150' : '2160'
   const what =
     a.kind === 'GOODS_RECEIPT' ? 'Goods receipt: hours accepted'
-      : a.kind === 'DELIVERY_SUB' ? 'Delivery: hours accepted from the supplier'
-        : 'Delivery: own employee hours accepted'
+      : a.kind === 'DELIVERY_SUB' ? 'Goods receipt: hours accepted from the supplier'
+        : 'Wages accrued: own employee hours accepted'
   const [dr, cr] = a.amountCents >= 0 ? [cost, owed] : [owed, cost]
   return {
     postedAt: a.postedAt,
@@ -371,6 +375,104 @@ export function onPayrollRelease(a: {
     { accountCode: '2200', debitCents: 0, creditCents: er, memo: 'Employer taxes owed' },
   ]
   return { postedAt: a.postedAt, memo: `Payroll released ${a.ref}`, lines: lines.filter((l) => l.debitCents + l.creditCents > 0) }
+}
+
+// ── The payroll register and bank clearing (record 203) ─────────────
+
+/** One person's figures from the payroll provider's register for a run. */
+export interface RegisterRow {
+  personId: string
+  /** How the person is named in a refusal. Falls back to the id. */
+  label?: string
+  grossCents: number
+  netCents: number
+  withholdingsCents: number
+  employerTaxesCents: number
+}
+
+/** Net plus withholdings must equal gross for every person, or nothing is posted. */
+export function checkPayrollRegister(rows: readonly RegisterRow[]): { ok: true } | { ok: false; says: string } {
+  if (rows.length === 0) return { ok: false, says: 'The register has no people in it. Upload the register for this run.' }
+  const NAMES = { grossCents: 'gross', netCents: 'net pay', withholdingsCents: 'withholdings', employerTaxesCents: 'employer taxes' } as const
+  for (const r of rows) {
+    for (const [f, n] of Object.entries(NAMES) as [keyof typeof NAMES, string][]) {
+      if (r[f] < 0) return { ok: false, says: `${r.label ?? r.personId}: ${n} is below zero. A register amount is never negative; fix the register and upload it again.` }
+    }
+    const sum = r.netCents + r.withholdingsCents
+    if (sum !== r.grossCents) {
+      return { ok: false, says: `${r.label ?? r.personId}: net pay ${money(r.netCents)} plus withholdings ${money(r.withholdingsCents)} is ${money(sum)}, not the gross ${money(r.grossCents)}. Fix the register and upload it again.` }
+    }
+  }
+  return { ok: true }
+}
+
+/**
+ * The payroll result, from the provider's register (record 203, rows 1, 4,
+ * 6). The release already moved the gross off Accrued wages to Payroll
+ * clearing (record 196), so the register clears Payroll clearing, never
+ * Accrued wages a second time: Dr Payroll clearing (what was released) +
+ * Dr Employer burden / Cr Net pay payable, Cr Withholdings payable, Cr
+ * Payroll taxes payable. A gross that differs from what was released posts
+ * the difference to Consultant pay as a payroll true-up line, with its
+ * reason. Throws on a register that does not add up: it is never posted.
+ */
+export function onPayrollRegister(a: { postedAt: Date; ref: string; rows: readonly RegisterRow[]; releasedCents: number }): Entry {
+  const check = checkPayrollRegister(a.rows)
+  if (!check.ok) throw new Error(check.says)
+  if (a.releasedCents < 0) throw new Error('What a run released is never below zero.')
+  const sum = (f: (r: RegisterRow) => number) => a.rows.reduce((n, r) => n + f(r), 0)
+  const gross = sum((r) => r.grossCents)
+  const net = sum((r) => r.netCents)
+  const wh = sum((r) => r.withholdingsCents)
+  const er = sum((r) => r.employerTaxesCents)
+  const released = a.releasedCents
+  const diff = gross - released
+  const why = `Payroll true-up: the provider’s gross ${money(gross)} differs from the ${money(released)} released`
+  const lines: Line[] = [
+    { accountCode: '2400', debitCents: released, creditCents: 0, memo: 'Payroll clearing closed: the gross the release moved off accrued wages' },
+    { accountCode: '5000', debitCents: Math.max(diff, 0), creditCents: Math.max(-diff, 0), memo: why },
+    { accountCode: '5100', debitCents: er, creditCents: 0, memo: 'Employer taxes, from the provider’s register' },
+    { accountCode: '2410', debitCents: 0, creditCents: net, memo: 'Net pay owed to the people' },
+    { accountCode: '2420', debitCents: 0, creditCents: wh, memo: 'Withheld from pay' },
+    { accountCode: '2200', debitCents: 0, creditCents: er, memo: 'Employer taxes owed' },
+  ]
+  return { postedAt: a.postedAt, memo: `Payroll result ${a.ref}, from the provider’s register`, lines: lines.filter((l) => l.debitCents + l.creditCents > 0) }
+}
+
+/** How a kind of payment leaves: Etyme's bank file, or the company's own system (record 203, row 2). */
+export type PaymentPath = 'ETYME_FILE' | 'OWN_ERP'
+
+function clearing(postedAt: Date, memo: string, owed: string, cents: number): Entry {
+  const n = Math.abs(cents)
+  return {
+    postedAt, memo,
+    lines: [
+      { accountCode: owed, debitCents: n, creditCents: 0, memo: 'Liability cleared' },
+      { accountCode: '1210', debitCents: 0, creditCents: n, memo: 'Released in Etyme’s bank file, not yet confirmed by the bank' },
+    ],
+  }
+}
+
+/** Net pay released. Etyme's file: Dr Net pay payable / Cr Bank clearing. Own system: no cash entry. */
+export function onNetPayReleased(a: { postedAt: Date; ref: string; amountCents: number; path: PaymentPath }): Entry | null {
+  return a.path === 'ETYME_FILE' ? clearing(a.postedAt, `Net pay released ${a.ref}`, '2410', a.amountCents) : null
+}
+
+/** A supplier paid. Etyme's file: Dr Accounts payable / Cr Bank clearing. Own system: no cash entry. */
+export function onVendorPaid(a: { postedAt: Date; ref: string; amountCents: number; path: PaymentPath }): Entry | null {
+  return a.path === 'ETYME_FILE' ? clearing(a.postedAt, `Supplier paid ${a.ref}`, '2100', a.amountCents) : null
+}
+
+/** The bank confirms a file Etyme released: Dr Bank clearing / Cr Cash. */
+export function onBankConfirmed(a: { postedAt: Date; ref: string; amountCents: number }): Entry {
+  const n = Math.abs(a.amountCents)
+  return {
+    postedAt: a.postedAt, memo: `Bank confirmed ${a.ref}`,
+    lines: [
+      { accountCode: '1210', debitCents: n, creditCents: 0, memo: 'Bank clearing cleared' },
+      { accountCode: '1200', debitCents: 0, creditCents: n, memo: 'Cash out, as the bank confirmed' },
+    ],
+  }
 }
 
 // ── The one rule ──────────────────────────────────────────────────────

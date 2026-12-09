@@ -74,4 +74,23 @@ describe('a worker with two lines at one firm is offered options that read apart
     expect(read('src/app/dashboard/my-work/page.tsx')).toMatch(/<option key=\{f\.contractId\} value=\{f\.contractId\}>\{f\.label\}<\/option>/)
     expect(read('src/app/dashboard/my-work/your-expense.tsx')).toMatch(/<option key=\{o\.contractId\} value=\{o\.contractId\}>\{o\.label\}<\/option>/)
   })
+
+  it('the Timesheets page picker tells two placements with one client and one employer apart, by the role and then the start date, never by a rate', () => {
+    const route = read('src/app/api/timesheets/route.ts')
+    expect(route).toMatch(/filingLabels\(/)
+    expect(route).toMatch(/job: c\.requirement\?\.title \?\? null/)
+    const page = read('src/app/dashboard/timesheets/page.tsx')
+    expect(page).toMatch(/<option key=\{r\.contractId\} value=\{r\.contractId\}>\{r\.label\}<\/option>/)
+    expect(page).not.toMatch(/\{r\.site\} — employed by \{r\.employer\}/)
+  })
+
+  it('two placements at one client through one employer on the same role read apart by their start dates', () => {
+    const [a, b] = filingLabels([
+      line({ contractId: 'a', site: 'Northbend Athletic', job: 'Data engineer', startDate: '2026-03-02', endDate: null }),
+      line({ contractId: 'b', site: 'Northbend Athletic', job: 'Data engineer', startDate: '2026-10-05', endDate: null }),
+    ])
+    expect(a).not.toEqual(b)
+    expect(a).toContain('Mar')
+    expect(b).toContain('Oct')
+  })
 })

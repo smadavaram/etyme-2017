@@ -45,7 +45,7 @@ import { day } from '@/lib/seed-days'
 import { shareOf, lastShare, type Share } from '@/lib/seed-steps'
 import { postAssertion, removeWithdrawnPostings } from '@/lib/order-postings'
 import { DEFAULT_ACCOUNTS, onInvoice, onCreditNote, onReceipt, type Entry } from '@/lib/gl'
-import { acceptanceBooking, contextsFor, type PostingLite } from '@/lib/money/acceptance-journal'
+import { acceptanceBookings, bookWrittenRows, contextsFor, type PostingLite } from '@/lib/money/acceptance-journal'
 import { alreadyOnABill, type BillOnRecord } from '@/lib/money/billed-elsewhere'
 import { expenseCurrencyFor } from '@/lib/expense-currency'
 
@@ -192,17 +192,18 @@ export type OrderToCashPart = (typeof ORDER_TO_CASH_PARTS)[number]
  * The parts cut again into shares, and how many — one step each, because
  * one function call cannot hold them whole against a distant database.
  *
- *   postings  sixteen. Each signed week goes through the product's own
+ *   postings  eighteen. Each signed week goes through the product's own
  *             `postAssertion`, about twenty queries a week, so a share is
- *             the one thing here whose cost grows with the world. Sixteen
- *             keeps a share near three hundred queries on a fresh world;
+ *             the one thing here whose cost grows with the world. Eighteen
+ *             keeps a share near three hundred queries on a fresh world,
+ *             the journal booked once a share (record 203);
  *             a world that signs more weeks raises this, and
  *             `__integration__/seed-step-size.test.ts` says when.
  *   books     four. Written in batches a share costs a few dozen queries
  *             whatever it holds; the cut keeps each share's transaction
  *             short and a share lost to a timeout small.
  */
-export const PART_SHARES: Partial<Record<OrderToCashPart, number>> = { postings: 16, books: 4 }
+export const PART_SHARES: Partial<Record<OrderToCashPart, number>> = { postings: 18, books: 4 }
 
 /** One entry the books part writes, keyed the way the journal's unique key is. */
 interface Booking {
@@ -340,13 +341,10 @@ const POSTING_FOR_BOOKS = {
  */
 async function acceptanceItems(rows: PostingLite[]): Promise<Booking[]> {
   const ctx = await contextsFor(rows)
-  return rows.flatMap((r): Booking[] => {
-    const b = acceptanceBooking(r, ctx.get(r.id)!)
-    return b ? [{
-      companyId: b.companyId, source: b.source, sourceId: b.sourceId, currency: b.currency, entry: b.entry,
-      dims: { projectOrderId: b.projectOrderId, personId: b.personId, clientCompanyId: b.clientCompanyId },
-    }] : []
-  })
+  return rows.flatMap((r): Booking[] => acceptanceBookings(r, ctx.get(r.id)!).map((b) => ({
+    companyId: b.companyId, source: b.source, sourceId: b.sourceId, currency: b.currency, entry: b.entry,
+    dims: { projectOrderId: b.projectOrderId, personId: b.personId, clientCompanyId: b.clientCompanyId },
+  })))
 }
 
 export async function seedOrderToCash(
@@ -775,13 +773,16 @@ export async function seedOrderToCash(
       return false
     }
 
+    // Booked once for the share, not once a week (record 203's entries, in
+    // a handful of statements).
+    const toBook: PostingLite[] = []
     for (const a of share) {
       if (complete(a)) {
         out.postings += written.get(a.id)!.length
         continue
       }
       try {
-        const posted = await postAssertion(a.id, a.byId)
+        const posted = await postAssertion(a.id, a.byId, { defer: toBook })
         out.postings += (posted ?? []).filter(Boolean).length
       } catch {
         // A settled order refuses a posting, and an order with no rate for
@@ -789,6 +790,7 @@ export async function seedOrderToCash(
         // rest of the world.
       }
     }
+    await bookWrittenRows(toBook)
 
     // A signature the seed withdrew or superseded — Halcyon's acceptance
     // of Colleen Byrne's weeks when they moved to her own company's line
