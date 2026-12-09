@@ -36,6 +36,8 @@ import { checkOffCycle, carryLedger, OFF_CYCLE_LABEL, type CarryPeriod } from '@
 import { orderFor } from '@/lib/order-postings'
 import { proposeBackPay, type BackPayLine } from '@/lib/money/back-pay'
 import { amount } from '@/lib/money-display'
+import { bonusRefusal, BONUS } from '@/lib/money/one-time-pay'
+import { releaseOneTimeStub } from '@/lib/money/one-time-pay-db'
 
 /**
  * Off-cycle payments, and the carry they interact with.
@@ -346,6 +348,22 @@ export async function POST(request: NextRequest) {
     )
   }
 
+  // A bonus is one-off pay to an employee, through payroll. A 1099 or
+  // corp-to-corp line is paid as a supplier, on its invoice, and a line
+  // with nothing in force has nobody to pay: each refused in a sentence.
+  const isBonus = String(body.reason) === BONUS
+  if (isBonus) {
+    const line = pickBuy(sell.buyLinks, payOn)
+    const person = await prisma.person.findUnique({ where: { id: personId }, select: { name: true } })
+    const refused = bonusRefusal({
+      personName: person?.name ?? 'This worker',
+      line: line ? { ...line, vendorName: line.vendorCompany?.name ?? null } : null,
+    })
+    if (refused) {
+      return NextResponse.json({ error: { code: 'NOT_PAYROLL', message: refused, field: 'reason' } }, { status: 422 })
+    }
+  }
+
   const projectOrderId = await orderFor(sellContractId)
   if (!projectOrderId) {
     return NextResponse.json(
@@ -392,6 +410,24 @@ export async function POST(request: NextRequest) {
     // payments, never one.
     (rateHistoryId ? `:${rateHistoryId}:${periodStart.toISOString().slice(0, 10)}` : '')
 
+  // A bonus already recorded under this key is the same bonus sent twice:
+  // it is said, and nothing is paid or stubbed a second time.
+  if (isBonus) {
+    const already = await prisma.orderPosting.findUnique({
+      where: { source_sourceId_kind: { source: 'PAYROLL', sourceId, kind: 'PAY' } },
+      select: { id: true, amountCents: true, postedAt: true, says: true },
+    })
+    if (already) {
+      return NextResponse.json({
+        data: {
+          posting: already,
+          alreadyRecorded: true,
+          note: `This bonus was already recorded for ${payOn.toISOString().slice(0, 10)}, so nothing was paid again. ${already.says ?? ''}`.trim(),
+        },
+      })
+    }
+  }
+
   const written = await prisma.orderPosting.upsert({
     where: { source_sourceId_kind: { source: 'PAYROLL', sourceId, kind: 'PAY' } },
     update: {},
@@ -424,7 +460,7 @@ export async function POST(request: NextRequest) {
     select: { id: true, amountCents: true, postedAt: true, says: true },
   })
 
-  await prisma.automationLog.create({
+  const logged = await prisma.automationLog.create({
     data: {
       companyId,
       action: 'PAYROLL_OFF_CYCLE',
@@ -435,6 +471,8 @@ export async function POST(request: NextRequest) {
         reason: String(body.reason),
         periodStart: verdict.postedAt!.toISOString(),
         payOn: payOn.toISOString(),
+        postingId: written.id,
+        ...(isBonus ? { note: String(body.note ?? '').trim() } : {}),
         // The days this back pay settles and by how much, exact — what
         // the paid book reads so the next change is measured from here
         // (lib/payroll-paid).
@@ -453,8 +491,25 @@ export async function POST(request: NextRequest) {
     },
   })
 
+  // Recording a bonus is its release, so its stub is written now, once,
+  // keyed on this log row (docs/decisions/191: a stub per release).
+  let stub: { written: number; says: string } | null = null
+  if (isBonus && buy) {
+    stub = await releaseOneTimeStub({
+      companyId,
+      releaseId: logged.id,
+      personId,
+      buyContractId: buy.id,
+      currency: buy.payCurrency ?? sell.billCurrency,
+      amountCents,
+      paidOn: payOn.toISOString().slice(0, 10),
+      label: OFF_CYCLE_LABEL.BONUS,
+      note: String(body.note ?? '').trim(),
+    })
+  }
+
   return NextResponse.json(
-    { data: { posting: written, note: verdict.says } },
+    { data: { posting: written, note: stub ? `${verdict.says} ${stub.says}` : verdict.says, ...(stub ? { stub } : {}) } },
     { status: 201 }
   )
 }

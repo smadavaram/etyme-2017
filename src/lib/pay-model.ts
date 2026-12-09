@@ -405,6 +405,7 @@ export type OffCycleReason =
   | 'FINAL_SETTLEMENT'
   | 'ADVANCE'
   | 'COURT_ORDER'
+  | 'BONUS'
 
 export const OFF_CYCLE_LABEL: Record<OffCycleReason, string> = {
   MISSED_FROM_RUN: 'Left out of the run',
@@ -413,6 +414,7 @@ export const OFF_CYCLE_LABEL: Record<OffCycleReason, string> = {
   FINAL_SETTLEMENT: 'Final settlement on leaving',
   ADVANCE: 'An advance against a future run',
   COURT_ORDER: 'Required by a court or an authority',
+  BONUS: 'A one-off bonus',
 }
 
 export interface OffCyclePayment {
@@ -465,6 +467,15 @@ export function checkOffCycle(p: OffCyclePayment): OffCycleVerdict {
     )
   }
 
+  // A bonus is pay nobody earned by the hour, so the reason is the whole
+  // record of why it was paid: a sentence, never a word.
+  if (reason === 'BONUS' && !isASentence(p.note)) {
+    problems.push(
+      'A bonus needs its reason in a sentence, such as "For closing the year-end audit early." ' +
+        'Pay that is not for hours is the payment an auditor asks about first.'
+    )
+  }
+
   return {
     ok: problems.length === 0,
     problems,
@@ -476,6 +487,12 @@ export function checkOffCycle(p: OffCyclePayment): OffCycleVerdict {
           `${OFF_CYCLE_LABEL[reason!].toLowerCase()}.`
         : problems[0],
   }
+}
+
+/** At least three words and ten letters: a reason, not a label. */
+function isASentence(note: string | null | undefined): boolean {
+  const t = (note ?? '').trim()
+  return t.length >= 10 && t.split(/\s+/).length >= 3
 }
 
 function iso(d: Date): string {

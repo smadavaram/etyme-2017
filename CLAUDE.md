@@ -1703,3 +1703,4 @@ When the owner corrects you, add the lesson here as one line so it is not repeat
   label on hover, status as badges (Sharath, 2026-12-08; enforces 159).
 - Settle implementation and product-scope choices from the record, record them and
   say what you chose; escalate only real money, signing, people or outside-send acts (Sharath, 2026-12-08).
+- A screen is done only with a unit test for every field on it (Sharath, 2026-12-09).

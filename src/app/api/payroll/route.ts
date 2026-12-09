@@ -27,6 +27,8 @@ import { companyPayPeriods } from '@/lib/money/company-pay-periods'
 import { periodFor as storedPeriodFor } from '@/lib/money/stored-pay-periods'
 import { storedPeriods, recordPayFile, writePayPeriods } from '@/lib/money/stored-pay-periods-db'
 import { reportError } from '@/lib/alerts'
+import { oneTimePayFileLines } from '@/lib/money/one-time-pay'
+import { oneTimePaidIn } from '@/lib/money/one-time-pay-db'
 import {
   periodsAround, periodHolding, isWeekShape, periodLabel, periodWords, periodShownSays, calendarMonthSays,
   calendarMonthWaitsSays, firstDayStep, FIRST_DAY_HREF,
@@ -1124,7 +1126,10 @@ export async function GET(request: NextRequest) {
         { status: 409 }
       )
     }
-    const csv = payFileCsv(items, shownPeriod)
+    // Bonuses paid off cycle inside the period ride on its file under
+    // "Paid already", so the provider sees them and never pays them twice.
+    const bonusLines = shownPeriod ? oneTimePayFileLines(await oneTimePaidIn(companyId, shownPeriod), shownPeriod) : []
+    const csv = payFileCsv(items, shownPeriod) + bonusLines.map((l) => `${l}\n`).join('')
     // The file handed to the provider is fingerprinted on its written
     // period. The file is the draft: no stub is written here; stubs are
     // written when the pay is released (docs/decisions/191). Only a
