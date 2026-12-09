@@ -30,3 +30,17 @@ Dec 20 (Tapin's first cycle): 1, 2, 3, 4, 6, 7, 8, 11 and the settings
 they need, the payroll register import with net + withholdings = gross,
 and the salary run and vendor payment wizards (T7). After Dec 20: 5, 9,
 10, 12 and the expense type list (with the accountant pack, A7).
+
+## Amendment: expenses follow the three standard ERP models (lead, 2026-12-09)
+
+From a reference expense-posting flow Sharath shared:
+1. Paid back as a payee: approval posts Dr Expense (+ recoverable tax) / Cr Worker payable (2430);
+   the payment run posts Dr 2430 / Cr 1210 Bank clearing; the bank statement posts Dr 1210 / Cr Cash.
+   A W-2 worker's payable may instead clear in the salary run (row 9 default).
+2. Paid by an outside expense-pay service: Dr Expense / Cr Expense-pay clearing; the service's
+   settlement file posts Dr clearing / Cr Cash. A company setting, after Dec 20.
+3. Month end: incurred but not yet approved expenses may be accrued (Dr Expense / Cr Accrued
+   expenses) and reversed on the first day of the next period (row 12, off by default).
+   Approved but unpaid is never accrued again: it is already in 2430.
+Every posting sends its status (posted or error) back to the expense record. A recoverable tax
+line is kept apart from the expense. Company cards: after Dec 20, cleared against the card statement.
