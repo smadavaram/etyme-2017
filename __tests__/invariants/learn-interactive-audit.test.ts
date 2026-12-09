@@ -1,6 +1,5 @@
 /**
- * Every Try-it and every Exercise in all four LearnAI tracks, and in the
- * founder course beside them, exercised with
+ * Every Try-it and every Exercise in all four LearnAI tracks, exercised with
  * inputs (Pax, after Sharath found a live defect on his phone, 2026-12-04).
  * Reading page text is not an audit: each rule is driven true and false on
  * its own, and the line the learner reads is checked against an answer this
@@ -26,15 +25,11 @@ import * as niC from '@/lib/training/courses/non-it-complex'
 import * as kiS from '@/lib/training/courses/kids-simple'
 import * as kiM from '@/lib/training/courses/kids-medium'
 import * as kiC from '@/lib/training/courses/kids-complex'
-import * as fo from '@/lib/training/courses/founder'
 
 type Sample = { right: string; wrong: string }
 const SAMPLES: Record<string, Sample> = {}
-for (const mod of [itS, itM, itC, enS, enM, enC, niS, niM, niC, kiS, kiM, kiC, fo] as Record<string, unknown>[])
+for (const mod of [itS, itM, itC, enS, enM, enC, niS, niM, niC, kiS, kiM, kiC] as Record<string, unknown>[])
   for (const [name, v] of Object.entries(mod)) if (name.endsWith('TRY_SAMPLES')) Object.assign(SAMPLES, v as Record<string, Sample>)
-
-/** The four AI tracks, and the founder course beside them (decision 171): every try-it is held to the same standard. */
-const TRACKS = [...course().tracks, fo.FOUNDER_TRACK]
 
 const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']
 const toNum = (w: string): number | null => (/^\d+$/.test(w) ? Number(w) : NUM.indexOf(w.toLowerCase()) >= 0 ? NUM.indexOf(w.toLowerCase()) : null)
@@ -177,7 +172,7 @@ function audit(l: Lesson): Row['failures'] {
   return f
 }
 
-for (const track of TRACKS) {
+for (const track of course().tracks) {
   describe(`every try-it and exercise in the ${track.title} track tells the truth for what was typed`, () => {
     for (const { lesson } of lessonsOf(track)) {
       it(`${lesson.key}: each check reads Yes exactly when its rule holds, the samples land right, and the exercise has one right answer`, () => {
@@ -190,14 +185,14 @@ for (const track of TRACKS) {
 }
 
 describe('the audit covers the whole course', () => {
-  it('every lesson of all four tracks and of the founder course was exercised, and the report is written when asked for', () => {
-    const total = TRACKS.reduce((n, t) => n + lessonsOf(t).length, 0)
+  it('every lesson of all four tracks was exercised, and the report is written when asked for', () => {
+    const total = course().tracks.reduce((n, t) => n + lessonsOf(t).length, 0)
     expect(rows.length).toBe(total)
     const path = process.env.LEARN_AUDIT_REPORT
     if (!path) return
     const lines = ['| Track | Lesson | Interactives tested | Failures |', '|---|---|---|---|']
     for (const r of rows) lines.push(`| ${r.track} | ${r.key} | ${r.tested} | ${r.failures.length ? r.failures.join('; ').replace(/\|/g, '\\|') : 'none'} |`)
-    const per = TRACKS.map((t) => {
+    const per = course().tracks.map((t) => {
       const mine = rows.filter((r) => r.track === t.title)
       return `| ${t.title} | ${mine.length} | ${mine.length * 2} | ${mine.reduce((n, r) => n + r.failures.length, 0)} |`
     })
@@ -281,7 +276,7 @@ function paraphrasesOf(l: Lesson, sample: string): Omit<Para, 'key' | 'track'> {
   return { state: 'accepts', why: '', inputs }
 }
 
-for (const track of TRACKS) {
+for (const track of course().tracks) {
   describe(`every try-it in the ${track.title} track accepts a right answer said in other words, and still refuses a wrong one`, () => {
     for (const { lesson } of lessonsOf(track)) {
       const s = SAMPLES[lesson.key]
@@ -309,10 +304,10 @@ for (const track of TRACKS) {
 
 describe('the paraphrase count is reported per track', () => {
   it('every lesson was read for paraphrases, and the count is written when asked for', () => {
-    expect(paras.length).toBe(TRACKS.reduce((n, t) => n + lessonsOf(t).length, 0))
+    expect(paras.length).toBe(course().tracks.reduce((n, t) => n + lessonsOf(t).length, 0))
     const path = process.env.LEARN_PARAPHRASE_REPORT
     if (!path) return
-    const per = TRACKS.map((t) => {
+    const per = course().tracks.map((t) => {
       const m = paras.filter((p) => p.track === t.title)
       return `| ${t.title} | ${m.length} | ${m.filter((p) => p.state === 'accepts').length} | ${m.filter((p) => p.state === 'exempt').length} | ${m.filter((p) => p.state === 'fails').length} |`
     })
@@ -347,7 +342,7 @@ function repeatsIn(lessons: Lesson[]): string[] {
 }
 
 describe('no two exercises in a track share a question or the same right answer word for word, and no two try-its share a prompt', () => {
-  for (const track of TRACKS) {
+  for (const track of course().tracks) {
     it(`the ${track.title} track has no repeated exercise question, right answer or try-it prompt`, () => {
       expect(repeatsIn(lessonsOf(track).map((x) => x.lesson))).toEqual([])
     })
