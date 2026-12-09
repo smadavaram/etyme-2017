@@ -112,6 +112,11 @@ Six defects were confirmed with a failing test and fixed.
   the month's pay file after a late week, and the pay day a month's file
   names). Both pass again with no assertion changed.
 
+Three more protecting tests were red after the build and pass again with
+no assertion changed: the demo rebuild's list of loose columns now names
+`PayStub.releaseId`; the dry-run world no longer deletes pay stubs by
+name; and the run's log write keeps the shape its dry-run guard reads.
+
 Open, for the lead to rule:
 
 - A switch of pay schedule: the first period under the new schedule that
