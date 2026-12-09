@@ -92,6 +92,10 @@ export async function buildTapinShapedWorld(schedule: DryRunSchedule = { payPeri
     await prisma.payPeriod.deleteMany({ where: { companyId: { in: ids } } })
     await prisma.sellContract.deleteMany({ where: { companyId: { in: ids } } })
     await prisma.buyContract.deleteMany({ where: { companyId: { in: ids } } })
+    // Accepted weeks are booked to each firm's journal (record 196); the
+    // entries go before the chart their lines name.
+    await prisma.journalLine.deleteMany({ where: { OR: [{ entry: { companyId: { in: ids } } }, { account: { companyId: { in: ids } } }] } })
+    await prisma.journalEntry.deleteMany({ where: { companyId: { in: ids } } })
     await prisma.company.deleteMany({ where: { id: { in: ids } } })
   }
   const firm = await prisma.company.create({

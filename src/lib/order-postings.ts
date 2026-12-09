@@ -32,7 +32,8 @@ import { legsOf, rungView, type PostingLeg } from '@/lib/money/hop-ledger'
 import { priceSheets, type SheetToPrice } from '@/lib/money/placement-earned'
 import { placementPayTermsMany, payTermsKey } from '@/lib/money/placement-pay-terms'
 import { weekOvertimeTerms, overtimeOnSignedWeek } from '@/lib/money/week-overtime-terms'
-import { bookAcceptances, bookReversals } from '@/lib/money/acceptance-journal'
+import { randomUUID } from 'crypto'
+import { bookAcceptances, bookReversals, bookWrittenRows, type PostingLite } from '@/lib/money/acceptance-journal'
 
 /**
  * The order a placement belongs to, opened on first use.
@@ -506,10 +507,18 @@ export async function postAssertions(assertionIds: readonly string[], byId?: str
 
   // Keyed on signature and kind: a row another call wrote a moment ago
   // stands, exactly as the upsert this replaced left it.
-  if (out.rows.length > 0) await prisma.orderPosting.createMany({ data: out.rows, skipDuplicates: true })
-  // Each acceptance into each firm's own journal: delivery on the sales
-  // side, goods receipt on the PO side (record 196).
-  if (out.rows.length > 0) await bookAcceptances(out.found)
+  if (out.rows.length > 0) {
+    // Each row carries its id from here, so the journal books what was
+    // written without reading it back.
+    for (const r of out.rows) r.id ??= randomUUID()
+    const { count } = await prisma.orderPosting.createMany({ data: out.rows, skipDuplicates: true })
+    // Each acceptance into each firm's own journal: delivery on the sales
+    // side, goods receipt on the PO side (record 196). Where another call
+    // wrote some of these a moment ago, the rows on the books are read:
+    // every signature's this call posted, the middle firms' beside it too.
+    if (count === out.rows.length) await bookWrittenRows(out.rows as PostingLite[])
+    else await bookAcceptances([...new Set([...out.found, ...out.rows.map((r) => r.sourceId).filter((x): x is string => !!x)])])
+  }
   return out
 }
 

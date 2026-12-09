@@ -150,6 +150,19 @@ export async function bookAcceptances(assertionIds: readonly string[]): Promise<
   }
 }
 
+/**
+ * Books postings this call has just written, from the rows themselves,
+ * without reading them back. Reported to staff on failure, like the others.
+ */
+export async function bookWrittenRows(rows: readonly PostingLite[]): Promise<number> {
+  try {
+    return await bookPostingRows(rows)
+  } catch (err) {
+    void reportError('Booking accepted weeks to the journal', err, { path: 'lib/money/acceptance-journal' })
+    return 0
+  }
+}
+
 /** Books the reversal postings just written for a withdrawn or corrected acceptance. */
 export async function bookReversals(postingIds: readonly string[]): Promise<number> {
   if (postingIds.length === 0) return 0

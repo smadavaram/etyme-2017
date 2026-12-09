@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeAll } from 'vitest'
+import { describe, it, expect, beforeAll, vi } from 'vitest'
 import { as, req, json, prisma, freshWorld } from './harness'
+import { postAssertions } from '@/lib/order-postings'
 
 import { POST as approve } from '@/app/api/timesheets/[id]/approve/route'
 import { POST as assertHours } from '@/app/api/timesheets/[id]/assert/route'
@@ -178,5 +179,65 @@ describe('each acceptance of a week books delivery and goods receipt in each fir
     expect(journal.every((j) => j.balanced)).toBe(true)
     const owner = await ownerView(cs, from, to)
     expect(owner.find((o) => o.currency === 'USD')!.deliveredNotInvoicedCents).toBe((await grirBalance(cs, to)).find((g) => g.currency === 'USD')!.cents)
+  })
+
+  /**
+   * The firm in the middle whose acceptance nothing posted (a door that
+   * passed it over) is posted alongside the next signature on the week.
+   * Its delivery is booked in its own books, once, whether or not another
+   * call wrote some of the week's rows a moment before.
+   */
+  const taken = new Set<string>()
+  async function middlePassedOver() {
+    // A week of Helena's the client and the firm in the middle have both signed.
+    const week = await prisma.timesheet.findFirstOrThrow({
+      where: {
+        personId: s.helena, id: { notIn: [s.week, ...taken] },
+        AND: [
+          { assertions: { some: { role: 'CLIENT_APPROVAL', state: 'LIVE' } } },
+          { assertions: { some: { role: 'PASS_THROUGH', state: 'LIVE' } } },
+        ],
+      },
+      orderBy: { periodStart: 'desc' },
+      select: { id: true },
+    })
+    taken.add(week.id)
+    const client = await prisma.workAssertion.findFirstOrThrow({ where: { timesheetId: week.id, role: 'CLIENT_APPROVAL', state: 'LIVE' } })
+    const middle = await prisma.workAssertion.findFirstOrThrow({ where: { timesheetId: week.id, role: 'PASS_THROUGH', state: 'LIVE' } })
+    // SETUP: what the door that passed the middle firm over leaves behind.
+    const ids = (await prisma.orderPosting.findMany({ where: { source: 'TIMESHEET', sourceId: middle.id }, select: { id: true } })).map((p) => p.id)
+    await prisma.journalEntry.deleteMany({ where: { sourceId: { in: [...ids, ...ids.map((id) => `gr:${id}`)] } } })
+    await prisma.orderPosting.deleteMany({ where: { id: { in: ids } } })
+    return { client, middle }
+  }
+  async function middleDeliveryEntries(middleId: string) {
+    const pays = await prisma.orderPosting.findMany({ where: { source: 'TIMESHEET', sourceId: middleId, kind: 'PAY', companyId: s['world-computer-systems'] }, select: { id: true } })
+    expect(pays).toHaveLength(1)
+    return prisma.journalEntry.findMany({ where: { source: 'TIMESHEET', sourceId: pays[0].id, companyId: s['world-computer-systems'] }, select: { id: true } })
+  }
+
+  it('a middle firm’s acceptance posted alongside the client’s books its delivery in its own books', async () => {
+    const { client, middle } = await middlePassedOver()
+    const posted = await postAssertions([client.id], null)
+    expect(posted.rows.some((r) => r.sourceId === middle.id && r.kind === 'PAY')).toBe(true)
+    expect(await middleDeliveryEntries(middle.id)).toHaveLength(1)
+  })
+
+  it('where another call wrote some of the week’s rows a moment before, the middle firm’s delivery is still booked, once', async () => {
+    const { client, middle } = await middlePassedOver()
+    const real = prisma.orderPosting.createMany.bind(prisma.orderPosting)
+    const spy = vi.spyOn(prisma.orderPosting, 'createMany').mockImplementationOnce((async (args: { data: Record<string, unknown>[] }) => {
+      // Another call writes one of the rows first, under its own id.
+      const first = args.data.find((r) => r.kind !== 'PAY') ?? args.data[0]
+      await real({ data: [{ ...first, id: undefined }] } as never)
+      return real(args as never)
+    }) as never)
+    try {
+      await postAssertions([client.id], null)
+      expect(spy).toHaveBeenCalledTimes(1)
+    } finally {
+      spy.mockRestore()
+    }
+    expect(await middleDeliveryEntries(middle.id)).toHaveLength(1)
   })
 })

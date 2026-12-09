@@ -292,8 +292,22 @@ await step('13-payment-run-draft', 'AP clerk (client)', async () => {
   await shot('13-payment-runs')
   const date = p.getByLabel('Paying on').first()
   if (!(await date.count())) return { detail: `no Paying on field: ${(await p.locator('.panel').first().innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200)}` }
-  await date.fill(process.env.WALK_RUN_DUE_BY)
-  if (!(await click('button', /^Assemble a draft run$/))) return { detail: 'Assemble a draft run could not be pressed (drawn disabled: nothing proposed to pay)' }
+  // A run pays only receipts due on or before "Paying on" (proposeRun in
+  // lib/ap-delay). The receipt from step 12 falls due later than today, so
+  // the clerk picks a pay day on or after its due date, read off the
+  // screen's own "Looked at and left out" sentence, exactly as a person would.
+  if (process.env.WALK_RUN_DUE_BY) await date.fill(process.env.WALK_RUN_DUE_BY)
+  const assemble = p.getByRole('button', { name: /^Assemble a draft run$/ }).first()
+  await p.waitForTimeout(1500)
+  if (await assemble.isDisabled().catch(() => true)) {
+    const body = await p.locator('body').innerText().catch(() => '')
+    const due = body.match(/falls due (\d{4}-\d{2}-\d{2})/)
+    if (due) { await date.fill(due[1]); await p.waitForTimeout(1500) }
+  }
+  if (!(await click('button', /^Assemble a draft run$/))) {
+    const left = (await p.locator('.panel', { hasText: 'Looked at and left out' }).first().innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300)
+    return { detail: `Assemble a draft run could not be pressed: ${left || 'nothing proposed to pay'}` }
+  }
   const ok = await see(/draft/i)
   return { ok, detail: ok ? '' : 'no draft sentence' }
 })
