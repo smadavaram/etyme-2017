@@ -220,3 +220,4 @@ built, every release check, every walk and every deploy.
 | 203 | The accounting framework: one ledger, company rules on top — 2026-12-09 | 32 | [203-the-accounting-framework-2026-12-09.md](203-the-accounting-framework-2026-12-09.md) |
 | 204 | A setup advisor recommends each company setting — 2026-12-09 | 28 | [204-setup-advisor-recommends-settings-2026-12-09.md](204-setup-advisor-recommends-settings-2026-12-09.md) |
 | 205 | Build all the first release needs; no hypercare backlog — 2026-12-09 | 20 | [205-build-the-whole-first-release-no-hypercare-2026-12-09.md](205-build-the-whole-first-release-no-hypercare-2026-12-09.md) |
+| 206 | One door to send papers to an outside professional — 2026-12-09 | 49 | [206-one-door-to-send-papers-to-an-outside-professional-2026-12-09.md](206-one-door-to-send-papers-to-an-outside-professional-2026-12-09.md) |
