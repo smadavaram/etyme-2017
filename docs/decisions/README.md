@@ -212,3 +212,10 @@ built, every release check, every walk and every deploy.
 | 195 | Documentation ships with the work — 2026-12-08 | 20 | [195-documentation-ships-with-the-work-2026-12-08.md](195-documentation-ships-with-the-work-2026-12-08.md) |
 | 196 | Delivery (COGS) on the sales side, GR/IR on the PO side — 2026-12-09 | 30 | [196-delivery-cogs-and-gr-ir-postings-2026-12-09.md](196-delivery-cogs-and-gr-ir-postings-2026-12-09.md) |
 | 197 | Postings carry their assignment; three views of one ledger — 2026-12-09 | 30 | [197-postings-carry-their-assignment-three-views-2026-12-09.md](197-postings-carry-their-assignment-three-views-2026-12-09.md) |
+| 198 | A week across two months is billed by day — 2026-12-09 | 14 | [198-a-week-across-two-months-2026-12-09.md](198-a-week-across-two-months-2026-12-09.md) |
+| 199 | One accrual ledger; cash basis is a view of it — 2026-12-09 | 15 | [199-accrual-books-cash-view-2026-12-09.md](199-accrual-books-cash-view-2026-12-09.md) |
+| 200 | W-2 wages accrue on the buy side; the sales order only charges the customer — 2026-12-09 | 25 | [200-w2-wages-accrue-on-the-buy-side-2026-12-09.md](200-w2-wages-accrue-on-the-buy-side-2026-12-09.md) |
+| 201 | Unbilled revenue is the timesheet's "inventory"; milestones hold cost as WIP — 2026-12-09 | 17 | [201-unbilled-is-the-inventory-wip-for-milestones-2026-12-09.md](201-unbilled-is-the-inventory-wip-for-milestones-2026-12-09.md) |
+| 202 | Employers own the money side of compliance — 2026-12-09 | 19 | [202-employers-own-the-money-side-of-compliance-2026-12-09.md](202-employers-own-the-money-side-of-compliance-2026-12-09.md) |
+| 203 | The accounting framework: one ledger, company rules on top — 2026-12-09 | 32 | [203-the-accounting-framework-2026-12-09.md](203-the-accounting-framework-2026-12-09.md) |
+| 204 | A setup advisor recommends each company setting — 2026-12-09 | 28 | [204-setup-advisor-recommends-settings-2026-12-09.md](204-setup-advisor-recommends-settings-2026-12-09.md) |
