@@ -25,18 +25,17 @@ function Lanes({ goods, money }: { goods: string; money: string }) {
 
 export function StartHere({ view, projects, timeline }: { view: StartHereView; projects: { level: string; title: string }[]; timeline: TimelineEra[] }) {
   const { suppliers, lanes, shop, customers, job } = view
-  const w = view.labels ?? { title: 'Meet Maple Mart', caption: 'How Maple Mart runs', goods: 'goods', endLesson: 6, road: 'Three levels, three projects', supplyIcon: 'truck' as const }
   return (
     <section className="learn-here" data-start-here="" aria-labelledby="start-here">
       <p className="learn-here-eyebrow">Start here</p>
-      <h2 id="start-here" className="learn-here-title">{w.title}</h2>
+      <h2 id="start-here" className="learn-here-title">Meet Maple Mart</h2>
       <p className="learn-here-lead">{view.lead}</p>
 
       <figure className="learn-here-pic" data-shop-picture="">
-        <figcaption>{w.caption}</figcaption>
+        <figcaption>How Maple Mart runs</figcaption>
         <div className="learn-here-run">
           <div className="learn-here-node">
-            <h3>{ICON[w.supplyIcon]}{suppliers.title}</h3>
+            <h3>{ICON.truck}{suppliers.title}</h3>
             <ul>{suppliers.items.map((s) => <li key={s}>{s}</li>)}</ul>
           </div>
           <Lanes goods={lanes.goodsIn} money={lanes.moneyOut} />
@@ -57,7 +56,7 @@ export function StartHere({ view, projects, timeline }: { view: StartHereView; p
             <ul>{customers.items.map((s) => <li key={s}>{s}</li>)}</ul>
           </div>
         </div>
-        <p className="learn-here-key" aria-hidden="true"><span className="is-goods"><Goods />{w.goods}</span><span className="is-money"><Money />money</span></p>
+        <p className="learn-here-key" aria-hidden="true"><span className="is-goods"><Goods />goods</span><span className="is-money"><Money />money</span></p>
         <p className="sr-only">{`${suppliers.items.join(' and ')}: ${lanes.goodsIn}; ${lanes.moneyOut}. ${customers.title}: ${lanes.goodsOut}; ${lanes.moneyIn}.`}</p>
       </figure>
 
@@ -68,7 +67,7 @@ export function StartHere({ view, projects, timeline }: { view: StartHereView; p
         </ol>
         <div className="learn-here-who">
           <p className="is-now"><b>Lesson 1</b>{job.now}</p>
-          <p className="is-end"><b>{`Lesson ${w.endLesson}`}</b>{job.end}</p>
+          <p className="is-end"><b>Lesson 6</b>{job.end}</p>
         </div>
       </figure>
 
@@ -82,7 +81,7 @@ export function StartHere({ view, projects, timeline }: { view: StartHereView; p
                 {e.items.map((i) => (
                   <li key={i.year} className={i.here ? 'is-here' : undefined} data-word={i.word}>
                     <b className="tabular-nums">{i.year}</b>
-                    <span>{i.says}{i.word && !view.labels && <em className="learn-here-word">{i.word === 'chatbot' ? 'Lesson 1 word' : 'Lesson 6 word'}</em>}</span>
+                    <span>{i.says}{i.word && <em className="learn-here-word">{i.word === 'chatbot' ? 'Lesson 1 word' : 'Lesson 6 word'}</em>}</span>
                   </li>
                 ))}
               </ul>
@@ -91,7 +90,7 @@ export function StartHere({ view, projects, timeline }: { view: StartHereView; p
         </ol>
       </figure>
 
-      <h3 className="learn-here-h3">{w.road}</h3>
+      <h3 className="learn-here-h3">Three levels, three projects</h3>
       <ol className="learn-here-road">
         {projects.map((p, n) => <li key={p.level} className={n === 0 ? 'is-here' : undefined}><b>{n === 0 ? `${p.level}: you start here` : p.level}</b>{p.title}</li>)}
       </ol>

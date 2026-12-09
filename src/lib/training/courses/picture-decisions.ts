@@ -16,9 +16,6 @@
  *   none:   the example already shows the point; the line says why.
  * Each track was judged lesson by lesson against its own example, so the same
  * topic can differ between tracks.
- * The founder course (decision 171) is judged by the same rule (Sharath,
- * 2026-12-08: "finish the second course ... just like the previous one"):
- * two of its 22 lessons are drawn, and the other 20 say why they need none.
  */
 export type PictureTest = 1 | 2 | 3 | 4
 
@@ -261,27 +258,4 @@ export const PICTURES: Record<string, PictureDecision> = {
   'kids-3-9-5': { decision: 'none', why: 'The example already shows the three notes sorted and the code rule refusing the new hours.' },
   'kids-3-9-6': { decision: 'none', why: 'The example already lists the gift wrap agent\'s day and the two missing parts.' },
   'kids-3-9-7': { decision: 'drawn', tests: [1], why: 'Already drawn: the four steps after a mistake: see it, find it, fix it, keep it fixed.' },
-  // founder (decision 171), judged 2026-12-08
-  'founder-1-1-1': { decision: 'none', why: 'One idea, a strength; Dana’s three-line list already shows work someone paid for.' },
-  'founder-1-1-2': { decision: 'none', why: 'One idea, a niche; the example already shows eight lines cut to three lanes.' },
-  'founder-1-1-3': { decision: 'none', why: 'One idea, the positioning line; the vague line and Dana’s line side by side already show it.' },
-  'founder-1-2-1': { decision: 'none', why: 'One idea, a signal; the wish and the signal side by side already show the difference.' },
-  'founder-1-2-2': { decision: 'none', why: 'The example’s short table already shows the three counts from the record and the verdict they give.' },
-  'founder-1-2-3': { decision: 'none', why: 'One idea, a call for listening; the example already shows one question and its answer, written exactly.' },
-  'founder-2-3-1': { decision: 'none', why: 'A sum, not a flow; the example already divides the base salary by 12 months.' },
-  'founder-2-3-2': { decision: 'none', why: 'A sum, not a flow; the example already adds 25% and 35% to the freedom number.' },
-  'founder-2-3-3': { decision: 'drawn', tests: [3], why: 'A choice by a rule: the bridge fits the runway, or it is longer; the example shows only one.' },
-  'founder-2-3-4': { decision: 'drawn', tests: [3], why: 'Employed or owner picks the sum; the example shows only the owner branch.' },
-  'founder-2-3-5': { decision: 'none', why: 'The example already draws both ladders with arrows: freedom number to profit, staffing to products.' },
-  'founder-2-4-1': { decision: 'none', why: 'The example’s three rows already pair each kind of buy signal with its next step.' },
-  'founder-2-4-2': { decision: 'none', why: 'The example already shows the agent off, then logging a job request once Dana buys credits.' },
-  'founder-2-5-1': { decision: 'none', why: 'A sum, not a flow; the example already takes the pay rate from the bill rate.' },
-  'founder-2-5-2': { decision: 'none', why: 'The example’s table already lists the three cost lines and both flow charges side by side.' },
-  'founder-2-5-3': { decision: 'none', why: 'A sum, not a flow; the example already divides the freedom number by the margin.' },
-  'founder-3-6-1': { decision: 'none', why: 'A list, not a flow; the example is the section 6 checklist, one cover per line.' },
-  'founder-3-6-2': { decision: 'none', why: 'The example’s three lines already show the order: the client asks, Dana uploads, her person starts.' },
-  'founder-3-7-1': { decision: 'none', why: 'One idea, solo as the default; the example’s two lines already show it.' },
-  'founder-3-7-2': { decision: 'none', why: 'The example’s two lines already show the multiply test: one partner splits, one adds a lane.' },
-  'founder-3-8-1': { decision: 'none', why: 'The example’s table already maps each workbook answer to its place on the portal, with arrows.' },
-  'founder-3-8-2': { decision: 'none', why: 'The example is the founder checklist itself: five steps in order, two already ticked.' },
 }

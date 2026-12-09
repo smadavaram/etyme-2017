@@ -1,4 +1,4 @@
-import type { AiTrackKey, TrackKey } from './types'
+import type { AiTrackKey } from './types'
 
 /**
  * Pure. "Start here", the page that opens lesson 1 of every track (Sharath,
@@ -22,8 +22,6 @@ export interface StartHere {
   shop: { title: string; bits: ShopBit[] }
   customers: { title: string; items: string[] }
   job: { title: string; jobFrom: string; steps: string[]; yesStep: number | null; now: string; end: string }
-  /** The words around the picture. Absent on the four AI tracks, which read Maple Mart's. */
-  labels?: { title: string; caption: string; goods: string; endLesson: number; road: string; supplyIcon: 'truck' | 'person' }
 }
 
 export const START_HERE: Record<AiTrackKey, StartHere> = {
@@ -128,43 +126,6 @@ export const START_HERE: Record<AiTrackKey, StartHere> = {
     },
   },
 }
-
-/**
- * The founder course's own Start here (Sharath, 2026-12-08: "finish the second
- * course ... just like the previous one"). Dana's agency in place of Maple
- * Mart: the people doing the work on one side, the clients on the other, hours
- * one way and money the other. Every name here is already in the founder
- * lessons, and the job is lesson 22's checklist, word for word.
- */
-export const FOUNDER_START_HERE: StartHere = {
-  lead: 'Every lesson follows Dana, a recruiter for nine years, as she starts her own agency. Here is how an agency runs, and what you set up tonight.',
-  suppliers: { title: 'The people doing the work', items: ['Data engineers, placed full time', 'Cloud people'] },
-  lanes: { goodsIn: 'hours of work', moneyOut: 'Dana pays the pay rate', goodsOut: 'people for each job request', moneyIn: 'the client pays the bill rate' },
-  shop: {
-    title: 'Dana’s agency',
-    bits: [
-      { name: 'Dana', note: 'a recruiter for nine years' },
-      { name: 'Her list', note: 'the work buyers paid her for', lesson1: true },
-      { name: 'The workbook', note: 'her own answers, section by section', paper: true },
-      { name: 'Dana’s agent', note: 'on watch for buy signals' },
-      { name: 'The certificate of insurance', note: 'ready before day one', paper: true },
-      { name: 'The portal', note: 'set up tonight, from the workbook' },
-    ],
-  },
-  customers: { title: 'Clients', items: ['Banks, her niche', 'Hiring managers, who send job requests'] },
-  job: {
-    title: 'Your first five steps, start to finish',
-    jobFrom: 'founder-3-8-2',
-    steps: ['Workbook done', 'Portal set up', 'Insurance certificates uploaded', 'First client invited', 'First job request on the record'],
-    yesStep: null,
-    now: 'In lesson 1, Dana lists the work buyers have paid her for.',
-    end: 'In lesson 22, the workbook is done and the portal is set up, tonight. Nothing is published until you say yes.',
-  },
-  labels: { title: 'Meet Dana’s agency', caption: 'How an agency runs', goods: 'work', endLesson: 22, road: 'Three parts, three projects', supplyIcon: 'person' },
-}
-
-/** The Start here a track opens on: its own, or the founder course's. */
-export const startHereOf = (key: TrackKey): StartHere => (key === 'founder' ? FOUNDER_START_HERE : START_HERE[key])
 
 /**
  * How we got here, and what may come (Sharath, 2026-12-07: "this timeline of
