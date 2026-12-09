@@ -77,3 +77,13 @@ a payment hold carries its reason, a line is never paid twice.
 The default for every company is model 1 for expenses: the worker pays out of pocket and is
 paid back after approval (W-2 in the next salary run; others by the payment run). The other
 models are offered settings, off until a company picks one.
+
+## Setting: when a billable expense is paid back (Sharath, 2026-12-09: "Or when clients pay")
+
+A company setting, per kind of worker (W-2, 1099, C2C, supplier):
+- on approval (default), or
+- when the client pays the bill that carries the expense.
+"When the client pays" applies only to an expense billed to a client; one that is not billable
+is paid back on approval. A partly paid bill pays back nothing until the line is paid. Under
+decision 202 Etyme never blocks this choice; the worker's own page shows the reason it waits
+("Waiting for Acme to pay bill 1042") and how long it has waited.
