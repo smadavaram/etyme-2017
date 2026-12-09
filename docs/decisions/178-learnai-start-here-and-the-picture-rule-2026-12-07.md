@@ -108,6 +108,15 @@ line for this record and the lesson above are folded into one line there:
 "Start here, pictures by rule; a fixed bar yields to typing (Sharath → 178)."
 The full text is this record.
 
+## Course 2 on hold, Dec 9
+
+Sharath: "I guess we messed it up - we mixed course 1 and 2. We wanted an
+independent course. Let's hold for now." On Dec 8 the founder course (171) was
+given Maple Mart's opening frame, the AI timeline and LearnAI's checks, against
+the line above that it opens without Maple Mart. All of it is off this branch.
+It is kept whole on `claude/founder-course-parked`, on hold, never merged into
+course 1. Course 1's files are byte-for-byte as they were before.
+
 ## Checks
 
 `learn-start-here.test.ts`, `learn-picture-decisions.test.ts`. Picture pair:

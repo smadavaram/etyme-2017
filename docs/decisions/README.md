@@ -193,7 +193,7 @@ built, every release check, every walk and every deploy.
 | 175 | Pricing, the adopted spec, and Sharath's three rulings — 2026-12-07 | 2231 | [175-pricing-adopted-spec-2026-12-07.md](175-pricing-adopted-spec-2026-12-07.md) |
 | 176 | Partner profit share, and implementation kept separate — 2026-12-07 | 248 | [176-partner-profit-share-and-implementation-2026-12-07.md](176-partner-profit-share-and-implementation-2026-12-07.md) |
 | 177 | The billing module and Etyme's own books — 2026-12-07 | 544 | [177-billing-module-and-etymes-books-2026-12-07.md](177-billing-module-and-etymes-books-2026-12-07.md) |
-| 178 | LearnAI: Start here, and when a lesson gets a picture — 2026-12-07 | 1208 | [178-learnai-start-here-and-the-picture-rule-2026-12-07.md](178-learnai-start-here-and-the-picture-rule-2026-12-07.md) |
+| 178 | LearnAI: Start here, and when a lesson gets a picture — 2026-12-07 | 1067 | [178-learnai-start-here-and-the-picture-rule-2026-12-07.md](178-learnai-start-here-and-the-picture-rule-2026-12-07.md) |
 | 179 | The tenant door, rebuilt in three layers — 2026-12-07 | 330 | [179-the-tenant-door-rebuilt-in-three-layers-2026-12-07.md](179-the-tenant-door-rebuilt-in-three-layers-2026-12-07.md) |
 | 180 | LearnAI flow rulings, and the flow lead as a proposing reviewer — 2026-12-07 | 324 | [180-learnai-flow-rulings-and-the-flow-reviewer-2026-12-07.md](180-learnai-flow-rulings-and-the-flow-reviewer-2026-12-07.md) |
 | 181 | The Trainings module: design and rulings — 2026-12-07 | 1666 | [181-trainings-module-design-draft-2026-12-07.md](181-trainings-module-design-draft-2026-12-07.md) |
