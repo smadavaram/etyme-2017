@@ -167,7 +167,13 @@ await step('05-contract-so-po', 'Owner, then contract manager (supplier)', async
 await step('06-worker-files-week', 'Worker', async () => {
   if (!(await as('WORKER'))) return { detail: 'sign-in failed' }
   await go('/dashboard/timesheets')
-  if (!(await click('button', /^\+ New$/, 30000))) return { detail: 'no + New button to file a week' }
+  if (!(await click('button', /^\+ New$/, 30000))) {
+    // The page draws + New only when the route's filing.may is true; say what the route said instead.
+    const body = await p.request.get(`${w.a.base}/api/timesheets`).then(async (r) => ({ status: r.status(), json: await r.json().catch(() => null) })).catch(() => null)
+    const filing = body?.json?.data?.filing
+    const says = filing ? (filing.may ? 'the route says she may file; the page did not draw the button' : filing.says ?? 'the route gave no reason') : `the route answered ${body?.status ?? 'nothing'}: ${body?.json?.error?.message ?? ''}`
+    return { detail: `no + New button to file a week. Filing says: ${says}` }
+  }
   const sel = p.locator('select').filter({ has: p.locator('option', { hasText: 'Choose a placement' }) }).first()
   await sel.waitFor({ timeout: 15000 }).catch(() => {})
   const labels = await sel.locator('option:not([value=""])').allInnerTexts().catch(() => [])
