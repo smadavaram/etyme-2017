@@ -89,7 +89,9 @@ export const chasePropose: SkillChecker<PrismaClient> = async (companyId, _key, 
     }
     if (t.kind === TIMESHEET_CHASE_KIND) {
       // A timesheet chase: re-read the due week as it stood when the task was written. It fell due that day or within the look-back, was this firm's own worker's and was not yet filed.
-      const day = new Date(Date.UTC(t.createdAt.getUTCFullYear(), t.createdAt.getUTCMonth(), t.createdAt.getUTCDate()))
+      // The day is the run's own as-of day (the card's openedOn), never the real clock: an agent run for a past day looks back from that day.
+      const asOf = t.decision?.openedOn ?? t.createdAt
+      const day = new Date(Date.UTC(asOf.getUTCFullYear(), asOf.getUTCMonth(), asOf.getUTCDate()))
       if (!week || week.kind !== 'TIMESHEET_SUBMIT' || !week.sellContract || week.sellContract.companyId !== companyId) mine.push('the week it is about is not one of this firm’s placements')
       else if (week.sellContract.state !== 'IN_PROGRESS') mine.push('the placement it is about was not in progress')
       else if (week.dueOn.getTime() >= day.getTime() + 86_400_000) mine.push('the week had not fallen due when it was written')

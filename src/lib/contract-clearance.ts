@@ -1084,7 +1084,11 @@ function forActivation(
       })
       .filter((x): x is string => x !== null)
     const says = [cover.says.replace(/Nobody can be submitted through/g, 'Nobody can start through'), ...lapsedOn].join(' ')
-    const fix = `Ask ${supplierName} for the renewed certificate. Once it is on file, the start goes ahead.`
+    // Only an expired certificate is renewed. Cover that has not begun is
+    // already renewed; the ask is the broker's start date (cover-gap.ts).
+    const fix = lapsed.some((b) => b.standing === 'EXPIRED')
+      ? `Ask ${supplierName} for the renewed certificate. Once it is on file, the start goes ahead.`
+      : `Renewing is not the ask — the renewal is already here. Ask ${supplierName}'s broker to bring the start forward, or nobody starts before the cover does.`
     return { ...cover, says, fix }
   }
   return {
