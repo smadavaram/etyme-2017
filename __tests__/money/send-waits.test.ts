@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { sendWaitsSays } from '@/lib/money/send-waits'
 
-const raised = { status: 'ISSUED', direction: 'RECEIVABLE', lineCount: 2, matched: true, mayOffer: true }
+const raised = { status: 'ISSUED', direction: 'RECEIVABLE', lineCount: 2, matched: true as boolean | null, permissions: ['invoices.issue'] as string[] | null }
 
 describe('why a raised bill offers no Send button', () => {
   it('a raised bill that matches, read by a seat that sends bills, needs no sentence because Send is there', () => {
@@ -23,7 +23,15 @@ describe('why a raised bill offers no Send button', () => {
   })
 
   it('a seat that does not send bills is told that a seat that sends bills sends it', () => {
-    expect(sendWaitsSays({ ...raised, mayOffer: false })).toContain('A seat that sends bills sends it')
+    expect(sendWaitsSays({ ...raised, permissions: ['invoices.read'] })).toContain('A seat that sends bills sends it')
+  })
+
+  it('a seat reading another company\u2019s book is not offered Send and is told so', () => {
+    expect(sendWaitsSays({ ...raised, readingInASeat: true })).toContain('A seat that sends bills sends it')
+  })
+
+  it('nothing is said while the seat\u2019s permissions are still being read', () => {
+    expect(sendWaitsSays({ ...raised, lineCount: 0, permissions: null })).toBeNull()
   })
 
   it('a bill already sent needs no sentence about Send', () => {

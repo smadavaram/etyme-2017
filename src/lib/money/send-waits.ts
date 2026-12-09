@@ -1,4 +1,4 @@
-import { offersSend } from '@/lib/money/bill-sent-view'
+import { offersSend, offersSubmit } from '@/lib/money/bill-sent-view'
 
 /**
  * Why a bill raised and not sent offers no Send button, in a sentence.
@@ -16,9 +16,12 @@ export function sendWaitsSays(b: {
   lineCount: number
   /** The three-way check's verdict; null while it has not been read. */
   matched: boolean | null
-  /** Whether this seat is one that sends bills (offersSubmit). */
-  mayOffer: boolean
+  /** The reading seat's permissions; null while they are being read (nothing is said then). */
+  permissions: readonly string[] | null
+  /** True where the seat reads another company's book. */
+  readingInASeat?: boolean
 }): string | null {
+  if (b.permissions == null) return null
   if (b.direction !== 'RECEIVABLE' || !offersSend(b.status)) return null
   if (b.lineCount === 0) {
     return 'Send is not offered: this bill has no lines, so there is nothing to send. Void it, then bill its approved weeks again.'
@@ -26,7 +29,7 @@ export function sendWaitsSays(b: {
   if (b.matched === false) {
     return 'Send is not offered: the bill does not match its signed timesheets yet. Each check below says what to correct.'
   }
-  if (!b.mayOffer) {
+  if (!offersSubmit({ status: b.status, direction: b.direction, permissions: b.permissions, readingInASeat: b.readingInASeat })) {
     return 'Send is not offered to your role. A seat that sends bills sends it.'
   }
   return null

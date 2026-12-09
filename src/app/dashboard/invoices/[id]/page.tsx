@@ -417,12 +417,13 @@ export default function InvoiceDetail() {
       })
     : []
   // Why Send is not on the page, in words, where it is not (walk D3).
-  const sendWaits = session.loading ? null : sendWaitsSays({
+  const sendWaits = sendWaitsSays({
     status: inv.status,
     direction: inv.direction,
     lineCount: data.lines.length,
     matched: m ? Boolean(m.matched) : null,
-    mayOffer: offersSubmit({ status: inv.status, direction: inv.direction, readingInASeat, permissions: session.permissions }),
+    permissions: session.loading ? null : session.permissions,
+    readingInASeat,
   })
 
   return (
