@@ -12,9 +12,9 @@ Read from the local database after the walk. Step results are in steps.json besi
 | 06-worker-files-week | Worker | done on screen | 40.0 h, week of 2026-11-29 |
 | 07-client-approves | Hiring manager (client) | done on screen |  |
 | 08-supplier-accepts | AP & Payroll (supplier) | done on screen |  |
-| 09-bill-drawn | Accounts receivable (supplier) | done on screen | cmxg6nib5008gdbpgca3gu3jw |
+| 09-bill-drawn | Accounts receivable (supplier) | done on screen | cmxg9nv0e008ghmmddaudy5uw |
 | 10-bill-sent | Accounts receivable (supplier) | done on screen |  |
-| 11-invoice-receipt | AP clerk (client) | done on screen | IN_14X0M9_001 arrived: IN_14X0M9_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted |
+| 11-invoice-receipt | AP clerk (client) | done on screen | IN_ZSSSMK_001 arrived: IN_ZSSSMK_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted |
 | 12-three-way-check | AP clerk (client) | done on screen | matches · 40 h signed, 40 h billed Ask Tecwyn Inc. |
 | 13-payment-run-draft | AP clerk (client) | DEFECT | Assemble a draft run could not be pressed: nothing proposed to pay |
 | 14-payment-run-approved | Second person (client) | not reached | stopped at 13-payment-run-draft |
@@ -31,8 +31,8 @@ Read from the local database after the walk. Step results are in steps.json besi
 | Hours billed = accepted week | 40 | 40 | ties |
 | Line amount = hours × rate | $4400.00 | $4400.00 | ties |
 | Bill total = sum of lines | $4400.00 | $4400.00 | ties |
-| Three-way: line to contract | cmxg6ltcn001wdbpgii32isit | cmxg6ltcn001wdbpgii32isit | ties |
-| Three-way: line to the approved and accepted week | cmxg6mp0p006ldbpgpu062pec | cmxg6mp0p006ldbpgpu062pec | ties |
+| Three-way: line to contract | cmxg9m6wc001whmmdy2q2scjp | cmxg9m6wc001whmmdy2q2scjp | ties |
+| Three-way: line to the approved and accepted week | cmxg9n28n006lhmmd918c89t0 | cmxg9n28n006lhmmd918c89t0 | ties |
 | Bill plan MONTHLY / SPLIT: hours dated inside the bill period 2026-12-01 to 2026-12-05 | 32 h | 40 h billed | **does not tie** |
 | Bill due = period end + net days | 30 days after 2026-12-05 | 2027-01-04 | ties |
 | Payment run holds the receipt | $4400.00 | no run | not reached |
