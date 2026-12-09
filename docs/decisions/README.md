@@ -208,3 +208,4 @@ built, every release check, every walk and every deploy.
 | 191 | The Dec 20 first release is frozen — 2026-12-08 | 336 | [191-dec-20-first-release-frozen-2026-12-08.md](191-dec-20-first-release-frozen-2026-12-08.md) |
 | 192 | E-signature is a hybrid, chosen by each company — 2026-12-08 | 30 | [192-e-signature-hybrid-2026-12-08.md](192-e-signature-hybrid-2026-12-08.md) |
 | 193 | Code mind map and duplication register — 2026-12-08 | 20 | [193-code-mind-map-and-duplication-register-2026-12-08.md](193-code-mind-map-and-duplication-register-2026-12-08.md) |
+| 194 | Show the front end; walks are real transactions — 2026-12-08 | 25 | [194-show-the-front-end-and-transaction-walks-2026-12-08.md](194-show-the-front-end-and-transaction-walks-2026-12-08.md) |
