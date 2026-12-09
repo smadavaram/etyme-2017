@@ -4,6 +4,7 @@ import { getCallerContext, refusalFor } from '@/lib/api-context'
 import { hasPermission } from '@/lib/permissions'
 import { accessActor, logAccess, recordRefusal } from '@/lib/access-log'
 import { prisma } from '@/lib/db'
+import { companyPayPeriods } from '@/lib/money/company-pay-periods'
 import { storedPeriods } from '@/lib/money/stored-pay-periods-db'
 import { finalPayDeadline, type Separation } from '@/lib/money/final-pay'
 
@@ -87,9 +88,9 @@ export const GET = reportingErrors('payroll/final-pay GET', async (request: Next
       },
     })
   }
-  const written = await storedPeriods(companyId)
+  const [written, own] = await Promise.all([storedPeriods(companyId), companyPayPeriods(companyId)])
   const answer = finalPayDeadline({
-    lastDay, written, workState: usStates[0] ?? null, separation: (sep as Separation | null) ?? null,
+    lastDay, written, frequency: own.rhythm.payPeriod, workState: usStates[0] ?? null, separation: (sep as Separation | null) ?? null,
   })
   return NextResponse.json({ data: answer })
 })

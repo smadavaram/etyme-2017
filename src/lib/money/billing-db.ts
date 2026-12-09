@@ -158,17 +158,23 @@ export async function drawCredits(
 
 // ── Seats and flow ──────────────────────────────────────────────────────
 
+/** The firm's billable seats on a day: the one reader the seat charge and the Plan & billing statement share. */
+export async function readSeatCount(companyId: string, on: Date, deps: BillingDeps = {}): Promise<number> {
+  const db = deps.db ?? defaultDb
+  const rows = await db.context.findMany({
+    where: { companyId },
+    select: { type: true, revokedAt: true, role: { select: { permissions: true, name: true } } },
+  })
+  return countSeats(rows.map((r) => ({ type: r.type, revokedAt: r.revokedAt, holdsWork: holdsADesk(r.role?.permissions ?? null), roleName: r.role?.name ?? null })), on)
+}
+
 /** One month of seats for one firm, recorded once. Nothing is recorded inside the free days. */
 export async function chargeSeatMonth(i: { companyId: string; monthStart: Date; monthEnd: Date; personId?: string | null }, deps: BillingDeps = {}) {
   const db = deps.db ?? defaultDb
   const company = await db.company.findUnique({ where: { id: i.companyId }, select: { activatedAt: true, createdAt: true, billingExempt: true } })
   if (!company) return { ok: false as const, says: 'There is no such firm.' }
   if (company.billingExempt) return { ok: false as const, says: 'This firm is not billed.' }
-  const rows = await db.context.findMany({
-    where: { companyId: i.companyId },
-    select: { type: true, revokedAt: true, role: { select: { permissions: true, name: true } } },
-  })
-  const seats = countSeats(rows.map((r) => ({ type: r.type, revokedAt: r.revokedAt, holdsWork: holdsADesk(r.role?.permissions ?? null), roleName: r.role?.name ?? null })), i.monthStart)
+  const seats = await readSeatCount(i.companyId, i.monthStart, deps)
   const due = seatMonthCharge({ startedAt: company.activatedAt ?? company.createdAt, monthStart: i.monthStart, seats })
   if (!due.owed) return { ok: false as const, says: due.why }
   const charge = await recordCharge({

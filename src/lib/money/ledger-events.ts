@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db'
-import { DEFAULT_ACCOUNTS, onCreditNote, onInvoice, onPayment, onPayrollRelease, onReceipt, onSupplierInvoice, wellFormed, type Entry } from '@/lib/gl'
+import { DEFAULT_ACCOUNTS, onBankConfirmed, onCreditNote, onInvoice, onNetPayReleased, onPayment, onPayrollRelease, onReceipt, onSupplierInvoice, onVendorPaid, wellFormed, type Entry, type PaymentPath } from '@/lib/gl'
 
 /**
  * One journal entry for every money event (M3, Dec 20 release).
@@ -56,7 +56,12 @@ export interface Booking {
 export type MoneyEvent =
   | { kind: 'PAYMENT_RECEIVED'; paymentId: string; receivedByCompanyId: string; payerCompanyId?: string | null; amountCents: number; currency: string; receivedAt: Date; billNumber: string | null }
   | { kind: 'RECEIPT_PAID'; paymentId: string; payerCompanyId: string; amountCents: number; currency: string; paidAt: Date; receiptNumber: string; projectOrderId?: string | null }
-  | { kind: 'RUN_LINE_PAID'; runItemId: string; payerCompanyId: string; amountCents: number; currency: string; paidAt: Date; receiptNumber: string; projectOrderId?: string | null }
+  /** Record 205 item 2: Etyme's bank file books Dr 2100 / Cr 1210; the client's own system books nothing (its answer marks it paid). */
+  | { kind: 'RUN_LINE_PAID'; runItemId: string; payerCompanyId: string; amountCents: number; currency: string; paidAt: Date; receiptNumber: string; projectOrderId?: string | null; path?: PaymentPath }
+  /** The bank statement confirms a released file: Dr 1210 / Cr 1200. */
+  | { kind: 'BANK_CONFIRMED'; confirmationKey: string; companyId: string; amountCents: number; currency: string; confirmedAt: Date; ref: string }
+  /** Net pay released in Etyme's bank file: Dr 2410 / Cr 1210. An outside payroll provider's path books nothing. */
+  | { kind: 'NET_PAY_RELEASED'; releaseKey: string; employerCompanyId: string; personId: string; amountCents: number; currency: string; releasedAt: Date; label: string; path?: PaymentPath }
   | { kind: 'CREDIT_APPLIED'; creditNoteId: string; issuerCompanyId: string; clientCompanyId?: string | null; amountCents: number; currency: string; billPostedAt: Date; billNumber: string; reasonCode: string }
   | { kind: 'RECEIPT_TYPED_IN'; vendorBillId: string; payerCompanyId: string; amountCents: number; currency: string; receivedAt: Date; receiptNumber: string; projectOrderId?: string | null }
   | { kind: 'BILL_SENT'; invoiceId: string; issuerCompanyId: string; clientCompanyId?: string | null; amountCents: number; taxCents?: number | null; currency: string; sentAt: Date; billNumber: string; projectOrderId?: string | null }
@@ -93,12 +98,27 @@ export function bookingFor(ev: MoneyEvent, matched?: Received): Booking {
         projectOrderId: ev.projectOrderId ?? null,
         entry: onPayment(ev.amountCents, ev.paidAt, `invoice receipt ${ev.receiptNumber}`, '2100'),
       }
-    case 'RUN_LINE_PAID':
+    case 'RUN_LINE_PAID': {
+      const entry = onVendorPaid({ postedAt: ev.paidAt, ref: `invoice receipt ${ev.receiptNumber} in a payment run`, amountCents: ev.amountCents, path: ev.path ?? 'ETYME_FILE' })
+      if (!entry) throw new NotBookable('Paid by the client’s own system: Etyme books no cash entry, and the system’s answer marks the receipt paid.')
       return {
         companyId: ev.payerCompanyId, source: 'PAYMENT_RUN', sourceId: ev.runItemId, currency: ev.currency,
-        projectOrderId: ev.projectOrderId ?? null,
-        entry: onPayment(ev.amountCents, ev.paidAt, `invoice receipt ${ev.receiptNumber} in a payment run`, '2100'),
+        projectOrderId: ev.projectOrderId ?? null, entry,
       }
+    }
+    case 'BANK_CONFIRMED':
+      return {
+        companyId: ev.companyId, source: 'PAYMENT_RUN', sourceId: `bank:${ev.confirmationKey}`, currency: ev.currency,
+        entry: onBankConfirmed({ postedAt: ev.confirmedAt, ref: ev.ref, amountCents: ev.amountCents }),
+      }
+    case 'NET_PAY_RELEASED': {
+      const entry = onNetPayReleased({ postedAt: ev.releasedAt, ref: ev.label, amountCents: ev.amountCents, path: ev.path ?? 'ETYME_FILE' })
+      if (!entry) throw new NotBookable('Net pay released by an outside payroll provider: Etyme books no cash entry.')
+      return {
+        companyId: ev.employerCompanyId, source: 'PAYROLL', sourceId: `net:${ev.releaseKey}`, currency: ev.currency,
+        personId: ev.personId, entry,
+      }
+    }
     case 'CREDIT_APPLIED':
       return {
         companyId: ev.issuerCompanyId, source: 'CREDIT_NOTE', sourceId: ev.creditNoteId, currency: ev.currency,
@@ -138,6 +158,24 @@ type Tx = Prisma.TransactionClient
  * an event already booked returns the entry it already has and writes
  * nothing.
  */
+/**
+ * The day an entry is dated (record 203, row 3): the day worked while its
+ * month is open; once that month is closed, the first day of the first
+ * open month. `closedThrough` is the last day of the last closed month,
+ * or null where the firm has closed nothing. Every booking reads it
+ * (record 205 item 4), not only acceptance postings.
+ */
+export function bookedOn(worked: Date, closedThrough: Date | null): Date {
+  if (!closedThrough || worked.getTime() > closedThrough.getTime()) return worked
+  return new Date(Date.UTC(closedThrough.getUTCFullYear(), closedThrough.getUTCMonth() + 1, 1))
+}
+
+/** The firm's closed-through day, read on the booking's own transaction. */
+async function closedThroughOf(tx: Tx, companyId: string): Promise<Date | null> {
+  const c = await tx.company.findUnique({ where: { id: companyId }, select: { booksClosedThrough: true } })
+  return c?.booksClosedThrough ?? null
+}
+
 export async function book(tx: Tx, b: Booking): Promise<string> {
   const problems = wellFormed(b.entry)
   if (problems.length > 0) throw new NotBookable(`The entry does not balance: ${problems.join(' ')}`)
@@ -158,7 +196,8 @@ export async function book(tx: Tx, b: Booking): Promise<string> {
     : null
   const head = await tx.journalEntry.create({
     data: {
-      companyId: b.companyId, postedAt: b.entry.postedAt, source: b.source, sourceId: b.sourceId,
+      companyId: b.companyId, postedAt: bookedOn(b.entry.postedAt, await closedThroughOf(tx, b.companyId)),
+      source: b.source, sourceId: b.sourceId,
       memo: b.entry.memo, projectOrderId: b.projectOrderId ?? null, reversalOfId,
       lines: {
         create: b.entry.lines.map((l) => ({
@@ -271,7 +310,9 @@ export async function bookMany(bookings: readonly Booking[]): Promise<number> {
 }
 
 /** The event, described and booked in one call. */
-export async function bookEvent(tx: Tx, ev: MoneyEvent): Promise<string> {
+export async function bookEvent(tx: Tx, ev: MoneyEvent): Promise<string | null> {
+  // The client's own system pays: no cash entry on Etyme (record 203 row 2).
+  if ((ev.kind === 'RUN_LINE_PAID' || ev.kind === 'NET_PAY_RELEASED') && ev.path === 'OWN_ERP') return null
   if (ev.kind === 'RECEIPT_TYPED_IN') return book(tx, bookingFor(ev, await receivedFor(tx, ev.vendorBillId, ev.payerCompanyId)))
   return book(tx, bookingFor(ev))
 }
@@ -365,7 +406,7 @@ export async function reverseBooking(
   if (original.reverses) return original.reverses.id
   const head = await tx.journalEntry.create({
     data: {
-      companyId: original.companyId, postedAt: a.at, source: a.source, sourceId: `${a.sourceId}:reversal`,
+      companyId: original.companyId, postedAt: bookedOn(a.at, await closedThroughOf(tx, original.companyId)), source: a.source, sourceId: `${a.sourceId}:reversal`,
       memo: a.memo, projectOrderId: original.projectOrderId, reversalOfId: original.id,
       lines: {
         create: original.lines.map((l) => ({

@@ -55,7 +55,12 @@ Partial acceptance books only the hours accepted. A firm in the middle books bot
 
 **Every entry carries its assignment**, derived from the record, never typed: firm (whose books), client, order, line, person, period.
 
-**The hire-to-pay walk checks these entries on the records** (`scripts/walk-world/tie-out.mjs`, decision 203): unbilled at approval, AR from unbilled at the bill, the cost on the buy line and the person, GR/IR cleared by the receipt, and, where the client pays by Etyme's bank file, AP to Bank clearing 1210 to Bank 1200. Every entry must balance. Its table is `tie-out.md` beside each run's screenshots.
+**The hire-to-pay walk checks these entries on the records** (`scripts/walk-world/tie-out.mjs`, decision 203).
+
+- Unbilled at approval, and AR from unbilled at the bill.
+- The cost on the buy line and the person.
+- GR/IR cleared by the receipt.
+- Paid by Etyme's bank file: AP to Bank clearing 1210, then to Bank 1200. Every entry must balance. Its table is `tie-out.md` beside each run's screenshots.
 
 ## Two views of the ledger
 
@@ -84,6 +89,20 @@ A supplier raises bills under **Accounting › Receivables** (the Bills page).
 | Billed | Bills sent on the order, plus invoice receipts the payer typed in and did not cancel |
 | Left | Authorized minus Billed. Below zero reads as overdrawn |
 | Drafted, not sent | Bills drafted or raised and not sent. Never inside Billed: nobody was asked for this money yet |
+
+## What the records hold for the ERP-style rules (records 198, 203, 205)
+
+The columns are in place; the screens that use them come with their own packages.
+
+| Rule | Where it is kept |
+|---|---|
+| A bill line says which days it bills; one day is billed once per sell line | Bill line: service period start and end |
+| A closed month takes no posting; it posts in the first open month, keeping the date worked | Company: books closed through; every close and reopen is logged with who and why |
+| An invoice receipt past tolerance is blocked from payment until a person releases it | Invoice receipt: block reason, blocked at, released by, released at |
+| A payment run takes open items due before the next run date; a person may leave one out | Payment run: run date, next run date; each item: left out, by whom, why |
+| Expense types are the company's own list, each with an account (default 5200), receipt-above amount, cap, rate, billable default and taxable flag | Expense types, per company |
+| When an expense is paid back: billed to a client, when the client pays; billed to nobody, on approval. Either can be switched | Company settings |
+| How suppliers and payroll are paid: Etyme's file or the company's own system | Company settings |
 
 ## The money loop (one placement, one period)
 

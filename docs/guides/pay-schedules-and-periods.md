@@ -49,6 +49,13 @@ After Save, the panel says what changed:
 - A weekly choice with no Sunday set says a W-2 placement cannot be recorded by hand until the Sunday is set.
 - Until then, a weekly company's Payroll page lists pay by calendar month.
 
+The panel shows a pay period and its pay day under the choices:
+
+- Weekly or every two weeks: the first period, from the Sunday you set.
+- Twice a month or once a month: the period holding today, once you have saved the schedule.
+
+Settings and the Payroll page read this period through one reader, so they always show the same dates. A period already written keeps its pay day, even if a holiday is added later.
+
 ## Weekends and holidays
 
 1. Open **Settings**, then **When a date lands on a weekend or a holiday**.

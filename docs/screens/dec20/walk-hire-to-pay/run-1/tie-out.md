@@ -12,9 +12,9 @@ Read from the local database after the walk. Step results are in steps.json besi
 | 06-worker-files-week | Worker | done on screen | 40.0 h, week of 2026-11-29 |
 | 07-client-approves | Hiring manager (client) | done on screen |  |
 | 08-supplier-accepts | AP & Payroll (supplier) | done on screen |  |
-| 09-bill-drawn | Accounts receivable (supplier) | done on screen | cmxgeb6kh008eqjdvljsik8d1 |
+| 09-bill-drawn | Accounts receivable (supplier) | done on screen | cmxgnrhy9008e9572aindjpq9 |
 | 10-bill-sent | Accounts receivable (supplier) | done on screen |  |
-| 11-invoice-receipt | AP clerk (client) | done on screen | IN_84RDQH_001 arrived: IN_84RDQH_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted |
+| 11-invoice-receipt | AP clerk (client) | done on screen | IN_G4RKGA_001 arrived: IN_G4RKGA_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted |
 | 12-three-way-check | AP clerk (client) | done on screen | matches · 40 h signed, 40 h billed Ask Tecwyn Inc. |
 | 13-payment-run-draft | AP clerk (client) | DEFECT | Assemble a draft run could not be pressed: nothing proposed to pay |
 | 14-payment-run-approved | Second person (client) | not reached | stopped at 13-payment-run-draft |
@@ -31,14 +31,14 @@ Read from the local database after the walk. Step results are in steps.json besi
 | Hours billed = accepted week | 40 | 40 | ties |
 | Line amount = hours × rate | $4400.00 | $4400.00 | ties |
 | Bill total = sum of lines | $4400.00 | $4400.00 | ties |
-| Three-way: line to contract | cmxge9j59001wqjdv2r8buetj | cmxge9j59001wqjdv2r8buetj | ties |
-| Three-way: line to the approved and accepted week | cmxgeae42006lqjdvyzahkkhi | cmxgeae42006lqjdvyzahkkhi | ties |
+| Three-way: line to contract | cmxgnpv2u001w9572obm88wep | cmxgnpv2u001w9572obm88wep | ties |
+| Three-way: line to the approved and accepted week | cmxgnqpsl006l95726an30on4 | cmxgnqpsl006l95726an30on4 | ties |
 | Bill plan MONTHLY / SPLIT: hours dated inside the bill period 2026-12-01 to 2026-12-05 | 32 h | 40 h billed | **does not tie** |
 | Bill due = period end + net days | 30 days after 2026-12-05 | 2027-01-04 | ties |
 | Payment run holds the receipt | $4400.00 | no run | not reached |
 | Approval, sell line (supplier books): Dr 1150 Unbilled / Cr 4000 Revenue | $4400.00 (40 h × $110) | 1 entries, Dr 1150 $4400.00 Cr 4000 $4400.00 | ties |
 | Approval, W-2 buy line (supplier books): Dr 5000 Consultant pay / Cr 2150 Accrued wages | $2800.00 (40 h × $70) | 1 entries, Dr 5000 $2800.00 Cr 2150 $2800.00 | ties |
-| Buy-line tags: the cost entry carries the buy line and the person, never the sales order | buy line cmxgea7jz0049qjdvk63k4a5d, person on every line, no master contract | buy line cmxgea7jz0049qjdvk63k4a5d; person on every line; master contract none | ties |
+| Buy-line tags: the cost entry carries the buy line and the person, never the sales order | buy line cmxgnqjg500499572k1mjn4fa, person on every line, no master contract | buy line cmxgnqjg500499572k1mjn4fa; person on every line; master contract none | ties |
 | Approval, goods receipt (client books): Dr 5050 Contract labor / Cr 2160 GR/IR | $4400.00 | 1 entries, Dr 5050 $4400.00 Cr 2160 $4400.00 | ties |
 | Bill sent (supplier books): Dr 1100 AR / Cr 1150 Unbilled, no second revenue | $4400.00, Cr 4000 $0.00, unbilled left $0.00 | 1 entries, Dr 1100 $4400.00 Cr 1150 $4400.00 Cr 4000 $0.00, unbilled left $0.00 | ties |
 | Invoice receipt (client books): Dr 2160 GR/IR / Cr 2100 AP, GR/IR cleared | Dr 2160 $4400.00, GR/IR left $0.00 | 0 entries, Dr 2160 $0.00 Cr 2100 $0.00, GR/IR left $4400.00 | **does not tie** |

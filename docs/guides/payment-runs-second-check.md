@@ -98,3 +98,17 @@ An unverified Owner also stops approving and paying. The sentence names the step
 | Reset a colleague's second check | An Owner |
 
 Payroll runs pay your own employees, not suppliers. A payroll run asks for no second check today.
+
+## The payment program (record 205, 2026-12-09)
+
+- **Run date and next run date.** Given both, the proposal takes every open
+  item due before the next run date. The next run date is taken by the route
+  only; on screen: Not live yet. See "The payment program".
+- **What is proposed.** Invoice receipts typed in, and bills suppliers sent through
+  Etyme, side by side. Each passes the one payment gate. A blocked receipt, an
+  unchecked bank, a week not accepted: each is left out with its reason.
+- **Bills sent through Etyme** show in the proposal today. A draft run holds only
+  typed-in receipts for now. Pay those bills from the bill's own page.
+- **The books.** Paid from Etyme's bank file: Dr 2100 Accounts payable / Cr 1210
+  Bank clearing per line, then the bank's confirmation clears 1210 into 1200 Cash.
+  Paid by your own system: no cash entry; its answer marks the receipt paid.

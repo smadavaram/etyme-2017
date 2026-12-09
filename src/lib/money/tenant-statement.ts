@@ -10,21 +10,33 @@ import { prisma } from '@/lib/db'
 import { invoicesRaisedBy } from '@/lib/money/invoice-parties'
 import { amount } from '@/lib/money-display'
 import { onSiteOf, headcount } from '@/app/api/program/figures'
-import {
-  editionCharge, runsOwnBusiness, trialOf, usageAfterPrepay, USAGE_SAYS,
-  type EditionCharge, type PricedEdition, type TrialState,
-} from '@/lib/money/pricing'
+import { runsOwnBusiness, trialOf, type PricedEdition, type TrialState } from '@/lib/money/pricing'
+import { PRICING, CLIENT_FEE } from '@/lib/money/pricing-flow'
+import { readSeatCount } from '@/lib/money/billing-db'
+
+/** The seat charge for a month: the adopted price book's seat price, times the firm's billable seats. */
+export interface SeatCharge { seats: number; monthlyCents: number }
+
+/** The flow line, said from the same price book the billing module bills from (decision 175, 2026-12-08). */
+export const FLOW_SAYS =
+  `Flow: the client pays ${PRICING.flowBuyerBp / 100}% of each active contractor’s billed month, capped by bill rate, at least ${amount(CLIENT_FEE.minimumCents)} a month; ` +
+  `the supplier pays ${PRICING.flowSellerBp / 100}% of each payment settled through Etyme. Billed once a cycle.`
+/** The sentence the statement prints where AI usage would be priced. */
+export const USAGE_SAYS = 'AI is drawn from prepaid credit packages, only on completed actions.'
 
 export interface Statement {
   edition: PricedEdition
   trial: TrialState
   activeContractors: number
+  /** Billable team seats today; workers, clients and viewers are never seats. */
+  seats: number
   ownBusiness: { placements: number; invoices: number; pays: boolean }
-  /** What the edition comes to; null where the headcount is not a count. */
-  charge: EditionCharge | null
-  /** Due this month: nothing on trial, before activation, exempt or free; the month's charge once paying. Null where unknown. */
+  /** The month's seat charge; null where the seat count is not a count. */
+  charge: SeatCharge | null
+  /** Due this month for seats: nothing on trial, before activation, exempt or free. Null where unknown. Flow is billed per cycle on its own. */
   dueMonthlyCents: number | null
   prepaid: boolean
+  flowSays: string
   usage: { cents: number | null; says: string }
   says: string
 }
@@ -36,31 +48,36 @@ export function statementOf(i: {
   billingExempt: boolean
   annualPrepaid: boolean
   activeContractors: number
+  seats: number
   placements: number
   invoices: number
   now: Date
 }): Statement {
   const trial = trialOf(i)
-  const charge = editionCharge(i.edition, i.activeContractors)
+  const charge: SeatCharge | null =
+    !Number.isInteger(i.seats) || i.seats < 0 ? null
+    : { seats: i.seats, monthlyCents: i.edition === 'USER' ? 0 : i.seats * PRICING.seatCentsPerMonth }
   const owes = trial.state === 'PAID' || trial.state === 'UNPAID'
   const dueMonthlyCents = charge == null ? null : owes ? charge.monthlyCents : 0
-  const money = (c: EditionCharge | null) => (c ? amount(c.monthlyCents) : 'not known')
+  const money = (c: SeatCharge | null) => (c ? amount(c.monthlyCents) : 'not known')
   const says =
     trial.state === 'FREE_USER' ? 'A free user inside another firm’s record. Nothing is due.'
     : trial.state === 'EXEMPT' ? 'An internal proving tenant. Nothing is due.'
-    : trial.state === 'TRIAL' ? `Day ${trial.day} of 60, free. After day 60 this comes to ${money(charge)} a month.`
-    : trial.state === 'NO_CLOCK' ? `Not activated yet, so the 60 days have not started. After them: ${money(charge)} a month.`
+    : trial.state === 'TRIAL' ? `Day ${trial.day} of ${PRICING.freeDays}, free. After day 60 this comes to ${money(charge)} a month.`
+    : trial.state === 'NO_CLOCK' ? `Not activated yet, so the ${PRICING.freeDays} free days have not started. After them: ${money(charge)} a month.`
     : trial.state === 'PAID' ? `Paid through ${paidThroughDay(trial.paidThrough)}. ${money(charge)} a month.`
-    : `Day ${trial.day}: the 60 days are over and nothing is paid. ${money(charge)} a month is owed; the tenant is read-only until it is recorded as paid.`
+    : `Day ${trial.day}: the free days are over and nothing is paid. ${money(charge)} a month is owed; the tenant is read-only until it is recorded as paid.`
   return {
     edition: i.edition,
     trial,
     activeContractors: i.activeContractors,
+    seats: i.seats,
     ownBusiness: { placements: i.placements, invoices: i.invoices, pays: runsOwnBusiness(i.placements, i.invoices) },
     charge,
     dueMonthlyCents,
     prepaid: i.annualPrepaid,
-    usage: { cents: usageAfterPrepay(null, i.annualPrepaid), says: USAGE_SAYS },
+    flowSays: FLOW_SAYS,
+    usage: { cents: null, says: USAGE_SAYS },
     says,
   }
 }
@@ -85,5 +102,6 @@ export async function readOwnStatement(companyId: string, now: Date = new Date()
     }),
   ])
   const { activeContractors } = headcount(lines, onSiteOf(lines))
-  return statementOf({ ...company, activeContractors, placements, invoices, now })
+  const seats = await readSeatCount(companyId, now)
+  return statementOf({ ...company, activeContractors, seats, placements, invoices, now })
 }

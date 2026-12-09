@@ -38,7 +38,7 @@ describe('the invariants CLAUDE.md puts in the database', () => {
     expect(model('DoNotSubmit')).toMatch(/@@unique\(\[personId,\s*companyId\]\)/)
   })
 
-  it('bills a timesheet at most once on any one contract', () => {
+  it('bills each service period of a timesheet at most once on any one contract', () => {
     // Anti-double-billing lives in the column, not in a check somebody can
     // forget to call.
     //
@@ -48,8 +48,9 @@ describe('the invariants CLAUDE.md puts in the database', () => {
     // different firms at different rates, and refusing the second one
     // stopped the money chain a hop short of the client. What must not
     // happen is the same week billed twice on the same contract, and that
-    // is what this says.
-    expect(model('InvoiceLine')).toMatch(/@@unique\(\[timesheetId,\s*sellContractId\]\)/)
+    // is what this says. Since record 198 a week across two months is two
+    // lines, so the service period start joins the key: one day, once.
+    expect(model('InvoiceLine')).toMatch(/@@unique\(\[timesheetId,\s*sellContractId,\s*servicePeriodStart\]\)/)
     expect(model('InvoiceLine')).not.toMatch(/timesheetId\s+String\s+@unique/)
   })
 

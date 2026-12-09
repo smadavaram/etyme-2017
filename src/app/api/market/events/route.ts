@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { staffAddresses } from '@/lib/alerts'
 import { prisma } from '@/lib/db'
 import { getSessionEmail } from '@/lib/api-context'
 import { reportError } from '@/lib/alerts'
@@ -16,15 +17,13 @@ import {
  * refused in a sentence and nothing is written.
  *
  * GET is Etyme's own, gated on being us the way the lead list is
- * (`mayReadTheList` over ETYME_STAFF_EMAILS and the etyme.com domain):
+ * (`mayReadTheList` over ETYME_STAFF_EMAILS only):
  * a summary of the last thirty days, or `?days=n` up to a year.
  */
 
+/** Staff is ETYME_STAFF_EMAILS only, read through the one reader every staff check uses. */
 function staff() {
-  return {
-    domains: ['etyme.com'],
-    emails: (process.env.ETYME_STAFF_EMAILS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
-  }
+  return { emails: staffAddresses() }
 }
 
 export async function POST(request: NextRequest) {

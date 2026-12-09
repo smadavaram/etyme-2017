@@ -69,7 +69,7 @@
       "name": "09-bill-drawn",
       "seat": "Accounts receivable (supplier)",
       "result": "done on screen",
-      "detail": "cmxgeb6kh008eqjdvljsik8d1"
+      "detail": "cmxgnrhy9008e9572aindjpq9"
     },
     {
       "name": "10-bill-sent",
@@ -81,7 +81,7 @@
       "name": "11-invoice-receipt",
       "seat": "AP clerk (client)",
       "result": "done on screen",
-      "detail": "IN_84RDQH_001 arrived: IN_84RDQH_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted"
+      "detail": "IN_G4RKGA_001 arrived: IN_G4RKGA_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted"
     },
     {
       "name": "12-three-way-check",

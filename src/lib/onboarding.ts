@@ -39,6 +39,7 @@
 
 import { registrableDomain, registrableLabel } from '@/lib/registrable-domain'
 import { mayRegisterWithEmail } from '@/lib/company-defaults'
+import { isConsumerDomain } from '@/lib/company-domains'
 
 export type CompanyKind = 'CLIENT' | 'VENDOR' | 'MSP' | 'GSI' | 'CONSULTANT_CORP'
 
@@ -181,15 +182,6 @@ export function typeByKey(key: string): CompanyTypeOption | null {
 
 // ── Who is signing in ──────────────────────────────────────
 
-/** Email providers that belong to a person rather than a company. */
-const CONSUMER_DOMAINS = new Set([
-  'gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.uk', 'ymail.com',
-  'hotmail.com', 'outlook.com', 'live.com', 'msn.com',
-  'aol.com', 'icloud.com', 'me.com', 'mac.com',
-  'proton.me', 'protonmail.com', 'pm.me',
-  'mail.com', 'gmx.com', 'zoho.com', 'yandex.com',
-  'rediffmail.com', 'qq.com', '163.com',
-])
 
 export type EmailKind = 'CORPORATE' | 'CONSUMER' | 'INVALID'
 
@@ -230,7 +222,7 @@ export function classifyEmail(email: string): EmailKind {
   // provider on a multi-part suffix would otherwise slip through as
   // corporate.
   const reduced = domainOf(lower)
-  return CONSUMER_DOMAINS.has(raw) || (reduced !== null && CONSUMER_DOMAINS.has(reduced))
+  return isConsumerDomain(raw) || (reduced !== null && isConsumerDomain(reduced))
     ? 'CONSUMER'
     : 'CORPORATE'
 }

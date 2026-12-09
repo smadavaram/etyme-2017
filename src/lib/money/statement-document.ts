@@ -6,11 +6,11 @@
  *
  * Etyme's bank details are printed only where a setting holds them. None
  * does today, so the document says "Ask us for our bank details".
- * Usage is not priced yet, so it reads "not priced yet", never $0.00.
+ * AI usage is drawn from prepaid credits, so the statement says so, never $0.00.
  */
 import { ADDRESS } from '@/lib/public-site/nav'
 import { amount } from '@/lib/money-display'
-import { PRICES } from './pricing'
+import { PRICING } from './pricing-flow'
 import type { Statement } from './tenant-statement'
 
 /** Etyme's own bank, as a setting would hold it. Absent today. */
@@ -18,7 +18,6 @@ export interface EtymeBank { bankName: string; accountName: string; routing: str
 
 export const HOW_TO_PAY_SAYS = 'Pay by bank transfer. We record your payment when it arrives.'
 export const ASK_FOR_BANK_SAYS = 'Ask us for our bank details.'
-export const USAGE_NOT_PRICED = 'not priced yet'
 
 /** The calendar month holding `now`, in UTC: the period the statement covers. */
 export function statementPeriod(now: Date): { start: Date; end: Date; label: string } {
@@ -31,21 +30,16 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 /** What the document says is due. Null stays a sentence, never zero. */
 export function amountDueSays(s: Statement): string {
-  return s.dueMonthlyCents == null ? 'Not known: the number of active contractors could not be counted.' : amount(s.dueMonthlyCents)
+  return s.dueMonthlyCents == null ? 'Not known: the number of team seats could not be counted.' : amount(s.dueMonthlyCents)
 }
 
-/** Each price row is named for what it prices: never two rows both called Price. */
+/** Each price row is named for what it prices, read from the one price book (`pricing-flow`). */
 export function pricesSay(s: Statement): Array<[label: string, says: string]> {
-  if (s.edition === 'STARTER') return [
-    ['Price per contractor', `Starter: ${amount(PRICES.starterUnitCents)} per active contractor a month.`],
-    ['Platform fee', `${amount(PRICES.starterPlatformFeeCents)} a year.`],
-    ['Monthly floor', `At least ${amount(PRICES.starterFloorCents)} a month.`],
+  if (s.edition === 'USER') return [['Edition', 'User edition: free inside another firm’s record.']]
+  return [
+    ['Price per seat', `${amount(PRICING.seatCentsPerMonth)} per team seat a month, after ${PRICING.freeDays} free days.`],
+    ['Flow', s.flowSays],
   ]
-  if (s.edition === 'ENTERPRISE') return [
-    ['Price per contractor', `Enterprise: ${amount(PRICES.enterpriseUnitCents)} per active contractor a month.`],
-    ['Platform fee', `${amount(PRICES.enterprisePlatformFeeCents)} a year.`],
-  ]
-  return [['Edition', 'User edition: free inside another firm’s record.']]
 }
 
 export function statementDocument(i: { firmName: string; statement: Statement; now: Date; bank?: EtymeBank | null }): string {
@@ -71,9 +65,10 @@ td{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
 <p>${esc(s.says)}</p>
 <table>
 ${row('Active contractors', String(s.activeContractors))}
+${row('Team seats', String(s.seats))}
 ${pricesSay(s).map(([k, v]) => row(k, v)).join('\n')}
-${row('Contractor charge this month', s.charge ? amount(s.charge.monthlyCents) : 'Not known')}
-${row('Usage', `${USAGE_NOT_PRICED}. ${s.usage.says}`)}
+${row('Seat charge this month', s.charge ? amount(s.charge.monthlyCents) : 'Not known')}
+${row('AI usage', s.usage.says)}
 ${row('Amount due this month', amountDueSays(s))}
 </table>
 <h2>How to pay</h2>

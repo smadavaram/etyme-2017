@@ -20,12 +20,13 @@
 
 import { prisma } from '@/lib/db'
 import {
-  checkPaySettings, rhythmFrom, payPeriodHolding,
+  checkPaySettings, rhythmFrom,
   firstDayChangedSays, firstDayRefusedSays, askedFirstDay, FIRST_DAY_CHANGED_REASON,
   type PayChanges, type PayRhythm, type PayPeriodOn, type DayOffRule,
 } from '@/lib/pay-dates'
-import { policyFrom } from '@/lib/cycle-shift'
-import { loadCompanyHolidays } from '@/lib/holidays'
+import { companyPayPeriods, companyDayOffRule } from '@/lib/money/company-pay-periods'
+import { storedPeriods } from '@/lib/money/stored-pay-periods-db'
+import { periodFor } from '@/lib/money/stored-pay-periods'
 
 export {
   DEFAULT_PAY_RHYTHM,
@@ -195,55 +196,37 @@ export async function hasRunPayroll(companyId: string): Promise<boolean> {
 }
 
 /**
- * The weekly or two-week pay period this company's day falls in, with its
- * work-out day and pay day moved off a day nobody works by the company's
- * own rule: its days off, its own holiday calendar, and its pay direction
- * (the working day before, unless it chose otherwise).
+ * The pay period this company's day falls in, on any of the four schedules
+ * (weekly, every two weeks, twice a month, once a month), with its work-out
+ * day and pay day moved off a day nobody works by the company's own rule.
  *
- * Null where the company pays twice a month or once a month, or has not
- * said which Sunday its first period starts on. The one door money reads
- * a company's pay period through; the arithmetic is `payPeriodHolding`.
- *
- * Only the company's own calendar is read. A contract's pay dates in
- * lib/contract-cycles also add the client's holidays; that is the
- * generator's, and a period here says the company's own answer.
+ * A thin call to the one door the Payroll page reads (`companyPayPeriods`
+ * with `periodFor`): the written period where there is one, so a holiday
+ * added later moves no pay day already written (decision 92); else the
+ * arithmetic. Null where the company has not said its first Sunday (weekly
+ * or two-week) or has not answered its monthly schedule in Settings.
  */
 export async function payPeriodAt(companyId: string, day: Date | string): Promise<PayPeriodOn | null> {
-  const row = await prisma.company.findUnique({
-    where: { id: companyId },
-    select: { ...SELECT, cycleShiftHours: true, cycleShiftPay: true, cycleShiftBill: true, daysOff: true },
-  })
-  const rhythm = rhythmFrom(row)
-  const first = payPeriodHolding(day, rhythm)
-  if (!first) return null
-  // Holidays of the years the work-out day and the pay day can fall in.
-  const y = Number(first.start.slice(0, 4))
-  const holidays = await loadCompanyHolidays(companyId, y, y + 1)
-  const policy = policyFrom(row)
-  return payPeriodHolding(day, rhythm, { holidays, direction: policy.pay, daysOff: policy.daysOff })
+  const own = await companyPayPeriods(companyId)
+  if (!own.byPeriod) return null
+  return periodFor(day, await storedPeriods(companyId), own.rhythm, own.rule)
 }
 
 /**
  * The company's own rule for a pay date on a day nobody works, for the
- * years given: its holiday calendar as "YYYY-MM-DD" keys, its pay
- * direction and its days off. The same rule `payPeriodAt` applies, handed
- * to the settings screen so it can say a typed Sunday's first period and
- * its pay day before Save (the Tapin walk, 2026-11-14), and its name, for
- * the sentence said where the calendar is empty.
+ * years given, and its name. The same rule the Payroll page reads
+ * (`companyDayOffRule` in lib/money/company-pay-periods), handed to the
+ * settings screen so it can say a typed Sunday's first period and its pay
+ * day before Save.
  */
 export async function dayOffRuleFor(
   companyId: string,
   fromYear: number,
   toYear: number
 ): Promise<{ companyName: string; rule: { holidays: string[]; direction: DayOffRule['direction']; daysOff?: readonly number[] } }> {
-  const row = await prisma.company.findUnique({
-    where: { id: companyId },
-    select: { name: true, cycleShiftHours: true, cycleShiftPay: true, cycleShiftBill: true, daysOff: true },
-  })
-  const holidays = await loadCompanyHolidays(companyId, fromYear, toYear)
-  const policy = policyFrom(row)
+  const { companyName, rule } = await companyDayOffRule(companyId, fromYear, toYear)
   return {
-    companyName: row?.name ?? 'This company',
-    rule: { holidays: [...holidays].sort(), direction: policy.pay, ...(policy.daysOff ? { daysOff: policy.daysOff } : {}) },
+    companyName,
+    rule: { holidays: [...(rule.holidays ?? [])].sort(), direction: rule.direction, ...(rule.daysOff ? { daysOff: rule.daysOff } : {}) },
   }
 }

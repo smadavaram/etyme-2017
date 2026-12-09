@@ -62,14 +62,16 @@ export type Entry =
  * Consumer providers. Somebody here is a person, not a company.
  *
  * Kept as an exact list rather than a heuristic, because being wrong makes
- * a consultant try to found a company called Gmail.
+ * a consultant try to found a company called Gmail. The one list: sign-in,
+ * sign-up, company founding and the supplier import all read it (audit,
+ * 2026-12-09, merged four lists that disagreed). A guard test refuses a second.
  */
 const CONSUMER = new Set([
-  'gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.uk', 'yahoo.co.in',
+  'gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.uk', 'yahoo.co.in', 'ymail.com',
   'hotmail.com', 'hotmail.co.uk', 'outlook.com', 'live.com', 'msn.com',
-  'aol.com', 'icloud.com', 'me.com', 'mac.com', 'proton.me', 'protonmail.com',
+  'aol.com', 'icloud.com', 'me.com', 'mac.com', 'proton.me', 'protonmail.com', 'pm.me',
   'gmx.com', 'gmx.de', 'mail.com', 'zoho.com', 'yandex.com', 'rediffmail.com',
-  'qq.com', '163.com', '126.com', 'naver.com', 'daum.net',
+  'qq.com', '163.com', '126.com', 'naver.com', 'daum.net', 'facebook.com',
 ])
 
 export function isConsumerDomain(domain: string): boolean {

@@ -30,7 +30,7 @@ describe('D5: a client reaches payment runs without a payables book', () => {
 describe('D2: the worker’s week', () => {
   const ts = src('app/dashboard/timesheets/page.tsx')
   it('each day box is labelled with its day and date', () => {
-    expect(ts).toContain('aria-label={`Hours on ${head.dow} ${head.date}`}')
+    expect(ts).toContain('aria-label={`Hours on ${head.day} ${head.date}`}')
   })
   const rungs = [{ contractId: 'c1', weeks: [{ periodStart: '2026-11-29' }] }]
   const row = { status: 'OPEN', maySubmit: true, periodStart: '2026-11-29T00:00:00.000Z', sellContract: { id: 'c1' } }

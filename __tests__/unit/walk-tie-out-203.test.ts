@@ -71,3 +71,53 @@ describe('the hire-to-pay tie-out checks decision 203', () => {
     expect(verdict(checks203(g), 'Payment')).toBe(null)
   })
 })
+
+// Decision 198 and record 205 item 3: a week across a month end is billed by day, each line its own service period.
+// Decision 175: the supplier pays 2% of each payment settled through Etyme, on its statement.
+describe('the hire-to-pay tie-out checks the split, the fee and the statement', () => {
+  const days = { '2026-11-30': 8, '2026-12-01': 8, '2026-12-02': 8, '2026-12-03': 8, '2026-12-04': 8 }
+  const split = (lines: { hours: number; servicePeriodStart: string | null; servicePeriodEnd: string | null }[]) => ({ ...good(), split: { days, lines } })
+
+  it('a week across a month end billed as 8 hours for Nov 30 and 32 hours for Dec 1 to 5, each its own service period, ties', () => {
+    const rows = checks203(split([
+      { hours: 8, servicePeriodStart: '2026-11-30', servicePeriodEnd: '2026-11-30' },
+      { hours: 32, servicePeriodStart: '2026-12-01', servicePeriodEnd: '2026-12-05' },
+    ]))
+    expect(verdict(rows, 'Service period split')).toBe(true)
+  })
+
+  it('the whole week on one line in December does not tie', () => {
+    expect(verdict(checks203(split([{ hours: 40, servicePeriodStart: '2026-12-01', servicePeriodEnd: '2026-12-05' }])), 'Service period split')).toBe(false)
+  })
+
+  it('a bill line with no service period on it does not tie', () => {
+    expect(verdict(checks203(split([
+      { hours: 8, servicePeriodStart: null, servicePeriodEnd: null },
+      { hours: 32, servicePeriodStart: '2026-12-01', servicePeriodEnd: '2026-12-05' },
+    ])), 'Service period split')).toBe(false)
+  })
+
+  it('a day billed twice, so the lines add up to more than the week, does not tie', () => {
+    expect(verdict(checks203(split([
+      { hours: 8, servicePeriodStart: '2026-11-30', servicePeriodEnd: '2026-11-30' },
+      { hours: 40, servicePeriodStart: '2026-12-01', servicePeriodEnd: '2026-12-05' },
+    ])), 'Service period split')).toBe(false)
+  })
+
+  it('a fee of 2% of the settled $4,400.00, $88.00, ties, and any other figure does not', () => {
+    expect(verdict(checks203({ ...good(), fee: { settledCents: 440000, feeCents: 8800 } }), 'Etyme fee')).toBe(true)
+    expect(verdict(checks203({ ...good(), fee: { settledCents: 440000, feeCents: 4400 } }), 'Etyme fee')).toBe(false)
+  })
+
+  it('no fee on the record after the run was paid does not tie, and before it is not reached', () => {
+    expect(verdict(checks203({ ...good(), fee: { settledCents: 440000, feeCents: null } }), 'Etyme fee')).toBe(false)
+    expect(verdict(checks203({ ...good(), runPaid: false, pay: [], fee: { settledCents: 0, feeCents: null } }), 'Etyme fee')).toBe(null)
+  })
+
+  it('a statement whose lines add to its total and carry the fee ties; one that does not add up, or is missing, does not', () => {
+    const fee = { settledCents: 440000, feeCents: 8800 }
+    expect(verdict(checks203({ ...good(), fee, statement: { number: 'ET-1', linesCents: [8800], totalCents: 8800 } }), 'Statement')).toBe(true)
+    expect(verdict(checks203({ ...good(), fee, statement: { number: 'ET-1', linesCents: [8800], totalCents: 9000 } }), 'Statement')).toBe(false)
+    expect(verdict(checks203({ ...good(), fee, statement: null }), 'Statement')).toBe(false)
+  })
+})

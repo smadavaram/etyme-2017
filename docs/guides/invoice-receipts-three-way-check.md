@@ -117,3 +117,17 @@ If the bank is not checked, compare the shown details with the supplier's proof.
 | Put on hold or lift a hold | A seat with `payments.record`, at the firm that pays |
 | Pay | A seat with `payments.record` |
 | Second approver | Any permitted seat except the person who waived |
+
+## Payment block (record 205, 2026-12-09)
+
+- Posting a receipt clears GR/IR into the supplier's payable at the PO rate times
+  the accepted hours. A rate difference goes to 5910, an hours difference to 5920.
+- Past the 0.5% tolerance, the receipt is posted with a **payment block** and its
+  reason. No run proposes it, and it cannot be paid from its own row either:
+  "Pay" refuses with code `PAYMENT_BLOCKED` until the block is released.
+- **Release it** with a reason (the screen button is not built yet; the route is
+  `POST /api/ap/bills/:id/release-block`). Your role must pay invoices, and you
+  must not be the person who posted the receipt: somebody else releases it. It is then
+  an open item due. No "approved" step exists.
+- **GR/IR at month end** is a list by PO and person of what was received and not
+  yet invoiced (`grirByOrderAndPerson`). It posts nothing.

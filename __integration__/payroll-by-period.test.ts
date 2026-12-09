@@ -6,7 +6,9 @@ import { POST as runPayroll } from '@/app/api/payroll/run/route'
 import { GET as ap } from '@/app/api/ap/route'
 import { payPeriodAt } from '@/lib/payroll-settings'
 import { companyPayPeriods } from '@/lib/money/company-pay-periods'
-import { periodHolding, periodsPayingBetween } from '@/lib/money/pay-periods'
+import { periodFor } from '@/lib/money/stored-pay-periods'
+import { storedPeriods } from '@/lib/money/stored-pay-periods-db'
+import { periodsPayingBetween } from '@/lib/money/pay-periods'
 import { windowFor } from '@/lib/money/cash-flow'
 import { shiftToWorkingDay, localDayKey } from '@/lib/cycle-shift'
 
@@ -334,8 +336,10 @@ describe('one door and one answer for the company’s periods', () => {
     for (const S of SUNDAYS) {
       await setFirstDay(S)
       const own = await companyPayPeriods(firmId)
+      const written = await storedPeriods(firmId)
+      // The Payroll page reads the written period first (decision 92), so Settings does too.
       for (const at of [plus(S, -7), S, plus(S, 20), '2026-12-31']) {
-        expect(periodHolding(at, own.rhythm, own.rule), `${S} ${at}`).toEqual(await payPeriodAt(firmId, at))
+        expect(periodFor(at, written, own.rhythm, own.rule), `${S} ${at}`).toEqual(await payPeriodAt(firmId, at))
       }
     }
   })

@@ -290,9 +290,10 @@ export const FINAL_PAY_DEADLINE_NOT_CONFIRMED =
 export function finalPayCheck(
   lastDay: Date | string,
   written: readonly StoredPeriod[],
+  frequency?: string,
 ): { nextPayDay: string | null; deadline: null; says: string } {
   const last = keyOf(lastDay)
-  const holding = storedHolding(last, written)
+  const holding = storedHolding(last, written, frequency)
   const next = holding ? keyOf(holding.payDate) : null
   const lead = next
     ? `Her last day is ${last}; the regular pay day for that period is ${next}.`
@@ -327,7 +328,7 @@ export function dryRunCycle(args: {
   const w = periodsToWrite(args.rhythm, args.rule, args.day, args.written)
   if (!w.ok) return w
   const all: StoredPeriod[] = [...args.written, ...w.periods]
-  const row = storedHolding(args.day, all)
+  const row = storedHolding(args.day, all, args.rhythm.payPeriod)
   if (!row) return { ok: false, message: `${args.day} is before the first pay period, so there is no cycle to run.` }
   const { stubs, refused } = stubsFor(row, args.rows)
   const totalGrossCents: Record<string, number> = {}

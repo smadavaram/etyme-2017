@@ -22,10 +22,9 @@
  */
 
 import {
-  payPeriodHolding, payDatesFor, PAY_PERIOD_WORDS, FIRST_PERIOD_LABEL, MEANS_MONTH_END,
+  payPeriodHolding, payDatesFor, movedOff, PAY_PERIOD_WORDS, FIRST_PERIOD_LABEL, MEANS_MONTH_END,
   type DayOffRule, type PayPeriodOn, type PayRhythm,
 } from '@/lib/pay-dates'
-import { DEFAULT_CYCLE_SHIFT, localDayKey, shiftToWorkingDay } from '@/lib/cycle-shift'
 import { formatDay, formatDayLong, formatRange } from '@/lib/format-date'
 import { windowHeldAboveTableSays } from '@/lib/money/outside-pay-window'
 import { decimalsFor, wholeFromMinor } from '@/lib/money'
@@ -79,12 +78,6 @@ const keyOfDay = (d: Date | string): string | null => {
 const ymd = (y: number, m0: number, d: number) => new Date(Date.UTC(y, m0, d)).toISOString().slice(0, 10)
 const lastOf = (y: number, m0: number) => new Date(Date.UTC(y, m0 + 1, 0)).getUTCDate()
 
-/** A day moved off a day nobody works by the one rule (lib/cycle-shift), read in the server's own zone as pay-dates does. */
-function movedOff(key: string, rule: DayOffRule): string {
-  const [y, m, d] = key.split('-').map(Number)
-  const moved = shiftToWorkingDay(new Date(y, m - 1, d), new Set(rule.holidays ?? []), rule.direction ?? DEFAULT_CYCLE_SHIFT.pay, rule.daysOff)
-  return localDayKey(moved)
-}
 
 /**
  * The twice-a-month or once-a-month period holding a day.

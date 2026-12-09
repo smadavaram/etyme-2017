@@ -39,9 +39,13 @@ A week over the contract's overtime line asks a question first. Read **Before yo
 - The link works once and runs out after seven days.
 - It is refused once used, sent back, replaced by a new filing, or approved another way.
 
-### Approve by attached evidence
+### Send the link, or attach evidence (the week's own page)
 
-Not live yet. The rules are written and tested. No screen or route uses them today.
+1. Open the week. The worker's **Your work** shows **Ask the client to approve by email** while it waits.
+2. To send the link: name the approver, then press **Send the link**.
+3. To attach evidence: under **Approved outside Etyme**, pick the approval email, a PDF, or an export from their own system.
+4. Name the approver and the day, then press **Attach and record the approval**.
+5. Under **Applies to**, pick the contracts. All of them, unless you pick fewer.
 
 ## Accept a week (each firm below the client)
 
@@ -95,3 +99,9 @@ Any seat of the company can read these settings. A change applies from the next 
 | Approve by emailed link | The person holding the link; no sign-in |
 | Read week settings | Any seat of the company |
 | Change week settings | The settings role |
+
+## Day boxes are named in full (2026-12-09, decision 205)
+
+Each hours box on the worker's week is labeled with the full day name and the
+date, for example "Hours on Monday Nov 30". A screen reader, and the saved walk
+`scripts/verify/walk-timesheet.mjs`, find each box by its day name.

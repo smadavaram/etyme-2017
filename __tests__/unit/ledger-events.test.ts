@@ -35,7 +35,8 @@ describe('one journal entry for every money event', () => {
     const b = bookingFor({ kind: 'RUN_LINE_PAID', runItemId: 'item-1', payerCompanyId: 'payer', amountCents: 7_000, currency: 'USD', paidAt: day, receiptNumber: 'S-7' })
     expect(b).toMatchObject({ companyId: 'payer', source: 'PAYMENT_RUN', sourceId: 'item-1' })
     expect(side(b, '2100')).toEqual({ debit: 7000 })
-    expect(side(b, '1200')).toEqual({ credit: 7000 })
+    // Record 205 item 2: Etyme's bank file credits bank clearing; the bank statement clears it to cash.
+    expect(side(b, '1210')).toEqual({ credit: 7000 })
   })
 
   it('a credit note reverses revenue into sales deductions, not cash, in the bill’s own period', () => {

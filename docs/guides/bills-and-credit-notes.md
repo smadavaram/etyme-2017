@@ -96,3 +96,16 @@ A bill over its order's amount is not drafted. A second approver for it: **Not l
 | Void a bill | `invoices.issue` |
 
 A bill Ask Etyme drafted for an Owner is sent by another seat holding `invoices.issue`. The Owner sends it only where nobody else does.
+
+## Service periods and closed months (decision 205 items 3 and 4)
+
+| Case | What happens |
+|---|---|
+| A week crosses a month end, the earlier month's bill not sent | Each day goes on its own month's bill. |
+| The earlier month's bill already sent | Not live yet: the late day going on the next bill as its own line. The sent bill never changes. |
+| Days after the bill's period end | They wait for the next bill. |
+| A posting dated in a closed month | It books on the first day of the first open month; the day worked stays on the posting. |
+
+- Every bill line carries `servicePeriodStart` and `servicePeriodEnd`.
+- Finance or the Owner closes a month, or reopens the last closed one with a reason. See "Month close".
+- A screen for it: Not live yet. The route is `POST /api/settings/posting-periods`.

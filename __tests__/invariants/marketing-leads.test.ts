@@ -315,14 +315,18 @@ describe('Nobody keeps courting a customer', () => {
 
 describe('The list of people who wrote to us is ours, not a tenant’s', () => {
 
-  const staff = { domains: ['etyme.com'], emails: ['smadavaram@gmail.com'] }
+  const staff = { emails: ['founder@personal-mail.example', 'ops@etyme.com'] }
 
-  it('lets somebody on our own domain read who has asked', () => {
-    expect(mayReadTheList('sri@etyme.com', staff).ok).toBe(true)
+  it('lets a named staff address read who has asked', () => {
+    expect(mayReadTheList('ops@etyme.com', staff).ok).toBe(true)
+  })
+
+  it('refuses an etyme.com address that is not on the staff list, such as the support mailbox', () => {
+    expect(mayReadTheList('support@etyme.com', staff).ok).toBe(false)
   })
 
   it('lets a named person on another address read it, because founders use personal email', () => {
-    expect(mayReadTheList('SMadavaram@gmail.com', staff).ok).toBe(true)
+    expect(mayReadTheList('Founder@Personal-Mail.example', staff).ok).toBe(true)
   })
 
   it('refuses a signed-in customer, and says the people on the list are their competitors', () => {

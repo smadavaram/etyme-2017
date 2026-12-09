@@ -30,27 +30,10 @@ export const OAUTH_HTTP = { timeout: OAUTH_HTTP_TIMEOUT_MS } as const
  *     says so on /ready when there is none (lib/password-door)
  *
  * The domain arrives verified from the OAuth tenant, so we skip
- * the 2017 EXCLUDED_DOMAINS check (BUILD.md §4.A).
+ * the 2017 excluded-domains check (BUILD.md §4.A). Consumer providers are
+ * one list, `isConsumerDomain` in lib/company-domains.
  */
 
-// Domains that cannot register a company (personal email providers)
-const EXCLUDED_DOMAINS = new Set([
-  'gmail.com',
-  'yahoo.com',
-  'hotmail.com',
-  'outlook.com',
-  'aol.com',
-  'icloud.com',
-  'mail.com',
-  'protonmail.com',
-  'rediffmail.com',
-  'facebook.com',
-])
-
-export function isExcludedDomain(email: string): boolean {
-  const domain = email.split('@')[1]?.toLowerCase()
-  return !domain || EXCLUDED_DOMAINS.has(domain)
-}
 
 /**
  * Ask the provider for its account chooser on every sign-in.

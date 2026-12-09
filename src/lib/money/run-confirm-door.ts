@@ -1,3 +1,4 @@
+import { accountingSettingsFor } from '@/lib/money/accounting-settings-db'
 import { getCallerContext, realPersonId } from '@/lib/api-context'
 import { needsVerifiedOwnerAt } from '@/lib/owner-proof'
 import { prisma } from '@/lib/db'
@@ -63,6 +64,7 @@ export async function confirmRunPayments(
   // A receipt the payment gate refuses today, read once per line.
   const gateRefused = new Map<string, { says: string; code: string }>()
   const lineOf = new Map<string, { billId: string; number: string }>()
+  const vendorPath = (await accountingSettingsFor(companyId)).paymentPath.VENDOR
   let result: Awaited<ReturnType<typeof confirmRun>>
   try {
     result = await confirmRun(
@@ -131,6 +133,7 @@ export async function confirmRunPayments(
               etymeReference: paymentReference(row.runItemId),
               runId: read.runId,
               runItemId: row.runItemId,
+              path: vendorPath,
               appliedById: personId,
               appliedByName,
             })

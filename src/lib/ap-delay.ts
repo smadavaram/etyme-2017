@@ -1032,9 +1032,14 @@ export interface PayableBill {
    * that passes is payable without anybody pressing Approve.
    */
   matched?: boolean
+  /** A payment block's reason (record 205 item 1). Never proposed while set. */
+  blocked?: string | null
+  /** True for a bill the supplier sent through Etyme (an `Invoice`), not one typed in. */
+  onEtyme?: boolean
 }
 
 export type ExclusionReason =
+  | 'PAYMENT_BLOCKED'
   | 'NOT_APPROVED'
   | 'DISPUTED'
   | 'ALREADY_PAID'
@@ -1058,6 +1063,8 @@ export interface RunLine {
   vendorName: string
   amountCents: number
   dueAt: Date
+  /** True for a bill the supplier sent through Etyme. */
+  onEtyme?: boolean
 }
 
 export interface ProposedRun {
@@ -1082,8 +1089,11 @@ export interface ProposedRun {
 export function proposeRun(
   bills: PayableBill[],
   currency: string,
-  scheduledFor: Date
+  scheduledFor: Date,
+  /** The ERP payment program (record 205 item 2): with a next run date, everything due before it is paid now. */
+  opts: { nextRunDate?: Date | null } = {}
 ): ProposedRun {
+  const next = opts.nextRunDate && opts.nextRunDate.getTime() > scheduledFor.getTime() ? opts.nextRunDate : null
   const ccy = currency.toUpperCase()
   const lines: RunLine[] = []
   const excluded: Excluded[] = []
@@ -1122,6 +1132,10 @@ export function proposeRun(
       refuse('WEEK_NOT_ACCEPTED', b.notAccepted)
       continue
     }
+    if (b.blocked) {
+      refuse('PAYMENT_BLOCKED', b.blocked)
+      continue
+    }
     if (b.refused) {
       refuse('MATCH_FAILED', b.refused)
       continue
@@ -1142,7 +1156,11 @@ export function proposeRun(
       )
       continue
     }
-    if (b.dueAt.getTime() > scheduledFor.getTime()) {
+    if (next ? b.dueAt.getTime() >= next.getTime() : b.dueAt.getTime() > scheduledFor.getTime()) {
+      if (next) {
+        refuse('NOT_DUE_YET', `${b.number} falls due ${iso(b.dueAt)}, on or after the next run on ${iso(next)}, which pays it.`)
+        continue
+      }
       refuse(
         'NOT_DUE_YET',
         `${b.number} falls due ${iso(b.dueAt)}, after this run pays on ${iso(scheduledFor)}. ` +
@@ -1158,6 +1176,7 @@ export function proposeRun(
       vendorName: b.vendorName,
       amountCents: outstanding,
       dueAt: b.dueAt,
+      ...(b.onEtyme ? { onEtyme: true } : {}),
     })
   }
 

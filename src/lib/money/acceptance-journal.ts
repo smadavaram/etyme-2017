@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/db'
 import { entryFor, onAcceptance, type AcceptanceKind } from '@/lib/gl'
-import { bookMany, type Booking } from '@/lib/money/ledger-events'
+import { bookMany, bookedOn, type Booking } from '@/lib/money/ledger-events'
 import { reportError } from '@/lib/alerts'
 
 /**
@@ -57,16 +57,8 @@ export interface AcceptanceContext {
   ownPayroll: boolean
 }
 
-/**
- * The day an entry is dated (record 203, row 3): the day worked while its
- * month is open; once that month is closed, the first day of the first
- * open month. `closedThrough` is the last day of the last closed month,
- * or null where the firm has closed nothing.
- */
-export function bookedOn(worked: Date, closedThrough: Date | null): Date {
-  if (!closedThrough || worked.getTime() > closedThrough.getTime()) return worked
-  return new Date(Date.UTC(closedThrough.getUTCFullYear(), closedThrough.getUTCMonth() + 1, 1))
-}
+/** The day an entry is dated in a closed month: kept in ledger-events, where every booking reads it. */
+export { bookedOn }
 
 /**
  * The journal entries one posting books (records 200 and 203), none where
@@ -170,7 +162,13 @@ export async function bookPostingRows(given: readonly PostingLite[]): Promise<nu
     : []
   const rows = [...originals, ...given]
   const ctx = await contextsFor(rows)
-  const bookings = rows.flatMap((r) => acceptanceBookings(r, ctx.get(r.id)!))
+  // A posting dated in a closed month books in the first open month (record 205 item 4).
+  const firms = await prisma.company.findMany({
+    where: { id: { in: [...new Set(rows.map((r) => r.companyId))] } },
+    select: { id: true, booksClosedThrough: true },
+  })
+  const closed = new Map(firms.map((f) => [f.id, f.booksClosedThrough]))
+  const bookings = rows.flatMap((r) => acceptanceBookings(r, ctx.get(r.id)!, closed.get(r.companyId) ?? null))
   if (bookings.length === 0) return 0
   // A handful of statements however many weeks: the seed posts every
   // signed week of the demo world through here against a query budget.

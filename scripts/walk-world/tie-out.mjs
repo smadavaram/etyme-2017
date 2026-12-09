@@ -49,6 +49,7 @@ export async function tieOut(ctx = {}, want = {}) {
     const accEntries = posts.length ? await db.journalEntry.findMany({ where: { source: { in: ['TIMESHEET', 'REVERSAL'] }, sourceId: { in: [...posts.map((x) => x.id), ...posts.map((x) => `gr:${x.id}`)] } }, include: inc }) : []
     const kindOf = new Map(posts.map((x) => [x.id, x]))
     const supplierId = so?.companyId ?? null
+    const supplierIdOf = (x) => x?.companyId ?? null
     const ofKind = (k) => accEntries.filter((e) => e.companyId === supplierId && kindOf.get(e.sourceId)?.kind === k)
     const costKinds = ['PAY', 'PREMIUM']
     const cost = accEntries.filter((e) => e.companyId === supplierId && costKinds.includes(kindOf.get(e.sourceId)?.kind))
@@ -58,7 +59,18 @@ export async function tieOut(ctx = {}, want = {}) {
     const recEntries = vbIds.length ? await db.journalEntry.findMany({ where: { source: 'VENDOR_BILL', sourceId: { in: vbIds } }, include: inc }) : []
     const payEntries = run ? await db.journalEntry.findMany({ where: { companyId: clientId, source: 'PAYMENT_RUN', sourceId: { startsWith: run.id } }, include: inc }) : []
     const client = clientId ? await db.company.findUnique({ where: { id: clientId }, select: { paymentPathVendor: true } }) : null
+    // Every bill line holding this week, on the supplier's own bills: the service period split (decision 198).
+    const weekLines = week && so ? await db.invoiceLine.findMany({ where: { timesheetId: week.id, sellContractId: so.id }, select: { hours: true, servicePeriodStart: true, servicePeriodEnd: true } }) : []
+    const day = (d) => (d ? d.toISOString().slice(0, 10) : null)
+    // The fee and the statement, read off Etyme's own invoices to the supplier (decision 175, 177).
+    const feeRows = supplierIdOf(so) ? await db.etymeInvoice.findMany({ where: { tenantCompanyId: so.companyId }, orderBy: { issuedAt: 'desc' }, take: 5 }) : []
+    const feeLines = feeRows.length ? await db.etymeInvoiceLine.findMany({ where: { invoiceId: { in: feeRows.map((r) => r.id) } } }) : []
+    const flow = feeLines.filter((l) => l.kind === 'FLOW_SELLER')
+    const stmt = feeRows.find((r) => flow.some((l) => l.invoiceId === r.id)) ?? feeRows[0] ?? null
     const checks = checks203({
+      split: week ? { days: week.days ?? {}, lines: weekLines.map((l) => ({ hours: Number(l.hours), servicePeriodStart: day(l.servicePeriodStart), servicePeriodEnd: day(l.servicePeriodEnd) })) } : undefined,
+      fee: { settledCents: run?.run?.status === 'PAID' ? billCents ?? 0 : 0, feeCents: flow.length ? flow.reduce((n, l) => n + l.amountCents, 0) : null },
+      statement: stmt ? { number: stmt.number, linesCents: feeLines.filter((l) => l.invoiceId === stmt.id).map((l) => l.amountCents), totalCents: stmt.totalCents } : null,
       hrs: accepted ?? 0, BILL, PAY, personId: so?.personId ?? null, buyId: buy?.buyContractId ?? null, path: client?.paymentPathVendor ?? 'ETYME_FILE',
       billCents, runPaid: run?.run?.status === 'PAID', reached: { week: !!week, bill: !!bill, receipt: !!week && !!clientId },
       sell: ofKind('REVENUE'), cost, costPostings: cost.map((e) => kindOf.get(e.sourceId)),
@@ -69,7 +81,7 @@ export async function tieOut(ctx = {}, want = {}) {
     const sumOf = (es, code, side) => es.flatMap((e) => e.lines).filter((l) => l.account.code === code).reduce((n, l) => n + Number(l[side] ?? 0), 0)
     const dCost = sumOf(cost, '5000', 'debitCents') + sumOf(cost, '5010', 'debitCents'), grDr = sumOf(all, '5050', 'debitCents'), arDr = sumOf(billEntries, '1100', 'debitCents'), clrDr = sumOf(recEntries, '2160', 'debitCents')
     const grirOpen = sumOf(all, '2160', 'creditCents') - sumOf(all, '2160', 'debitCents')
-    tie('Etyme fee lines = fee arithmetic on the settled amount', 'settled amount × fee rate', ctx.feeSays ?? 'not read', ctx.feeOk ?? null)
+    tie('Etyme fee on the Owner’s Plan & billing screen', 'the record’s fee, on screen', ctx.feeSays ?? 'not read', ctx.feeOk ?? null)
     ctx.figures = { soRate: so?.billRate ?? null, payRate: buy?.payRate ?? null, lineRate: line?.rateCents ?? null, hours: line ? Number(line.hours) : null, amount: line?.amountCents ?? null, total: bill ? String(bill.total) : null, period: bill ? `${bill.periodStart.toISOString().slice(0, 10)}..${bill.periodEnd.toISOString().slice(0, 10)}` : null, due: bill?.dueAt?.toISOString().slice(0, 10) ?? null, journalEntries: all.length, delivery: dCost, goodsReceipt: grDr, ar: arDr, grirCleared: clrDr, grirOpen }
   } finally { await db.$disconnect() }
   return ['| What | Expected | Record | Verdict |', '|---|---|---|---|', ...rows].join('\n')
@@ -122,6 +134,39 @@ export function checks203(x) {
   } else {
     row('Payment, Etyme bank file (client books): Dr 2100 / Cr 1210, then Dr 1210 / Cr 1200', `${usd(billCents)} through 1210, 1210 left $0.00`, paySays,
       runPaid ? p2100 === billCents && p1210in === billCents && p1210out === billCents && p1200 === billCents : null)
+  }
+
+  // Decision 198, record 205 item 3: each day billed once, in its own month, each line its own service period.
+  if (x.split) {
+    const month = (d) => (d ? String(d).slice(0, 7) : null)
+    const wantBy = {}
+    for (const [d, h] of Object.entries(x.split.days ?? {})) if (Number(h) > 0) wantBy[month(d)] = (wantBy[month(d)] ?? 0) + Number(h)
+    const gotBy = {}
+    let untagged = 0
+    for (const l of x.split.lines) {
+      const m = month(l.servicePeriodStart)
+      if (!m || month(l.servicePeriodEnd) !== m) { untagged++; continue }
+      gotBy[m] = (gotBy[m] ?? 0) + Number(l.hours)
+    }
+    const months = [...new Set([...Object.keys(wantBy), ...Object.keys(gotBy)])].sort()
+    const says = (by) => months.map((m) => `${m}: ${by[m] ?? 0} h`).join('; ')
+    const lineSays = x.split.lines.map((l) => `${Number(l.hours)} h ${l.servicePeriodStart ?? 'no period'}..${l.servicePeriodEnd ?? ''}`).join(', ')
+    row('Service period split: each day billed once, in its own month, each line its own service period', says(wantBy), `${x.split.lines.length} lines: ${lineSays || 'none'}`,
+      reached.bill ? x.split.lines.length > 0 && untagged === 0 && months.every((m) => Math.abs((wantBy[m] ?? 0) - (gotBy[m] ?? 0)) < 0.005) : null)
+  }
+
+  // Decision 175: the supplier pays 2% of each payment settled through Etyme, read off the record.
+  if (x.fee) {
+    const want = Math.round((x.fee.settledCents * 200) / 10000)
+    row('Etyme fee: 2% of the payment settled through Etyme', `${usd(want)} (2% of ${usd(x.fee.settledCents)})`, x.fee.feeCents == null ? 'no fee on the record' : usd(x.fee.feeCents),
+      runPaid ? x.fee.feeCents === want : null)
+  }
+  if ('statement' in x) {
+    const s = x.statement
+    const sumL = s ? s.linesCents.reduce((n, c) => n + c, 0) : 0
+    row('Statement: the month’s Etyme statement carries the fee and its lines add to its total', x.fee ? `a statement with ${usd(Math.round((x.fee.settledCents * 200) / 10000))} on it` : 'a statement',
+      s ? `${s.number}: lines ${usd(sumL)}, total ${usd(s.totalCents)}` : 'no statement on the record',
+      runPaid ? !!s && sumL === s.totalCents && (!x.fee || s.linesCents.includes(Math.round((x.fee.settledCents * 200) / 10000))) : null)
   }
 
   const all = [...x.sell, ...x.cost, ...x.gr, ...x.bill, ...x.receipt, ...x.pay]

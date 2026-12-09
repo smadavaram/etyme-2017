@@ -2,11 +2,12 @@
  * A company's pay rhythm and its rule for a pay day on a day nobody
  * works, read once so a screen can list many periods with one query.
  *
- * The same pieces as `payPeriodAt` in lib/payroll-settings, which answers
- * for one day: the rhythm through `rhythmFrom`, the direction and days off
+ * The one door for a company's pay dates: `payPeriodAt` and `dayOffRuleFor`
+ * in lib/payroll-settings (the Settings screen) call this, so Settings and
+ * the Payroll page read the same period and pay day: the rhythm through `rhythmFrom`, the direction and days off
  * through `policyFrom`, and the company's own holiday calendar through
  * `loadCompanyHolidays`. The arithmetic is lib/money/pay-periods, which
- * walks `payPeriodHolding`. A test holds the two doors to one answer.
+ * walks `payPeriodHolding`. A guard test holds every caller to this door.
  *
  * Only the company's own calendar is read. A contract's pay dates in
  * lib/contract-cycles also add the client's holidays: that is the
@@ -50,9 +51,29 @@ export async function companyPayPeriods(
   // replaces the pay days written on a line. A weekly or two-week company
   // has answered by setting its Sunday (review, 2026-12-09).
   const byPeriod = runsByOwnPeriods(rhythm) && (isWeekShape(rhythm) || Boolean(row?.paySettingsSetAt))
-  const policy = policyFrom(row)
-  if (!byPeriod) return { rhythm, rule: { direction: policy.pay, daysOff: policy.daysOff }, byPeriod }
+  if (!byPeriod) return { rhythm, rule: ruleFrom(row, undefined), byPeriod }
   const y = new Date().getUTCFullYear()
   const holidays = await loadCompanyHolidays(companyId, years.fromYear ?? y - 3, years.toYear ?? y + 3)
-  return { rhythm, rule: { holidays, direction: policy.pay, daysOff: policy.daysOff }, byPeriod }
+  return { rhythm, rule: ruleFrom(row, holidays), byPeriod }
+}
+
+type ShiftRow = Parameters<typeof policyFrom>[0]
+/** The one place a company's day-off rule is assembled: its direction, its days off, and its holidays where read. */
+function ruleFrom(row: ShiftRow, holidays: Iterable<string> | undefined): DayOffRule {
+  const policy = policyFrom(row)
+  return { ...(holidays ? { holidays } : {}), direction: policy.pay, daysOff: policy.daysOff }
+}
+
+/**
+ * The company's day-off rule with its holidays for the years given, and its
+ * name, for the Settings preview of a typed Sunday (the Tapin walk,
+ * 2026-11-14). Built by the same `ruleFrom` the Payroll page's rule is.
+ */
+export async function companyDayOffRule(companyId: string, fromYear: number, toYear: number): Promise<{ companyName: string; rule: DayOffRule }> {
+  const row = await prisma.company.findUnique({
+    where: { id: companyId },
+    select: { name: true, cycleShiftHours: true, cycleShiftPay: true, cycleShiftBill: true, daysOff: true },
+  })
+  const holidays = await loadCompanyHolidays(companyId, fromYear, toYear)
+  return { companyName: row?.name ?? 'This company', rule: ruleFrom(row, holidays) }
 }

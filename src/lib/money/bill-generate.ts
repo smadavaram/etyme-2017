@@ -1803,6 +1803,10 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
             hours: worth.hours,
             rateCents: ts.sellContract.billRate,
             amountCents: worth.cents,
+            // The days this line bills (records 198, 205 item 3): the week
+            // clipped to the bill's own period.
+            servicePeriodStart: ts.periodStart.getTime() > period.start.getTime() ? ts.periodStart : period.start,
+            servicePeriodEnd: ts.periodEnd.getTime() < period.end.getTime() ? ts.periodEnd : period.end,
             description:
               `${ts.person.name} — ${ts.periodStart.toISOString().slice(0, 10)} to ${ts.periodEnd.toISOString().slice(0, 10)}` +
               (worth.working ? ` · ${worth.working}` : ''),

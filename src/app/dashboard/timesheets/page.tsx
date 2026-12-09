@@ -260,9 +260,10 @@ interface FilingRung {
   weeks: FilingWeek[]
 }
 
-function dayHead(iso: string): { dow: string; date: string } {
+function dayHead(iso: string): { dow: string; day: string; date: string } {
   const d = new Date(iso + 'T00:00:00Z')
   return {
+    day: d.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }),
     dow: d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }),
     date: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
   }
@@ -454,7 +455,7 @@ function CreateTimesheetModal({
                       min="0"
                       max="24"
                       step="0.5"
-                      aria-label={`Hours on ${head.dow} ${head.date}`}
+                      aria-label={`Hours on ${head.day} ${head.date}`}
                       value={hours[date] ?? ''}
                       onChange={(e) => setDayHours(date, e.target.value)}
                       placeholder={String(expectedHours(date, daysOff))}

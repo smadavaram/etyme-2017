@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { reportError } from '@/lib/alerts'
 import { getSessionEmail, getCallerContext } from '@/lib/api-context'
 import { isConsultantSeat } from '@/lib/seat'
-import { isExcludedDomain } from '@/lib/auth'
+import { domainOfEmail, isConsumerDomain } from '@/lib/company-domains'
 import { prisma } from '@/lib/db'
 import { directoryScope, directoryCopy, type Reader } from '@/lib/directory-scope'
 import { companiesOnList } from './dealings'
@@ -68,7 +68,8 @@ export async function POST(request: NextRequest) {
   // own corporation claims no domain at all, and a one-person shop on
   // gmail is how a one-person shop actually runs. The rule lives in
   // mayRegisterWithEmail so the reasoning is tested, not folklore.
-  const personalEmail = isExcludedDomain(email)
+  const ownDomain = domainOfEmail(email)
+  const personalEmail = !ownDomain || isConsumerDomain(ownDomain)
   const registration = seated ? { ok: true, says: '' } : mayRegisterWithEmail(kind, personalEmail)
   if (!registration.ok) {
     return NextResponse.json(

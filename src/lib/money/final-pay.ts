@@ -79,12 +79,14 @@ const sameDue = (a: ConfirmedFinalPayRule['due'], b: ConfirmedFinalPayRule['due'
 export function finalPayDeadline(args: {
   lastDay: Date | string
   written: readonly StoredPeriod[]
+  /** The company's current schedule: a row written under an old one is not read (duplication sweep, 2026-12-09). */
+  frequency?: string
   workState: string | null | undefined
   separation?: Separation | null
   rules?: readonly ConfirmedFinalPayRule[]
 }): FinalPayAnswer {
   const lastDay = keyOf(args.lastDay)
-  const holding = storedHolding(lastDay, args.written)
+  const holding = storedHolding(lastDay, args.written, args.frequency)
   const nextPayDay = holding ? keyOf(holding.payDate) : null
   const lead = nextPayDay
     ? `Her last day is ${lastDay}; the regular pay day for that period is ${nextPayDay}.`

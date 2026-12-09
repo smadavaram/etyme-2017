@@ -488,7 +488,7 @@ export interface PayPeriodOn {
  * built there at its own midnight and read back the same way: no time
  * zone can move it.
  */
-function movedOff(key: string, rule: DayOffRule): string {
+export function movedOff(key: string, rule: DayOffRule): string {
   const [y, m, d] = key.split('-').map(Number)
   const local = new Date(y, m - 1, d)
   const moved = shiftToWorkingDay(local, new Set(rule.holidays ?? []), rule.direction ?? DEFAULT_CYCLE_SHIFT.pay, rule.daysOff)

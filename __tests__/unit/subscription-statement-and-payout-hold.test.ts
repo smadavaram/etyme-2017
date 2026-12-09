@@ -9,7 +9,7 @@ import type { PrismaClient } from '@prisma/client'
 
 const D = (iso: string) => new Date(`${iso}T00:00:00Z`)
 const NOW = D('2027-03-10')
-const unpaid = statementOf({ edition: 'STARTER', activatedAt: D('2026-12-01'), paidThrough: null, billingExempt: false, annualPrepaid: false, activeContractors: 15, placements: 3, invoices: 2, now: NOW })
+const unpaid = statementOf({ edition: 'STARTER', activatedAt: D('2026-12-01'), paidThrough: null, billingExempt: false, annualPrepaid: false, activeContractors: 15, seats: 3, placements: 3, invoices: 2, now: NOW })
 const doc = statementDocument({ firmName: 'Harlow & Pine Staffing', statement: unpaid, now: NOW })
 const owner = { personId: 'p1', staff: false, companyId: 't1', roleName: 'Owner', asHerself: true }
 const staff = { personId: 's1', staff: true, companyId: null, roleName: null, asHerself: true }
@@ -18,19 +18,19 @@ const recruiter = { ...owner, roleName: 'Recruiter' }
 describe('the statement document', () => {
   it('the statement document names the amount due and how to pay outside Etyme', () => {
     expect(doc).toContain('Amount due this month')
-    expect(doc).toContain('$299.85')
+    expect(doc).toContain('$57.00')
     expect(doc).toContain(HOW_TO_PAY_SAYS)
     expect(doc).toContain(ASK_FOR_BANK_SAYS)
   })
-  it('the statement document carries Etyme’s name and postal address, the period and the locked prices', () => {
+  it('the statement document carries Etyme’s name and postal address, the period and the adopted prices', () => {
     expect(doc).toContain(ADDRESS.company)
     expect(doc).toContain(ADDRESS.street)
     expect(doc).toContain('2027-03-01 to 2027-03-31')
-    expect(doc).toContain('$19.99 per active contractor a month')
-    expect(doc).toContain('$1,000.00 a year')
+    expect(doc).toContain('$19.00 per team seat a month')
+    expect(doc).toContain('2% of each payment settled through Etyme')
   })
-  it('usage on the statement reads not priced yet', () => {
-    expect(doc).toContain('not priced yet')
+  it('AI usage on the statement reads as drawn from prepaid credits', () => {
+    expect(doc).toContain('prepaid credit packages')
     expect(unpaid.usage.cents).toBeNull()
   })
   it('nothing in the statement moves money: no form, no button, no bank numbers', () => {
@@ -42,7 +42,7 @@ describe('the statement document', () => {
   it('an amount due that cannot be counted says so and never prints zero', () => {
     const s = { ...unpaid, dueMonthlyCents: null, charge: null }
     const d = statementDocument({ firmName: 'X', statement: s, now: NOW })
-    expect(d).toMatch(/Not known: the number of active contractors could not be counted/)
+    expect(d).toMatch(/Not known: the number of team seats could not be counted/)
   })
 })
 

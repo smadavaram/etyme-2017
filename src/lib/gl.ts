@@ -72,6 +72,9 @@ export const DEFAULT_ACCOUNTS: Account[] = [
   { code: '2400', name: 'Payroll clearing', type: 'LIABILITY', normalSide: 'CREDIT' },
   { code: '2410', name: 'Net pay payable', type: 'LIABILITY', normalSide: 'CREDIT' },
   { code: '2420', name: 'Withholdings payable', type: 'LIABILITY', normalSide: 'CREDIT' },
+  // An approved expense owed back to the worker (record 203 row 9, amendment):
+  // credited on approval, cleared by the salary run or the payment run.
+  { code: '2430', name: 'Expenses owed to workers', type: 'LIABILITY', normalSide: 'CREDIT' },
   // Held back from a consultant's share. Somebody else's money on our
   // balance sheet, which is exactly why it is a liability and not revenue.
   { code: '2300', name: 'Consultant bench reserve', type: 'LIABILITY', normalSide: 'CREDIT' },

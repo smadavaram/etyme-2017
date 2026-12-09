@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { bookEvent } from '@/lib/money/ledger-events'
+import { bookEvent, receivedFor } from '@/lib/money/ledger-events'
+import { blockFromReceived } from '@/lib/money/invoice-verification'
 import { needsVerifiedOwnerAt, gateRefusal } from '@/lib/owner-proof'
 import { checkPayeeBank } from '@/lib/money/bank-check-read'
 import { alreadyOnABill } from '@/lib/money/billed-elsewhere'
@@ -657,6 +658,22 @@ export async function POST(request: NextRequest) {
       kind: 'RECEIPT_TYPED_IN', vendorBillId: row.id, payerCompanyId: companyId, amountCents: totalCents,
       currency, receivedAt, receiptNumber: number, projectOrderId,
     })
+  }
+  // Invoice verification (record 205 item 1): a difference past tolerance
+  // against what the books received blocks payment, with its reason, until
+  // a person releases it (POST /api/ap/bills/:id/release-block).
+  if (statusAfterMatch !== 'DISPUTED') {
+    const block = blockFromReceived(number, await receivedFor(prisma, row.id, companyId))
+    if (block) {
+      await prisma.vendorBill.update({ where: { id: row.id }, data: { paymentBlockReason: block, paymentBlockedAt: new Date() } })
+      // Who posted it, kept beside the block: that person never releases it.
+      await prisma.automationLog.create({
+        data: {
+          companyId, action: 'PAYMENT_BLOCKED', summary: `Payment of invoice receipt ${number} blocked by invoice verification.`,
+          reason: block, payload: { vendorBillId: row.id, postedById: caller.isService ? null : caller.person.id }, reversible: false,
+        },
+      })
+    }
   }
   return row
   })

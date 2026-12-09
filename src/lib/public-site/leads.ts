@@ -465,9 +465,7 @@ export function stillWaiting(leads: OnFile[]): OnFile[] {
 // ── Whose list this is ──────────────────────────────────────────────
 
 export interface Staff {
-  /** Email domains belonging to us. */
-  domains: readonly string[]
-  /** Named people, for anybody working with us on another address. */
+  /** The staff addresses, ETYME_STAFF_EMAILS and nothing else: an etyme.com address is not staff by its domain (audit, 2026-12-09). */
   emails: readonly string[]
 }
 
@@ -494,11 +492,6 @@ export function mayReadTheList(
   }
 
   if (staff.emails.some((s) => normalEmail(s) === e)) {
-    return { ok: true, says: 'Yours to read.' }
-  }
-
-  const domain = e.split('@')[1] ?? ''
-  if (staff.domains.some((d) => domain === d.toLowerCase())) {
     return { ok: true, says: 'Yours to read.' }
   }
 

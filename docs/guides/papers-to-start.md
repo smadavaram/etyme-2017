@@ -58,6 +58,20 @@ Nothing reads "On file" without the file or the provider's verdict. A background
 3. If something warns, all warnings are shown at once. Type one reason and press **Activate with this reason**.
 4. When it goes ahead, the screen says "[Name] has started — work may begin", or "[Name] is cleared to start on [day]".
 
+## Share papers with an outside reader
+
+A share link lets an outside reader, such as an immigration attorney, open named papers without an account.
+
+1. The reader opens the link. It lists each paper by name.
+2. The reader presses a paper. The file opens.
+3. Each open is written on the person's own record, with who opened which paper and why.
+
+| The reader sees | Meaning |
+|---|---|
+| "This link is not valid." | The link or the paper is not on this share. |
+| The share's own expiry or withdrawal sentence | The link has run out or was withdrawn. Ask the sender. |
+| "[Paper] is not held as a file yet. Ask whoever sent this link." | Etyme holds no file for that paper. |
+
 ## What stops you
 
 | The screen says | What to do |

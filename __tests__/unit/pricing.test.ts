@@ -1,74 +1,30 @@
 import { describe, it, expect } from 'vitest'
-import { editionCharge, usageAfterPrepay, runsOwnBusiness, trialOf, isReadOnly, PRICES, USAGE_SAYS } from '@/lib/money/pricing'
-import { statementOf } from '@/lib/money/tenant-statement'
+import { runsOwnBusiness, trialOf, isReadOnly } from '@/lib/money/pricing'
+import { statementOf, USAGE_SAYS, FLOW_SAYS } from '@/lib/money/tenant-statement'
+import { PRICING } from '@/lib/money/pricing-flow'
 import { amount } from '@/lib/money-display'
 
 const D = (s: string) => new Date(s)
 
-describe('what an edition costs', () => {
-  it('Starter with 15 contractors is $299.85 a month, never rounded', () => {
-    const c = editionCharge('STARTER', 15)!
-    expect(c.monthlyCents).toBe(29985)
-    expect(amount(c.monthlyCents)).toBe('$299.85')
+describe('one price book', () => {
+  it('the statement prices seats at the adopted $19 a month from the one price book', () => {
+    expect(PRICING.seatCentsPerMonth).toBe(1900)
+    const s = statementOf({ edition: 'STARTER', activatedAt: D('2026-12-01T00:00:00Z'), paidThrough: null, billingExempt: false, annualPrepaid: false, activeContractors: 15, seats: 4, placements: 1, invoices: 0, now: D('2027-02-05T00:00:00Z') })
+    expect(s.charge).toEqual({ seats: 4, monthlyCents: 4 * PRICING.seatCentsPerMonth })
   })
-  it('Starter with 15 contractors is $3,598.20 a year for contractors and $4,598.20 all in', () => {
-    const c = editionCharge('STARTER', 15)!
-    expect(c.yearlyContractorCents).toBe(359820)
-    expect(c.yearAllInCents).toBe(459820)
-    expect(amount(c.yearAllInCents)).toBe('$4,598.20')
+  it('the statement says the client pays 1% and the supplier 2% of flow', () => {
+    expect(FLOW_SAYS).toContain('1%')
+    expect(FLOW_SAYS).toContain('2%')
   })
-  it('Starter with 3 contractors comes to $59.97, so the $199 floor sets the month, and $1,000 a year is added', () => {
-    const c = editionCharge('STARTER', 3)!
-    expect(3 * PRICES.starterUnitCents).toBe(5997)
-    expect(c.monthlyCents).toBe(19900)
-    expect(c.floorApplied).toBe(true)
-    expect(c.platformFeeCents).toBe(100000)
-    expect(c.yearAllInCents).toBe(19900 * 12 + 100000)
+  it('the old record-127 price book is gone', async () => {
+    const old = await import('@/lib/money/pricing') as Record<string, unknown>
+    expect(old.PRICES).toBeUndefined()
+    expect(old.editionCharge).toBeUndefined()
   })
-  it('the Starter platform fee never counts toward the floor', () => {
-    const c = editionCharge('STARTER', 0)!
-    expect(c.monthlyCents).toBe(19900)
-    expect(c.platformFeeCents).toBe(100000)
-  })
-  it('Starter at 10 contractors is $199.90, just over the floor, so the floor is not applied', () => {
-    const c = editionCharge('STARTER', 10)!
-    expect(c.monthlyCents).toBe(19990)
-    expect(c.floorApplied).toBe(false)
-  })
-  it('Enterprise with 500 contractors is $120,000 a year before the fee and usage', () => {
-    const c = editionCharge('ENTERPRISE', 500)!
-    expect(c.monthlyCents).toBe(1000000)
-    expect(c.yearlyContractorCents).toBe(12000000)
-    expect(amount(c.yearlyContractorCents)).toBe('$120,000.00')
-  })
-  it('Enterprise adds the $12,000 annual platform fee and has no floor', () => {
-    const c = editionCharge('ENTERPRISE', 500)!
-    expect(c.platformFeeCents).toBe(1200000)
-    expect(c.yearAllInCents).toBe(24000000 / 2 + 1200000)
-    expect(editionCharge('ENTERPRISE', 1)!.monthlyCents).toBe(2000)
-  })
-  it('a free user is charged nothing', () => {
-    const c = editionCharge('USER', 40)!
-    expect([c.monthlyCents, c.platformFeeCents, c.yearAllInCents]).toEqual([0, 0, 0])
-  })
-  it('a headcount that is not a whole number of people has no figure', () => {
-    expect(editionCharge('STARTER', 2.5)).toBeNull()
-    expect(editionCharge('ENTERPRISE', -1)).toBeNull()
-    expect(editionCharge('STARTER', Number.NaN)).toBeNull()
-  })
-})
-
-describe('the discount for paying a year ahead', () => {
-  it('takes about 15% off usage only', () => {
-    expect(usageAfterPrepay(100000, true)).toBe(85000)
-    expect(usageAfterPrepay(100000, false)).toBe(100000)
-  })
-  it('does not touch the contractor charge or the platform fee', () => {
-    const c = editionCharge('STARTER', 15)!
-    expect(c.yearAllInCents).toBe(459820)
-  })
-  it('has no figure while usage is not priced', () => {
-    expect(usageAfterPrepay(null, true)).toBeNull()
+  it('a seat count that is not a whole number has no figure', () => {
+    const s = statementOf({ edition: 'STARTER', activatedAt: null, paidThrough: null, billingExempt: false, annualPrepaid: false, activeContractors: 0, seats: Number.NaN, placements: 0, invoices: 0, now: D('2027-02-05T00:00:00Z') })
+    expect(s.charge).toBeNull()
+    expect(s.dueMonthlyCents).toBeNull()
   })
 })
 
@@ -117,25 +73,25 @@ describe('the 60-day clock', () => {
 })
 
 describe('a tenant’s own statement', () => {
-  const i = { edition: 'STARTER' as const, activatedAt: D('2026-12-01T00:00:00Z'), paidThrough: null, billingExempt: false, annualPrepaid: false, activeContractors: 15, placements: 15, invoices: 2 }
+  const i = { edition: 'STARTER' as const, activatedAt: D('2026-12-01T00:00:00Z'), paidThrough: null, billingExempt: false, annualPrepaid: false, activeContractors: 15, seats: 3, placements: 15, invoices: 2 }
   it('says nothing is due during the trial and what it comes to after', () => {
     const s = statementOf({ ...i, now: D('2026-12-10T00:00:00Z') })
     expect(s.dueMonthlyCents).toBe(0)
     expect(s.says).toContain('Day 10 of 60, free')
-    expect(s.says).toContain('$299.85 a month')
+    expect(s.says).toContain('$57.00 a month')
   })
   it('owes the month’s charge and says the tenant is read-only on day 61 unpaid', () => {
     const s = statementOf({ ...i, now: D('2027-02-05T00:00:00Z') })
-    expect(s.dueMonthlyCents).toBe(29985)
+    expect(s.dueMonthlyCents).toBe(5700)
     expect(s.says).toContain('read-only')
   })
   it('a tenant not activated yet owes nothing', () => {
     const s = statementOf({ ...i, activatedAt: null, now: D('2027-06-01T00:00:00Z') })
     expect(s.trial.state).toBe('NO_CLOCK')
     expect(s.dueMonthlyCents).toBe(0)
-    expect(s.says).toContain('the 60 days have not started')
+    expect(s.says).toContain('the 60 free days have not started')
   })
-  it('prints usage as not priced, never as zero', () => {
+  it('prints AI usage as drawn from prepaid credits, never as zero', () => {
     const s = statementOf({ ...i, now: D('2026-12-10T00:00:00Z') })
     expect(s.usage).toEqual({ cents: null, says: USAGE_SAYS })
   })

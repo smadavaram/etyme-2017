@@ -59,7 +59,10 @@ async function withName(companyId: string, s: PaySettings) {
   const by = s.setById
     ? await prisma.person.findUnique({ where: { id: s.setById }, select: { name: true } })
     : null
-  const firstPeriod = s.payFirstPeriodStart ? await payPeriodAt(companyId, s.payFirstPeriodStart) : null
+  // Weekly and two-week: the period the chosen Sunday starts. Twice a month
+  // and once a month have no Sunday to choose, so the period holding today
+  // is shown, by the same reader the Payroll page uses.
+  const firstPeriod = await payPeriodAt(companyId, s.payFirstPeriodStart ?? new Date().toISOString().slice(0, 10))
   // The company's own day-off rule, so the screen says a typed Sunday's
   // period and pay day before Save, and this period's, by the same
   // arithmetic (payPeriodHolding). Holidays from last year to two ahead.

@@ -51,14 +51,9 @@ import {
  */
 
 /** Us. Anybody else gets a refusal with the reason. */
+/** Staff is ETYME_STAFF_EMAILS only, read through the one reader every staff check uses. */
 function staff() {
-  return {
-    domains: ['etyme.com'],
-    emails: (process.env.ETYME_STAFF_EMAILS ?? '')
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean),
-  }
+  return { emails: staffAddresses() }
 }
 
 export async function POST(request: NextRequest) {

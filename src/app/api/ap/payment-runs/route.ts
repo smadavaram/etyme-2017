@@ -5,6 +5,8 @@ import { getCallerContext, realPersonId, refusalFor } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { payersBook } from '@/lib/money/payers-acceptance-read'
 import { mayPayKeyedReceipt } from '@/lib/money/keyed-receipt'
+import { mayPayInvoiceReceipt } from '@/lib/invoice-match'
+import { receiptParties } from '@/lib/money/payee-bank'
 import { staffOnly } from '@/lib/seat'
 import { readRunFile } from '@/lib/money/run-file-read'
 import { readConfirmBody, confirmedLine } from '@/lib/money/run-confirm'
@@ -235,8 +237,15 @@ export async function POST(request: NextRequest) {
     )
   }
 
+  const nextRunDate = body.nextRunDate ? new Date(String(body.nextRunDate)) : null
+  if (nextRunDate && Number.isNaN(nextRunDate.getTime())) {
+    return NextResponse.json(
+      { error: { code: 'VALIDATION', message: 'That date could not be read', field: 'nextRunDate' } },
+      { status: 422 }
+    )
+  }
   const { payable } = await loadPayable(companyId)
-  const proposed = proposeRun(payable, currency, scheduledFor)
+  const proposed = proposeRun(payable, currency, scheduledFor, { nextRunDate })
 
   if (proposed.lines.length === 0) {
     return NextResponse.json(
@@ -249,7 +258,11 @@ export async function POST(request: NextRequest) {
   const only: string[] | null = Array.isArray(body.billIds)
     ? body.billIds.map((s: unknown) => String(s))
     : null
-  const lines = only ? proposed.lines.filter((l) => only.includes(l.billId)) : proposed.lines
+  // A bill sent through Etyme is in the proposal; a run line holds only a
+  // typed-in receipt until the run item can name an Etyme bill (a schema
+  // column, asked of etyme-architect). Such bills are paid on their own
+  // page through the same gate meanwhile.
+  const lines = (only ? proposed.lines.filter((l) => only.includes(l.billId)) : proposed.lines).filter((l) => !l.onEtyme)
 
   if (lines.length === 0) {
     return NextResponse.json(
@@ -275,6 +288,7 @@ export async function POST(request: NextRequest) {
       currency: proposed.currency,
       status: 'DRAFT',
       scheduledFor,
+      nextRunDate,
       totalCents: total,
       createdById: realPersonId(caller),
       items: {
@@ -596,6 +610,7 @@ async function loadPayable(companyId: string) {
       select: {
         id: true, number: true, currency: true, totalCents: true, paidCents: true,
         dueAt: true, status: true, buyContractId: true, periodStart: true, periodEnd: true,
+        paymentBlockReason: true, paymentBlockReleasedAt: true,
         vendorCompany: { select: { id: true, name: true } },
         paymentRunItems: {
           where: { run: { status: { in: ['DRAFT', 'APPROVED'] } } },
@@ -669,7 +684,10 @@ async function loadPayable(companyId: string) {
     dueAt: b.dueAt,
     status: b.status,
     inRunId: b.paymentRunItems[0]?.runId ?? null,
+    // Record 205 item 1: a payment block set by invoice verification, until a person releases it.
+    blocked: b.paymentBlockReason && !b.paymentBlockReleasedAt ? b.paymentBlockReason : null,
   }))
+  payable.push(...(await onEtymeReceipts(companyId)))
 
   // A paid run says who confirmed it, when, and the payer's reference,
   // read from the payment rows its confirmation wrote, so a reload keeps
@@ -702,4 +720,43 @@ async function loadPayable(companyId: string) {
   }))
 
   return { payable, runs }
+}
+
+/**
+ * The bills suppliers sent this company through Etyme (record 205 item 2,
+ * walk step 13): each an open item in the proposal beside the typed-in
+ * ones, through the one gate (`mayPayInvoiceReceipt`), which also holds
+ * one whose bank nobody confirmed. Submitted and not paid; the gate says
+ * the rest.
+ */
+async function onEtymeReceipts(companyId: string): Promise<PayableBill[]> {
+  const rows = await prisma.invoice.findMany({
+    where: {
+      status: { notIn: ['DRAFT', 'ISSUED', 'CANCELLED', 'VOID', 'PAID'] },
+      OR: [
+        { payerId: companyId },
+        { engagement: { msa: { clientId: companyId } } },
+        { workOrder: { issuedById: companyId } },
+        { invoiceLines: { some: { sellContract: { clientCompanyId: companyId } } } },
+      ],
+    },
+    select: { id: true, number: true, currency: true, total: true, paid: true, dueAt: true },
+    orderBy: { dueAt: 'asc' },
+    take: 5_000,
+  })
+  const out: PayableBill[] = []
+  for (const r of rows) {
+    // Who it is between, by the same cascade the payment gate reads.
+    const parties = await receiptParties(r.id)
+    if (!parties || parties.client.id !== companyId) continue
+    const vendor = parties.vendor
+    const gate = await mayPayInvoiceReceipt(r.id)
+    out.push({
+      id: r.id, number: r.number, vendorCompanyId: vendor.id, vendorName: vendor.name,
+      currency: r.currency, totalCents: Math.round(Number(r.total) * 100), paidCents: Math.round(Number(r.paid) * 100),
+      dueAt: r.dueAt, status: 'RECEIVED', onEtyme: true,
+      matched: !!gate?.ok, refused: gate && !gate.ok ? gate.says : gate ? null : 'This bill could not be read, so it is not paid.',
+    })
+  }
+  return out
 }

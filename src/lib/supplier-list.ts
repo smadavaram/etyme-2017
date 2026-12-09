@@ -32,7 +32,7 @@
 
 import { hasAnyPermission, type Permission } from '@/lib/permissions'
 import { firmNameKey, identityDomain, notedDomain, type HeldWith } from '@/lib/counterparty'
-import { domainOfEmail } from '@/lib/company-domains'
+import { domainOfEmail, isConsumerDomain } from '@/lib/company-domains'
 
 // ── Who may open the supplier register ───────────────────────────────
 //
@@ -130,19 +130,6 @@ export const CANNOT_JOIN_SUPPLIERS =
   'at your company to give you that role.'
 
 
-/**
- * Providers that tell you nothing about which firm somebody works for.
- *
- * The OAuth tenant is the authority on a company's domain (CLAUDE.md);
- * this list is only ever used to decide whether a domain is worth
- * reading a company name out of.
- */
-const CONSUMER = new Set([
-  'gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.uk', 'ymail.com',
-  'outlook.com', 'hotmail.com', 'hotmail.co.uk', 'live.com', 'msn.com',
-  'aol.com', 'icloud.com', 'me.com', 'mac.com', 'proton.me', 'protonmail.com',
-  'gmx.com', 'mail.com', 'zoho.com', 'yandex.com', 'rediffmail.com',
-])
 
 /** Words that end a company name rather than belonging to a person's. */
 const SUFFIX = /\b(inc|llc|ltd|limited|corp|corporation|gmbh|pvt|private|plc|llp|co|company|group|solutions|systems|technologies|technology|consulting|consultancy|staffing|talent|partners|services|softech|infotech|labs|global)\b\.?$/i
@@ -237,7 +224,7 @@ export function companyDomain(email: string): string | null {
   const at = email.lastIndexOf('@')
   if (at < 0) return null
   const host = email.slice(at + 1).toLowerCase()
-  return CONSUMER.has(host) ? null : host
+  return isConsumerDomain(host) ? null : host
 }
 
 /**

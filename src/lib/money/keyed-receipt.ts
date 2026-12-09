@@ -892,7 +892,7 @@ async function checkLines(
 
 // ── The payer's gate on a typed-in receipt ────────────────────────────
 
-export type KeyedRefusalCode = 'INVALID_STATE' | 'MATCH_FAILED' | 'NOT_CHECKED' | 'BANK_NOT_CHECKED'
+export type KeyedRefusalCode = 'INVALID_STATE' | 'MATCH_FAILED' | 'NOT_CHECKED' | 'BANK_NOT_CHECKED' | 'PAYMENT_BLOCKED'
 
 export type KeyedGate =
   | { ok: true }
@@ -914,7 +914,10 @@ export type KeyedGate =
  */
 /** The refusal the receipt's own state decides, or null. No database. */
 export function keyedStateRefusal(
-  bill: { number: string; status: string; totalCents: number; paidCents: number },
+  bill: {
+    number: string; status: string; totalCents: number; paidCents: number
+    paymentBlockReason?: string | null; paymentBlockReleasedAt?: Date | null
+  },
   vendorName: string,
 ): KeyedGate | null {
   if (bill.status === 'CANCELLED') {
@@ -922,6 +925,11 @@ export function keyedStateRefusal(
   }
   if (bill.status === 'PAID' || bill.totalCents - bill.paidCents <= 0) {
     return { ok: false, code: 'INVALID_STATE', says: `${vendorName}’s invoice ${bill.number} is already paid in full.` }
+  }
+  // A payment block (record 205 item 1) stops every way of paying, as an
+  // ERP's does: the row, the run and the twin, until a person releases it.
+  if (bill.paymentBlockReason && !bill.paymentBlockReleasedAt) {
+    return { ok: false, code: 'PAYMENT_BLOCKED', says: `${bill.paymentBlockReason} Release the block first, then pay.` }
   }
   return null
 }
@@ -1006,7 +1014,7 @@ export async function keyedPayGateNow(
 export const KEYED_SELECT = {
   id: true, companyId: true, vendorCompanyId: true, number: true, buyContractId: true, workOrderId: true,
   periodStart: true, periodEnd: true, currency: true, totalCents: true, paidCents: true, status: true,
-  receivedAt: true, createdAt: true,
+  receivedAt: true, createdAt: true, paymentBlockReason: true, paymentBlockReleasedAt: true,
   vendorCompany: { select: { name: true } },
   lines: {
     select: {
