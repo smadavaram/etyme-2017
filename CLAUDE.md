@@ -1471,8 +1471,7 @@ annual platform fee (later superseded, → 175).
 Editions at launch: User, Starter, Enterprise. Consulting is $200 an hour.
 Affiliates earn 40% of a referred tenant's subscription for 12 paid
 months, then 20% for as long as it pays (→ 140).
-Sharath, 2026-11-30 (→ 144): the Enterprise platform fee starts only past
-the one-site pilot; founding firms' $1,000 fee is waived in year one; Learn
+Sharath, 2026-11-30 (→ 144): Learn
 AI is free until 500 finishers (first 500 free for good), then $7 vs $15 is
 tested; no lifetime deal yet.
 
