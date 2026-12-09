@@ -50,12 +50,17 @@ export async function startWalk(name) {
       await p.getByLabel('Password').fill(password)
       await p.locator('[data-door="sign-in"]').click()
       await p.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 60000 }).catch(() => {})
+      // The door passes through /choose and /setup on its way to the seat's desk; wait for the desk.
+      await p.waitForURL((u) => u.pathname.startsWith('/dashboard'), { timeout: 30000 }).catch(() => {})
       const ok = !p.url().includes('/login')
       r.ok(`the ${seat} seat signs in`, ok, p.url().replace(a.base, ''))
       return ok
     },
     async open(path) {
-      const res = await p.goto(`${a.base}${path}`, { waitUntil: 'networkidle', timeout: 60000 }).catch(() => null)
+      // A desk that polls never goes network-idle, so the page counts as open once it loaded;
+      // idle is waited for briefly and never required.
+      const res = await p.goto(`${a.base}${path}`, { waitUntil: 'load', timeout: 60000 }).catch(() => null)
+      await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {})
       r.screen()
       await w.shot()
       const s = res?.status() ?? 0
@@ -91,8 +96,9 @@ export async function startWalk(name) {
     },
     /** Proof two: the record is still there after a reload. */
     async onReload(text) {
-      await p.reload({ waitUntil: 'networkidle' })
-      const seen = await p.getByText(text).first().isVisible().catch(() => false)
+      await p.reload({ waitUntil: 'load' })
+      await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {})
+      const seen = await p.getByText(text).first().waitFor({ timeout: 15000 }).then(() => true, () => false)
       r.ok('after a reload, the saved record reads the same', seen, seen ? '' : `no ${text} after reload`)
     },
     /** Proof three: the row, read through the page's own route with a GET. */
