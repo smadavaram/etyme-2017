@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest'
-// @ts-expect-error a plain .mjs module with no type declarations
 import { localOnly } from '../../scripts/walk-world/local-only.mjs'
 
 /**

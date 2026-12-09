@@ -6,9 +6,8 @@ For Owners, Finance, AP clerks and account managers. How one week of work become
 
 ```
 Job ──> Submissions ──> Timesheets ──> Invoices
-request,  award to       worker files,    supplier sends a bill,
-award     first day      manager approves client receives it,
-                                          client's own system pays
+request   award          worker files     supplier bills
+award     first day      manager approves client pays
 ```
 
 ## Three money documents
