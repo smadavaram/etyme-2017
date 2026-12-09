@@ -210,3 +210,4 @@ built, every release check, every walk and every deploy.
 | 193 | Code mind map and duplication register — 2026-12-08 | 20 | [193-code-mind-map-and-duplication-register-2026-12-08.md](193-code-mind-map-and-duplication-register-2026-12-08.md) |
 | 194 | Show the front end; walks are real transactions — 2026-12-08 | 25 | [194-show-the-front-end-and-transaction-walks-2026-12-08.md](194-show-the-front-end-and-transaction-walks-2026-12-08.md) |
 | 195 | Documentation ships with the work — 2026-12-08 | 20 | [195-documentation-ships-with-the-work-2026-12-08.md](195-documentation-ships-with-the-work-2026-12-08.md) |
+| 196 | Delivery (COGS) on the sales side, GR/IR on the PO side — 2026-12-09 | 30 | [196-delivery-cogs-and-gr-ir-postings-2026-12-09.md](196-delivery-cogs-and-gr-ir-postings-2026-12-09.md) |
