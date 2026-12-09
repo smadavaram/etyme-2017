@@ -12,4 +12,4 @@ Settled from the record (decisions 196, 197; one ledger per party, 134):
 - Both views tie: the difference between them is exactly open AR, open AP,
   GR/IR and unbilled at the date, shown as a reconciliation line.
 - Built with the accountant pack (A7), after Dec 20. The Dec 20 owner view
-  already shows cash in and cash owed beside earned.
+  shows earned, cost, margin and owed; cash received and paid join it in A7.
