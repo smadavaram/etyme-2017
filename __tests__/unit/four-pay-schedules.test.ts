@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { periodHolding, periodAfter, periodsAround, periodsPayingBetween, paysByPeriod, periodShownSays, workerPayCalendar, runsByOwnPeriods } from '@/lib/money/pay-periods'
 import { periodsToWrite, periodFor, storedHolding, type StoredPeriod } from '@/lib/money/stored-pay-periods'
 import { DEFAULT_PAY_RHYTHM, type PayRhythm } from '@/lib/pay-dates'
+import { generatePayCycles } from '@/lib/cycle-generator'
+import { companyPayDaysToMark } from '@/lib/money/pay-day-period'
 
 /**
  * Pay frequency is always the company's choice (Sharath, 2026-12-08,
@@ -140,5 +142,67 @@ describe('stored periods on all four schedules', () => {
     const feb = periodsToWrite(monthly(5, 2), {}, '2027-02-28', old, { today: '2027-02-01' })
     expect(feb.ok && feb.periods.map((p) => [p.periodStart, p.periodEnd, p.payDate])).toEqual([['2027-02-01', '2027-02-28', '2027-03-05']])
     expect(storedHolding('2027-01-12', old)!.payDate).toBe('2027-01-29')
+  })
+})
+
+/**
+ * One definition of the once-a-month period (review, 2026-12-09). The
+ * Payroll page runs the calendar month and pays it on the first pay day on
+ * or after the month ends (record 95). A line's own pay days (the cycle
+ * generator) ended each period on the pay day instead, so with the 5th a
+ * run for November settled the pay day of Nov 5 and left Dec 4 open.
+ */
+describe('a line’s own pay days on a once-a-month firm', () => {
+  const at = (k: string) => new Date(`${k}T00:00:00.000Z`)
+  const key = (d: Date) => d.toISOString().slice(0, 10)
+  const payDays = (r: PayRhythm, from: string, to: string) =>
+    generatePayCycles(at(from), at(to), r).filter((c) => c.kind === 'SALARY_PAY')
+  const asRows = (r: PayRhythm, from: string, to: string) =>
+    payDays(r, from, to).map((c) => [key(c.periodStart), key(c.periodEnd), key(c.dueOn)])
+
+  it('paid on the 5th, each pay day pays the calendar month before it, the same period and day the Payroll page gives', () => {
+    const r = monthly(5, 2)
+    expect(asRows(r, '2026-10-01', '2027-01-31')).toEqual([
+      ['2026-10-01', '2026-10-31', '2026-11-05'],
+      ['2026-11-01', '2026-11-30', '2026-12-04'],
+      ['2026-12-01', '2026-12-31', '2027-01-05'],
+      ['2027-01-01', '2027-01-31', '2027-02-05'],
+    ])
+    for (const [start, end, due] of asRows(r, '2026-10-01', '2027-01-31')) {
+      expect(periodHolding(start, r)).toMatchObject({ start, end, payOn: due })
+    }
+  })
+
+  it('a line that starts and ends inside a month is paid for its own days on that month’s pay day', () => {
+    expect(asRows(monthly(5, 2), '2026-11-10', '2027-01-20')).toEqual([
+      ['2026-11-10', '2026-11-30', '2026-12-04'],
+      ['2026-12-01', '2026-12-31', '2027-01-05'],
+      ['2027-01-01', '2027-01-20', '2027-02-05'],
+    ])
+  })
+
+  it('a run for November settles the pay day November is paid on, and never the one before it', () => {
+    const r = monthly(5, 2)
+    const cycles = payDays(r, '2026-10-01', '2027-01-31').map((c, i) => ({ id: String(i), dueOn: c.dueOn, completedAt: null, periodEnd: c.periodEnd }))
+    const periodOf = (x: Date) => { const p = periodHolding(key(x), r)!; return { start: at(p.start), end: at(p.end), label: '' } }
+    const november = periodOf(at('2026-11-15'))
+    expect(companyPayDaysToMark(cycles, november, periodOf, at('2026-10-01')).map((c) => key(c.dueOn))).toEqual(['2026-12-04'])
+  })
+
+  it('paid at month end, every pay day stays where it was: the month, paid on its last working day', () => {
+    expect(asRows(monthly(28, 3), '2026-11-10', '2027-02-18')).toEqual([
+      ['2026-11-10', '2026-11-30', '2026-11-30'],
+      ['2026-12-01', '2026-12-31', '2026-12-31'],
+      ['2027-01-01', '2027-01-31', '2027-01-29'],
+      ['2027-02-01', '2027-02-18', '2027-02-26'],
+    ])
+  })
+
+  it('twice a month, a line’s pay days are the company’s own periods and pay days', () => {
+    for (const r of [semi(), semi([10, 25])]) {
+      for (const [start, end, due] of asRows(r, '2026-12-26', '2027-03-25').slice(1, -1)) {
+        expect(periodHolding(start, r)).toMatchObject({ start, end, payOn: due })
+      }
+    }
   })
 })

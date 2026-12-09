@@ -79,3 +79,47 @@ are never changed, and her stubs together equal what she was paid. A
 repeat of the same release writes nothing. The release is the payroll
 run's `AutomationLog` row; `PayStub` is unique on period, person, line and
 release (`releaseStubs` in `lib/money/stored-pay-periods-db`).
+
+## Review of T5, T6 and the stub per release (money review, 2026-12-09)
+
+Six defects were confirmed with a failing test and fixed.
+
+- **Once a month has one definition.** The Payroll page runs the calendar
+  month and pays it on the first pay day on or after the month ends
+  (record 95). A line's own pay days ended each period on the pay day
+  instead. With the 5th, a run for November settled the pay day of Nov 5
+  and left Dec 4 open. The cycle generator now writes the calendar month
+  for a once-a-month firm. The 28th (month end) writes the same rows as
+  before. Lines written earlier keep their rows until they are regenerated.
+- **The person paid is the person on the assignment.** The off-cycle door
+  took any person id beside an assignment. A bonus could be recorded and
+  stubbed for a 1099 worker on a colleague's W-2 line. It is refused now,
+  for every off-cycle reason.
+- **The same bonus sent twice at the same moment** answered the second
+  press with an error. It now says the bonus is already recorded, and
+  writes no second log row or stub.
+- **The payroll draft checker** worked a whole month out again on a
+  twice-a-month firm and failed a correct half-month draft. It now asks
+  for the period the agent drafted.
+
+- **A bonus paid in a period not written yet lost its stub for good.** A
+  bonus is most often paid in the period still open, which no run has
+  written. The period is now written first, as the run does.
+- **Twice a month and once a month run by the company's own periods only
+  once somebody answered in Settings**, the mark the cycle writer already
+  reads. T5 ran them for any company whose record said monthly, with a pay
+  day nobody chose. That left two protecting test files red (nine tests:
+  the month's pay file after a late week, and the pay day a month's file
+  names). Both pass again with no assertion changed.
+
+Open, for the lead to rule:
+
+- A switch of pay schedule: the first period under the new schedule that
+  overlaps a written period is never written, so pay released in it gets
+  no stub.
+- A worker's own page on a twice-a-month or once-a-month firm still reads
+  the line's own pay days, not the company's periods.
+- Twice a month accepts two pay days one to three days apart, or the 1st
+  with month end. That gives a period of one to three days, whose pay day
+  can move to before the period starts.
+- The one-time bill is not built, so "never billed twice" is not proven.

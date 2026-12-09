@@ -86,8 +86,9 @@ export async function buildTapinShapedWorld(schedule: DryRunSchedule = { payPeri
     await prisma.workAssertion.deleteMany({ where: { timesheet: own } })
     await prisma.timesheet.deleteMany({ where: own })
     await prisma.contractLink.deleteMany({ where: own })
-    // Stubs and periods a release wrote, before the lines they name.
-    await prisma.payStub.deleteMany({ where: { companyId: { in: ids } } })
+    // The periods a release wrote, before the lines their stubs name. A
+    // stub is never deleted by name anywhere in the app; these go with
+    // their period, by the schema's own cascade.
     await prisma.payPeriod.deleteMany({ where: { companyId: { in: ids } } })
     await prisma.sellContract.deleteMany({ where: { companyId: { in: ids } } })
     await prisma.buyContract.deleteMany({ where: { companyId: { in: ids } } })

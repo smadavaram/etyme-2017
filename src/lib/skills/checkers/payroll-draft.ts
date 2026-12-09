@@ -21,8 +21,7 @@ import { runPayroll } from '@/lib/money/payroll-run'
 import { draftRows, draftHash, type DraftRow, type RunDetail } from '@/lib/money/payroll-draft'
 import { paidByPayroll } from '@/lib/money/paid-through'
 import { PAYROLL_ROLES } from '@/lib/money/agent-owners'
-import { paysByPeriod } from '@/lib/money/pay-periods'
-import { rhythmFrom } from '@/lib/pay-dates'
+import { companyPayPeriods } from '@/lib/money/company-pay-periods'
 import { PAYROLL_DRAFT } from '@/lib/agents/payroll-draft'
 import { unknownBecause, type CheckerResult, type SkillChecker } from '../checker'
 import { ownerFor } from './cards'
@@ -56,11 +55,8 @@ export const payrollDraft: SkillChecker<PrismaClient> = async (companyId, _key, 
   if (buyContractIds.length === 0) return { verdict: 'FAIL', reason: 'The firm pays nobody through payroll, so there was nothing to draft.', evidence, unitsFound: 0 }
 
   // The same period the agent asked for: a month for a firm that does not pay by its own periods, else the period itself.
-  const company = await read.company.findUnique({
-    where: { id: companyId },
-    select: { payPeriod: true, payCalcOffsetDays: true, payDayOffsetDays: true, payDaysOfMonth: true, payCalcDaysBefore: true, payFirstPeriodStart: true },
-  })
-  const ask = paysByPeriod(rhythmFrom(company as any)) ? { start, end } : start.slice(0, 7)
+  // Read through the door the agent reads (`endedPeriods`), so the two can never ask for different periods.
+  const ask = (await companyPayPeriods(companyId)).byPeriod ? { start, end } : start.slice(0, 7)
   const sw = await read.agentSwitch.findUnique({ where: { companyId_agentKey: { companyId, agentKey: PAYROLL_DRAFT } }, select: { changedById: true } })
   const by = sw ? await read.person.findUnique({ where: { id: sw.changedById }, select: { id: true, name: true } }) : null
   if (!by) return unknownBecause('The agent has no switch to name who the calculation is for, so it cannot be worked out again.')

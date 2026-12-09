@@ -88,6 +88,15 @@ describe('a one-off bonus paid off cycle', () => {
     expect(await prisma.orderPosting.count({ where: { sellContractId: indSell } })).toBe(0)
   })
 
+  it('a bonus named for a person who is not the one on the assignment is refused, and nothing is paid or stubbed in that person’s name', async () => {
+    // Tomasz is on a 1099 line; Amara's W-2 assignment is named with his id.
+    const r = await post(bonus({ personId: indPerson }))
+    expect(r.status).toBe(422)
+    expect(r.body.error.message).toBe('That person is not the one on this assignment. Pick the assignment of the person being paid.')
+    expect(await prisma.orderPosting.count({ where: { personId: indPerson } })).toBe(0)
+    expect(await prisma.payStub.count({ where: { personId: indPerson } })).toBe(0)
+  })
+
   it('a bonus on a W-2 line is paid once, posted to its period, and writes one pay stub with no hours and the whole amount', async () => {
     const r = await post(bonus())
     expect(r.status, JSON.stringify(r.body)).toBe(201)
@@ -118,5 +127,44 @@ describe('a one-off bonus paid off cycle', () => {
       ['Amara Lindqvist', 50_000, '2031-03-10', 'For closing the year-end audit two weeks early.'],
     ])
     expect(await oneTimePaidIn(firmId, { start: '2031-03-16', end: '2031-03-29' })).toEqual([])
+  })
+
+  it('a bonus paid on a day whose pay period is not written yet has the period written first, so the stub is not lost', async () => {
+    // SETUP: the firm counts two-week periods from the Sunday that starts
+    // the period holding today, on the same count as the period written
+    // above (Sunday Mar 2, 2031), and a W-2 line in force today. No pay
+    // period is written for today.
+    const today = new Date().toISOString().slice(0, 10)
+    const fortnight = 14 * 86_400_000
+    const sunday = new Date(d('2031-03-02').getTime() - Math.ceil((d('2031-03-02').getTime() - d(today).getTime()) / fortnight) * fortnight)
+    await prisma.company.update({ where: { id: firmId }, data: { payPeriod: 'BIWEEKLY', payFirstPeriodStart: sunday, paySettingsSetAt: new Date() } })
+    const theirSell = await prisma.sellContract.findUniqueOrThrow({ where: { id: w2Sell } })
+    const p = await prisma.person.create({ data: { name: 'Ines Okafor', primaryEmail: 'ines@one-time-pay.etyme.invalid' } })
+    const sell = await prisma.sellContract.create({
+      data: { companyId: firmId, clientCompanyId: theirSell.clientCompanyId, personId: p.id, billRate: 10_000, startDate: sunday, state: 'IN_PROGRESS' },
+    })
+    const buy = await prisma.buyContract.create({
+      data: { companyId: firmId, contractType: 'W2', state: 'IN_PROGRESS', startDate: sunday, payCurrency: 'USD', candidates: { create: { personId: p.id, payRate: 6_000, startDate: sunday } } },
+    })
+    await prisma.contractLink.create({ data: { sellContractId: sell.id, buyContractId: buy.id, effectiveFrom: sunday } })
+    expect(await prisma.payPeriod.count({ where: { companyId: firmId, periodStart: { lte: d(today) }, periodEnd: { gte: d(today) } } })).toBe(0)
+
+    const r = await post({ sellContractId: sell.id, personId: p.id, amountCents: 25_000, reason: 'BONUS', note: 'For covering the holiday week on short notice.', periodStart: today, payOn: today })
+    expect(r.status, JSON.stringify(r.body)).toBe(201)
+    const stubs = await prisma.payStub.findMany({ where: { companyId: firmId, personId: p.id }, include: { payPeriod: true } })
+    expect(stubs.map((x) => [x.hours, x.grossCents]), JSON.stringify(r.body)).toEqual([[0, 25_000]])
+    expect(stubs[0].payPeriod.periodStart.toISOString().slice(0, 10)).toBe(sunday.toISOString().slice(0, 10))
+    expect(r.body.data.note).toMatch(/A pay stub was written for the period /)
+  })
+
+  it('the same bonus sent twice at the same moment is paid once and writes one pay stub', async () => {
+    const both = await Promise.all([post(bonus({ payOn: '2031-03-12' })), post(bonus({ payOn: '2031-03-12' }))])
+    expect(both.map((r) => r.status).sort()).toEqual([200, 201])
+    const postings = await prisma.orderPosting.findMany({ where: { sellContractId: w2Sell, kind: 'PAY', sourceId: { contains: ':2031-03-12:' } } })
+    expect(postings).toHaveLength(1)
+    const stubs = await prisma.payStub.findMany({ where: { companyId: firmId, personId: w2Person } })
+    // One for the bonus of Mar 10 above and one for this one: her stubs equal what she was paid.
+    expect(stubs.map((s) => s.grossCents)).toEqual([50_000, 50_000])
+    expect(await prisma.automationLog.count({ where: { companyId: firmId, action: 'PAYROLL_OFF_CYCLE', payload: { path: ['payOn'], equals: '2031-03-12T00:00:00.000Z' } } })).toBe(1)
   })
 })

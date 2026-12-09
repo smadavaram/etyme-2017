@@ -193,6 +193,9 @@ export async function GET(request: NextRequest) {
   })
 }
 
+const bonusAlreadySays = (payOn: Date, says: string | null) =>
+  `This bonus was already recorded for ${payOn.toISOString().slice(0, 10)}, so nothing was paid again. ${says ?? ''}`.trim()
+
 /** POST — record a payment made outside the run. */
 export async function POST(request: NextRequest) {
   const { caller, error } = await getCallerContext(request)
@@ -242,7 +245,7 @@ export async function POST(request: NextRequest) {
   const sell = await prisma.sellContract.findFirst({
     where: { id: sellContractId, companyId },
     select: {
-      id: true, billCurrency: true, clientCompanyId: true, endClientCompanyId: true,
+      id: true, personId: true, billCurrency: true, clientCompanyId: true, endClientCompanyId: true,
       buyLinks: {
         select: {
           sellContractId: true, buyContractId: true, effectiveFrom: true, effectiveTo: true,
@@ -260,6 +263,22 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { error: { code: 'NOT_FOUND', message: 'No such assignment here' } },
       { status: 404 }
+    )
+  }
+  // The person paid is the person on the assignment. Any other id would
+  // pay, and stub, somebody on a line that is not theirs: a 1099 worker on
+  // a colleague's W-2 line, or a person this company does not hold, whose
+  // name the sentences below would then say (review, 2026-12-09).
+  if (sell.personId !== personId) {
+    return NextResponse.json(
+      {
+        error: {
+          code: 'VALIDATION',
+          message: 'That person is not the one on this assignment. Pick the assignment of the person being paid.',
+          field: 'personId',
+        },
+      },
+      { status: 422 }
     )
   }
 
@@ -418,23 +437,16 @@ export async function POST(request: NextRequest) {
       select: { id: true, amountCents: true, postedAt: true, says: true },
     })
     if (already) {
-      return NextResponse.json({
-        data: {
-          posting: already,
-          alreadyRecorded: true,
-          note: `This bonus was already recorded for ${payOn.toISOString().slice(0, 10)}, so nothing was paid again. ${already.says ?? ''}`.trim(),
-        },
-      })
+      return NextResponse.json({ data: { posting: already, alreadyRecorded: true, note: bonusAlreadySays(payOn, already.says) } })
     }
   }
 
-  const written = await prisma.orderPosting.upsert({
-    where: { source_sourceId_kind: { source: 'PAYROLL', sourceId, kind: 'PAY' } },
-    update: {},
-    create: {
+  const postingWhere = { source_sourceId_kind: { source: 'PAYROLL' as const, sourceId, kind: 'PAY' as const } }
+  const postingSelect = { id: true, amountCents: true, postedAt: true, says: true } as const
+  const posting = {
       projectOrderId,
       companyId,
-      kind: 'PAY',
+      kind: 'PAY' as const,
       // Money out. `signed()` would do this too; written explicitly here
       // because an off-cycle payment is the one place somebody might
       // reasonably expect a positive number to mean "paid".
@@ -449,16 +461,28 @@ export async function POST(request: NextRequest) {
       buyContractId: buy?.id ?? null,
       // The period the money belongs to, never the day it was made.
       postedAt: verdict.postedAt!,
-      source: 'PAYROLL',
+      source: 'PAYROLL' as const,
       sourceId,
       says:
         `Off cycle — ${OFF_CYCLE_LABEL[String(body.reason) as keyof typeof OFF_CYCLE_LABEL]}` +
         (body.note ? `: ${String(body.note)}` : '') +
         `. Paid ${payOn.toISOString().slice(0, 10)}.`,
       createdById: realPersonId(caller),
-    },
-    select: { id: true, amountCents: true, postedAt: true, says: true },
-  })
+  }
+  // A bonus is written create-only. Two presses at the same moment both
+  // pass the read above; the unique key refuses the second write, and
+  // that press is the same bonus sent twice: said, never an error, and
+  // never logged or stubbed a second time (review, 2026-12-09).
+  const written = isBonus
+    ? await prisma.orderPosting.create({ data: posting, select: postingSelect }).catch((err) => {
+        if ((err as { code?: string })?.code !== 'P2002') throw err
+        return null
+      })
+    : await prisma.orderPosting.upsert({ where: postingWhere, update: {}, create: posting, select: postingSelect })
+  if (!written) {
+    const already = await prisma.orderPosting.findUniqueOrThrow({ where: postingWhere, select: postingSelect })
+    return NextResponse.json({ data: { posting: already, alreadyRecorded: true, note: bonusAlreadySays(payOn, already.says) } })
+  }
 
   const logged = await prisma.automationLog.create({
     data: {
@@ -505,6 +529,7 @@ export async function POST(request: NextRequest) {
       paidOn: payOn.toISOString().slice(0, 10),
       label: OFF_CYCLE_LABEL.BONUS,
       note: String(body.note ?? '').trim(),
+      by: { personId: caller.person.id, name: caller.person.name },
     })
   }
 

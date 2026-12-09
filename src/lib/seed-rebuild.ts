@@ -342,6 +342,8 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'CreditNoteLine.expenseId': { as: 'RECORD' },
   'CreditNoteLine.milestoneId': { as: 'RECORD' },
   'PayPeriod.fileGeneratedById': { as: 'RECORD' },
+  // The release that issued the stub: the payroll run's own log row, kept as history (docs/decisions/191).
+  'PayStub.releaseId': { as: 'RECORD' },
   'AffiliateCommissionEntry.chargeId': { as: 'RECORD' },
   'BillingCharge.sourceInvoiceId': { as: 'RECORD' },
   'BillingCharge.sourcePaymentId': { as: 'RECORD' },

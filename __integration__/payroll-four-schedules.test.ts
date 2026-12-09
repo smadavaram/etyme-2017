@@ -165,3 +165,86 @@ describe('a switch of pay schedule after periods were written', () => {
       .toEqual(before.map((p) => [p.id, p.payDate.getTime(), p.calcDate.getTime(), p.frequency]))
   })
 })
+
+/**
+ * A stub per release, through the run itself (docs/decisions/191; review,
+ * 2026-12-09). SETUP: the two-week dry-run world, and one write that
+ * accepts Dana Ortiz's second week after the first release, as her
+ * employer's late acceptance would. Every release is the run's own
+ * Calculate and Process.
+ */
+describe('a late week paid by a second release in the same period', () => {
+  let w: DryRunWorld
+  const period = { start: '2026-12-27', end: '2027-01-09' }
+  const press = (action: 'calculate' | 'process') =>
+    runPayroll({ companyId: w.firmId, buyContractIds: w.buyContractIds, period, action, runBy: { id: w.ownerId, name: w.ownerName } })
+  const stubs = async () => (await prisma.payStub.findMany({
+    where: { companyId: w.firmId }, orderBy: { issuedAt: 'asc' },
+    select: { id: true, releaseId: true, hours: true, grossCents: true, issuedAt: true, person: { select: { name: true } } },
+  }))
+  /** What the released runs paid each person, read off the run's own log rows. */
+  const paidByRuns = async () => {
+    const logs = await prisma.automationLog.findMany({ where: { companyId: w.firmId, action: 'PAYROLL_RUN' }, select: { id: true, payload: true } })
+    const paid = new Map<string, number>()
+    const releases: string[] = []
+    for (const l of logs) {
+      const pl = l.payload as { action?: string; contracts?: Array<{ person: string; grossPay: number }> }
+      if (pl.action !== 'process') continue
+      releases.push(l.id)
+      for (const c of pl.contracts ?? []) if (c.grossPay > 0) paid.set(c.person, (paid.get(c.person) ?? 0) + c.grossPay)
+    }
+    return { paid, releases }
+  }
+  const stubbed = (rows: Awaited<ReturnType<typeof stubs>>) => {
+    const by = new Map<string, number>()
+    for (const s of rows) by.set(s.person.name, (by.get(s.person.name) ?? 0) + s.grossCents)
+    return by
+  }
+
+  beforeAll(async () => {
+    w = await buildTapinShapedWorld({ payPeriod: 'BIWEEKLY' })
+    expect((await press('calculate')).status).toBe(200)
+    const first = await press('process')
+    expect(first.status, JSON.stringify(first.body)).toBe(200)
+    expect(first.body.data.stubsWritten).toBe(4)
+    // SETUP: Dana's second week is accepted after the first release.
+    // By this firm's own line: the same people are on every dry-run firm in this file.
+    const late = await prisma.timesheet.findFirstOrThrow({
+      where: { sellContract: { companyId: w.firmId }, person: { name: 'Dana Ortiz' }, periodStart: new Date('2027-01-03T00:00:00.000Z') },
+    })
+    const sat = new Date('2027-01-09T00:00:00.000Z')
+    await prisma.timesheet.update({ where: { id: late.id }, data: { status: 'APPROVED', approvedAt: sat, clientApprovedAt: sat, employerAcceptedAt: sat, employerAcceptedById: w.ownerId } as any })
+    await prisma.workAssertion.create({ data: { timesheetId: late.id, companyId: w.firmId, role: 'EMPLOYER_ACCEPTANCE', hours: 40, rateCents: 4_200, state: 'LIVE', byId: w.ownerId } as any })
+  }, 600_000)
+
+  it('the second release writes one more stub, for the late week alone, and changes no stub already issued', async () => {
+    const before = await stubs()
+    expect((await press('calculate')).status).toBe(200)
+    const second = await press('process')
+    expect(second.status, JSON.stringify(second.body)).toBe(200)
+    expect(second.body.data.stubsWritten).toBe(1)
+    const after = await stubs()
+    expect(after).toHaveLength(5)
+    expect(after.filter((s) => s.person.name === 'Dana Ortiz').map((s) => [s.hours / 100, s.grossCents])).toEqual([[40, 168_000], [40, 168_000]])
+    for (const b of before) expect(after.find((s) => s.id === b.id)).toEqual(b)
+  })
+
+  it('each person’s stubs add up to what the released runs paid them, to the cent, and every stub names the release that paid it', async () => {
+    const rows = await stubs()
+    const { paid, releases } = await paidByRuns()
+    expect([...stubbed(rows)].sort()).toEqual([...paid].sort())
+    expect(stubbed(rows).get('Dana Ortiz')).toBe(336_000)
+    expect(releases).toHaveLength(2)
+    for (const s of rows) expect(releases).toContain(s.releaseId)
+    expect(new Set(rows.filter((s) => s.person.name === 'Dana Ortiz').map((s) => s.releaseId)).size).toBe(2)
+  })
+
+  it('a third press with nothing left to pay writes no stub and pays nothing', async () => {
+    const before = await stubs()
+    const third = await press('process')
+    expect(third.status, JSON.stringify(third.body)).toBe(200)
+    expect(third.body.data.stubsWritten).toBe(0)
+    expect(await stubs()).toEqual(before)
+    expect([...(await paidByRuns()).paid].sort()).toEqual([...stubbed(before)].sort())
+  })
+})

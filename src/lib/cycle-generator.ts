@@ -737,13 +737,24 @@ const utcMidnight = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCM
  * on a Saturday has its one day paid in the week that ends on it, which
  * the pack's Friday anchor never covered.
  *
- * ── Twice a month and once a month ───────────────────────────────────
+ * ── Twice a month ────────────────────────────────────────────────────
  *
  * The period ends on a pay day (`payDatesInMonth`), and a pay day inside
  * the contract is written with the calculation before it. A calculation
  * that would fall before the contract starts is not written — the pack's
  * own rule, where a monthly line starting on the 27th has no 25th — and
  * the pay day stands.
+ *
+ * ── Once a month ─────────────────────────────────────────────────────
+ *
+ * The period is the calendar month (docs/decisions/95), paid on the first
+ * of the company's pay days on or after the month ends (`payDatesFor`):
+ * at month end on the 28th, in arrears on the 5th. The same period and
+ * pay day the Payroll page runs (`periodHolding` in lib/money/pay-periods),
+ * so a run for a month settles that month's pay day. Until 2026-12-09 the
+ * period ended on the pay day here, which on the 5th was the 6th to the
+ * 5th: a run for November settled Nov 5 and left Dec 5 open (review).
+ * The 28th writes the same rows as before.
  *
  * No weekend or holiday is moved here; `emitSeries` moves both kinds in
  * the company's PAY direction around its own days off and holidays.
@@ -793,6 +804,16 @@ export function generatePayCycles(
       const endKey = key(saturday) < toKey ? key(saturday) : toKey
       calc.push({ periodEnd: friday, due: calcOn, startKey, endKey })
       pay.push({ periodEnd: friday, due: payOn, startKey, endKey })
+    }
+  } else if (rhythm.payPeriod === 'MONTHLY') {
+    for (let y = from.getUTCFullYear(), m0 = from.getUTCMonth(); Date.UTC(y, m0, 1) <= to.getTime(); m0++) {
+      const monthStart = new Date(Date.UTC(y, m0, 1))
+      const monthEnd = new Date(Date.UTC(y, m0 + 1, 0))
+      const { calcOn, payOn } = payDatesFor(monthEnd, rhythm)
+      const startKey = key(monthStart) < fromKey ? fromKey : key(monthStart)
+      const endKey = key(monthEnd) < toKey ? key(monthEnd) : toKey
+      if (calcOn >= from) calc.push({ periodEnd: monthEnd, due: calcOn, startKey, endKey })
+      pay.push({ periodEnd: monthEnd, due: payOn, startKey, endKey })
     }
   } else {
     let year = from.getUTCFullYear()

@@ -666,7 +666,7 @@ export async function runPayroll({ companyId, buyContractIds, period, action, ru
       // (lib/payroll-paid).
       // A draft works the figures out and writes nothing: no log, no pay day marked.
       if (!dryRun) {
-      const runLog = await tx.automationLog.create({
+      await tx.automationLog.create({
           data: {
             companyId,
             action: 'PAYROLL_RUN',
@@ -703,9 +703,8 @@ export async function runPayroll({ companyId, buyContractIds, period, action, ru
             reversible: action !== 'process',
           },
           select: { id: true },
-        })
         // The release's id: each release writes its own stubs (docs/decisions/191).
-        releaseId = runLog.id
+        }).then((runLog) => { releaseId = runLog.id })
       }
 
       return processed

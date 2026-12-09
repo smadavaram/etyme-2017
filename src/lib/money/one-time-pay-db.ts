@@ -7,14 +7,18 @@
 import { prisma } from '@/lib/db'
 import { offCyclePaidOn } from '@/lib/payroll-export'
 import { oneTimeStub, paidInside, BONUS, type OneTimePaid } from '@/lib/money/one-time-pay'
+import { writePayPeriods } from '@/lib/money/stored-pay-periods-db'
 
 const asDate = (key: string) => new Date(`${key}T00:00:00Z`)
 const keyOf = (d: Date) => d.toISOString().slice(0, 10)
 
 /**
  * Write the bonus's stub on the written period holding its pay day. The
- * release is the off-cycle log row, so a retry writes nothing new. Where no
- * period holds the day, no stub is written and the sentence says why.
+ * release is the off-cycle log row, so a retry writes nothing new. The
+ * period is written first, as the run does before its stubs: a bonus is
+ * most often paid in the period still open, which no run has written yet,
+ * and its stub would be lost for good (review, 2026-12-09). Where the
+ * period cannot be written, no stub is written and the sentence says why.
  */
 export async function releaseOneTimeStub(a: {
   companyId: string
@@ -26,8 +30,11 @@ export async function releaseOneTimeStub(a: {
   paidOn: string
   label: string
   note: string
+  /** Who recorded the bonus: named on the pay periods this writes. */
+  by: { personId: string; name: string }
 }): Promise<{ written: number; says: string }> {
   const day = asDate(a.paidOn)
+  const wrote = await writePayPeriods(a.companyId, a.paidOn, a.by)
   const row = await prisma.payPeriod.findFirst({
     where: { companyId: a.companyId, periodStart: { lte: day }, periodEnd: { gte: day } },
     orderBy: { periodStart: 'desc' },
@@ -35,7 +42,9 @@ export async function releaseOneTimeStub(a: {
   if (!row) {
     return {
       written: 0,
-      says: `No pay stub was written: no pay period holding ${a.paidOn} is written yet. Write the pay periods in Payroll first.`,
+      says: wrote.ok
+        ? `No pay stub was written: no pay period holding ${a.paidOn} is written yet. Write the pay periods in Payroll first.`
+        : `No pay stub was written: ${wrote.message}`,
     }
   }
   const s = oneTimeStub({ period: row, ...a })
