@@ -35,3 +35,15 @@ and the same door for a lawyer or accountant. A live connection to a
 named screening provider's system comes after the release; until then
 the package goes by the link and the verdict is typed in from the
 provider's report.
+
+## Amendment: immigration attorneys (Sharath, 2026-12-09: "for immigration.")
+
+A fourth recipient on the same door: the firm's immigration attorney.
+The package is drawn from the person's record (passport, visa, I-94,
+EAD, degrees, the job's title, duties, site and wage) for a petition,
+an extension, a transfer, a green card step or a reverification. Sent by
+HR or the compliance officer only, the same seats that hold petitions
+and public access files (decision 114); never a recruiter. Her yes comes
+first. The attorney's filing, receipt notice and approval come back as
+papers on her record, with their dates, and an approval's end date feeds
+the work authorization reminders. Etyme gives no immigration advice.
