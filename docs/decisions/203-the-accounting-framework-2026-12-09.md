@@ -44,3 +44,17 @@ From a reference expense-posting flow Sharath shared:
    Approved but unpaid is never accrued again: it is already in 2430.
 Every posting sends its status (posted or error) back to the expense record. A recoverable tax
 line is kept apart from the expense. Company cards: after Dec 20, cleared against the card statement.
+
+## Amendment: timesheet money follows the same three models (Sharath asked, lead, 2026-12-09)
+
+The approved week posts the same in every case (accrued wages for W-2, GR/IR for a supplier).
+What differs is who pays, chosen per company and per kind of payment (W-2 pay, supplier pay):
+1. Paid from Etyme's bank file: payment run posts Dr 2410 Net pay / Dr 2100 AP, Cr 1210 Bank
+   clearing; the bank statement clears 1210 to Cash. Supplier told when the bank confirms.
+2. Paid outside by a payroll provider or an employer-of-record: Etyme sends hours and gross,
+   posts Dr 2150 / Cr 2400 Payroll clearing; the provider's register and settlement file clear
+   2400 (net, withholdings, employer taxes). No cash entry in Etyme until the file comes back.
+3. Paid outside from the company's own ERP: Etyme sends the coded lines and posts no cash;
+   the ERP's paid or rejected answer marks the receipt paid and clears AP.
+In every model: the one gate (mayPayInvoiceReceipt) decides what may be paid; each posting
+reports posted or error back to the week; a line never paid twice; unconfirmed reads unconfirmed.
