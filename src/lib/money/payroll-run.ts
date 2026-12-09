@@ -225,6 +225,7 @@ export async function runPayroll({ companyId, buyContractIds, period, action, ru
   // What this run releases, per person and line, for the stubs written
   // once the pay is released (docs/decisions/191): never before.
   const stubRows: StubSource[] = []
+  let releaseId = null as string | null
 
   try {
     const result = await prisma.$transaction(async (tx) => {
@@ -665,7 +666,7 @@ export async function runPayroll({ companyId, buyContractIds, period, action, ru
       // (lib/payroll-paid).
       // A draft works the figures out and writes nothing: no log, no pay day marked.
       if (!dryRun) {
-      await tx.automationLog.create({
+      const runLog = await tx.automationLog.create({
           data: {
             companyId,
             action: 'PAYROLL_RUN',
@@ -701,7 +702,10 @@ export async function runPayroll({ companyId, buyContractIds, period, action, ru
             } as any,
             reversible: action !== 'process',
           },
+          select: { id: true },
         })
+        // The release's id: each release writes its own stubs (docs/decisions/191).
+        releaseId = runLog.id
       }
 
       return processed
@@ -711,16 +715,18 @@ export async function runPayroll({ companyId, buyContractIds, period, action, ru
     // The period is written first, as the pay file does, so a release made
     // before any file was downloaded still has a row to stub on: without
     // it the pay went and no stub could ever be written (review,
-    // 2026-12-08). A stub already issued stays as issued, so a second
-    // release writes no second stub. A stub that could not be written is
-    // reported, never a failed run: the pay went.
+    // 2026-12-08). A stub already issued stays as issued. Each release
+    // writes its own stubs, keyed by its run log (docs/decisions/191): a
+    // late week paid by a second release in the period gets its own stub,
+    // and a release that paid nothing writes none. A stub that could not
+    // be written is reported, never a failed run: the pay went.
     let stubsWritten = 0
-    if (action === 'process' && !dryRun && askedIsOwn && asked && 'start' in asked && stubRows.length > 0) {
+    if (action === 'process' && !dryRun && askedIsOwn && asked && 'start' in asked && stubRows.length > 0 && releaseId) {
       try {
         const end = asked.end.toISOString().slice(0, 10)
         const row = await writePayPeriods(companyId, end, { personId: runBy.id, name: runBy.name })
         if (!row.ok) reportError('Writing the pay period of a released run failed:', new Error(row.message))
-        stubsWritten = (await releaseStubs({ companyId, periodStart: askedKey!, periodEnd: end, rows: stubRows })).written
+        stubsWritten = (await releaseStubs({ companyId, periodStart: askedKey!, periodEnd: end, releaseId, rows: stubRows })).written
       } catch (err) {
         reportError('Writing the pay stubs of a released run failed:', err)
       }

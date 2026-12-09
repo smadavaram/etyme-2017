@@ -109,24 +109,30 @@ export async function recordPayFile(args: {
 }
 
 /**
- * Write the stubs of pay being released, create-only. A person, line and
- * period that already has a stub keeps it as issued: a second release
- * writes no second stub and changes nothing. Does nothing where the
+ * Write the stubs of one release, create-only (docs/decisions/191): a
+ * stub per release. A late week paid by a second release in the same
+ * period gets its own stub, so her stubs together equal what she was
+ * paid. A repeat of the same release writes nothing and changes nothing.
+ * A row that released no pay writes no stub. Does nothing where the
  * period is not written.
  */
 export async function releaseStubs(args: {
   companyId: string
   periodStart: string
   periodEnd: string
+  /** The release: the id of the payroll run's AutomationLog row. */
+  releaseId: string
   rows: readonly StubSource[]
 }): Promise<{ written: number; refused: Array<{ name: string; says: string }> }> {
   const row = await periodRow(args.companyId, args.periodStart, args.periodEnd)
   if (!row) return { written: 0, refused: [] }
-  const { stubs, refused } = stubsFor(row, args.rows)
+  const { stubs: all, refused } = stubsFor(row, args.rows)
+  const stubs = all.filter((s) => s.hours !== 0 || s.grossCents !== 0)
   if (stubs.length === 0) return { written: 0, refused }
   const r = await prisma.payStub.createMany({
-    data: stubs.map((s) => ({ companyId: args.companyId, payPeriodId: row.id, personId: s.personId, buyContractId: s.buyContractId, currency: s.currency, hours: s.hours, grossCents: s.grossCents, lines: s.lines })),
-    // The unique key keeps the stub already issued; nothing is overwritten.
+    data: stubs.map((s) => ({ companyId: args.companyId, payPeriodId: row.id, personId: s.personId, buyContractId: s.buyContractId, releaseId: args.releaseId, currency: s.currency, hours: s.hours, grossCents: s.grossCents, lines: s.lines })),
+    // The unique key, release included, keeps a stub already issued by
+    // this release; nothing is overwritten.
     skipDuplicates: true,
   })
   return { written: r.count, refused }
@@ -141,7 +147,7 @@ export async function issuedStubs(companyId: string, payPeriodId: string) {
     where: { companyId, payPeriodId },
     orderBy: { issuedAt: 'asc' },
     select: {
-      id: true, personId: true, buyContractId: true, currency: true, hours: true, grossCents: true, lines: true, issuedAt: true,
+      id: true, personId: true, buyContractId: true, releaseId: true, currency: true, hours: true, grossCents: true, lines: true, issuedAt: true,
       person: { select: { name: true } },
     },
   })
@@ -150,6 +156,7 @@ export async function issuedStubs(companyId: string, payPeriodId: string) {
     personId: r.personId,
     name: r.person.name,
     buyContractId: r.buyContractId,
+    releaseId: r.releaseId,
     currency: r.currency,
     hours: r.hours / 100,
     grossCents: r.grossCents,

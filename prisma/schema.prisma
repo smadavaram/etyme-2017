@@ -13692,8 +13692,15 @@ model PayStub {
   grossCents    Int
   lines         Json
   issuedAt      DateTime    @default(now())
+  /// The release that issued this stub: the id of the payroll run's
+  /// `AutomationLog` row (action PAYROLL_RUN). A late week paid by a second
+  /// release in the same period gets its own stub; stubs are never changed,
+  /// and her stubs together equal what she was paid (docs/decisions/191).
+  /// "unrecorded" marks stubs issued before the release was kept. Not a
+  /// foreign key: the log row is the run's record, never deleted.
+  releaseId     String      @default("unrecorded")
 
-  @@unique([payPeriodId, personId, buyContractId])
+  @@unique([payPeriodId, personId, buyContractId, releaseId])
   @@index([companyId])
   @@index([personId])
   @@index([buyContractId])

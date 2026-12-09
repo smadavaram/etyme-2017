@@ -28,7 +28,7 @@ import { periodFor as storedPeriodFor } from '@/lib/money/stored-pay-periods'
 import { storedPeriods, recordPayFile, writePayPeriods } from '@/lib/money/stored-pay-periods-db'
 import { reportError } from '@/lib/alerts'
 import {
-  periodsAround, periodHolding, periodLabel, periodWords, periodShownSays, calendarMonthSays,
+  periodsAround, periodHolding, isWeekShape, periodLabel, periodWords, periodShownSays, calendarMonthSays,
   calendarMonthWaitsSays, firstDayStep, FIRST_DAY_HREF,
   nothingToPaySays, isDayKey, payFileCsv, payFileWaits, MONTH_HAS_NO_PAY_FILE, noHolidaysSays, payFileName, monthPayFileName, PICK_A_MONTH_FOR_PAY_FILE, PAY_FILE_NOTE, pickerPeriods, unpaidPeriodWords, periodsUntilFirst, firstPeriodAheadSays, statusWithHeld, payStatusSays, heldAboveTableSays, type PayPeriodOn,
 } from '@/lib/money/pay-periods'
@@ -1172,7 +1172,9 @@ export async function GET(request: NextRequest) {
   // Then every earlier period that still holds accepted hours nobody paid.
   // A first Sunday set ahead of today (Tapin, docs/decisions/104): every
   // period up to the first one is on the picker, so it can be opened.
-  const firstPeriod = co.byPeriod && co.rhythm.payFirstPeriodStart
+  // Twice a month and once a month count from the calendar: their first
+  // Sunday is kept for a switch back and never read (record 95).
+  const firstPeriod = co.byPeriod && isWeekShape(co.rhythm) && co.rhythm.payFirstPeriodStart
     ? periodHolding(co.rhythm.payFirstPeriodStart, co.rhythm, co.rule)
     : null
   const later = Math.max(1, firstPeriod ? periodsUntilFirst(todayKey, firstPeriod, co.rhythm) : 0)

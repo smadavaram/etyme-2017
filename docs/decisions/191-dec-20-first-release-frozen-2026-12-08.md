@@ -70,3 +70,12 @@ SEMIMONTHLY, MONTHLY, with the company's own pay day. Tapin's schedule
 is set in its Settings by its payroll seat; T1 is no longer a ruling.
 Found gap: stored pay periods (M5) refused SEMIMONTHLY and MONTHLY;
 queued as task T5.
+
+## A pay stub is written per release (lead's ruling, 2026-12-08)
+
+A stub is written by each release of pay, never per period alone. A late
+week paid by a second release in the same period gets its own stub. Stubs
+are never changed, and her stubs together equal what she was paid. A
+repeat of the same release writes nothing. The release is the payroll
+run's `AutomationLog` row; `PayStub` is unique on period, person, line and
+release (`releaseStubs` in `lib/money/stored-pay-periods-db`).

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   periodsToWrite, periodFor, storedHolding, asPeriodOn, payFileHash, fileChangedSays,
-  stubsFor, finalPayCheck, dryRunCycle, MONTHLY_NOT_STORED, FIRST_SUNDAY_NOT_SET,
+  stubsFor, finalPayCheck, dryRunCycle, FIRST_SUNDAY_NOT_SET,
   FINAL_PAY_DEADLINE_NOT_CONFIRMED, type StoredPeriod, type StubSource,
 } from '@/lib/money/stored-pay-periods'
 import { DEFAULT_PAY_RHYTHM, type PayRhythm } from '@/lib/pay-dates'
@@ -56,9 +56,13 @@ describe('stored pay periods', () => {
     expect(next.periods[0].payDate).not.toBe('2027-01-29')
   })
 
-  it('a company that pays by the month has no periods written ahead, and is told why', () => {
-    const r = periodsToWrite({ ...tapin, payPeriod: 'MONTHLY' }, {}, '2027-01-31', [])
-    expect(r).toEqual({ ok: false, message: MONTHLY_NOT_STORED })
+  // Superseded 2026-12-08 (docs/decisions/191): a company that pays by
+  // the month has its periods written too, by calendar month.
+  it('a company that pays once a month has its calendar months written, each paid on its own pay day', () => {
+    const r = periodsToWrite({ ...tapin, payPeriod: 'MONTHLY' }, {}, '2027-01-31', [], { today: '2026-12-08' })
+    expect(r.ok && r.periods.map((p) => [p.periodStart, p.periodEnd, p.frequency])).toEqual([
+      ['2026-12-01', '2026-12-31', 'MONTHLY'], ['2027-01-01', '2027-01-31', 'MONTHLY'],
+    ])
   })
 
   it('no period is written until the Owner sets the first Sunday', () => {

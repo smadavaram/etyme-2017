@@ -15,18 +15,25 @@
  *
  * Pure: no database. The door to the rows is lib/money/stored-pay-periods-db.
  *
+ * All four schedules are written (Sharath, 2026-12-08, docs/decisions/191:
+ * pay frequency is always the company's choice): every week and every
+ * other week from the company's first Sunday; twice a month split at its
+ * two pay days; once a month by calendar month (`periodHolding` in
+ * lib/money/pay-periods).
+ *
  * What this file refuses, in a sentence, rather than guesses:
- *   - a company that pays twice a month or once a month: those periods
- *     are calendar months on each line's own cycles, and storing them is
- *     not ruled (record 95's "paid N days after the month ends" is not
- *     built);
- *   - a company that has not said which Sunday its first period starts on;
+ *   - a weekly or two-week company that has not said which Sunday its
+ *     first period starts on;
+ *   - a period that overlaps a row written under a schedule the company
+ *     no longer uses: the row keeps its pay day (record 92), and two
+ *     overlapping periods would name two pay days;
  *   - a final-pay deadline: that is state law, and no deadline is given
  *     until etyme-regulatory confirms one with its source.
  */
 
 import { createHash } from 'crypto'
-import { payPeriodHolding, type DayOffRule, type PayPeriodOn, type PayRhythm } from '@/lib/pay-dates'
+import type { DayOffRule, PayPeriod, PayPeriodOn, PayRhythm } from '@/lib/pay-dates'
+import { periodHolding, isWeekShape } from '@/lib/money/pay-periods'
 
 const DAY = 86_400_000
 const plus = (key: string, days: number) =>
@@ -51,12 +58,9 @@ export interface PeriodToWrite {
   periodEnd: string
   calcDate: string
   payDate: string
-  frequency: 'WEEKLY' | 'BIWEEKLY'
+  frequency: PayPeriod
 }
 
-export const MONTHLY_NOT_STORED =
-  'Pay periods are written ahead only for a company that pays every week or every other week. ' +
-  'This company pays by the month, so each line keeps its own pay days.'
 export const FIRST_SUNDAY_NOT_SET =
   'No pay period can be written until the Owner or an Admin sets the Sunday the first pay period starts on, in Settings.'
 /** The most periods one write may add: a year of weekly periods. */
@@ -65,13 +69,23 @@ export const MOST_PERIODS_PER_WRITE = 53
 export type WriteRefusal = { ok: false; message: string }
 
 /**
- * The periods to write, from the company's first period up to and
- * including the one holding `through`, leaving out every period already
- * written. Nothing before the first Sunday is written: no pay ran then.
+ * The periods to write up to and including the one holding `through`,
+ * leaving out every period already written.
+ *
+ * Where the walk starts: every week and every other week, the company's
+ * first period, since nothing before the first Sunday is paid. Twice a
+ * month and once a month, the period holding the earlier of today and
+ * `through`: the first Sunday is kept for a switch back and never read
+ * (record 95), and no period is written for months nobody asked about.
  *
  * Idempotent: written twice with the same answers, the second write adds
  * nothing. A holiday added between the two writes moves only periods the
  * first write did not reach.
+ *
+ * A row written under another schedule (the company switched after it was
+ * written) keeps its days. It is history where it ended before the walk
+ * starts; where it overlaps or follows the walk's start, the write is
+ * refused in a sentence, never written beside it.
  */
 export function periodsToWrite(
   rhythm: PayRhythm,
@@ -80,30 +94,30 @@ export function periodsToWrite(
   written: readonly StoredPeriod[],
   opts: { today?: string } = {},
 ): { ok: true; periods: PeriodToWrite[] } | WriteRefusal {
-  if (rhythm.payPeriod !== 'WEEKLY' && rhythm.payPeriod !== 'BIWEEKLY') return { ok: false, message: MONTHLY_NOT_STORED }
-  const firstDay = rhythm.payFirstPeriodStart ?? null
+  const today = opts.today ?? keyOf(new Date())
+  const week = isWeekShape(rhythm)
+  const firstDay = week ? rhythm.payFirstPeriodStart ?? null : (through < today ? through : today)
   if (!firstDay) return { ok: false, message: FIRST_SUNDAY_NOT_SET }
-  const first = payPeriodHolding(firstDay, rhythm, rule)
+  const first = periodHolding(firstDay, rhythm, rule)
   if (!first) return { ok: false, message: FIRST_SUNDAY_NOT_SET }
   // A written day never moves (record 92), so nothing is written past the
   // holidays anybody can know: a year from today at most.
-  const limit = plus(opts.today ?? keyOf(new Date()), 365)
+  const limit = plus(today, 365)
   if (through > limit) return { ok: false, message: tooFarSays(limit) }
   const have = new Set(written.map((w) => `${keyOf(w.periodStart)}|${keyOf(w.periodEnd)}`))
-  // A written row that is not a period of the current rhythm (the first
-  // Sunday or the frequency changed after it was written) is refused, never
-  // written beside: two overlapping periods would name two pay days.
-  const out: PeriodToWrite[] = []
-  const shape = new Set<string>()
-  let p: PayPeriodOn | null = first
-  for (let q: PayPeriodOn | null = first; q && q.start <= limit; q = payPeriodHolding(plus(q.end, 1), rhythm, rule)) shape.add(`${q.start}|${q.end}`)
-  const stray = written.find((w) => !shape.has(`${keyOf(w.periodStart)}|${keyOf(w.periodEnd)}`))
+  const isOwn = (w: StoredPeriod) => {
+    const q = periodHolding(keyOf(w.periodStart), rhythm, rule)
+    return Boolean(q && q.start === keyOf(w.periodStart) && q.end === keyOf(w.periodEnd))
+  }
+  const stray = written.find((w) => !isOwn(w) && keyOf(w.periodEnd) >= first.start)
   if (stray) return { ok: false, message: rhythmChangedSays(stray) }
+  const out: PeriodToWrite[] = []
+  let p: PayPeriodOn | null = first
   while (p && p.start <= through && out.length < MOST_PERIODS_PER_WRITE) {
     if (!have.has(`${p.start}|${p.end}`)) {
       out.push({ periodStart: p.start, periodEnd: p.end, calcDate: p.calcOn, payDate: p.payOn, frequency: rhythm.payPeriod })
     }
-    p = payPeriodHolding(plus(p.end, 1), rhythm, rule)
+    p = periodHolding(plus(p.end, 1), rhythm, rule)
   }
   return { ok: true, periods: out }
 }
@@ -117,7 +131,7 @@ export function tooFarSays(limit: string): string {
 
 export function rhythmChangedSays(w: StoredPeriod): string {
   return `The pay period ${short(keyOf(w.periodStart))} to ${short(keyOf(w.periodEnd))} was written under a pay rhythm the company no longer uses. ` +
-    'Its pay day stays as written. No more periods are written until payroll decides how to move to the new rhythm.'
+    'Its pay day stays as written. A period under the new rhythm is written only where it starts after this one ends.'
 }
 
 /** A written row in the shape every payroll reader already takes. */
@@ -152,7 +166,7 @@ export function periodFor(
   // Payroll page uses the new periods at once. So the row is read only
   // where it is the same two dates the rhythm gives; what it then keeps
   // is its pay day, as written (docs/decisions/92).
-  const computed = payPeriodHolding(day, rhythm, rule)
+  const computed = periodHolding(day, rhythm, rule)
   const row = storedHolding(day, written, rhythm.payPeriod)
   if (row && (!computed || (keyOf(row.periodStart) === computed.start && keyOf(row.periodEnd) === computed.end))) return asPeriodOn(row)
   return computed

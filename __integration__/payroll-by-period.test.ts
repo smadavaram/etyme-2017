@@ -370,12 +370,19 @@ describe('one door and one answer for the company’s periods', () => {
     expect(r.body.data.firstDayLink).toBeNull()
   })
 
-  it('a company that pays once a month keeps its calendar picker, whatever first day it once stored', async () => {
+  // Superseded 2026-12-08 (docs/decisions/191, Sharath: pay frequency is
+  // always the company's choice): a company that pays once a month now
+  // runs payroll by its own months, never cut at the Sunday it once stored.
+  it('a company that pays once a month picks its pay period by calendar month, whatever first day it once stored', async () => {
     await prisma.company.update({ where: { id: firmId }, data: { payPeriod: 'MONTHLY', payDaysOfMonth: [28], payFirstPeriodStart: d('2026-12-06') } })
-    const data = await rows('2026-12')
-    expect(data.payPeriods).toBeNull()
-    expect(data.periodSays).toBe('Brightmoor Staffing pays once a month, so this page lists pay by calendar month.')
-    await prisma.company.update({ where: { id: firmId }, data: { payPeriod: 'BIWEEKLY' } })
+    try {
+      const data = await rows('2026-12-10')
+      expect(data.payPeriods.shown).toMatchObject({ start: '2026-12-01', end: '2026-12-31' })
+      expect(data.payPeriods.periods.every((p: { start: string }) => p.start.endsWith('-01'))).toBe(true)
+      expect(data.periodSays).toMatch(/^Brightmoor Staffing pays once a month\. This period is Dec 1 – Dec 31, 2026\./)
+    } finally {
+      await prisma.company.update({ where: { id: firmId }, data: { payPeriod: 'BIWEEKLY' } })
+    }
   })
 
   it('a period that holds nothing to pay says so and offers nothing to run', async () => {

@@ -22,9 +22,10 @@
  */
 
 import {
-  payPeriodHolding, PAY_PERIOD_WORDS, FIRST_PERIOD_LABEL,
+  payPeriodHolding, payDatesFor, PAY_PERIOD_WORDS, FIRST_PERIOD_LABEL, MEANS_MONTH_END,
   type DayOffRule, type PayPeriodOn, type PayRhythm,
 } from '@/lib/pay-dates'
+import { DEFAULT_CYCLE_SHIFT, localDayKey, shiftToWorkingDay } from '@/lib/cycle-shift'
 import { formatDay, formatDayLong, formatRange } from '@/lib/format-date'
 import { windowHeldAboveTableSays } from '@/lib/money/outside-pay-window'
 import { decimalsFor, wholeFromMinor } from '@/lib/money'
@@ -46,26 +47,105 @@ export function isDayKey(v: unknown): v is string {
   return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === v
 }
 
+/** True for the two shapes counted in whole weeks from a Sunday. */
+export function isWeekShape(r: PayRhythm): boolean {
+  return r.payPeriod === 'WEEKLY' || r.payPeriod === 'BIWEEKLY'
+}
+
 /**
- * Whether this company's pay is listed by its own periods: it pays every
- * week or every other week and has said which Sunday the first one starts
- * on. Anything else keeps the calendar month.
+ * Whether this company counts weekly or two-week pay periods from its
+ * own Sunday: it pays every week or every other week and has said which
+ * Sunday. The settings sentences and a W-2 line's pay days read this.
  */
 export function paysByPeriod(r: PayRhythm): boolean {
   return payPeriodHolding('2000-01-02', r) !== null
 }
 
-/** The period that holds this day, with its pay day moved by the one rule. Null where the company lists by month. */
+/**
+ * Whether payroll is run by the company's own periods. Every week and
+ * every other week: once its Sunday is set. Twice a month and once a
+ * month: always, because the calendar gives the periods (Sharath,
+ * 2026-12-08, docs/decisions/191: pay frequency is always the company's
+ * choice, all four).
+ */
+export function runsByOwnPeriods(r: PayRhythm): boolean {
+  return periodHolding('2000-01-02', r) !== null
+}
+
+const keyOfDay = (d: Date | string): string | null => {
+  const k = typeof d === 'string' ? d.slice(0, 10) : Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10)
+  return isDayKey(k) ? k : null
+}
+const ymd = (y: number, m0: number, d: number) => new Date(Date.UTC(y, m0, d)).toISOString().slice(0, 10)
+const lastOf = (y: number, m0: number) => new Date(Date.UTC(y, m0 + 1, 0)).getUTCDate()
+
+/** A day moved off a day nobody works by the one rule (lib/cycle-shift), read in the server's own zone as pay-dates does. */
+function movedOff(key: string, rule: DayOffRule): string {
+  const [y, m, d] = key.split('-').map(Number)
+  const moved = shiftToWorkingDay(new Date(y, m - 1, d), new Set(rule.holidays ?? []), rule.direction ?? DEFAULT_CYCLE_SHIFT.pay, rule.daysOff)
+  return localDayKey(moved)
+}
+
+/**
+ * The twice-a-month or once-a-month period holding a day.
+ *
+ * Once a month: the calendar month. Twice a month: the month split at the
+ * company's two pay days, so with the 15th and the 28th (month end) the
+ * periods are the 1st to the 15th and the 16th to the last day; with the
+ * 10th and the 25th, the 11th to the 25th and the 26th to the next 10th.
+ *
+ * The pay day is `payDatesFor` on the period's last day, the one rule the
+ * settings preview and the cycle generator already use: the first of the
+ * company's pay days on or after the period ends, worked out
+ * `payCalcDaysBefore` days before it. So once a month on the 5th pays
+ * November on Dec 5, in arrears; on the 28th (month end) it pays on the
+ * month's own last day. Both days are then moved off a day nobody works by
+ * the company's own rule.
+ */
+function monthShapeHolding(day: Date | string, r: PayRhythm, rule: DayOffRule): PayPeriodOn | null {
+  const k = keyOfDay(day)
+  if (!k) return null
+  const [y, m1] = k.split('-').map(Number)
+  const m0 = m1 - 1
+  let start: string
+  let end: string
+  if (r.payPeriod === 'MONTHLY') {
+    start = ymd(y, m0, 1)
+    end = ymd(y, m0, lastOf(y, m0))
+  } else {
+    const days = [...r.payDaysOfMonth].sort((a, b) => a - b)
+    if (days.length !== 2) return null
+    // The two days a period ends on in a month: 28 and past is the last day.
+    const ends = (yy: number, mm0: number) => days.map((d) => ymd(yy, mm0, d >= MEANS_MONTH_END ? lastOf(yy, mm0) : d))
+    const prev = ends(y, m0 - 1)
+    const here = ends(y, m0)
+    const next = ends(y, m0 + 1)
+    const all = [...prev, ...here, ...next]
+    const i = all.findIndex((e) => e >= k)
+    end = all[i]
+    start = plus(all[i - 1], 1)
+  }
+  const dates = payDatesFor(new Date(`${end}T00:00:00.000Z`), r)
+  const calcOnUnmoved = dates.calcOn.toISOString().slice(0, 10)
+  const payOnUnmoved = dates.payOn.toISOString().slice(0, 10)
+  return { start, end, calcOn: movedOff(calcOnUnmoved, rule), payOn: movedOff(payOnUnmoved, rule), calcOnUnmoved, payOnUnmoved }
+}
+
+/**
+ * The period that holds this day, with its pay day moved by the one rule,
+ * for any of the four schedules. Null only where a weekly or two-week
+ * company has not said which Sunday its periods count from.
+ */
 export function periodHolding(day: Date | string, r: PayRhythm, rule: DayOffRule = {}): PayPeriodOn | null {
-  return payPeriodHolding(day, r, rule)
+  return isWeekShape(r) ? payPeriodHolding(day, r, rule) : monthShapeHolding(day, r, rule)
 }
 
 /** The period after this one, or before it. */
 export function periodAfter(p: PayPeriodOn, r: PayRhythm, rule: DayOffRule = {}): PayPeriodOn {
-  return payPeriodHolding(plus(p.end, 1), r, rule)!
+  return periodHolding(plus(p.end, 1), r, rule)!
 }
 export function periodBefore(p: PayPeriodOn, r: PayRhythm, rule: DayOffRule = {}): PayPeriodOn {
-  return payPeriodHolding(plus(p.start, -1), r, rule)!
+  return periodHolding(plus(p.start, -1), r, rule)!
 }
 
 /**
@@ -79,7 +159,7 @@ export function periodsAround(
   rule: DayOffRule = {},
   { earlier = 6, later = 1 }: { earlier?: number; later?: number } = {},
 ): PayPeriodOn[] | null {
-  const current = payPeriodHolding(day, r, rule)
+  const current = periodHolding(day, r, rule)
   if (!current) return null
   const out = [current]
   let next = current
@@ -105,7 +185,7 @@ export function pickerPeriods(
 ): Array<PayPeriodOn & { unpaid: boolean }> {
   const byStart = new Map<string, PayPeriodOn>()
   for (const day of held) {
-    const p = payPeriodHolding(day, r, rule)
+    const p = periodHolding(day, r, rule)
     if (p && !byStart.has(p.start)) byStart.set(p.start, p)
   }
   const shown = new Set(around.map((p) => p.start))
@@ -123,6 +203,12 @@ export function pickerPeriods(
  */
 export function periodsUntilFirst(day: string, first: PayPeriodOn, r: PayRhythm, cap = 26): number {
   if (first.start <= day) return 0
+  if (!isWeekShape(r)) {
+    // Counted by walking the calendar's own periods: months are not one length.
+    let n = 0
+    for (let p = periodHolding(day, r); p && p.start < first.start && n < cap; p = periodAfter(p, r)) n++
+    return n
+  }
   const step = r.payPeriod === 'WEEKLY' ? 7 : 14
   const n = Math.round((Date.parse(`${first.start}T00:00:00Z`) - Date.parse(`${day}T00:00:00Z`)) / DAY)
   return Math.min(cap, Math.ceil(n / step))
@@ -154,7 +240,7 @@ export function periodsPayingBetween(from: string, to: string, r: PayRhythm, rul
   if (!isDayKey(from) || !isDayKey(to) || to < from) return []
   // A pay day is never more than the offset (at most 30 days) and a move
   // after the period's Saturday, so start a little over five weeks back.
-  let p = payPeriodHolding(plus(from, -45), r, rule)
+  let p = periodHolding(plus(from, -45), r, rule)
   if (!p) return []
   const out: PayPeriodOn[] = []
   while (p.start <= to) {
@@ -198,7 +284,10 @@ export function workerPayCalendar(
   straddle: Straddle,
   window: { from: string; to: string },
 ): WorkerPayCalendar | null {
-  if (!paysByPeriod(r) || !r.payFirstPeriodStart) return null
+  // Twice a month and once a month keep the line's own answer here: a
+  // line's semi-month is always the 1st to the 15th, and the company's
+  // two days may differ, so its pay days would disagree with Payroll.
+  if (!isWeekShape(r) || !paysByPeriod(r) || !r.payFirstPeriodStart) return null
   return {
     terms: {
       frequency: r.payPeriod === 'WEEKLY' ? 'WEEKLY' : 'BIWEEKLY',
@@ -240,7 +329,9 @@ export function periodShownSays(companyName: string, r: PayRhythm, p: PayPeriodO
   const moved = p.payOn !== p.payOnUnmoved ? ` It moved from ${day(p.payOnUnmoved)}, a day off or a holiday.` : ''
   return `${companyName} pays ${PAY_PERIOD_WORDS[r.payPeriod].toLowerCase()}. ` +
     `This period is ${periodLabel(p)}. Its pay is worked out ${day(p.calcOn)} and paid ${day(p.payOn)}.${moved}` +
-    (payDayInsidePeriod(p) ? ` ${payDayInsideSays(p)}` : '')
+    // Twice a month pays on the period's own last day by design; only a
+    // week shape's offset can land the pay day inside the period.
+    (isWeekShape(r) && payDayInsidePeriod(p) ? ` ${payDayInsideSays(p)}` : '')
 }
 
 /**

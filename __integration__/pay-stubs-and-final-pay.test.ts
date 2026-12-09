@@ -54,7 +54,7 @@ describe('pay stubs and the final pay check', () => {
 
   const stubNow = () => prisma.payStub.findMany({ where: { companyId, personId: line.personId, buyContractId: line.buyContractId } })
 
-  it('a file that replaces the period’s file before release changes only the draft and writes no stub; release writes one stub with the released pay, and a second release writes no second stub', async () => {
+  it('a file that replaces the period’s file before release changes only the draft and writes no stub; release writes one stub with the released pay, and a repeat of the same release writes no second stub', async () => {
     const first = await recordPayFile({ companyId, periodStart: '2031-03-02', periodEnd: '2031-03-15', csv: 'a', byId: line.personId, rows: [row(410_000)], paidAlready: false })
     expect(first.recorded).toBe(true)
     const second = await recordPayFile({ companyId, periodStart: '2031-03-02', periodEnd: '2031-03-15', csv: 'b', byId: line.personId, rows: [row(400_000)], paidAlready: false })
@@ -62,13 +62,13 @@ describe('pay stubs and the final pay check', () => {
     expect(await stubNow()).toHaveLength(0)
     const period = await prisma.payPeriod.findFirstOrThrow({ where: { companyId, periodStart: new Date('2031-03-02') } })
     expect(period.fileGeneratedAt).not.toBeNull()
-    const released = await releaseStubs({ companyId, periodStart: '2031-03-02', periodEnd: '2031-03-15', rows: [row(400_000)] })
+    const released = await releaseStubs({ companyId, periodStart: '2031-03-02', periodEnd: '2031-03-15', releaseId: 'release-one', rows: [row(400_000)] })
     expect(released.written).toBe(1)
     const stubs = await stubNow()
     expect(stubs).toHaveLength(1)
     expect(stubs[0].grossCents).toBe(400_000)
     expect(stubs[0].hours).toBe(8000)
-    const again = await releaseStubs({ companyId, periodStart: '2031-03-02', periodEnd: '2031-03-15', rows: [row(999_900)] })
+    const again = await releaseStubs({ companyId, periodStart: '2031-03-02', periodEnd: '2031-03-15', releaseId: 'release-one', rows: [row(999_900)] })
     expect(again.written).toBe(0)
     const after = await stubNow()
     expect(after).toHaveLength(1)
@@ -76,10 +76,24 @@ describe('pay stubs and the final pay check', () => {
     expect(after[0].issuedAt.getTime()).toBe(stubs[0].issuedAt.getTime())
   })
 
+  it('a second release in a period writes a second stub, the two add up to the total paid, and a repeat of that release writes nothing', async () => {
+    // The first release paid 4,000.00 (above); a late week of 1,250.00 is released after it.
+    const late = await releaseStubs({ companyId, periodStart: '2031-03-02', periodEnd: '2031-03-15', releaseId: 'release-two', rows: [row(125_000)] })
+    expect(late.written).toBe(1)
+    const both = await stubNow()
+    expect(both).toHaveLength(2)
+    expect(both.map((s) => s.releaseId).sort()).toEqual(['release-one', 'release-two'])
+    expect(both.reduce((n, s) => n + s.grossCents, 0)).toBe(400_000 + 125_000)
+    const repeat = await releaseStubs({ companyId, periodStart: '2031-03-02', periodEnd: '2031-03-15', releaseId: 'release-two', rows: [row(125_000)] })
+    expect(repeat.written).toBe(0)
+    const after = await stubNow()
+    expect(after.map((s) => [s.id, s.grossCents, s.issuedAt.getTime()]).sort()).toEqual(both.map((s) => [s.id, s.grossCents, s.issuedAt.getTime()]).sort())
+  })
+
   it('a pay stub is never rewritten once pay in the period went out, and the person left on it is named back', async () => {
     const later = await recordPayFile({ companyId, periodStart: '2031-03-02', periodEnd: '2031-03-15', csv: 'c', byId: line.personId, rows: [row(999_900)], paidAlready: true })
     expect(later.notStubbed).toEqual([line.personId])
-    expect((await stubNow())[0].grossCents).toBe(400_000)
+    expect((await stubNow()).find((s) => s.releaseId === 'release-one')!.grossCents).toBe(400_000)
   })
 
   it('a seat that reads payroll sees the issued stubs of the period, totaled per currency, and each read is logged', async () => {
@@ -88,10 +102,10 @@ describe('pay stubs and the final pay check', () => {
     const r = await json(await readStubs(req('GET', '/api/payroll/stubs?period=2031-03-02', undefined, { 'x-context-id': ownerCtx })))
     expect(r.status, JSON.stringify(r.body)).toBe(200)
     expect(r.body.data.period.payOn).toBe('2031-03-21')
-    const mine = r.body.data.stubs.find((s: { personId: string }) => s.personId === line.personId)
-    expect(mine.hours).toBe(80)
-    expect(mine.grossCents).toBe(400_000)
-    expect(r.body.data.totals.USD).toBeGreaterThanOrEqual(400_000)
+    // Every stub of the period is listed: one per release.
+    const mine = r.body.data.stubs.filter((s: { personId: string }) => s.personId === line.personId)
+    expect(mine.map((s: { releaseId: string; hours: number; grossCents: number }) => [s.releaseId, s.hours, s.grossCents]).sort()).toEqual([['release-one', 80, 400_000], ['release-two', 80, 125_000]])
+    expect(r.body.data.totals.USD).toBeGreaterThanOrEqual(525_000)
     await new Promise((res) => setTimeout(res, 300))
     const after = await prisma.accessLog.count({ where: { subjectId: line.personId, action: 'PAYROLL_VIEW' } })
     expect(after).toBeGreaterThan(before)

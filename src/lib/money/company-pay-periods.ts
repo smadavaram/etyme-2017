@@ -17,12 +17,12 @@ import { prisma } from '@/lib/db'
 import { rhythmFrom, type DayOffRule, type PayRhythm } from '@/lib/pay-dates'
 import { policyFrom } from '@/lib/cycle-shift'
 import { loadCompanyHolidays } from '@/lib/holidays'
-import { paysByPeriod } from '@/lib/money/pay-periods'
+import { runsByOwnPeriods } from '@/lib/money/pay-periods'
 
 export interface CompanyPayPeriods {
   rhythm: PayRhythm
   rule: DayOffRule
-  /** True where the company lists pay by its own periods (`paysByPeriod`). */
+  /** True where payroll runs by the company's own periods, any of the four schedules (`runsByOwnPeriods`). */
   byPeriod: boolean
 }
 
@@ -44,7 +44,7 @@ export async function companyPayPeriods(
     },
   })
   const rhythm = rhythmFrom(row)
-  const byPeriod = paysByPeriod(rhythm)
+  const byPeriod = runsByOwnPeriods(rhythm)
   const policy = policyFrom(row)
   if (!byPeriod) return { rhythm, rule: { direction: policy.pay, daysOff: policy.daysOff }, byPeriod }
   const y = new Date().getUTCFullYear()

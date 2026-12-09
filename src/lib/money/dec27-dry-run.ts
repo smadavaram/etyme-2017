@@ -75,12 +75,17 @@ export interface DryRunReport {
   wrote: string[]
 }
 
-export function dryRunReport(data: { details?: RunDetail[]; payOn?: string | null } | null | undefined, wrote: string[]): DryRunReport {
+export function dryRunReport(
+  data: { details?: RunDetail[]; payOn?: string | null } | null | undefined,
+  wrote: string[],
+  /** The period the run worked out; the Dec 27 two-week period unless said. */
+  period: { start: string; end: string } = DEC27_PERIOD,
+): DryRunReport {
   const rows = draftRows(data?.details ?? [])
   const grossByCurrency: Record<string, number> = {}
   for (const r of rows) grossByCurrency[r.currency] = (grossByCurrency[r.currency] ?? 0) + r.grossPay
   return {
-    period: `${DEC27_PERIOD.start} to ${DEC27_PERIOD.end}`,
+    period: `${period.start} to ${period.end}`,
     payOn: data?.payOn ?? null,
     rows,
     totalHours: Math.round(rows.reduce((s, r) => s + r.hours, 0) * 100) / 100,
