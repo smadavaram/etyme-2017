@@ -18,7 +18,7 @@ if (id && who && await w.signIn('HIRING_MANAGER') && await w.open(`/dashboard/su
   if (await w.save(/^Place( with this reason)?$/i, /is placed|placed/i, dialog)) {
     await w.onReload(/Placed|Contract/i)
     // The list route the page reads, narrowed to the job (it takes no ?id=).
-    await w.row(`/api/submissions?requirementId=${process.env.WALK_REQUIREMENT_ID}`, (b) => { const one = (b.data ?? b.submissions ?? []).find?.((x) => x.id === id); return one && /PLACED|AWARD/.test(JSON.stringify(one)) }, 'the award wrote the header and its first line')
+    await w.row(`/api/submissions?requirementId=${process.env.WALK_REQUIREMENT_ID}`, (b) => { const one = (b.data?.submissions ?? []).find((x) => x.id === id); return one && /PLACED|AWARD/.test(JSON.stringify(one)) }, 'the award wrote the header and its first line')
   }
 }
 await w.done()

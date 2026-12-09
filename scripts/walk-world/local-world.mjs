@@ -1,0 +1,146 @@
+// The seeded world a walk run starts from (decision 187: SETUP, the world before the walk).
+// Called only by scripts/verify/local-walk-setup.mjs. Refuses any database not on this machine.
+// It receives each seat's password in its environment from the runner, hashes it onto the seat,
+// and prints one line of JSON: the seats' addresses and the records the walks act on. It never
+// prints, logs or writes a password.
+import { execSync } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { localOnly } from './local-only.mjs'
+
+const argv = Object.fromEntries(process.argv.slice(2).map((a) => { const m = a.match(/^--([^=]+)(?:=(.*))?$/); return m ? [m[1], m[2] ?? true] : [a, true] }))
+const DB = process.env.DATABASE_URL
+const gate = localOnly(DB)
+if (!gate.ok) { console.error(`refused: ${gate.why}. The walk world is built only on a local database.`); process.exit(2) }
+const ROOT = new URL('../../', import.meta.url).pathname
+const env0 = { ...process.env, DATABASE_URL: DB }
+
+if (argv.fresh) {
+  const u = new URL(DB)
+  const name = u.pathname.replace(/^\//, '')
+  if (!/^[a-z0-9_]+$/i.test(name) || /^(postgres|template[01])$/i.test(name)) { console.error(`refused: will not drop ${name}`); process.exit(2) }
+  const admin = new URL(DB); admin.pathname = '/postgres'
+  // SETUP: a fresh local database for this run (refused above unless it is on this machine).
+  execSync(`psql "$ADMIN" -q -c "drop database if exists ${name} with (force)" -c "create database ${name}"`, { env: { ...env0, ADMIN: admin.toString() }, stdio: 'inherit' })
+  execSync('npx prisma db push --skip-generate --accept-data-loss', { cwd: ROOT, env: env0, stdio: 'ignore' })
+}
+
+const { PrismaClient } = await import('@prisma/client')
+const prisma = new PrismaClient({ datasources: { db: { url: DB } } })
+if ((await prisma.company.count()) === 0) {
+  console.error('setup: seeding the local database with prisma/seed.ts')
+  execSync('npx tsx prisma/seed.ts', { cwd: ROOT, env: env0, stdio: 'ignore' })
+}
+
+const argon2 = await import('argon2')
+const emails = {}
+const localAddress = (email) => email.replace(/\.(example|invalid|local)$/i, '.localhost')
+
+async function company(name) { return prisma.company.findFirstOrThrow({ where: { name }, select: { id: true, name: true } }) }
+async function role(companyId, name) { return prisma.role.findFirstOrThrow({ where: { companyId, name }, select: { id: true } }) }
+
+/** SETUP: a seat that signs in with a password. Reuses the seeded holder of the role where there is one. */
+async function seat(key, companyName, roleName, fallbackLocal, personEmail = null) {
+  const c = await company(companyName)
+  const r = await role(c.id, roleName)
+  let person = personEmail
+    ? await prisma.person.findFirst({ where: { primaryEmail: { in: [personEmail, localAddress(personEmail)] } } })
+    : (await prisma.context.findFirst({ where: { companyId: c.id, roleId: r.id, type: 'EMPLOYEE' }, orderBy: { grantedAt: 'asc' }, select: { person: true } }))?.person
+  if (!person) {
+    const domain = (await prisma.person.findFirst({ where: { contexts: { some: { companyId: c.id, type: 'EMPLOYEE' } }, primaryEmail: { contains: '.example' } }, select: { primaryEmail: true } }))?.primaryEmail.split('@')[1] ?? 'walk.example'
+    const email = localAddress(`${fallbackLocal}@${domain}`)
+    // SETUP: a seat for a role the seed never filled, at its seeded company.
+    person = await prisma.person.upsert({ where: { primaryEmail: email }, update: {}, create: { name: `Walk ${roleName}`, primaryEmail: email } })
+  }
+  const has = await prisma.context.findFirst({ where: { personId: person.id, companyId: c.id, roleId: r.id } })
+  // SETUP: the new seat's role at the company.
+  if (!has && personEmail === null) await prisma.context.create({ data: { personId: person.id, companyId: c.id, roleId: r.id, type: 'EMPLOYEE' } })
+  const email = localAddress(person.primaryEmail)
+  const password = process.env[`WALK_${key}_PASSWORD`]
+  if (!password) throw new Error(`WALK_${key}_PASSWORD was not handed to the world script`)
+  // SETUP: the seat's address moves to .localhost and takes the runner's password (never printed).
+  await prisma.person.update({ where: { id: person.id }, data: { primaryEmail: email, emailVerifiedAt: person.emailVerifiedAt ?? new Date(), passwordHash: await argon2.hash(password, { type: argon2.argon2id }) } })
+  // SETUP: a fresh run starts with no failed sign-ins on the seat.
+  await prisma.signInFailure.deleteMany({ where: { email } })
+  emails[`WALK_${key}_EMAIL`] = email
+  return person.id
+}
+
+// SETUP: one seat per role.
+await seat('OWNER', 'Tecwyn Inc.', 'Owner', 'walk.owner')
+await seat('AR', 'Tecwyn Inc.', 'Accounts Receivable', 'walk.ar')
+await seat('PAYROLL', 'Tecwyn Inc.', 'AP & Payroll', 'walk.payroll')
+await seat('CONTRACT_MANAGER', 'Tecwyn Inc.', 'Contract Manager', 'walk.contracts')
+await seat('HR', 'Tecwyn Inc.', 'HR', 'walk.hr')
+await seat('AP', 'Talvern Medical', 'AP Clerk', 'walk.ap')
+await seat('PROCUREMENT', 'Talvern Medical', 'Indirect Procurement', 'walk.procurement')
+await seat('HIRING_MANAGER', 'Talvern Medical', 'Hiring Manager', 'walk.hm')
+
+// The worker: the person whose week is open, signed in as herself.
+const openWeek = await prisma.timesheet.findFirstOrThrow({ where: { status: 'OPEN' }, orderBy: { periodStart: 'desc' }, select: { id: true, person: { select: { primaryEmail: true } } } })
+await seat('WORKER', 'Tecwyn Inc.', 'Owner', null, openWeek.person.primaryEmail)
+
+// Staff: Etyme's own address, staff by ETYME_STAFF_EMAILS on the local app only.
+const staffEmail = 'walk.staff@etyme.localhost'
+{
+  const password = process.env.WALK_STAFF_PASSWORD
+  if (!password) throw new Error('WALK_STAFF_PASSWORD was not handed to the world script')
+  // SETUP: Etyme's own staff address, staff only on the local app.
+  await prisma.person.upsert({ where: { primaryEmail: staffEmail }, update: { passwordHash: await argon2.hash(password, { type: argon2.argon2id }), emailVerifiedAt: new Date() }, create: { name: 'Walk Staff', primaryEmail: staffEmail, emailVerifiedAt: new Date(), passwordHash: await argon2.hash(password, { type: argon2.argon2id }) } })
+  emails.WALK_STAFF_EMAIL = staffEmail
+}
+
+// The records, each picked by its state.
+const tecwyn = await company('Tecwyn Inc.')
+const draft = await prisma.sellContract.findFirstOrThrow({ where: { companyId: tecwyn.id, state: 'DRAFT' }, orderBy: { id: 'asc' }, select: { id: true, personId: true } })
+const toSend = await prisma.invoice.findFirstOrThrow({ where: { status: { in: ['DRAFT', 'ISSUED'] }, submittedAt: null }, orderBy: { number: 'desc' }, select: { id: true } })
+// SETUP: the seed's open submissions all sit on the supplier's own copies of jobs, which a client's
+// hiring manager never reads, so one interviewed person is put forward on a job the client itself raised.
+const talvern = await company('Talvern Medical')
+const seen = await prisma.submission.findFirstOrThrow({ where: { status: 'INTERVIEW', toCompanyId: talvern.id }, orderBy: { id: 'asc' } })
+const clientJob = await prisma.requirement.findFirstOrThrow({ where: { companyId: talvern.id, status: 'OPEN' }, orderBy: { title: 'asc' }, select: { id: true } })
+const { id: _drop, requirementId: _r, submittedAt: _s, ...copy } = seen
+const sub = (await prisma.submission.findFirst({ where: { requirementId: clientJob.id, personId: seen.personId }, select: { id: true, person: { select: { name: true } } } }))
+  // SETUP: the cloned submission, on the client's own job.
+  ?? (await prisma.submission.create({ data: { ...copy, requirementId: clientJob.id }, select: { id: true, person: { select: { name: true } } } }))
+// The contractor whose latest week the client approved: a receipt for weeks not accepted is refused, rightly.
+const contractorName = (await prisma.timesheet.findFirstOrThrow({ where: { status: 'APPROVED', sellContract: { companyId: tecwyn.id, clientCompanyId: talvern.id } }, orderBy: { periodStart: 'desc' }, select: { person: { select: { name: true } } } })).person.name
+const run = randomBytes(3).toString('hex')
+const dir = mkdtempSync(join(tmpdir(), 'walk-'))
+const certificate = join(dir, 'certificate-of-insurance.pdf')
+writeFileSync(certificate, '%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n')
+const day = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10)
+
+const records = {
+  WALK_BILL_ID: toSend.id,
+  WALK_CONTRACT_ID: draft.id,
+  WALK_PERSON_ID: draft.personId,
+  WALK_SUBMISSION_ID: sub.id,
+  WALK_SUBMISSION_NAME: sub.person.name,
+  WALK_REQUIREMENT_ID: clientJob.id,
+  WALK_SUPPLIER_ID: tecwyn.id,
+  WALK_WEEK_ID: openWeek.id,
+  WALK_SUPPLIER_INVOICE_NO: `WALK-${run}`,
+  WALK_SUPPLIER_NAME: tecwyn.name,
+  WALK_CONTRACTOR_NAME: contractorName,
+  WALK_DUE: day(45),
+  WALK_AMOUNT: '1000.00',
+  WALK_DATE: day(0),
+  WALK_RUN_DUE_BY: day(30),
+  WALK_PERIOD_START: '2026-11-29',
+  WALK_STATEMENT_MONTH: '2026-11',
+  WALK_START: day(21),
+  WALK_RATE: '95',
+  WALK_REASON: 'The client asked for this start date; the agreement is with legal for signature.',
+  WALK_DOC: 'U.S. passport',
+  WALK_EDITION: '01/20/25',
+  WALK_DOC_NUMBER: `X${randomBytes(4).toString('hex').toUpperCase()}`,
+  WALK_DOC_EXPIRES: '04/30/2030',
+  WALK_FILE: certificate,
+  WALK_FROM: day(-1),
+  WALK_TO: day(364),
+}
+await prisma.$disconnect()
+process.stdout.write(JSON.stringify({ emails, records, staffEmail }) + '\n')
