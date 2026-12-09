@@ -70,7 +70,9 @@ export async function startWalk(name) {
     async shot() { step++; await p.screenshot({ path: join(shots, `${String(step).padStart(2, '0')}.png`), fullPage: true }).catch(() => {}) },
     /** Types into the field a person reads by its label. A missing field is a gap, never a shortcut. */
     async fill(label, value) {
-      const f = p.getByLabel(label).first()
+      // The exact label first, so "Supplier" is never a search box whose label merely contains the word.
+      let f = p.getByLabel(label, { exact: true }).first()
+      if (!(await f.count())) f = p.getByLabel(label).first()
       const there = await f.count()
       r.ok(`the screen has a field for ${label}`, there > 0, there ? '' : 'gap: no such field on the screen')
       if (!there) return false
@@ -82,12 +84,14 @@ export async function startWalk(name) {
       return true
     },
     /** Presses the button a person would, then waits for the sentence that says it was saved. */
-    async save(button, sentence) {
-      const btn = p.getByRole('button', { name: button }).first()
+    async save(button, sentence, scope = p) {
+      const btn = scope.getByRole('button', { name: button }).first()
       const there = await btn.count()
       r.ok(`the screen has a ${button} button`, there > 0, there ? '' : 'gap: no such button on the screen')
       if (!there) return false
-      await btn.click()
+      // A button drawn but not pressable (disabled, covered) is a failed check with a closing line, never a crash.
+      const pressed = await btn.click({ timeout: 15000 }).then(() => true, (e) => String(e.message ?? e).split('\n')[0])
+      if (pressed !== true) { await w.shot(); r.ok(`the ${button} button can be pressed`, false, (await btn.isDisabled().catch(() => false)) ? 'drawn disabled' : pressed); return false }
       const said = await p.getByText(sentence).first().waitFor({ timeout: 20000 }).then(() => true, () => false)
       await w.shot()
       r.saved()

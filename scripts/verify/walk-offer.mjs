@@ -7,12 +7,16 @@ import { startWalk } from './walk-lib.mjs'
 
 const w = await startWalk('walk-offer')
 const id = w.target('SUBMISSION_ID')
-if (id && await w.signIn('HIRING_MANAGER') && await w.open(`/dashboard/submissions?open=${id}`)) {
-  await w.fill('Bill rate', process.env.WALK_RATE ?? '')
+const who = process.env.WALK_SUBMISSION_NAME
+// The list does not read ?open=; the row is found by the person's name and its own Offer button opens the dialog.
+if (id && who && await w.signIn('HIRING_MANAGER') && await w.open(`/dashboard/submissions`)) {
+  await w.p.locator('tr', { hasText: who }).getByRole('button', { name: /^Offer$/ }).first().click().catch(() => {})
+  await w.fill('Rate an hour', process.env.WALK_RATE ?? '')
   await w.fill('Start date', process.env.WALK_START ?? '')
-  if (await w.save(/Offer/i, /offer (is )?(sent|made)/i)) {
+  if (await w.save(/^Make the offer$/i, /Offered .* the job|offer (is )?(sent|made)/i)) {
     await w.onReload(/Offer/i)
-    await w.row(`/api/submissions?id=${id}`, (b) => /OFFER|offer/.test(JSON.stringify(b)), 'the submission reads offered')
+    // The dialog's own route (offer-dialog.tsx); the list route takes no ?id=.
+    await w.row(`/api/submissions/${id}/offer`, (b) => /PROPOSED|OFFERED/.test(JSON.stringify(b)), 'the submission reads offered')
   }
 }
 await w.done()

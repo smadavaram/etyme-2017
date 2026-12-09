@@ -7,11 +7,14 @@ import { startWalk } from './walk-lib.mjs'
 
 const w = await startWalk('walk-payment-run')
 const id = w.target('RUN_DUE_BY')
-if (id && await w.signIn('AP') && await w.open(`/dashboard/ap?tab=runs`)) {
-  await w.fill('Due by', `${id}`)
-  if (await w.save(/Create.*run|Make.*run/i, /run (is )?(ready|created)/i)) {
+// The screen's own words (ap/page.tsx): the "Payment runs" tab, a date "Paying on",
+// and "Assemble a draft run" (the walk read "Due by" and "Create run" before).
+if (id && await w.signIn('AP') && await w.open(`/dashboard/ap`)) {
+  await w.p.getByRole('button', { name: /^Payment runs/ }).first().click().catch(() => {})
+  await w.fill('Paying on', `${id}`)
+  if (await w.save(/Assemble a draft run/i, /draft run|run (is )?(ready|created|assembled)/i)) {
     await w.onReload(/Payment run/i)
-    await w.row(`/api/ap/payment-runs`, (b) => Array.isArray(b.runs ?? b) && (b.runs ?? b).length > 0, 'a payment run is listed')
+    await w.row(`/api/ap/payment-runs`, (b) => Array.isArray(b.runs ?? b.data?.runs ?? b) && (b.runs ?? b.data?.runs ?? b).length > 0, 'a payment run is listed')
   }
 }
 await w.done()

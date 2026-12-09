@@ -130,7 +130,14 @@ const staffEmail = 'walk.staff@etyme.localhost'
 const tecwyn = await company('Tecwyn Inc.')
 const draft = await prisma.sellContract.findFirstOrThrow({ where: { companyId: tecwyn.id, state: 'DRAFT' }, orderBy: { id: 'asc' }, select: { id: true, personId: true } })
 const toSend = await prisma.invoice.findFirstOrThrow({ where: { status: { in: ['DRAFT', 'ISSUED'] }, submittedAt: null }, orderBy: { number: 'desc' }, select: { id: true } })
-const sub = await prisma.submission.findFirstOrThrow({ where: { status: 'INTERVIEW' }, orderBy: { id: 'asc' }, select: { id: true } })
+// SETUP: the seed's open submissions all sit on the supplier's own copies of jobs, which a client's
+// hiring manager never reads, so one interviewed person is put forward on a job the client itself raised.
+const talvern = await company('Talvern Medical')
+const seen = await prisma.submission.findFirstOrThrow({ where: { status: 'INTERVIEW', toCompanyId: talvern.id }, orderBy: { id: 'asc' } })
+const clientJob = await prisma.requirement.findFirstOrThrow({ where: { companyId: talvern.id, status: 'OPEN' }, orderBy: { title: 'asc' }, select: { id: true } })
+const { id: _drop, requirementId: _r, submittedAt: _s, ...copy } = seen
+const sub = (await prisma.submission.findFirst({ where: { requirementId: clientJob.id, personId: seen.personId }, select: { id: true, person: { select: { name: true } } } }))
+  ?? (await prisma.submission.create({ data: { ...copy, requirementId: clientJob.id }, select: { id: true, person: { select: { name: true } } } }))
 const run = randomBytes(3).toString('hex')
 const dir = mkdtempSync(join(tmpdir(), 'walk-'))
 const certificate = join(dir, 'certificate-of-insurance.pdf')
@@ -142,9 +149,14 @@ const records = {
   WALK_CONTRACT_ID: draft.id,
   WALK_PERSON_ID: draft.personId,
   WALK_SUBMISSION_ID: sub.id,
+  WALK_SUBMISSION_NAME: sub.person.name,
+  WALK_REQUIREMENT_ID: clientJob.id,
   WALK_SUPPLIER_ID: tecwyn.id,
   WALK_WEEK_ID: openWeek.id,
   WALK_SUPPLIER_INVOICE_NO: `WALK-${run}`,
+  WALK_SUPPLIER_NAME: tecwyn.name,
+  WALK_CONTRACTOR_NAME: (await prisma.person.findUniqueOrThrow({ where: { id: (await prisma.timesheet.findUniqueOrThrow({ where: { id: openWeek.id } })).personId } })).name,
+  WALK_DUE: day(45),
   WALK_AMOUNT: '1000.00',
   WALK_DATE: day(0),
   WALK_RUN_DUE_BY: day(30),
@@ -152,8 +164,11 @@ const records = {
   WALK_STATEMENT_MONTH: '2026-11',
   WALK_START: day(21),
   WALK_RATE: '95',
+  WALK_REASON: 'The client asked for this start date; the agreement is with legal for signature.',
   WALK_DOC: 'U.S. passport',
   WALK_EDITION: '01/20/25',
+  WALK_DOC_NUMBER: `X${randomBytes(4).toString('hex').toUpperCase()}`,
+  WALK_DOC_EXPIRES: '04/30/2030',
   WALK_FILE: certificate,
   WALK_FROM: day(-1),
   WALK_TO: day(364),
