@@ -1,3 +1,4 @@
+import { reportingErrors } from '@/lib/alerts'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { recordAccess } from '@/lib/access-log'
@@ -15,7 +16,7 @@ import { checkShare } from '@/lib/document-share'
  * person's own record (`AccessLog`), so a file that cannot be recorded is
  * not handed over.
  */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ token: string; id: string }> }) {
+export const GET = reportingErrors('shared/document GET', async (request: NextRequest, { params }: { params: Promise<{ token: string; id: string }> }) => {
   const { token, id } = await params
   const missing = NextResponse.json({ error: { code: 'NOT_FOUND', message: 'This link is not valid.' } }, { status: 404 })
 
@@ -56,7 +57,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       'Cache-Control': 'no-store',
     },
   })
-}
+})
 
 type Held = { bytes: Uint8Array; contentType: string | null; fileName: string } | { url: string }
 const webUrl = (u: string | null | undefined): Held | null => (u && /^https:\/\//.test(u) ? { url: u } : null)

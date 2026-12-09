@@ -69,7 +69,7 @@
       "name": "09-bill-drawn",
       "seat": "Accounts receivable (supplier)",
       "result": "done on screen",
-      "detail": "cmxgnrhy9008e9572aindjpq9"
+      "detail": "cmxgof6vp008ecqvrft1p990j"
     },
     {
       "name": "10-bill-sent",
@@ -81,7 +81,7 @@
       "name": "11-invoice-receipt",
       "seat": "AP clerk (client)",
       "result": "done on screen",
-      "detail": "IN_G4RKGA_001 arrived: IN_G4RKGA_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted"
+      "detail": "IN_ZSC7IW_001 arrived: IN_ZSC7IW_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted"
     },
     {
       "name": "12-three-way-check",
@@ -92,32 +92,32 @@
     {
       "name": "13-payment-run-draft",
       "seat": "AP clerk (client)",
-      "result": "DEFECT",
-      "detail": "Assemble a draft run could not be pressed: nothing proposed to pay"
+      "result": "done on screen",
+      "detail": ""
     },
     {
       "name": "14-payment-run-approved",
       "seat": "Second person (client)",
-      "result": "not reached",
-      "detail": "stopped at 13-payment-run-draft"
+      "result": "DEFECT",
+      "detail": "no seat other than the AP clerk is offered Approve it on the draft run"
     },
     {
       "name": "15-payment-recorded",
       "seat": "AP clerk (client)",
       "result": "not reached",
-      "detail": "stopped at 13-payment-run-draft"
+      "detail": "stopped at 14-payment-run-approved"
     },
     {
       "name": "16-etyme-fee",
       "seat": "Owner (supplier)",
       "result": "not reached",
-      "detail": "stopped at 13-payment-run-draft"
+      "detail": "stopped at 14-payment-run-approved"
     },
     {
       "name": "17-monthly-statement",
       "seat": "Owner (supplier)",
       "result": "not reached",
-      "detail": "stopped at 13-payment-run-draft"
+      "detail": "stopped at 14-payment-run-approved"
     }
   ]
 }

@@ -6,13 +6,15 @@
  * Finance or the Owner closes and reopens a month; every act is a
  * PostingPeriodEvent row, a reopen with its reason.
  */
+import { formatMonthLong } from '@/lib/format-date'
+
 export type PeriodAct = { ok: true; closedThrough: Date | null } | { ok: false; says: string }
 
 export function monthEndOf(d: Date): Date {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0))
 }
 
-const label = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const label = (d: Date) => formatMonthLong(d)
 
 /** Close the books through the end of `month` (YYYY-MM). */
 export function closeMonth(current: Date | null, month: string, today: Date = new Date()): PeriodAct {

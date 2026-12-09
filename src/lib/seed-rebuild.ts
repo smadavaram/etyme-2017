@@ -220,7 +220,7 @@ export const DELETE_ORDER = [
   // own settings name only who set them, so they go before the person.
   'ExternalIdentity', 'IdentityProvider', 'ScimToken', 'DirectoryConnection', 'CompanySignInPolicy',
   'PlatformSettingChange', 'PlatformSetting',
-  'OvertimeDecision', 'Invoice', 'Expense', 'VendorBill', 'LedgerAccount', 'JournalEntry', 'Conversation',
+  'OvertimeDecision', 'Invoice', 'Expense', 'ExpenseType', 'PostingPeriodEvent', 'VendorBill', 'LedgerAccount', 'JournalEntry', 'Conversation',
   'Verification', 'GovernanceRule', 'Cohort', 'Course', 'DocumentShare', 'DocInstance', 'Import', 'Event',
   'DocumentPacket', 'WebhookSubscription', 'AgentRun', 'PaymentRun', 'Breach', 'CensusRequest',
   'WeekApproval', 'WorkAssertion', 'Resume', 'BuyContract', 'RemitTo', 'Incident', 'DocumentType', 'GovernancePolicy',
@@ -268,6 +268,12 @@ export const ORPHANED_WITH_THE_WORLD = ['Engagement'] as const
  */
 export type LooseRole = 'OWNED' | 'LINK' | 'RECORD'
 export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
+  // Decision 205: who set the accounting settings, released a payment
+  // block, took an item off a run, or closed a month: history, kept.
+  'Company.accountingSettingsSetById': { as: 'RECORD' },
+  'VendorBill.paymentBlockReleasedById': { as: 'RECORD' },
+  'PaymentRunItem.excludedById': { as: 'RECORD' },
+  'PostingPeriodEvent.byId': { as: 'RECORD' },
   // Affiliate ledger (record 129): history, kept whatever it names.
   'Affiliate.accountPersonId': { as: 'RECORD' },
   'Affiliate.ownCompanyId': { as: 'RECORD' },

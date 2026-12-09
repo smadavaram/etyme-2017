@@ -42,7 +42,7 @@ describe('posting periods (decision 205 item 4)', () => {
   })
   it('closing a month closes the books through its last day', () => {
     const r = closeMonth(null, '2026-11')
-    expect(r.ok && r.closedThrough.toISOString().slice(0, 10)).toBe('2026-11-30')
+    expect(r.ok && r.closedThrough?.toISOString().slice(0, 10)).toBe('2026-11-30')
   })
   it('a month already closed cannot be closed again', () => {
     const r = closeMonth(d('2026-11-30'), '2026-10')

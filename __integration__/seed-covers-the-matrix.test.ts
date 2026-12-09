@@ -61,6 +61,8 @@ import { standsAsAcceptanceSays } from '@/app/api/timesheets/chain-turn'
  * route runs. It crosses no edge with the outside world.
  */
 const RUNTIME: Record<string, string> = {
+  postingPeriodEvent: 'Written when Finance or the Owner closes or reopens a month (decision 205 item 4); a seeded row would claim a close nobody made.',
+  expenseType: 'Written when a company adds its own expense type (decision 205); with no row the default types apply.',
   billingCharge: 'Written when a seat month, a credit purchase or a settlement is charged (decision 169); a seeded row would claim a charge nobody owed.',
   creditLedgerEntry: 'Written when a firm buys credits or an agent action draws on them (decision 169); a seeded row would claim a purchase nobody made.',
   flowOriginChange: 'Written when a person changes whose flow a line is (decision 175); a seeded row would claim a change nobody made.',

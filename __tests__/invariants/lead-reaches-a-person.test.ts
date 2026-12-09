@@ -202,13 +202,17 @@ describe('Nobody is alarmed twice for one person', () => {
 
 describe('The staff list says when nobody is told', () => {
 
+  // Staff is ETYME_STAFF_EMAILS alone (CLAUDE.md, "The ladder"): with the
+  // list empty nobody may open the leads, so the sentence is read off the
+  // one reader the route prints, not off a list nobody can open.
   it('the list of leads says plainly when leads are stored and nobody is told', async () => {
     db.marketingLead.findMany.mockResolvedValue([])
     process.env.ETYME_STAFF_EMAILS = ''
-    const body = await (await GET()).json()
-    expect(body.data.told.told).toBe(false)
-    expect(body.data.told.says).toContain('Leads are being stored and nobody is told')
-    expect(body.data.told.says).toContain('ETYME_STAFF_EMAILS is not set')
+    expect((await GET()).status).toBe(403)
+    const v = whoHearsSays(0, true)
+    expect(v.told).toBe(false)
+    expect(v.says).toContain('Leads are being stored and nobody is told')
+    expect(v.says).toContain('ETYME_STAFF_EMAILS is not set')
   })
 
   it('the list says nobody is told when staff are named but there is no way to email them', () => {

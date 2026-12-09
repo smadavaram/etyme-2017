@@ -144,7 +144,8 @@ describe('a ledger entry for every money event', () => {
     expect(r.status, JSON.stringify(r.body)).toBe(200)
     const e = await entryFor('PAYMENT_RUN', run.items[0].id)
     expect(e!.companyId).toBe(s.brightmoor)
-    expectBooked(e, '2100', '1200', owed)
+    // Decision 205 item 2: the run credits bank clearing (1210); the bank statement clears it into 1200.
+    expectBooked(e, '2100', '1210', owed)
     expect(await entryFor('PAYMENT', r.body.data.paid[0].paymentId)).toBeNull()
   })
 

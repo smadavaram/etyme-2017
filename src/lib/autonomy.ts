@@ -408,6 +408,13 @@ const UNPROMPTED: Record<string, { rung: Rung; basis: Basis; says: string }> = {
 // ── The things that are governance, not autonomy ─────────
 
 const ENFORCEMENT: Record<string, { outcome: Outcome; basis: Basis; says: string }> = {
+  // Invoice verification (record 205 item 1): an invoice receipt whose
+  // amount differs from what was received past tolerance is held from payment.
+  PAYMENT_BLOCKED: {
+    outcome: 'BLOCK',
+    basis: 'RULE',
+    says: 'An invoice receipt was held from payment because its amount differs from what was received by more than the tolerance. A person other than the one who posted it releases it, with a reason.',
+  },
   // A payment the rules refused (lib/money/payment-refused), written by
   // every door that pays, before the refusal is said.
   PAYMENT_REFUSED: {
@@ -668,6 +675,11 @@ ATTRIBUTED.WEEK_APPROVAL_LINK_SENT = { basis: 'RECORDED' }
 ATTRIBUTED.WEEK_APPROVAL_LINK_HANDED_BACK = { basis: 'RECORDED' }
 ATTRIBUTED.TIMESHEET_APPROVED_BY_EMAIL = { basis: 'RECORDED' }
 ATTRIBUTED.TIMESHEET_SENT_BACK_BY_EMAIL = { basis: 'RECORDED' }
+// Finance or the Owner reopened a closed month with a reason (decision 205 item 4):
+// the row records that person's act.
+ATTRIBUTED.POSTING_PERIOD_REOPENED = { basis: 'RECORDED' }
+// A person released a payment block with a reason (decision 205 item 1).
+ATTRIBUTED.PAYMENT_BLOCK_RELEASED = { basis: 'RECORDED' }
 // Staff ran a one-off by hand with the CRON_SECRET
 // (POST /api/staff/backfill-claimed-at): a person pressed it, and the rule
 // in claimSignedUpFirms decided which firms it marked.

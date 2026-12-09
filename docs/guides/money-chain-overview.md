@@ -61,6 +61,11 @@ Partial acceptance books only the hours accepted. A firm in the middle books bot
 - The cost on the buy line and the person.
 - GR/IR cleared by the receipt.
 - Paid by Etyme's bank file: AP to Bank clearing 1210, then to Bank 1200. Every entry must balance. Its table is `tie-out.md` beside each run's screenshots.
+- The service period split (decision 198): each day billed once, in its own month. Each bill line carries its own service period.
+- Etyme's fee: 2% of the payment settled through Etyme, read off Etyme's own invoice to the supplier.
+- The statement: Etyme's invoice to the supplier carries the fee, and its lines add up to its total.
+
+A row the walk did not reach reads "not reached", never "ties".
 
 ## Two views of the ledger
 

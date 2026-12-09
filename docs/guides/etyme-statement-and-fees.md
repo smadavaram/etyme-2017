@@ -39,7 +39,7 @@ The Plan & billing statement and Etyme's bill read one price book (`lib/money/pr
 | Row | What it says |
 |---|---|
 | Team seats | Your billable seats today. Workers, clients and viewers are never seats. |
-| Price per seat | $19.00 per team seat a month, after 60 free days. |
+| Seat price | $19.00 per team seat a month, after 60 free days. |
 | Flow | The client pays 1% of each active contractor's billed month, capped by bill rate, at least $199 a month. The supplier pays 2% of each payment settled through Etyme. Billed once a cycle. |
 | Seat charge this month | Seats times $19.00. Nothing inside the 60 free days. |
 | AI usage | Drawn from prepaid credit packages, only on completed actions. |

@@ -318,12 +318,17 @@ await step('13-payment-run-draft', 'AP clerk (client)', async () => {
     const due = body.match(/falls due (\d{4}-\d{2}-\d{2})/)
     if (due) { await date.fill(due[1]); await p.waitForTimeout(1500) }
   }
+  // The route's own answer to the press, not a word on the page: the button's own label says "draft" too.
+  const answered = p.waitForResponse((r) => r.url().includes('/api/ap/payment-runs') && r.request().method() === 'POST', { timeout: 20000 }).catch(() => null)
   if (!(await click('button', /^Assemble a draft run$/))) {
     const left = (await p.locator('.panel', { hasText: 'Looked at and left out' }).first().innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300)
     return { detail: `Assemble a draft run could not be pressed: ${left || 'nothing proposed to pay'}` }
   }
-  const ok = await see(/draft/i)
-  return { ok, detail: ok ? '' : 'no draft sentence' }
+  const r = await answered
+  const body = r ? await r.json().catch(() => null) : null
+  const ok = !!r && r.ok()
+  await shot('13-draft-run')
+  return { ok, detail: ok ? `draft run ${body?.data?.run?.id ?? body?.data?.id ?? ''}` : `the run was not assembled: ${body?.error?.message ?? (r ? `answered ${r.status()}` : 'no answer from the route')}` }
 })
 
 await step('14-payment-run-approved', 'Second person (client)', async () => {

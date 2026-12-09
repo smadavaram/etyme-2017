@@ -1,3 +1,4 @@
+import { reportingErrors } from '@/lib/alerts'
 import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext, realPersonId } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
@@ -13,7 +14,7 @@ import { closeMonth, reopenMonth } from '@/lib/money/posting-periods'
  * Owner by default). Every act writes a PostingPeriodEvent; a reopen also
  * writes an automation log row with its reason.
  */
-export async function POST(request: NextRequest) {
+export const POST = reportingErrors('settings/posting-periods POST', async (request: NextRequest) => {
   const { caller, error } = await getCallerContext(request)
   if (error) return error
   const notStaff = staffOnly(caller, 'Posting periods')
@@ -52,4 +53,4 @@ export async function POST(request: NextRequest) {
       : []),
   ])
   return NextResponse.json({ data: { closedThrough: act.closedThrough?.toISOString().slice(0, 10) ?? null } })
-}
+})

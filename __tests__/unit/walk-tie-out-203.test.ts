@@ -1,7 +1,6 @@
 // The hire-to-pay walk's tie-out reads the decision 203 entries off the records.
 // These sentences pin what it calls "ties" and "does not tie", on hand-made entries.
 import { describe, it, expect } from 'vitest'
-// @ts-expect-error a plain .mjs walk script, no types
 import { checks203 } from '../../scripts/walk-world/tie-out.mjs'
 
 const L = (code: string, dr: number, cr: number, personId: string | null = 'p1') => ({ debitCents: dr, creditCents: cr, personId, account: { code } })

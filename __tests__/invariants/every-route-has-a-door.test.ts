@@ -48,6 +48,7 @@ const NO_SEAT_NEEDED: Readonly<Record<string, string>> = {
   'bench-invite/[token]': 'A person answering a firm’s invitation to its bench, before they have a seat.',
   'contractor-welcome/[token]': 'A contractor’s first visit from the welcome link, before they have a seat.',
   'shared/[token]': 'A consented share of a document; the token is the credential and expires.',
+  'shared/[token]/document/[id]': 'One file on a consented share; the token is the credential and expires (decision 206).',
   'c/[slug]': 'A consultant’s public page, published by the consultant.',
   'site/[slug]': 'A company’s public site, published by the company.',
   'site/[slug]/ask': 'A client’s question from a staffing firm’s public page: lands as a notice to the firm’s own seats that put people forward, never in Etyme’s lead list; reads nothing back.',

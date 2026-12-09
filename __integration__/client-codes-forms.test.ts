@@ -208,7 +208,9 @@ describe('a client sets the codes its own books use', () => {
   })
 
   it('a firm that is not a supplier on the client’s register is refused in a sentence', async () => {
-    const other = await prisma.company.findFirstOrThrow({ where: { id: { notIn: [client.companyId, supplier.companyId] } } })
+    // Not "the first row" (CLAUDE.md lessons): a firm with no row on the client's register.
+    const onRegister = (await prisma.counterparty.findMany({ where: { companyId: client.companyId }, select: { otherCompanyId: true } })).map((c) => c.otherCompanyId)
+    const other = await prisma.company.findFirstOrThrow({ where: { id: { notIn: [client.companyId, supplier.companyId, ...onRegister] } } })
     const r = await call(changeRegister, 'PATCH', '/api/counterparties', { vendorNumberFor: other.id, vendorNumber: 'V-1' })
     expect(r.status).toBe(404)
     expect(r.body.error.message).toContain('not a supplier on your register')

@@ -32,6 +32,8 @@ describe('a reversal keeps the assignment of the entry it reverses', () => {
   it('a voided bill’s reversal carries the person on each line, as the original did', async () => {
     const created: any[] = []
     const tx: any = {
+      // Decision 205 item 4: a booking reads the firm's closed-through day.
+      company: { findUnique: async () => ({ booksClosedThrough: null }) },
       journalEntry: {
         findUnique: async () => ({ id: 'je-1', companyId: 'prime', projectOrderId: 'o', reverses: null,
           lines: [{ accountId: 'a', debitCents: 5, creditCents: 0, currency: 'USD', clientCompanyId: 'c', personId: 'ana', memo: null },

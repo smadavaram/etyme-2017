@@ -1,3 +1,4 @@
+import { reportingErrors } from '@/lib/alerts'
 import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext, realPersonId } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
@@ -14,7 +15,7 @@ import { mayReleasePaymentBlock } from '@/lib/money/invoice-verification'
  * record beside who released it and when. The receipt is then an open item
  * due, proposed by the next payment run. Who: a seat that records payments.
  */
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export const POST = reportingErrors('ap/bills/release-block POST', async (request: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
   const { caller, error } = await getCallerContext(request)
   if (error) return error
   const notStaff = staffOnly(caller, 'Invoice receipts')
@@ -66,4 +67,4 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }),
   ])
   return NextResponse.json({ data: { id, released: true, says: `${bill.number} is an open item due, and the next payment run proposes it.` } })
-}
+})
