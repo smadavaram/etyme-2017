@@ -284,6 +284,14 @@ await step('11-invoice-receipt', 'AP clerk (client)', async () => {
 })
 
 await step('12-three-way-check', 'AP clerk (client)', async () => {
+  // The payer checks the supplier's bank once, on the receipt, before any money leaves (decision 86).
+  const bankCheck = p.getByRole('button', { name: 'They match: record the check' }).first()
+  if (await bankCheck.isVisible().catch(() => false)) {
+    await bankCheck.click()
+    ctx.bankChecked = await see(/Bank details checked|checked/i, 15000)
+    w.r.ok('the AP clerk records the supplier bank check on the invoice receipt', ctx.bankChecked, ctx.bankChecked ? '' : 'no checked sentence')
+    await shot('12-bank-checked')
+  }
   const says = ctx.receiptSays ?? ''
   const m = says.match(/(match|matched|three-way|checked against|signed hours)[^.]{0,160}\./i)
   await shot('12-three-way-check')
