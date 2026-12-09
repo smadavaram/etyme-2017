@@ -25,6 +25,7 @@
  * refused: deleting the lines would leave nobody able to read the void.
  */
 
+import { reverseBooking } from '@/lib/money/ledger-events'
 import { prisma } from '@/lib/db'
 import { invoicesRaisedBy } from '@/lib/money/invoice-parties'
 import { fromPrismaDecimal, wholeForColumn } from '@/lib/money'
@@ -98,6 +99,9 @@ export async function voidBill(a: {
 
       // A one-time charge the bill carried is released with its line: the credit note corrects it, and it may be billed again.
       const chargeIds = inv.invoiceLines.map((l) => l.orderChargeId).filter((x): x is string => !!x)
+      // The bill's revenue entry comes off the books by a reversal, never an
+      // edit (record 196). A bill sent before M8 has none, and nothing is reversed.
+      await reverseBooking(tx, { source: 'INVOICE', sourceId: inv.id, at: new Date(), memo: `Bill ${inv.number} voided` })
       await tx.invoiceLine.deleteMany({ where: { invoiceId: inv.id } })
       if (chargeIds.length > 0) {
         await tx.orderCharge.updateMany({ where: { id: { in: chargeIds } }, data: { billedAt: null } })

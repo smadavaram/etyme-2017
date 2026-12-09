@@ -12,6 +12,7 @@ import { deskEvidenceFor, deskEvidenceSays, SCREENING_OUTCOMES, type DeskEvidenc
 import { stageWordOf, stageAsks, stageVerb, recommendSays, linkSays, walkFor, type Walk, wantsDates, datesHelp, suppliedByWords, optionalWord, needsSignedCopy, needsEdition, editionHelp, type ChecklistItem, type EvidenceNote, type RequestState, type Stage, type Decision } from '@/lib/supplier-onboarding'
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
+import { SupplierPapersToCheck } from './papers-to-check-panel'
 import { usePageSection } from '@/components/page-section'
 import { PageHead, Lbl, Field, Input, SubmitButton, FormMessage, RefusedState, LoadingState, ErrorState, EmptyState } from '@/components/ui'
 
@@ -624,6 +625,9 @@ export default function SuppliersPage() {
           </button>
         ) : undefined}
       />
+
+      {/* The supplier records its insurance; Procurement checks it here (hire-to-pay walk, D1). */}
+      <SupplierPapersToCheck companyId={company?.id ?? null} />
 
       {/* ── Recommend one ───────────────────────────────────────────── */}
       {recommending && (

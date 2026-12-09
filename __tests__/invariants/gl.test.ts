@@ -99,11 +99,11 @@ describe('Earning, invoicing, collecting and paying are four separate facts', ()
     expect(e.lines.map((l) => l.accountCode)).not.toContain('1100')
   })
 
-  it('invoicing moves it from unbilled to owed, without touching margin', () => {
+  it('a bill sent raises the receivable and books the revenue together', () => {
     const e = onInvoice(960_000, AT, 'INV-1042')
     expect(balance(e).balanced).toBe(true)
     expect(e.lines[0]).toMatchObject({ accountCode: '1100', debitCents: 960_000 })
-    expect(e.lines[1]).toMatchObject({ accountCode: '1150', creditCents: 960_000 })
+    expect(e.lines[1]).toMatchObject({ accountCode: '4000', creditCents: 960_000 })
   })
 
   it('collecting cash clears the receivable and changes no margin at all', () => {
@@ -181,7 +181,9 @@ describe('The same journal reads into anybody’s accounting system', () => {
 describe('The starting chart of accounts is small enough to read', () => {
 
   it('has one code per thing that actually happens in a staffing firm', () => {
-    expect(DEFAULT_ACCOUNTS.length).toBeLessThanOrEqual(20)
+    // Thirty since record 196 added GR/IR, contract labor, the two
+    // variances, sales deductions, sales tax and the payroll release accounts.
+    expect(DEFAULT_ACCOUNTS.length).toBeLessThanOrEqual(30)
   })
 
   it('has no duplicate codes', () => {
@@ -205,7 +207,8 @@ describe('The starting chart of accounts is small enough to read', () => {
 
   it('assets and expenses increase on the debit side, income on the credit', () => {
     for (const a of DEFAULT_ACCOUNTS) {
-      const expected = a.type === 'ASSET' || a.type === 'EXPENSE' ? 'DEBIT' : 'CREDIT'
+      // Sales deductions is contra revenue: it grows on the debit side.
+      const expected = a.type === 'ASSET' || a.type === 'EXPENSE' || a.code === '4900' ? 'DEBIT' : 'CREDIT'
       expect(a.normalSide, a.name).toBe(expected)
     }
   })

@@ -10,6 +10,7 @@ import { mayOpen } from '@/components/shell/sidebar'
 import { ListSurface } from '@/components/list-surface'
 import type { Column } from '@/components/list-surface'
 import { EmptyState, ErrorState, FilterChips, Lbl, LoadingState, PageHead, Panel, RefusedState, Stat } from '@/components/ui'
+import { BooksTab, JournalTab } from './books-tabs'
 import { refusalOf, refusedRead } from '@/lib/money/refused-read'
 import { AGE_BANDS, segmentStyle } from '@/lib/chart-colors'
 import { amount } from '@/lib/money-display'
@@ -64,8 +65,9 @@ import { CutTable } from '../profitability/cut-table'
  * pays (lib/money/cash-flow, ./cash-forecast).
  */
 
-type Tab = 'cash-flow' | 'profitability'
-const TAB_WORD: Record<Tab, string> = { 'cash-flow': 'Cash flow', profitability: 'Profitability' }
+type Tab = 'cash-flow' | 'profitability' | 'books' | 'journal'
+const TAB_WORD: Record<Tab, string> = { 'cash-flow': 'Cash flow', profitability: 'Profitability', books: 'Books', journal: 'Journal' }
+const TABS: Tab[] = ['cash-flow', 'profitability', 'books', 'journal']
 
 export default function ReportsPage() {
   const { permissions, company, loading: sessionLoading } = useSession()
@@ -77,8 +79,16 @@ export default function ReportsPage() {
   // what it owes its suppliers, paid and due, and the forecast of it.
   const isClient = company?.kind === 'CLIENT'
   const readsMargin = !isClient && permissions != null && mayOpen('/dashboard/profitability', permissions)
-  const offered: Tab[] = [...(readsCash ? ['cash-flow' as const] : []), ...(readsMargin ? ['profitability' as const] : [])]
-  const asked = params?.get('tab') === 'profitability' ? 'profitability' : 'cash-flow'
+  // Books (the owner's plain view) and Journal (the accountant's), records
+  // 196 and 197: a selling firm reads both where it reads margin; a client
+  // reads its own Journal, never Books.
+  const offered: Tab[] = [
+    ...(readsCash ? ['cash-flow' as const] : []),
+    ...(readsMargin ? ['profitability' as const, 'books' as const, 'journal' as const] : []),
+    ...(isClient && readsCash ? ['journal' as const] : []),
+  ]
+  const askedRaw = params?.get('tab') as Tab | null
+  const asked: Tab = askedRaw && TABS.includes(askedRaw) ? askedRaw : 'cash-flow'
   const tab: Tab | null = offered.includes(asked) ? asked : offered[0] ?? null
 
   if (!company) {
@@ -116,7 +126,10 @@ export default function ReportsPage() {
           </Link>
         ))}
       </nav>
-      {tab === 'cash-flow' ? <CashFlowTab kind={company.kind} name={company.name} /> : <CutTable />}
+      {tab === 'cash-flow' ? <CashFlowTab kind={company.kind} name={company.name} />
+        : tab === 'books' ? <BooksTab />
+          : tab === 'journal' ? <JournalTab />
+            : <CutTable />}
     </>
   )
 }

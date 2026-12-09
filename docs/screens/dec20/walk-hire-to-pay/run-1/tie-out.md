@@ -12,15 +12,15 @@ Read from the local database after the walk. Step results are in steps.json besi
 | 06-worker-files-week | Worker | done on screen | 40.0 h, week of 2026-11-29 |
 | 07-client-approves | Hiring manager (client) | done on screen |  |
 | 08-supplier-accepts | AP & Payroll (supplier) | done on screen |  |
-| 09-bill-drawn | Accounts receivable (supplier) | done on screen | cmxfrcohl02v9zb28w2b7p037 |
+| 09-bill-drawn | Accounts receivable (supplier) | done on screen | cmxfxhbhy008j4yf74qixo7gr |
 | 10-bill-sent | Accounts receivable (supplier) | done on screen |  |
-| 11-invoice-receipt | AP clerk (client) | done on screen | IN_GW8FES_001 arrived: IN_GW8FES_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted |
+| 11-invoice-receipt | AP clerk (client) | done on screen | IN_MKWFWK_001 arrived: IN_MKWFWK_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted |
 | 12-three-way-check | AP clerk (client) | done on screen | matches · 40 h signed, 40 h billed Ask Tecwyn Inc. |
-| 13-payment-run-draft | AP clerk (client) | DEFECT | no Paying on field: 2 invoice receipts open, $12,000.00. $7,600.00 of that is past its due date. These are the invoices your suppliers sent you. Open one below  |
+| 13-payment-run-draft | AP clerk (client) | DEFECT | Assemble a draft run could not be pressed (drawn disabled: nothing proposed to pay) |
 | 14-payment-run-approved | Second person (client) | not reached | stopped at 13-payment-run-draft |
-| 15-payment-recorded |  | not reached | stopped at 13-payment-run-draft |
-| 16-etyme-fee |  | not reached | stopped at 13-payment-run-draft |
-| 17-monthly-statement |  | not reached | stopped at 13-payment-run-draft |
+| 15-payment-recorded | AP clerk (client) | not reached | stopped at 13-payment-run-draft |
+| 16-etyme-fee | Owner (supplier) | not reached | stopped at 13-payment-run-draft |
+| 17-monthly-statement | Owner (supplier) | not reached | stopped at 13-payment-run-draft |
 
 | What | Expected | Record | Verdict |
 |---|---|---|---|
@@ -31,10 +31,15 @@ Read from the local database after the walk. Step results are in steps.json besi
 | Hours billed = accepted week | 40 | 40 | ties |
 | Line amount = hours × rate | $4400.00 | $4400.00 | ties |
 | Bill total = sum of lines | $4400.00 | $4400.00 | ties |
-| Three-way: line to contract | cmxfrb13z02p2zb28mt43y4zv | cmxfrb13z02p2zb28mt43y4zv | ties |
-| Three-way: line to the approved and accepted week | cmxfrbvza02trzb28twujcv1r | cmxfrbvza02trzb28twujcv1r | ties |
+| Three-way: line to contract | cmxfxfo4t001w4yf7qz9dtet1 | cmxfxfo4t001w4yf7qz9dtet1 | ties |
+| Three-way: line to the approved and accepted week | cmxfxgit5006l4yf7k484k5w9 | cmxfxgit5006l4yf7k484k5w9 | ties |
 | Bill plan MONTHLY / SPLIT: hours dated inside the bill period 2026-12-01 to 2026-12-05 | 32 h | 40 h billed | **does not tie** |
 | Bill due = period end + net days | 30 days after 2026-12-05 | 2027-01-04 | ties |
 | Payment run holds the receipt | $4400.00 | no run | not reached |
-| Etyme fee lines = fee arithmetic on the settled amount | settled amount × fee rate | nothing settled | not reached |
-| Journal entries for this bill (sent) | an entry per money step, debits = credits | 0 entries, Dr $0.00 Cr $0.00 | **does not tie** |
+| Journal: delivery at approval (supplier books) Dr COGS / Cr Accrued wages | $2800.00 (40 h × $70) | 1 entries, Dr COGS $2800.00 Cr $2800.00 | ties |
+| Journal: goods receipt at approval (client books) Dr Contract labor / Cr GR/IR | $4400.00 (40 h × $110) | 1 entries, Dr 5050 $4400.00 Cr 2160 $4400.00 | ties |
+| Journal: AR at bill (supplier books) Dr AR / Cr Revenue | $4400.00 | 1 entries, Dr 1100 $4400.00 Cr 4000 $4400.00 | ties |
+| Journal: invoice receipt clears GR/IR (client books) Dr GR/IR / Cr AP | Dr 2160 $4400.00, GR/IR left $0.00 | 0 receipt record(s), 0 entries, Dr 2160 $0.00 Cr 2100 $0.00, GR/IR left $4400.00 | **does not tie** |
+| Journal: payment (client books) Dr AP / Cr Bank | $4400.00 | no run | not reached |
+| Journal: every entry balanced (debits = credits) | 3 of 3 | 3 of 3 | ties |
+| Etyme fee lines = fee arithmetic on the settled amount | settled amount × fee rate | not read | not reached |

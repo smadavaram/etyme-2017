@@ -38,22 +38,25 @@ describe('one journal entry for every money event', () => {
     expect(side(b, '1200')).toEqual({ credit: 7000 })
   })
 
-  it('a credit note reverses revenue, not cash, in the bill’s own period', () => {
+  it('a credit note reverses revenue into sales deductions, not cash, in the bill’s own period', () => {
     const billDay = new Date('2026-03-31T00:00:00.000Z')
     const b = bookingFor({ kind: 'CREDIT_APPLIED', creditNoteId: 'c1', issuerCompanyId: 'seller', amountCents: 2_500, currency: 'USD', billPostedAt: billDay, billNumber: 'B-3', reasonCode: 'HOURS_DISPUTED' })
     expect(b).toMatchObject({ companyId: 'seller', source: 'CREDIT_NOTE', sourceId: 'c1' })
     expect(b.entry.postedAt).toEqual(billDay)
-    expect(side(b, '4000')).toEqual({ debit: 2500 })
+    expect(side(b, '4900')).toEqual({ debit: 2500 })
     expect(side(b, '1100')).toEqual({ credit: 2500 })
     expect(b.entry.lines.some((l) => l.accountCode === '1200')).toBe(false)
   })
 
-  it('an invoice receipt typed in moves the accrued cost to what is owed the supplier and adds no new cost', () => {
-    const b = bookingFor({ kind: 'RECEIPT_TYPED_IN', vendorBillId: 'v1', payerCompanyId: 'payer', amountCents: 40_000, currency: 'USD', receivedAt: day, receiptNumber: 'S-1' })
+  it('an invoice receipt typed in clears GR/IR at what was received and owes the supplier what was billed', () => {
+    const b = bookingFor(
+      { kind: 'RECEIPT_TYPED_IN', vendorBillId: 'v1', payerCompanyId: 'payer', amountCents: 40_000, currency: 'USD', receivedAt: day, receiptNumber: 'S-1' },
+      { hoursBilledCents: 40_000, hoursBilled: 4, received: { cents: 40_000, hours: 4 } }
+    )
     expect(b).toMatchObject({ companyId: 'payer', source: 'VENDOR_BILL', sourceId: 'v1' })
-    expect(side(b, '2150')).toEqual({ debit: 40000 })
+    expect(side(b, '2160')).toEqual({ debit: 40000 })
     expect(side(b, '2100')).toEqual({ credit: 40000 })
-    expect(b.entry.lines.every((l) => !l.accountCode.startsWith('5'))).toBe(true)
+    expect(b.entry.lines.some((l) => l.accountCode === '2150')).toBe(false)
   })
 
   it('every event books an entry whose debits equal its credits', () => {

@@ -82,8 +82,17 @@ import { describeCompanies, describePeople, type OwnerWords } from '@/lib/seed-o
 type Db = PrismaClient | Prisma.TransactionClient
 
 /** What the caller has to type. A sentence, so it cannot be sent by accident. */
-/** Sources lib/money/ledger-events books under; never taken as seed. */
-export const PRODUCT_LEDGER_SOURCES = new Set(['PAYMENT', 'PAYMENT_RUN', 'CREDIT_NOTE', 'VENDOR_BILL'])
+/** Sources only lib/money/ledger-events books under; never taken as seed. */
+export const PRODUCT_LEDGER_SOURCES = new Set(['PAYMENT', 'PAYMENT_RUN', 'CREDIT_NOTE', 'VENDOR_BILL', 'PAYROLL'])
+
+/**
+ * Sources both the product and the seed book under, since record 196: a
+ * bill sent (INVOICE) and an acceptance or its reversal (TIMESHEET,
+ * REVERSAL), each keyed on the record it books. Such an entry is taken as
+ * the seed's only where that record is a seed record being deleted, never
+ * by its source.
+ */
+export const SHARED_LEDGER_SOURCES = new Set(['INVOICE', 'TIMESHEET', 'REVERSAL'])
 
 export const CLEANUP_PHRASE = 'delete seed rows outside the demo world'
 
@@ -275,7 +284,7 @@ export async function planCleanup(db: Db = prisma): Promise<CleanupPlan> {
     select: { id: true, companyId: true, source: true, sourceId: true, exportedAt: true, exportedTo: true, reverses: { select: { id: true } } },
     orderBy: { id: 'asc' },
   })
-  const sourceIds = entries.map((e) => e.sourceId).filter((s): s is string => !!s)
+  const sourceIds = entries.map((e) => e.sourceId?.replace(/^gr:/, '')).filter((s): s is string => !!s)
   const [postings, invoices, payments] = await Promise.all([
     db.orderPosting.findMany({ where: { id: { in: sourceIds } }, select: { id: true, source: true } }),
     db.invoice.findMany({ where: { id: { in: sourceIds } }, select: { id: true } }),
@@ -292,7 +301,8 @@ export async function planCleanup(db: Db = prisma): Promise<CleanupPlan> {
     if (e.source === 'INVOICE' && invoiceIds.has(s)) return true
     if (e.source === 'MANUAL' && paymentIds.has(s)) return true
     if (e.source === 'REVERSAL' && s.startsWith('credit:')) return true
-    return postingSource.get(s) === e.source
+    // An acceptance's goods receipt in the buyer's books is keyed `gr:<posting>`.
+    return postingSource.get(s.replace(/^gr:/, '')) === e.source
   }
   const takenEntries = new Set<string>()
   for (const e of entries) {

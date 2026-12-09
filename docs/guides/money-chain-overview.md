@@ -36,15 +36,32 @@ What a supplier sends as a bill, its client records as an invoice receipt.
 
 ## One ledger row per money event
 
-Each money event books one journal entry, in the same save as the record. A retry never books twice.
+Each money event books one journal entry, in each firm's own books, in the same save as the record where it can. A retry never books twice. Every entry balances. Records 196 and 197.
 
-| Event | Booked by |
-|---|---|
-| Payment received against a bill, or on account | The firm it landed with |
-| Invoice receipt paid on its own | The payer |
-| One line of a payment run paid | The payer |
-| Credit note applied | The firm that raised the bill, in the bill's period |
-| Invoice receipt typed in | The payer |
+| Event | Sales side (the firm selling the hours) | PO side (the firm buying the hours) |
+|---|---|---|
+| Week accepted | Own W-2: Dr Cost of sales 5000 / Cr Accrued wages 2150. Bought from a supplier: Dr Cost of sales 5000 / Cr GR/IR 2160 | Client: Dr Contract labor 5050 / Cr GR/IR 2160, at the PO rate times the hours accepted |
+| Acceptance withdrawn or corrected | The same lines swapped, then a new entry. Never an edit | Same |
+| Bill sent | Dr Receivable 1100 / Cr Revenue 4000 (tax to Sales tax payable 2250) | — |
+| Invoice receipt typed in | — | Dr GR/IR 2160 / Cr Payable 2100. A difference goes to Purchase quantity variance 5920 (hours) or Purchase price variance 5910 (rate) |
+| Payment received | Dr Bank 1200 / Cr Receivable 1100 | — |
+| Supplier paid, or a payment run line | — | Dr Payable 2100 / Cr Bank 1200 |
+| Credit note applied | Dr Sales deductions 4900 / Cr Receivable 1100, in the bill's period | — |
+| Payroll released | Dr Accrued wages 2150 / Cr Payroll clearing 2400 (gross). Split into net pay 2410, withholdings 2420 and employer taxes 2200 only from the payroll provider's figures | — |
+| Month end | GR/IR 2160 is the accrual: accepted, not yet invoiced | Same |
+
+Partial acceptance books only the hours accepted. Revenue waits for the bill; acceptance books the cost. Employer burden stays a margin estimate and books no entry; employer taxes come from the provider.
+
+**Every entry carries its assignment**, derived from the record, never typed: firm (whose books), client, order, line, person, period.
+
+## Two views of the ledger
+
+Both under **Accounting › Reports**, for a seat that reads margin. A client reads its own Journal only.
+
+| Tab | For | Shows |
+|---|---|---|
+| Books | The owner | Earned (billed), cost of the hours, margin, owed to you, you owe suppliers, accepted not invoiced yet, wages owed. Badges: Margin under target, Invoiced above accepted hours. No debits or credits |
+| Journal | The bookkeeper or accountant | Every entry: date, event, person, client, order, line, period, its lines (Dr/Cr, account), amount, balance check. GR/IR at month end. Exports as CSV |
 
 ## Etyme never moves money
 

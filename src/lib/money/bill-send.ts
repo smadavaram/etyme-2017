@@ -43,6 +43,7 @@
  * time. Nothing heavy is read inside the transaction now.
  */
 
+import { bookEvent, type MoneyEvent } from '@/lib/money/ledger-events'
 import { startTrialClockIfRunning } from '@/lib/money/affiliate-activation'
 import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db'
@@ -409,6 +410,38 @@ export async function planSend(invoiceId: string, now: Date = new Date(), db: Pl
  * before the letter or Teams message goes (`sendBillToCustomer`); where
  * that step fails, the delivery writes the notice itself.
  */
+/**
+ * The sent bill's money event. `Invoice.total` is the work; tax is carried
+ * beside it (`taxTotalCents`), so the receivable is the two together and
+ * revenue is the work alone (record 196). No tax is worked out here.
+ */
+export function billSentEvent(
+  inv: { id: string; number: string; total: number; currency: string },
+  row: { taxTotalCents: number | null; issuedAt: Date | null; clientCompanyId: string | null } | null,
+  companyId: string,
+  now: Date
+): MoneyEvent | null {
+  const work = Math.round(inv.total * 100)
+  if (work <= 0) return null
+  const tax = Math.max(0, row?.taxTotalCents ?? 0)
+  return {
+    kind: 'BILL_SENT', invoiceId: inv.id, issuerCompanyId: companyId,
+    clientCompanyId: row?.clientCompanyId ?? null,
+    amountCents: work + tax, taxCents: tax, currency: inv.currency,
+    sentAt: row?.issuedAt ?? now, billNumber: inv.number,
+  }
+}
+
+/** The sent bill's journal entry, in the same transaction as the send. */
+async function bookBillSent(tx: Tx, inv: { id: string; number: string; total: number; currency: string }, companyId: string, now: Date) {
+  const row = await tx.invoice.findUnique({
+    where: { id: inv.id },
+    select: { taxTotalCents: true, issuedAt: true, invoiceLines: { select: { sellContract: { select: { clientCompanyId: true } } }, take: 1 } },
+  })
+  const ev = billSentEvent(inv, row && { taxTotalCents: row.taxTotalCents, issuedAt: row.issuedAt, clientCompanyId: row.invoiceLines[0]?.sellContract?.clientCompanyId ?? null }, companyId, now)
+  if (ev) await bookEvent(tx, ev)
+}
+
 export async function markSent(
   tx: Tx,
   a: { invoiceId: string; companyId: string; by: { personId: string | null; name: string }; now?: Date; plan?: SendPlan }
@@ -427,6 +460,9 @@ export async function markSent(
     },
   })
   if (moved.count !== 1) throw new Error('ALREADY_MOVED')
+  // The bill in the sender's books: Dr AR / Cr Revenue, once, keyed on the
+  // bill (record 196). Before this, sending a bill wrote no journal entry.
+  await bookBillSent(tx, inv, a.companyId, now)
   // Ask Etyme's open question about sending this bill is overtaken: it is
   // sent. Closed unanswered, so the card goes and a late yes is told why.
   // A yes sending it now already moved its own question, so finds none.

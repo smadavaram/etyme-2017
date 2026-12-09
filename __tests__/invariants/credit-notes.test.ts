@@ -136,11 +136,11 @@ describe('The journal side', () => {
     expect(wellFormed(credited)).toEqual([])
 
     const accounts = credited.lines.map((l) => l.accountCode).sort()
-    expect(accounts).toEqual(['1100', '4000'])
+    expect(accounts).toEqual(['1100', '4900'])
     // Crediting a client is not a payment to them. No money moves.
     expect(accounts).not.toContain('1200')
     expect(credited.lines.find((l) => l.accountCode === '1100')!.creditCents).toBe(250_000)
-    expect(credited.lines.find((l) => l.accountCode === '4000')!.debitCents).toBe(250_000)
+    expect(credited.lines.find((l) => l.accountCode === '4900')!.debitCents).toBe(250_000)
   })
 
   it('the receivable a credit note reduces is the one the invoice raised', () => {

@@ -3367,9 +3367,13 @@ export const MATRIX: L1[] = [
     groups: [
       { code: 'L2.6.1', name: 'The ledger', domain: 'MONEY', processes: [
         { code: 'L3.6.1.1', name: 'Journal and balance', owner: 'Controller', status: B,
-          tasks: ['DONE 2026-12-08 (Dec 20 lane M3): a bill sent, a receipt owed, a payment, a payroll run and a credit note each book one ledger entry in the same write as the act (lib/money/ledger-events)', 'Debits equal credits before writing', 'One entry per source event'],
-          implementedBy: ['src/lib/money/ledger-events.ts', 'src/lib/gl.ts'],
-          testedBy: ['__tests__/unit/ledger-events.test.ts', '__integration__/a-ledger-entry-for-every-money-event.test.ts', '__tests__/invariants/gl.test.ts'] },
+          tasks: ['DONE 2026-12-08 (Dec 20 lane M3): a bill sent, a receipt owed, a payment, a payroll run and a credit note each book one ledger entry in the same write as the act (lib/money/ledger-events)', 'Debits equal credits before writing', 'One entry per source event',
+            'BUILT 2026-12-09 (Dec 20 lane M8, records 196 and 197): each acceptance of a week books delivery on the sales side (Dr COGS / Cr GR/IR, or Cr Accrued wages for own W-2) and the client\u2019s goods receipt on the PO side (Dr Contract labor / Cr GR/IR) at the PO rate times accepted hours, derived from the order postings (lib/money/acceptance-journal); a withdrawn or corrected acceptance is reversed, never edited',
+            'BUILT 2026-12-09 (M8): an invoice receipt clears GR/IR at the received value and puts any difference on Purchase quantity or price variance (no longer Dr Accrued wages / Cr AP); a bill sent books Dr AR / Cr Revenue (sending a bill wrote no entry before); a credit note debits Sales deductions; payroll release clears Accrued wages to Payroll clearing at gross, split only from the provider\u2019s figures',
+            'BUILT 2026-12-09 (M8): every entry carries its derived assignment (firm, client, order, line, person, period); the owner\u2019s Books tab and the accountant\u2019s Journal tab on Reports, and the month-end GR/IR reader per firm (lib/money/ledger-views)',
+            'OPEN after Dec 20 (record 197): trial balance, reconciliations, export of the journal to a firm\u2019s own system, the enterprise coding feed; a JournalLine column for the sell and buy line (today derived from the posting at read time)'],
+          implementedBy: ['src/lib/money/ledger-events.ts', 'src/lib/gl.ts', 'src/lib/money/acceptance-journal.ts', 'src/lib/money/ledger-views.ts', 'src/app/api/ap/books.ts', 'src/app/dashboard/reports/books-tabs.tsx'],
+          testedBy: ['__tests__/unit/ledger-events.test.ts', '__integration__/a-ledger-entry-for-every-money-event.test.ts', '__tests__/invariants/gl.test.ts', '__tests__/unit/delivery-and-gr-ir-postings.test.ts', '__integration__/delivery-and-gr-ir-books.test.ts'] },
         { code: 'L3.6.1.2', name: 'The master contract — the deal, revenue side and cost side', owner: 'Controller', status: B,
           tasks: ['Collects revenue and cost for one piece of work', 'Allocations per head', 'Basis stated on every line',
             'A person reads it as the master contract — the 2017 word, and the founder’s, for the roll-up a sell line and the buy line that funds it are tagged to',

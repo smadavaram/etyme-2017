@@ -344,7 +344,9 @@ describe('the Timesheets page’s words for acting on a week', () => {
     // where that route refuses the reader, then the bill's state after.
     expect(TIMESHEETS_PAGE).toContain("import { BillThisWeek } from '@/app/dashboard/invoices/bill-this-week'")
     expect(TIMESHEETS_PAGE).toContain("{row.status === 'APPROVED' && <BillThisWeek timesheetId={row.id} />}")
-    expect(TIMESHEETS_PAGE).toContain('onRowClick={(row) => setOpened(row)}')
+    // Any week but the worker's own OPEN one opens the panel (hire-to-pay walk, D2).
+    expect(TIMESHEETS_PAGE).toContain('onRowClick={(row) => {')
+    expect(TIMESHEETS_PAGE).toContain('            setOpened(row)')
   })
 
   it('the client’s act on a week is “Approve timesheet”, and a firm below it accepts, in the words Ask Etyme reads', async () => {

@@ -21,6 +21,7 @@ import { supplierInvoicesOwed, type SupplierInvoiceRow } from '@/lib/money/suppl
 import { booksFor, noteMoneyRead, seatedRefusal } from '@/lib/money/seated-books'
 import { RECEIPTS_ONLY_NOTE } from '@/lib/money/ap-words'
 import { cashFlowAnswer } from './cash-flow'
+import { booksAnswer } from './books'
 
 /**
  * GET /api/ap — how long money takes to travel, and who is paying for the wait.
@@ -136,6 +137,13 @@ export async function GET(request: NextRequest) {
   // (./cash-flow, lib/money/cash-flow).
   if (request.nextUrl.searchParams.get('view') === 'cash-flow') {
     return cashFlowAnswer(request, reading)
+  }
+
+  // The Reports page's Books and Journal tabs (records 196, 197): the same
+  // journal, read plainly for the owner and line by line for the accountant.
+  const view = request.nextUrl.searchParams.get('view')
+  if (view === 'books' || view === 'journal') {
+    return booksAnswer(request, reading, view, maySeeBothSides(reading.caller.permissions), caller.company.kind === 'CLIENT')
   }
 
   // Cost beside revenue for the same piece of work is margin, whoever is

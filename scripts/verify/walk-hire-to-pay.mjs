@@ -167,7 +167,7 @@ await step('05-contract-so-po', 'Owner, then contract manager (supplier)', async
 await step('06-worker-files-week', 'Worker', async () => {
   if (!(await as('WORKER'))) return { detail: 'sign-in failed' }
   await go('/dashboard/timesheets')
-  if (!(await click('button', /^\+ New$/))) return { detail: 'no + New button to file a week' }
+  if (!(await click('button', /^\+ New$/, 30000))) return { detail: 'no + New button to file a week' }
   const sel = p.locator('select').filter({ has: p.locator('option', { hasText: 'Choose a placement' }) }).first()
   await sel.waitFor({ timeout: 15000 }).catch(() => {})
   const labels = await sel.locator('option:not([value=""])').allInnerTexts().catch(() => [])
@@ -184,11 +184,11 @@ await step('06-worker-files-week', 'Worker', async () => {
   ctx.weekStart = START
   if (!weeks.some(([v]) => v === START)) return { detail: `the week of ${START} is not offered (offered: ${weeks.map((x) => x[1]).join(' / ') || 'none'})` }
   await weekSel.selectOption(START)
-  // The day boxes carry no label of their own; a person reads the day over each one.
   const grid = p.locator('label', { hasText: 'Hours per day' }).locator('xpath=following-sibling::div[1]')
   const boxes = grid.locator('input[type=number]')
   const n = await boxes.count()
-  w.r.ok('each day box on the week form has a label a screen reader can read', false, `defect: ${n} day boxes, none labelled`)
+  const labelled = (await boxes.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || (e.labels && e.labels.length ? 'label' : '')))).filter(Boolean).length
+  w.r.ok('each day box on the week form has a label a screen reader can read', n > 0 && labelled === n, labelled === n ? '' : `defect: ${n} day boxes, ${labelled} labelled`)
   for (let i = 1; i <= 5 && i < n; i++) await boxes.nth(i).fill('8')
   await shot('06-week-form')
   if (!(await click('button', /^Save the week$/))) return { detail: 'Save the week could not be pressed' }
@@ -290,9 +290,8 @@ await step('13-payment-run-draft', 'AP clerk (client)', async () => {
   await click('button', /^Payment runs/)
   await see(/Paying on|Runs|run/i, 15000)
   await shot('13-payment-runs')
-  const date = p.locator('span', { hasText: /^Paying on$/ }).locator('xpath=following-sibling::input[1]').first()
+  const date = p.getByLabel('Paying on').first()
   if (!(await date.count())) return { detail: `no Paying on field: ${(await p.locator('.panel').first().innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200)}` }
-  w.r.ok('the Paying on date has a label a screen reader can read', false, 'defect: "Paying on" is a span beside the date box, not its label')
   await date.fill(process.env.WALK_RUN_DUE_BY)
   if (!(await click('button', /^Assemble a draft run$/))) return { detail: 'Assemble a draft run could not be pressed (drawn disabled: nothing proposed to pay)' }
   const ok = await see(/draft/i)
@@ -316,9 +315,55 @@ await step('14-payment-run-approved', 'Second person (client)', async () => {
   return { detail: 'no seat other than the AP clerk is offered Approve it on the draft run' }
 })
 
-for (const s of ['15-payment-recorded', '16-etyme-fee', '17-monthly-statement']) await step(s, '', async () => ({ detail: 'not scripted' }))
+const TODAY = new Date().toISOString().slice(0, 10)
+await step('15-payment-recorded', 'AP clerk (client)', async () => {
+  // The bank paid the approved run outside Etyme; the clerk marks it paid with the bank's reference.
+  if (!(await as('AP'))) return { detail: 'sign-in failed' }
+  await go('/dashboard/ap')
+  await click('button', /^Payment runs/)
+  await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {})
+  const ref = p.getByLabel('Your payment reference').first()
+  if (!(await ref.waitFor({ timeout: 15000 }).then(() => true, () => false))) return { detail: 'no Mark it paid form on the approved run' }
+  await ref.fill(`BANK-WALK-${RUN}`)
+  await p.getByLabel('Paid on').first().fill(TODAY)
+  await shot('15-mark-paid-filled')
+  if (!(await click('button', /^Mark it paid$/))) return { detail: 'Mark it paid could not be pressed' }
+  const ok = await see(/\bpaid\b/i, 20000)
+  const said = await p.locator('main').innerText().catch(() => '')
+  const m = said.replace(/\s+/g, ' ').match(/[^.]{0,80}\bpaid\b[^.]{0,120}/i)
+  return { ok: ok && !/refused|cannot|could not/i.test(m?.[0] ?? ''), detail: m ? m[0] : 'no paid sentence' }
+})
 
-const table = await tieOut()
+await step('16-etyme-fee', 'Owner (supplier)', async () => {
+  // Decision 175: the supplier pays 2% of every transaction settled through Etyme. The Owner reads it on Plan & billing.
+  if (!(await as('OWNER'))) return { detail: 'sign-in failed' }
+  await go('/dashboard/settings/billing')
+  await see(/Plan & billing/, 20000)
+  const eyes = p.getByRole('button', { name: 'Show statement lines' })
+  const n = await eyes.count()
+  for (let i = 0; i < n; i++) await eyes.nth(0).click().catch(() => {})
+  await shot('16-plan-billing')
+  const says = (await p.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ')
+  const fee = (Number(BILL) * 40 * 0.02).toFixed(2)
+  const m = says.match(new RegExp(`[^.]{0,120}(flow fee|transaction fee|2%)[^.]{0,120}`, 'i'))
+  ctx.feeSays = m ? m[0].slice(0, 160) : `no fee line on Plan & billing (${n} statements)`
+  ctx.feeOk = m ? says.includes(`$${fee}`) : false
+  return { ok: ctx.feeOk, detail: m ? `${m[0].slice(0, 160)}; expected $${fee} (2% of $${(Number(BILL) * 40).toFixed(2)})` : `the Owner's Plan & billing shows no fee for the settled $${(Number(BILL) * 40).toFixed(2)}; expected $${fee}` }
+})
+
+await step('17-monthly-statement', 'Owner (supplier)', async () => {
+  await go('/dashboard/settings/billing')
+  await see(/Statements/, 20000)
+  const eye = p.getByRole('button', { name: 'Show statement lines' }).first()
+  if (!(await eye.count())) return { detail: 'no statement on Plan & billing to open' }
+  await eye.click()
+  const ok = await p.locator('[data-statement-lines]').first().waitFor({ timeout: 10000 }).then(() => true, () => false)
+  await shot('17-statement-open')
+  const net = (await p.locator('[data-statement-lines]').first().innerText().catch(() => '')).replace(/\s+/g, ' ')
+  return { ok: ok && /Net/.test(net), detail: net.slice(0, 160) || 'the statement lines did not open' }
+})
+
+const table = await tieOut(ctx, { BILL, PAY })
 writeFileSync(join(DIR, 'tie-out.md'), [
   `# Hire to pay, run ${RUN}: tie-out from the records`,
   '',

@@ -32,6 +32,7 @@ import { legsOf, rungView, type PostingLeg } from '@/lib/money/hop-ledger'
 import { priceSheets, type SheetToPrice } from '@/lib/money/placement-earned'
 import { placementPayTermsMany, payTermsKey } from '@/lib/money/placement-pay-terms'
 import { weekOvertimeTerms, overtimeOnSignedWeek } from '@/lib/money/week-overtime-terms'
+import { bookAcceptances, bookReversals } from '@/lib/money/acceptance-journal'
 
 /**
  * The order a placement belongs to, opened on first use.
@@ -506,6 +507,9 @@ export async function postAssertions(assertionIds: readonly string[], byId?: str
   // Keyed on signature and kind: a row another call wrote a moment ago
   // stands, exactly as the upsert this replaced left it.
   if (out.rows.length > 0) await prisma.orderPosting.createMany({ data: out.rows, skipDuplicates: true })
+  // Each acceptance into each firm's own journal: delivery on the sales
+  // side, goods receipt on the PO side (record 196).
+  if (out.rows.length > 0) await bookAcceptances(out.found)
   return out
 }
 
@@ -1528,6 +1532,8 @@ export async function reversePostingsFor(
       })
     )
   }
+  // The journal entries behind them, reversed the same way (record 196).
+  await bookReversals(out.map((r) => r.id))
   return out
 }
 

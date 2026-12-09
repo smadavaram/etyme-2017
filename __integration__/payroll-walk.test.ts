@@ -250,6 +250,20 @@ describe('pay never goes out before it is worked out (the founder, 2026-10-07, r
     expect(row.refused).toBeNull()
     expect(row.payPeriod).toEqual(calc.payPeriod)
   })
+
+  it('the release clears accrued wages to payroll clearing at gross, and works out no tax because the provider has not returned it', async () => {
+    const { companyId } = await rosaLine()
+    const e = await prisma.journalEntry.findFirst({
+      where: { companyId, source: 'PAYROLL' }, orderBy: { createdAt: 'desc' },
+      select: { memo: true, lines: { select: { debitCents: true, creditCents: true, account: { select: { code: true } } } } },
+    })
+    expect(e, 'a payroll release entry').toBeTruthy()
+    const dr = e!.lines.find((l) => l.account.code === '2150')!.debitCents
+    expect(dr).toBeGreaterThan(0)
+    expect(e!.lines.find((l) => l.account.code === '2400')!.creditCents).toBe(dr)
+    expect(e!.lines.some((l) => ['2410', '2420', '2200'].includes(l.account.code))).toBe(false)
+    expect(e!.memo).toMatch(/has not returned net pay and taxes yet/)
+  })
 })
 
 describe('1099 and corp-to-corp payments count in the year they were paid', () => {

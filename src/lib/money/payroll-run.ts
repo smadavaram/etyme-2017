@@ -1,4 +1,5 @@
 import { totals, rate } from '@/lib/money-display'
+import { bookEvent } from '@/lib/money/ledger-events'
 import { reportError } from '@/lib/alerts'
 import { prisma } from '@/lib/db'
 import { daysFor } from '@/lib/contract-links'
@@ -232,6 +233,7 @@ export async function runPayroll({ companyId, buyContractIds, period, action, ru
       const processed: Array<{
         buyContractId: string
         buyContractCandidateId: string
+        personId?: string
         personName: string
         payPeriod: { start: string; end: string; label: string } | null
         totalHours: number
@@ -596,6 +598,7 @@ export async function runPayroll({ companyId, buyContractIds, period, action, ru
           processed.push({
             buyContractId: bc.id,
             buyContractCandidateId: cand.id,
+            personId: cand.personId,
             personName: cand.person.name,
             payPeriod: payPeriod ? shown(payPeriod) : null,
             totalHours,
@@ -705,6 +708,19 @@ export async function runPayroll({ companyId, buyContractIds, period, action, ru
           select: { id: true },
         // The release's id: each release writes its own stubs (docs/decisions/191).
         }).then((runLog) => { releaseId = runLog.id })
+        // The release in the employer's books (record 196): Accrued wages
+        // cleared. The outside payroll provider has not returned net pay or
+        // taxes, so gross goes to Payroll clearing; no tax is worked out here.
+        if (action === 'process' && releaseId) {
+          for (const p of processed) {
+            if (p.refused || !p.personId || !(p.grossPay > 0)) continue
+            await bookEvent(tx, {
+              kind: 'PAYROLL_RELEASED', releaseKey: `${releaseId}:${p.buyContractCandidateId}`,
+              employerCompanyId: companyId, personId: p.personId, amountCents: p.grossPay, currency: p.currency,
+              releasedAt: now, label: `${p.personName}${p.payPeriod ? `, ${p.payPeriod.label}` : ''}`, provider: null,
+            })
+          }
+        }
       }
 
       return processed

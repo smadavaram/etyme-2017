@@ -117,6 +117,10 @@ export default function ApPage() {
     () => data?.currencies?.find((c: any) => c.currency === currency) ?? null,
     [data, currency]
   )
+  // Without a book, the views that read one are not offered; the invoice
+  // receipts list is already drawn above, so it is not offered twice.
+  const shownTabs = book ? TABS : TABS.filter((t) => t.key === 'exceptions' || t.key === 'runs')
+  const shownTab: Tab = shownTabs.some((t) => t.key === tab) ? tab : shownTabs[0].key
 
   // Money pages wait (sign-up walk, round three, #17): until the session
   // says whose company this is, no direction word, no tab, no figure.
@@ -232,13 +236,16 @@ export default function ApPage() {
         </div>
       )}
 
-      {book && (
+      {/* The views are drawn without waiting for a book (hire-to-pay walk,
+          D5): a client with nothing in its payables book still reaches its
+          exceptions and payment runs. The views that read a book wait. */}
+      {!loading && !error && !denied && data && (
         <>
-          <Mirror book={book} />
+          {book && <Mirror book={book} />}
 
           <FilterChips<Tab>
             label="Accounts payable views"
-            options={TABS.map((t) => ({
+            options={shownTabs.map((t) => ({
               key: t.key,
               label: t.label,
               count: t.key === 'chains'
@@ -247,20 +254,20 @@ export default function ApPage() {
                   ? (data.payWhenPaid?.length ?? 0)
                   : t.key === 'exceptions' || t.key === 'runs' || t.key === 'receipts'
                     ? undefined
-                    : (data.hops?.filter((h: any) => h.currency === book.currency).length ?? 0),
+                    : (data.hops?.filter((h: any) => h.currency === book?.currency).length ?? 0),
             }))}
-            value={tab}
+            value={shownTab}
             onChange={setTab}
           />
 
-          {tab === 'chains' && <Chains data={data} book={book} />}
-          {tab === 'hops' && <Hops data={data} book={book} />}
-          {tab === 'clause' && <Clause data={data} book={book} />}
-          {tab === 'receipts' && <Receipts books={books} focus={focus} />}
-          {tab === 'exceptions' && <Exceptions books={books} onOpen={openReceipt} />}
-          {tab === 'runs' && (
+          {shownTab === 'chains' && book && <Chains data={data} book={book} />}
+          {shownTab === 'hops' && book && <Hops data={data} book={book} />}
+          {shownTab === 'clause' && book && <Clause data={data} book={book} />}
+          {shownTab === 'receipts' && <Receipts books={books} focus={focus} />}
+          {shownTab === 'exceptions' && <Exceptions books={books} onOpen={openReceipt} />}
+          {shownTab === 'runs' && (
             <PaymentRuns
-              currency={book.currency}
+              currency={book?.currency ?? currency ?? 'USD'}
               onOpenReceipts={() => setTab('receipts')}
               // A run is drawn from the reader's own firm's book under the
               // reader's own role — the route has no seat — so a program
@@ -980,8 +987,9 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
 
       {desk.mayRun && (
       <div className="flex flex-wrap items-center gap-3">
-        <span className="stat-label">Paying on</span>
+        <label htmlFor="payment-run-paying-on" className="stat-label">Paying on</label>
         <input
+          id="payment-run-paying-on"
           type="date"
           className="rounded border border-etyme-rule bg-etyme-surface px-2 py-1 text-[13px]"
           value={payOn}

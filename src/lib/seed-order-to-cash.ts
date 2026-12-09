@@ -44,7 +44,8 @@ import { prisma as db } from '@/lib/db'
 import { day } from '@/lib/seed-days'
 import { shareOf, lastShare, type Share } from '@/lib/seed-steps'
 import { postAssertion, removeWithdrawnPostings } from '@/lib/order-postings'
-import { DEFAULT_ACCOUNTS, entryFor, onInvoice, onCreditNote, onReceipt, type Entry } from '@/lib/gl'
+import { DEFAULT_ACCOUNTS, onInvoice, onCreditNote, onReceipt, type Entry } from '@/lib/gl'
+import { acceptanceBooking, contextsFor, type PostingLite } from '@/lib/money/acceptance-journal'
 import { alreadyOnABill, type BillOnRecord } from '@/lib/money/billed-elsewhere'
 import { expenseCurrencyFor } from '@/lib/expense-currency'
 
@@ -316,19 +317,36 @@ async function bookInto(items: Booking[], accountOf: Map<string, string>): Promi
 export async function bookPostings(companyIds: readonly string[]): Promise<number> {
   const posted = await db.orderPosting.findMany({
     where: { companyId: { in: [...companyIds] } },
-    select: {
-      id: true, companyId: true, kind: true, amountCents: true, currency: true,
-      postedAt: true, says: true, source: true, projectOrderId: true, personId: true, clientCompanyId: true,
-    },
+    select: POSTING_FOR_BOOKS,
     orderBy: { id: 'asc' },
   })
   if (posted.length === 0) return 0
-  const accountOf = await chartFor([...new Set(posted.map((p) => p.companyId))])
-  return bookInto(posted.map((p): Booking => ({
-    companyId: p.companyId, source: p.source, sourceId: p.id, currency: p.currency,
-    entry: entryFor({ kind: p.kind as never, amountCents: p.amountCents, postedAt: p.postedAt, says: p.says }),
-    dims: { projectOrderId: p.projectOrderId, personId: p.personId, clientCompanyId: p.clientCompanyId },
-  })), accountOf)
+  const items = await acceptanceItems(posted)
+  const accountOf = await chartFor([...new Set(items.map((i) => i.companyId))])
+  return bookInto(items, accountOf)
+}
+
+/** What a posting row is read with to be booked (record 196). */
+const POSTING_FOR_BOOKS = {
+  id: true, companyId: true, kind: true, txAmountCents: true, txCurrency: true,
+  postedAt: true, says: true, source: true, sourceId: true, reversalOfId: true, projectOrderId: true,
+  personId: true, clientCompanyId: true, sellContractId: true, buyContractId: true,
+} as const
+
+/**
+ * The journal entries acceptances book, through the product's own rule
+ * (lib/money/acceptance-journal): delivery on the sales side, goods receipt
+ * on the PO side, in each firm's own books.
+ */
+async function acceptanceItems(rows: PostingLite[]): Promise<Booking[]> {
+  const ctx = await contextsFor(rows)
+  return rows.flatMap((r): Booking[] => {
+    const b = acceptanceBooking(r, ctx.get(r.id)!)
+    return b ? [{
+      companyId: b.companyId, source: b.source, sourceId: b.sourceId, currency: b.currency, entry: b.entry,
+      dims: { projectOrderId: b.projectOrderId, personId: b.personId, clientCompanyId: b.clientCompanyId },
+    }] : []
+  })
 }
 
 export async function seedOrderToCash(
@@ -807,16 +825,13 @@ export async function seedOrderToCash(
     const ids = await world()
     const posted = await db.orderPosting.findMany({
       where: { companyId: { in: ids } },
-      select: {
-        id: true, companyId: true, kind: true, amountCents: true, currency: true,
-        postedAt: true, says: true, source: true, projectOrderId: true,
-        personId: true, clientCompanyId: true,
-      },
+      select: POSTING_FOR_BOOKS,
       orderBy: { id: 'asc' },
     })
     const firmsWithBooks = new Set(posted.map((p) => p.companyId))
     const booksOf = [...firmsWithBooks]
-    const accountOf = await chartFor(booksOf)
+    const accepted = await acceptanceItems(posted)
+    const accountOf = await chartFor([...new Set([...booksOf, ...accepted.map((a) => a.companyId)])])
     const book = async (items: Booking[]): Promise<void> => {
       out.journalEntries += await bookInto(items, accountOf)
     }
@@ -850,11 +865,7 @@ export async function seedOrderToCash(
     // Every entry this layer books, in the order one pass books them: the
     // postings, then the invoices, then the receipts.
     const all: Booking[] = [
-      ...posted.map((p): Booking => ({
-        companyId: p.companyId, source: p.source, sourceId: p.id, currency: p.currency,
-        entry: entryFor({ kind: p.kind as never, amountCents: p.amountCents, postedAt: p.postedAt, says: p.says }),
-        dims: { projectOrderId: p.projectOrderId, personId: p.personId, clientCompanyId: p.clientCompanyId },
-      })),
+      ...accepted,
       ...issued.flatMap((inv): Booking[] => {
         const sell = inv.invoiceLines[0]?.sellContract
         if (!sell || !firmsWithBooks.has(sell.companyId)) return []

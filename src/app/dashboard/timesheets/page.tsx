@@ -23,6 +23,7 @@ import { DEFAULT_DAYS_OFF, daysOffFromAnswer, isOffDay, expectedHours } from './
 import { BillThisWeek } from '@/app/dashboard/invoices/bill-this-week'
 import { inTile, TILE_LABEL, TILE_EMPTY, waitingSub, tileShowing, type Tile } from './tiles'
 import { emptyDrawn, type EmptyWhy } from '@/app/api/timesheets/empty-why'
+import { openWeekToEdit } from './open-week'
 
 /**
  * Timesheets working surface — the Operate section.
@@ -269,16 +270,23 @@ function CreateTimesheetModal({
   rungs,
   onClose,
   onCreated,
+  editing,
 }: {
   rungs: FilingRung[]
   onClose: () => void
   onCreated: (msg: string) => void
+  /** An OPEN week opened to change: its rung, its week and its hours. */
+  editing?: { contractId: string; periodStart: string; days: Record<string, number> } | null
 }) {
-  const [contractId, setContractId] = useState(rungs.length === 1 ? rungs[0].contractId : '')
+  const [contractId, setContractId] = useState(editing?.contractId ?? (rungs.length === 1 ? rungs[0].contractId : ''))
   const rung = rungs.find((r) => r.contractId === contractId)
-  const [weekKey, setWeekKey] = useState('')
+  const [weekKey, setWeekKey] = useState(editing?.periodStart ?? '')
   const week = rung?.weeks.find((w) => w.periodStart === weekKey) ?? rung?.weeks[0]
-  const [hours, setHours] = useState<Record<string, number>>({})
+  const [hours, setHours] = useState<Record<string, number>>(() => {
+    const out: Record<string, number> = {}
+    for (const [d, h] of Object.entries(editing?.days ?? {})) out[d.slice(0, 10)] = Number(h)
+    return out
+  })
   // Which of those hours were paid time off taken out of the bank,
   // rather than worked. Per day, because the overtime threshold is a
   // weekly judgment and leave must never count toward it.
@@ -446,6 +454,7 @@ function CreateTimesheetModal({
                       min="0"
                       max="24"
                       step="0.5"
+                      aria-label={`Hours on ${head.dow} ${head.date}`}
                       value={hours[date] ?? ''}
                       onChange={(e) => setDayHours(date, e.target.value)}
                       placeholder={String(expectedHours(date, daysOff))}
@@ -568,6 +577,7 @@ export default function TimesheetsPage() {
   const [acting, setActing] = useState<string | null>(null)  // ID of the timesheet being acted on
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
   const [showCreate, setShowCreate] = useState(false)
+  const [editing, setEditing] = useState<{ contractId: string; periodStart: string; days: Record<string, number> } | null>(null)
   // Whether this reader files a week at all, as the server sees it. A
   // seated program office is on the buying side and never does, and the
   // session alone cannot tell — its company is an MSP.
@@ -1350,7 +1360,15 @@ export default function TimesheetsPage() {
           </>
         )}
         // A week opens to its days, so nobody signs a total they cannot read.
-        onRowClick={(row) => setOpened(row)}
+        onRowClick={(row) => {
+          const edit = openWeekToEdit(row, filing?.rungs ?? [])
+          if (edit) {
+            setEditing({ ...edit, days: (row.days ?? {}) as Record<string, number> })
+            setShowCreate(true)
+          } else {
+            setOpened(row)
+          }
+        }}
         rowClassName={(row) =>
           row.flag
             ? 'bg-amber-50/30'
@@ -1371,7 +1389,8 @@ export default function TimesheetsPage() {
       {showCreate && (
         <CreateTimesheetModal
           rungs={filing?.rungs ?? []}
-          onClose={() => setShowCreate(false)}
+          editing={editing}
+          onClose={() => { setShowCreate(false); setEditing(null) }}
           onCreated={(msg) => {
             setToast({ message: msg, type: 'success' })
             setTimeout(() => setToast(null), 4000)

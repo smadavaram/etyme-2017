@@ -63,7 +63,7 @@ describe('a ledger entry for every money event', () => {
     s.found = await prisma.vendorBill.findUniqueOrThrow({ where: { id: payable[0] }, select: { status: true, paidCents: true, paidAt: true } })
   }, 600_000)
 
-  it('an invoice receipt typed in books one entry on the payer’s books: accrued cost moved to what is owed the supplier', async () => {
+  it('an invoice receipt typed in books one entry on the payer’s books: GR/IR cleared at what was received, owed to the supplier what was billed', async () => {
     as(NORTHBEND_AP)
     const options = async (q = '') => json(await receiptOptions(req('GET', `/api/ap/receipts/options${q}`)))
     let free: any = null
@@ -83,7 +83,7 @@ describe('a ledger entry for every money event', () => {
     expect(r.status, JSON.stringify(r.body)).toBe(200)
     const e = await entryFor('VENDOR_BILL', r.body.data.bill.id)
     expect(e!.companyId).toBe(s.northbend)
-    expectBooked(e, '2150', '2100', cents)
+    expectBooked(e, '2160', '2100', cents)
   })
 
   it('an invoice receipt cancelled before payment takes its entry off the books with a reversing entry, and the original stays', async () => {
@@ -91,8 +91,8 @@ describe('a ledger entry for every money event', () => {
     const typed = await prisma.vendorBill.findFirstOrThrow({ where: { number: 'LEDGER-TYPED-1', companyId: s.northbend }, select: { id: true, totalCents: true } })
     const r = await json(await cancelReceipt(req('POST', `/api/ap/bills/${typed.id}/cancel`, { reason: 'The supplier sent a corrected invoice.' }), { params: Promise.resolve({ id: typed.id }) } as any))
     expect(r.status, JSON.stringify(r.body)).toBe(200)
-    expectBooked(await entryFor('VENDOR_BILL', typed.id), '2150', '2100', typed.totalCents)
-    expectBooked(await entryFor('VENDOR_BILL', `${typed.id}:reversal`), '2100', '2150', typed.totalCents)
+    expectBooked(await entryFor('VENDOR_BILL', typed.id), '2160', '2100', typed.totalCents)
+    expectBooked(await entryFor('VENDOR_BILL', `${typed.id}:reversal`), '2100', '2160', typed.totalCents)
   })
 
   it('an invoice receipt that fails the three-way check is held and books nothing as owed', async () => {
@@ -177,7 +177,7 @@ describe('a ledger entry for every money event', () => {
     expectBooked(e, '1200', '1100', 123456)
   })
 
-  it('a sent bill voided books nothing, because the week stays earned and is billed again', async () => {
+  it('a sent bill voided books no credit note entry and reverses the bill’s revenue entry, because the week is billed again', async () => {
     const candidates = await prisma.invoice.findMany({
       where: { ...invoicesRaisedBy(s.cs), status: { in: ['SUBMITTED', 'ISSUED', 'SENT'] }, payments: { none: {} }, creditNotes: { none: {} } },
       select: { id: true }, orderBy: { number: 'asc' },
@@ -190,9 +190,15 @@ describe('a ledger entry for every money event', () => {
     }
     expect(done, 'a sent bill of Computer Systems that may be voided').toBeTruthy()
     expect(await entryFor('CREDIT_NOTE', done.creditNoteId)).toBeNull()
+    const voided = await prisma.invoice.findFirstOrThrow({ where: { number: done.number }, select: { id: true } })
+    if (await entryFor('INVOICE', voided.id)) {
+      const back = await entryFor('INVOICE', `${voided.id}:reversal`)
+      expect(back, 'the revenue entry reversed').toBeTruthy()
+      expect(back!.lines.find((l) => l.account.code === '1100')!.creditCents).toBeGreaterThan(0)
+    }
   })
 
-  it('a credit note applied books one CREDIT_NOTE entry in the bill’s own period: revenue given up, receivable reduced', async () => {
+  it('a credit note applied books one CREDIT_NOTE entry in the bill’s own period: sales deductions, receivable reduced', async () => {
     const inv = await prisma.invoice.findFirstOrThrow({
       where: { ...invoicesRaisedBy(s.cs), status: { notIn: ['DRAFT', 'CANCELLED', 'VOID'] }, creditNotes: { none: {} } },
       select: { id: true, issuedAt: true, periodEnd: true }, orderBy: { number: 'asc' },
@@ -203,7 +209,7 @@ describe('a ledger entry for every money event', () => {
     const e = await entryFor('CREDIT_NOTE', r.body.data.creditNote.id)
     expect(e!.companyId).toBe(s.cs)
     expect(e!.postedAt).toEqual(inv.issuedAt ?? inv.periodEnd)
-    expectBooked(e, '4000', '1100', 1000)
+    expectBooked(e, '4900', '1100', 1000)
   })
 
   it('a credit note held, not applied, books nothing until it is applied', async () => {
