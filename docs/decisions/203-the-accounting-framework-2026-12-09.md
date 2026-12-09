@@ -70,3 +70,10 @@ The supplier's invoice clears GR/IR into AP the same way in every case. Who pays
 In every model: one gate (mayPayInvoiceReceipt), bank details confirmed by the payer, a
 remittance advice to the supplier on the paid day, partial payment leaves the rest open,
 a payment hold carries its reason, a line is never paid twice.
+
+## Default (Sharath, 2026-12-09)
+
+"The framework is offered — most employees spend out of pocket and collect once approved."
+The default for every company is model 1 for expenses: the worker pays out of pocket and is
+paid back after approval (W-2 in the next salary run; others by the payment run). The other
+models are offered settings, off until a company picks one.
