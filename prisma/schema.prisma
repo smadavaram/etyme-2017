@@ -1617,6 +1617,8 @@ model WorkOrder {
   updatedAt DateTime  @updatedAt
 
   milestones            OrderMilestone[]
+  /// One-time charges on this sales order, each billed once.
+  oneTimeCharges        OrderCharge[]
   sellContracts         SellContract[]
   buyContracts          BuyContract[] // the issuer's own subcontracts drawing on it
   invoices              Invoice[]
@@ -1706,6 +1708,32 @@ model OrderMilestone {
   podDeliverable  PodDeliverable?
 
   @@index([orderId, status])
+}
+
+/// A one-time charge on a sales order: a set-up fee, a background check
+/// passed through, a relocation sum. Billed once through the normal bill
+/// path, as an InvoiceLine carrying `orderChargeId`; the unique on that
+/// column is what makes "never twice" true. `billedAt` is the marker a
+/// screen reads; the line is the proof. No billing-period arithmetic
+/// reads this table: the charge rides on whichever bill is next.
+model OrderCharge {
+  id      String    @id @default(cuid())
+  orderId String
+  order   WorkOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  description String
+  amountCents Int
+  currency    String    @default("USD")
+  /// The day the charge falls on, as agreed.
+  chargeOn    DateTime
+  /// Set in the same transaction that writes its InvoiceLine. Null = not billed.
+  billedAt    DateTime?
+  createdById String?
+  createdAt   DateTime  @default(now())
+
+  invoiceLines InvoiceLine[]
+
+  @@index([orderId, billedAt])
 }
 
 /// Two records that might be one human, and what somebody decided.
@@ -6765,14 +6793,17 @@ model InvoiceLine {
   /// One line per timesheet PER CONTRACT — see the unique at the foot.
   /// Null on an expense line: a client-billable expense rides on the
   /// next invoice as a line of its own, with the expense behind it.
-  timesheetId String?
-  timesheet   Timesheet?      @relation(fields: [timesheetId], references: [id])
-  expenseId   String?
-  expense     Expense?        @relation(fields: [expenseId], references: [id])
+  timesheetId   String?
+  timesheet     Timesheet?      @relation(fields: [timesheetId], references: [id])
+  expenseId     String?
+  expense       Expense?        @relation(fields: [expenseId], references: [id])
   /// A milestone line: a fixed sum on a sales order, accepted by the
   /// client, with no person and no contract of its own behind it.
-  milestoneId String?
-  milestone   OrderMilestone? @relation(fields: [milestoneId], references: [id])
+  milestoneId   String?
+  milestone     OrderMilestone? @relation(fields: [milestoneId], references: [id])
+  /// A one-time charge line: a fixed sum on a sales order, billed once.
+  orderChargeId String?
+  orderCharge   OrderCharge?    @relation(fields: [orderChargeId], references: [id])
 
   sellContractId String?
   sellContract   SellContract? @relation(fields: [sellContractId], references: [id])
@@ -6818,6 +6849,9 @@ model InvoiceLine {
   @@unique([expenseId, sellContractId])
   /// A milestone is billed once, on the order it sits on.
   @@unique([milestoneId])
+  /// A one-time charge is billed once, ever: a second line carrying the
+  /// same charge is refused by the database, not by a check in code.
+  @@unique([orderChargeId])
   @@index([invoiceId])
   @@index([sellContractId])
   @@index([personId])
