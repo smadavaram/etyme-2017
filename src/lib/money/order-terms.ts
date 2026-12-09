@@ -368,8 +368,17 @@ const FREQUENCIES: Record<string, Frequency> = {
 const RHYTHM_WORDS: Record<keyof typeof FREQUENCIES, string> = {
   WEEKLY: 'Weekly', BIWEEKLY: 'Every other week', SEMIMONTHLY: 'Twice a month', MONTHLY: 'Monthly',
 }
-export const RHYTHM_CHOICES: readonly (readonly [Frequency, string])[] =
-  Object.entries(FREQUENCIES).map(([key, f]) => [f, RHYTHM_WORDS[key] ?? key] as const)
+/**
+ * A bill plan: a rhythm, or ONE_TIME, a sales order billed by its one-time
+ * charges (lib/money/one-time-charge). ONE_TIME is not a rhythm: termsFor
+ * reads no frequency from it, so hours on a line under such an order keep
+ * the agreement's rhythm, and the recurring arithmetic never sees it.
+ */
+export type BillPlan = Frequency | 'ONE_TIME'
+export const RHYTHM_CHOICES: readonly (readonly [BillPlan, string])[] = [
+  ...Object.entries(FREQUENCIES).map(([key, f]) => [f, RHYTHM_WORDS[key] ?? key] as const),
+  ['ONE_TIME', 'One time'] as const,
+]
 
 const ANCHORS: Record<string, Anchor> = {
   CALENDAR: 'CALENDAR',
@@ -425,7 +434,7 @@ export function termsFor(side: OrderSide, line: OrderLine, agreementGiven?: Agre
   if (header) {
     // The header is asked in its own vocabulary; the buy side reads the
     // same columns and calls the answer pay.
-    if (unreadableValue(FREQUENCIES, header.billFrequency)) {
+    if (header.billFrequency !== 'ONE_TIME' && unreadableValue(FREQUENCIES, header.billFrequency)) {
       unreadable.push(`frequency "${header.billFrequency}"`)
     }
     if (unreadableValue(ANCHORS, header.billAnchor)) {

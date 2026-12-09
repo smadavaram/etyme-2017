@@ -33,6 +33,7 @@ import { reportError } from '@/lib/alerts'
 import { prisma } from '@/lib/db'
 import { waitsForAStart, waitingForStartSays, START_STEP_HREF, START_STEP_LABEL } from '@/lib/money/pod-waits-for-start'
 import { milestoneOnlyLines } from '@/lib/money/milestone-only-lines'
+import { chargesDue, chargeLineWords } from '@/lib/money/one-time-charge'
 import { outcomeTeamLines } from '@/lib/money/team-lines'
 import { payToOnBill } from '@/lib/money/pay-to'
 import { completeCycles } from '@/lib/cycle-complete'
@@ -100,6 +101,8 @@ export interface PlannedBill {
   sellContractIds: string[]
   expenseCount: number
   milestoneCount: number
+  /** One-time charges on its sales orders, each billed once. */
+  chargeCount: number
   /** Weeks, and expenses, left off because the firm above has not accepted them, in words. */
   heldBack: string | null
   /** Overtime nobody has decided, left off, in words. */
@@ -819,7 +822,27 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
     orderBy: { acceptedAt: 'asc' },
   })
 
-  if (timesheets.length === 0 && expenseRows.length === 0 && milestones.length === 0) {
+  // ── One-time charges on this engagement's sales orders ──────────────
+  //
+  // Each billed once (lib/money/one-time-charge): unbilled, and falling on
+  // or before the bill's last day; with no dates asked for, on or before
+  // today. An order raised from the contract screen names no engagement,
+  // so an order is this engagement's where it does, or where one of the
+  // engagement's own sell lines is on it.
+  const chargeRows = await prisma.orderCharge.findMany({
+    where: {
+      billedAt: null,
+      order: {
+        issuedToId: caller.company!.id,
+        OR: [{ engagementId }, { sellContracts: { some: { engagementId, companyId: caller.company!.id } } }],
+      },
+    },
+    include: { order: { select: { id: true, number: true, sellerNumber: true } } },
+    orderBy: { chargeOn: 'asc' },
+  })
+  let charges = chargesDue(chargeRows, new Date())
+
+  if (timesheets.length === 0 && expenseRows.length === 0 && milestones.length === 0 && charges.length === 0) {
     // Say whose week is waiting and on whom, not just that nothing is
     // there (lib/money/nothing-to-bill). Every week of hours inside the
     // dates asked, whatever its state, read through the same contracts
@@ -931,7 +954,7 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
   // covering five people starts before four of them do.
   const terms: Terms = periodTermsFor('SELL', anchorContract)
 
-  const latestWork = [...billing.map((t) => t.periodEnd), ...expenseRows.map((e) => e.periodEnd), ...milestones.map((m) => m.acceptedAt ?? new Date())]
+  const latestWork = [...billing.map((t) => t.periodEnd), ...expenseRows.map((e) => e.periodEnd), ...milestones.map((m) => m.acceptedAt ?? new Date()), ...charges.map((c) => c.chargeOn)]
     .reduce((latest, d) => (d > latest ? d : latest))
 
   // The contract says what a period is; the dates asked for narrow it
@@ -951,6 +974,8 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
   if (bounded) {
     expenseRows = expenseRows.filter((e) => inWindow(e.periodEnd, period))
     milestones = milestones.filter((m) => inWindow(m.acceptedAt ?? new Date(), period))
+    // A charge due by the bill's last day rides on it, however long ago it fell.
+    charges = chargesDue(chargeRows, period.end)
   }
 
   // ── Which expenses the firm paying this bill has accepted ───────────
@@ -1271,7 +1296,7 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
     ? [...heldBack.map((h) => h.says), ...expensesLeftOff.map((x) => x.says)].join(' ')
     : null
 
-  if (linesByContract.size === 0 && expenseRows.length === 0 && milestones.length === 0 && heldBack.length + expensesLeftOff.length > 0) {
+  if (linesByContract.size === 0 && expenseRows.length === 0 && milestones.length === 0 && charges.length === 0 && heldBack.length + expensesLeftOff.length > 0) {
     return reply(422, {
         error: {
           code: 'NOT_ACCEPTED_ABOVE',
@@ -1282,7 +1307,7 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
       })
   }
 
-  if (linesByContract.size === 0 && expenseRows.length === 0 && milestones.length === 0) {
+  if (linesByContract.size === 0 && expenseRows.length === 0 && milestones.length === 0 && charges.length === 0) {
     // The period's weeks may be on a draft of ours nobody has sent — the
     // supplier's twin's, typically. Name it and the way out, never the
     // generic reply (release walk, 2026-10-18).
@@ -1368,8 +1393,11 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
   // A milestone bills to the engagement's client through the contract
   // whose terms shape the period; it has no contract of its own.
   const milestoneParties = milestones.map(() => ({ sellContractId: anchorContract.id, currency: anchorContract.billCurrency }))
+  // A one-time charge, likewise, in its own currency: one in another
+  // currency than the bill is refused by the same check, never converted.
+  const chargeParties = charges.map((c) => ({ sellContractId: anchorContract.id, currency: c.currency }))
   const consolidation = mayConsolidate(
-    [...lines, ...expLines, ...milestoneParties].map((l) => {
+    [...lines, ...expLines, ...milestoneParties, ...chargeParties].map((l) => {
       const sc = contractById.get(l.sellContractId)
       // The contract's own paying customer, else the firm this
       // engagement is with.
@@ -1402,7 +1430,7 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
       : null
 
   const currency = lines[0]?.currency ?? expLines[0]?.currency ?? anchorContract.billCurrency // one currency per invoice, now checked
-  const milestoneCents = milestones.reduce((sum, m) => sum + m.amountCents, 0)
+  const milestoneCents = milestones.reduce((sum, m) => sum + m.amountCents, 0) + charges.reduce((sum, c) => sum + c.amountCents, 0)
   // Whole cents (M1): the bill is summed in integer minor units and only
   // then turned into whole currency, once, for the Decimal column.
   const billMinor = lines.reduce((sum, line) => sum + line.amountCents, 0) + expLines.reduce((sum, l) => sum + l.amountCents, 0) + milestoneCents
@@ -1591,6 +1619,7 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
     sellContractIds: [...new Set([...lines.map((l) => l.sellContractId), ...expLines.map((l) => l.sellContractId)])],
     expenseCount: expLines.length,
     milestoneCount: milestones.length,
+    chargeCount: charges.length,
     heldBack: heldSays,
     pending: pendingSays,
     dueSays: due.says,
@@ -1663,6 +1692,15 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
             billRate: 0,
             totalHours: 0,
             amount: m.amountCents / per,
+            tax: null,
+          })), ...charges.map((c) => ({
+            sellContractId: null,
+            personId: null,
+            orderChargeId: c.id,
+            description: chargeLineWords(c.order.sellerNumber ?? c.order.number, c.description),
+            billRate: 0,
+            totalHours: 0,
+            amount: c.amountCents / per,
             tax: null,
           })), ...expLines.map((l) => ({
             sellContractId: l.sellContractId,
@@ -1802,6 +1840,28 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
         await tx.orderMilestone.updateMany({ where: { id: { in: milestones.map((m) => m.id) } }, data: { status: 'INVOICED' } })
       }
 
+      // The one-time charges: a line each under the database key that lets
+      // a charge be on one line only, and the charge stamped billed in the
+      // same write. A charge another bill took a moment ago is not stamped
+      // twice: the write stops, and nothing of this bill is kept.
+      if (charges.length > 0) {
+        await tx.invoiceLine.createMany({
+          data: charges.map((c) => ({
+            invoiceId: invoice.id,
+            orderChargeId: c.id,
+            timesheetId: null,
+            sellContractId: null,
+            personId: null,
+            hours: 0,
+            rateCents: 0,
+            amountCents: c.amountCents,
+            description: chargeLineWords(c.order.sellerNumber ?? c.order.number, c.description),
+          })),
+        })
+        const stamped = await tx.orderCharge.updateMany({ where: { id: { in: charges.map((c) => c.id) }, billedAt: null }, data: { billedAt: new Date() } })
+        if (stamped.count !== charges.length) throw Object.assign(new Error('CHARGE_BILLED_ALREADY'), { code: 'P2002' })
+      }
+
       // The expenses, each a line of its own with the expense behind it,
       // and the expense marked INVOICED with this invoice on it — where
       // this is the employer's own bill of it. A firm above the employer
@@ -1850,7 +1910,7 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
           // The same action either way; the summary says which. The twin's
           // own unprompted act is on its ledger and logged there.
           action: 'INVOICE_GENERATED',
-          summary: `Bill ${number} ${draft ? 'drafted' : 'generated'}: ${lines.length} line item(s), ${allTimesheetIds.length} timesheet(s)${expLines.length ? `, ${expLines.length} expense(s)` : ''}${milestones.length ? `, ${milestones.length} milestone(s)` : ''}, ${fromUnits(total, currency)} total, due ${dueAt.toISOString().slice(0, 10)}${pendingSays ? `. ${pendingSays}` : ''}${heldSays ? ` ${heldSays}` : ''}`,
+          summary: `Bill ${number} ${draft ? 'drafted' : 'generated'}: ${lines.length} line item(s), ${allTimesheetIds.length} timesheet(s)${expLines.length ? `, ${expLines.length} expense(s)` : ''}${milestones.length ? `, ${milestones.length} milestone(s)` : ''}${charges.length ? `, ${charges.length} one-time charge(s)` : ''}, ${fromUnits(total, currency)} total, due ${dueAt.toISOString().slice(0, 10)}${pendingSays ? `. ${pendingSays}` : ''}${heldSays ? ` ${heldSays}` : ''}`,
           reason: opts.by ?? `Generated by ${caller.person.name}`,
           payload: {
             invoiceId: invoice.id,

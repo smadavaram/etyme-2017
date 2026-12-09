@@ -7,6 +7,9 @@ import type { TermsSaid } from '@/lib/money/order-terms'
  */
 const TERMS_FIELDS = ['billFrequency', 'paymentTerms'] as const satisfies readonly (keyof TermsSaid)[]
 
+/** The one-time charge's own fields: amount, the day it falls on, what it is for. */
+export const CHARGE_FORM_FIELDS = ['chargeAmount', 'chargeOn', 'chargeDescription'] as const
+
 /**
  * Every field the order route reads off the contract screen's form, in one
  * list, so the screen and the route cannot drift apart (CLAUDE.md, "every
@@ -15,4 +18,7 @@ const TERMS_FIELDS = ['billFrequency', 'paymentTerms'] as const satisfies readon
 export const ORDER_FORM_FIELDS = [
   'workOrderId', 'number', 'sellerNumber', 'amount', 'startDate', 'endDate',
   ...TERMS_FIELDS, 'termsDifferReason',
+  // A one-time sales order's first charge, and a charge added to an order
+  // the line is on (lib/money/one-time-charge).
+  ...CHARGE_FORM_FIELDS,
 ] as const

@@ -5,6 +5,7 @@ import { Field, FormMessage, Input, Select, SubmitButton, Textarea } from '@/com
 import { IconAction } from '@/components/ui/icon-action'
 import { ORDER_FORM_FIELDS } from './order-form'
 import { RHYTHM_CHOICES } from '@/lib/money/order-terms'
+import { amount } from '@/lib/money-display'
 
 /**
  * The order on one line, on the contract screen (decision 191): the sales
@@ -18,10 +19,15 @@ interface Read {
   plan: string[]
   add: { label: string; short: string; choices: { id: string; number: string }[] } | null
   says?: string
+  charges?: { id: string; description: string; amountMinor: number; currency: string; chargeOn: string; state: string }[]
+  mayCharge?: boolean
 }
 
+
 // The rhythms the one terms door reads (termsFor), so the screen never saves one it would refuse.
+// One time is a sales order's plan only: a purchase order pays on a rhythm.
 const RHYTHMS: (readonly [string, string])[] = [['', 'As agreed'], ...RHYTHM_CHOICES]
+const rhythmsFor = (side: 'sell' | 'buy') => (side === 'sell' ? RHYTHMS : RHYTHMS.filter(([v]) => v !== 'ONE_TIME'))
 
 export function OrderPanel({ contractId, side }: { contractId: string; side: 'sell' | 'buy' }) {
   const [read, setRead] = useState<Read | null>(null)
@@ -31,6 +37,7 @@ export function OrderPanel({ contractId, side }: { contractId: string; side: 'se
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<{ message: string; field?: string } | null>(null)
   const [done, setDone] = useState<string | null>(null)
+  const [charging, setCharging] = useState(false)
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/contracts/${contractId}/order?side=${side}`)
@@ -42,10 +49,10 @@ export function OrderPanel({ contractId, side }: { contractId: string; side: 'se
 
   const set = (k: string) => (e: { target: { value: string } }) => setValues((v) => ({ ...v, [k]: e.target.value }))
 
-  async function save(e: React.FormEvent) {
+  async function save(e: React.FormEvent, addCharge = false) {
     e.preventDefault()
     setPending(true); setError(null)
-    const body: Record<string, unknown> = {}
+    const body: Record<string, unknown> = addCharge ? { addCharge: true } : {}
     for (const f of ORDER_FORM_FIELDS) if (values[f]) body[f] = f === 'amount' || f === 'paymentTerms' ? Number(values[f]) : values[f]
     const res = await fetch(`/api/contracts/${contractId}/order?side=${side}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -53,7 +60,7 @@ export function OrderPanel({ contractId, side }: { contractId: string; side: 'se
     const out = await res.json().catch(() => null)
     setPending(false)
     if (!res.ok) { setError({ message: out?.error?.message ?? 'The order was not saved.', field: out?.error?.field }); return }
-    setDone(out.data.message); setOpen(false); setValues({}); void load()
+    setDone(out.data.message); setOpen(false); setCharging(false); setValues({}); void load()
   }
 
   if (refused) return <p className="text-[12px] text-etyme-faint">{refused}</p>
@@ -68,6 +75,7 @@ export function OrderPanel({ contractId, side }: { contractId: string; side: 'se
           <>
             <span className="chip chip--verified font-mono">{read.on.short} {read.on.number}</span>
             {read.plan.map((p) => <span key={p} className="chip">{p}</span>)}
+            {read.mayCharge && <IconAction icon="plus" label="Add a one-time charge" onClick={() => setCharging((o) => !o)} />}
           </>
         ) : read.add ? (
           <>
@@ -78,7 +86,35 @@ export function OrderPanel({ contractId, side }: { contractId: string; side: 'se
           <span className="chip">No order</span>
         )}
       </div>
+      {read.charges && read.charges.length > 0 && (
+        <ul className="space-y-1">
+          {read.charges.map((c) => (
+            <li key={c.id} className="flex items-center gap-2 flex-wrap text-[12px]">
+              <span className="font-mono tabular-nums">{amount(c.amountMinor, c.currency)}</span>
+              <span>{c.description}</span>
+              <span className={c.state === 'Billed' ? 'chip chip--verified' : 'chip'}>{c.state}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       {!read.on && !read.add && read.says && <p className="text-[12px] text-etyme-faint">{read.says}</p>}
+      {charging && read.on && (
+        <form onSubmit={(e) => save(e, true)} className="space-y-3 bg-etyme-canvas rounded-lg p-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <Field label="Charge amount" error={err('chargeAmount')}>
+                  <Input type="number" min="0.01" step="0.01" value={values.chargeAmount ?? ''} onChange={set('chargeAmount')} required />
+                </Field>
+                <Field label="Charge on" error={err('chargeOn')}>
+                  <Input type="date" value={values.chargeOn ?? ''} onChange={set('chargeOn')} required />
+                </Field>
+                <Field label="What it is for" error={err('chargeDescription')}>
+                  <Input value={values.chargeDescription ?? ''} onChange={set('chargeDescription')} required />
+                </Field>
+              </div>
+          {error && !error.field && <FormMessage tone="error">{error.message}</FormMessage>}
+          <SubmitButton pending={pending}>Add charge</SubmitButton>
+        </form>
+      )}
       {done && <FormMessage tone="ok">{done}</FormMessage>}
       {open && read.add && (
         <form onSubmit={save} className="space-y-3 bg-etyme-canvas rounded-lg p-3">
@@ -114,13 +150,26 @@ export function OrderPanel({ contractId, side }: { contractId: string; side: 'se
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <Field label={side === 'sell' ? 'Bill every' : 'Pay every'} error={err('billFrequency')}>
                   <Select value={values.billFrequency ?? ''} onChange={set('billFrequency')}>
-                    {RHYTHMS.map(([v, w]) => <option key={v} value={v}>{w}</option>)}
+                    {rhythmsFor(side).map(([v, w]) => <option key={v} value={v}>{w}</option>)}
                   </Select>
                 </Field>
                 <Field label="Net days" error={err('paymentTerms')}>
                   <Input type="number" min="0" value={values.paymentTerms ?? ''} onChange={set('paymentTerms')} />
                 </Field>
               </div>
+              {values.billFrequency === 'ONE_TIME' && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <Field label="Charge amount" error={err('chargeAmount')}>
+                  <Input type="number" min="0.01" step="0.01" value={values.chargeAmount ?? ''} onChange={set('chargeAmount')} required />
+                </Field>
+                <Field label="Charge on" error={err('chargeOn')}>
+                  <Input type="date" value={values.chargeOn ?? ''} onChange={set('chargeOn')} required />
+                </Field>
+                <Field label="What it is for" error={err('chargeDescription')}>
+                  <Input value={values.chargeDescription ?? ''} onChange={set('chargeDescription')} required />
+                </Field>
+              </div>
+              )}
               <Field label="Why it differs from the agreement" error={err('termsDifferReason')}>
                 <Textarea rows={2} value={values.termsDifferReason ?? ''} onChange={set('termsDifferReason')} />
               </Field>

@@ -20,6 +20,8 @@ import { payrollRunSays, postedInMoreThanOneCurrency } from '@/lib/money/payroll
 import { WindowRepair } from './window-repair'
 import PayrollDrafts from './payroll-drafts'
 import PayStubs from './pay-stubs'
+import { BonusPay } from './bonus-pay'
+import { offersBonus } from '@/lib/money/bonus-form'
 import { OwnerGateLine } from '@/components/owner-gate-line'
 import type { OwnerLine } from '@/lib/owner-gate'
 
@@ -325,6 +327,8 @@ export default function PayrollPage() {
   const mayRecordExempt = hasPermission(permissions, 'payroll.run')
   // Repairing a pay window is too, as POST /api/payroll/window-repair asks.
   const mayRepairWindow = hasPermission(permissions, 'payroll.run')
+  // And a bonus, as POST /api/payroll/off-cycle asks.
+  const mayRunPay = hasPermission(permissions, 'payroll.run')
   // The section this page sits under on the reader's own menu, and
   // nothing while that is not known yet — never a word typed by hand.
   const eyebrow = usePageSection('/dashboard/payroll')
@@ -674,6 +678,22 @@ export default function PayrollPage() {
       exportValue: (row) => (row.paidSoFar && row.paidSoFar.grossCents > 0 ? formatCents(row.paidSoFar.grossCents, row.payCurrency) : null),
       align: 'right' as const,
       hideOnMobile: true,
+    },
+    {
+      // A one-off bonus, on an employee's own line only, by a seat that runs payroll (T6).
+      key: 'bonus',
+      label: 'Bonus',
+      render: (row) =>
+        mayRunPay && offersBonus(row) ? (
+          <BonusPay
+            row={{ sellContractId: row.sellContractId!, personId: row.person.id, personName: row.person.name, currency: row.payCurrency, periodStart: row.payPeriod?.start ?? new Date().toISOString().slice(0, 10) }}
+            onPaid={() => { void fetchPayroll(); window.dispatchEvent(new Event(PAY_RELEASED)) }}
+          />
+        ) : (
+          <span className="text-etyme-faint">—</span>
+        ),
+      exportValue: () => null,
+      align: 'right' as const,
     },
     {
       key: 'carry',

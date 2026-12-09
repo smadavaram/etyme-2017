@@ -91,6 +91,18 @@ export function oneTimeStub(a: {
   }
 }
 
+/**
+ * The bonus a stub was written for, read off its fixed lines: its label
+ * and the reason sentence recorded with it. Null on a stub for hours.
+ */
+export function bonusOnStub(lines: unknown): { label: string; reason: string } | null {
+  const o = lines && typeof lines === 'object' ? (lines as { oneTime?: unknown }).oneTime : null
+  if (!o || typeof o !== 'object') return null
+  const t = o as { reason?: unknown; label?: unknown; note?: unknown }
+  if (t.reason !== BONUS) return null
+  return { label: typeof t.label === 'string' ? t.label : 'A one-off bonus', reason: typeof t.note === 'string' ? t.note : '' }
+}
+
 /** True where a pay day falls inside a written period, both ends counted. */
 export function paidInside(paidOn: string, p: { start: string; end: string }): boolean {
   return paidOn >= p.start && paidOn <= p.end

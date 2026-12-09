@@ -38,7 +38,7 @@ export type VoidResult =
 
 const READ = {
   id: true, number: true, status: true, workOrderId: true, engagement: { select: { msaId: true } }, currency: true, total: true, paid: true, issuedAt: true, periodEnd: true,
-  invoiceLines: { select: { timesheetId: true, expenseId: true, milestoneId: true, sellContractId: true, amountCents: true, taxAmountCents: true } },
+  invoiceLines: { select: { timesheetId: true, expenseId: true, milestoneId: true, orderChargeId: true, sellContractId: true, amountCents: true, taxAmountCents: true } },
   _count: { select: { payments: true, creditNotes: true } },
 } as const
 
@@ -96,7 +96,12 @@ export async function voidBill(a: {
       const expenseIds = verdict.release.map((l) => l.expenseId).filter((x): x is string => !!x)
       const milestoneIds = verdict.release.map((l) => l.milestoneId).filter((x): x is string => !!x)
 
+      // A one-time charge the bill carried is released with its line: the credit note corrects it, and it may be billed again.
+      const chargeIds = inv.invoiceLines.map((l) => l.orderChargeId).filter((x): x is string => !!x)
       await tx.invoiceLine.deleteMany({ where: { invoiceId: inv.id } })
+      if (chargeIds.length > 0) {
+        await tx.orderCharge.updateMany({ where: { id: { in: chargeIds } }, data: { billedAt: null } })
+      }
       if (expenseIds.length > 0) {
         await tx.expense.updateMany({ where: { id: { in: expenseIds }, invoiceId: inv.id, status: 'INVOICED' }, data: { status: 'APPROVED', invoiceId: null } })
       }

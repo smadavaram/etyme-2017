@@ -4,6 +4,7 @@ import { getCallerContext, refusalFor } from '@/lib/api-context'
 import { hasPermission } from '@/lib/permissions'
 import { accessActor, logBulkAccess, recordRefusal } from '@/lib/access-log'
 import { asPeriodOn } from '@/lib/money/stored-pay-periods'
+import { bonusOnStub } from '@/lib/money/one-time-pay'
 import { storedPeriods, issuedStubs } from '@/lib/money/stored-pay-periods-db'
 
 /**
@@ -37,7 +38,8 @@ export const GET = reportingErrors('payroll/stubs GET', async (request: NextRequ
   } else {
     period = [...periods].reverse().find((p) => p.fileGeneratedAt != null) ?? null
   }
-  if (!period) return NextResponse.json({ data: { period: null, stubs: [], totals: {} } })
+  // periods: [] too, so the screen reading view.periods never reads undefined.
+  if (!period) return NextResponse.json({ data: { period: null, periods: [], stubs: [], totals: {} } })
 
   const stubs = await issuedStubs(companyId, period.id)
   const others = [...new Set(stubs.map((s) => s.personId).filter((id) => id !== caller.person.id))]
@@ -48,7 +50,8 @@ export const GET = reportingErrors('payroll/stubs GET', async (request: NextRequ
     data: {
       period: asPeriodOn(period),
       periods: periods.filter((p) => p.fileGeneratedAt != null).map((p) => asPeriodOn(p).start),
-      stubs: stubs.map(({ lines: _l, ...s }) => s),
+      // A bonus stub carries its reason sentence; the rest of the lines stay off the reply.
+      stubs: stubs.map(({ lines, ...s }) => ({ ...s, bonus: bonusOnStub(lines) })),
       totals,
     },
   })

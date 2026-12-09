@@ -8,7 +8,7 @@ import { Chip, IconAction } from '@/components/ui'
 /** Said by the payroll page when a run releases the pay: the act that issues the stubs (docs/decisions/191). */
 export const PAY_RELEASED = 'etyme:pay-released'
 
-interface StubRow { id: string; personId: string; name: string; buyContractId: string; currency: string; hours: number; grossCents: number; issuedAt: string }
+interface StubRow { id: string; personId: string; name: string; buyContractId: string; currency: string; hours: number; grossCents: number; issuedAt: string; bonus?: { label: string; reason: string } | null }
 interface StubsView { period: { start: string; end: string; payOn: string } | null; periods: string[]; stubs: StubRow[]; totals: Record<string, number> }
 
 /**
@@ -93,11 +93,15 @@ export default function PayStubs() {
             <tr key={s.id} className="border-t border-etyme-rule align-top">
               <td className="py-1">
                 {s.name}
+                {s.bonus && <span className="block text-etyme-muted" data-bonus-reason>{s.bonus.reason}</span>}
                 {finalSaid[s.id] && <span role="status" className="block text-etyme-muted">{finalSaid[s.id]}</span>}
               </td>
               <td className="py-1 text-right tabular-nums">{s.hours.toFixed(2)}</td>
               <td className="py-1 text-right tabular-nums">{amount(s.grossCents, s.currency)}</td>
-              <td className="py-1"><Chip tone="verified" title={`Issued ${plainDate(s.issuedAt.slice(0, 10))}`}>Issued</Chip></td>
+              <td className="py-1">
+                <Chip tone="verified" title={`Issued ${plainDate(s.issuedAt.slice(0, 10))}`}>Issued</Chip>
+                {s.bonus && <> <Chip tone="attention" title={s.bonus.label}>Bonus</Chip></>}
+              </td>
               <td className="py-1 text-right">
                 <IconAction icon="calendar" label="When is final pay due" onClick={() => askFinalPay(s)} />
                 {asksHow[s.id] && <>

@@ -165,7 +165,7 @@ async function withdrawInTx(
     where: { id: a.invoiceId },
     select: {
       id: true, number: true, status: true, total: true, currency: true,
-      invoiceLines: { select: { timesheetId: true, expenseId: true, milestoneId: true } },
+      invoiceLines: { select: { timesheetId: true, expenseId: true, milestoneId: true, orderChargeId: true } },
     },
   })
   if (inv.status !== 'DRAFT') throw new Error(`ALREADY_MOVED:${inv.status}`)
@@ -183,6 +183,11 @@ async function withdrawInTx(
   }
   if (milestoneIds.length > 0) {
     await tx.orderMilestone.updateMany({ where: { id: { in: milestoneIds }, status: 'INVOICED' }, data: { status: 'ACCEPTED' } })
+  }
+  // A one-time charge the draft carried is unbilled again, to ride on the next bill.
+  const chargeIds = inv.invoiceLines.map((l) => l.orderChargeId).filter((x): x is string => !!x)
+  if (chargeIds.length > 0) {
+    await tx.orderCharge.updateMany({ where: { id: { in: chargeIds } }, data: { billedAt: null } })
   }
   if (timesheetIds.length > 0) {
     // A draft written before the stamp moved to sending stamped its

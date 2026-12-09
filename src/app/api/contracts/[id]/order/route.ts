@@ -12,6 +12,7 @@ import { ORDER_HEADER_SELECT, SELL_LINE_TERMS_SELECT } from '@/lib/money/order-t
 import { orderSlotFor, ownSideTerms, lineCopyOfTerms, planBadges, type ContractForOrder } from '@/lib/money/contract-order'
 import { visibleToReader } from '@/lib/money/team-lines'
 import { POST as raiseOrder } from '@/app/api/purchase-orders/route'
+import { ONE_TIME, chargeFrom, chargeState, type ChargeVerdict } from '@/lib/money/one-time-charge'
 
 /**
  * GET  /api/contracts/:id/order?side=sell|buy
@@ -127,11 +128,23 @@ export async function GET(request: NextRequest, { params }: Ctx) {
   if (line.workOrder) {
     const terms = ownSideTerms(side, { ...line.row, workOrder: line.workOrder })
     const ref = side === 'sell' && line.workOrder.sellerNumber ? line.workOrder.sellerNumber : line.workOrder.number
+    const oneTime = line.workOrder.billFrequency === ONE_TIME
+    // A sales order's one-time charges, each with whether it is billed yet.
+    const charges = side === 'sell'
+      ? await prisma.orderCharge.findMany({
+          where: { orderId: line.workOrder.id },
+          select: { id: true, description: true, amountCents: true, currency: true, chargeOn: true, billedAt: true },
+          orderBy: { chargeOn: 'asc' },
+        })
+      : []
     return NextResponse.json({
       data: {
         on: { id: line.workOrder.id, number: ref, short: side === 'sell' ? 'SO' : 'PO', status: line.workOrder.status },
-        plan: planBadges(terms),
+        plan: oneTime ? ['One time', ...planBadges(terms).slice(1)] : planBadges(terms),
         add: null,
+        charges: charges.map((c) => ({ id: c.id, description: c.description, amountMinor: c.amountCents, currency: c.currency, chargeOn: c.chargeOn.toISOString().slice(0, 10), state: chargeState(c) })),
+        // A one-time charge is added by the seat that adds a sales order, on a sell line only.
+        mayCharge: side === 'sell' && line.workOrder.status !== 'CLOSED' && line.workOrder.status !== 'CANCELLED' && hasPermission(desk.permissions, RAISES_AN_ORDER),
       },
     })
   }
@@ -169,11 +182,50 @@ export async function POST(request: NextRequest, { params }: Ctx) {
   if ('refusal' in o) return o.refusal
   const { caller, desk, side, line } = o
 
+  const body = await request.json().catch(() => ({}))
+  const said = { amount: body.chargeAmount, chargeOn: body.chargeOn, description: body.chargeDescription }
+
+  // A one-time charge added to the sales order this line is already on.
+  if (body.addCharge === true) {
+    if (side !== 'sell' || !line.workOrder) {
+      return NextResponse.json({ error: { code: 'NO_ORDER_HERE', message: 'A one-time charge goes on a sales order. Put this sell line on one first.' } }, { status: 422 })
+    }
+    if (line.workOrder.status === 'CLOSED' || line.workOrder.status === 'CANCELLED') {
+      return NextResponse.json({ error: { code: 'ORDER_CLOSED', message: `This sales order is ${line.workOrder.status.toLowerCase()}, so nothing more is charged on it.` } }, { status: 422 })
+    }
+    const v = chargeFrom(said, line.workOrder.currency)
+    if (!v.ok) return NextResponse.json({ error: { code: 'VALIDATION', message: v.says, field: v.field } }, { status: 422 })
+    const ref = line.workOrder.sellerNumber ?? line.workOrder.number
+    await prisma.$transaction(async (tx) => {
+      await tx.orderCharge.create({ data: { orderId: line.workOrder!.id, description: v.description, amountCents: v.amountCents, currency: line.workOrder!.currency, chargeOn: v.chargeOn, createdById: caller.person.id } })
+      await tx.automationLog.create({
+        data: {
+          companyId: desk.companyId,
+          action: 'PURCHASE_ORDER_CHANGED',
+          summary: `${caller.person.name} added a one-time charge to SO ${ref}: ${v.description}`,
+          reason: moneyTrailFor(desk.seat, `One-time charge added to SO ${ref}`) + ' It bills once, on the next bill drawn on this order from its day.',
+          payload: { contractId: id, workOrderId: line.workOrder!.id, amountMinor: v.amountCents, currency: line.workOrder!.currency, chargeOn: v.chargeOn.toISOString().slice(0, 10), description: v.description },
+          reversible: false,
+        },
+      })
+    })
+    return NextResponse.json({ data: { message: `One-time charge added to SO ${ref}. It bills once, on the next bill from ${v.chargeOn.toISOString().slice(0, 10)}.` } }, { status: 201 })
+  }
+
   const slot = orderSlotFor(line.contract)
   if (!slot.offered) {
     return NextResponse.json({ error: { code: 'NO_ORDER_HERE', message: slot.says } }, { status: 422 })
   }
-  const body = await request.json().catch(() => ({}))
+  // One time is a plan for a sales order only; a new one-time order names its first charge.
+  let firstCharge: Extract<ChargeVerdict, { ok: true }> | null = null
+  if (!body.workOrderId && String(body.billFrequency ?? '').toUpperCase() === ONE_TIME) {
+    if (side !== 'sell') {
+      return NextResponse.json({ error: { code: 'VALIDATION', message: 'One time is a plan for a sales order. A purchase order pays on a rhythm.', field: 'billFrequency' } }, { status: 422 })
+    }
+    const v = chargeFrom(said, line.currency ?? 'USD')
+    if (!v.ok) return NextResponse.json({ error: { code: 'VALIDATION', message: v.says, field: v.field } }, { status: 422 })
+    firstCharge = v
+  }
 
   let orderId: string
   let raised = false
@@ -271,6 +323,9 @@ export async function POST(request: NextRequest, { params }: Ctx) {
       ? await tx.sellContract.updateMany({ where: { id, workOrderId: null }, data: { workOrderId: orderId, ...copy } })
       : await tx.buyContract.updateMany({ where: { id, workOrderId: null }, data: { workOrderId: orderId, ...copy } })
     if (moved.count !== 1) return false
+    if (firstCharge) {
+      await tx.orderCharge.create({ data: { orderId, description: firstCharge.description, amountCents: firstCharge.amountCents, currency: order!.currency, chargeOn: firstCharge.chargeOn, createdById: caller.person.id } })
+    }
     await tx.automationLog.create({
     data: {
       companyId: desk.companyId,
@@ -281,7 +336,7 @@ export async function POST(request: NextRequest, { params }: Ctx) {
         moneyTrailFor(desk.seat, `${short} ${ref} added to a contract`),
         side === 'sell' ? 'Invoices on this line now draw their plan from this sales order.' : 'Payments on this line now draw their terms from this purchase order.',
       ].join(' '),
-      payload: { contractId: id, side, workOrderId: orderId, raised, terms: copy, addedToLine: true },
+      payload: { contractId: id, side, workOrderId: orderId, raised, terms: copy, addedToLine: true, oneTimeCharge: firstCharge ? { amountMinor: firstCharge.amountCents, chargeOn: firstCharge.chargeOn.toISOString().slice(0, 10), description: firstCharge.description } : null },
       reversible: false,
     },
     })
@@ -291,13 +346,14 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     return NextResponse.json({ error: { code: 'ALREADY_ON_ORDER', message: leftOver(`${who}'s line was put on an order a moment ago. Reload to see which.`) } }, { status: 409 })
   }
 
+  const plan = order!.billFrequency === ONE_TIME ? ['One time', ...planBadges(terms).slice(1)] : planBadges(terms)
   return NextResponse.json({
     data: {
       on: { id: orderId, number: ref, short },
-      plan: planBadges(terms),
+      plan: plan,
       message: side === 'sell'
-        ? `${who} now bills on ${short} ${ref}: ${planBadges(terms).join(', ')}.`
-        : `${who} is now paid on ${short} ${ref}: ${planBadges(terms).join(', ')}.`,
+        ? `${who} now bills on ${short} ${ref}: ${plan.join(', ')}.`
+        : `${who} is now paid on ${short} ${ref}: ${plan.join(', ')}.`,
     },
   }, { status: raised ? 201 : 200 })
 }

@@ -541,6 +541,8 @@ export async function POST(request: NextRequest) {
     billFrequency: {
       WEEKLY: 'WEEKLY', BIWEEKLY: 'BIWEEKLY', SEMIMONTHLY: 'SEMIMONTHLY',
       MONTHLY: 'MONTHLY', CUSTOM: 'CUSTOM',
+      // A sales order billed by its one-time charges (lib/money/one-time-charge).
+      ONE_TIME: 'ONE_TIME',
     },
     billAnchor: {
       CALENDAR: 'CALENDAR', CONTRACT: 'CONTRACT_START', CONTRACT_START: 'CONTRACT_START',
