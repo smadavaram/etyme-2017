@@ -199,7 +199,7 @@ export function recompute(
  */
 export interface LineFact {
   lineId: string
-  kind: 'HOURS' | 'EXPENSE' | 'MILESTONE'
+  kind: 'HOURS' | 'EXPENSE' | 'MILESTONE' | 'CHARGE'
   personId: string | null
   personName: string
   /** The job the line bills, where one is on the contract. */
@@ -265,6 +265,14 @@ const MATCH_INCLUDE = {
           // are read once for both after this read (`MATCH_CONTRACT_SELECT`).
           expense: { select: { id: true, status: true, total: true } },
           milestone: { select: { id: true, status: true, amountCents: true } },
+          // A one-time charge line: the charge as it stands on its sales
+          // order, and the two firms on that order for the sentence.
+          orderCharge: {
+            select: {
+              id: true, amountCents: true, orderId: true, description: true,
+              order: { select: { issuedBy: { select: { name: true } }, issuedTo: { select: { name: true } } } },
+            },
+          },
           timesheet: {
             select: {
               id: true, status: true, totalHours: true,
@@ -422,6 +430,10 @@ export async function matchLoaded(invoices: readonly LoadedInvoice[], opts: Matc
 }
 
 /** The check on one loaded invoice. No database: everything it reads was read above. */
+/** What a line with no person on it is called: a milestone, a one-time charge, or an expense. */
+const lineNoun = (l: { milestone: unknown; orderCharge: unknown }): string =>
+  l.milestone ? 'Milestone' : l.orderCharge ? 'One-time charge' : 'Expense'
+
 function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = {}): MatchWithLines {
 
   const inv = invoice
@@ -576,7 +588,8 @@ function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = 
       timesheetId: l.timesheetId,
       expenseId: l.expenseId,
       milestoneId: l.milestoneId,
-      personName: l.person?.name ?? (l.milestone ? 'Milestone' : 'Expense'),
+      orderChargeId: l.orderChargeId,
+      personName: l.person?.name ?? lineNoun(l),
       hours: Number(l.hours),
       rateCents: l.rateCents,
       amountCents: l.amountCents,
@@ -596,6 +609,20 @@ function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = 
       invoice.invoiceLines
         .flatMap(l => (l.milestone ? [l.milestone] : []))
         .map(m => [m.id, { id: m.id, status: m.status, amountCents: m.amountCents }])
+    ),
+    // The charge on its sales order is the receipt for the firm that
+    // bills it. The firm paying reads the default check (not SAY), and a
+    // line its supplier put on the order is not that firm's agreement to
+    // it: held in a sentence until it agrees (money review, 2026-12-09).
+    charges: Object.fromEntries(
+      invoice.invoiceLines
+        .flatMap(l => (l.orderCharge ? [l.orderCharge] : []))
+        .map(c => [c.id, {
+          id: c.id, amountCents: c.amountCents, orderId: c.orderId, description: c.description,
+          notAgreedSays: opts.orderWindow === 'SAY'
+            ? null
+            : `One-time charge “${c.description}”: ${c.order.issuedTo.name} added it to this order and ${c.order.issuedBy.name} has not agreed it, so there is nothing to pay it against.`,
+        }])
     ),
     expenses: Object.fromEntries(
       invoice.invoiceLines
@@ -670,9 +697,9 @@ function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = 
     const ts = input.timesheets[l.timesheetId ?? '']
     return {
       lineId: l.id,
-      kind: l.timesheet ? 'HOURS' : l.milestone ? 'MILESTONE' : 'EXPENSE',
+      kind: l.timesheet ? 'HOURS' : l.milestone ? 'MILESTONE' : l.orderCharge ? 'CHARGE' : 'EXPENSE',
       personId: l.personId ?? null,
-      personName: l.person?.name ?? (l.milestone ? 'Milestone' : 'Expense'),
+      personName: l.person?.name ?? lineNoun(l),
       jobTitle: l.sellContract?.requirement?.title ?? null,
       requirementId: l.sellContract?.requirementId ?? null,
       periodStart: l.timesheet ? l.timesheet.periodStart.toISOString().slice(0, 10) : null,

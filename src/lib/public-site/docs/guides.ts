@@ -41,6 +41,8 @@ export const GUIDES: Guide[] = [
   { slug: 'money-roles', group: 'Bills and invoice receipts', label: 'Who can do what with money' },
   { slug: 'pay-schedules-and-periods', group: 'Payroll', label: 'Pay schedules and pay periods' },
   { slug: 'payroll-file-and-pay-stubs', group: 'Payroll', label: 'Payroll file and pay stubs' },
+  { slug: 'one-time-bills-and-bonus', group: 'Payroll', label: 'One-time charges and bonus pay' },
+  { slug: 'w2-1099-c2c', group: 'Payroll', label: 'W-2, 1099 and corp-to-corp' },
   { slug: 'papers-to-start', group: 'Papers', label: 'Papers needed to start' },
   { slug: 'etyme-statement-and-fees', group: 'Your Etyme bill', label: 'Statement and fees' },
 ]

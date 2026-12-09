@@ -681,22 +681,6 @@ export default function PayrollPage() {
       hideOnMobile: true,
     },
     {
-      // A one-off bonus, on an employee's own line only, by a seat that runs payroll (T6).
-      key: 'bonus',
-      label: 'Bonus',
-      render: (row) =>
-        mayRunPay && offersBonus(row) ? (
-          <BonusPay
-            row={{ sellContractId: row.sellContractId!, personId: row.person.id, personName: row.person.name, currency: row.payCurrency, periodStart: row.payPeriod?.start ?? new Date().toISOString().slice(0, 10) }}
-            onPaid={() => { void fetchPayroll(); window.dispatchEvent(new Event(PAY_RELEASED)) }}
-          />
-        ) : (
-          <span className="text-etyme-faint">—</span>
-        ),
-      exportValue: () => null,
-      align: 'right' as const,
-    },
-    {
       key: 'carry',
       label: 'Carry',
       render: (row) => <CarryCell sellContractId={row.sellContractId} />,
@@ -741,8 +725,18 @@ export default function PayrollPage() {
       key: 'payStatus',
       label: 'Status',
       render: (row) => (
-        <span className={`chip ${statusChipClass(row.payStatus)}`}>
-          {row.statusSays ?? row.payStatus.replace('_', ' ')}
+        <span className="inline-flex items-start gap-2">
+          <span className={`chip ${statusChipClass(row.payStatus)}`}>
+            {row.statusSays ?? row.payStatus.replace('_', ' ')}
+          </span>
+          {/* A one-off bonus, on an employee's own line only, by a seat that runs payroll (T6).
+              An act beside the row's status, never a column: the table export carries data only. */}
+          {mayRunPay && offersBonus(row) && (
+            <BonusPay
+              row={{ sellContractId: row.sellContractId!, personId: row.person.id, personName: row.person.name, currency: row.payCurrency, periodStart: row.payPeriod?.start ?? new Date().toISOString().slice(0, 10) }}
+              onPaid={() => { void fetchPayroll(); window.dispatchEvent(new Event(PAY_RELEASED)) }}
+            />
+          )}
         </span>
       ),
       sortValue: (row) => row.payStatus,

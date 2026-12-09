@@ -48,6 +48,21 @@ What the route does today:
 4. The line's copy of the rhythm and net days is set to match the order. The dates are never changed.
 5. The plan shows as badges, such as "Monthly" and "Net 30".
 
+## Add a one-time charge to a sales order
+
+A one-time charge is a fixed sum on a sales order: a set-up fee, a laptop, a background check passed through.
+
+1. Open the contract. On the sell line's sales order, press the **+** icon, **Add a one-time charge**.
+2. Give the **Charge amount**, the day under **Charge on**, and **What it is for**.
+3. Press **Add charge**.
+
+- The charge bills once, on the next bill drawn on its own sales order from that day.
+- Where nothing else is due, the bill holds the charge alone.
+- The bill carries exactly the amount on the sales order. Any other amount fails the check.
+- A charge counts against its own order's amount. A charge over what is left is not drafted.
+- A charge on a closed or cancelled order is not billed.
+- A purchase order is never one time.
+
 ## Agreed rates and terms
 
 - **The agreement comes first.** Terms are read through one door (`termsFor`). The agreement between the two firms is read first, then the order, then the line.

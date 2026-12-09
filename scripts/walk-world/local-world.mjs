@@ -79,7 +79,7 @@ await seat('PROCUREMENT', 'Talvern Medical', 'Indirect Procurement', 'walk.procu
 await seat('HIRING_MANAGER', 'Talvern Medical', 'Hiring Manager', 'walk.hm')
 
 // The worker: the person whose week is open, signed in as herself.
-const openWeek = await prisma.timesheet.findFirstOrThrow({ where: { status: 'OPEN' }, orderBy: { periodStart: 'desc' }, select: { id: true, person: { select: { primaryEmail: true } } } })
+const openWeek = await prisma.timesheet.findFirstOrThrow({ where: { status: 'OPEN' }, orderBy: { periodStart: 'desc' }, select: { id: true, person: { select: { primaryEmail: true, name: true } } } })
 await seat('WORKER', 'Tecwyn Inc.', 'Owner', null, openWeek.person.primaryEmail)
 
 // Staff: Etyme's own address, staff by ETYME_STAFF_EMAILS on the local app only.
@@ -122,6 +122,7 @@ const records = {
   WALK_REQUIREMENT_ID: clientJob.id,
   WALK_SUPPLIER_ID: tecwyn.id,
   WALK_WEEK_ID: openWeek.id,
+  WALK_WORKER_NAME: openWeek.person.name,
   WALK_SUPPLIER_INVOICE_NO: `WALK-${run}`,
   WALK_SUPPLIER_NAME: tecwyn.name,
   WALK_CONTRACTOR_NAME: contractorName,

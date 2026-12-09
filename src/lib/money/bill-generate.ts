@@ -33,7 +33,7 @@ import { reportError } from '@/lib/alerts'
 import { prisma } from '@/lib/db'
 import { waitsForAStart, waitingForStartSays, START_STEP_HREF, START_STEP_LABEL } from '@/lib/money/pod-waits-for-start'
 import { milestoneOnlyLines } from '@/lib/money/milestone-only-lines'
-import { chargesDue, chargeLineWords } from '@/lib/money/one-time-charge'
+import { chargesDue, chargeLineWords, chargesOnBill, chargesWaitSays } from '@/lib/money/one-time-charge'
 import { outcomeTeamLines } from '@/lib/money/team-lines'
 import { payToOnBill } from '@/lib/money/pay-to'
 import { completeCycles } from '@/lib/cycle-complete'
@@ -833,6 +833,9 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
     where: {
       billedAt: null,
       order: {
+        // An open order only: a charge on an order closed or cancelled
+        // since is not billed, as nothing more is charged on it.
+        status: 'OPEN',
         issuedToId: caller.company!.id,
         OR: [{ engagementId }, { sellContracts: { some: { engagementId, companyId: caller.company!.id } } }],
       },
@@ -842,63 +845,66 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
   })
   let charges = chargesDue(chargeRows, new Date())
 
-  if (timesheets.length === 0 && expenseRows.length === 0 && milestones.length === 0 && charges.length === 0) {
-    // Say whose week is waiting and on whom, not just that nothing is
-    // there (lib/money/nothing-to-bill). Every week of hours inside the
-    // dates asked, whatever its state, read through the same contracts
-    // the bill would have been made from.
-    const { assertions: _signed, invoiceLines: _billed, ...anyWeek } = timesheetWhere
-    const waiting = await prisma.timesheet.findMany({
-      where: anyWeek,
-      select: {
-        id: true, periodStart: true, status: true,
-        person: { select: { name: true } },
-        assertions: { where: { role: 'CLIENT_APPROVAL', state: 'LIVE' }, select: { id: true }, take: 1 },
-        invoiceLines: {
-          where: { sellContractId: { in: ownIds } },
-          select: { invoice: { select: { id: true, number: true, status: true } } },
-          take: 1,
-        },
-        sellContract: {
-          select: {
-            clientCompany: { select: { name: true, claimedAt: true } },
-            endClientCompany: { select: { name: true, claimedAt: true } },
+  if (timesheets.length === 0 && expenseRows.length === 0 && milestones.length === 0) {
+    // A one-time charge that is due is still something to bill.
+    if (charges.length === 0) {
+      // Say whose week is waiting and on whom, not just that nothing is
+      // there (lib/money/nothing-to-bill). Every week of hours inside the
+      // dates asked, whatever its state, read through the same contracts
+      // the bill would have been made from.
+      const { assertions: _signed, invoiceLines: _billed, ...anyWeek } = timesheetWhere
+      const waiting = await prisma.timesheet.findMany({
+        where: anyWeek,
+        select: {
+          id: true, periodStart: true, status: true,
+          person: { select: { name: true } },
+          assertions: { where: { role: 'CLIENT_APPROVAL', state: 'LIVE' }, select: { id: true }, take: 1 },
+          invoiceLines: {
+            where: { sellContractId: { in: ownIds } },
+            select: { invoice: { select: { id: true, number: true, status: true } } },
+            take: 1,
+          },
+          sellContract: {
+            select: {
+              clientCompany: { select: { name: true, claimedAt: true } },
+              endClientCompany: { select: { name: true, claimedAt: true } },
+            },
           },
         },
-      },
-      // The latest fifty, so a week still waiting is never pushed off the
-      // end by a long run of billed ones; ties broken by id, so the same
-      // weeks are named from load to load. The sentence orders them itself.
-      orderBy: [{ periodStart: 'desc' }, { id: 'desc' }],
-      take: 50,
-    })
-    // A week held by a draft nobody has sent: name the draft and where it is.
-    const draftHolding = [...waiting].reverse().map((w) => w.invoiceLines[0]?.invoice).find((i) => i?.status === 'DRAFT') ?? null
-    const weeksRead = waiting.map((w) => ({
-      personName: w.person?.name ?? 'Somebody',
-      periodStart: w.periodStart,
-      status: w.status,
-      clientSigned: w.assertions.length > 0,
-      clientName: w.sellContract?.endClientCompany?.name ?? w.sellContract?.clientCompany?.name ?? null,
-      onOurBill: w.invoiceLines[0]?.invoice.number ?? null,
-      onOurDraft: w.invoiceLines[0]?.invoice.status === 'DRAFT',
-    }))
-    // The earliest week filed and waiting for the client: the one to attach first.
-    const firstWaiting = [...waiting].reverse().find((w) => w.assertions.length === 0 && w.status === 'SUBMITTED') ?? null
-    const topClient = firstWaiting ? (firstWaiting.sellContract?.endClientCompany ?? firstWaiting.sellContract?.clientCompany ?? null) : null
-    const noHours: NoHoursRead = {
-      weeks: weeksRead,
-      waitingWeek: firstWaiting ? { id: firstWaiting.id, clientOnEtyme: topClient ? topClient.claimedAt != null : false } : null,
+        // The latest fifty, so a week still waiting is never pushed off the
+        // end by a long run of billed ones; ties broken by id, so the same
+        // weeks are named from load to load. The sentence orders them itself.
+        orderBy: [{ periodStart: 'desc' }, { id: 'desc' }],
+        take: 50,
+      })
+      // A week held by a draft nobody has sent: name the draft and where it is.
+      const draftHolding = [...waiting].reverse().map((w) => w.invoiceLines[0]?.invoice).find((i) => i?.status === 'DRAFT') ?? null
+      const weeksRead = waiting.map((w) => ({
+        personName: w.person?.name ?? 'Somebody',
+        periodStart: w.periodStart,
+        status: w.status,
+        clientSigned: w.assertions.length > 0,
+        clientName: w.sellContract?.endClientCompany?.name ?? w.sellContract?.clientCompany?.name ?? null,
+        onOurBill: w.invoiceLines[0]?.invoice.number ?? null,
+        onOurDraft: w.invoiceLines[0]?.invoice.status === 'DRAFT',
+      }))
+      // The earliest week filed and waiting for the client: the one to attach first.
+      const firstWaiting = [...waiting].reverse().find((w) => w.assertions.length === 0 && w.status === 'SUBMITTED') ?? null
+      const topClient = firstWaiting ? (firstWaiting.sellContract?.endClientCompany ?? firstWaiting.sellContract?.clientCompany ?? null) : null
+      const noHours: NoHoursRead = {
+        weeks: weeksRead,
+        waitingWeek: firstWaiting ? { id: firstWaiting.id, clientOnEtyme: topClient ? topClient.claimedAt != null : false } : null,
+      }
+      return { ok: false, status: 422, noHours, body: {
+          error: {
+            code: 'NO_TIMESHEETS',
+            ...(draftHolding ? { draft: { id: draftHolding.id, number: draftHolding.number, href: `/dashboard/invoices/${draftHolding.id}` } } : {}),
+            // The signature a bill upward waits on is the client's at the
+            // top of the chain, which is the end client where there is one.
+            message: nothingToBillSays(weeksRead, { start: asked.start ?? null, end: asked.end ?? null }),
+          },
+        } }
     }
-    return { ok: false, status: 422, noHours, body: {
-        error: {
-          code: 'NO_TIMESHEETS',
-          ...(draftHolding ? { draft: { id: draftHolding.id, number: draftHolding.number, href: `/dashboard/invoices/${draftHolding.id}` } } : {}),
-          // The signature a bill upward waits on is the client's at the
-          // top of the chain, which is the end client where there is one.
-          message: nothingToBillSays(weeksRead, { start: asked.start ?? null, end: asked.end ?? null }),
-        },
-      } }
   }
 
   // Build line items grouped by sell contract (person)
@@ -974,8 +980,9 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
   if (bounded) {
     expenseRows = expenseRows.filter((e) => inWindow(e.periodEnd, period))
     milestones = milestones.filter((m) => inWindow(m.acceptedAt ?? new Date(), period))
-    // A charge due by the bill's last day rides on it, however long ago it fell.
-    charges = chargesDue(chargeRows, period.end)
+    // A charge due by the bill's last day rides on it, however long ago it
+    // fell, and never one dated after today: it is not billed before its day.
+    charges = chargesDue(chargeRows, period.end, new Date())
   }
 
   // ── Which expenses the firm paying this bill has accepted ───────────
@@ -1390,6 +1397,23 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
   // post, and `currency = lines[0].currency` was quietly asserting they
   // all matched.
   const contractById = new Map(engagement.sellContracts.map((sc) => [sc.id, sc]))
+
+  // The order this bill draws on: the one its weeks' line is on, else —
+  // on a bill of expenses alone — the one the line its expenses are
+  // billed on is on. A bill of only an expense used to name no order, so
+  // the payer's check asked for one it had and refused to pay it.
+  const orderOfWork =
+    billing.find((t) => t.sellContract.workOrderId)?.sellContract.workOrderId ??
+    expLines.map((l) => contractById.get(l.sellContractId)?.workOrderId ?? null).find((x) => x != null) ??
+    null
+  // A one-time charge rides only on a bill drawn on its own sales order,
+  // and a bill of charges alone is drawn on the charges' own order
+  // (`chargesOnBill`): its amount counts against that order's ceiling and
+  // no other's. A charge on another order waits, and is said.
+  const onBill = chargesOnBill(charges, orderOfWork, lines.length > 0 || expLines.length > 0 || milestones.length > 0)
+  const billOrderId = onBill.orderId
+  const chargesWaiting = chargesWaitSays(onBill.wait)
+  charges = onBill.ride
   // A milestone bills to the engagement's client through the contract
   // whose terms shape the period; it has no contract of its own.
   const milestoneParties = milestones.map(() => ({ sellContractId: anchorContract.id, currency: anchorContract.billCurrency }))
@@ -1439,15 +1463,6 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
   // refused here in a sentence, never rounded on write (M1).
   const columnSays = columnRefuses(currency)
   if (columnSays) return reply(422, { error: { code: 'CURRENCY_NOT_HELD', message: columnSays } })
-
-  // The order this bill draws on: the one its weeks' line is on, else —
-  // on a bill of expenses alone — the one the line its expenses are
-  // billed on is on. A bill of only an expense used to name no order, so
-  // the payer's check asked for one it had and refused to pay it.
-  const billOrderId =
-    billing.find((t) => t.sellContract.workOrderId)?.sellContract.workOrderId ??
-    expLines.map((l) => contractById.get(l.sellContractId)?.workOrderId ?? null).find((x) => x != null) ??
-    null
 
   // ── The order's ceiling, before anything is drafted ─────────────────
   //
@@ -1910,7 +1925,7 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
           // The same action either way; the summary says which. The twin's
           // own unprompted act is on its ledger and logged there.
           action: 'INVOICE_GENERATED',
-          summary: `Bill ${number} ${draft ? 'drafted' : 'generated'}: ${lines.length} line item(s), ${allTimesheetIds.length} timesheet(s)${expLines.length ? `, ${expLines.length} expense(s)` : ''}${milestones.length ? `, ${milestones.length} milestone(s)` : ''}${charges.length ? `, ${charges.length} one-time charge(s)` : ''}, ${fromUnits(total, currency)} total, due ${dueAt.toISOString().slice(0, 10)}${pendingSays ? `. ${pendingSays}` : ''}${heldSays ? ` ${heldSays}` : ''}`,
+          summary: `Bill ${number} ${draft ? 'drafted' : 'generated'}: ${lines.length} line item(s), ${allTimesheetIds.length} timesheet(s)${expLines.length ? `, ${expLines.length} expense(s)` : ''}${milestones.length ? `, ${milestones.length} milestone(s)` : ''}${charges.length ? `, ${charges.length} one-time charge(s)` : ''}, ${fromUnits(total, currency)} total, due ${dueAt.toISOString().slice(0, 10)}${pendingSays ? `. ${pendingSays}` : ''}${heldSays ? ` ${heldSays}` : ''}${chargesWaiting ? ` ${chargesWaiting}` : ''}`,
           reason: opts.by ?? `Generated by ${caller.person.name}`,
           payload: {
             invoiceId: invoice.id,
@@ -2022,6 +2037,8 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
         // The weeks left off because the firm above has not accepted
         // them, or accepted a number nobody has said how to price.
         heldBack: { weeks: heldBack, expenses: expensesLeftOff, says: heldSays },
+        // One-time charges left off because they are on another order than this bill's.
+        chargesWaiting,
         selfBilling: { selfBilled: self.selfBilled, says: self.says },
         // Determined and shown. It is NOT a queryable field on the
         // invoice — `Invoice` carries no tax columns, so this lives with

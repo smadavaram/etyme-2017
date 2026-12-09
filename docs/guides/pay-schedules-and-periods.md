@@ -16,7 +16,20 @@ The Payroll panel in Settings offers four pay periods. Nothing else.
 - A period runs Sunday to Saturday, in whole weeks.
 - A pay day of 28 means the last day of the month.
 - Note: "Some US states require pay at least twice a month."
-- Monthly in arrears, paid a set number of days after the month ends: Not live yet as its own choice. "Once a month" pays on a day of the month.
+- Monthly in arrears: pick **Once a month** with an early pay day, such as the 5th. November is then paid on Dec 5. A separate "days after the month ends" choice: Not live yet.
+
+## Which days each period covers, and its pay day
+
+| Choice | A period runs | Its pay day |
+|---|---|---|
+| Every week | One week, Sunday to Saturday, counted from your Sunday | The period's Saturday plus your **Paid on** day |
+| Every other week | Two weeks, Sunday to Saturday, counted from your Sunday | The period's Saturday plus your **Paid on** day |
+| Twice a month | Split at your two pay days. With the 15th and the 28th: the 1st to the 15th, and the 16th to the last day | The first of your pay days on or after the period ends |
+| Once a month | The calendar month | The first of your pay days on or after the month ends |
+
+- Pay is worked out on the **Worked out** day, before the pay day.
+- Each day then moves off a weekend or holiday by your rule below.
+- Twice a month and once a month need no Sunday. Their periods come from the calendar.
 
 ## Set your pay schedule
 
@@ -34,7 +47,7 @@ After Save, the panel says what changed:
 - A monthly choice: "Saved. Placements recorded from now on take these pay dates."
 - Both add: "Pay days already written on a placement's "What is due" list keep their dates."
 - A weekly choice with no Sunday set says a W-2 placement cannot be recorded by hand until the Sunday is set.
-- Until then, the Payroll page lists pay by calendar month.
+- Until then, a weekly company's Payroll page lists pay by calendar month.
 
 ## Weekends and holidays
 

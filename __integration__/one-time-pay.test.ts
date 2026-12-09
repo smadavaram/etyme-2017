@@ -20,6 +20,10 @@ let w2Buy = ''
 let w2Person = ''
 let indSell = ''
 let indPerson = ''
+let c2cSell = ''
+let c2cPerson = ''
+let movedSell = ''
+let movedPerson = ''
 
 async function post(body: unknown) {
   as(owner.email)
@@ -43,7 +47,7 @@ describe('a one-off bonus paid off cycle', () => {
     owner = { id: o.id, email: o.person.primaryEmail }
 
     const start = d('2031-01-05')
-    const line = async (name: string, email: string, contractType: 'W2' | 'IND_1099') => {
+    const line = async (name: string, email: string, contractType: 'W2' | 'IND_1099' | 'C2C') => {
       const p = await prisma.person.create({ data: { name, primaryEmail: email } })
       const sell = await prisma.sellContract.create({
         data: { companyId: firmId, clientCompanyId: theirSell.clientCompanyId, personId: p.id, billRate: 10_000, startDate: start, state: 'IN_PROGRESS' },
@@ -61,6 +65,20 @@ describe('a one-off bonus paid off cycle', () => {
     w2Sell = w2.sellId; w2Buy = w2.buyId; w2Person = w2.personId
     const ind = await line('Tomasz Achebe', 'tomasz@one-time-pay.etyme.invalid', 'IND_1099')
     indSell = ind.sellId; indPerson = ind.personId
+    // A corp-to-corp line (money review, 2026-12-09): her own company bills, and payroll never pays it.
+    const c2c = await line('Renata Okafor', 'renata@one-time-pay.etyme.invalid', 'C2C')
+    c2cSell = c2c.sellId; c2cPerson = c2c.personId
+    // A worker who was an employee and became a 1099 contractor on Feb 1: one sell line, two pay lines.
+    const moved = await line('Dmitri Vance', 'dmitri@one-time-pay.etyme.invalid', 'W2')
+    movedSell = moved.sellId; movedPerson = moved.personId
+    await prisma.contractLink.updateMany({ where: { sellContractId: moved.sellId, buyContractId: moved.buyId }, data: { effectiveTo: d('2031-01-31') } })
+    const now1099 = await prisma.buyContract.create({
+      data: {
+        companyId: firmId, contractType: 'IND_1099', state: 'IN_PROGRESS', startDate: d('2031-02-01'), payCurrency: 'USD',
+        candidates: { create: { personId: moved.personId, payRate: 6_000, startDate: d('2031-02-01') } },
+      },
+    })
+    await prisma.contractLink.create({ data: { sellContractId: moved.sellId, buyContractId: now1099.id, effectiveFrom: d('2031-02-01') } })
 
     await prisma.payPeriod.create({
       data: { companyId: firmId, periodStart: d('2031-03-02'), periodEnd: d('2031-03-15'), calcDate: d('2031-03-17'), payDate: d('2031-03-21'), frequency: 'BIWEEKLY' },
@@ -86,6 +104,25 @@ describe('a one-off bonus paid off cycle', () => {
       'Tomasz Achebe is an independent contractor on a 1099 line, paid as a supplier on their own invoice and never through payroll. Add the amount to their next invoice instead.'
     )
     expect(await prisma.orderPosting.count({ where: { sellContractId: indSell } })).toBe(0)
+  })
+
+  it('a bonus on a corp-to-corp line is refused in a sentence, and nothing is paid or stubbed', async () => {
+    const r = await post(bonus({ sellContractId: c2cSell, personId: c2cPerson }))
+    expect(r.status).toBe(422)
+    expect(r.body.error.code).toBe('NOT_PAYROLL')
+    expect(r.body.error.message).toBe(
+      'A bonus is paid through payroll to an employee only. Renata Okafor is paid through their own company’s invoice — see Invoice receipts.'
+    )
+    expect(await prisma.orderPosting.count({ where: { sellContractId: c2cSell } })).toBe(0)
+    expect(await prisma.payStub.count({ where: { personId: c2cPerson } })).toBe(0)
+  })
+
+  it('a bonus for a worker who has become a 1099 contractor is refused on a pay day after the change, whatever period it names', async () => {
+    const r = await post(bonus({ sellContractId: movedSell, personId: movedPerson, periodStart: '2031-01-05' }))
+    expect(r.status).toBe(422)
+    expect(r.body.error.message).toMatch(/^Dmitri Vance is an independent contractor on a 1099 line/)
+    expect(await prisma.orderPosting.count({ where: { sellContractId: movedSell } })).toBe(0)
+    expect(await prisma.payStub.count({ where: { personId: movedPerson } })).toBe(0)
   })
 
   it('a bonus named for a person who is not the one on the assignment is refused, and nothing is paid or stubbed in that person’s name', async () => {

@@ -51,6 +51,16 @@ Back pay is put forward for approval. It is never paid silently.
 
 It posts to the period worked, not the pay day.
 
+## Pay a one-off bonus
+
+1. Open **Payroll**. On the person's row, beside the status, press the **+** icon, **Pay [name] a bonus**.
+2. Give the amount, the day under **Paid on**, and the reason in a sentence.
+3. Press **Record bonus**.
+
+- A bonus is for your own employee, paid by payroll. A 1099 or corp-to-corp line is refused. Add the amount to their invoice.
+- The bonus is recorded once. The same bonus sent twice says it is already recorded.
+- Recording it writes one pay stub. The period's pay file lists it under paid already.
+
 ## 5. Read the pay stubs
 
 1. Open **Accounting › Payroll** and go to **Pay stubs**.

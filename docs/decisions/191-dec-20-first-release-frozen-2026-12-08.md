@@ -128,3 +128,62 @@ Open, for the lead to rule:
   with month end. That gives a period of one to three days, whose pay day
   can move to before the period starts.
 - The one-time bill is not built, so "never billed twice" is not proven.
+
+## Review of the one-time bill and the bonus (money review, 2026-12-09)
+
+The one-time bill is built now (T6 part 1). An adversarial review read
+the commits after c9395eeda. Nine defects were confirmed with a failing
+test and fixed. Five protecting tests that were red pass again, and no
+assertion in a protecting test was changed.
+
+- **A bill holding a one-time charge could never be sent.** The three-way
+  check knew hours, expenses and milestones only. A charge line failed
+  "no approved timesheet behind it" and "0h × $0.00", and nobody may
+  waive either. The check now reads a charge line against the charge on
+  its sales order.
+- **Nothing held the line to the sales order's amount.** The check now
+  refuses a charge line at any other amount, naming both amounts, and
+  nobody may waive it. The same charge on two lines fails as billed twice.
+- **A bill of a charge alone took its order from other work.** It could
+  be drawn on another sales order of the same engagement, and count
+  against that order's ceiling. A charge now rides only on a bill drawn
+  on its own order; one on another order waits and is said.
+- **A charge on a cancelled or closed order was still billed.** Only a
+  charge on an open order is billed now.
+- **A charge could be billed before its day.** A bill raised today for
+  dates that run past today carried a charge dated later in them. A
+  charge dated after today now waits.
+- **A charge dated on a day that does not exist** (Feb 31) was moved to
+  March. It is refused under the day now.
+- **Two protecting tests were red**: the guard that lets a bill hold only
+  expenses, or only milestones, had been rewritten. The guard's line is
+  back as it was; a charge that is due is asked inside it.
+- **The demo rebuild did not know the new table.** `OrderCharge` is in
+  its delete order and its loose column is declared. Two protecting tests
+  pass again.
+- **The bonus was a column on the payroll table with no export value.**
+  It is an act beside the row's status now, so the table export carries
+  data only. One protecting test passes again.
+
+The bonus rule held under attack: a 1099 line, a corp-to-corp line and a
+worker who became a 1099 contractor are each refused, with nothing paid
+or stubbed. Two tests were added as proof.
+
+Open, for the lead to rule:
+
+- **Who may put a charge on an order the buyer raised.** A supplier adds
+  a charge to a sales order from its own side alone. Where the buyer is
+  on Etyme and raised the order, the buyer took no part. Until ruled, the
+  supplier may send the bill, and the paying firm's own check holds the
+  charge in a sentence: nothing is paid on the supplier's word. There is
+  no screen yet for the buyer to agree a charge, and none to remove one.
+- A credit note line for a voided charge names no charge, because
+  `CreditNoteLine` has no column for it. The schema change is queued, not
+  made.
+- The bill letter draws a charge line as an hours line with 0 hours.
+- The order door accepts ONE_TIME on any order typed straight at it; the
+  contract screen refuses it on a purchase order.
+- Not in the tree, still owed as the matrix says: the seed still writes
+  bills with no lines, approved weeks with no client approval time and
+  bills paid beyond their total; Timesheets does not yet read acceptance
+  through the one reader Payables uses.

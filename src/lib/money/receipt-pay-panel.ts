@@ -71,7 +71,7 @@ export type ReceiptPayPanel =
     }
 
 export interface ReceiptPanelLine {
-  kind: 'HOURS' | 'EXPENSE' | 'MILESTONE'
+  kind: 'HOURS' | 'EXPENSE' | 'MILESTONE' | 'CHARGE'
   personName: string
   periodStart: string | null
   periodEnd: string | null

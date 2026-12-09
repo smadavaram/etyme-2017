@@ -52,6 +52,13 @@ The bill keeps its number and total and reads **Void**. One credit note for the 
 | Disputed by the payer | Void |
 | Part paid, Paid | Neither. Refunds are not live yet. |
 
+## One-time charges on a bill
+
+- A one-time charge rides on the next bill drawn on its own sales order.
+- A charge on another sales order waits. The bill says so: "Raise a bill for its day alone."
+- The check holds the line to the amount on the sales order.
+- A withdrawn draft, or a voided bill, releases its charge. The next bill carries it once.
+
 ## Over the order
 
 A bill over its order's amount is not drafted. A second approver for it: **Not live yet.**

@@ -9,7 +9,7 @@ Etyme checks three things against each other before it pays:
 | Leg | What it is |
 |---|---|
 | Order | The purchase order or work order: the rate, the ceiling, the dates |
-| Receipt | The signed timesheet (or the accepted expense or milestone) |
+| Receipt | The signed timesheet (or the accepted expense or milestone, or a one-time charge on the order) |
 | Supplier's invoice | The invoice receipt you record, or the invoice the supplier sent |
 
 There is no "approved for payment" status. Passing the check is the approval.
@@ -66,6 +66,8 @@ Rules:
 ### Checks nobody can waive
 
 Duplicates, no approved timesheet, wrong rate, bad line math, wrong header total. Fix the record.
+
+A one-time charge your supplier added to an order is held until your firm agrees it. Agreeing a charge on screen: **Not live yet.**
 
 ## Put an invoice on hold
 

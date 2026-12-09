@@ -43,7 +43,8 @@ export function chargeFrom(said: ChargeSaid, currency: string): ChargeVerdict {
 
   const raw = typeof said.chargeOn === 'string' ? said.chargeOn.trim() : ''
   const day = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(`${raw}T00:00:00Z`) : null
-  if (!day || Number.isNaN(day.getTime())) return { ok: false, field: 'chargeOn', says: 'Give the day the charge falls on.' }
+  // A day that is not on the calendar (Feb 31) is refused, never moved to the day it overflows to.
+  if (!day || Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== raw) return { ok: false, field: 'chargeOn', says: 'Give the day the charge falls on.' }
 
   return { ok: true, amountCents: cents, chargeOn: day, description }
 }
@@ -51,10 +52,40 @@ export function chargeFrom(said: ChargeSaid, currency: string): ChargeVerdict {
 /**
  * The charges a bill may carry: not billed yet, and falling on or before
  * the last day the bill covers. A charge dated later waits for a later bill.
+ * And never before its day: where the bill is raised (`today`) before the
+ * last day it covers, a charge dated after today waits too.
  */
-export function chargesDue<T extends { billedAt: Date | null; chargeOn: Date }>(charges: readonly T[], lastDay: Date): T[] {
-  const end = Date.UTC(lastDay.getUTCFullYear(), lastDay.getUTCMonth(), lastDay.getUTCDate(), 23, 59, 59, 999)
+export function chargesDue<T extends { billedAt: Date | null; chargeOn: Date }>(charges: readonly T[], lastDay: Date, today?: Date): T[] {
+  const endOf = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 23, 59, 59, 999)
+  const end = today ? Math.min(endOf(lastDay), endOf(today)) : endOf(lastDay)
   return charges.filter((c) => c.billedAt === null && c.chargeOn.getTime() <= end)
+}
+
+/**
+ * Which charges ride on a bill, and the sales order the bill is drawn on
+ * (money review, 2026-12-09). A charge is a line of its own order: it
+ * rides only on a bill drawn on that order, so its amount counts against
+ * that order's ceiling and no other's. A bill of charges alone is drawn on
+ * the charges' own order, never on one borrowed from other work; a charge
+ * on any other order waits for a bill of its own.
+ */
+export function chargesOnBill<T extends { order: { id: string } }>(
+  charges: readonly T[],
+  /** The order the bill's hours, expenses or milestones are drawn on, if any. */
+  orderOfWork: string | null,
+  /** True where the bill carries anything besides one-time charges. */
+  hasOtherLines: boolean
+): { orderId: string | null; ride: T[]; wait: T[] } {
+  const orderId = hasOtherLines ? orderOfWork : (charges[0]?.order.id ?? orderOfWork)
+  return { orderId, ride: charges.filter((c) => c.order.id === orderId), wait: charges.filter((c) => c.order.id !== orderId) }
+}
+
+/** The sentence for charges left off a bill drawn on another order, or null where none waits. */
+export function chargesWaitSays(wait: readonly { order: { number: string; sellerNumber?: string | null } }[]): string | null {
+  if (wait.length === 0) return null
+  const orders = [...new Set(wait.map((c) => c.order.sellerNumber ?? c.order.number))].join(', ')
+  const one = wait.length === 1
+  return `${wait.length} one-time charge${one ? '' : 's'} on ${orders} ${one ? 'is' : 'are'} not on this bill, because a charge bills only on its own sales order. Raise a bill for ${one ? 'its' : 'their'} day alone.`
 }
 
 /** The words on the bill's line. */

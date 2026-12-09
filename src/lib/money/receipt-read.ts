@@ -24,7 +24,7 @@ import { amount, rate as rateWords } from '@/lib/money-display'
 
 export interface ReceiptLine {
   lineId: string
-  kind: 'HOURS' | 'EXPENSE' | 'MILESTONE'
+  kind: 'HOURS' | 'EXPENSE' | 'MILESTONE' | 'CHARGE'
   personName: string
   jobTitle: string | null
   periodStart: string | null
@@ -98,6 +98,7 @@ function lineSays(l: ReceiptLine, failed: ReceiptCheck[], currency: string): { m
     }
   }
   if (own.length > 0) return { matches: false, says: own[0].reason }
+  if (l.kind === 'CHARGE') return { matches: true, says: `One-time charge, as on its sales order: ${amount(l.amountCents, currency)}` }
   return { matches: true, says: `${l.kind === 'EXPENSE' ? 'Accepted expense' : 'Accepted milestone'}: ${amount(l.amountCents, currency)}` }
 }
 
@@ -111,7 +112,7 @@ export function readReceipt(input: {
   const waived = input.checks.filter((c) => c.outcome === 'OVERRIDDEN')
   const lines = input.lines.map((l) => ({ ...l, ...lineSays(l, failed, input.currency) }))
   const hours = lines.filter((l) => l.kind === 'HOURS')
-  const people = [...new Set(lines.filter((l) => l.kind !== 'MILESTONE').map((l) => l.personName))]
+  const people = [...new Set(lines.filter((l) => l.kind !== 'MILESTONE' && l.kind !== 'CHARGE').map((l) => l.personName))]
   const jobs = [...new Set(lines.map((l) => l.jobTitle).filter((j): j is string => !!j))]
   const hoursBilled = Math.round(hours.reduce((n, l) => n + l.hoursBilled, 0) * 100) / 100
   const hoursSigned = hours.some((l) => l.hoursSigned == null)

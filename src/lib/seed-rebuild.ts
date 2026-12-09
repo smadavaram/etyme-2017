@@ -201,7 +201,8 @@ export const DELETE_ORDER = [
   'PacketItem', 'WebhookDelivery', 'CompanyDomain', 'SubdomainAlias', 'CustomDomain', 'Check', 'TextMessage',
   'CreditNoteLine', 'CreditNote', 'PaymentRunItem', 'ClassificationCall', 'ExemptAssertion', 'MarketingLead',
   'ReconciliationRun', 'SourcedContact', 'DataRequest', 'LegalHold', 'BreachCompany', 'CensusFile',
-  'CensusRead', 'OrderMilestone', 'Role', 'ConsultantProfile', 'VisaPetition', 'ApprovalRule', 'Submission',
+  // A one-time charge (2026-12-09) goes beside the milestone: both sit on an order, after the bill lines that name them.
+  'CensusRead', 'OrderCharge', 'OrderMilestone', 'Role', 'ConsultantProfile', 'VisaPetition', 'ApprovalRule', 'Submission',
   // A firm's acceptance of an expense (2026-10-19) goes before the expense,
   // the firm and the person who decided.
   'ExpenseAcceptance',
@@ -580,6 +581,7 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'Interview.requestedById': { as: 'RECORD' },
   'Interview.noShowBy': { as: 'RECORD' },
   'Interview.decidedById': { as: 'RECORD' },
+  'OrderCharge.createdById': { as: 'RECORD' },
   'OrderMilestone.acceptedById': { as: 'RECORD' },
   'OrderMilestone.deliveredById': { as: 'RECORD' },
   'IdentityMatch.decidedById': { as: 'RECORD' },

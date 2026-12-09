@@ -212,7 +212,7 @@ function judgeLine(l: LineFact, rules: InvoiceRuleSet, currency: string | undefi
   if (l.kind !== 'HOURS') {
     // An expense or a milestone is witnessed by its own approval, which
     // the check's RECEIPT already read. No hours, no rate to weigh.
-    return { ...base, hoursOffPct: null, outcome: 'CLEAN', on: 'NONE', ruleCited: `${l.personName}: an approved ${l.kind === 'EXPENSE' ? 'expense' : 'milestone'} for ${amount(l.amountCents, currency)}.` }
+    return { ...base, hoursOffPct: null, outcome: 'CLEAN', on: 'NONE', ruleCited: l.kind === 'CHARGE' ? `A one-time charge of ${amount(l.amountCents, currency)}, as on its sales order.` : `${l.personName}: an approved ${l.kind === 'EXPENSE' ? 'expense' : 'milestone'} for ${amount(l.amountCents, currency)}.` }
   }
 
   if (l.hoursSigned == null) {
