@@ -12,7 +12,7 @@ metadata: { author: etyme, layer: "flow", decision: "173, 107, 131" }
 | 2 | Cut branch from the build branch at that commit |
 | 3 | One full release check alone: type check, unit, integration, build (`release-link.sh`) |
 | 4 | All saved walks (`npm run verify`) against the cut locally |
-| 5 | Preview deploy for Pax and the tester |
+| 5 | Preview: after every push, read the branch preview's `/api/health` commit and report its URL; a preview behind the pushed commit, or with no database, is reported plainly (194) |
 | 6 | Post the cut line: packages, release check counts, walk verdicts |
 
 A red check stops the cut: route each red to its owner; nothing is swapped in.
