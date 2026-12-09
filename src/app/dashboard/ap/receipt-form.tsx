@@ -85,7 +85,6 @@ export function ReceiptForm({ books, onSaved, onClose }: {
   const lineParam = line?.sellContractId
     ? `sellContractId=${encodeURIComponent(line.sellContractId)}`
     : line?.buyContractId ? `buyContractId=${encodeURIComponent(line.buyContractId)}` : null
-  const asCustomer = Boolean(supplier?.lines.some((l: any) => l.sellContractId))
   const currency: string = line?.currency ?? 'USD'
 
   useEffect(() => {
@@ -237,9 +236,9 @@ export function ReceiptForm({ books, onSaved, onClose }: {
             </button>
           )}
         </Field>
-        <Field label={asCustomer ? 'Contractor' : 'Buy line'} help={line?.netDays != null ? `Agreed terms: net ${line.netDays} days.` : undefined}>
+        <Field label="Contractor" help={line?.netDays != null ? `Agreed terms: net ${line.netDays} days.` : undefined}>
           <Select value={buyId} onChange={(e) => setBuyId(e.target.value)} disabled={!supplier}>
-            <option value="">{asCustomer ? 'Choose who the invoice is for' : 'Choose the buy line'}</option>
+            <option value="">Choose who the invoice is for</option>
             {supplier?.lines.map((l: any) => (
               <option key={l.key} value={l.key}>
                 {l.people.join(', ') || 'Nobody named'}

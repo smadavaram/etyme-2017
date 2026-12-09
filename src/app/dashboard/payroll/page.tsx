@@ -13,6 +13,7 @@ import { ListSurface, type Column } from '@/components/list-surface'
 import { FilterChips, LoadingState, PageHead, RefusedState, Stat } from '@/components/ui'
 import { plainDate } from '@/lib/plain-date'
 import { payFileHref } from '@/lib/money/payroll-rows'
+import { payItemsFrom } from '@/lib/money/payroll-page-read'
 import { hasPermission } from '@/lib/permissions'
 import { EXEMPTION_CHOICES, exemptBody, exemptSavedSays, type ExemptChoice } from '@/lib/money/exempt-form'
 import { formatMonth } from '@/lib/format-date'
@@ -399,7 +400,7 @@ export default function PayrollPage() {
 
       const body = await res.json()
       setRefusedSaid(null)
-      setPayItems(body.data?.payItems ?? [])
+      setPayItems(payItemsFrom<PayItem>(body))
       setSpreadLabel(body.data?.spreadLabel ?? null)
       setPaidElsewhere(body.data?.paidElsewhere ?? [])
       setSummary(body.data?.summary ?? null)

@@ -1,5 +1,6 @@
 'use client'
 
+import { stillToPay } from '@/lib/money/paid-beyond-total'
 import { OwnerGateLine } from '@/components/owner-gate-line'
 import { useCallback, useEffect, useState } from 'react'
 import { readJson } from '@/lib/read-response'
@@ -323,6 +324,9 @@ function ReceiptPanel({ receipt: r, books, onClose, onMoved }: {
           <ul className="mt-2 space-y-1">
             {r.payments.map((p, i) => <li key={i} className="text-[13px] text-etyme-ink">{p}</li>)}
           </ul>
+          {stillToPay(r.totalMinor, r.paidMinor, r.currency).says && (
+            <p role="alert" className="mt-2 text-[12px] text-etyme-danger">{stillToPay(r.totalMinor, r.paidMinor, r.currency).says}</p>
+          )}
         </div>
       )}
 

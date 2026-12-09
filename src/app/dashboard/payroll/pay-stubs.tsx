@@ -8,8 +8,7 @@ import { Chip, IconAction } from '@/components/ui'
 /** Said by the payroll page when a run releases the pay: the act that issues the stubs (docs/decisions/191). */
 export const PAY_RELEASED = 'etyme:pay-released'
 
-interface StubRow { id: string; personId: string; name: string; buyContractId: string; currency: string; hours: number; grossCents: number; issuedAt: string; bonus?: { label: string; reason: string } | null }
-interface StubsView { period: { start: string; end: string; payOn: string } | null; periods: string[]; stubs: StubRow[]; totals: Record<string, number> }
+import { stubsFrom, type StubRowView as StubRow, type StubsView } from '@/lib/money/payroll-page-read'
 
 /**
  * Pay stubs as issued for one written period, read from GET
@@ -27,7 +26,7 @@ export default function PayStubs() {
   const load = useCallback((period?: string) => {
     fetch(`/api/payroll/stubs${period ? `?period=${period}` : ''}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((b) => { if (b?.data) setView(b.data) })
+      .then((b) => { const read = stubsFrom(b); if (read) setView(read) })
       .catch(() => {})
   }, [])
   useEffect(() => { load() }, [load])

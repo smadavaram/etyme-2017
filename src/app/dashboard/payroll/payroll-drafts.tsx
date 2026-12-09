@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-interface DraftRowView { person: string; hours: number; overtimeHours: number; grossPay: string; currency: string; held: string[] }
-interface DraftView { id: string; period: string; people: number; totalGross: string; rows: DraftRowView[] }
+import { draftsFrom, type DraftView } from '@/lib/money/payroll-page-read'
 
 /**
  * What the payroll agent has prepared for periods that have ended: the
@@ -19,13 +18,19 @@ export default function PayrollDrafts() {
     fetch('/api/payroll/drafts')
       .then((r) => (r.ok ? r.json() : null))
       .then((b) => {
-        if (!b?.data) return
-        setLabel(b.data.label)
-        setDrafts(b.data.drafts)
+        const read = draftsFrom(b)
+        if (!read) return
+        setLabel(read.label)
+        setDrafts(read.drafts)
       })
       .catch(() => {})
   }, [])
 
+  return <DraftsList label={label} drafts={drafts} />
+}
+
+/** The drafts as drawn: nothing at all where there are none. */
+export function DraftsList({ label, drafts }: { label: string; drafts: DraftView[] }) {
   if (drafts.length === 0) return null
   return (
     <section aria-label="Payroll drafts" className="mb-4 rounded border border-etyme-rule bg-etyme-surface p-3">

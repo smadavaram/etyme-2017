@@ -3,6 +3,7 @@
 import { OwnerGateLine } from '@/components/owner-gate-line'
 import { useEffect, useState } from 'react'
 import { compact as fmtMinor, amount as fmtMinorExact, fromUnits } from '@/lib/money-display'
+import { stillToPay } from '@/lib/money/paid-beyond-total'
 import { minorPerUnit } from '@/lib/money'
 import { plainDate } from '@/lib/plain-date'
 import { PAYMENT_METHODS, payMethodFor } from '@/lib/money/pay-method'
@@ -288,6 +289,9 @@ export function InvoiceMoney({
   // is offered to anybody to pay.
   const gateSaysPay = payPanel.kind === 'PAY'
 
+  // More paid than the total is said, never read as "Paid in full" (walk D4).
+  const left = stillToPay(invoice.totalMinor, paid, invoice.currency)
+
   return (
     <section className="space-y-6">
       {/* Who it is paid to, and against which order. */}
@@ -392,10 +396,11 @@ export function InvoiceMoney({
         </div>
         <div className="border-t border-etyme-rule pt-3 flex items-center justify-between">
           <p className="text-xs font-semibold text-etyme-muted">Still to pay</p>
-          <p className="text-sm font-semibold tabular-nums">
-            {outstanding > 0 ? fmtMinorExact(outstanding, invoice.currency) : 'Paid in full'}
+          <p className={`text-sm font-semibold tabular-nums ${left.overpaid ? 'text-etyme-danger' : ''}`}>
+            {left.figure}
           </p>
         </div>
+        {left.says && <p role="alert" className="text-[12px] text-etyme-danger">{left.says}</p>}
         <p className="text-[11px] text-etyme-muted">Due {plainDate(invoice.dueAt)}</p>
       </div>
 

@@ -19,6 +19,7 @@ import { payDesk, payDeskPermissions, waiveDesk } from '@/lib/money/pay-desk'
 import { booksFrom, booksHref, withBooks, BOOKS_PARAM } from '@/lib/money/books-view'
 import { offersSendAgain } from '@/lib/money/bill-resend'
 import { offersSend, offersSubmit, sentInPlace } from '@/lib/money/bill-sent-view'
+import { sendWaitsSays } from '@/lib/money/send-waits'
 import { billStateWord } from '@/lib/money/bill-state'
 import { VoidBill } from '../void-bill'
 import { hasPermission } from '@/lib/permissions'
@@ -415,6 +416,14 @@ export default function InvoiceDetail() {
         return rank(a) - rank(b)
       })
     : []
+  // Why Send is not on the page, in words, where it is not (walk D3).
+  const sendWaits = session.loading ? null : sendWaitsSays({
+    status: inv.status,
+    direction: inv.direction,
+    lineCount: data.lines.length,
+    matched: m ? Boolean(m.matched) : null,
+    mayOffer: offersSubmit({ status: inv.status, direction: inv.direction, readingInASeat, permissions: session.permissions }),
+  })
 
   return (
     <div className="max-w-3xl">
@@ -466,6 +475,10 @@ export default function InvoiceDetail() {
         </div>
       )}
 
+      {sendWaits && (
+        <p role="status" data-send-waits className="mb-4 text-sm text-etyme-attention">{sendWaits}</p>
+      )}
+
       {/* A draft is the firm's working paper: nothing has gone to the
           customer. Whoever sends bills may send it or withdraw it here —
           the Owner Ask Etyme acts for included (release walk,
@@ -478,9 +491,6 @@ export default function InvoiceDetail() {
             <p className="text-sm text-etyme-ink mt-1">
               Nothing has been sent to {inv.client?.name ?? 'the customer'}. Send it, or withdraw it so its weeks can be billed again.
             </p>
-            {m && !m.matched && (
-              <p className="text-xs text-etyme-attention mt-1">It does not match yet, so it cannot be sent. See the checks below.</p>
-            )}
             {inv.beforeSend && <p className="text-xs text-etyme-muted mt-1">{inv.beforeSend}</p>}
           </div>
           <div className="flex gap-2 shrink-0">

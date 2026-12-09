@@ -1,5 +1,6 @@
 'use client'
 
+import { stillToPay } from '@/lib/money/paid-beyond-total'
 import { OwnerGateLine } from '@/components/owner-gate-line'
 import { readJson } from '@/lib/read-response'
 
@@ -330,7 +331,9 @@ function SupplierInvoices({ owed, note, link }: { owed: any; note: string; link:
       label: 'Outstanding',
       align: 'right' as const,
       render: (r) => (
-        <span className="tabular-nums">{amount(r.outstandingMinor, r.currency)}</span>
+        r.outstandingMinor < 0
+          ? <span className="chip chip--danger" title={stillToPay(r.totalMinor, r.paidMinor, r.currency).says ?? undefined}>{stillToPay(r.totalMinor, r.paidMinor, r.currency).figure}</span>
+          : <span className="tabular-nums">{amount(r.outstandingMinor, r.currency)}</span>
       ),
       sortValue: (r) => r.outstandingMinor,
     },
