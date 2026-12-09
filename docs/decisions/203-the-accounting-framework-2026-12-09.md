@@ -58,3 +58,15 @@ What differs is who pays, chosen per company and per kind of payment (W-2 pay, s
    the ERP's paid or rejected answer marks the receipt paid and clears AP.
 In every model: the one gate (mayPayInvoiceReceipt) decides what may be paid; each posting
 reports posted or error back to the week; a line never paid twice; unconfirmed reads unconfirmed.
+
+## Amendment: vendor payments follow the same three models (Sharath asked, lead, 2026-12-09)
+
+The supplier's invoice clears GR/IR into AP the same way in every case. Who pays is chosen per company:
+1. Etyme's bank file: Dr 2100 AP / Cr 1210 Bank clearing; the bank statement clears 1210 to Cash.
+2. An outside payables service pays on the company's behalf: Dr 2100 / Cr AP-service clearing;
+   its settlement file clears to Cash. After Dec 20.
+3. The company's own ERP pays: Etyme sends the approved receipt, records no cash; the ERP's
+   paid or rejected answer clears AP.
+In every model: one gate (mayPayInvoiceReceipt), bank details confirmed by the payer, a
+remittance advice to the supplier on the paid day, partial payment leaves the rest open,
+a payment hold carries its reason, a line is never paid twice.
