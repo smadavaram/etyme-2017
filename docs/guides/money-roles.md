@@ -39,7 +39,8 @@ These are the default roles Etyme gives a supplier. A client's paying role is th
 
 At a company formed under the proof rule, these acts wait until an Owner is verified:
 
-Paying a firm, paying your people, changing bank details, signing an agreement, changing the company type, changing sign-in, giving access by team or company, passing ownership, switching a plugin, and approving an affiliate payout.
+- Money acts: paying a firm, paying your people, changing bank details, approving an affiliate payout.
+- Company acts: signing an agreement, changing the company type or sign-in, giving access by team or company, passing ownership, switching a plugin.
 
 To verify an Owner, open **Setup › Prove ownership**. Prove the domain by one DNS record, or by your own directory. Then complete the identity check.
 

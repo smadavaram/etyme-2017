@@ -66,7 +66,7 @@ A confirmation file needs these columns (any one name in each row):
 | Your reference | `payer_reference`, `bank_reference`, `payment_reference`, `system_reference` |
 | Currency (optional) | `currency` |
 
-Each supplier paid is told, in the app and by email where email can leave. The person told is whoever sends the supplier's bills, else whoever records its payments.
+Each supplier paid is told, in the app and by email where email can leave. At the supplier, the person told is whoever sends its bills, else whoever records its payments.
 
 ## What stops you
 

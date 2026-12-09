@@ -1,6 +1,6 @@
 # How money moves: job to timesheet to bill to invoice receipt to payment
 
-For Owners, Finance, AP clerks and account managers at clients and suppliers: how one week of work becomes a bill, an invoice receipt and a payment.
+For Owners, Finance, AP clerks and account managers. How one week of work becomes a bill, then a payment.
 
 ## The four steps
 
@@ -19,7 +19,7 @@ award     first day      manager approves client receives it,
 | Invoice receipt | Typed in by the payer, from the bill it received | Its own record |
 | Payroll | The employer, for its own W-2 employee | The employee (no order, no bill) |
 
-A supplier's bill is its client's invoice receipt.
+What a supplier sends as a bill, its client records as an invoice receipt.
 
 ## Who issues what at each rung
 

@@ -72,7 +72,7 @@ Workers: a stub shows hours and gross pay only. Tax and net pay come from the pa
 
 It shows her last day and the pay day of its period.
 
-The state deadline is **Not live yet**. No state rule is confirmed with a source, so the screen says: "The final pay deadline for [state] is not confirmed with a source yet, so Etyme gives no deadline. Check it with HR before the last day." With no state on the site, it says the state is not recorded.
+The state deadline is **Not live yet**. No state rule is confirmed with a source, so the screen gives no deadline. It asks you to check the date with HR before the last day. With no state on the site, it says the state is not recorded.
 
 ## What stops you
 

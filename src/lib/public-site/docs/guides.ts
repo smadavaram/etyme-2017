@@ -31,12 +31,16 @@ export interface Guide {
 
 /** Every published guide, in reading order. */
 export const GUIDES: Guide[] = [
+  { slug: 'money-chain-overview', group: 'Job', label: 'How money moves' },
   { slug: 'purchase-orders-and-sales-orders', group: 'Job', label: 'Orders on a contract' },
   { slug: 'timesheets-file-and-approve', group: 'Timesheets', label: 'File and approve a timesheet' },
   { slug: 'bills-and-credit-notes', group: 'Bills and invoice receipts', label: 'Bills and credit notes' },
   { slug: 'invoice-receipts-three-way-check', group: 'Bills and invoice receipts', label: 'Invoice receipts and the check' },
   { slug: 'bank-details-and-checks', group: 'Bills and invoice receipts', label: 'Bank details' },
+  { slug: 'payment-runs-second-check', group: 'Bills and invoice receipts', label: 'Payment runs' },
+  { slug: 'money-roles', group: 'Bills and invoice receipts', label: 'Who can do what with money' },
   { slug: 'pay-schedules-and-periods', group: 'Payroll', label: 'Pay schedules and pay periods' },
+  { slug: 'payroll-file-and-pay-stubs', group: 'Payroll', label: 'Payroll file and pay stubs' },
   { slug: 'papers-to-start', group: 'Papers', label: 'Papers needed to start' },
   { slug: 'etyme-statement-and-fees', group: 'Your Etyme bill', label: 'Statement and fees' },
 ]
@@ -46,16 +50,7 @@ export const GUIDES: Guide[] = [
  * every public page is held to, and its words are not this domain's to
  * change. It is published the day the words are fixed, and a test says so.
  */
-export const HELD_GUIDES: Record<string, string> = {
-  'money-chain-overview':
-    'Two lines fail the public-page guards: "A supplier\'s bill is its client\'s invoice receipt." names what a supplier sends as a supplier bill, and the line under the title runs to 26 words.',
-  'payment-runs-second-check':
-    'One line fails the public-page guard on what a supplier sends: "whoever sends the supplier\'s bills".',
-  'money-roles':
-    'One list line runs to 34 words, past the 25-word limit: "Paying a firm, paying your people, changing bank details, ...".',
-  'payroll-file-and-pay-stubs':
-    'One line runs to 30 words, past the 25-word limit: the quoted final-pay-deadline sentence.',
-}
+export const HELD_GUIDES: Record<string, string> = {}
 
 /** The guides index at /docs/guides: one heading and the guides, grouped. */
 export const GUIDES_HOME = {
@@ -176,8 +171,8 @@ export function wordsOfGuide(slug: string): string[] {
   const d = guideDoc(slug)
   if (!d) return []
   const body = d.blocks.flatMap((b) => {
-    if (b.kind === 'ul' || b.kind === 'ol') return b.items
-    if (b.kind === 'table') return [b.head.join('. '), ...b.rows.map((r) => r.join('. '))]
+    if ('items' in b) return b.items
+    if ('head' in b) return [b.head.join('. '), ...b.rows.map((r) => r.join('. '))]
     return [b.text]
   })
   return [d.title, d.lede, ...body].map(plain)
