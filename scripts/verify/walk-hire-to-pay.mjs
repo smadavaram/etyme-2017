@@ -134,7 +134,7 @@ await step('04-award', 'Hiring manager (client)', async () => {
   return { ok, detail: ok ? '' : ((await dialog.textContent().catch(() => '')) ?? '').slice(0, 200) }
 })
 
-await step('05-contract-so-po', 'Owner, then contract manager (supplier)', async () => {
+await step('05-contract-so-po', 'Owner, HR, then contract manager (supplier)', async () => {
   // The SO came with the award (bill rate, monthly bill plan, net 30 read on the drawer). The buy side of a
   // W2 line is her pay, stated on the terms page by the firm that pays her (a W2 line has no PO).
   if (!(await as('OWNER'))) return { detail: 'sign-in failed' }
@@ -176,16 +176,8 @@ await step('05-contract-so-po', 'Owner, then contract manager (supplier)', async
     await see(/Sales order/i, 30000)
     await see(/cannot start:/, 20000)
     await shot('05d-hr-start-gate')
-    // Found 2026-12-10: HR's drawer draws no start-gate form (the panel draws forms only beside an Activate
-    // button HR does not hold), and the contract manager's Save is refused. The Owner holds both, so the
-    // Owner records them on the same screen; the HR gap is reported as a defect, not hidden.
-    ctx.hrGap = !(await p.getByText('Record verified experience', { exact: true }).count()) && !(await p.getByText('HR decides on the background check', { exact: true }).count())
-    if (ctx.hrGap) {
-      if (!(await as('OWNER'))) return { detail: 'Owner sign-in failed' }
-      await go(`/dashboard/contracts?open=${ctx.contractId}`)
-      await see(/cannot start:/, 20000)
-      await shot('05d-owner-start-gate')
-    }
+    // HR records the start facts on its own drawer (the panel draws them without an Activate button).
+    // A missing form is a defect of this step; no other seat stands in for HR.
   for (const [title, fill] of [
     ['Record verified experience', async (f) => { await f.getByLabel('Years verified').fill(MIN_YEARS) }],
     ['HR decides on the background check', async (f) => { await f.getByLabel('HR decision on the result').selectOption({ label: 'Go ahead' }) }],
@@ -202,7 +194,7 @@ await step('05-contract-so-po', 'Owner, then contract manager (supplier)', async
   }
   if (!ctx.startGate.length) {
     const drawer = p.getByText(/^Key details$/i).first().locator('xpath=ancestor::div[contains(@class,"fixed")][1]')
-    return { detail: `no start-gate form for HR or the Owner: ${((await drawer.innerText().catch(() => '')).match(/CONTRACT LIFECYCLE([\s\S]{0,500})/i) ?? [])[1]?.replace(/\n+/g, ' ') ?? '(no lifecycle section)'}` }
+    return { detail: `no start-gate form on HR's drawer: ${((await drawer.innerText().catch(() => '')).match(/CONTRACT LIFECYCLE([\s\S]{0,500})/i) ?? [])[1]?.replace(/\n+/g, ' ') ?? '(no lifecycle section)'}` }
   }
   if (!(await as('CONTRACT_MANAGER'))) return { detail: 'contract manager sign-in failed' }
   await go(`/dashboard/contracts?open=${ctx.contractId}`)
@@ -215,7 +207,7 @@ await step('05-contract-so-po', 'Owner, then contract manager (supplier)', async
   }
   const ok = await see(/Contract activated/i)
   const refused = ok ? '' : ((await p.getByText(/cannot start/i).first().textContent().catch(() => '')) || 'no Contract activated sentence')
-  return { ok, detail: ok ? `SO $${BILL}/h monthly net 30; pay $${PAY}/h W2; start gate (${ctx.hrGap ? 'Owner; HR has no form' : 'HR'}): ${ctx.startGate.join(' / ') || 'nothing asked'}` : `${refused} [start gate: ${ctx.startGate.join(' / ')}]` }
+  return { ok, detail: ok ? `SO $${BILL}/h monthly net 30; pay $${PAY}/h W2; start gate (HR): ${ctx.startGate.join(' / ') || 'nothing asked'}` : `${refused} [start gate: ${ctx.startGate.join(' / ')}]` }
 })
 
 await step('06-worker-files-week', 'Worker', async () => {

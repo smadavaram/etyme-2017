@@ -123,7 +123,18 @@ export async function GET(
     // `code` beside `may`: the panel draws the sentence only for a seat
     // whose role does not start placements (FORBIDDEN). A placement in a
     // state a start does not move from says nothing on a screen.
-    return NextResponse.json({ data: { id, state: contract.state, may: false, code: refused.error.code, says: refused.error.message, who, terms: null, papers: null } })
+    // Decision 207: HR records the I-9 and does not start the placement. A
+    // seat the start-facts route accepts (the employing firm, consultants.write)
+    // is told which start-rule blocks it may answer, so the forms are drawn.
+    const recordsFacts = refused.error.code === 'FORBIDDEN'
+      && caller.company?.id === contract.companyId && hasPermission(caller.permissions, 'consultants.write')
+    const startFacts = recordsFacts
+      ? (await startPapers(contract)).blocking.map((b) => b.key).filter((k) => START_RULE_KEYS.has(k))
+      : undefined
+    if (recordsFacts) {
+      logAccess({ subjectId: contract.personId, ...accessActor(caller), action: 'COMPLIANCE_CHECK', reason: 'Read what a start waits on, to draw the forms HR records.' })
+    }
+    return NextResponse.json({ data: { id, state: contract.state, may: false, code: refused.error.code, says: refused.error.message, who, terms: null, papers: null, startFacts } })
   }
 
   const terms = await termsGate(contract.id)

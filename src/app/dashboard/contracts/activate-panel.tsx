@@ -99,7 +99,16 @@ export function ActivatePanel({ contractId, onDone }: { contractId: string; onDo
   if (done) return <FormMessage tone="ok">{done}</FormMessage>
   if (!view.button && !view.says) return null
   // Who starts this placement, said to a seat that does not, and no button.
-  if (!view.button) return <p className="card mt-3 text-[13px] leading-relaxed text-etyme-muted">{view.says}</p>
+  // A seat that records the I-9 (HR) is drawn the start-fact forms beside that sentence (decision 207).
+  if (!view.button) {
+    if (!view.forms || view.forms.length === 0) return <p className="card mt-3 text-[13px] leading-relaxed text-etyme-muted">{view.says}</p>
+    return (
+      <div className="card mt-3 space-y-3">
+        <p className="text-[13px] leading-relaxed text-etyme-muted">{view.says}</p>
+        <StartFactsPanel contractId={contractId} forms={view.forms} onSaved={() => setRound((r) => r + 1)} />
+      </div>
+    )
+  }
 
   return (
     <div className="card mt-3 space-y-3">

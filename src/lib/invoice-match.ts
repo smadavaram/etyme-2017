@@ -14,7 +14,7 @@ import { payersOwn } from '@/lib/money/expense-acceptance'
 import { acceptancesOn } from '@/lib/money/expense-acceptance-read'
 import { payeeBankGate } from '@/lib/money/payee-bank'
 import { DRAWS_NOTHING } from '@/lib/money/bill-state'
-import { monthJudged } from '@/lib/money/service-period'
+import { monthJudged, signedOnLine } from '@/lib/money/service-period'
 
 /**
  * A line as this file needs to read it: the money on it, and the records
@@ -559,6 +559,10 @@ function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = 
       const r = receiptOf(l)
       return r.cut ? (recompute(l, billedPeriod, r.cut, carried.get(l.id) ?? null)?.hours ?? r.hours) : r.hours
     }
+    return hoursOnSpan(l, span)
+  }
+  // What was signed on some days of a line's week: the payer's cut priced on them, else the hours worked on them.
+  const hoursOnSpan = (l: (typeof invoice.invoiceLines)[number], span: Period): number => {
     const r = receiptOf(l)
     if (r.cut) return recompute(l, span, r.cut, carried.get(l.id) ?? null)?.hours ?? r.hours
     const from = span.start.toISOString().slice(0, 10), to = span.end.toISOString().slice(0, 10)
@@ -741,7 +745,10 @@ function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = 
       periodStart: l.timesheet ? l.timesheet.periodStart.toISOString().slice(0, 10) : null,
       periodEnd: l.timesheet ? l.timesheet.periodEnd.toISOString().slice(0, 10) : null,
       hoursBilled: Number(l.hours),
-      hoursSigned: ts && ts.status === 'APPROVED' ? ts.approvedHours : null,
+      // Decision 198: a line billing only some of the week's days reads what was signed on them.
+      hoursSigned: ts && ts.status === 'APPROVED' && l.timesheet
+        ? signedOnLine(l as { servicePeriodStart?: Date | null; servicePeriodEnd?: Date | null }, { periodStart: l.timesheet.periodStart, periodEnd: l.timesheet.periodEnd, approvedHours: ts.approvedHours }, (from, to) => hoursOnSpan(l, { start: from, end: to, label: '' }))
+        : null,
       rateCents: l.rateCents,
       contractRateCents: ts ? ts.contractRateCents : null,
       amountCents: l.amountCents,

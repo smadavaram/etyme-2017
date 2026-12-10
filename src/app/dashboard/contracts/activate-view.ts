@@ -36,6 +36,11 @@ export interface StartPreflight {
     /** Decision 207: the start-rule blocks, so the panel draws the field that answers each. */
     startRule?: string[]
   } | null
+  /**
+   * Decision 207, for a seat that may not start the placement but records
+   * the I-9 (HR): the start-rule blocks it may answer. Absent otherwise.
+   */
+  startFacts?: string[]
 }
 
 /** What the panel draws. Nothing at all where both `button` and `says` are null. */
@@ -65,7 +70,13 @@ export function viewBefore(pre: StartPreflight | null): PanelView {
   // activate with a reason" with nothing to press and nobody named). Any
   // other refusal, a placement already started among them, draws nothing:
   // its text is the route's, not a sentence for a screen.
-  if (!pre.may) return pre.code === 'FORBIDDEN' && pre.says ? { button: null, says: pre.says, box: null } : NOTHING
+  if (!pre.may) {
+    if (pre.code !== 'FORBIDDEN' || !pre.says) return NOTHING
+    // HR records the I-9 and does not start the placement: the forms that
+    // answer the start rule are drawn without the button (the hire-to-pay walk).
+    const forms = formsFor(pre.startFacts ?? [])
+    return forms.length > 0 ? { button: null, says: pre.says, box: null, forms } : { button: null, says: pre.says, box: null }
+  }
   // The terms first, as the press asks them first: a block, so no box.
   // No button: the route will refuse it, so the sentence and the next step
   // are drawn instead (a button is drawn only where its route will take it).

@@ -77,7 +77,7 @@ Nothing reads "On file" without the file or the provider's verdict. A background
 
 ## 6. Record what the start waits on
 
-On the line's Activate panel, HR (a seat that records the I-9) fills in:
+On the line's Activate panel, HR (a seat that records the I-9) fills in the forms below. HR sees them even without an Activate button: the panel names who starts the placement, and the forms sit under that sentence.
 
 | Form | Fields | What it opens |
 |---|---|---|

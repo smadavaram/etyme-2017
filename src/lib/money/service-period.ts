@@ -54,3 +54,24 @@ export function monthJudged(start: Date): { start: Date; end: Date; label: strin
   const y = start.getUTCFullYear(), m = start.getUTCMonth()
   return { start: new Date(Date.UTC(y, m, 1)), end: new Date(Date.UTC(y, m + 1, 0)), label: '' }
 }
+
+/**
+ * The hours signed on one bill line of a week (decision 198). A line that
+ * bills only some of the week's days reads the hours signed on those days,
+ * so a week split across a month end is signed once across its lines, never
+ * once per line (the hire-to-pay walk, step 12: "80 h signed, 40 h billed").
+ * A line with no service period, or one covering the whole week, reads the
+ * week's own signed hours. `onDays` is the caller's read of what was signed
+ * on a span: the payer's cut priced on it, else the hours worked on it.
+ */
+export function signedOnLine(
+  line: { servicePeriodStart?: Date | null; servicePeriodEnd?: Date | null },
+  week: { periodStart: Date; periodEnd: Date; approvedHours: number },
+  onDays: (from: Date, to: Date) => number,
+): number {
+  const from = line.servicePeriodStart, to = line.servicePeriodEnd
+  if (!from || !to) return week.approvedHours
+  const sod = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
+  if (sod(from) <= sod(week.periodStart) && sod(to) >= sod(week.periodEnd)) return week.approvedHours
+  return Math.round(onDays(from, to) * 100) / 100
+}

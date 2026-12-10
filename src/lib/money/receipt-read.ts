@@ -119,6 +119,8 @@ export function readReceipt(input: {
     ? null
     : Math.round(hours.reduce((n, l) => n + (l.hoursSigned ?? 0), 0) * 100) / 100
 
+  // A person-week split across a month end sits on two lines and is one week (decision 198).
+  const weeks = new Set(hours.map((l) => `${l.personName}|${l.periodStart ?? l.lineId}`)).size
   const matches = input.matched
   const off = lines.filter((l) => !l.matches)
   let verdict: string
@@ -136,9 +138,9 @@ export function readReceipt(input: {
 
   const summary = [
     plural(people.length, 'person', 'people'),
-    ...(hours.length > 0 ? [plural(hours.length, 'week', 'weeks')] : []),
+    ...(weeks > 0 ? [plural(weeks, 'week', 'weeks')] : []),
     matches ? (off.length === 0 && waived.length === 0 ? (lines.length === 1 ? 'matches' : 'all match') : 'matches with exceptions') : 'does not match',
   ]
 
-  return { people, jobs, weeks: hours.length, hoursBilled, hoursSigned, matches, row: summary.join(' · '), verdict, lines }
+  return { people, jobs, weeks, hoursBilled, hoursSigned, matches, row: summary.join(' · '), verdict, lines }
 }

@@ -145,3 +145,11 @@ If the bank is not checked, compare the shown details with the supplier's proof.
   an open item due. No "approved" step exists.
 - **GR/IR at month end** is a list by PO and person of what was received and not
   yet invoiced (`grirByOrderAndPerson`). It posts nothing.
+
+## A week across two months (record 198)
+
+- One week split across a month end sits on two lines. Each line reads the
+  hours signed on its own days: 8 h signed for the November day, 32 h for the
+  December days. The receipt reads **40 h signed, 40 h billed**, and **1 week**.
+- A line with no service period, or one covering the whole week, reads the
+  whole week as signed.
