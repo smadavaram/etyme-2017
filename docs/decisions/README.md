@@ -223,3 +223,4 @@ built, every release check, every walk and every deploy.
 | 206 | One door to send papers to an outside professional — 2026-12-09 | 49 | [206-one-door-to-send-papers-to-an-outside-professional-2026-12-09.md](206-one-door-to-send-papers-to-an-outside-professional-2026-12-09.md) |
 | 207 | A start waits on the whole I-9, education and work experience — 2026-12-10 | 49 | [207-start-waits-on-i9-education-and-experience-2026-12-10.md](207-start-waits-on-i9-education-and-experience-2026-12-10.md) |
 | 208 | Open items and clearing for AP and AR; dunning — 2026-12-10 | 46 | [208-open-items-and-clearing-ap-ar-dunning-2026-12-10.md](208-open-items-and-clearing-ap-ar-dunning-2026-12-10.md) |
+| 209 | Pax's answers to twelve build questions — 2026-12-10 | 46 | [209-pax-answers-twelve-build-questions-2026-12-10.md](209-pax-answers-twelve-build-questions-2026-12-10.md) |
