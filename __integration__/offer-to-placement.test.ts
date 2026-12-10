@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { as, req, json, prisma, freshWorld } from './harness'
+import { verifiedExperience } from './start-rule-fixture'
 import { day } from '@/lib/seed-days'
 import { buildProposal, EMPTY_FORM } from '@/lib/interview-proposal'
 
@@ -232,6 +233,7 @@ describe('a fresh consultant, from an offer to a first week of hours', () => {
         uploadedById: seat.id, verifiedById: seat.id, verifiedAt: day(-8), result: { outcome: 'CLEAR' },
       },
     })
+    await verifiedExperience(it_.worker, seat.id)
     as(PINNACLE)
     const started = await call(activate, 'POST', `/api/contracts/${it_.contract}/activate`, it_.contract, {
       action: 'activate', overrideReason: 'Background check ordered from Sterling, reference ST-44120; Northbend Athletic agreed a start ahead of it in writing.',

@@ -9,7 +9,7 @@ import { contractSide } from '@/lib/resolve-client-company'
 import { notify } from '@/lib/notify'
 import { termsGate } from '@/lib/award/terms-on-record'
 import { siteSay, startSays } from './words'
-import { startPapers, i9DoorAtStart } from './papers'
+import { startPapers, i9DoorAtStart, START_RULE_KEYS } from './papers'
 import { hasPermission } from '@/lib/permissions'
 import { gateRefusal, whoMay, seatedRoles, TRANSITIONS, VALID_ACTIONS, CHOOSE_AN_ACT, DOING, NEEDS, type Action, type GateRefusal } from './gate'
 import { whoHereMaySays } from '@/lib/money/who-raises-bills'
@@ -149,7 +149,12 @@ export async function GET(
       says: null,
       who,
       terms: terms.blocks ? { blocks: true, says: terms.says, fix: TERMS_PENDING_FIX } : null,
-      papers: { outcome: papers.outcome, says: papers.says, fix: papers.fix, door: i9?.door ?? null, whoRecords: i9?.whoRecords ?? null },
+      papers: {
+        outcome: papers.outcome, says: papers.says, fix: papers.fix, door: i9?.door ?? null, whoRecords: i9?.whoRecords ?? null,
+        // Decision 207: what the start rule holds, so the panel draws the
+        // field that answers each (I-9 dates, HR's decision, verified years).
+        startRule: papers.blocking.map((b) => b.key).filter((k) => START_RULE_KEYS.has(k)),
+      },
     },
   })
 }

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { verifiedExperience } from './start-rule-fixture'
 import { join } from 'node:path'
 import { as, req, json, prisma, freshWorld } from './harness'
 import { day } from '@/lib/seed-days'
@@ -284,6 +285,7 @@ describe('4 · nobody starts without paperwork', () => {
         uploadedById: seat.id, verifiedById: seat.id, verifiedAt: day(-1), result: { outcome: 'CLEAR' },
       },
     })
+    await verifiedExperience(it_.worker, seat.id)
     as(PINNACLE)
     const warned = await call(activate, 'POST', `/api/contracts/${it_.contract}/activate`, it_.contract, { action: 'activate' })
     expect(warned.status).toBe(422)

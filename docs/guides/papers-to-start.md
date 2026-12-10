@@ -73,6 +73,21 @@ Nothing reads "On file" without the file or the provider's verdict. A background
 2. If everything is on file, the screen says "[Name] is cleared to start. Everything required is on file."
 3. If something warns, all warnings are shown at once. Type one reason and press **Activate with this reason**.
 4. When it goes ahead, the screen says "[Name] has started — work may begin", or "[Name] is cleared to start on [day]".
+5. If the start waits on the I-9 sections, the background check or experience, a small form shows under the sentence. Fill it in and press **Save**. The start is read again.
+
+## 6. Record what the start waits on
+
+On the line's Activate panel, HR (a seat that records the I-9) fills in:
+
+| Form | Fields | What it opens |
+|---|---|---|
+| Record the I-9 sections | Section 1 completed on; Section 2 completed on (optional) | Section 1 opens the start. Section 2 is due 3 business days after the start date. |
+| HR decides on the background check | Go ahead, or Do not go ahead | Go ahead opens the background-check step. Do not go ahead stops the start. |
+| Record verified experience | Years verified; years she claims (optional) | Verified years at or above the minimum open the start. Claimed years open nothing. |
+
+The job request form sets **Background check** and **Minimum years of experience**. Empty years means the company minimum, 7 by default.
+
+Every night Etyme checks I-9 Section 2. The day before it is due, HR is reminded. The day after it is due, the person cannot work and a card goes on HR's Today.
 
 ## Share papers with an outside reader
 
@@ -116,8 +131,6 @@ A share link lets an outside reader, such as an immigration attorney, open named
 | Examine a paper | The firm's paperwork team; a client may examine a paper its supplier filed |
 | Petitions, posted notices, public access files | HR and compliance officers (`governance.read`) |
 
-## Not live yet
-
-- The I-9 sections, background check choice, HR decision and experience years are ruled and tested; the screen fields arrive with the next database change.
+## Closed on purpose
 
 - Papers sent by forwarded email. That door stays closed.

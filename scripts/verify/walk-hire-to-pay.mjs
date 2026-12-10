@@ -19,6 +19,7 @@ const w = await startWalk(`dec20/walk-hire-to-pay/run-${RUN}`)
 const p = w.p
 const TITLE = `Data engineer, walk ${RUN}`
 const BILL = '110', PAY_BAND_LOW = '90', PAY = '70'
+const MIN_YEARS = '10'
 // The week walked: the full week before this one (Sunday to Saturday), so it is over and may be filed.
 const sun = new Date(); sun.setUTCDate(sun.getUTCDate() - sun.getUTCDay() - 7)
 const START = sun.toISOString().slice(0, 10)
@@ -73,6 +74,10 @@ await step('01-job-request', 'Hiring manager (client)', async () => {
   if (ctx.sentOnForm) await box.check()
   await w.fill('What the work is, day to day', 'Builds and runs the nightly data pipelines for the finance team.')
   await w.fill('Why it is needed — a new project, a backfill, or extra hands', 'Backfill for the finance data team')
+  // Decision 207: the job asks more verified years than are on her record, and a background check side by side
+  // with the I-9, so the start gate holds the activation and its own forms are filled on the screen at step 05.
+  await w.fill('Minimum years of experience', MIN_YEARS)
+  await p.getByLabel('Background check').first().selectOption({ label: 'Side by side with the I-9' })
   await shot('01-job-request-form')
   if (!(await click('button', /^Raise job request$/))) return { detail: 'Raise job request could not be pressed' }
   const ok = await see(TITLE)
@@ -162,6 +167,47 @@ await step('05-contract-so-po', 'Owner, then contract manager (supplier)', async
   await go(`/dashboard/contracts?open=${ctx.contractId}`)
   await see(/Sales order/i, 30000)
   await shot('05c-contract-drawer')
+  // Decision 207: the start gate names what it waits on and draws one form for each. The forms are HR's
+  // (the route asks for the seat that records the I-9), so HR fills and saves each, then the contract manager activates.
+  ctx.startGate = []
+  if (await see(/Only a seat that records the I-9|cannot start:/, 5000)) {
+    if (!(await as('HR'))) return { detail: 'HR sign-in failed' }
+    await go(`/dashboard/contracts?open=${ctx.contractId}`)
+    await see(/Sales order/i, 30000)
+    await see(/cannot start:/, 20000)
+    await shot('05d-hr-start-gate')
+    // Found 2026-12-10: HR's drawer draws no start-gate form (the panel draws forms only beside an Activate
+    // button HR does not hold), and the contract manager's Save is refused. The Owner holds both, so the
+    // Owner records them on the same screen; the HR gap is reported as a defect, not hidden.
+    ctx.hrGap = !(await p.getByText('Record verified experience', { exact: true }).count()) && !(await p.getByText('HR decides on the background check', { exact: true }).count())
+    if (ctx.hrGap) {
+      if (!(await as('OWNER'))) return { detail: 'Owner sign-in failed' }
+      await go(`/dashboard/contracts?open=${ctx.contractId}`)
+      await see(/cannot start:/, 20000)
+      await shot('05d-owner-start-gate')
+    }
+  for (const [title, fill] of [
+    ['Record verified experience', async (f) => { await f.getByLabel('Years verified').fill(MIN_YEARS) }],
+    ['HR decides on the background check', async (f) => { await f.getByLabel('HR decision on the result').selectOption({ label: 'Go ahead' }) }],
+    ['Record the I-9 sections', async (f) => { await f.getByLabel('Section 1 completed on').fill(process.env.WALK_DATE) }],
+  ]) {
+    const form = p.getByText(title, { exact: true }).first().locator('xpath=..')
+    if (!(await form.waitFor({ timeout: 5000 }).then(() => true, () => false))) continue
+    await fill(form)
+    if (!(await form.getByRole('button', { name: /^Save$/ }).click({ timeout: 10000 }).then(() => true, () => false))) return { detail: `${title}: Save could not be pressed` }
+    await p.waitForTimeout(1500)
+    const said = (await form.innerText().catch(() => '')).split('\n').filter((l) => /saved|recorded|verified|decid|not /i.test(l) && l !== title).pop() ?? ''
+    ctx.startGate.push(`${title}: ${said || '(no sentence)'}`)
+    await shot(`05d-${ctx.startGate.length}-start-fact-saved`)
+  }
+  if (!ctx.startGate.length) {
+    const drawer = p.getByText(/^Key details$/i).first().locator('xpath=ancestor::div[contains(@class,"fixed")][1]')
+    return { detail: `no start-gate form for HR or the Owner: ${((await drawer.innerText().catch(() => '')).match(/CONTRACT LIFECYCLE([\s\S]{0,500})/i) ?? [])[1]?.replace(/\n+/g, ' ') ?? '(no lifecycle section)'}` }
+  }
+  if (!(await as('CONTRACT_MANAGER'))) return { detail: 'contract manager sign-in failed' }
+  await go(`/dashboard/contracts?open=${ctx.contractId}`)
+  await see(/Sales order/i, 30000)
+  }
   if (await p.getByLabel('Why start anyway').count()) await w.fill('Why start anyway', 'She started on the client\'s word; the papers are with HR.')
   if (!(await click('button', /^Activate( with a reason)?$/i, 15000))) {
     const drawer = p.getByText(/^Key details$/i).first().locator('xpath=ancestor::div[contains(@class,"fixed")][1]')
@@ -169,7 +215,7 @@ await step('05-contract-so-po', 'Owner, then contract manager (supplier)', async
   }
   const ok = await see(/Contract activated/i)
   const refused = ok ? '' : ((await p.getByText(/cannot start/i).first().textContent().catch(() => '')) || 'no Contract activated sentence')
-  return { ok, detail: ok ? `SO $${BILL}/h monthly net 30; pay $${PAY}/h W2` : refused }
+  return { ok, detail: ok ? `SO $${BILL}/h monthly net 30; pay $${PAY}/h W2; start gate (${ctx.hrGap ? 'Owner; HR has no form' : 'HR'}): ${ctx.startGate.join(' / ') || 'nothing asked'}` : `${refused} [start gate: ${ctx.startGate.join(' / ')}]` }
 })
 
 await step('06-worker-files-week', 'Worker', async () => {
@@ -424,6 +470,14 @@ await step('16-etyme-fee', 'Owner (supplier)', async () => {
 })
 
 await step('17-monthly-statement', 'Owner (supplier)', async () => {
+  // SETUP (decision 177, settled by the lead): the statement issues the day after the cycle ends, so a
+  // Superadmin closes the running cycle early, a staff act on the record (CLOSE_FLOW_CYCLE, ledgered).
+  const supplierId = process.env.WALK_SUPPLIER_ID
+  if (!supplierId) return { detail: 'WALK_SUPPLIER_ID not set: the walk never picks the first row' }
+  if (!(await as('STAFF'))) return { detail: 'SETUP: the Superadmin sign-in failed' }
+  const closed = await p.request.post(`${w.a.base}/api/superadmin/platform-books`, { data: { act: 'CLOSE_FLOW_CYCLE', companyId: supplierId } })
+  if (!closed.ok()) return { detail: `SETUP: closing the cycle was refused (${closed.status()}): ${(await closed.text()).slice(0, 120)}` }
+  if (!(await as('OWNER'))) return { detail: 'sign-in failed' }
   await go('/dashboard/settings/billing')
   await see(/Statements/, 20000)
   const eye = p.getByRole('button', { name: 'Show statement lines' }).first()
@@ -432,7 +486,9 @@ await step('17-monthly-statement', 'Owner (supplier)', async () => {
   const ok = await p.locator('[data-statement-lines]').first().waitFor({ timeout: 10000 }).then(() => true, () => false)
   await shot('17-statement-open')
   const net = (await p.locator('[data-statement-lines]').first().innerText().catch(() => '')).replace(/\s+/g, ' ')
-  return { ok: ok && /Net/.test(net), detail: net.slice(0, 160) || 'the statement lines did not open' }
+  const fee = (Number(BILL) * 40 * 0.02).toFixed(2)
+  const carries = /flow fee/i.test(net) && net.includes(`$${fee}`)
+  return { ok: ok && /Net/.test(net) && carries, detail: (carries ? '' : `expected the $${fee} flow fee on the statement; `) + (net.slice(0, 160) || 'the statement lines did not open') }
 })
 
 const table = await tieOut(ctx, { BILL, PAY })

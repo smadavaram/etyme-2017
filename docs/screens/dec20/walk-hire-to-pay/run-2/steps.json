@@ -45,7 +45,7 @@
       "name": "05-contract-so-po",
       "seat": "Owner, then contract manager (supplier)",
       "result": "done on screen",
-      "detail": "SO $110/h monthly net 30; pay $70/h W2"
+      "detail": "SO $110/h monthly net 30; pay $70/h W2; start gate (Owner; HR has no form): Record verified experience: (no sentence) / HR decides on the background check: (no sentence)"
     },
     {
       "name": "06-worker-files-week",
@@ -69,7 +69,7 @@
       "name": "09-bill-drawn",
       "seat": "Accounts receivable (supplier)",
       "result": "done on screen",
-      "detail": "cmxh1djrt008d30rmi8xjbqxa"
+      "detail": "cmxh7hwku009k5rufu2bawwug"
     },
     {
       "name": "10-bill-sent",
@@ -81,7 +81,7 @@
       "name": "11-invoice-receipt",
       "seat": "AP clerk (client)",
       "result": "done on screen",
-      "detail": "IN_T2X4BX_001 arrived: IN_T2X4BX_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted"
+      "detail": "IN_YKFTP7_001 arrived: IN_YKFTP7_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted"
     },
     {
       "name": "12-three-way-check",
@@ -93,7 +93,7 @@
       "name": "13-payment-run-draft",
       "seat": "AP clerk (client)",
       "result": "done on screen",
-      "detail": "draft run cmxh1e0am009w30rmsox411em"
+      "detail": "draft run cmxh7iczr00b35ruff4s9zlcs"
     },
     {
       "name": "14-payment-run-approved",
@@ -116,8 +116,8 @@
     {
       "name": "17-monthly-statement",
       "seat": "Owner (supplier)",
-      "result": "DEFECT",
-      "detail": "no statement on Plan & billing to open"
+      "result": "done on screen",
+      "detail": "Flow fee Flow fee, 2% of $4,400.00 settled on IN_YKFTP7_001 $88.00 Tax not yet calculated Tax not yet calculated $0.00 Net $88.00"
     }
   ]
 }

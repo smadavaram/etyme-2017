@@ -65,7 +65,8 @@ export async function recordCharge(
 export async function issueLink(chargeId: string, deps: BillingDeps = {}) {
   const db = deps.db ?? defaultDb
   const ch = await db.billingCharge.findUniqueOrThrow({ where: { id: chargeId } })
-  if (ch.status === 'LINK_ISSUED' || chargeIsSettledOrClosed(ch.status)) return ch
+  // A fee on a monthly statement is paid through the statement, never a link of its own.
+  if (ch.status === 'LINK_ISSUED' || ch.status === 'ON_STATEMENT' || chargeIsSettledOrClosed(ch.status)) return ch
   const link = await createPaymentLink(
     { chargeId: ch.id, amountCents: ch.amountCents, currency: ch.currency, description: `Etyme: ${KIND_SAYS[ch.kind as ChargeKind]}` },
     { env: deps.env, fetch: deps.fetch },

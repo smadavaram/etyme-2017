@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
+import { verifiedExperience } from './start-rule-fixture'
 import { as, req, json, prisma, freshWorld } from './harness'
 
 import { POST as activate, GET as preflight } from '@/app/api/contracts/[id]/activate/route'
@@ -140,6 +141,12 @@ describe('activating a contract on paperwork', () => {
       },
     })).id
     as(seat)
+    // Decision 207: no verified years of experience refuses the start first.
+    const held = await post({ action: 'activate' })
+    expect(held.status).toBe(403)
+    expect(held.body.error.blocking.map((b: { key: string }) => b.key)).toEqual(['EXPERIENCE'])
+    expect(held.body.error.message).toContain('0 of the 7 years of experience this job needs are verified')
+    await verifiedExperience(personId, seatPersonId)
     const r = await post({ action: 'activate' })
     expect(r.status).toBe(422)
     expect(r.body.error.code).toBe('DOCUMENTS_WARN')
@@ -248,6 +255,7 @@ describe('activating a contract on paperwork', () => {
         },
       })
     }
+    await verifiedExperience(person.id, seatPersonId)
     // Lapse the supplier's GL.
     await prisma.verification.updateMany({
       where: { companyId: co.id, type: 'INSURANCE_GL' },
@@ -343,6 +351,7 @@ describe('activating a contract on paperwork', () => {
         },
       })
     }
+    await verifiedExperience(person.id, wrenfieldSeat.id)
 
     const draft = await prisma.sellContract.create({
       data: {

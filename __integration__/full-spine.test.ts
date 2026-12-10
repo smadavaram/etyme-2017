@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest'
 import { as, req, json, resetDatabase, prisma } from './harness'
+import { verifiedExperience } from './start-rule-fixture'
 import { daysOnSite, monthsOf } from '@/lib/tenure-days'
 
 /**
@@ -777,6 +778,7 @@ describe('Step 12b — what has to be true before she sets foot on site', () => 
         result: { outcome: 'CLEAR', notes: 'Employment authorized — permanent resident' },
       },
     })
+    await verifiedExperience(who.priya, who.subLead)
     const v = await prisma.verification.findFirstOrThrow({
       where: { personId: who.priya, type: 'I9_EVERIFY' },
     })

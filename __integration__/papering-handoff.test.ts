@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { as, req, json, resetDatabase, prisma } from './harness'
+import { verifiedExperience } from './start-rule-fixture'
 import { rolesFor } from '@/lib/company-defaults'
 
 import { POST as awardSubmission } from '@/app/api/submissions/[id]/award/route'
@@ -221,6 +222,7 @@ describe('The award is the handoff, and both desks hear about it in their own wo
         issuedAt: new Date(), uploadedById: who.paperer, verifiedById: who.paperer, verifiedAt: new Date(),
       },
     })
+    await verifiedExperience(who.priya, who.paperer)
     as(PAPERER)
     await moveContract(
       req('POST', `/api/contracts/${it_.contract}/activate`, {

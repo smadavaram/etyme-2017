@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { as, req, json, prisma, freshWorld } from './harness'
+import { verifiedExperience } from './start-rule-fixture'
 import { POST as activate } from '@/app/api/contracts/[id]/activate/route'
 import { GET as programDesk } from '@/app/api/program/route'
 import { POST as submitCandidates } from '@/app/api/submissions/route'
@@ -114,6 +115,7 @@ describe('cover that has not begun refuses a start, and the preview of it says t
         },
       })
     }
+    await verifiedExperience(person.id, ctx.uploaderId)
 
     // The preview shows the five starting soonest, so this one is first.
     const soonest = await prisma.sellContract.findFirst({

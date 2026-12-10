@@ -948,7 +948,9 @@ describe('the placement record and the complete pack: cards for a person to read
     expect(before?.preview.blocking.length, 'the papers the start needs').toBeGreaterThan(0)
     // Every paper the start rule asks for is put on file by the person's record.
     for (const item of [...before!.preview.blocking, ...before!.preview.chasing]) {
-      await prisma.verification.create({ data: { personId: who.id, type: (item.key === 'I9' ? 'I9_EVERIFY' : item.key) as any, status: 'CLEAR', provider: 'Test', issuedAt: day('2026-01-02'), uploadedById: w.hr.id, verifiedById: w.hr.id, verifiedAt: day('2026-01-02') } })
+      await prisma.verification.create({ data: { personId: who.id, type: (item.key === 'I9' ? 'I9_EVERIFY' : item.key) as any, status: 'CLEAR', provider: 'Test', issuedAt: day('2026-01-02'), uploadedById: w.hr.id, verifiedById: w.hr.id, verifiedAt: day('2026-01-02'),
+        // Decision 207: experience is verified years, not a paper alone.
+        ...(item.key === 'EXPERIENCE' ? { verifiedYears: 7 } : {}) } })
     }
     const after = await preview(done.id, MON)
     expect([...after!.preview.blocking, ...after!.preview.chasing].map((i) => i.label), 'nothing left to ask for').toEqual([])

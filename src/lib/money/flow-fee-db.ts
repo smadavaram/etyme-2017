@@ -84,7 +84,10 @@ export async function settleFlowFee(
   // The cycle it is stated in is the one open when it is recorded: a payment
   // dated into a cycle that has ended would miss that cycle's issued statement.
   const recordedOn = deps.now ?? new Date()
-  const c = cycle(activatedAt, cycleIndexOn(activatedAt, settledOn.getTime() > recordedOn.getTime() ? settledOn : recordedOn))
+  let n = cycleIndexOn(activatedAt, settledOn.getTime() > recordedOn.getTime() ? settledOn : recordedOn)
+  // A cycle closed early already has its statement, which never changes: the fee goes on the next one.
+  while (await db.etymeInvoice.findUnique({ where: { sourceKey: `flow-statement:${supplier.id}:${n}` }, select: { id: true } })) n++
+  const c = cycle(activatedAt, n)
   const charge = await recordCharge({
     tenantCompanyId: supplier.id, kind: 'FLOW_SELLER', amountCents: feeCents, currency: invoice.currency,
     sourceKey: `flow-seller:${invoice.id}`, basisCents, rateBp: PRICING.flowSellerBp,
@@ -132,10 +135,18 @@ export async function issueFlowStatement(
     description: `Flow fee, 2% of ${dollars(x.basisCents ?? 0)} settled on ${numbers.get(x.sourceInvoiceId ?? '') ?? 'a client invoice'}`,
     quantity: 1, unitCents: x.amountCents, amountCents: x.amountCents,
   }))
-  return issueEtymeInvoice({
+  const issued = await issueEtymeInvoice({
     tenantCompanyId: i.companyId, kind: 'SUBSCRIPTION', taxNote: TAX_NOT_CALCULATED,
     lines: [...lines, { kind: 'TAX', description: TAX_NOT_CALCULATED, quantity: 1, unitCents: 0, amountCents: 0 }],
     periodStart: c.start, periodEnd: c.end, dueDays: 30,
     sourceKey: `flow-statement:${i.companyId}:${n}`, byPersonId: i.byPersonId ?? null, now,
   }, db)
+  // Each fee the statement carries leaves Not live: it is invoiced on the statement now, and open until the statement is paid.
+  if (issued.ok) {
+    await db.billingCharge.updateMany({
+      where: { id: { in: charges.map((x) => x.id) }, status: { in: ['NOT_LIVE', 'AWAITING_APPROVAL'] } },
+      data: { status: 'ON_STATEMENT', issuedAt: issued.invoice.issuedAt },
+    })
+  }
+  return issued
 }

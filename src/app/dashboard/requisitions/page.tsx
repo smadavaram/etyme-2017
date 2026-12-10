@@ -1,6 +1,7 @@
 'use client'
 
 import { jobBody } from './job-body'
+import { BACKGROUND_CHECK_CHOICES } from '@/app/api/requisitions/start-rule'
 import { usePageSection } from '@/components/page-section'
 import { readJson } from '@/lib/read-response'
 
@@ -246,6 +247,8 @@ function RaiseModal({ onClose, onRaised, team, me }: {
     workMode: 'ONSITE', sponsorship: 'YES', sponsorshipPolicy: '',
     // The qualification it asks for, if any (regulatory's degree rules read it).
     requiredQualification: '',
+    // Decision 207: what a start waits on for this job.
+    backgroundCheckMode: 'NOT_REQUIRED', minExperienceYears: '',
   })
   const [costCenters, setCostCenters] = useState<{ id: string; code: string; name: string }[]>([])
   // The site and who it goes to (founder, 2026-10-28, the Sites drawing):
@@ -597,7 +600,28 @@ function RaiseModal({ onClose, onRaised, team, me }: {
               onChange={e => setForm({ ...form, requiredQualification: e.target.value })}
               placeholder="Bachelor’s in mechanical engineering, or leave empty" className={`${field} mt-1`} />
             <span className="block text-xs text-etyme-muted mt-1">
-              Optional. A degree that is not this is pointed out to HR. It never stops anybody starting.
+              Optional. Where it is set, the degree must be verified before the person starts.
+            </span>
+          </label>
+
+          <label className="block">
+            <Lbl>Background check</Lbl>
+            <select value={form.backgroundCheckMode}
+              onChange={e => setForm({ ...form, backgroundCheckMode: e.target.value })} className={`${field} mt-1`}>
+              {BACKGROUND_CHECK_CHOICES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+            </select>
+            <span className="block text-xs text-etyme-muted mt-1">
+              Where required, the person starts only after the result is on file and HR has decided on it.
+            </span>
+          </label>
+
+          <label className="block">
+            <Lbl>Minimum years of experience</Lbl>
+            <input type="number" min={0} max={50} step={1} value={form.minExperienceYears}
+              onChange={e => setForm({ ...form, minExperienceYears: e.target.value })}
+              placeholder="Company minimum" className={`${field} mt-1`} />
+            <span className="block text-xs text-etyme-muted mt-1">
+              Verified years. Leave empty for the company minimum. It can raise the minimum, never lower it.
             </span>
           </label>
 

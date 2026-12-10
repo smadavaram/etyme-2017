@@ -106,6 +106,7 @@ const JOB: JobTyped = {
   justification: 'Backfill for the Q4 line.', costCenterId: 'cc_ops', ownerId: 'p_marcus', panel: ['Marcus Hollins', ' Dana Whitfield ', 'Marcus Hollins'],
   workMode: 'HYBRID', sponsorship: 'NO', sponsorshipPolicy: ' We do not sponsor work visas for this role ',
   requiredQualification: ' Bachelor’s in mechanical engineering ',
+  backgroundCheckMode: 'SEQUENCE_AFTER_BGC', minExperienceYears: '9',
 }
 
 describe('every question the raise asks, the job request form has a field for, and nothing the form asks is thrown away', () => {

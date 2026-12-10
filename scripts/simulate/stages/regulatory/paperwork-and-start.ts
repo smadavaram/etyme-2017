@@ -597,6 +597,10 @@ async function walkOne(
   // to warn about it, the first and any after something else was learned.
   const backgroundOut = (scenario === 'BACKGROUND_NOT_BACK' && !hasBackground) || backgroundReviewed !== null
   const press = (): Promise<Res> => (backgroundOut ? expectAt(ctx, 'hiring', starter, activate, /background check/i) : activate(starter))
+  // Decision 207: a start waits on verified years of experience (company
+  // minimum, default 7). The employer records them as an employer's own
+  // reference check would, through the screen's route, before the press.
+  await starter.post(`/api/contracts/${p.id}/start-facts`, { kind: 'EXPERIENCE', verifiedYears: 7 })
   let res: Res = await press()
   const standingAsked = new Set<string>()
   const ndaAsked = new Set<string>()

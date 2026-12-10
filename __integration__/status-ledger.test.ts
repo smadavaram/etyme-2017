@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { as, req, json, prisma, freshWorld } from './harness'
+import { verifiedExperience } from './start-rule-fixture'
 import { day } from '@/lib/seed-days'
 
 import { POST as raiseRequisition } from '@/app/api/requisitions/route'
@@ -234,6 +235,7 @@ describe('the ledger: one placement, every table, every station', () => {
         uploadedById: seat.id, verifiedById: seat.id, verifiedAt: day(-1), result: { outcome: 'CLEAR' },
       },
     })
+    await verifiedExperience(it_.worker, seat.id)
     as(PINNACLE)
     const r = await call(activate, 'POST', `/api/contracts/${it_.contract}/activate`, it_.contract, {
       action: 'activate', overrideReason: 'Background check ordered; Northbend Athletic waived it for the first fortnight in writing.',

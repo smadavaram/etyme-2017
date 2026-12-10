@@ -26,6 +26,7 @@ const SEED = 'seed, demo or simulation data, never a request'
 /** [one file, the reason it is not a client reader]. A whole folder is never named: a new file in it must say which side it reads. */
 const NOT_A_CLIENT_READER: [string, string][] = [
   ['src/lib/money/billing-db.ts', 'Etyme’s own fee: a person marks a sell line owned or originated (decision 175); it reads the line’s id and origin, never its contents, for no client'],
+  ['src/lib/watch/i9-section2.ts', 'the nightly I-9 Section 2 watch (decision 207): reads a started line’s id, start date and person to nudge the employer’s HR; no client reads it, and no line’s contents leave'],
   ['src/lib/training/founder-db.ts', 'counts the founder’s own firm’s sell lines (does she already staff?) for the workbook; never a client’s reader, never a line’s contents'],
   ['src/app/api/access/[contextId]/route.ts', DEAL],
   ['src/app/api/ap/bills/route.ts', DEAL],
@@ -59,6 +60,8 @@ const NOT_A_CLIENT_READER: [string, string][] = [
   ['src/app/api/consultants/[id]/route.ts', SELLER],
   ['src/app/api/contacts/route.ts', DEAL],
   ['src/app/api/contracts/[id]/activate/route.ts', BY_ID],
+  ['src/app/api/contracts/[id]/activate/start-facts.ts', 'the start rule (decision 207) behind the activate route: one line by id, for the seller that activates it; reads its dates and the job’s start rule, never a team’s member lines'],
+  ['src/app/api/contracts/[id]/start-facts/route.ts', 'records start facts (decision 207) on one line by id, refused unless the caller’s firm holds the line; never a client reader'],
   ['src/app/api/contracts/[id]/allocations/route.ts', BY_ID],
   ['src/app/api/contracts/[id]/commissions/route.ts', BY_ID],
   ['src/app/api/contracts/[id]/extend/route.ts', BY_ID],

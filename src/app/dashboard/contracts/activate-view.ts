@@ -15,6 +15,7 @@
 
 import { reasonAsked } from '@/lib/award/reason-asked'
 import { startRefusalSays } from '@/lib/award/start-refusal'
+import { formsFor, type StartFactKind } from './start-facts-form'
 
 /** The route's answer before a press (GET /api/contracts/:id/activate). */
 export interface StartPreflight {
@@ -32,6 +33,8 @@ export interface StartPreflight {
     door?: { says: string; href: string } | null
     /** Who records the missing I-9, for a seat that may not. */
     whoRecords?: string | null
+    /** Decision 207: the start-rule blocks, so the panel draws the field that answers each. */
+    startRule?: string[]
   } | null
 }
 
@@ -45,6 +48,8 @@ export interface PanelView {
   box: { answering: string[] } | null
   /** The link to the act that clears the block, where this seat may do it. */
   door?: { says: string; href: string } | null
+  /** Decision 207: the forms that answer what the start rule holds. */
+  forms?: StartFactKind[]
 }
 
 const NOTHING: PanelView = { button: null, says: null, box: null }
@@ -67,7 +72,7 @@ export function viewBefore(pre: StartPreflight | null): PanelView {
   if (pre.terms?.blocks) return { button: null, says: [pre.terms.says, pre.terms.fix].filter(Boolean).join(' '), box: null }
   const p = pre.papers
   if (p?.outcome === 'BLOCK') {
-    return { button: 'Activate', says: [p.says, p.fix, p.whoRecords].filter(Boolean).join(' '), box: null, door: p.door ?? null }
+    return { button: 'Activate', says: [p.says, p.fix, p.whoRecords].filter(Boolean).join(' '), box: null, door: p.door ?? null, forms: formsFor(p.startRule ?? []) }
   }
   if (p?.outcome === 'WARN') {
     return { button: 'Activate with a reason', says: [p.says, p.fix].filter(Boolean).join(' '), box: { answering: ['DOCUMENTS_WARN'] } }

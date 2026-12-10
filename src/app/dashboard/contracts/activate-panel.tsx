@@ -5,6 +5,7 @@ import Link from 'next/link'
 import type { Route } from 'next'
 import { Field, FormMessage, SubmitButton, Textarea } from '@/components/ui/form'
 import { activateBody } from './activate-body'
+import { StartFactsPanel } from './start-facts-panel'
 import { viewBefore, viewAfterRefusal, startedSays, startedKey, keptStarted, type PanelView, type StartPreflight } from './activate-view'
 import { keepRefusal, keptRefusal, refusalKey } from '@/lib/award/start-refusal'
 
@@ -24,6 +25,8 @@ export function ActivatePanel({ contractId, onDone }: { contractId: string; onDo
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState<string | null>(null)
+  // Read the start again after a start fact is saved (decision 207).
+  const [round, setRound] = useState(0)
 
   useEffect(() => {
     let live = true
@@ -49,7 +52,7 @@ export function ActivatePanel({ contractId, onDone }: { contractId: string; onDo
       }
     })()
     return () => { live = false }
-  }, [contractId])
+  }, [contractId, round])
 
   // A refusal is always a sentence on the screen, never a silent revert,
   // and it is kept for a minute across a reload.
@@ -105,6 +108,9 @@ export function ActivatePanel({ contractId, onDone }: { contractId: string; onDo
       )}
       {view.door && (
         <Link href={view.door.href as Route} className="block text-[13px] text-etyme-action hover:underline">{view.door.says}</Link>
+      )}
+      {view.forms && view.forms.length > 0 && (
+        <StartFactsPanel contractId={contractId} forms={view.forms} onSaved={() => setRound((r) => r + 1)} />
       )}
       {view.box && (
         <Field label="Why start anyway" help="Recorded with your name on the start.">

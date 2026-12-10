@@ -634,6 +634,7 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'ProjectHold.placedSubmissionId': { as: 'RECORD' },
   'Verification.uploadedById': { as: 'RECORD' },
   'Verification.verifiedById': { as: 'RECORD' },
+  'Verification.hrDecidedById': { as: 'RECORD' },
   'DocumentType.createdById': { as: 'RECORD' },
   'DocumentEdition.recordedById': { as: 'RECORD' },
   'DocumentBacking.recordedById': { as: 'RECORD' },

@@ -17,6 +17,7 @@
  */
 
 import { describe, it, expect, beforeAll } from 'vitest'
+import { verifiedExperience } from './start-rule-fixture'
 import { as, req, json, resetDatabase, prisma } from './harness'
 
 import { POST as registerCompany } from '@/app/api/companies/route'
@@ -201,6 +202,7 @@ describe('Chapter 3 — the existing contract is recorded, both sides at once', 
         result: { outcome: 'CLEAR' },
       },
     })
+    await verifiedExperience(sharathPersonId, sharathPersonId)
   })
 
   it('a recorded contract still has to be activated before it bills — a real step, not a bug', async () => {

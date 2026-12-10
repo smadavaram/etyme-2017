@@ -31,6 +31,7 @@ import { sweepExpired } from '@/lib/holds'
 import { seatHasSignedIn } from '@/lib/access-grant'
 import { signedInHere } from '@/lib/access-log'
 import { accessUseHere } from '@/lib/watch/access-use'
+import { lookAtI9Section2 } from '@/lib/watch/i9-section2'
 
 /**
  * GET /api/cron/watch
@@ -73,7 +74,11 @@ export async function GET(request: NextRequest) {
   const telling = dry ? { letters: [], withheld: [] } : await everyDocumentLetter(now)
   const letters = telling.letters
 
+  // Decision 207: I-9 Section 2 nudges ahead of the due day, and a card
+  // once it lapses. A nudge never moves the deadline.
+  const section2 = await lookAtI9Section2(now, dry)
   const findings = ordered([
+    ...section2.findings,
     ...(await lookAtVerifications(now)),
     ...(await lookAtCoverGaps(now)),
     ...(await lookAtCredentials(now)),
@@ -109,7 +114,7 @@ export async function GET(request: NextRequest) {
   // Why it could not act, when it could not. A watcher that says it will
   // act and then silently does not is worse than one that never claimed
   // to: nobody knows a thing is unhandled until it bites.
-  const couldNotAct: string[] = []
+  const couldNotAct: string[] = [...section2.couldNotOpen]
 
   if (!dry) {
     for (const f of findings.filter((x) => x.action === 'REOPEN_PACKET')) {
@@ -727,6 +732,8 @@ async function findingNotes(findings: Finding[]): Promise<NightFindings[]> {
     ACCESS_DORMANT: 'team.manage',
     PACKET_LINK_DEAD: 'vendors.manage',
     PACKET_GOING_QUIET: 'vendors.manage',
+    I9_SECTION_2_DUE: 'consultants.write',
+    I9_SECTION_2_LAPSED: 'consultants.write',
   }
 
   // Grouped per company and per permission, so one person gets one message

@@ -79,6 +79,13 @@ describe('the flow fee settles from the payment, and the monthly statement is pr
     expect(again.ok && again.already && again.invoice.id).toBe(r.invoice.id)
   })
 
+  it('a fee stated on the monthly statement leaves Not live and reads as on the statement, never as a payment link sent', async () => {
+    const row = await prisma.billingCharge.findUniqueOrThrow({ where: { sourceKey: `flow-seller:${s.inv.id}` } })
+    expect(row.status).toBe('ON_STATEMENT')
+    expect(row.issuedAt).not.toBeNull()
+    expect(row.linkUrl).toBeNull()
+  })
+
   it('a payment recorded today but dated in a cycle that has ended lands on the open cycle, so a closed statement never misses it', async () => {
     const { activatedAt } = await prisma.company.findUniqueOrThrow({ where: { id: s.supplier }, select: { activatedAt: true } })
     await prisma.billingCharge.deleteMany({ where: { sourceKey: `flow-seller:${s.inv.id}` } })
@@ -88,6 +95,22 @@ describe('the flow fee settles from the payment, and the monthly statement is pr
     if (!r.charged) return
     const row = await prisma.billingCharge.findUniqueOrThrow({ where: { id: r.chargeId } })
     const open = cycleIndexOn(activatedAt!, new Date())
-    expect(cycleIndexOn(activatedAt!, row.periodStart!)).toBe(open)
+    // The open cycle, or the one after it where the open one was closed early: never a cycle already stated.
+    const lands = cycleIndexOn(activatedAt!, row.periodStart!)
+    expect(lands).toBeGreaterThanOrEqual(open)
+    expect(await prisma.etymeInvoice.findUnique({ where: { sourceKey: `flow-statement:${s.supplier}:${lands}` } })).toBeNull()
+  })
+  it('a fee recorded after its cycle was closed early lands on the next statement, never on the one already issued', async () => {
+    const { activatedAt } = await prisma.company.findUniqueOrThrow({ where: { id: s.supplier }, select: { activatedAt: true } })
+    const open = cycleIndexOn(activatedAt!, new Date())
+    // The open cycle was closed early above, so its statement is already issued.
+    expect(await prisma.etymeInvoice.findUnique({ where: { sourceKey: `flow-statement:${s.supplier}:${open}` } })).not.toBeNull()
+    await prisma.billingCharge.deleteMany({ where: { sourceKey: `flow-seller:${s.inv.id}` } })
+    await prisma.payment.update({ where: { id: s.payment }, data: { receivedAt: new Date() } })
+    const r = await settleFlowFee({ invoiceId: s.inv.id, status: 'PAID', paymentId: s.payment })
+    expect(r.charged).toBe(true)
+    if (!r.charged) return
+    const row = await prisma.billingCharge.findUniqueOrThrow({ where: { id: r.chargeId } })
+    expect(cycleIndexOn(activatedAt!, row.periodStart!)).toBe(open + 1)
   })
 })

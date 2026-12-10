@@ -14,6 +14,8 @@ import { mayRecordCheck } from '@/lib/attestation'
 import { desksHolding } from '@/lib/permissions'
 import { seatedWhoMay, notYourButton } from '@/lib/refusal-words'
 import { seatedRoles } from './gate'
+import { startWaitsOnFor } from './start-facts'
+import type { StartBlockKey } from './start-waits-on'
 
 /** The facts of the placement the papers are read against. */
 export interface StartPapersFor {
@@ -93,7 +95,7 @@ export async function startPapers(contract: StartPapersFor): Promise<ReturnType<
       }
     }),
   }))
-  return contractClearance({
+  const clearance = contractClearance({
     personName: contract.person.name,
     personVerifications,
     supplierName: supplier?.name ?? 'the supplier',
@@ -124,6 +126,44 @@ export async function startPapers(contract: StartPapersFor): Promise<ReturnType<
     // it was never offered.
     ...(await lineExtras({ sellContractId: contract.id })),
   })
+  return withStartRule(clearance, await startWaitsOnFor(contract, now))
+}
+
+/** The keys the start rule adds to the clearance. */
+export const START_RULE_KEYS: ReadonlySet<string> = new Set<StartBlockKey>([
+  'I9_SECTION_1', 'I9_SECTION_2_LAPSED', 'BACKGROUND_CHECK_MISSING', 'BACKGROUND_CHECK_UNDECIDED', 'BACKGROUND_CHECK_DECLINED', 'DEGREE', 'EXPERIENCE',
+])
+
+const LABEL: Record<StartBlockKey, string> = {
+  I9_SECTION_1: 'I-9 Section 1',
+  I9_SECTION_2_LAPSED: 'I-9 Section 2',
+  BACKGROUND_CHECK_MISSING: 'Background check',
+  BACKGROUND_CHECK_UNDECIDED: 'Background check',
+  BACKGROUND_CHECK_DECLINED: 'Background check',
+  DEGREE: 'Degree',
+  EXPERIENCE: 'Work experience',
+}
+
+/**
+ * Decision 207: what the start rule holds, added to the clearance so the
+ * Activate press and its panel read one verdict. A missing I-9 the
+ * clearance already blocks on is not said twice.
+ */
+export function withStartRule<C extends { outcome: string; says: string; blocking: { key: string }[]; items: unknown[] }>(
+  clearance: C,
+  rule: { blocks: { key: StartBlockKey; says: string }[] },
+): C {
+  const i9Held = !clearance.blocking.some((b) => b.key === 'I9_EVERIFY')
+  const blocks = rule.blocks.filter((b) => i9Held || b.key !== 'I9_SECTION_1')
+  if (blocks.length === 0) return clearance
+  const items = blocks.map((b) => ({
+    key: b.key, label: LABEL[b.key], required: true, state: 'NEEDED' as const, note: b.says, hint: b.says, blocks: true,
+  }))
+  const says = [clearance.outcome === 'BLOCK' ? clearance.says : null, ...blocks.map((b) => b.says)].filter(Boolean).join(' ')
+  // Each start-rule sentence carries its own door; a warning's fix ("or
+  // activate with a reason") would contradict a block.
+  const fix = clearance.outcome === 'BLOCK' ? (clearance as { fix?: string | null }).fix ?? null : null
+  return { ...clearance, outcome: 'BLOCK', says, fix, blocking: [...clearance.blocking, ...items], items: [...clearance.items, ...items] }
 }
 
 /**

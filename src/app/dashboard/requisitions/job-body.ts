@@ -24,6 +24,10 @@ export interface JobTyped {
   sponsorshipPolicy: string
   /** The qualification the job asks for, in the manager's words; blank asks none. */
   requiredQualification: string
+  /** Decision 207: NOT_REQUIRED · PARALLEL · SEQUENCE_AFTER_BGC. The form opens on NOT_REQUIRED. */
+  backgroundCheckMode: string
+  /** Decision 207: minimum verified years; blank is the company's minimum. */
+  minExperienceYears: string
   /** The suppliers ticked under "Send the job to", where a site is picked; null where none is. */
   sendTo: string[] | null
   headcount: string
@@ -58,6 +62,9 @@ export function jobBody(t: JobTyped): Record<string, unknown> {
     // The qualification it asks for; null asks none. Read by the degree
     // rules as "not what the job asks", which warns and never blocks.
     requiredQualification: t.requiredQualification.trim() || null,
+    // Decision 207: what the start waits on for this job.
+    backgroundCheckMode: t.backgroundCheckMode || 'NOT_REQUIRED',
+    minExperienceYears: t.minExperienceYears.trim() === '' ? null : Number(t.minExperienceYears),
     // Who it goes to. Sent on the raise where the job clears by rule.
     ...(t.sendTo ? { sendTo: [...t.sendTo] } : {}),
     headcount: parseInt(t.headcount, 10) || 1,

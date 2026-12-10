@@ -34,6 +34,7 @@ describe('the qualification a job asks for', () => {
       title: 'Line nurse', skills: 'ICU', siteId: null, location: 'Dayton', workMode: 'ONSITE', sponsorship: 'YES', sponsorshipPolicy: '',
       sendTo: null, headcount: '1', budget: '', hoursPerWeek: '', billMin: '', billMax: '', months: '', neededBy: '',
       description: '', justification: '', costCenterId: '', ownerId: null, panel: [],
+      backgroundCheckMode: 'NOT_REQUIRED', minExperienceYears: '',
     }
     expect(jobBody({ ...base, requiredQualification: ' BSN ' }).requiredQualification).toBe('BSN')
     expect(jobBody({ ...base, requiredQualification: '' }).requiredQualification).toBeNull()

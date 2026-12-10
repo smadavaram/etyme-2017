@@ -14,7 +14,7 @@ import type { BillingView } from '@/lib/money/pricing-flow'
  * issued; a charge waiting for Etyme says so and offers nothing to pay.
  */
 type Charge = BillingView['charges'][number]
-const TONE: Record<string, 'passive' | 'attention' | 'verified'> = { NOT_LIVE: 'passive', AWAITING_APPROVAL: 'attention', LINK_ISSUED: 'attention', PAID: 'verified', VOID: 'passive' }
+const TONE: Record<string, 'passive' | 'attention' | 'verified'> = { NOT_LIVE: 'passive', AWAITING_APPROVAL: 'attention', LINK_ISSUED: 'attention', ON_STATEMENT: 'attention', PAID: 'verified', VOID: 'passive' }
 const randomKey = () => Math.random().toString(36).slice(2, 12) + Date.now().toString(36)
 const n = (v: number) => v.toLocaleString('en-US')
 

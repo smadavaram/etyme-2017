@@ -3125,6 +3125,18 @@ async function main() {
     verificationCount++
   }
 
+  // Decision 207: a start waits on verified years of experience (company
+  // minimum, default 7). Everybody the seed has started gets them, as the
+  // employer's own reference check would record them.
+  for (const person of [people[0], people[2], people[4], people[5]]) {
+    await prisma.verification.create({
+      data: {
+        personId: person.id, type: 'EXPERIENCE', status: 'CLEAR', verifiedYears: 8, claimedYears: 8,
+        provider: 'Employer reference check', uploadedById: founder.id, verifiedById: founder.id, verifiedAt: now,
+      },
+    })
+  }
+
   console.log('✅ Seed complete.')
   console.log(`   Companies:    5 (${vendor.name}, ${vendor2.name}, ${msp.name}, ${client.name}, ${client2.name})`)
   console.log(`   Demo user:    ${founder.primaryEmail} — 2 contexts (${vendor.name} vendor, ${client.name} client)`)

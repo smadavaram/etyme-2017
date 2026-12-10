@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { as, req, json, prisma, freshWorld } from './harness'
+import { verifiedExperience } from './start-rule-fixture'
 import { day } from '@/lib/seed-days'
 import { PARTIES, type Party } from '@/lib/parties'
 
@@ -426,6 +427,7 @@ describe('5 · nobody starts without their paperwork', () => {
         uploadedById: seat.id, verifiedById: seat.id, verifiedAt: day(-1), result: { outcome: 'CLEAR' },
       },
     })
+    await verifiedExperience(it_.worker, seat.id)
     as(SEAT.PRIME)
     const r = await call(activate, 'POST', `/api/contracts/${it_.contract}/activate`, it_.contract, {
       action: 'activate', overrideReason: 'Background check ordered from Sterling, reference ST-4471.',

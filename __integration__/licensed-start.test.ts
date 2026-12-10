@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { as, req, json, prisma, freshWorld } from './harness'
+import { verifiedExperience } from './start-rule-fixture'
 
 import { POST as activate } from '@/app/api/contracts/[id]/activate/route'
 import { GET as placement } from '@/app/api/placements/[id]/route'
@@ -103,6 +104,7 @@ describe('starting somebody in a role the law says needs a license', () => {
         verifiedAt: new Date(),
       },
     })
+    await verifiedExperience(person.id, seatPersonId)
     return { contractId: contract.id, personId: person.id }
   }
 

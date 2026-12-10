@@ -5,6 +5,7 @@ import { closeMonth, enterProviderInvoice, issueCreditNote, issueEtymeInvoice, m
 import { marginReview } from '@/lib/money/billing-db'
 import { monthInvoiceLines, monthKey, recognitionCsv, recognitionEvents, SERVICE_RATES, TAX_NOT_CALCULATED } from '@/lib/money/billing-module'
 import { prisma } from '@/lib/db'
+import { issueFlowStatement } from '@/lib/money/flow-fee-db'
 
 /**
  * GET  /api/superadmin/platform-books?month=YYYY-MM — Etyme's own books for
@@ -15,7 +16,9 @@ import { prisma } from '@/lib/db'
  *      invoice by a credit note (never an edit); record a payment with its
  *      reference; issue an off-catalog service or royalty invoice at $200 an
  *      hour to a client or $150 to a partner; MATCH_WIRE marks the invoice a
- *      wire names by its number paid, with the bank's reference.
+ *      wire names by its number paid, with the bank's reference;
+ *      CLOSE_FLOW_CYCLE closes a firm's running cycle early and issues its
+ *      flow-fee statement now (a staff act on the record, decision 177).
  * GET ?month&export=recognition[&format=csv] — the month's revenue
  *      recognition events: contract, obligation, amount, service period,
  *      event date. Nothing here moves money.
@@ -77,6 +80,10 @@ export async function POST(request: NextRequest) {
       if (!inv) return bad('No invoice has that number. Read the number off the wire’s reference.')
       r = await markEtymeInvoicePaid({ invoiceId: inv.id, reference: str('reference'), byPersonId: by }); break
     }
+    case 'CLOSE_FLOW_CYCLE': {
+      if (!str('companyId')) return bad('Name the firm whose cycle to close.')
+      r = await issueFlowStatement({ companyId: str('companyId'), closeNow: true, byPersonId: by }); break
+    }
     case 'MARK_PAID': r = await markEtymeInvoicePaid({ invoiceId: str('invoiceId'), reference: str('reference'), byPersonId: by }); break
     case 'ISSUE_SERVICE': {
       const rate = Number(body.ratePerHourCents)
@@ -88,9 +95,9 @@ export async function POST(request: NextRequest) {
       r = await issueEtymeInvoice({ tenantCompanyId: str('tenantCompanyId'), kind: 'SERVICE', lines: lines.lines, taxNote: TAX_NOT_CALCULATED, sourceKey: `service:${key}`, byPersonId: by })
       break
     }
-    default: return bad('Say what to do: CLOSE, PROVIDER_INVOICE, CREDIT_NOTE, MARK_PAID, MATCH_WIRE or ISSUE_SERVICE.')
+    default: return bad('Say what to do: CLOSE, PROVIDER_INVOICE, CREDIT_NOTE, MARK_PAID, MATCH_WIRE, ISSUE_SERVICE or CLOSE_FLOW_CYCLE.')
   }
   if (!r.ok) return NextResponse.json({ error: { code: 'REFUSED', message: r.says } }, { status: 409 })
-  await recordAccess([caller.person.id], { ...accessActor(caller), action: WRITE, reason: `Etyme’s books: ${String(body.act)}.` })
+  await recordAccess([caller.person.id], { ...accessActor(caller), action: WRITE, reason: `Etyme’s books: ${String(body.act)}${body.act === 'CLOSE_FLOW_CYCLE' ? ` for ${str('companyId')}, closed early by staff` : ''}.` })
   return NextResponse.json({ data: r })
 }

@@ -2,6 +2,7 @@ import { clientLineWhere } from '@/lib/money/team-lines'
 import { reachFor, jobInReach, outsideReachSays } from './grant-reach'
 import { wholeFromMinor } from '@/lib/money'
 import { jobCurrency, companyLimitConverter } from './job-currency'
+import { readStartRule } from './start-rule'
 import { readQualification } from './qualification'
 import { NextRequest, NextResponse } from 'next/server'
 import { panelFrom } from './panel'
@@ -257,6 +258,8 @@ export async function POST(request: NextRequest) {
     // The qualification the job asks for, in the hiring manager's words;
     // regulatory's degree rules read it (warn, never block).
     requiredQualification,
+    // Decision 207: what a start waits on for this job.
+    backgroundCheckMode, minExperienceYears,
   } = body
 
   if (!title || typeof title !== 'string' || title.trim().length < 3) {
@@ -279,6 +282,15 @@ export async function POST(request: NextRequest) {
   if (!qualification.ok) {
     return NextResponse.json(
       { error: { code: 'VALIDATION', message: qualification.says, field: qualification.field } },
+      { status: 422 }
+    )
+  }
+
+  // Decision 207: the background-check choice and the minimum years.
+  const startRule = readStartRule({ backgroundCheckMode, minExperienceYears })
+  if (!startRule.ok) {
+    return NextResponse.json(
+      { error: { code: 'VALIDATION', message: startRule.says, field: startRule.field } },
       { status: 422 }
     )
   }
@@ -576,6 +588,7 @@ export async function POST(request: NextRequest) {
         // reads as onsite (lib/work-country).
         workMode: work.facts.workMode,
         requiredQualification: qualification.value,
+        ...startRule.value,
         // No sponsorship offered: the restriction lib/work-authorisation
         // reads, with its basis and the firm's words, so it holds back only
         // somebody who would need a visa filed.

@@ -5,6 +5,8 @@ import { emit } from '@/lib/events'
 import { notify } from '@/lib/notify'
 import { hasPermission } from '@/lib/permissions'
 import { packetByKey, startPacketFor } from '@/lib/packets'
+import { withStartRule } from '@/app/api/contracts/[id]/activate/papers'
+import { startWaitsOnFor, withI9Held } from '@/app/api/contracts/[id]/activate/start-facts'
 import { ADVERSE_STEPS, startPreview, hrNotice, lineExtras, papersAsked, countWord, type StartPreview } from '@/lib/contract-clearance'
 import { possessive } from '@/lib/requisition-approval'
 import { employerOfRecord } from '@/app/api/compliance/verifications/record'
@@ -218,7 +220,13 @@ export async function previewFor(contractId: string, now = new Date()): Promise<
     ...extras,
   })
 
-  return { contract, preview }
+  // Decision 207: the start rule, so HR's preview and the Activate refusal
+  // say the same sentences.
+  // Background check first (SEQUENCE_AFTER_BGC): the I-9 is not asked of
+  // her until the check result is in.
+  const rule = await startWaitsOnFor(contract, now)
+  const held = withStartRule(preview, rule)
+  return { contract, preview: { ...held, askOfPerson: withI9Held(held.askOfPerson, rule.i9MayIssue) } }
 }
 
 /**

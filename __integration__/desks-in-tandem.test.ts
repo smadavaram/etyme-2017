@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { as, req, json, prisma, freshWorld } from './harness'
+import { verifiedExperience } from './start-rule-fixture'
 import { day } from '@/lib/seed-days'
 import { billingWindowFor } from './billing-window'
 
@@ -267,6 +268,7 @@ describe('the desks, in tandem: one placement, and at every station the wrong de
         uploadedById: tom.id, verifiedById: tom.id, verifiedAt: day(-1), result: { outcome: 'CLEAR' },
       },
     })
+    await verifiedExperience(it_.worker, tom.id)
     const go = { action: 'activate', overrideReason: 'Background check ordered; Northbend Athletic waived it for the first fortnight in writing.' }
 
     as(BRIGHTMOOR.recruiter)

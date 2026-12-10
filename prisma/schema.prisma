@@ -917,6 +917,9 @@ model Company {
   accountingSettingsSetAt   DateTime?
   /// The person who last answered them.
   accountingSettingsSetById String?
+  /// Decision 207: the years of verified experience a start waits on.
+  /// Null reads 7 (DEFAULT_EXPERIENCE_YEARS); a job may raise it, never lower it.
+  minExperienceYears        Int?
   // ── Setup: five steps, then it stops ───────────────────────────────
   //
   // The founder, 2026-10-07: after the first sign-in a new company walks
@@ -3701,6 +3704,13 @@ model Requirement {
   /// Null where nobody wrote one, which is ordinary for a requirement
   /// parsed out of an email or a VMS feed rather than typed.
   description String? @db.Text
+
+  /// Decision 207: whether a start waits on a background check, and
+  /// whether the I-9 form is issued only after it. Default: not required.
+  backgroundCheckMode BackgroundCheckMode @default(NOT_REQUIRED)
+  /// Decision 207: raises the company's minimum years of verified
+  /// experience for this job; never lowers it. Null: the company's.
+  minExperienceYears  Int?
 
   /// The site as free text, from before a job named its site by id.
   /// Kept while demand moves its readers to `locationId` (2026-10-28).
@@ -7735,6 +7745,21 @@ model Verification {
   /// nothing on it at all.
   orderedAt          DateTime?
 
+  // ── Decision 207: what a start waits on ──
+  /// I-9 Section 1, completed by the worker by her first day. Null: not yet.
+  section1CompletedAt DateTime?
+  /// I-9 Section 2, completed by the employer within three business days.
+  section2CompletedAt DateTime?
+  /// Background check: the employer's own decision on the provider's
+  /// verdict. Etyme renders neither. Null until HR decides.
+  hrDecision          BgcHrDecision?
+  hrDecidedById       String?
+  hrDecidedAt         DateTime?
+  /// EXPERIENCE rows: years verified by a person or provider, and years
+  /// the worker typed herself ("Claimed, not verified"; opens nothing).
+  verifiedYears       Int?
+  claimedYears        Int?
+
   uploadedById String // personId of whoever uploaded this
   verifiedById String? // personId of whoever verified/approved it
   verifiedAt   DateTime?
@@ -7989,6 +8014,22 @@ enum VerificationType {
   // A degree's copy, kept for a person with no firm to hold it
   // (regulatory's ask, 2026-10-27). Proof, never expires.
   DEGREE
+  // Years of experience, verified or claimed (decision 207). Proof,
+  // never expires; read by the start rule only.
+  EXPERIENCE
+}
+
+/// Decision 207: a requirement's background-check rule for a start.
+enum BackgroundCheckMode {
+  NOT_REQUIRED
+  PARALLEL
+  SEQUENCE_AFTER_BGC
+}
+
+/// Decision 207: HR's decision on a background-check verdict.
+enum BgcHrDecision {
+  PROCEED
+  DECLINE
 }
 
 enum VerificationStatus {
@@ -13320,6 +13361,8 @@ enum BillingChargeStatus {
   /// The key is set but a person has not switched this charge type live.
   AWAITING_APPROVAL
   LINK_ISSUED
+  /// Decision 177: a flow fee invoiced on the firm's monthly statement. It stays open until that statement is paid.
+  ON_STATEMENT
   PAID
   VOID
   /// The settled payment under it was refunded or clawed back; a reversing charge or credit note names this one.

@@ -276,10 +276,11 @@ export function linkStateFor(i: { hasKey: boolean; typeLive: boolean }): LinkSta
   return 'LINK_ISSUED'
 }
 
-export const LINK_STATE_SAYS: Record<LinkState | 'PAID' | 'VOID', string> = {
+export const LINK_STATE_SAYS: Record<LinkState | 'ON_STATEMENT' | 'PAID' | 'VOID', string> = {
   NOT_LIVE: 'Recorded. Payment links are not live yet.',
   AWAITING_APPROVAL: 'Recorded. Waiting for Etyme to switch this charge on.',
   LINK_ISSUED: 'Payment link sent.',
+  ON_STATEMENT: 'On your monthly statement.',
   PAID: 'Paid.',
   VOID: 'Cancelled.',
 }
