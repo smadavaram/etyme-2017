@@ -42,12 +42,12 @@ async function company(name) { return prisma.company.findFirstOrThrow({ where: {
 async function role(companyId, name) { return prisma.role.findFirstOrThrow({ where: { companyId, name }, select: { id: true } }) }
 
 /** SETUP: a seat that signs in with a password. Reuses the seeded holder of the role where there is one. */
-async function seat(key, companyName, roleName, fallbackLocal, personEmail = null) {
+async function seat(key, companyName, roleName, fallbackLocal, personEmail = null, own = false) {
   const c = await company(companyName)
   const r = await role(c.id, roleName)
   let person = personEmail
     ? await prisma.person.findFirst({ where: { primaryEmail: { in: [personEmail, localAddress(personEmail)] } } })
-    : (await prisma.context.findFirst({ where: { companyId: c.id, roleId: r.id, type: 'EMPLOYEE' }, orderBy: { grantedAt: 'asc' }, select: { person: true } }))?.person
+    : own ? null : (await prisma.context.findFirst({ where: { companyId: c.id, roleId: r.id, type: 'EMPLOYEE' }, orderBy: { grantedAt: 'asc' }, select: { person: true } }))?.person
   if (!person) {
     const domain = (await prisma.person.findFirst({ where: { contexts: { some: { companyId: c.id, type: 'EMPLOYEE' } }, primaryEmail: { contains: '.example' } }, select: { primaryEmail: true } }))?.primaryEmail.split('@')[1] ?? 'walk.example'
     const email = localAddress(`${fallbackLocal}@${domain}`)
@@ -77,6 +77,9 @@ await seat('HR', 'Tecwyn Inc.', 'HR', 'walk.hr')
 await seat('AP', 'Talvern Medical', 'AP Clerk', 'walk.ap')
 await seat('PROCUREMENT', 'Talvern Medical', 'Indirect Procurement', 'walk.procurement')
 await seat('HIRING_MANAGER', 'Talvern Medical', 'Hiring Manager', 'walk.hm')
+// The client's Owner: with the AP clerk, the only client role that may approve a payment run (whoApprovesRuns).
+// Its own person: the seeded holder may also hold the supplier's Owner seat, whose password must not move.
+await seat('CLIENT_OWNER', 'Talvern Medical', 'Owner', 'walk.client-owner', null, true)
 
 // The worker: the person whose week is open, signed in as herself.
 const openWeek = await prisma.timesheet.findFirstOrThrow({ where: { status: 'OPEN' }, orderBy: { periodStart: 'desc' }, select: { id: true, person: { select: { primaryEmail: true, name: true } } } })

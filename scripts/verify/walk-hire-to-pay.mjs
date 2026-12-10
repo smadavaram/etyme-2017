@@ -7,6 +7,7 @@
 //     --exec='WALK_TIE_DB=$TIE node scripts/verify/walk-hire-to-pay.mjs $WALK_BASE --run=1'
 export const ROUTES = ['/dashboard/requirements', '/dashboard/submissions', '/dashboard/timesheets', '/dashboard/invoices/[id]', '/dashboard/ap', '/dashboard/settings/billing']
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { createHmac } from 'node:crypto'
 import { join } from 'node:path'
 import { startWalk } from './walk-lib.mjs'
 import { tieOut } from '../walk-world/tie-out.mjs'
@@ -338,18 +339,45 @@ await step('13-payment-run-draft', 'AP clerk (client)', async () => {
   return { ok, detail: ok ? `draft run ${body?.data?.run?.id ?? body?.data?.id ?? ''}` : `the run was not assembled: ${body?.error?.message ?? (r ? `answered ${r.status()}` : 'no answer from the route')}` }
 })
 
+// A six-digit code from the app's key (RFC 6238: SHA-1, 30 s, six digits), never one already typed.
+let appKey = '', lastStep = -1
+function b32(t) { const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits = '', out = []; for (const ch of t.toUpperCase().replace(/[^A-Z2-7]/g, '')) bits += A.indexOf(ch).toString(2).padStart(5, '0'); for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2)); return Buffer.from(out) }
+async function nextCode(key) {
+  let st = Math.floor(Date.now() / 30000)
+  if (st <= lastStep) { await p.waitForTimeout((lastStep + 1) * 30000 - Date.now() + 500); st = Math.floor(Date.now() / 30000) }
+  lastStep = st
+  const c = Buffer.alloc(8); c.writeBigUInt64BE(BigInt(st))
+  const mac = createHmac('sha1', b32(key)).update(c).digest(); const o = mac[mac.length - 1] & 15
+  return String((mac.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, '0')
+}
 await step('14-payment-run-approved', 'Second person (client)', async () => {
-  for (const seat of ['PROCUREMENT', 'HIRING_MANAGER']) {
+  // Only the AP Clerk and the Owner may approve a client's run (whoApprovesRuns), so the second person is the client's Owner.
+  for (const seat of ['CLIENT_OWNER']) {
     if (!(await as(seat))) continue
+    // SETUP on screen: the approver adds an authenticator app on Settings > Second check (a fresh sign-in allows the first one).
+    await go('/dashboard/settings/second-check')
+    if (!(await click('button', /^Add an authenticator app$/, 15000))) return { detail: `${seat} is not offered Add an authenticator app on Second check` }
+    const keyText = await p.locator('p.font-mono').first().innerText({ timeout: 15000 }).catch(() => '')
+    appKey = keyText.replace(/\s+/g, '')
+    if (!appKey) return { detail: 'Second check showed no key for the authenticator app' }
+    await p.getByLabel('Code from the app').first().fill(await nextCode(appKey))
+    await click('button', /^Add the app$/)
+    if (!(await see(/An authenticator app is added/, 15000))) return { detail: 'the authenticator app was not added on Second check' }
     await go('/dashboard/ap')
     await click('button', /^Payment runs/)
     await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {})
     if (await click('button', /^Approve it$/, 8000)) {
+      // Record 86: approving a run asks the approver for a fresh second check, typed from her authenticator app.
+      const box = p.getByLabel('Code from your authenticator app').first()
+      if (!(await box.waitFor({ timeout: 15000 }).then(() => true, () => false))) {
+        const asked = await p.getByRole('dialog').first().innerText().catch(() => '')
+        return { detail: `the approver (${seat}) could not type a second-check code: ${asked.replace(/\s+/g, ' ').slice(0, 200)}` }
+      }
+      await box.fill(await nextCode(appKey))
       await shot('14-second-check')
-      const asked = await p.getByRole('dialog').first().innerText().catch(() => '')
-      if (asked) return { detail: `the approver (${seat}) is asked for a fresh second check: ${asked.replace(/\s+/g, ' ').slice(0, 200)}` }
+      await click('button', /^Check the code$/)
       const ok = await see(/approved/i)
-      return { ok, detail: seat }
+      return { ok, detail: `${seat}, after a fresh second check` }
     }
   }
   return { detail: 'no seat other than the AP clerk is offered Approve it on the draft run' }
@@ -362,14 +390,17 @@ await step('15-payment-recorded', 'AP clerk (client)', async () => {
   await go('/dashboard/ap')
   await click('button', /^Payment runs/)
   await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {})
-  const ref = p.getByLabel('Your payment reference').first()
+  // The run this walk approved, never a seeded one: the one the client's Owner (Walk Owner) approved and nobody paid yet.
+  const run = p.locator('article', { hasText: 'approved by Walk Owner' }).filter({ has: p.getByLabel('Your payment reference') }).first()
+  const ref = run.getByLabel('Your payment reference').first()
   if (!(await ref.waitFor({ timeout: 15000 }).then(() => true, () => false))) return { detail: 'no Mark it paid form on the approved run' }
   await ref.fill(`BANK-WALK-${RUN}`)
-  await p.getByLabel('Paid on').first().fill(TODAY)
+  await run.getByLabel('Paid on').first().fill(TODAY)
   await shot('15-mark-paid-filled')
-  if (!(await click('button', /^Mark it paid$/))) return { detail: 'Mark it paid could not be pressed' }
+  if (!(await run.getByRole('button', { name: /^Mark it paid$/ }).first().click({ timeout: 10000 }).then(() => true, () => false))) return { detail: 'Mark it paid could not be pressed' }
   const ok = await see(/\bpaid\b/i, 20000)
-  const said = await p.locator('main').innerText().catch(() => '')
+  await p.waitForTimeout(1500)
+  const said = await p.locator('article', { hasText: 'approved by Walk Owner' }).first().innerText().catch(() => '')
   const m = said.replace(/\s+/g, ' ').match(/[^.]{0,80}\bpaid\b[^.]{0,120}/i)
   return { ok: ok && !/refused|cannot|could not/i.test(m?.[0] ?? ''), detail: m ? m[0] : 'no paid sentence' }
 })

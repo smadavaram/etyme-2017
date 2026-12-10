@@ -41,7 +41,7 @@ const env0 = { ...process.env, DATABASE_URL: DB }
 
 // The seats' passwords: made here, held in memory, handed to the world script and the walks
 // through their environment only. Never printed, logged or written to a file.
-const SEATS = ['OWNER', 'AR', 'PAYROLL', 'CONTRACT_MANAGER', 'HR', 'AP', 'PROCUREMENT', 'HIRING_MANAGER', 'WORKER', 'STAFF']
+const SEATS = ['OWNER', 'AR', 'PAYROLL', 'CONTRACT_MANAGER', 'HR', 'AP', 'PROCUREMENT', 'HIRING_MANAGER', 'WORKER', 'STAFF', 'CLIENT_OWNER']
 const passwords = Object.fromEntries(SEATS.map((k) => [`WALK_${k}_PASSWORD`, randomBytes(18).toString('base64url')]))
 
 const world = JSON.parse(execFileSync('node', [join(ROOT, 'scripts/walk-world/local-world.mjs'), ...(argv.fresh ? ['--fresh'] : [])], { cwd: ROOT, env: { ...env0, ...passwords }, stdio: ['ignore', 'pipe', 'inherit'] }).toString().trim().split('\n').pop())
@@ -54,7 +54,7 @@ console.log('setup: records', JSON.stringify(records))
 // The app, on the local database.
 const app = spawn('npx', ['next', 'start', '-p', String(PORT)], {
   cwd: ROOT,
-  env: { ...env0, NODE_ENV: 'production', NEXTAUTH_URL: BASE, NEXTAUTH_SECRET: randomBytes(32).toString('hex'), ETYME_STAFF_EMAILS: staffEmail },
+  env: { ...env0, NODE_ENV: 'production', NEXTAUTH_URL: BASE, NEXTAUTH_SECRET: randomBytes(32).toString('hex'), ETYME_STAFF_EMAILS: staffEmail, ETYME_SECOND_CHECK_KEY: randomBytes(32).toString('base64') },
   stdio: ['ignore', 'ignore', 'ignore'],
   detached: true,
 })
