@@ -414,6 +414,13 @@ export function hoursInPeriod(sheet: Sheet, period: Period, straddle: Straddle):
 
   const daily = Object.entries(sheet.days ?? {})
 
+  // Decision 198 rules on a week across a month end. A bill for dates that
+  // do not end on a month edge keeps the whole-week-where-it-ends rule.
+  const monthEdge =
+    (sheetStart >= period.start || period.start.getUTCDate() === 1) &&
+    (sheetEnd <= period.end || addDays(period.end, 1).getUTCDate() === 1)
+  if (straddle === 'SPLIT' && !monthEdge) straddle = 'END'
+
   if (straddle === 'SPLIT' && daily.length > 0) {
     let hours = 0
     let counted = 0
