@@ -12,7 +12,8 @@ const who = process.env.WALK_CONTRACTOR_NAME
 // The screen's own path (ap/page.tsx, receipt-form.tsx): the "Invoice receipts" tab, then
 // "Record an invoice receipt"; the supplier and the contractor are chosen by name, never the first option.
 if (id && supplier && who && await w.signIn('AP') && await w.open(`/dashboard/ap`)) {
-  await w.p.getByRole('button', { name: /^Invoice receipts/ }).first().click().catch(() => {})
+  // The view named Invoice receipts only, never "Invoice receipts that did not match" (the exceptions).
+  await w.p.getByRole('button', { name: /^Invoice receipts(\s*\d+)?$/ }).first().click({ timeout: 5000 }).catch(() => {})
   await w.p.getByRole('button', { name: 'Record an invoice receipt' }).first().click().catch(() => {})
   await w.p.getByLabel('Supplier', { exact: true }).first().waitFor({ timeout: 15000 }).catch(() => {})
   await w.fill('Supplier', supplier)

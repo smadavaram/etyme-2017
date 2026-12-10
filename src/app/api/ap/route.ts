@@ -1,3 +1,4 @@
+import { appliedCreditsMinor, owedAfterCredits } from '@/lib/money/whole-cents'
 import { NextRequest, NextResponse } from 'next/server'
 import { payWaitsAt } from '@/lib/money/pay-waits'
 import { DRAWS_NOTHING } from '@/lib/money/bill-state'
@@ -412,6 +413,10 @@ export async function GET(request: NextRequest) {
   // pay above stay measured on the keyed-in receipts, whose arrival dates
   // they count back through.
   const inAll = await whatWeOwe(companyId, now)
+  // The bills suppliers sent through Etyme are listed whether or not any
+  // receipt was typed in (hire-to-pay walk, 2026-12-10, step 11: one typed
+  // receipt hid every sent bill from the AP clerk).
+  const sentToUs = await payableInvoices(companyId, now)
   for (const b of books) {
     const all = inAll.books.find((x) => x.currency.toUpperCase() === b.currency)
     b.payableMinor = all?.owedMinor ?? 0
@@ -605,6 +610,12 @@ export async function GET(request: NextRequest) {
       currencies: books,
       // The same figure the invoice list shows, and how it is made up.
       owedInAll: inAll,
+      supplierInvoices: {
+        says: sentToUs.says,
+        openCount: sentToUs.openCount,
+        books: sentToUs.books,
+        rows: sentToUs.rows.map((r) => ({ ...r, dueAt: r.dueAt.toISOString(), outstandingMinor: r.totalMinor - r.paidMinor })),
+      },
       // Incoming hops are what clients paid us. On their own they are the
       // receivable book, which is AR's page; here, beside the outgoing
       // hops, they are half of a margin — so the reader who may not see
@@ -654,6 +665,7 @@ async function payableInvoices(companyId: string, now: Date) {
     select: {
       id: true, number: true, currency: true, total: true, paid: true,
       dueAt: true, status: true,
+      creditNotes: { select: { amount: true, appliedAt: true } },
       engagement: {
         select: {
           msa: {
@@ -686,7 +698,8 @@ async function payableInvoices(companyId: string, now: Date) {
       number: i.number,
       supplierName: parties.vendor?.name ?? null,
       currency: i.currency,
-      totalMinor: fromPrismaDecimal(i.total, i.currency).minor,
+      // An applied credit note is off the debt (owedAfterCredits, M7 review).
+      totalMinor: owedAfterCredits({ totalMinor: fromPrismaDecimal(i.total, i.currency).minor, paidMinor: 0, creditedMinor: appliedCreditsMinor(i.creditNotes, i.currency) }).netMinor,
       paidMinor: fromPrismaDecimal(i.paid, i.currency).minor,
       dueAt: i.dueAt,
       status: i.status,

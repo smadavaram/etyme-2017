@@ -20,6 +20,8 @@ if (id && await w.signIn('WORKER') && await w.open(`/dashboard/timesheets?id=${i
   await w.fill('Thursday', 8)
   await w.fill('Friday', 8)
   if (await w.save(/^(Save the week|File it again)$/, /Saved [\d.]+ hours|filed|sent for approval/i)) {
+    // ?id= reopens the week read-only after the Save, over the row; the worker closes it, as at the start.
+    await w.p.getByRole('dialog').getByRole('button', { name: 'Close' }).first().click({ timeout: 5000 }).catch(() => {})
     // Then the worker submits it from the row ("→ Submit").
     if (await w.save(/^\W*Submit$/i, /submitted|sent for approval/i)) {
       await w.onReload(/Submitted|Waiting for approval/i)

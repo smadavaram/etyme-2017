@@ -18,6 +18,16 @@ if (id && await w.signIn('OWNER') && await w.open('/dashboard/settings?tab=cycle
   await w.p.context().clearCookies()
 }
 if (id && await w.signIn('PAYROLL') && await w.open(`/dashboard/payroll?period=${id}`)) {
+  // The page opens on the current period; the payroll seat chooses the walked one in the Pay period box.
+  const periodBox = w.p.getByLabel('Pay period').first()
+  await periodBox.waitFor({ timeout: 15000 }).catch(() => {})
+  const value = await periodBox.locator('option').evaluateAll((os, d) => os.map((o) => o.value).find((v) => v.startsWith(d)) ?? null, id).catch(() => null)
+  w.r.ok(`the screen offers the pay period from ${id}`, Boolean(value), value ? '' : 'gap: no such pay period to choose')
+  if (value) { await periodBox.selectOption(value); await w.p.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {}) }
+  // Pay never goes out before it is worked out. Where the screen says "Press Calculate first", the
+  // payroll seat presses Calculate on the screen, as a person would; nothing is written around it.
+  await w.p.getByText(/Press Calculate first/).first().waitFor({ timeout: 15000 }).catch(() => {})
+  if (await w.p.getByText(/Press Calculate first/).count()) await w.save(/^Calculate \(\d+\)$/, /Worked out pay for/)
   // The pay file is a download link, not a button: pressed, the browser saves the file.
   const link = w.p.getByRole('link', { name: 'Download pay file' }).first()
   const there = await link.count()

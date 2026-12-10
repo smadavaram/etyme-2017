@@ -6,13 +6,16 @@
 //   DATABASE_URL=postgresql://...@localhost/etyme_walks node scripts/verify/local-walk-setup.mjs --fresh \
 //     --exec='WALK_TIE_DB=$TIE node scripts/verify/walk-hire-to-pay.mjs $WALK_BASE --run=1'
 export const ROUTES = ['/dashboard/requirements', '/dashboard/submissions', '/dashboard/timesheets', '/dashboard/invoices/[id]', '/dashboard/ap', '/dashboard/settings/billing']
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { createHmac } from 'node:crypto'
 import { join } from 'node:path'
 import { startWalk } from './walk-lib.mjs'
 import { tieOut } from '../walk-world/tie-out.mjs'
 
-const RUN = (process.argv.find((a) => a.startsWith('--run=')) ?? '--run=1').split('=')[1]
+// Each run keeps its own screenshots: --run=N names it, else the first run-N folder not yet taken,
+// so a second run never writes over the first.
+const RUN = process.argv.find((a) => a.startsWith('--run='))?.split('=')[1]
+  ?? String([...Array(1000).keys()].map((i) => i + 1).find((n) => !existsSync(`docs/screens/dec20/walk-hire-to-pay/run-${n}`)))
 const DIR = `docs/screens/dec20/walk-hire-to-pay/run-${RUN}`
 mkdirSync(DIR, { recursive: true })
 const w = await startWalk(`dec20/walk-hire-to-pay/run-${RUN}`)
@@ -20,8 +23,10 @@ const p = w.p
 const TITLE = `Data engineer, walk ${RUN}`
 const BILL = '110', PAY_BAND_LOW = '90', PAY = '70'
 const MIN_YEARS = '10'
-// The week walked: the full week before this one (Sunday to Saturday), so it is over and may be filed.
-const sun = new Date(); sun.setUTCDate(sun.getUTCDate() - sun.getUTCDay() - 7)
+// The week walked: the latest full week (Sunday to Saturday) that is over and sits inside one month,
+// so it is one billing period and bills as one line (lead's ruling, 2026-12-10: picked by date).
+const sun = new Date(); sun.setUTCHours(0, 0, 0, 0); sun.setUTCDate(sun.getUTCDate() - sun.getUTCDay() - 7)
+while (sun.getUTCMonth() !== new Date(sun.getTime() + 6 * 86400000).getUTCMonth()) sun.setUTCDate(sun.getUTCDate() - 7)
 const START = sun.toISOString().slice(0, 10)
 const steps = []
 let stopped = null

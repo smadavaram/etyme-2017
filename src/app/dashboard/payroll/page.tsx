@@ -334,7 +334,16 @@ export default function PayrollPage() {
   // nothing while that is not known yet — never a word typed by hand.
   const eyebrow = usePageSection('/dashboard/payroll')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL')
-  const [selectedPeriod, setSelectedPeriod] = useState<string>('')
+  // The period shown is in the address (?period=), so a reload after the pay
+  // file is made opens the same period (walk-payroll-file, 2026-12-10).
+  const [selectedPeriod, setPeriodState] = useState<string>('')
+  useEffect(() => { const asked = new URLSearchParams(window.location.search).get('period'); if (asked) setPeriodState(asked) }, [])
+  const setSelectedPeriod = useCallback((next: string) => {
+    setPeriodState(next)
+    const q = new URLSearchParams(window.location.search)
+    if (next) q.set('period', next); else q.delete('period')
+    window.history.replaceState(null, '', `${window.location.pathname}${q.toString() ? `?${q}` : ''}`)
+  }, [])
   const [companyId, setCompanyId] = useState<string | null>(null)
   const [processing, setProcessing] = useState(false)
   // The company's own pay periods, where it pays every week or every
@@ -444,7 +453,9 @@ export default function PayrollPage() {
       if (!periodChosen) {
         setPeriodChosen(true)
         // A company that pays by its own periods opens on the current one.
-        if (periods && !selectedPeriod) setSelectedPeriod(periods.current)
+        // A period named in the address is kept; else the current one.
+        const asked = new URLSearchParams(window.location.search).get('period')
+        if (periods && !selectedPeriod && !asked) setSelectedPeriod(periods.current)
       }
     } catch (err: any) {
       setError(err.message)

@@ -1,3 +1,4 @@
+import { appliedCreditsMinor, owedAfterCredits } from '@/lib/money/whole-cents'
 /**
  * The one door onto what a firm owes its suppliers.
  *
@@ -33,6 +34,7 @@ export async function payablesOf(companyId: string): Promise<{
     where: { AND: [invoiceBetween(companyId), { status: { notIn: [...DRAWS_NOTHING] } }] },
     select: {
       id: true, number: true, currency: true, total: true, paid: true, dueAt: true, status: true,
+      creditNotes: { select: { amount: true, appliedAt: true } },
       payments: { select: { amount: true, currency: true, receivedAt: true } },
       engagement: {
         select: {
@@ -62,7 +64,8 @@ export async function payablesOf(companyId: string): Promise<{
     if (directionFrom(parties, companyId) !== 'PAYABLE') continue
     generated.push({
       id: i.id, number: i.number, supplierName: parties.vendor?.name ?? null, currency: i.currency,
-      totalMinor: fromPrismaDecimal(i.total, i.currency).minor,
+      // An applied credit note is off the debt (owedAfterCredits, M7 review).
+      totalMinor: owedAfterCredits({ totalMinor: fromPrismaDecimal(i.total, i.currency).minor, paidMinor: 0, creditedMinor: appliedCreditsMinor(i.creditNotes, i.currency) }).netMinor,
       paidMinor: fromPrismaDecimal(i.paid, i.currency).minor,
       dueAt: i.dueAt, status: i.status,
     })

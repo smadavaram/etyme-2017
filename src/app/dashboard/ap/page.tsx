@@ -81,10 +81,20 @@ export default function ApPage() {
   const [error, setError] = useState<string | null>(null)
   const [denied, setDenied] = useState<string | null>(null)
   const [currency, setCurrency] = useState<string | null>(null)
-  const [tab, setTab] = useState<Tab>('chains')
+  // The chosen view is in the address too, so a reload after a Save opens
+  // the same view and the saved record is still in sight (walk-invoice-receipt,
+  // 2026-12-10).
+  const viewParam = searchParams.get('view')
+  const [chosen, setTabState] = useState<Tab | null>(TABS.some((t) => t.key === viewParam) ? (viewParam as Tab) : null)
+  const setTab = useCallback((next: Tab) => {
+    setTabState(next)
+    const q = new URLSearchParams(window.location.search)
+    q.set('view', next)
+    window.history.replaceState(null, '', `${window.location.pathname}?${q.toString()}`)
+  }, [])
   // A receipt opened from the exception queue, shown in Invoice receipts.
   const [focus, setFocus] = useState<string | null>(null)
-  const openReceipt = useCallback((id: string) => { setFocus(id); setTab('receipts') }, [])
+  const openReceipt = useCallback((id: string) => { setFocus(id); setTab('receipts') }, [setTab])
   // A program office running somebody else's program opens on that
   // program's payables. This is the way back to its own — and it is in
   // the URL, not in React state, so a
@@ -120,6 +130,10 @@ export default function ApPage() {
   // Without a book, the views that read one are not offered; the invoice
   // receipts list is already drawn above, so it is not offered twice.
   const shownTabs = book ? TABS : TABS.filter((t) => t.key === 'exceptions' || t.key === 'runs')
+  // Nothing chosen: a role that may not see the chains opens on its invoice
+  // receipts, never on a view that only says it is withheld, so a receipt
+  // just recorded is in sight after a reload (walk-invoice-receipt, 2026-12-10).
+  const tab: Tab = chosen ?? (data && data.bothSides === false ? 'receipts' : 'chains')
   const shownTab: Tab = shownTabs.some((t) => t.key === tab) ? tab : shownTabs[0].key
 
   // Money pages wait (sign-up walk, round three, #17): until the session
@@ -242,6 +256,16 @@ export default function ApPage() {
       {!loading && !error && !denied && data && (
         <>
           {book && <Mirror book={book} />}
+
+          {/* Bills sent through Etyme are listed beside typed-in receipts, never
+              only when none are typed (hire-to-pay walk, 2026-12-10, step 11).
+              The figure stays the Mirror's: the stats here are not drawn twice. */}
+          {data.source === 'BILLS_AND_INVOICES' && data.supplierInvoices?.rows?.length > 0 && (
+            <div className="space-y-2">
+              <h2 className="font-serif text-[18px] text-etyme-ink">Bills sent to you through Etyme</h2>
+              <SupplierInvoices owed={{ ...data.supplierInvoices, books: [] }} note="" link={null} />
+            </div>
+          )}
 
           <FilterChips<Tab>
             label="Accounts payable views"
