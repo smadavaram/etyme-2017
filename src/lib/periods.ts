@@ -419,7 +419,8 @@ export function hoursInPeriod(sheet: Sheet, period: Period, straddle: Straddle):
   const monthEdge =
     (sheetStart >= period.start || period.start.getUTCDate() === 1) &&
     (sheetEnd <= period.end || addDays(period.end, 1).getUTCDate() === 1)
-  if (straddle === 'SPLIT' && !monthEdge) straddle = 'END'
+  const keptWhole = straddle === 'SPLIT' && !monthEdge
+  if (keptWhole) straddle = 'END'
 
   if (straddle === 'SPLIT' && daily.length > 0) {
     let hours = 0
@@ -454,8 +455,9 @@ export function hoursInPeriod(sheet: Sheet, period: Period, straddle: Straddle):
 
   if (!goesHere) return null
 
-  const why =
-    straddle === 'SPLIT'
+  const why = keptWhole
+    ? 'dates that do not end on a month edge are not split, so the whole week is billed in the period its last worked day falls in'
+    : straddle === 'SPLIT'
       ? 'no daily hours recorded, so the whole timesheet is billed where it ends'
       : straddle === 'START'
         ? 'whole timesheet billed where its first worked day falls'
