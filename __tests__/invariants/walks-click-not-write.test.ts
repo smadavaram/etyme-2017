@@ -21,7 +21,7 @@ function untaggedWrites(src: string): string[] {
   lines.forEach((line, i) => {
     if (!WRITE.test(line) || line.trim().startsWith('//')) return
     // A browser call (page.fill, locator.update…) is not a database write: only db.* and raw SQL count.
-    if (!/\bdb\.|\$executeRaw|psql|INSERT|UPDATE|DELETE/i.test(line)) return
+    if (!/\bdb\.|\$executeRaw|\$queryRawUnsafe|\bpsql\b|INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM/i.test(line)) return
     const above = (lines[i - 1] ?? '').trim()
     if (!/^\/\/ (SETUP|SHORTCUT):/.test(above)) out.push(`line ${i + 1}: ${line.trim().slice(0, 100)}`)
   })
@@ -32,6 +32,12 @@ describe('a saved walk does each transaction on the screen, never by writing to 
   it('every database write in a walk is tagged SETUP or SHORTCUT on the line above', () => {
     const bad = files.flatMap((f) => untaggedWrites(readFileSync(join(dir, f), 'utf8')).map((l) => `${f} ${l}`))
     expect(bad, `untagged database writes in walks:\n  ${bad.join('\n  ')}`).toEqual([])
+  })
+
+  it('a hash in a walk, such as the six-digit sign-in code, is not read as a database write', () => {
+    expect(untaggedWrites("const mac = createHmac('sha1', k).update(c).digest()")).toEqual([])
+    expect(untaggedWrites("await db.timesheet.update({ where })")).toHaveLength(1)
+    expect(untaggedWrites("await sql`UPDATE timesheet SET x = 1`")).toHaveLength(1)
   })
 
   it('every SHORTCUT write is counted on the report, so the verdict turns amber', () => {

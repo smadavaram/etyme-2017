@@ -392,14 +392,15 @@ await step('15-payment-recorded', 'AP clerk (client)', async () => {
   await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {})
   // The run this walk approved, never a seeded one: the one the client's Owner (Walk Owner) approved and nobody paid yet.
   const run = p.locator('article', { hasText: 'approved by Walk Owner' }).filter({ has: p.getByLabel('Your payment reference') }).first()
-  const ref = run.getByLabel('Your payment reference').first()
+  // The run card holds three forms; Mark it paid is the last ("Paid already? Mark it paid"), so its own fields are the last ones.
+  const ref = run.getByLabel('Your payment reference').last()
   if (!(await ref.waitFor({ timeout: 15000 }).then(() => true, () => false))) return { detail: 'no Mark it paid form on the approved run' }
   await ref.fill(`BANK-WALK-${RUN}`)
-  await run.getByLabel('Paid on').first().fill(TODAY)
+  await run.getByLabel('Paid on').last().fill(TODAY)
   await shot('15-mark-paid-filled')
   if (!(await run.getByRole('button', { name: /^Mark it paid$/ }).first().click({ timeout: 10000 }).then(() => true, () => false))) return { detail: 'Mark it paid could not be pressed' }
-  const ok = await see(/\bpaid\b/i, 20000)
-  await p.waitForTimeout(1500)
+  // Paid means the run's own chip reads paid, not the word somewhere on the page.
+  const ok = await p.locator('article', { hasText: 'approved by Walk Owner' }).locator('.chip--verified', { hasText: /^paid$/ }).first().waitFor({ timeout: 20000 }).then(() => true, () => false)
   const said = await p.locator('article', { hasText: 'approved by Walk Owner' }).first().innerText().catch(() => '')
   const m = said.replace(/\s+/g, ' ').match(/[^.]{0,80}\bpaid\b[^.]{0,120}/i)
   return { ok: ok && !/refused|cannot|could not/i.test(m?.[0] ?? ''), detail: m ? m[0] : 'no paid sentence' }

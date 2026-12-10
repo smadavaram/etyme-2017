@@ -9,12 +9,12 @@
     "total": "4400",
     "period": "2026-12-01..2026-12-05",
     "due": "2027-01-04",
-    "journalEntries": 3,
+    "journalEntries": 6,
     "delivery": 280000,
     "goodsReceipt": 440000,
-    "ar": 0,
-    "grirCleared": 0,
-    "grirOpen": 440000
+    "ar": 440000,
+    "grirCleared": 440000,
+    "grirOpen": 0
   },
   "steps": [
     {
@@ -69,55 +69,55 @@
       "name": "09-bill-drawn",
       "seat": "Accounts receivable (supplier)",
       "result": "done on screen",
-      "detail": "cmxgt4vsa008caib2fozjlk4l"
+      "detail": "cmxgwj25k008dg3uwg8s9am5l"
     },
     {
       "name": "10-bill-sent",
       "seat": "Accounts receivable (supplier)",
-      "result": "DEFECT",
-      "detail": "no Send button on the bill; buttons: New # WA # Withdraw"
+      "result": "done on screen",
+      "detail": ""
     },
     {
       "name": "11-invoice-receipt",
       "seat": "AP clerk (client)",
-      "result": "not reached",
-      "detail": "stopped at 10-bill-sent"
+      "result": "done on screen",
+      "detail": "IN_QKLSZ6_001 arrived: IN_QKLSZ6_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted"
     },
     {
       "name": "12-three-way-check",
       "seat": "AP clerk (client)",
-      "result": "not reached",
-      "detail": "stopped at 10-bill-sent"
+      "result": "done on screen",
+      "detail": "matches with exceptions · 80 h signed, 40 h billed Ask Tecwyn Inc."
     },
     {
       "name": "13-payment-run-draft",
       "seat": "AP clerk (client)",
-      "result": "not reached",
-      "detail": "stopped at 10-bill-sent"
+      "result": "done on screen",
+      "detail": "draft run cmxgwji8m009wg3uwh60luwuw"
     },
     {
       "name": "14-payment-run-approved",
       "seat": "Second person (client)",
-      "result": "not reached",
-      "detail": "stopped at 10-bill-sent"
+      "result": "done on screen",
+      "detail": "CLIENT_OWNER, after a fresh second check"
     },
     {
       "name": "15-payment-recorded",
       "seat": "AP clerk (client)",
-      "result": "not reached",
-      "detail": "stopped at 10-bill-sent"
+      "result": "done on screen",
+      "detail": "USD $4,400 · 1 invoice receipt paid assembled by Walk AP Clerk approved by Walk Owner paid on Dec 10, 2026 Confirmed paid by Walk AP Clerk on 2026-12-10, p"
     },
     {
       "name": "16-etyme-fee",
       "seat": "Owner (supplier)",
-      "result": "not reached",
-      "detail": "stopped at 10-bill-sent"
+      "result": "DEFECT",
+      "detail": "the Owner's Plan & billing shows no fee for the settled $4400.00; expected $88.00"
     },
     {
       "name": "17-monthly-statement",
       "seat": "Owner (supplier)",
       "result": "not reached",
-      "detail": "stopped at 10-bill-sent"
+      "detail": "stopped at 16-etyme-fee"
     }
   ]
 }
