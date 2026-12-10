@@ -486,8 +486,13 @@ function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = 
   // overtime, at the multiplier on the seller's own line (the founder,
   // 2026-10-19). A line billing the top is not in the map.
   const carried = facts.carried
+  // A line carrying its own service period (decision 198) is priced on it.
+  const lineServed = (line: object): Period | null => {
+    const x = line as { servicePeriodStart?: Date | null; servicePeriodEnd?: Date | null }
+    return x.servicePeriodStart && x.servicePeriodEnd ? { start: x.servicePeriodStart, end: x.servicePeriodEnd, label: '' } : null
+  }
   const premiumOn = (line: PricedLine & { id: string }): number | null =>
-    recompute(line, billedPeriod, null, carried.get(line.id) ?? null)?.premiumCents ?? null
+    recompute(line, lineServed(line) ?? billedPeriod, null, carried.get(line.id) ?? null)?.premiumCents ?? null
 
   // ── The receipt is the payer's signature ────────────────────────────
   //
@@ -530,8 +535,28 @@ function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = 
     const r = receiptOf(l)
     return r.cut ? recompute(l, billedPeriod, r.cut, carried.get(l.id) ?? null) : null
   }
-  const approvedOn = (l: (typeof invoice.invoiceLines)[number]): number =>
-    cutPricing(l)?.hours ?? receiptOf(l).hours
+  // Decision 198: where this bill's lines for a week bill only some of its
+  // days (their service periods), what was approved is counted on those
+  // days only: the payer's cut priced on them, else the hours worked on them.
+  const servedSpan = (tsId: string): Period | null => {
+    const on = invoice.invoiceLines.filter((x) => x.timesheetId === tsId && x.servicePeriodStart && x.servicePeriodEnd)
+    if (on.length === 0) return null
+    const start = new Date(Math.min(...on.map((x) => x.servicePeriodStart!.getTime())))
+    const end = new Date(Math.max(...on.map((x) => x.servicePeriodEnd!.getTime())))
+    const ts = on[0].timesheet!
+    const sod = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
+    if (start.getTime() <= sod(ts.periodStart) && end.getTime() >= sod(ts.periodEnd)) return null
+    return { start, end, label: '' }
+  }
+  const approvedOn = (l: (typeof invoice.invoiceLines)[number]): number => {
+    const span = l.timesheetId ? servedSpan(l.timesheetId) : null
+    if (!span) return cutPricing(l)?.hours ?? receiptOf(l).hours
+    const r = receiptOf(l)
+    if (r.cut) return recompute(l, span, r.cut, carried.get(l.id) ?? null)?.hours ?? r.hours
+    const from = span.start.toISOString().slice(0, 10), to = span.end.toISOString().slice(0, 10)
+    const days = (l.timesheet!.days as Record<string, number>) ?? {}
+    return Math.round(Object.entries(days).filter(([d]) => d >= from && d <= to).reduce((n, [, h]) => n + (Number(h) || 0), 0) * 100) / 100
+  }
 
   // ── A waiver describes one total ────────────────────────────────────
   //

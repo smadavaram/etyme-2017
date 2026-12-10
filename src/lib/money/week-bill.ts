@@ -151,8 +151,8 @@ async function read(caller: WeekCaller, timesheetId: string) {
  * its own seven days, it is clipped to the first period and may find
  * nothing there. So where the first asking finds nothing, it is asked
  * again from the period edge inside it (the 1st or the 16th) to its last
- * day. Under a split straddle a week billed in its first period leaves
- * its later days to the next period's bill.
+ * day, the period the week ends in first. Under a split straddle that
+ * bill takes its own days and an earlier month's days as a prior-month line.
  */
 async function priceWeek(
   caller: WeekCaller,
@@ -170,7 +170,12 @@ async function priceWeek(
   }
   let out: BillOutcome | null = null
   let notThisWeek: ReturnType<typeof weekOnPlan> | null = null
-  for (const w of windows) {
+  // The period the week ends in first (decision 198): under a split
+  // straddle that bill takes its own days and carries an earlier month's
+  // days nobody billed as their own line, so one press bills the week.
+  // END finds the week only there; START finds nothing there and falls to
+  // the first window, as before.
+  for (const w of [...windows].reverse()) {
     // Dry first, so a window that finds nothing writes nothing.
     const dry = await generateBill(who, { engagementId, ...w }, { dryRun: true })
     if (dry.ok) {

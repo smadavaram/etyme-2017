@@ -320,6 +320,8 @@ export function onSupplierInvoice(a: {
   hoursBilled: number
   /** What the goods receipt credited to GR/IR for these weeks and not yet cleared, and the hours accepted. Null where nothing was received on the books. */
   received: { cents: number; hours: number } | null
+  /** How it reached the payer; typed in unless said (a bill sent through Etyme arrives by itself). */
+  arrived?: string
 }): Entry {
   const total = Math.abs(a.billedCents)
   const hoursPart = Math.min(Math.abs(a.hoursBilledCents), total)
@@ -342,7 +344,7 @@ export function onSupplierInvoice(a: {
   }
   push('5050', other, 'Billed without hours (expense or milestone); no receipt to clear')
   lines.push({ accountCode: '2100', debitCents: 0, creditCents: total, memo: 'Owed to the supplier' })
-  return { postedAt: a.postedAt, memo: `Invoice receipt ${a.ref} typed in`, lines }
+  return { postedAt: a.postedAt, memo: `Invoice receipt ${a.ref} ${a.arrived ?? 'typed in'}`, lines }
 }
 
 /**

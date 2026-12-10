@@ -638,9 +638,16 @@ export function threeWayMatch(input: MatchInput): MatchResult {
   }
 
   // ── QUANTITY — do billed hours equal approved hours? ──
+  // Decision 198: one week may sit on a bill as two lines, its own month's
+  // days and an earlier month's, so the hours checked are the week's lines
+  // added together against what was approved for the days they bill.
+  const billedOnWeek = new Map<string, number>()
+  for (const l of lines) {
+    if (l.timesheetId) billedOnWeek.set(l.timesheetId, (billedOnWeek.get(l.timesheetId) ?? 0) + Number(l.hours))
+  }
   const wrongHours = lines.filter(l => {
     const ts = l.timesheetId ? timesheets[l.timesheetId] : null
-    return ts && !hoursEqual(l.hours, ts.approvedHours)
+    return ts && !hoursEqual(Math.round(billedOnWeek.get(l.timesheetId!)! * 100) / 100, ts.approvedHours)
   })
   checks.push(wrongHours.length === 0
     ? { code: 'QUANTITY', outcome: 'PASS', reason: 'Billed hours match the hours approved' }
@@ -649,7 +656,7 @@ export function threeWayMatch(input: MatchInput): MatchResult {
         outcome: 'FAIL',
         reason: wrongHours.map(l => {
           const ts = timesheets[l.timesheetId!]
-          return `${l.personName}: billed ${l.hours}h, approved ${ts.approvedHours}h`
+          return `${l.personName}: billed ${Math.round(billedOnWeek.get(l.timesheetId!)! * 100) / 100}h, approved ${ts.approvedHours}h`
         }).join('; '),
         lines: wrongHours.map(l => l.id),
       })

@@ -25,7 +25,7 @@
  * refused: deleting the lines would leave nobody able to read the void.
  */
 
-import { reverseBooking } from '@/lib/money/ledger-events'
+import { reverseBooking, billReceivedKey } from '@/lib/money/ledger-events'
 import { prisma } from '@/lib/db'
 import { invoicesRaisedBy } from '@/lib/money/invoice-parties'
 import { fromPrismaDecimal, wholeForColumn } from '@/lib/money'
@@ -102,6 +102,8 @@ export async function voidBill(a: {
       // The bill's revenue entry comes off the books by a reversal, never an
       // edit (record 196). A bill sent before M8 has none, and nothing is reversed.
       await reverseBooking(tx, { source: 'INVOICE', sourceId: inv.id, at: new Date(), memo: `Bill ${inv.number} voided` })
+      // And the payer's invoice receipt of it (decision 205 item 1), where one was booked.
+      await reverseBooking(tx, { source: 'VENDOR_BILL', sourceId: billReceivedKey(inv.id), at: new Date(), memo: `Bill ${inv.number} voided by the supplier` })
       await tx.invoiceLine.deleteMany({ where: { invoiceId: inv.id } })
       if (chargeIds.length > 0) {
         await tx.orderCharge.updateMany({ where: { id: { in: chargeIds } }, data: { billedAt: null } })

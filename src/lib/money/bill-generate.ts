@@ -65,6 +65,8 @@ import { billedElsewhere, type ReceiptOnRecord } from '@/lib/money/billed-elsewh
 import { weekOvertimeTerms } from '@/lib/money/week-overtime-terms'
 import { topLegsOver } from '@/lib/money/client-overtime-read'
 import { nothingToBillSays, alreadyBilledSays } from '@/lib/money/nothing-to-bill'
+import { serviceSlices } from '@/lib/money/service-period'
+import { formatMonth } from '@/lib/format-date'
 
 type Tx = Prisma.TransactionClient
 
@@ -275,6 +277,17 @@ const BILL_EXPENSE_INCLUDE = {
   },
 } as const
 
+/**
+ * Whether a line of ours already on a week stops this bill taking the week
+ * (decision 198). A line with no service period billed the whole week; a
+ * line whose service period ends before the first day asked billed only an
+ * earlier month's days, and the rest of the week is still ours to bill.
+ */
+export function billsFrom(line: { servicePeriodEnd?: Date | null }, asked: { start: Date | null }): boolean {
+  if (!asked.start || !line.servicePeriodEnd) return true
+  return line.servicePeriodEnd.getTime() >= asked.start.getTime()
+}
+
 /** Whether a row's period touches the days asked for, as the generator's own query asks it. */
 function touches(row: { periodStart: Date; periodEnd: Date }, asked: { start: Date | null; end: Date | null }): boolean {
   if (asked.start && row.periodEnd.getTime() < asked.start.getTime()) return false
@@ -302,7 +315,7 @@ function sharedWeeks(shared: BillShared) {
       },
       include: {
         ...BILL_WEEK_INCLUDE,
-        invoiceLines: { where: { sellContractId: { in: [...shared.lineIds] } }, select: { sellContractId: true } },
+        invoiceLines: { where: { sellContractId: { in: [...shared.lineIds] } }, select: { sellContractId: true, servicePeriodEnd: true } },
       },
       orderBy: [{ periodStart: 'asc' }, { id: 'asc' }],
     })
@@ -321,7 +334,7 @@ export function weeksFromShared(
   const on = new Set(a.contractIds)
   const own = new Set(a.ownIds)
   return rows
-    .filter((ts) => on.has(ts.sellContractId) && !ts.invoiceLines.some((l) => l.sellContractId !== null && own.has(l.sellContractId)) && touches(ts, a.asked))
+    .filter((ts) => on.has(ts.sellContractId) && !ts.invoiceLines.some((l) => l.sellContractId !== null && own.has(l.sellContractId) && billsFrom(l, a.asked)) && touches(ts, a.asked))
     .map(({ invoiceLines: _billed, ...ts }) => ts)
 }
 
@@ -628,7 +641,14 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
     // each hop — the sub to the prime at its rate, the prime to the
     // client at its own. So the question is not whether anybody has
     // billed these hours; it is whether we have.
-    invoiceLines: { none: { sellContractId: { in: ownIds } } },
+    // Decision 198: a week whose only line of ours billed an earlier
+    // month's days (its service period ends before the days asked) still
+    // has days to bill here (`billsFrom`).
+    invoiceLines: {
+      none: asked.start
+        ? { sellContractId: { in: ownIds }, OR: [{ servicePeriodEnd: null }, { servicePeriodEnd: { gte: asked.start } }] }
+        : { sellContractId: { in: ownIds } },
+    },
   }
 
   // Anything that *overlaps* the requested window, not only what sits
@@ -1065,6 +1085,31 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
     billedElsewhere?: 'WHOLE' | 'PART'
   }[] = []
 
+  /**
+   * Decision 198: days of an earlier month on a week this bill takes, that
+   * no bill of ours holds and no unsent bill of ours is waiting to hold.
+   * Each rides on this bill as its own prior-month line, with its own
+   * service period. Nothing sent changes.
+   */
+  const late = new Map<string, { start: Date; end: Date; hours: number; cents: number; working: string | null }[]>()
+  const crossing = terms.straddle === 'SPLIT' ? billing.filter((t) => t.periodStart.getTime() < period.start.getTime()) : []
+  const earlierLines = crossing.length === 0 ? [] : await prisma.invoiceLine.findMany({
+    where: {
+      timesheetId: { in: crossing.map((t) => t.id) }, sellContractId: { in: ownIds },
+      servicePeriodStart: { not: null }, servicePeriodEnd: { not: null },
+      invoice: { status: { notIn: ['CANCELLED', 'VOID'] } },
+    },
+    select: { timesheetId: true, servicePeriodStart: true, servicePeriodEnd: true },
+  })
+  const unsentBefore = crossing.length === 0 ? [] : await prisma.invoice.findMany({
+    where: {
+      engagementId, status: 'DRAFT', periodStart: { lt: period.start },
+      invoiceLines: { some: { sellContractId: { in: ownIds } } },
+    },
+    select: { periodStart: true, periodEnd: true },
+  })
+  const unsentMonths = [...new Set(unsentBefore.flatMap((b) => [b.periodStart.toISOString().slice(0, 7), b.periodEnd.toISOString().slice(0, 7)]))]
+
   for (const ts of billing) {
     const rate = ts.sellContract.billRate // cents per hour
 
@@ -1247,6 +1292,33 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
     // Guard: LEGACY_RULES.md — cannot invoice if time <= 0
     if (billable.hours <= 0) continue
 
+    // Decision 198: an earlier month's days of this week, billed by
+    // nobody, ride here as their own line. Priced the same way, the week
+    // judged whole, on the days of that month only.
+    if (terms.straddle === 'SPLIT' && ts.periodStart.getTime() < period.start.getTime()) {
+      const iso = (d: Date) => d.toISOString().slice(0, 10)
+      const slices = serviceSlices({
+        days: sheet.days,
+        periodStart: period.start,
+        periodEnd: period.end,
+        billed: earlierLines.filter((l) => l.timesheetId === ts.id).map((l) => ({ start: iso(l.servicePeriodStart!), end: iso(l.servicePeriodEnd!) })),
+        unsentMonthsBefore: unsentMonths,
+      }).filter((x) => x.priorMonth)
+      const got: { start: Date; end: Date; hours: number; cents: number; working: string | null }[] = []
+      for (const sl of slices) {
+        const at = { start: new Date(`${sl.start}T00:00:00.000Z`), end: new Date(`${sl.end}T00:00:00.000Z`), label: '' }
+        const b = billableInPeriod(sheet, at, 'SPLIT', rate, policy, decisions, rung.kind === 'CUT' ? rung.accepted : null)
+        if (!b || b.hours <= 0) continue
+        pendingHours = Math.round((pendingHours + b.pendingHours) * 100) / 100
+        const bands = bandsOf(b.split, rate)
+        const adds = bands.reduce((n, x) => n + x.amountCents, 0) === b.value.totalCents
+        got.push({ start: at.start, end: at.end, hours: b.hours, cents: b.value.totalCents, working: bands.length > 1 && adds ? bands.map((x) => `${x.hours}h ${x.says}`).join(', ') : null })
+      }
+      if (got.length > 0) late.set(ts.id, got)
+    }
+    const lateHours = Math.round((late.get(ts.id) ?? []).reduce((n, x) => n + x.hours, 0) * 100) / 100
+    const lateCents = (late.get(ts.id) ?? []).reduce((n, x) => n + x.cents, 0)
+
     // The working, written onto the line itself. A line with a premium
     // on it does not multiply out — forty-five hours at $132 is $5,940
     // and the line says $6,270 — and the client's AP desk files this
@@ -1271,10 +1343,10 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
     const existing = linesByContract.get(key)
 
     if (existing) {
-      existing.totalHours = Math.round((existing.totalHours + billable.hours) * 100) / 100
+      existing.totalHours = Math.round((existing.totalHours + billable.hours + lateHours) * 100) / 100
       existing.overtimeHours = Math.round((existing.overtimeHours + billable.split.overtimeHours) * 100) / 100
       existing.pendingHours = Math.round((existing.pendingHours + billable.pendingHours) * 100) / 100
-      existing.amountCents += billable.value.totalCents
+      existing.amountCents += billable.value.totalCents + lateCents
       existing.timesheetIds.push(ts.id)
       if (ts.periodEnd > existing.periodEnd) existing.periodEnd = ts.periodEnd
     } else {
@@ -1284,10 +1356,10 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
         personName: ts.person.name,
         billRate: rate,
         currency: ts.sellContract.billCurrency,
-        totalHours: billable.hours,
+        totalHours: Math.round((billable.hours + lateHours) * 100) / 100,
         overtimeHours: billable.split.overtimeHours,
         pendingHours: billable.pendingHours,
-        amountCents: billable.value.totalCents,
+        amountCents: billable.value.totalCents + lateCents,
         timesheetIds: [ts.id],
         // The latest week on the line, so the "invoice to raise" cycle
         // it completes is the one this billing period was heading for.
@@ -1640,7 +1712,10 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
     dueSays: due.says,
     pastDue,
     setAside: terms_.setAside,
-    weeks: [...priced].map(([timesheetId, p]) => ({ timesheetId, hours: p.hours, amountMinor: p.cents })),
+    weeks: [...priced].map(([timesheetId, p]) => {
+      const more = late.get(timesheetId) ?? []
+      return { timesheetId, hours: Math.round((p.hours + more.reduce((n, x) => n + x.hours, 0)) * 100) / 100, amountMinor: p.cents + more.reduce((n, x) => n + x.cents, 0) }
+    }),
     weeksLeftOff: heldBack.map((h) => ({ ...h })),
     weeksUndecided: [...pendingByWeek].map(([timesheetId, pendingHours]) => ({ timesheetId, pendingHours })),
     expenses: expLines.map((l) => ({ expenseId: l.expenseId, sellContractId: l.sellContractId, amountMinor: l.amountCents })),
@@ -1811,6 +1886,24 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
               `${ts.person.name} — ${ts.periodStart.toISOString().slice(0, 10)} to ${ts.periodEnd.toISOString().slice(0, 10)}` +
               (worth.working ? ` · ${worth.working}` : ''),
           })
+          // Decision 198: an earlier month's days, as their own line marked with their month.
+          for (const x of late.get(tsId) ?? []) {
+            const month = formatMonth(x.start)
+            weekLines.push({
+              invoiceId: invoice.id,
+              timesheetId: ts.id,
+              sellContractId: ts.sellContractId,
+              personId: ts.person.id,
+              hours: x.hours,
+              rateCents: ts.sellContract.billRate,
+              amountCents: x.cents,
+              servicePeriodStart: x.start,
+              servicePeriodEnd: x.end,
+              description:
+                `${ts.person.name} — ${month} work, ${x.start.toISOString().slice(0, 10)} to ${x.end.toISOString().slice(0, 10)}` +
+                (x.working ? ` · ${x.working}` : ''),
+            })
+          }
         }
       }
       for (let i = 0; i < weekLines.length; i += LINES_PER_WRITE) {

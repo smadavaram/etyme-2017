@@ -432,14 +432,39 @@ export function billSentEvent(
   }
 }
 
+/**
+ * The payer's side of the same send (decision 205 item 1): a bill sent
+ * through Etyme to a firm on Etyme is that firm's invoice receipt the
+ * moment it arrives, so invoice verification posts on its books in the same
+ * transaction (Dr 2160 GR/IR / Cr 2100 AP, any difference to 5910 / 5920).
+ * None where the bill has no customer firm, or names the sender itself.
+ */
+export function billReceivedEvent(
+  inv: { id: string; number: string; total: number; currency: string },
+  row: { taxTotalCents: number | null; issuedAt: Date | null; clientCompanyId: string | null } | null,
+  companyId: string,
+  now: Date
+): MoneyEvent | null {
+  const sent = billSentEvent(inv, row, companyId, now)
+  const payer = row?.clientCompanyId ?? null
+  if (!sent || sent.kind !== 'BILL_SENT' || !payer || payer === companyId) return null
+  return {
+    kind: 'BILL_RECEIVED_ON_ETYME', invoiceId: inv.id, payerCompanyId: payer, issuerCompanyId: companyId,
+    amountCents: sent.amountCents, currency: inv.currency, receivedAt: sent.sentAt, billNumber: inv.number,
+  }
+}
+
 /** The sent bill's journal entry, in the same transaction as the send. */
 async function bookBillSent(tx: Tx, inv: { id: string; number: string; total: number; currency: string }, companyId: string, now: Date) {
   const row = await tx.invoice.findUnique({
     where: { id: inv.id },
     select: { taxTotalCents: true, issuedAt: true, invoiceLines: { select: { sellContract: { select: { clientCompanyId: true } } }, take: 1 } },
   })
-  const ev = billSentEvent(inv, row && { taxTotalCents: row.taxTotalCents, issuedAt: row.issuedAt, clientCompanyId: row.invoiceLines[0]?.sellContract?.clientCompanyId ?? null }, companyId, now)
+  const facts = row && { taxTotalCents: row.taxTotalCents, issuedAt: row.issuedAt, clientCompanyId: row.invoiceLines[0]?.sellContract?.clientCompanyId ?? null }
+  const ev = billSentEvent(inv, facts, companyId, now)
   if (ev) await bookEvent(tx, ev)
+  const received = billReceivedEvent(inv, facts, companyId, now)
+  if (received) await bookEvent(tx, received)
 }
 
 export async function markSent(

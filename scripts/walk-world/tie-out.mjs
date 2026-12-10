@@ -19,14 +19,19 @@ export async function tieOut(ctx = {}, want = {}) {
     const week = ctx.weekId ? await db.timesheet.findUnique({ where: { id: ctx.weekId } }) : null
     const bill = ctx.billId ? await db.invoice.findUnique({ where: { id: ctx.billId } }) : null
     const lines = bill ? await db.invoiceLine.findMany({ where: { invoiceId: bill.id } }) : []
-    const line = lines[0]
+    // Decision 198: a week may sit on one bill as two lines (its own month's days and an earlier month's).
+    // The line read for rate and period is the one inside the bill's own period; hours are the week's lines together.
+    const inPeriod = (l) => !l.servicePeriodStart || !bill || l.servicePeriodStart >= bill.periodStart
+    const line = lines.find((l) => l.timesheetId && inPeriod(l)) ?? lines[0]
+    const weekOnBill = line?.timesheetId ? lines.filter((l) => l.timesheetId === line.timesheetId) : []
+    const weekHours = weekOnBill.reduce((n, l) => n + Number(l.hours), 0)
     const billCents = bill ? Math.round(Number(bill.total) * 100) : null
     tie('SO bill rate (sell line)', `$${BILL}.00/h typed at award`, usd(so?.billRate), so ? so.billRate === Number(BILL) * 100 : null)
     tie('Buy line pay rate (W2 terms)', `$${PAY}.00/h typed on terms`, usd(buy?.payRate), buy ? buy.payRate === Number(PAY) * 100 : null)
     tie('Invoice line rate = SO rate', usd(so?.billRate), usd(line?.rateCents), line && so ? line.rateCents === so.billRate : null)
     tie('Invoice line rate differs from buy rate', `not ${usd(buy?.payRate)}`, usd(line?.rateCents), line && buy ? line.rateCents !== buy.payRate : null)
     const accepted = week ? Number(week.acceptedHours ?? week.totalHours) : null
-    tie('Hours billed = accepted week', accepted ?? '—', line ? Number(line.hours) : '—', line && week ? Number(line.hours) === accepted : null)
+    tie('Hours billed = accepted week (the week’s lines on this bill)', accepted ?? '—', line ? weekHours : '—', line && week ? weekHours === accepted : null)
     tie('Line amount = hours × rate', line ? usd(Number(line.hours) * line.rateCents) : '—', usd(line?.amountCents), line ? Number(line.hours) * line.rateCents === line.amountCents : null)
     tie('Bill total = sum of lines', usd(lines.reduce((s, l) => s + l.amountCents, 0)), usd(billCents), bill ? billCents === lines.reduce((s, l) => s + l.amountCents, 0) : null)
     tie('Three-way: line to contract', ctx.contractId ?? '—', line?.sellContractId ?? '—', line ? line.sellContractId === ctx.contractId : null)
@@ -56,7 +61,9 @@ export async function tieOut(ctx = {}, want = {}) {
     const billEntries = bill ? await db.journalEntry.findMany({ where: { source: 'INVOICE', sourceId: bill.id }, include: inc }) : []
     const vbs = week && clientId ? await db.vendorBillLine.findMany({ where: { timesheetId: week.id, vendorBill: { companyId: clientId } }, select: { vendorBillId: true } }) : []
     const vbIds = [...new Set(vbs.map((x) => x.vendorBillId))]
-    const recEntries = vbIds.length ? await db.journalEntry.findMany({ where: { source: 'VENDOR_BILL', sourceId: { in: vbIds } }, include: inc }) : []
+    // A typed-in receipt is keyed on its own id; a bill sent through Etyme is the payer's receipt keyed `inv:<bill id>` (decision 205 item 1).
+    const recKeys = [...vbIds, ...(bill ? [`inv:${bill.id}`] : [])]
+    const recEntries = recKeys.length ? await db.journalEntry.findMany({ where: { companyId: clientId ?? undefined, source: 'VENDOR_BILL', sourceId: { in: recKeys } }, include: inc }) : []
     const payEntries = run ? await db.journalEntry.findMany({ where: { companyId: clientId, source: 'PAYMENT_RUN', sourceId: { startsWith: run.id } }, include: inc }) : []
     const client = clientId ? await db.company.findUnique({ where: { id: clientId }, select: { paymentPathVendor: true } }) : null
     // Every bill line holding this week, on the supplier's own bills: the service period split (decision 198).

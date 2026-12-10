@@ -166,14 +166,13 @@ export interface BillingStraddle {
  * two, and nothing is lost today.
  */
 export function billingStraddle(straddle: Straddle): BillingStraddle {
-  if (straddle !== 'SPLIT') return { straddle, instead: null }
-
-  return {
-    straddle: 'END',
-    instead:
-      'one week bills once per contract, so the days falling in the earlier period ' +
-      'cannot be billed there and the whole week is billed in the period its last worked day falls in',
-  }
+  // Decision 198 (2026-12-09): SPLIT is recordable now. A bill line carries
+  // its own service period and InvoiceLine is unique on (timesheetId,
+  // sellContractId, servicePeriodStart), so each month's days have a line
+  // to go on. A day of an earlier month nobody billed rides on the next
+  // bill as its own prior-month line (lib/money/service-period), so no
+  // signed hour is billed to nobody.
+  return { straddle, instead: null }
 }
 
 export interface Terms {

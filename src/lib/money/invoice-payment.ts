@@ -5,7 +5,7 @@ import { fromUnits } from '@/lib/money-display'
 import { columnRefuses, fromPrismaDecimal, toDecimal, wholeForColumn } from '@/lib/money'
 import { partiesOf } from '@/lib/money/invoice-parties'
 import { mayPayFirm } from '@/lib/setup-gates'
-import { bookEvent } from '@/lib/money/ledger-events'
+import { bookEvent, billReceivedKey } from '@/lib/money/ledger-events'
 import type { ItemKey } from '@/lib/setup-checklist'
 import { tellPaidOrReport, type PaidFacts } from '@/lib/money/paid-notice'
 import { closeChaseOnPayment } from '@/lib/money/money-owed-chase'
@@ -297,6 +297,19 @@ export async function recordInvoicePayment(
     kind: 'PAYMENT_RECEIVED', paymentId: payment.id, receivedByCompanyId: billedBy.id, payerCompanyId: billedTo.id,
     amountCents, currency, receivedAt: payment.receivedAt, billNumber: invoice.number,
   })
+  // And off the payer's payable, where the bill was booked on its books as
+  // an invoice receipt when it arrived (decision 205 item 1): Dr 2100 / Cr
+  // 1200, keyed apart from the receiver's entry on the same payment.
+  const payerReceipt = await tx.journalEntry.findUnique({
+    where: { source_sourceId: { source: 'VENDOR_BILL', sourceId: billReceivedKey(invoiceId) } },
+    select: { companyId: true, reverses: { select: { id: true } } },
+  })
+  if (payerReceipt && payerReceipt.companyId === billedTo.id && !payerReceipt.reverses) {
+    await bookEvent(tx, {
+      kind: 'RECEIPT_PAID', paymentId: `${payment.id}:payer`, payerCompanyId: billedTo.id,
+      amountCents, currency, paidAt: payment.receivedAt, receiptNumber: invoice.number,
+    })
+  }
 
   // Paid in full: the expenses that rode on this invoice are paid. When an
   // invoice falls due is its own `dueAt`; no cycle is completed here.

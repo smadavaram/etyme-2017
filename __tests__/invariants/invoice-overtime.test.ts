@@ -180,36 +180,28 @@ describe('what an invoice may bill for a week that went over the line', () => {
   const crossing = () => sheet(week('2026-08-31', [9, 9, 9, 9, 9]))
   const signed = [decided('2026-08-30', 'PREMIUM', 15_000, 5)]
 
-  it('a week that crosses the end of a month is billed whole, and no signed hour is billed to nobody', () => {
+  it('a week that crosses the end of a month is billed by day, each month its own days, and the two add up to the week (decision 198)', () => {
     const september = billableInPeriod(crossing(), SEPTEMBER, 'SPLIT', RATE, OT, signed)!
-    expect(september.hours).toBe(45)
-
-    // And the week is billed once: the August period does not bill it
-    // too, so forty-five hours reach exactly one document.
-    expect(billableInPeriod(crossing(), AUGUST, 'SPLIT', RATE, OT, signed)).toBeNull()
+    const august = billableInPeriod(crossing(), AUGUST, 'SPLIT', RATE, OT, signed)!
+    expect(september.hours).toBe(36)
+    expect(august.hours).toBe(9)
+    expect(september.hours + august.hours).toBe(45)
   })
 
-  it('the whole week is valued as the week: forty hours at the usual rate and five at the premium the desk signed', () => {
+  it('the week is judged whole, so the five premium hours land on the day it crossed the line and both months add to the week at its value', () => {
+    const september = billableInPeriod(crossing(), SEPTEMBER, 'SPLIT', RATE, OT, signed)!
+    const august = billableInPeriod(crossing(), AUGUST, 'SPLIT', RATE, OT, signed)!
+    expect(september.split.overtimeHours).toBe(5)
+    expect(august.split.overtimeHours).toBe(0)
+    expect(september.value.totalCents + august.value.totalCents).toBe(40 * RATE + 5 * RATE * 1.5)
+    const bands = bandsOf(september.split, RATE)
+    expect(bands.reduce((n, x) => n + x.amountCents, 0)).toBe(september.value.totalCents)
+  })
+
+  it('a line that bills part of a crossing week says which days of it it takes', () => {
     const b = billableInPeriod(crossing(), SEPTEMBER, 'SPLIT', RATE, OT, signed)!
-    expect(b.split.regularHours).toBe(40)
-    expect(b.split.overtimeHours).toBe(5)
-    expect(b.value.totalCents).toBe(40 * RATE + 5 * RATE * 1.5)
-
-    // The bands a person reads under the amount, each multiplying out on
-    // its own and adding to what was charged.
-    const bands = bandsOf(b.split, RATE)
-    expect(bands.map((x) => [x.hours, x.rateCents, x.amountCents])).toEqual([
-      [40, RATE, 40 * RATE],
-      [5, RATE * 1.5, 5 * RATE * 1.5],
-    ])
-    expect(bands.reduce((n, x) => n + x.amountCents, 0)).toBe(b.value.totalCents)
-  })
-
-  it('the invoice for the month the week begins in does not bill it, because the week is not finished', () => {
-    // Billing August would charge a client for four days nobody had
-    // worked yet. The week is billed once it is complete, which is on its
-    // last day.
-    expect(billableInPeriod(crossing(), AUGUST, 'SPLIT', RATE, OT, signed)).toBeNull()
+    expect(b.share.partial).toBe(true)
+    expect(b.share.note).toContain('4 days of a timesheet running 2026-08-31 to 2026-09-04')
   })
 
   it('a document that sends the whole week to the month it begins in is honored, because that answer can be recorded', () => {
@@ -218,12 +210,6 @@ describe('what an invoice may bill for a week that went over the line', () => {
     const august = billableInPeriod(crossing(), AUGUST, 'START', RATE, OT, signed)!
     expect(august.hours).toBe(45)
     expect(billableInPeriod(crossing(), SEPTEMBER, 'START', RATE, OT, signed)).toBeNull()
-  })
-
-  it('the line says the week crossed the boundary and why it was billed where it was', () => {
-    const b = billableInPeriod(crossing(), SEPTEMBER, 'SPLIT', RATE, OT, signed)!
-    expect(b.share.note).toContain('Crosses the period boundary')
-    expect(b.share.note).toContain('one week bills once per contract')
   })
 
   it('the hours printed on a line and the money printed on it are the same hours', () => {

@@ -78,6 +78,20 @@ This applies to an invoice a supplier sent through Etyme. A hold button on the i
 - The supplier is told: "[Your firm] put bill [number] on hold: [reason]. Nothing is paid on it until they lift the hold."
 - Lifting the hold returns the invoice to submitted. It can then be paid once it passes the check.
 
+## A bill sent to you through Etyme
+
+When a supplier sends you a bill through Etyme, it is your invoice receipt as it arrives. You do not type it in.
+
+| What | Your books |
+|---|---|
+| The bill arrives | Dr 2160 GR/IR / Cr 2100 Accounts payable, at the hours you accepted |
+| Billed rate differs from the order | The difference goes to 5910 |
+| Billed hours differ from the hours accepted | The difference goes to 5920 |
+| You pay it from the bill's own page | Dr 2100 Accounts payable / Cr 1200 Cash |
+| The supplier voids the bill | The entry is reversed |
+
+The entry is dated the day the bill arrives. If that month is closed, it is dated the first day of the next open month.
+
 ## Pay an invoice receipt
 
 1. Open the receipt.

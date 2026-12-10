@@ -64,6 +64,7 @@ export type MoneyEvent =
   | { kind: 'NET_PAY_RELEASED'; releaseKey: string; employerCompanyId: string; personId: string; amountCents: number; currency: string; releasedAt: Date; label: string; path?: PaymentPath }
   | { kind: 'CREDIT_APPLIED'; creditNoteId: string; issuerCompanyId: string; clientCompanyId?: string | null; amountCents: number; currency: string; billPostedAt: Date; billNumber: string; reasonCode: string }
   | { kind: 'RECEIPT_TYPED_IN'; vendorBillId: string; payerCompanyId: string; amountCents: number; currency: string; receivedAt: Date; receiptNumber: string; projectOrderId?: string | null }
+  | { kind: 'BILL_RECEIVED_ON_ETYME'; invoiceId: string; payerCompanyId: string; issuerCompanyId: string; amountCents: number; currency: string; receivedAt: Date; billNumber: string; projectOrderId?: string | null }
   | { kind: 'BILL_SENT'; invoiceId: string; issuerCompanyId: string; clientCompanyId?: string | null; amountCents: number; taxCents?: number | null; currency: string; sentAt: Date; billNumber: string; projectOrderId?: string | null }
   | { kind: 'PAYROLL_RELEASED'; releaseKey: string; employerCompanyId: string; personId: string; amountCents: number; currency: string; releasedAt: Date; label: string; provider: { netPayCents: number; withholdingsCents: number; employerTaxesCents: number } | null }
 
@@ -133,6 +134,21 @@ export function bookingFor(ev: MoneyEvent, matched?: Received): Booking {
         entry: onSupplierInvoice({
           postedAt: ev.receivedAt, ref: ev.receiptNumber, billedCents: ev.amountCents,
           hoursBilledCents: m.hoursBilledCents, hoursBilled: m.hoursBilled, received: m.received,
+        }),
+      }
+    }
+    case 'BILL_RECEIVED_ON_ETYME': {
+      // Decision 205 item 1: the payer's invoice verification of a bill its
+      // supplier sent through Etyme. Same entry as a typed-in receipt, keyed
+      // on the sent bill so it never collides with one and books once.
+      const m = matched ?? { hoursBilledCents: 0, hoursBilled: 0, received: null }
+      return {
+        companyId: ev.payerCompanyId, source: 'VENDOR_BILL', sourceId: billReceivedKey(ev.invoiceId), currency: ev.currency,
+        projectOrderId: ev.projectOrderId ?? null,
+        entry: onSupplierInvoice({
+          postedAt: ev.receivedAt, ref: ev.billNumber, billedCents: ev.amountCents,
+          hoursBilledCents: m.hoursBilledCents, hoursBilled: m.hoursBilled, received: m.received,
+          arrived: 'arrived through Etyme',
         }),
       }
     }
@@ -314,6 +330,12 @@ export async function bookEvent(tx: Tx, ev: MoneyEvent): Promise<string | null> 
   // The client's own system pays: no cash entry on Etyme (record 203 row 2).
   if ((ev.kind === 'RUN_LINE_PAID' || ev.kind === 'NET_PAY_RELEASED') && ev.path === 'OWN_ERP') return null
   if (ev.kind === 'RECEIPT_TYPED_IN') return book(tx, bookingFor(ev, await receivedFor(tx, ev.vendorBillId, ev.payerCompanyId)))
+  if (ev.kind === 'BILL_RECEIVED_ON_ETYME') {
+    // The payer already holds this work as a receipt it typed in: that
+    // receipt carries the debt, and a second entry would owe it twice.
+    if (await typedInAlready(tx, ev)) return null
+    return book(tx, bookingFor(ev, await receivedForSent(tx, ev.invoiceId, ev.payerCompanyId)))
+  }
   return book(tx, bookingFor(ev))
 }
 
@@ -326,6 +348,56 @@ export async function receivedFor(tx: Tx, vendorBillId: string, payerCompanyId: 
   const lines = await tx.vendorBillLine.findMany({
     where: { vendorBillId }, select: { timesheetId: true, hours: true, amountCents: true },
   })
+  return receivedOn(tx, lines, payerCompanyId, { vendorBillId })
+}
+
+/**
+ * A live receipt the payer typed in from the same supplier holding a week
+ * this sent bill bills: by its hours lines, or by its period where it has none.
+ */
+async function typedInAlready(tx: Tx, ev: { invoiceId: string; payerCompanyId: string; issuerCompanyId: string }): Promise<boolean> {
+  const lines = await tx.invoiceLine.findMany({
+    where: { invoiceId: ev.invoiceId, timesheetId: { not: null } },
+    select: { timesheetId: true, timesheet: { select: { periodStart: true, periodEnd: true } } },
+  })
+  const weeks = lines.flatMap((l) => (l.timesheetId && l.timesheet ? [{ id: l.timesheetId, ...l.timesheet }] : []))
+  if (weeks.length === 0) return false
+  const from = weeks.reduce((a, w) => (w.periodStart < a ? w.periodStart : a), weeks[0].periodStart)
+  const to = weeks.reduce((a, w) => (w.periodEnd > a ? w.periodEnd : a), weeks[0].periodEnd)
+  const held = await tx.vendorBill.findFirst({
+    where: {
+      companyId: ev.payerCompanyId, vendorCompanyId: ev.issuerCompanyId,
+      status: { notIn: ['CANCELLED', 'VOID', 'REJECTED'] },
+      OR: [
+        { lines: { some: { timesheetId: { in: weeks.map((w) => w.id) } } } },
+        { lines: { none: { timesheetId: { not: null } } }, periodStart: { lte: to }, periodEnd: { gte: from } },
+      ],
+    },
+    select: { number: true },
+  })
+  return held != null
+}
+
+/** The payer's booking key for a bill sent to it through Etyme (decision 205 item 1). */
+export function billReceivedKey(invoiceId: string): string {
+  return `inv:${invoiceId}`
+}
+
+/** The same for a bill sent through Etyme: its own hours lines, the payer's GR/IR on their weeks. */
+export async function receivedForSent(tx: Tx, invoiceId: string, payerCompanyId: string): Promise<Received> {
+  const lines = await tx.invoiceLine.findMany({
+    where: { invoiceId }, select: { timesheetId: true, hours: true, amountCents: true },
+  })
+  return receivedOn(tx, lines.map((l) => ({ ...l, hours: l.hours == null ? null : Number(l.hours) })), payerCompanyId, { invoiceId })
+}
+
+async function receivedOn(
+  tx: Tx,
+  lines: { timesheetId: string | null; hours: unknown; amountCents: number }[],
+  payerCompanyId: string,
+  self: { vendorBillId?: string; invoiceId?: string }
+): Promise<Received> {
+  const vendorBillId = self.vendorBillId ?? ''
   const hourLines = lines.filter((l) => l.timesheetId && l.hours != null)
   const hoursBilledCents = hourLines.reduce((n, l) => n + l.amountCents, 0)
   const hoursBilled = Math.round(hourLines.reduce((n, l) => n + Number(l.hours), 0) * 100) / 100
@@ -356,7 +428,12 @@ export async function receivedFor(tx: Tx, vendorBillId: string, payerCompanyId: 
     where: { timesheetId: { in: weeks }, vendorBillId: { not: vendorBillId }, vendorBill: { companyId: payerCompanyId } },
     select: { vendorBillId: true },
   })
-  const otherIds = [...new Set(others.map((o) => o.vendorBillId))]
+  // And bills sent through Etyme on the same weeks, booked by this payer.
+  const sentOthers = await tx.invoiceLine.findMany({
+    where: { timesheetId: { in: weeks }, ...(self.invoiceId ? { invoiceId: { not: self.invoiceId } } : {}) },
+    select: { invoiceId: true },
+  })
+  const otherIds = [...new Set([...others.map((o) => o.vendorBillId), ...sentOthers.map((o) => billReceivedKey(o.invoiceId))])]
   const cleared = otherIds.length === 0 ? [] : await tx.journalLine.findMany({
     where: {
       account: { code: '2160', companyId: payerCompanyId },

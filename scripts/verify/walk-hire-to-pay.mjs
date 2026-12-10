@@ -24,7 +24,14 @@ const START = sun.toISOString().slice(0, 10)
 const steps = []
 let stopped = null
 
-async function shot(name) { await p.screenshot({ path: join(DIR, `${name}.png`), fullPage: true }).catch(() => {}) }
+// Every step's screen at desktop (1440) and phone (390) width; the walk goes on at 1440.
+async function shot(name) {
+  await p.screenshot({ path: join(DIR, `${name}.png`), fullPage: true }).catch(() => {})
+  await p.setViewportSize({ width: 390, height: 844 }).catch(() => {})
+  await p.waitForTimeout(300)
+  await p.screenshot({ path: join(DIR, `${name}-390.png`), fullPage: true }).catch(() => {})
+  await p.setViewportSize({ width: 1440, height: 900 }).catch(() => {})
+}
 async function as(seat) { await p.context().clearCookies(); return w.signIn(seat) }
 async function go(path) { await p.goto(`${w.a.base}${path}`, { waitUntil: 'load', timeout: 60000 }).catch(() => {}); await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {}) }
 const see = (re, t = 20000) => p.getByText(re).first().waitFor({ timeout: t }).then(() => true, () => false)

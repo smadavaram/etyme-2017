@@ -363,29 +363,12 @@ describe('a week judged by its hours, not its empty edges', () => {
  */
 describe('the straddle a bill can actually record', () => {
 
-  it('the straddle a bill can record is named, and splitting a week by day is not one of them', () => {
-    // Each of the three is a real answer to "what happens to a week that
-    // crosses the boundary". Only two of them can be written down.
-    const recordable: Straddle[] = ['END', 'START']
-    for (const straddle of recordable) {
+  it('every straddle a contract offers can be recorded on a bill, splitting a week by day included (decision 198)', () => {
+    const all: Straddle[] = ['END', 'START', 'SPLIT']
+    for (const straddle of all) {
       expect(billingStraddle(straddle).straddle, straddle).toBe(straddle)
       expect(billingStraddle(straddle).instead, straddle).toBeNull()
     }
-
-    expect(billingStraddle('SPLIT').straddle).toBe('END')
-  })
-
-  it('a document that asks for a week to be split is told which answer was used instead, and why', () => {
-    const asked = billingStraddle('SPLIT')
-    expect(asked.instead).toContain('one week bills once per contract')
-    expect(asked.instead).toContain('billed in the period its last worked day falls in')
-  })
-
-  it('the week goes to the period it ends in rather than the one it starts in, so no client is billed for work nobody has done yet', () => {
-    // A week beginning 29 September under START would reach the September
-    // invoice with four unworked days on it. END never bills ahead of the
-    // work, and that is the money reason the fallback is END.
-    expect(billingStraddle('SPLIT').straddle).not.toBe('START')
   })
 
   it('asking how many hours of a week fall in a month still splits them by day, because a report is not a bill', () => {

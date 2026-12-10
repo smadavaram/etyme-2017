@@ -4,15 +4,15 @@
     "soRate": 11000,
     "payRate": 7000,
     "lineRate": 11000,
-    "hours": 40,
-    "amount": 440000,
+    "hours": 32,
+    "amount": 352000,
     "total": "4400",
     "period": "2026-12-01..2026-12-05",
     "due": "2027-01-04",
-    "journalEntries": 4,
+    "journalEntries": 3,
     "delivery": 280000,
     "goodsReceipt": 440000,
-    "ar": 440000,
+    "ar": 0,
     "grirCleared": 0,
     "grirOpen": 440000
   },
@@ -69,55 +69,55 @@
       "name": "09-bill-drawn",
       "seat": "Accounts receivable (supplier)",
       "result": "done on screen",
-      "detail": "cmxgof6vp008ecqvrft1p990j"
+      "detail": "cmxgsz324008cnay2bplx223c"
     },
     {
       "name": "10-bill-sent",
       "seat": "Accounts receivable (supplier)",
-      "result": "done on screen",
-      "detail": ""
+      "result": "DEFECT",
+      "detail": "no Send button on the bill; buttons: New # WA # Withdraw"
     },
     {
       "name": "11-invoice-receipt",
       "seat": "AP clerk (client)",
-      "result": "done on screen",
-      "detail": "IN_ZSC7IW_001 arrived: IN_ZSC7IW_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted"
+      "result": "not reached",
+      "detail": "stopped at 10-bill-sent"
     },
     {
       "name": "12-three-way-check",
       "seat": "AP clerk (client)",
-      "result": "done on screen",
-      "detail": "matches · 40 h signed, 40 h billed Ask Tecwyn Inc."
+      "result": "not reached",
+      "detail": "stopped at 10-bill-sent"
     },
     {
       "name": "13-payment-run-draft",
       "seat": "AP clerk (client)",
-      "result": "done on screen",
-      "detail": ""
+      "result": "not reached",
+      "detail": "stopped at 10-bill-sent"
     },
     {
       "name": "14-payment-run-approved",
       "seat": "Second person (client)",
-      "result": "DEFECT",
-      "detail": "no seat other than the AP clerk is offered Approve it on the draft run"
+      "result": "not reached",
+      "detail": "stopped at 10-bill-sent"
     },
     {
       "name": "15-payment-recorded",
       "seat": "AP clerk (client)",
       "result": "not reached",
-      "detail": "stopped at 14-payment-run-approved"
+      "detail": "stopped at 10-bill-sent"
     },
     {
       "name": "16-etyme-fee",
       "seat": "Owner (supplier)",
       "result": "not reached",
-      "detail": "stopped at 14-payment-run-approved"
+      "detail": "stopped at 10-bill-sent"
     },
     {
       "name": "17-monthly-statement",
       "seat": "Owner (supplier)",
       "result": "not reached",
-      "detail": "stopped at 14-payment-run-approved"
+      "detail": "stopped at 10-bill-sent"
     }
   ]
 }
