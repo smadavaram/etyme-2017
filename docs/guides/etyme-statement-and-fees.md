@@ -50,10 +50,13 @@ The Plan & billing statement and Etyme's bill read one price book (`lib/money/pr
 |---|---|
 | The client pays your bill in Etyme | A flow fee of 2% of the amount settled is recorded on your firm, once per bill |
 | The bill is paid inside your 60 free days | The fee is recorded at $0.00, and says the 2% starts on day 61 |
+| Your firm has not yet placed anyone or issued its own bill | The 60 free days have not started. The fee is $0.00 and says so |
 | The payment is marked as settled outside Etyme | No fee |
 | The cycle ends | One statement lists each flow fee and a $0.00 tax line ("Tax not yet calculated") |
 
 Example: a $4,400.00 bill paid on day 61 or later: flow fee $88.00.
+
+The 60 free days start on your firm's first own business: the first person it places, or the first bill it issues. They never start on the day you signed up (decision 209).
 
 The old per-contractor price list ($19.99, the $1,000 platform fee) is retired (2026-12-09).
 

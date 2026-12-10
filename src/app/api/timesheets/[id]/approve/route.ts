@@ -1,4 +1,5 @@
 import { sellerIsTheTop } from '../../team-top'
+import { refreshDraftsForWeek } from '@/lib/money/draft-refresh'
 import { NextRequest, NextResponse } from 'next/server'
 import { notSignableSays } from '../../not-signable'
 import { getCallerContext } from '@/lib/api-context'
@@ -1171,6 +1172,9 @@ export async function POST(
       periodEnd: timesheet.periodEnd,
     })
   }
+
+  // Decision 209, answer 4: an unsent draft of this week's month takes it. Never throws.
+  if (g.mayInvoice && g.mayPay) await refreshDraftsForWeek({ timesheetId: id })
 
   // The goods receipt. Everything downstream — the match, the invoice,
   // the payment — dates from this moment, so it is the event an ERP

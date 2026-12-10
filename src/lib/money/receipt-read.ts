@@ -25,6 +25,8 @@ import { amount, rate as rateWords } from '@/lib/money-display'
 export interface ReceiptLine {
   lineId: string
   kind: 'HOURS' | 'EXPENSE' | 'MILESTONE' | 'CHARGE'
+  /** Who the line is for: people are counted by id, never by name (decision 209). */
+  personId?: string | null
   personName: string
   jobTitle: string | null
   periodStart: string | null
@@ -112,7 +114,11 @@ export function readReceipt(input: {
   const waived = input.checks.filter((c) => c.outcome === 'OVERRIDDEN')
   const lines = input.lines.map((l) => ({ ...l, ...lineSays(l, failed, input.currency) }))
   const hours = lines.filter((l) => l.kind === 'HOURS')
-  const people = [...new Set(lines.filter((l) => l.kind !== 'MILESTONE' && l.kind !== 'CHARGE').map((l) => l.personName))]
+  // Counted by person id; two people with one name are two people (decision 209, answer 11).
+  const who = (l: ReceiptLine) => l.personId ?? `name:${l.personName}`
+  const byPerson = new Map<string, string>()
+  for (const l of lines) if (l.kind !== 'MILESTONE' && l.kind !== 'CHARGE' && !byPerson.has(who(l))) byPerson.set(who(l), l.personName)
+  const people = [...byPerson.values()]
   const jobs = [...new Set(lines.map((l) => l.jobTitle).filter((j): j is string => !!j))]
   const hoursBilled = Math.round(hours.reduce((n, l) => n + l.hoursBilled, 0) * 100) / 100
   const hoursSigned = hours.some((l) => l.hoursSigned == null)
@@ -120,7 +126,7 @@ export function readReceipt(input: {
     : Math.round(hours.reduce((n, l) => n + (l.hoursSigned ?? 0), 0) * 100) / 100
 
   // A person-week split across a month end sits on two lines and is one week (decision 198).
-  const weeks = new Set(hours.map((l) => `${l.personName}|${l.periodStart ?? l.lineId}`)).size
+  const weeks = new Set(hours.map((l) => `${who(l)}|${l.periodStart ?? l.lineId}`)).size
   const matches = input.matched
   const off = lines.filter((l) => !l.matches)
   let verdict: string

@@ -157,9 +157,9 @@ export async function withdrawDraft(a: {
   }
 }
 
-async function withdrawInTx(
+export async function withdrawInTx(
   tx: Tx,
-  a: { invoiceId: string; companyId: string; by: { personId: string; name: string }; reason: string; now: Date }
+  a: { invoiceId: string; companyId: string; by: { personId: string | null; name: string }; reason: string; now: Date }
 ): Promise<{ number: string; total: number; currency: string }> {
   const inv = await tx.invoice.findUniqueOrThrow({
     where: { id: a.invoiceId },

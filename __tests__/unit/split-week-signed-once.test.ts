@@ -41,4 +41,24 @@ describe('a week split across two months is signed once (decision 198)', () => {
     expect(r.row).not.toContain('exceptions')
     expect(r.row).toBe('1 person · 1 week · all match')
   })
+  // Decision 209, answer 11: people are counted by id, never by name.
+  it('two people with the same name on one receipt are two people and two weeks', () => {
+    const line = (id: string, personId: string): ReceiptLine => ({
+      lineId: id, kind: 'HOURS', personId, personName: 'Ada Obi', jobTitle: 'Data engineer', periodStart: '2026-11-29', periodEnd: '2026-12-05',
+      hoursBilled: 40, hoursSigned: 40, rateCents: 11_000, contractRateCents: 11_000, amountCents: 440_000,
+    })
+    const r = readReceipt({ matched: true, checks: [], currency: 'USD', lines: [line('l1', 'p-1'), line('l2', 'p-2')] })
+    expect(r.weeks).toBe(2)
+    expect(r.people).toHaveLength(2)
+    expect(r.row).toBe('2 people · 2 weeks · all match')
+  })
+  it('one person on two lines of one week is still one person and one week', () => {
+    const line = (id: string): ReceiptLine => ({
+      lineId: id, kind: 'HOURS', personId: 'p-1', personName: 'Ada Obi', jobTitle: 'Data engineer', periodStart: '2026-11-29', periodEnd: '2026-12-05',
+      hoursBilled: 20, hoursSigned: 20, rateCents: 11_000, contractRateCents: 11_000, amountCents: 220_000,
+    })
+    const r = readReceipt({ matched: true, checks: [], currency: 'USD', lines: [line('l1'), line('l2')] })
+    expect(r.row).toBe('1 person · 1 week · all match')
+  })
 })
+

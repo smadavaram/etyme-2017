@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { prisma, freshWorld } from './harness'
+import { invoicesRaisedBy } from '@/lib/money/invoice-parties'
 import { settleFlowFee, issueFlowStatement, cycleIndexOn } from '@/lib/money/flow-fee-db'
 
 /**
@@ -113,4 +114,30 @@ describe('the flow fee settles from the payment, and the monthly statement is pr
     const row = await prisma.billingCharge.findUniqueOrThrow({ where: { id: r.chargeId } })
     expect(cycleIndexOn(activatedAt!, row.periodStart!)).toBe(open + 1)
   })
+
+  // Decision 209, answer 1.
+  it('a supplier with no activation date whose first own bill was issued today pays $0.00, inside its 60 free days, whatever day it signed up', async () => {
+    await prisma.billingCharge.deleteMany({ where: { sourceKey: `flow-seller:${s.inv.id}` } })
+    await prisma.company.update({ where: { id: s.supplier }, data: { activatedAt: null, createdAt: new Date(Date.now() - 400 * 86_400_000) } })
+    await prisma.invoice.updateMany({ where: { id: s.inv.id }, data: { issuedAt: new Date() } })
+    const r = await settleFlowFee({ invoiceId: s.inv.id, status: 'PAID', paymentId: s.payment })
+    expect(r.charged && r.feeCents).toBe(0)
+  })
+
+  it('a supplier with no activation date and no own business yet has not started its clock, and the fee is $0.00 with that sentence', async () => {
+    await prisma.billingCharge.deleteMany({ where: { sourceKey: `flow-seller:${s.inv.id}` } })
+    const ownLines = await prisma.sellContract.findMany({ where: { companyId: s.supplier, state: { not: 'DRAFT' } }, select: { id: true, state: true } })
+    const ownBills = await prisma.invoice.findMany({ where: { issuedAt: { not: null }, ...(invoicesRaisedBy(s.supplier) as any) }, select: { id: true, issuedAt: true } })
+    // SETUP: take the supplier's own business off the record for this one read, and put it back after.
+    await prisma.sellContract.updateMany({ where: { id: { in: ownLines.map((x) => x.id) } }, data: { state: 'DRAFT' } })
+    await prisma.invoice.updateMany({ where: { id: { in: ownBills.map((x) => x.id) } }, data: { issuedAt: null } })
+    try {
+      const r = await settleFlowFee({ invoiceId: s.inv.id, status: 'PAID', paymentId: s.payment })
+      expect(r).toEqual({ charged: false, says: `Flow fee on ${s.inv.number}: $0.00. The 60 free days have not started: they start when the firm places someone or issues its own bill.` })
+    } finally {
+      for (const x of ownLines) await prisma.sellContract.update({ where: { id: x.id }, data: { state: x.state } })
+      for (const x of ownBills) await prisma.invoice.update({ where: { id: x.id }, data: { issuedAt: x.issuedAt } })
+    }
+  })
 })
+

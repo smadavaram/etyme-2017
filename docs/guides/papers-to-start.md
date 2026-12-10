@@ -7,7 +7,7 @@ For HR, compliance officers, suppliers and hiring managers: what papers a person
 | Paper | If it is missing or lapsed | Can it be waived? |
 |---|---|---|
 | I-9 Section 1 (the person's part) | Stops the start; due by the first day | No |
-| I-9 Section 2 (the employer's document check) | Due 3 business days after the start date; once late, stops work and puts a card on Today | No |
+| I-9 Section 2 (the employer's document check) | Due 3 business days after the start date. Once late, stops work and puts a card on Today | No |
 | Background check, where the job requires one | Stops the start until the provider's result is on file and HR has decided on it | No |
 | Degree the job asks for | Stops the start until verified | No |
 | Work experience (company minimum, default 7 years; a job may raise it) | Stops the start until enough years are verified | No |
@@ -77,7 +77,9 @@ Nothing reads "On file" without the file or the provider's verdict. A background
 
 ## 6. Record what the start waits on
 
-On the line's Activate panel, HR (a seat that records the I-9) fills in the forms below. HR sees them even without an Activate button: the panel names who starts the placement, and the forms sit under that sentence.
+On the line's Activate panel, HR (a seat that records the I-9) fills in the forms below. HR sees them even without an Activate button: the panel names who starts the placement, and the forms sit under that sentence. A seat that cannot save these forms does not see them.
+
+A business day for Section 2 is Monday to Friday. US federal holidays do not count. Your own company holidays never extend the deadline.
 
 | Form | Fields | What it opens |
 |---|---|---|

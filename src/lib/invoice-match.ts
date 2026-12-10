@@ -1,3 +1,4 @@
+import { flagCutFallbacks, type CutFallbackCase } from '@/lib/money/cut-fallback-flag'
 import { prisma } from '@/lib/db'
 import type { Prisma } from '@prisma/client'
 import { threeWayMatch, decimalToCents, type MatchInput, type MatchResult } from '@/lib/three-way-match'
@@ -426,7 +427,9 @@ export async function matchLoaded(invoices: readonly LoadedInvoice[], opts: Matc
     acceptancesOn(allLines.flatMap((l) => (l.expenseId ? [l.expenseId] : []))),
   ])
   const facts: SharedFacts = { onOrders, receiptsDrawn: new Map(drawn), rateRows, carried, expenseDecisions }
-  for (const inv of invoices) out.set(inv.id, matchFrom(inv, facts, opts))
+  const fellBack: CutFallbackCase[] = []
+  for (const inv of invoices) out.set(inv.id, matchFrom(inv, facts, opts, fellBack))
+  if (fellBack.length > 0) await flagCutFallbacks(fellBack)
   return out
 }
 
@@ -435,7 +438,7 @@ export async function matchLoaded(invoices: readonly LoadedInvoice[], opts: Matc
 const lineNoun = (l: { milestone: unknown; orderCharge: unknown }): string =>
   l.milestone ? 'Milestone' : l.orderCharge ? 'One-time charge' : 'Expense'
 
-function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = {}): MatchWithLines {
+function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = {}, fellBack?: CutFallbackCase[]): MatchWithLines {
 
   const inv = invoice
 
@@ -564,7 +567,12 @@ function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = 
   // What was signed on some days of a line's week: the payer's cut priced on them, else the hours worked on them.
   const hoursOnSpan = (l: (typeof invoice.invoiceLines)[number], span: Period): number => {
     const r = receiptOf(l)
-    if (r.cut) return recompute(l, span, r.cut, carried.get(l.id) ?? null)?.hours ?? r.hours
+    if (r.cut) {
+      const priced = recompute(l, span, r.cut, carried.get(l.id) ?? null)
+      // Decision 209, answer 12: escalated, not ruled. The whole week's hours stand as before; the case is flagged.
+      if (!priced) fellBack?.push({ invoiceId: inv.id, invoiceNumber: inv.number, lineId: l.id, timesheetId: l.timesheetId, sellContractId: l.sellContractId, wholeWeekHours: r.hours })
+      return priced?.hours ?? r.hours
+    }
     const from = span.start.toISOString().slice(0, 10), to = span.end.toISOString().slice(0, 10)
     const days = (l.timesheet!.days as Record<string, number>) ?? {}
     return Math.round(Object.entries(days).filter(([d]) => d >= from && d <= to).reduce((n, [, h]) => n + (Number(h) || 0), 0) * 100) / 100

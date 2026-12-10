@@ -93,6 +93,7 @@ model Person {
   vendorBillMatchOverrides VendorBillMatchOverride[]
   matchOverrides           InvoiceMatchOverride[]
   verifications            Verification[]
+  verificationsHrDecided   Verification[]            @relation("verificationHrDecidedBy")
   enrollments              Enrollment[]
   learningPaths            LearningPath[]
   trainingAssignments      TrainingAssignment[]
@@ -7754,6 +7755,8 @@ model Verification {
   /// verdict. Etyme renders neither. Null until HR decides.
   hrDecision          BgcHrDecision?
   hrDecidedById       String?
+  /// Decision 209, answer 8: HR's decision links to the person's record, never a bare id.
+  hrDecidedBy         Person?        @relation("verificationHrDecidedBy", fields: [hrDecidedById], references: [id])
   hrDecidedAt         DateTime?
   /// EXPERIENCE rows: years verified by a person or provider, and years
   /// the worker typed herself ("Claimed, not verified"; opens nothing).
@@ -7784,6 +7787,7 @@ model Verification {
   @@index([validFrom]) // cover that has not started yet is found the same way
   @@index([documentTypeId])
   @@index([orderedByCompanyId])
+  @@index([hrDecidedById])
 }
 
 model VerificationDoc {

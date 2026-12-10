@@ -13,7 +13,7 @@ For Accounts Receivable and Owners: which days go on which bill, and what happen
 | A sent bill | Never changes. It is corrected with a credit note | Yes |
 | Earlier month's bill already sent, a late day approved | Goes on the next bill as its own line, marked with its month | Yes |
 | Earlier month has no bill at all | Its days go on the next bill as their own line, marked with their month | Yes |
-| Earlier month's bill still a draft | Its days wait for that draft | Yes |
+| Earlier month's bill still a draft | The draft is redrawn with the late days when the week is approved | Yes |
 
 **Bill this week** drafts the bill for the period the week ends in. It takes that month's days, and any earlier month's days no bill holds, as a separate line.
 

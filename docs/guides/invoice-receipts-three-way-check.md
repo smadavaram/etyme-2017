@@ -151,5 +151,10 @@ If the bank is not checked, compare the shown details with the supplier's proof.
 - One week split across a month end sits on two lines. Each line reads the
   hours signed on its own days: 8 h signed for the November day, 32 h for the
   December days. The receipt reads **40 h signed, 40 h billed**, and **1 week**.
+- People and weeks are counted by the person's record, never by name. Two people
+  with the same name are two people.
+- Where your cut cannot be priced to one line's days, the check reads the whole
+  week's approved hours, as before. Each such case is flagged in the activity log
+  for a ruling (decision 209, item 12).
 - A line with no service period, or one covering the whole week, reads the
   whole week as signed.

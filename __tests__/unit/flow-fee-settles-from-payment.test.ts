@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { flowFeeFor, cycleIndexOn } from '@/lib/money/flow-fee-db'
+import { flowFeeFor, cycleIndexOn, trialClockStart } from '@/lib/money/flow-fee-db'
 
 // Decisions 175, 177, 189: the supplier pays a flat 2% of every client
 // invoice settled through Etyme, from day 61, invoiced once a cycle.
@@ -26,5 +26,18 @@ describe('the supplier’s flow fee settles from the payment', () => {
     // February has no 31st: the cycle starts on its last day.
     expect(cycleIndexOn(at, day('2026-02-28'))).toBe(1)
     expect(cycleIndexOn(at, day('2026-03-31'))).toBe(2)
+  })
+
+  // Decision 209, answer 1: the clock starts at the firm's own business, never at sign-up.
+  it('the 60 free days start at the firm’s first own-business act, never on the day it signed up', () => {
+    expect(trialClockStart({ activatedAt: null, firstOwnBusinessOn: day('2026-05-01') })).toEqual(day('2026-05-01'))
+  })
+
+  it('a firm with no activation date and no own business yet has no clock, so nothing it settles is charged', () => {
+    expect(trialClockStart({ activatedAt: null, firstOwnBusinessOn: null })).toBeNull()
+  })
+
+  it('a recorded activation date is the clock, ahead of any own-business date read later', () => {
+    expect(trialClockStart({ activatedAt: day('2026-04-01'), firstOwnBusinessOn: day('2026-05-01') })).toEqual(day('2026-04-01'))
   })
 })

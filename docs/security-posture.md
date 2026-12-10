@@ -490,12 +490,12 @@ Named on the common autonomy ladder, because that is the vocabulary every
 enterprise buyer is currently asking in, and recorded per action in
 `src/lib/autonomy.ts`.
 
-Recomputed from the module on 2026-12-09:
+Recomputed from the module on 2026-12-10:
 
 | | Count |
 |---|---|
-| Actions named in the automation log | **288** |
-| Unprompted — the system did it and nobody asked | **46** |
+| Actions named in the automation log | **289** |
+| Unprompted — the system did it and nobody asked | **47** |
 | Enforcement — the system decided what a person was allowed to do | **18** |
 | Attributed — a person did it and the row is the record | **224** |
 

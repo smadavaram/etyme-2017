@@ -30,6 +30,27 @@ describe('decision 207: what a start waits on', () => {
     expect(section2DueBy(day('2026-12-14')).toISOString().slice(0, 10)).toBe('2026-12-17')
     expect(section2DueBy(day('2026-12-17')).toISOString().slice(0, 10)).toBe('2026-12-22')
   })
+  // Decision 209, answer 6: Mon to Fri, federal holidays excluded; company holidays never extend it.
+  it('a US federal holiday is not a business day for Section 2: a start on Wed Dec 23 is due Tue Dec 29, past Christmas', () => {
+    expect(section2DueBy(day('2026-12-23')).toISOString().slice(0, 10)).toBe('2026-12-29')
+  })
+  it('a federal holiday on a Saturday is kept on the Friday before: a start on Wed Jul 1 2026 is due Tue Jul 7', () => {
+    expect(section2DueBy(day('2026-07-01')).toISOString().slice(0, 10)).toBe('2026-07-07')
+  })
+  it('Thanksgiving is skipped: a start on Tue Nov 24 2026 is due Mon Nov 30', () => {
+    expect(section2DueBy(day('2026-11-24')).toISOString().slice(0, 10)).toBe('2026-11-30')
+  })
+  it('a company holiday never extends the Section 2 deadline: the due day is read from the start date alone', () => {
+    expect(section2DueBy.length).toBe(1)
+    expect(section2DueBy(day('2026-12-14')).toISOString().slice(0, 10)).toBe('2026-12-17')
+  })
+  it('the nudge before a Section 2 deadline never lands on a federal holiday', () => {
+    const n = nudgesFor({ ...cleared, startDate: day('2026-12-23'), today: day('2026-12-23') })
+    expect(n[0].dueBy.toISOString().slice(0, 10)).toBe('2026-12-29')
+    expect(n[0].nudgeOn.toISOString().slice(0, 10)).toBe('2026-12-28')
+    const m = nudgesFor({ ...cleared, startDate: day('2026-11-24'), today: day('2026-11-24') })
+    expect(m[0].nudgeOn.toISOString().slice(0, 10)).toBe('2026-11-27')
+  })
   it('a lapsed Section 2 is a hard block and puts a card on the decision queue', () => {
     const r = startWaitsOn({ ...cleared, today: day('2026-12-18') })
     expect(r.blocks.map((b) => b.key)).toEqual(['I9_SECTION_2_LAPSED'])

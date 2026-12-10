@@ -24,6 +24,7 @@ import { PRICING, bpOf } from './pricing-flow'
 import { cycle, cycleStart, firstChargedDay, flowFeeApplies } from './tenant-fee'
 import { issueEtymeInvoice } from './etyme-books-db'
 import { TAX_NOT_CALCULATED } from './billing-module'
+import { firstOwnBusinessOn } from './own-business'
 
 type Db = PrismaClient
 
@@ -38,6 +39,21 @@ export function cycleIndexOn(activatedAt: Date, on: Date): number {
   let n = 0
   while (cycleStart(activatedAt, n + 1).getTime() <= on.getTime()) n++
   return n
+}
+
+/**
+ * Where the supplier's 60 free days start (decision 209, answer 1): its
+ * recorded activation, else the first act of its own business. Never the
+ * day it signed up. Null: the clock has not started.
+ */
+export function trialClockStart(i: { activatedAt: Date | null; firstOwnBusinessOn: Date | null }): Date | null {
+  return i.activatedAt ?? i.firstOwnBusinessOn
+}
+
+const NOT_STARTED = 'The 60 free days have not started: they start when the firm places someone or issues its own bill.'
+
+async function clockOf(c: { id: string; activatedAt: Date | null }, db: Db): Promise<Date | null> {
+  return trialClockStart({ activatedAt: c.activatedAt, firstOwnBusinessOn: c.activatedAt ? null : await firstOwnBusinessOn(c.id, db) })
 }
 
 /**
@@ -63,7 +79,7 @@ export async function settleFlowFee(
   const invoice = await db.invoice.findUnique({ where: { id: r.invoiceId }, select: { id: true, number: true, total: true, currency: true, status: true } })
   if (!payment || !invoice || !payment.receivedByCompanyId || !payment.payerCompanyId) return { charged: false, says: 'This payment names no supplier and client, so it carries no flow fee.' }
   const [supplier, client] = await Promise.all([
-    db.company.findUnique({ where: { id: payment.receivedByCompanyId }, select: { id: true, claimedAt: true, activatedAt: true, createdAt: true } }),
+    db.company.findUnique({ where: { id: payment.receivedByCompanyId }, select: { id: true, claimedAt: true, activatedAt: true } }),
     db.company.findUnique({ where: { id: payment.payerCompanyId }, select: { claimedAt: true } }),
   ])
   if (!supplier) return { charged: false, says: 'The supplier is not on Etyme, so this payment carries no flow fee.' }
@@ -78,8 +94,9 @@ export async function settleFlowFee(
 
   const basisCents = Math.round(Number(invoice.total) * 100)
   const settledOn = payment.receivedAt
-  // The tenant's clock: its activation, else the day it joined (no day is ever charged before day 61 of either).
-  const activatedAt = supplier.activatedAt ?? supplier.createdAt
+  // The tenant's clock: its activation, else its first own-business act (209); none yet, nothing is charged.
+  const activatedAt = await clockOf(supplier, db)
+  if (!activatedAt) return { charged: false, says: `Flow fee on ${invoice.number}: ${dollars(0)}. ${NOT_STARTED}` }
   const { feeCents, free } = flowFeeFor({ settledCents: basisCents, settledOn, supplierActivatedAt: activatedAt })
   // The cycle it is stated in is the one open when it is recorded: a payment
   // dated into a cycle that has ended would miss that cycle's issued statement.
@@ -115,9 +132,10 @@ export async function issueFlowStatement(
   db: Db = defaultDb as Db,
 ) {
   const now = i.now ?? new Date()
-  const supplier = await db.company.findUnique({ where: { id: i.companyId }, select: { activatedAt: true, createdAt: true } })
+  const supplier = await db.company.findUnique({ where: { id: i.companyId }, select: { id: true, activatedAt: true } })
   if (!supplier) return { ok: false as const, says: 'There is no such firm.' }
-  const activatedAt = supplier.activatedAt ?? supplier.createdAt
+  const activatedAt = await clockOf(supplier, db)
+  if (!activatedAt) return { ok: false as const, says: NOT_STARTED }
   const n = i.cycleIndex ?? Math.max(0, cycleIndexOn(activatedAt, now) - (i.closeNow ? 0 : 1))
   const c = cycle(activatedAt, n)
   if (!i.closeNow && c.end.getTime() >= now.getTime()) return { ok: false as const, says: 'This cycle is still running. Its statement is issued the day after it ends.' }

@@ -18,3 +18,18 @@ export async function firmRunsOwnBusiness(companyId: string, db: PrismaClient | 
   ])
   return runsOwnBusiness(lines, bills)
 }
+
+/**
+ * The day the firm's own business started on the record (decision 209,
+ * answer 1): the earliest of a line it supplies past draft and a bill it
+ * issued. Null while it has neither, so its 60 free days have not started.
+ * Never the day it signed up.
+ */
+export async function firstOwnBusinessOn(companyId: string, db: PrismaClient | Prisma.TransactionClient): Promise<Date | null> {
+  const [line, bill] = await Promise.all([
+    db.sellContract.findFirst({ where: { companyId, state: { not: 'DRAFT' } }, orderBy: { createdAt: 'asc' }, select: { createdAt: true } }),
+    db.invoice.findFirst({ where: { issuedAt: { not: null }, ...(invoicesRaisedBy(companyId) as Prisma.InvoiceWhereInput) }, orderBy: { issuedAt: 'asc' }, select: { issuedAt: true } }),
+  ])
+  const days = [line?.createdAt, bill?.issuedAt].filter((d): d is Date => !!d)
+  return days.length ? new Date(Math.min(...days.map((d) => d.getTime()))) : null
+}

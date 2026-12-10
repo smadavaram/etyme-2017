@@ -142,6 +142,11 @@ export type Act =
 // ── The things we do that nobody asked for ─────────────
 
 const UNPROMPTED: Record<string, { rung: Rung; basis: Basis; says: string }> = {
+  CUT_PRICED_ON_WHOLE_WEEK: {
+    rung: 'L0',
+    basis: 'RULE',
+    says: 'A payer’s cut could not be priced to the days of a split line, so the check read the whole week’s hours, as before. It wrote this row so the case is read when the rule is decided. It changed nothing.',
+  },
   RAIL_PAYMENT_MATCHED: {
     rung: 'L5',
     basis: 'RULE',

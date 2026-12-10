@@ -54,4 +54,15 @@ describe('HR records what a start waits on without the Activate button (decision
     const noButton = panel.slice(panel.indexOf('if (!view.button)'), panel.indexOf('return (\n    <div className="card mt-3 space-y-3">'))
     expect(noButton).toContain('StartFactsPanel')
   })
+  // Decision 209, answer 10: a seat that cannot save a form is drawn none.
+  it('a seat that may start the placement but cannot record start facts is told no start-rule forms, so none is drawn', () => {
+    const tail = route.slice(route.indexOf('startRule:'))
+    expect(tail.slice(0, 200)).toMatch(/startRule: recordsHere\b/)
+    expect(route).toMatch(/const recordsHere = caller\.company\?\.id === contract\.companyId && hasPermission\(caller\.permissions, 'consultants\.write'\)/)
+  })
+  it('a seat with the Activate button and no forms reads the sentence and no form', () => {
+    const v = viewBefore({ may: true, state: 'DRAFT', code: null, says: null, terms: null, papers: { outcome: 'BLOCK', says: 'Held.', fix: null, startRule: [] } } as StartPreflight)
+    expect(v.forms ?? []).toEqual([])
+  })
 })
+

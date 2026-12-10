@@ -139,6 +139,7 @@ export async function GET(
 
   const terms = await termsGate(contract.id)
   const papers = await startPapers(contract)
+  const recordsHere = caller.company?.id === contract.companyId && hasPermission(caller.permissions, 'consultants.write')
   logAccess({
     subjectId: contract.personId, ...accessActor(caller), action: 'COMPLIANCE_CHECK',
     reason: 'Read the papers a start needs, to draw the Activate button.',
@@ -164,7 +165,8 @@ export async function GET(
         outcome: papers.outcome, says: papers.says, fix: papers.fix, door: i9?.door ?? null, whoRecords: i9?.whoRecords ?? null,
         // Decision 207: what the start rule holds, so the panel draws the
         // field that answers each (I-9 dates, HR's decision, verified years).
-        startRule: papers.blocking.map((b) => b.key).filter((k) => START_RULE_KEYS.has(k)),
+        // Decision 209, answer 10: only for a seat the start-facts route accepts.
+        startRule: recordsHere ? papers.blocking.map((b) => b.key).filter((k) => START_RULE_KEYS.has(k)) : [],
       },
     },
   })

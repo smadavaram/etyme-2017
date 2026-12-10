@@ -56,18 +56,40 @@ export function experienceMinimum(m: { companyMinimum: number | null; jobMinimum
   return Math.max(company, m.jobMinimum ?? 0)
 }
 
-/** Count `n` business days (Mon–Fri) after `from`. Holidays are not yet read. */
+/**
+ * US federal holidays as observed (decision 209, answer 6): a holiday on a
+ * Saturday is kept on the Friday before, on a Sunday on the Monday after.
+ * Pure and in UTC, so the due day never moves with a server's zone.
+ */
+function federalHolidayKeys(year: number): Set<string> {
+  const nth = (m: number, wd: number, n: number) => { const d = new Date(Date.UTC(year, m, 1)); d.setUTCDate(1 + ((wd - d.getUTCDay() + 7) % 7) + (n - 1) * 7); return d }
+  const last = (m: number, wd: number) => { const d = new Date(Date.UTC(year, m + 1, 0)); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() - wd + 7) % 7)); return d }
+  const fixed = (m: number, dd: number) => { const d = new Date(Date.UTC(year, m, dd)); const w = d.getUTCDay(); return new Date(d.getTime() + (w === 6 ? -DAY : w === 0 ? DAY : 0)) }
+  const days = [fixed(0, 1), nth(0, 1, 3), nth(1, 1, 3), last(4, 1), fixed(5, 19), fixed(6, 4), nth(8, 1, 1), nth(9, 1, 2), fixed(10, 11), nth(10, 4, 4), fixed(11, 25)]
+  return new Set(days.map((d) => d.toISOString().slice(0, 10)))
+}
+
+/** Mon to Fri and not a US federal holiday. A company holiday never counts here. */
+function isBusinessDay(d: Date): boolean {
+  const w = d.getUTCDay()
+  if (w === 0 || w === 6) return false
+  const y = d.getUTCFullYear()
+  const key = d.toISOString().slice(0, 10)
+  // New Year's Day on a Saturday is kept on Dec 31 of the year before.
+  return !federalHolidayKeys(y).has(key) && !federalHolidayKeys(y + 1).has(key)
+}
+
+/** Count `n` business days after `from`: Mon to Fri, federal holidays excluded. */
 function addBusinessDays(from: Date, n: number): Date {
   let d = utcDay(from)
   while (n > 0) {
     d = new Date(d.getTime() + DAY)
-    const w = d.getUTCDay()
-    if (w !== 0 && w !== 6) n--
+    if (isBusinessDay(d)) n--
   }
   return d
 }
 
-/** The last day Section 2 may be completed: three business days after the start date. */
+/** The last day Section 2 may be completed: three business days after the start date (federal holidays excluded; company holidays never extend it). */
 export function section2DueBy(startDate: Date): Date {
   return addBusinessDays(startDate, 3)
 }
@@ -84,7 +106,7 @@ export function nudgesFor(f: StartFacts): { key: 'I9_SECTION_2'; nudgeOn: Date; 
   // One business day ahead of the due day, and never before the start.
   const start = utcDay(f.startDate)
   let nudgeOn = new Date(dueBy.getTime() - DAY)
-  while ([0, 6].includes(nudgeOn.getUTCDay())) nudgeOn = new Date(nudgeOn.getTime() - DAY)
+  while (!isBusinessDay(nudgeOn)) nudgeOn = new Date(nudgeOn.getTime() - DAY)
   if (nudgeOn < start) nudgeOn = start
   return [{ key: 'I9_SECTION_2', nudgeOn, dueBy }]
 }
