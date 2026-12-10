@@ -108,8 +108,8 @@ Payroll runs pay your own employees, not suppliers. A payroll run asks for no se
   Etyme, side by side. Each passes the one payment gate. A blocked receipt, an
   unchecked bank, a week not accepted: each is left out with its reason.
 - **Bills sent through Etyme** show in the proposal and are on your books as
-  invoice receipts. A draft run holds only typed-in receipts for now: **Not live yet**
-  for bills sent through Etyme. Pay those bills from the bill's own page.
+  invoice receipts. A draft run holds them beside typed-in receipts. The same
+  approval, file, Mark it paid and confirmation pay them, and the supplier is told.
 - **The books.** Paid from Etyme's bank file: Dr 2100 Accounts payable / Cr 1210
   Bank clearing per line, then the bank's confirmation clears 1210 into 1200 Cash.
   Paid by your own system: no cash entry; its answer marks the receipt paid.

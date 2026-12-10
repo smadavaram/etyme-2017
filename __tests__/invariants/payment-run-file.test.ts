@@ -311,7 +311,8 @@ describe('every field the confirmation refuses without, the screen offers', () =
   it('the route reads its body through the one reader, and the confirmation’s write is the run line’s one write', () => {
     expect(ROUTE).toContain('readConfirmBody(body)')
     expect(ROUTE).toContain('recordKeyedPayment(tx,')
-    expect(ROUTE).toContain('mayPayKeyedReceipt(billId, personId)')
+    // The one gate by the line's kind: a typed-in receipt or a bill sent through Etyme (decision 205 item 2).
+    expect(ROUTE).toContain('gateForRunItem({ kind: kindOf.get(billId) ?? \'RECEIPT\', billId }, personId)')
     expect(ROUTE).toContain("needsVerifiedOwnerAt(companyId, 'PAY')")
   })
 

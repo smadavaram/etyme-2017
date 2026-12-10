@@ -30,7 +30,7 @@ export const RUN_ITEM_SOURCE_SELECT = {
   invoice: {
     select: {
       id: true, number: true, currency: true, total: true, paid: true, status: true,
-      receivedAt: true, submittedAt: true, issuedAt: true, createdAt: true, dueAt: true,
+      receivedAt: true, submittedAt: true, issuedAt: true, periodEnd: true, dueAt: true,
       workOrder: { select: { number: true } },
     },
   },
@@ -87,7 +87,7 @@ export async function runItemSources(items: RunItemRow[]): Promise<RunItemSource
         totalCents: fromPrismaDecimal(v.total, v.currency).minor,
         paidCents: fromPrismaDecimal(v.paid, v.currency).minor,
         status: invoiceStatusAsReceipt(v.status),
-        receivedAt: v.receivedAt ?? v.submittedAt ?? v.issuedAt ?? v.createdAt,
+        receivedAt: v.receivedAt ?? v.submittedAt ?? v.issuedAt ?? v.periodEnd,
         dueAt: v.dueAt, vendorCompanyId: parties.vendor.id, vendorName: parties.vendor.name,
         orderNumber: v.workOrder?.number ?? null,
       })

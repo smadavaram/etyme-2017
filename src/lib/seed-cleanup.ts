@@ -377,7 +377,7 @@ export async function planCleanup(db: Db = prisma): Promise<CleanupPlan> {
       created % DAY === 0 &&
       run.scheduledFor.getTime() - created === RUN_LEAD_MS &&
       run.items.length > 0 &&
-      run.items.every((i) => i.remittance === `${i.vendorBill.number} — ${i.vendorBill.vendorCompany.name}`)
+      run.items.every((i) => i.vendorBill != null && i.remittance === `${i.vendorBill.number} — ${i.vendorBill.vendorCompany.name}`)
     if (!marked) continue
     if (run.status !== 'APPROVED' || run.paidAt) {
       kinds.paymentRuns.held.push({ id: run.id, why: `Somebody has acted on it since: it is ${run.status.toLowerCase()}.` })

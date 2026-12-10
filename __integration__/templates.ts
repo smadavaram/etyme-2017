@@ -32,6 +32,8 @@ export const TEMPLATE_PREFIX = 'etyme_tpl_'
  * the template, so every one of them carries the guard.
  */
 export const GUARD_SQL = path.join(ROOT, 'prisma', 'sql', 'append-only.sql')
+/** A payment-run line pays exactly one thing (decision 205 item 2), a CHECK `db push` cannot declare. */
+export const RUN_LINE_SQL = path.join(ROOT, 'prisma', 'sql', 'payment-run-item-one-source.sql')
 
 /** Resolve one import specifier to a file under src/, or null for a package. */
 function resolveImport(spec: string, from: string): string | null {
@@ -99,7 +101,7 @@ export function planTemplates(now = new Date()): TemplatePlan {
   const schema = path.join(ROOT, 'prisma', 'schema.prisma')
   const harness = [path.join(__dirname, 'templates.ts'), path.join(__dirname, 'postgres.ts')]
   // The SQL applied after the push is part of the empty schema too.
-  const emptyHash = hashFiles([schema, GUARD_SQL, ...harness]).slice(0, 12)
+  const emptyHash = hashFiles([schema, GUARD_SQL, RUN_LINE_SQL, ...harness]).slice(0, 12)
 
   const libDir = path.join(SRC, 'lib')
   const seedEntries = readdirSync(libDir)
@@ -186,6 +188,7 @@ export function buildEmptyTemplate(name: string): void {
     env: { ...process.env, DATABASE_URL: urlFor(building) },
   })
   psqlFile(GUARD_SQL, building)
+  psqlFile(RUN_LINE_SQL, building)
   promote(building, name)
 }
 
