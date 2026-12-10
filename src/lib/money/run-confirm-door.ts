@@ -2,7 +2,8 @@ import { accountingSettingsFor } from '@/lib/money/accounting-settings-db'
 import { getCallerContext, realPersonId } from '@/lib/api-context'
 import { needsVerifiedOwnerAt } from '@/lib/owner-proof'
 import { prisma } from '@/lib/db'
-import { mayPayKeyedReceipt } from '@/lib/money/keyed-receipt'
+import { RUN_ITEM_SOURCE_SELECT, runItemSources, gateForRunItem, type RunItemSource } from '@/lib/money/run-item-source'
+import { recordInvoicePayment, emitInvoicePaid } from '@/lib/money/invoice-payment'
 import { confirmRun, readConfirmBody, type RunLineFacts } from '@/lib/money/run-confirm'
 import { recordKeyedPayment } from '@/lib/money/keyed-payment'
 import { logPaymentRefused } from '@/lib/money/payment-refused'
@@ -10,6 +11,7 @@ import { paymentReference } from '@/lib/money/run-file'
 import { tellPaidOrReport, toldSays } from '@/lib/money/paid-notice'
 import { reportError } from '@/lib/alerts'
 import { remittanceAdvice } from '@/lib/ap-delay'
+import { receiptParties } from '@/lib/money/payee-bank'
 import { releasedWithCheck } from '@/lib/money/payment-run-check'
 
 /**
@@ -64,6 +66,8 @@ export async function confirmRunPayments(
   // A receipt the payment gate refuses today, read once per line.
   const gateRefused = new Map<string, { says: string; code: string }>()
   const lineOf = new Map<string, { billId: string; number: string }>()
+  // Which kind of document each line pays: typed in, or sent through Etyme.
+  const kindOf = new Map<string, RunItemSource['kind']>()
   const vendorPath = (await accountingSettingsFor(companyId)).paymentPath.VENDOR
   let result: Awaited<ReturnType<typeof confirmRun>>
   try {
@@ -78,45 +82,61 @@ export async function confirmRunPayments(
             where: { id: read.runId },
             select: {
               id: true, companyId: true, status: true, currency: true,
-              items: {
-                select: {
-                  id: true, amountCents: true,
-                  vendorBill: {
-                    select: {
-                      id: true, number: true, currency: true, totalCents: true, paidCents: true, status: true,
-                      receivedAt: true, vendorCompanyId: true, vendorCompany: { select: { name: true } },
-                    },
-                  },
-                },
-                orderBy: { id: 'asc' },
-              },
+              items: { select: RUN_ITEM_SOURCE_SELECT, orderBy: { id: 'asc' } },
             },
           })
           if (!run || run.companyId !== companyId) return null
           runCurrency = run.currency
-          for (const i of run.items) lineOf.set(paymentReference(i.id), { billId: i.vendorBill.id, number: i.vendorBill.number })
-          const lines: RunLineFacts[] = run.items.map((i) => ({
-            runItemId: i.id,
-            billId: i.vendorBill.id,
-            number: i.vendorBill.number,
-            vendorName: i.vendorBill.vendorCompany.name,
-            vendorCompanyId: i.vendorBill.vendorCompanyId,
-            amountCents: i.amountCents,
-            currency: i.vendorBill.currency,
-            totalCents: i.vendorBill.totalCents,
-            paidCents: i.vendorBill.paidCents,
-            status: i.vendorBill.status,
-            receivedAt: i.vendorBill.receivedAt,
+          const sources = await runItemSources(run.items)
+          for (const src of sources) {
+            lineOf.set(paymentReference(src.runItemId), { billId: src.billId, number: src.number })
+            kindOf.set(src.billId, src.kind)
+          }
+          const lines: RunLineFacts[] = sources.map((src) => ({
+            runItemId: src.runItemId,
+            billId: src.billId,
+            number: src.number,
+            vendorName: src.vendorName,
+            vendorCompanyId: src.vendorCompanyId,
+            amountCents: src.amountCents,
+            currency: src.currency,
+            totalCents: src.totalCents,
+            paidCents: src.paidCents,
+            status: src.status,
+            receivedAt: src.receivedAt,
           }))
           return { id: run.id, status: run.status, currency: run.currency, lines }
         },
         gateSays: async (billId) => {
-          const gate = await mayPayKeyedReceipt(billId, personId)
+          const gate = await gateForRunItem({ kind: kindOf.get(billId) ?? 'RECEIPT', billId }, personId)
           if (!gate) return 'This invoice receipt could not be read, so it is not marked paid.'
           if (!gate.ok) gateRefused.set(billId, { says: gate.says, code: gate.code })
           return gate.ok ? null : gate.says
         },
         pay: async (row) => {
+          // A bill the supplier sent through Etyme is paid by the one write
+          // for such bills, as this run's line (decision 205 item 2).
+          if (kindOf.get(row.billId) === 'ON_ETYME') {
+            const inv = await prisma.$transaction((tx) =>
+              recordInvoicePayment(tx, {
+                invoiceId: row.billId,
+                amountCents: row.amountCents,
+                method: 'PAYMENT_RUN',
+                reference: row.payerReference,
+                appliedById: personId,
+                onBooksOf: companyId,
+                recordedBy: { companyId: caller.company!.id, companyName: caller.company!.name, personName: appliedByName },
+                reason: `Paid in payment run ${read.runId} (${paymentReference(row.runItemId)}), recorded by ${appliedByName} at ${payerName}`,
+                run: { runItemId: row.runItemId, path: vendorPath, paidAt: row.paidAt },
+              })
+            )
+            if (!inv.ok) return { ok: false, says: inv.says }
+            paidAts.push(row.paidAt)
+            // The event once; the supplier told once, counted for the answer.
+            await emitInvoicePaid({ ...inv, notice: null }).catch((e) => reportError('Emitting a payment run line paid', e))
+            told.set(inv.payment.id, inv.notice ? await tellPaidOrReport(inv.notice, 'a payment run line paid') : 0)
+            return { ok: true, paymentId: inv.payment.id }
+          }
           const out = await prisma.$transaction((tx) =>
             recordKeyedPayment(tx, {
               billId: row.billId,
@@ -152,7 +172,13 @@ export async function confirmRunPayments(
     // failed: what committed is on the run.
     if (paidAts.length > 0) {
       const left = await prisma.paymentRunItem.count({
-        where: { runId: read.runId, vendorBill: { status: { notIn: ['PAID', 'CANCELLED'] } } },
+        where: {
+          runId: read.runId,
+          OR: [
+            { vendorBill: { status: { notIn: ['PAID', 'CANCELLED'] } } },
+            { invoice: { status: { notIn: ['PAID', 'CANCELLED', 'VOID'] } } },
+          ],
+        },
       })
       if (left === 0) {
         const last = paidAts.reduce((d, x) => (x > d ? x : d), paidAts[0])
@@ -212,15 +238,52 @@ export async function confirmRunPayments(
 
 // ── A paid run's advice ───────────────────────────────────────────────
 
+/** A run line as its advice reads it: what it paid, to whom, by which document. */
+export type AdviceItem = {
+  billId: string
+  amountCents: number
+  bill: { number: string; dueAt: Date; vendorCompany: { id: string; name: string } }
+}
+
+/** The advice select for a run's lines: a typed-in receipt or a bill sent through Etyme. */
+export const ADVICE_ITEM_SELECT = {
+  id: true, vendorBillId: true, invoiceId: true, amountCents: true,
+  vendorBill: { select: { number: true, dueAt: true, vendorCompany: { select: { id: true, name: true } } } },
+  invoice: { select: { id: true, number: true, dueAt: true } },
+} as const
+
+type AdviceRow = {
+  id: string
+  vendorBillId: string | null
+  invoiceId: string | null
+  amountCents: number
+  vendorBill: { number: string; dueAt: Date; vendorCompany: { id: string; name: string } } | null
+  invoice: { id: string; number: string; dueAt: Date } | null
+}
+
+/** Each line in the advice's shape; a sent bill's supplier read by the payment gate's own cascade. */
+export async function adviceItems<T extends AdviceRow>(rows: T[]): Promise<(AdviceItem & { id: string })[]> {
+  const out: (AdviceItem & { id: string })[] = []
+  for (const r of rows) {
+    if (r.vendorBill && r.vendorBillId) {
+      out.push({ id: r.id, billId: r.vendorBillId, amountCents: r.amountCents, bill: r.vendorBill })
+    } else if (r.invoice) {
+      const parties = await receiptParties(r.invoice.id)
+      if (!parties) continue
+      out.push({
+        id: r.id, billId: r.invoice.id, amountCents: r.amountCents,
+        bill: { number: r.invoice.number, dueAt: r.invoice.dueAt, vendorCompany: parties.vendor },
+      })
+    }
+  }
+  return out
+}
+
 type RunWithItems = {
   currency: string
   scheduledFor: Date
   paidAt: Date | null
-  items: {
-    vendorBillId: string
-    amountCents: number
-    vendorBill: { number: string; dueAt: Date; vendorCompany: { id: string; name: string } }
-  }[]
+  items: AdviceItem[]
 }
 
 /** The advice's input for a run, dated by its confirmation where it paid. */
@@ -230,12 +293,12 @@ export function paidRunAdvice(run: RunWithItems) {
     scheduledFor: run.scheduledFor,
     paidOn: run.paidAt,
     lines: run.items.map((i) => ({
-      billId: i.vendorBillId,
-      billNumber: i.vendorBill.number,
-      vendorCompanyId: i.vendorBill.vendorCompany.id,
-      vendorName: i.vendorBill.vendorCompany.name,
+      billId: i.billId,
+      billNumber: i.bill.number,
+      vendorCompanyId: i.bill.vendorCompany.id,
+      vendorName: i.bill.vendorCompany.name,
       amountCents: i.amountCents,
-      dueAt: i.vendorBill.dueAt,
+      dueAt: i.bill.dueAt,
     })),
   }
 }
@@ -244,21 +307,14 @@ export function paidRunAdvice(run: RunWithItems) {
 async function rewriteAdvice(runId: string, paidOn: Date, payerName: string) {
   const run = await prisma.paymentRun.findUnique({
     where: { id: runId },
-    select: {
-      currency: true, scheduledFor: true, paidAt: true,
-      items: {
-        select: {
-          id: true, vendorBillId: true, amountCents: true,
-          vendorBill: { select: { number: true, dueAt: true, vendorCompany: { select: { id: true, name: true } } } },
-        },
-      },
-    },
+    select: { currency: true, scheduledFor: true, paidAt: true, items: { select: ADVICE_ITEM_SELECT } },
   })
   if (!run) return
-  const advice = remittanceAdvice({ ...paidRunAdvice(run), paidOn }, payerName)
+  const items = await adviceItems(run.items)
+  const advice = remittanceAdvice({ ...paidRunAdvice({ ...run, items }), paidOn }, payerName)
   const byVendor = new Map(advice.map((a) => [a.vendorCompanyId, a.text]))
-  for (const i of run.items) {
-    const text = byVendor.get(i.vendorBill.vendorCompany.id)
+  for (const i of items) {
+    const text = byVendor.get(i.bill.vendorCompany.id)
     if (text) await prisma.paymentRunItem.update({ where: { id: i.id }, data: { remittance: text } })
   }
 }

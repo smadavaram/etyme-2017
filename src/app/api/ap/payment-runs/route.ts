@@ -10,7 +10,8 @@ import { receiptParties } from '@/lib/money/payee-bank'
 import { staffOnly } from '@/lib/seat'
 import { readRunFile } from '@/lib/money/run-file-read'
 import { readConfirmBody, confirmedLine } from '@/lib/money/run-confirm'
-import { confirmRunPayments, paidRunAdvice } from '@/lib/money/run-confirm-door'
+import { confirmRunPayments, paidRunAdvice, adviceItems, ADVICE_ITEM_SELECT } from '@/lib/money/run-confirm-door'
+import { RUN_ITEM_SOURCE_SELECT, runItemSources, gateForRunItem } from '@/lib/money/run-item-source'
 import { recordKeyedPayment } from '@/lib/money/keyed-payment'
 import { logPaymentRefused } from '@/lib/money/payment-refused'
 import { paymentReference } from '@/lib/money/run-file'
@@ -258,11 +259,9 @@ export async function POST(request: NextRequest) {
   const only: string[] | null = Array.isArray(body.billIds)
     ? body.billIds.map((s: unknown) => String(s))
     : null
-  // A bill sent through Etyme is in the proposal; a run line holds only a
-  // typed-in receipt until the run item can name an Etyme bill (a schema
-  // column, asked of etyme-architect). Such bills are paid on their own
-  // page through the same gate meanwhile.
-  const lines = (only ? proposed.lines.filter((l) => only.includes(l.billId)) : proposed.lines).filter((l) => !l.onEtyme)
+  // A bill sent through Etyme goes in the run beside the typed-in ones
+  // (decision 205 item 2): its line names the Invoice, never a VendorBill.
+  const lines = only ? proposed.lines.filter((l) => only.includes(l.billId)) : proposed.lines
 
   if (lines.length === 0) {
     return NextResponse.json(
@@ -293,7 +292,7 @@ export async function POST(request: NextRequest) {
       createdById: realPersonId(caller),
       items: {
         create: lines.map((l) => ({
-          vendorBillId: l.billId,
+          ...(l.onEtyme ? { invoiceId: l.billId } : { vendorBillId: l.billId }),
           amountCents: l.amountCents,
           remittance: adviceByVendor.get(l.vendorCompanyId) ?? null,
         })),
@@ -301,7 +300,7 @@ export async function POST(request: NextRequest) {
     },
     select: {
       id: true, currency: true, status: true, scheduledFor: true, totalCents: true,
-      items: { select: { id: true, vendorBillId: true, amountCents: true } },
+      items: { select: { id: true, vendorBillId: true, invoiceId: true, amountCents: true } },
     },
   })
 
@@ -369,12 +368,7 @@ export async function PATCH(request: NextRequest) {
     select: {
       id: true, companyId: true, status: true, currency: true, createdById: true,
       scheduledFor: true, totalCents: true,
-      items: {
-        select: {
-          vendorBillId: true, amountCents: true,
-          vendorBill: { select: { id: true, totalCents: true, paidCents: true, receivedAt: true, vendorCompanyId: true, currency: true } },
-        },
-      },
+      items: { select: RUN_ITEM_SOURCE_SELECT },
     },
   })
   if (!run || run.companyId !== companyId) {
@@ -403,16 +397,11 @@ export async function PATCH(request: NextRequest) {
     // A line this run already paid is money gone: the run is not cancelled
     // over it, and the refusal names each one. Paid by this run reads as
     // the receipt paid past what it owed when the run was assembled.
-    const paidHere = await prisma.paymentRunItem.findMany({
-      where: { runId: id },
-      select: {
-        amountCents: true,
-        vendorBill: { select: { number: true, totalCents: true, paidCents: true, vendorCompany: { select: { name: true } } } },
-      },
-    })
+    // A typed-in receipt or a bill sent through Etyme, read one way.
+    const paidHere = await runItemSources(run.items)
     const gone = paidHere
-      .filter((i) => i.vendorBill.paidCents > i.vendorBill.totalCents - i.amountCents)
-      .map((i) => `${i.vendorBill.vendorCompany.name}’s invoice ${i.vendorBill.number}`)
+      .filter((i) => i.paidCents > i.totalCents - i.amountCents)
+      .map((i) => `${i.vendorName}’s invoice ${i.number}`)
     if (gone.length > 0) {
       return NextResponse.json(
         {
@@ -573,8 +562,8 @@ export async function PATCH(request: NextRequest) {
   // firms only.
   const stopped: string[] = []
   const unchecked: string[] = []
-  for (const i of run.items) {
-    const gate = await mayPayKeyedReceipt(i.vendorBillId, personId)
+  for (const i of await runItemSources(run.items)) {
+    const gate = await gateForRunItem(i, personId)
     if (!gate || gate.ok) continue
     if (gate.code === 'BANK_NOT_CHECKED') {
       if (!unchecked.includes(gate.says)) unchecked.push(gate.says)
@@ -625,13 +614,7 @@ async function loadPayable(companyId: string) {
       select: {
         id: true, currency: true, status: true, scheduledFor: true, paidAt: true,
         totalCents: true, createdById: true, approvedById: true, approvedAt: true, secondCheckEventId: true,
-        items: {
-          select: {
-            vendorBillId: true, amountCents: true,
-            vendorBill: { select: { number: true, dueAt: true, vendorCompany: { select: { id: true, name: true } } } },
-          },
-          orderBy: { id: 'asc' },
-        },
+        items: { select: ADVICE_ITEM_SELECT, orderBy: { id: 'asc' } },
         createdBy: { select: { name: true } },
         approvedBy: { select: { name: true } },
         _count: { select: { items: true } },
@@ -697,27 +680,32 @@ async function loadPayable(companyId: string) {
     where: {
       payerCompanyId: companyId,
       method: 'PAYMENT_RUN',
-      vendorBill: { paymentRunItems: { some: { runId: { in: paidIds } } } },
+      OR: [
+        { vendorBill: { paymentRunItems: { some: { runId: { in: paidIds } } } } },
+        { invoice: { paymentRunItems: { some: { runId: { in: paidIds } } } } },
+      ],
     },
     select: {
       reference: true, appliedAt: true,
       appliedBy: { select: { name: true } },
       vendorBill: { select: { paymentRunItems: { where: { runId: { in: paidIds } }, select: { runId: true } } } },
+      invoice: { select: { paymentRunItems: { where: { runId: { in: paidIds } }, select: { runId: true } } } },
     },
     take: 5_000,
   })
   const byRun = new Map<string, { appliedAt: Date | null; appliedByName: string | null; reference: string | null }[]>()
   for (const p of confirmations) {
-    for (const i of p.vendorBill?.paymentRunItems ?? []) {
+    for (const i of [...(p.vendorBill?.paymentRunItems ?? []), ...(p.invoice?.paymentRunItems ?? [])]) {
       const list = byRun.get(i.runId) ?? []
       list.push({ appliedAt: p.appliedAt, appliedByName: p.appliedBy?.name ?? null, reference: p.reference })
       byRun.set(i.runId, list)
     }
   }
-  const runs = liveRuns.map((r) => ({
+  const runs = await Promise.all(liveRuns.map(async (r) => ({
     ...r,
+    items: await adviceItems(r.items),
     confirmed: r.status === 'PAID' ? confirmedLine(r.id, byRun.get(r.id) ?? []) : null,
-  }))
+  })))
 
   return { payable, runs }
 }
@@ -740,7 +728,10 @@ async function onEtymeReceipts(companyId: string): Promise<PayableBill[]> {
         { invoiceLines: { some: { sellContract: { clientCompanyId: companyId } } } },
       ],
     },
-    select: { id: true, number: true, currency: true, total: true, paid: true, dueAt: true },
+    select: {
+      id: true, number: true, currency: true, total: true, paid: true, dueAt: true,
+      paymentRunItems: { where: { run: { status: { in: ['DRAFT', 'APPROVED'] } } }, select: { runId: true } },
+    },
     orderBy: { dueAt: 'asc' },
     take: 5_000,
   })
@@ -755,6 +746,7 @@ async function onEtymeReceipts(companyId: string): Promise<PayableBill[]> {
       id: r.id, number: r.number, vendorCompanyId: vendor.id, vendorName: vendor.name,
       currency: r.currency, totalCents: Math.round(Number(r.total) * 100), paidCents: Math.round(Number(r.paid) * 100),
       dueAt: r.dueAt, status: 'RECEIVED', onEtyme: true,
+      inRunId: r.paymentRunItems[0]?.runId ?? null,
       matched: !!gate?.ok, refused: gate && !gate.ok ? gate.says : gate ? null : 'This bill could not be read, so it is not paid.',
     })
   }

@@ -186,6 +186,15 @@ export interface InvoiceLineFacts {
    * it always was.
    */
   premiumCents?: number | null
+  /** The sell line it bills, where known (decision 198). */
+  sellContractId?: string | null
+  /**
+   * The days of the week this line bills. A week across a month end is
+   * two lines with different service periods (decision 198); absent means
+   * the whole week.
+   */
+  servicePeriodStart?: Date | null
+  servicePeriodEnd?: Date | null
 }
 
 /** The receipt behind an expense line. */
@@ -498,11 +507,27 @@ export function threeWayMatch(input: MatchInput): MatchResult {
   // Two ways it goes wrong: the same timesheet twice on this invoice, or a
   // timesheet already billed on another. The database blocks the second via
   // a unique constraint; this reports it in words rather than a 500.
-  const seen = new Map<string, number>()
-  for (const l of lines) {
-    if (l.timesheetId) seen.set(l.timesheetId, (seen.get(l.timesheetId) ?? 0) + 1)
+  // Decision 198: one week across a month end is two lines, one per
+  // month, with different service periods. It is billed twice only when
+  // the same week, on the same sell line, bills overlapping days twice.
+  // A line with no service period bills the whole week.
+  const overlaps = (a: InvoiceLineFacts, b: InvoiceLineFacts) => {
+    const aFrom = a.servicePeriodStart?.getTime() ?? -Infinity
+    const aTo = a.servicePeriodEnd?.getTime() ?? Infinity
+    const bFrom = b.servicePeriodStart?.getTime() ?? -Infinity
+    const bTo = b.servicePeriodEnd?.getTime() ?? Infinity
+    return aFrom <= bTo && bFrom <= aTo
   }
-  const repeatedHere = [...seen.entries()].filter(([, n]) => n > 1).map(([id]) => id)
+  const repeated = new Set<string>()
+  lines.forEach((a, i) => {
+    if (!a.timesheetId) return
+    for (const b of lines.slice(i + 1)) {
+      if (b.timesheetId === a.timesheetId
+        && (a.sellContractId ?? null) === (b.sellContractId ?? null)
+        && overlaps(a, b)) repeated.add(a.timesheetId)
+    }
+  })
+  const repeatedHere = [...repeated]
   const billedElsewhere = lines.filter(l => {
     const ts = l.timesheetId ? timesheets[l.timesheetId] : null
     return ts?.alreadyBilledOnInvoiceId && ts.alreadyBilledOnInvoiceId !== invoice.id

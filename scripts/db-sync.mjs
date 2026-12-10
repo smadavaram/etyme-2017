@@ -35,6 +35,21 @@ function provisionSites() {
   }
 }
 
+/**
+ * Decision 205 item 2: a payment-run line pays exactly one thing, a
+ * typed-in invoice receipt or a bill sent through Etyme. `db push` cannot
+ * declare a CHECK, so it is applied here. Idempotent. Fatal: a run line
+ * that could pay two things, or nothing, is money the books cannot place.
+ */
+function oneSourcePerRunLine() {
+  try {
+    execSync('npx prisma db execute --file prisma/sql/payment-run-item-one-source.sql --schema prisma/schema.prisma', { stdio: 'inherit' })
+  } catch (err) {
+    console.error('db-sync: the payment-run line rule could not be applied (prisma/sql/payment-run-item-one-source.sql).')
+    process.exit(1)
+  }
+}
+
 // Any of the ordinary ways somebody says yes.
 //
 // This was `=== '1'` exactly. Setting it to `true` in a dashboard — which
@@ -79,6 +94,7 @@ if (!asked) {
     console.error('db-sync: the security log guard could not be applied (prisma/sql/append-only.sql).')
     process.exit(1)
   }
+  oneSourcePerRunLine()
   provisionSites()
   console.log('db-sync: additive changes applied.')
   process.exit(0)
@@ -115,5 +131,6 @@ try {
   process.exit(1)
 }
 
+oneSourcePerRunLine()
 provisionSites()
 console.log('db-sync: done. Unset DB_PUSH_ON_BUILD before the next deploy.')

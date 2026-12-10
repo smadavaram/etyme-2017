@@ -50,3 +50,40 @@ describe('a week across two months on one bill (decision 198)', () => {
     expect(billsFrom({ servicePeriodEnd: day('2026-11-30') }, { start: null })).toBe(true)
   })
 })
+
+const duplicate = (r: ReturnType<typeof threeWayMatch>) => r.checks.find((c) => c.code === 'DUPLICATE')
+
+describe('the duplicate check reads a week across two months as two lines, not two bills (decision 198)', () => {
+  const twoLines = (a: Partial<MatchInput['lines'][number]>, b: Partial<MatchInput['lines'][number]>) =>
+    threeWayMatch(crossingBill([
+      { id: 'l1', timesheetId: 'ts1', personName: 'Ada', hours: 8, rateCents: 11_000, amountCents: 88_000, sellContractId: 'sc1', ...a },
+      { id: 'l2', timesheetId: 'ts1', personName: 'Ada', hours: 32, rateCents: 11_000, amountCents: 352_000, sellContractId: 'sc1', ...b },
+    ] as MatchInput['lines'], 440_000))
+
+  it('one week on two lines for November’s days and December’s days of the same sell line is not billed twice', () => {
+    const r = twoLines(
+      { servicePeriodStart: day('2026-11-29'), servicePeriodEnd: day('2026-11-30') },
+      { servicePeriodStart: day('2026-12-01'), servicePeriodEnd: day('2026-12-05') },
+    )
+    expect(duplicate(r)?.outcome).toBe('PASS')
+  })
+
+  it('one week on two lines of the same sell line whose days overlap is billed twice', () => {
+    const r = twoLines(
+      { servicePeriodStart: day('2026-11-29'), servicePeriodEnd: day('2026-12-01') },
+      { servicePeriodStart: day('2026-12-01'), servicePeriodEnd: day('2026-12-05') },
+    )
+    expect(duplicate(r)?.outcome).toBe('FAIL')
+    expect(duplicate(r)?.reason).toContain('1 timesheet appears on more than one line')
+  })
+
+  it('one week on two lines with no service period each is still billed twice', () => {
+    const r = twoLines({}, {})
+    expect(duplicate(r)?.outcome).toBe('FAIL')
+  })
+
+  it('one week on two lines of two different sell lines is not billed twice', () => {
+    const r = twoLines({ sellContractId: 'sc1' }, { sellContractId: 'sc2' })
+    expect(duplicate(r)?.outcome).toBe('PASS')
+  })
+})

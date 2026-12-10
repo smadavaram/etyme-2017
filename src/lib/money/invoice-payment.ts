@@ -1,5 +1,6 @@
 import { needsVerifiedOwnerAt } from '@/lib/owner-proof'
 import type { Prisma } from '@prisma/client'
+import type { PaymentPath } from '@/lib/gl'
 import { emit, type EmitParams } from '@/lib/events'
 import { fromUnits } from '@/lib/money-display'
 import { columnRefuses, fromPrismaDecimal, toDecimal, wholeForColumn } from '@/lib/money'
@@ -76,6 +77,14 @@ export interface InvoicePaymentInput {
    * by … at …" — a seated payment's trail, or the twin's rule cited.
    */
   reason?: string | null
+  /**
+   * Where the bill is paid as a line of a payment run (decision 205 item 2):
+   * the line, how the run's money leaves, and the day it left. The payer's
+   * books then read Dr 2100 / Cr 1210 Bank clearing keyed on the line, and
+   * the bank's confirmation Dr 1210 / Cr 1200, exactly as a typed-in
+   * receipt's run line. The client's own system posts no cash entry.
+   */
+  run?: { runItemId: string; path: PaymentPath; paidAt: Date } | null
 }
 
 export type InvoicePaymentRefusal = {
@@ -284,6 +293,7 @@ export async function recordInvoicePayment(
       // recorded it.
       payerCompanyId: billedTo.id,
       receivedByCompanyId: billedBy.id,
+      ...(input.run ? { receivedAt: input.run.paidAt } : {}),
       appliedAt: new Date(),
       appliedById,
     },
@@ -305,10 +315,26 @@ export async function recordInvoicePayment(
     select: { companyId: true, reverses: { select: { id: true } } },
   })
   if (payerReceipt && payerReceipt.companyId === billedTo.id && !payerReceipt.reverses) {
-    await bookEvent(tx, {
-      kind: 'RECEIPT_PAID', paymentId: `${payment.id}:payer`, payerCompanyId: billedTo.id,
-      amountCents, currency, paidAt: payment.receivedAt, receiptNumber: invoice.number,
-    })
+    if (input.run) {
+      // Paid as a run line (decision 205 item 2): through 1210 on Etyme's
+      // bank file, cleared to cash by the bank's confirmation; nothing on
+      // the client's own system's path, whose answer marks it paid.
+      await bookEvent(tx, {
+        kind: 'RUN_LINE_PAID', runItemId: input.run.runItemId, payerCompanyId: billedTo.id,
+        amountCents, currency, paidAt: input.run.paidAt, receiptNumber: invoice.number, path: input.run.path,
+      })
+      if (input.run.path === 'ETYME_FILE') {
+        await bookEvent(tx, {
+          kind: 'BANK_CONFIRMED', confirmationKey: input.run.runItemId, companyId: billedTo.id,
+          amountCents, currency, confirmedAt: input.run.paidAt, ref: `bill ${invoice.number}`,
+        })
+      }
+    } else {
+      await bookEvent(tx, {
+        kind: 'RECEIPT_PAID', paymentId: `${payment.id}:payer`, payerCompanyId: billedTo.id,
+        amountCents, currency, paidAt: payment.receivedAt, receiptNumber: invoice.number,
+      })
+    }
   }
 
   // Paid in full: the expenses that rode on this invoice are paid. When an

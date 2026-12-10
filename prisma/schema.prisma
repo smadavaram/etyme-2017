@@ -5719,7 +5719,9 @@ model Invoice {
   payerId  String?
   payer    Company?         @relation("invoicePayer", fields: [payerId], references: [id])
 
-  creditNotes CreditNote[]
+  creditNotes     CreditNote[]
+  /// The payment-run lines that pay this bill (decision 205 item 2).
+  paymentRunItems PaymentRunItem[]
 
   @@index([status, dueAt])
   @@index([workOrderId])
@@ -9699,8 +9701,13 @@ model PaymentRunItem {
   runId String
   run   PaymentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
 
-  vendorBillId String
-  vendorBill   VendorBill @relation(fields: [vendorBillId], references: [id])
+  /// Exactly one of vendorBillId and invoiceId is set (decision 205 item 2;
+  /// CHECK constraint in prisma/sql/payment-run-item-one-source.sql): a
+  /// typed-in invoice receipt, or a bill the supplier sent through Etyme.
+  vendorBillId String?
+  vendorBill   VendorBill? @relation(fields: [vendorBillId], references: [id])
+  invoiceId    String?
+  invoice      Invoice?    @relation(fields: [invoiceId], references: [id])
   amountCents  Int
   /// What the remittance advice says this payment covers.
   remittance   String?
@@ -9714,7 +9721,9 @@ model PaymentRunItem {
   /// A bill enters one run at a time. Paying an invoice twice is not a
   /// bug report, it is a phone call from an angry controller.
   @@unique([runId, vendorBillId])
+  @@unique([runId, invoiceId])
   @@index([vendorBillId])
+  @@index([invoiceId])
 }
 
 /// Every close and reopen of a company's books (record 205 item 4).
