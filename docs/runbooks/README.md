@@ -6,8 +6,8 @@ For Etyme staff only. Never published.
 |---|---|
 | [runbook-alerts-and-failures.md](runbook-alerts-and-failures.md) | What to do when something fails |
 | [runbook-first-payroll-cycle.md](runbook-first-payroll-cycle.md) | Run the first payroll cycle (from Dec 27) |
-| [runbook-hire-to-pay-month-tapin.md](runbook-hire-to-pay-month-tapin.md) | Tapin's hire-to-pay month (W-2, outside provider, monthly) |
-| [runbook-hire-to-pay-month-supplier.md](runbook-hire-to-pay-month-supplier.md) | A supplier's hire-to-pay month, billing clients |
+| [runbook-hire-to-pay-month-tapin.md](runbook-hire-to-pay-month-tapin.md) | Tapin's hire-to-pay month, step by step by role: job to statement, with screenshots |
+| [runbook-hire-to-pay-month-supplier.md](runbook-hire-to-pay-month-supplier.md) | The second tenant's hire-to-pay month (a supplier billing clients), step by step by role, with screenshots |
 | [runbook-month-end-statement.md](runbook-month-end-statement.md) | Month-end statement and payments |
 | [runbook-new-tenant-setup.md](runbook-new-tenant-setup.md) | Set up a new tenant |
 | [runbook-staging-and-rollback.md](runbook-staging-and-rollback.md) | Staging, release and rollback |

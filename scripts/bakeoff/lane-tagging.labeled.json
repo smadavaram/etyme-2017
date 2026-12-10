@@ -5,7 +5,7 @@
   "items": [
     {
       "id": "seed-01",
-      "source": "prisma/seed.ts:807",
+      "source": "prisma/seed.ts:808",
       "title": "Senior SAP BRIM Consultant",
       "skills": [
         "SAP BRIM",
@@ -24,7 +24,7 @@
     },
     {
       "id": "seed-02",
-      "source": "prisma/seed.ts:808",
+      "source": "prisma/seed.ts:809",
       "title": "Azure Cloud Architect",
       "skills": [
         "Azure",
@@ -43,7 +43,7 @@
     },
     {
       "id": "seed-03",
-      "source": "prisma/seed.ts:809",
+      "source": "prisma/seed.ts:810",
       "title": "SAP SD/MM Functional Lead",
       "skills": [
         "SAP SD",
@@ -62,7 +62,7 @@
     },
     {
       "id": "seed-04",
-      "source": "prisma/seed.ts:810",
+      "source": "prisma/seed.ts:811",
       "title": "Full Stack Developer",
       "skills": [
         "React",
@@ -81,7 +81,7 @@
     },
     {
       "id": "seed-05",
-      "source": "prisma/seed.ts:811",
+      "source": "prisma/seed.ts:812",
       "title": "Data Engineer — Snowflake",
       "skills": [
         "Snowflake",
@@ -100,7 +100,7 @@
     },
     {
       "id": "seed-06",
-      "source": "prisma/seed.ts:812",
+      "source": "prisma/seed.ts:813",
       "title": "ServiceNow Developer",
       "skills": [
         "ServiceNow",
@@ -119,7 +119,7 @@
     },
     {
       "id": "seed-07",
-      "source": "prisma/seed.ts:813",
+      "source": "prisma/seed.ts:814",
       "title": "SAP SuccessFactors Consultant",
       "skills": [
         "SuccessFactors",
@@ -137,7 +137,7 @@
     },
     {
       "id": "seed-08",
-      "source": "prisma/seed.ts:814",
+      "source": "prisma/seed.ts:815",
       "title": "DevOps / SRE Lead",
       "skills": [
         "AWS",
@@ -157,7 +157,7 @@
     },
     {
       "id": "seed-09",
-      "source": "prisma/seed.ts:1608",
+      "source": "prisma/seed.ts:1609",
       "title": "SAP MM / SD Consultant",
       "skills": [
         "SAP MM",
@@ -175,7 +175,7 @@
     },
     {
       "id": "seed-10",
-      "source": "prisma/seed.ts:1609",
+      "source": "prisma/seed.ts:1610",
       "title": "Data Engineer",
       "skills": [
         "Snowflake",
@@ -193,7 +193,7 @@
     },
     {
       "id": "seed-11",
-      "source": "prisma/seed.ts:1610",
+      "source": "prisma/seed.ts:1611",
       "title": "Cloud Platform Engineer",
       "skills": [
         "AWS",
@@ -211,7 +211,7 @@
     },
     {
       "id": "seed-12",
-      "source": "prisma/seed.ts:1611",
+      "source": "prisma/seed.ts:1612",
       "title": "Validation / CSV Lead",
       "skills": [
         "CSV",
@@ -229,7 +229,7 @@
     },
     {
       "id": "seed-13",
-      "source": "prisma/seed.ts:2827",
+      "source": "prisma/seed.ts:2828",
       "title": "SAP FICO · CO-PA",
       "skills": [
         "SAP FICO",
@@ -247,7 +247,7 @@
     },
     {
       "id": "seed-14",
-      "source": "prisma/seed.ts:2828",
+      "source": "prisma/seed.ts:2829",
       "title": "Regulatory Affairs",
       "skills": [
         "Regulatory Affairs",
@@ -265,7 +265,7 @@
     },
     {
       "id": "seed-15",
-      "source": "prisma/seed.ts:2829",
+      "source": "prisma/seed.ts:2830",
       "title": "Automation · PLC",
       "skills": [
         "PLC",

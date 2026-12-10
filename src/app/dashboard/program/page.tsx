@@ -823,6 +823,7 @@ function Today({ data, queue, queueLoaded, queueSays, tenure, tenureSays, busy, 
                       autoFocus
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
+                      aria-label="Why this week is right anyway"
                       placeholder="Why this week is right anyway — it goes on the signature"
                       className="flex-1 min-w-[240px] px-3 py-1.5 text-xs border border-etyme-rule rounded bg-white text-etyme-ink"
                     />

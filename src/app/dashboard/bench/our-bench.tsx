@@ -397,6 +397,7 @@ function ActPanel({ act, data, onClose, onDone }: {
             >
               <textarea
                 rows={3} value={text} onChange={(e) => setText(e.target.value)}
+                aria-label="Your question to the releasing manager"
                 placeholder={`e.g. Is ${act.row.name.split(' ')[0]} free from ${day(act.row.freeOn)} for sure?`}
                 className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised text-etyme-ink"
               />

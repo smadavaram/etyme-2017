@@ -831,6 +831,7 @@ function OrphanReceipts({ book }: { book: any }) {
               <input
                 className="rounded border border-etyme-rule bg-etyme-surface px-2 py-1 text-[13px]"
                 placeholder="Bill number"
+                aria-label="Bill number"
                 value={invoiceNumber}
                 onChange={(e) => setInvoiceNumber(e.target.value)}
               />

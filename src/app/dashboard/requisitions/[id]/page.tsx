@@ -374,14 +374,15 @@ function DistributePanel({ reqId, billMax, invited, clearedIds, suppliers, onSen
             <div key={v.id} className="flex items-center gap-3 py-2">
               <input
                 type="checkbox" checked={p.on}
+                aria-label={`Send to ${v.name}`}
                 onChange={e => setPicked({ ...picked, [v.id]: { ...p, on: e.target.checked } })}
                 className="accent-etyme-action"
               />
               <span className="flex-1 text-sm text-etyme-ink">{v.name}</span>
-              <input value={p.min} placeholder="min"
+              <input value={p.min} placeholder="min" aria-label={`Lowest rate for ${v.name}`}
                 onChange={e => setPicked({ ...picked, [v.id]: { ...p, min: e.target.value } })}
                 className={field} />
-              <input value={p.max} placeholder="max"
+              <input value={p.max} placeholder="max" aria-label={`Highest rate for ${v.name}`}
                 onChange={e => setPicked({ ...picked, [v.id]: { ...p, max: e.target.value } })}
                 className={field} />
               <span className="text-xs text-etyme-faint w-8">/hr</span>
