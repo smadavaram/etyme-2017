@@ -1,0 +1,93 @@
+import { describe, it, expect, beforeAll } from 'vitest'
+import { prisma, freshWorld } from './harness'
+import { settleFlowFee, issueFlowStatement, cycleIndexOn } from '@/lib/money/flow-fee-db'
+
+/**
+ * Decisions 175, 177 and 189, walk steps 16 and 17: a client invoice paid
+ * in Etyme settles the supplier's 2% flow fee from that payment, once, and
+ * the cycle's statement is produced from the fees settled in it.
+ *
+ * SETUP: the payment row and the PAID status are written here, because how
+ * a payment is recorded is the payment door's (its own tests); this is about
+ * what the fee does afterwards.
+ */
+const s: Record<string, any> = {}
+
+describe('the flow fee settles from the payment, and the monthly statement is produced from it', () => {
+  beforeAll(async () => {
+    await freshWorld()
+    const inv = await prisma.invoice.findFirstOrThrow({
+      where: { status: 'SUBMITTED', invoiceLines: { some: { sellContract: { company: { claimedAt: { not: null } }, clientCompany: { claimedAt: { not: null } } } } } },
+      select: { id: true, number: true, total: true, currency: true, invoiceLines: { select: { sellContract: { select: { companyId: true, clientCompanyId: true } } }, take: 1 } },
+    })
+    const sc = inv.invoiceLines[0].sellContract!
+    // A supplier past its 60 free days.
+    await prisma.company.update({ where: { id: sc.companyId }, data: { activatedAt: new Date(Date.now() - 120 * 86_400_000) } })
+    const pay = await prisma.payment.create({
+      data: { invoiceId: inv.id, payerCompanyId: sc.clientCompanyId, receivedByCompanyId: sc.companyId, amount: inv.total, currency: inv.currency, reference: 'BANK-FLOW-1' },
+    })
+    await prisma.invoice.update({ where: { id: inv.id }, data: { status: 'PAID', paid: inv.total } })
+    Object.assign(s, { inv, supplier: sc.companyId, payment: pay.id, cents: Math.round(Number(inv.total) * 100) })
+  }, 240_000)
+
+  it('an invoice that is not yet paid earns no flow fee', async () => {
+    const r = await settleFlowFee({ invoiceId: s.inv.id, status: 'PARTIALLY_PAID', paymentId: s.payment })
+    expect(r).toEqual({ charged: false, says: 'The fee is charged only when the client invoice is paid, never when it is issued.' })
+  })
+
+  it('the paid invoice settles a flow fee of 2% of what settled, on the supplier, and says so', async () => {
+    const r = await settleFlowFee({ invoiceId: s.inv.id, status: 'PAID', paymentId: s.payment })
+    expect(r.charged).toBe(true)
+    if (!r.charged) return
+    expect(r.feeCents).toBe(Math.round(s.cents * 0.02))
+    const row = await prisma.billingCharge.findUniqueOrThrow({ where: { id: r.chargeId } })
+    expect(row).toMatchObject({ tenantCompanyId: s.supplier, kind: 'FLOW_SELLER', basisCents: s.cents, rateBp: 200, sourceInvoiceId: s.inv.id, sourcePaymentId: s.payment })
+    expect(r.says).toMatch(new RegExp(`^Flow fee on ${s.inv.number}: \\$[\\d,]+\\.\\d{2}, 2% of the \\$[\\d,]+\\.\\d{2} settled\\.`))
+  })
+
+  it('the same payment told twice settles one fee, never two', async () => {
+    await settleFlowFee({ invoiceId: s.inv.id, status: 'PAID', paymentId: s.payment })
+    expect(await prisma.billingCharge.count({ where: { sourceKey: `flow-seller:${s.inv.id}` } })).toBe(1)
+  })
+
+  it('a payment recorded as settled outside Etyme earns no flow fee', async () => {
+    await prisma.payment.update({ where: { id: s.payment }, data: { settledVia: 'OUTSIDE' } })
+    await prisma.billingCharge.deleteMany({ where: { sourceKey: `flow-seller:${s.inv.id}` } })
+    const r = await settleFlowFee({ invoiceId: s.inv.id, status: 'PAID', paymentId: s.payment })
+    expect(r).toEqual({ charged: false, says: 'This payment was collected outside Etyme, so it carries no flow fee. Seats only.' })
+    await prisma.payment.update({ where: { id: s.payment }, data: { settledVia: 'UNKNOWN' } })
+    await settleFlowFee({ invoiceId: s.inv.id, status: 'PAID', paymentId: s.payment })
+  })
+
+  it('the cycle’s statement is not issued while the cycle is still running', async () => {
+    const { activatedAt } = await prisma.company.findUniqueOrThrow({ where: { id: s.supplier }, select: { activatedAt: true } })
+    const r = await issueFlowStatement({ companyId: s.supplier, cycleIndex: cycleIndexOn(activatedAt!, new Date()) })
+    expect(r).toEqual({ ok: false, says: 'This cycle is still running. Its statement is issued the day after it ends.' })
+  })
+
+  it('closed, the statement carries one flow-fee line per settled invoice and the $0.00 tax line, and adds up', async () => {
+    const r = await issueFlowStatement({ companyId: s.supplier, closeNow: true })
+    expect(r.ok, JSON.stringify(r)).toBe(true)
+    if (!r.ok) return
+    const lines = r.invoice.lines
+    const fee = lines.find((l: any) => l.kind === 'FLOW_SELLER' && l.description.includes(s.inv.number))!
+    expect(fee.amountCents).toBe(Math.round(s.cents * 0.02))
+    expect(lines.find((l: any) => l.kind === 'TAX')).toMatchObject({ amountCents: 0, description: 'Tax not yet calculated' })
+    expect(r.invoice.totalCents).toBe(lines.reduce((n: number, l: any) => n + l.amountCents, 0))
+    // Issued once: asked again, the same statement comes back.
+    const again = await issueFlowStatement({ companyId: s.supplier, closeNow: true })
+    expect(again.ok && again.already && again.invoice.id).toBe(r.invoice.id)
+  })
+
+  it('a payment recorded today but dated in a cycle that has ended lands on the open cycle, so a closed statement never misses it', async () => {
+    const { activatedAt } = await prisma.company.findUniqueOrThrow({ where: { id: s.supplier }, select: { activatedAt: true } })
+    await prisma.billingCharge.deleteMany({ where: { sourceKey: `flow-seller:${s.inv.id}` } })
+    await prisma.payment.update({ where: { id: s.payment }, data: { receivedAt: new Date(Date.now() - 40 * 86_400_000) } })
+    const r = await settleFlowFee({ invoiceId: s.inv.id, status: 'PAID', paymentId: s.payment })
+    expect(r.charged).toBe(true)
+    if (!r.charged) return
+    const row = await prisma.billingCharge.findUniqueOrThrow({ where: { id: r.chargeId } })
+    const open = cycleIndexOn(activatedAt!, new Date())
+    expect(cycleIndexOn(activatedAt!, row.periodStart!)).toBe(open)
+  })
+})

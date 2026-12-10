@@ -9,7 +9,7 @@
     "total": "4400",
     "period": "2026-12-01..2026-12-05",
     "due": "2027-01-04",
-    "journalEntries": 6,
+    "journalEntries": 7,
     "delivery": 280000,
     "goodsReceipt": 440000,
     "ar": 440000,
@@ -69,7 +69,7 @@
       "name": "09-bill-drawn",
       "seat": "Accounts receivable (supplier)",
       "result": "done on screen",
-      "detail": "cmxgwj25k008dg3uwg8s9am5l"
+      "detail": "cmxh1djrt008d30rmi8xjbqxa"
     },
     {
       "name": "10-bill-sent",
@@ -81,7 +81,7 @@
       "name": "11-invoice-receipt",
       "seat": "AP clerk (client)",
       "result": "done on screen",
-      "detail": "IN_QKLSZ6_001 arrived: IN_QKLSZ6_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted"
+      "detail": "IN_T2X4BX_001 arrived: IN_T2X4BX_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted"
     },
     {
       "name": "12-three-way-check",
@@ -93,7 +93,7 @@
       "name": "13-payment-run-draft",
       "seat": "AP clerk (client)",
       "result": "done on screen",
-      "detail": "draft run cmxgwji8m009wg3uwh60luwuw"
+      "detail": "draft run cmxh1e0am009w30rmsox411em"
     },
     {
       "name": "14-payment-run-approved",
@@ -110,14 +110,14 @@
     {
       "name": "16-etyme-fee",
       "seat": "Owner (supplier)",
-      "result": "DEFECT",
-      "detail": "the Owner's Plan & billing shows no fee for the settled $4400.00; expected $88.00"
+      "result": "done on screen",
+      "detail": "00 Flow fees by split · 1 Flow charge, seller side 2% 1 $88; expected $88.00 (2% of $4400.00)"
     },
     {
       "name": "17-monthly-statement",
       "seat": "Owner (supplier)",
-      "result": "not reached",
-      "detail": "stopped at 16-etyme-fee"
+      "result": "DEFECT",
+      "detail": "no statement on Plan & billing to open"
     }
   ]
 }

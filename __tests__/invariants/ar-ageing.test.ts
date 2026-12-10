@@ -10,10 +10,9 @@
 import { describe, it, expect } from 'vitest'
 import {
   ageInvoice, ageBook, bucketOf, daysOverdue, settlementOf, forCustomer,
-  dso, dunningForCustomer, dunningRun, LADDER,
+  dso, dunningForCustomer, dunningRun, LADDER, LOCK_AFTER_DAYS, flowLock,
   directionOf, stepsAlreadySent, openInvoiceIds,
   ROUNDING_TOLERANCE_MINOR, SHORT_PAY_MAX_FRACTION, CHASE_FLOOR_MINOR,
-  ESCALATE_AFTER_DAYS,
   type ArInvoice, type DunningStep, type SentLetter,
 } from '@/lib/ar-ageing'
 
@@ -252,46 +251,63 @@ describe('Four letters and then a person, because the fifth is filed by a rule',
     sent: DunningStep[] = []
   ) => dunningForCustomer(aged(invs), sent)
 
-  it('the dunning ladder sends four letters and then stops, because the fifth teaches an AP clerk to filter you', () => {
-    expect(LADDER.filter((r) => r.automated).map((r) => r.step)).toEqual([
-      'COURTESY', 'FIRST', 'SECOND', 'FINAL',
-    ])
-    expect(LADDER.filter((r) => !r.automated).map((r) => r.step)).toEqual(['ESCALATED'])
-    expect(ESCALATE_AFTER_DAYS).toBe(60)
+  // Decision 208 (2026-12-10): overdue bills only; day 3 and day 7 soft
+  // nudges, day 14 a hard lock that pauses new work with that client.
+  it('the dunning ladder sends a soft nudge on day 3 and on day 7, and on day 14 locks new work and hands the debt to a person', () => {
+    expect(LADDER.filter((r) => r.automated).map((r) => [r.step, r.atDays])).toEqual([['FIRST', 3], ['SECOND', 7]])
+    expect(LADDER.filter((r) => !r.automated).map((r) => [r.step, r.atDays])).toEqual([['LOCK', 14]])
+    expect(LOCK_AFTER_DAYS).toBe(14)
   })
 
-  it('the first word goes out a week before the invoice is even due', () => {
-    const out = send([{ dueAt: dueIn(5) }])
-    expect(out.kind).toBe('SEND')
-    if (out.kind === 'SEND') {
-      expect(out.step).toBe('COURTESY')
-      expect(out.says).toContain('never entered')
+  it('a bill not yet overdue gets no word at all, because only an overdue bill is chased', () => {
+    for (const d of [dueIn(5), dueAgo(0), dueAgo(2)]) {
+      const out = send([{ dueAt: d }])
+      expect(out.kind).toBe('SILENT')
+      if (out.kind === 'SILENT') expect(out.reason).toBe('NOTHING_DUE_YET')
     }
   })
 
-  it('past sixty days nothing automated goes out and an account manager owns it', () => {
-    const out = send([{ dueAt: dueAgo(70) }])
+  it('three days past due the first soft nudge goes, and seven days past due the second', () => {
+    const three = send([{ dueAt: dueAgo(3) }])
+    expect(three.kind === 'SEND' && three.step).toBe('FIRST')
+    const seven = send([{ dueAt: dueAgo(7) }], ['FIRST'])
+    expect(seven.kind === 'SEND' && seven.step).toBe('SECOND')
+    if (seven.kind === 'SEND') expect(seven.automated).toBe(true)
+  })
+
+  it('fourteen days past due new work is paused and an account manager owns it, with no more letters', () => {
+    const out = send([{ dueAt: dueAgo(14) }], ['FIRST', 'SECOND'])
     expect(out.kind).toBe('SEND')
     if (out.kind === 'SEND') {
-      expect(out.step).toBe('ESCALATED')
+      expect(out.step).toBe('LOCK')
       expect(out.automated).toBe(false)
       expect(out.to).toBe('OUR_ACCOUNT_MANAGER')
+      expect(out.says).toContain('New work for this client is paused until a payment clears the bill')
     }
   })
 
   it('once a person owns it, the system says nothing more', () => {
-    const out = send([{ dueAt: dueAgo(120) }], ['COURTESY', 'FIRST', 'SECOND', 'FINAL', 'ESCALATED'])
+    const out = send([{ dueAt: dueAgo(120) }], ['FIRST', 'SECOND', 'LOCK'])
     expect(out.kind).toBe('SILENT')
     if (out.kind === 'SILENT') expect(out.reason).toBe('WITH_A_PERSON')
   })
 
   it('a rung already sent is not sent again the next morning', () => {
-    const out = send([{ dueAt: dueAgo(10) }], ['COURTESY', 'FIRST'])
+    const out = send([{ dueAt: dueAgo(5) }], ['FIRST'])
     expect(out.kind).toBe('SILENT')
     if (out.kind === 'SILENT') {
       expect(out.reason).toBe('ALREADY_SAID')
       expect(out.says).toContain('filter us')
     }
+  })
+
+  it('new work with a client is paused on day 14 of an unpaid bill and not before, and a payment that clears the bill lifts the pause', () => {
+    const at = (dueAt: Date, paidMinor = 0) => aged([{ dueAt, paidMinor, totalMinor: 440_000 }])
+    expect(flowLock(at(dueAgo(13))).locked).toBe(false)
+    const locked = flowLock(at(dueAgo(14)))
+    expect(locked.locked).toBe(true)
+    if (locked.locked) expect(locked.says).toMatch(/^New work for .+ is paused: bill .+ is 14 days past due\. A payment that clears it lifts the pause\.$/)
+    expect(flowLock(at(dueAgo(30), 440_000)).locked).toBe(false)
   })
 
   it('a short payment leaves the ladder and goes to a person, because it is a query and not a debt', () => {
@@ -342,7 +358,7 @@ describe('Four letters and then a person, because the fifth is filed by a rule',
     expect(run.send).toHaveLength(2)
     expect(run.send[0].customerName).toBe('Northbend Athletic')
     expect(run.send[0].invoiceIds).toHaveLength(2)
-    expect(run.send[0].step).toBe('FINAL')
+    expect(run.send[0].step).toBe('LOCK')
   })
 })
 
@@ -421,7 +437,7 @@ describe('The ladder can only stop repeating itself if something records a send'
 
   const northbendBook = (over: Partial<ArInvoice> = {}) =>
     ageBook(
-      [invoice({ id: 'a', customerId: 'northbend', customerName: 'Northbend Athletic', dueAt: dueAgo(12), ...over })],
+      [invoice({ id: 'a', customerId: 'northbend', customerName: 'Northbend Athletic', dueAt: dueAgo(5), ...over })],
       NOW
     ).byCurrency[0]
 
@@ -448,13 +464,13 @@ describe('The ladder can only stop repeating itself if something records a send'
     const book = ageBook(
       [
         invoice({ id: 'a', customerId: 'northbend', customerName: 'Northbend Athletic', paidMinor: 960_000, dueAt: dueAgo(200) }),
-        invoice({ id: 'b', customerId: 'northbend', customerName: 'Northbend Athletic', dueAt: dueAgo(12) }),
+        invoice({ id: 'b', customerId: 'northbend', customerName: 'Northbend Athletic', dueAt: dueAgo(5) }),
       ],
       NOW
     ).byCurrency[0]
 
     const sent = stepsAlreadySent(
-      [letter({ step: 'FINAL', invoiceIds: ['a'], sentAt: dueAgo(160) })],
+      [letter({ step: 'SECOND', invoiceIds: ['a'], sentAt: dueAgo(160) })],
       openInvoiceIds(book)
     )
     expect(sent).toEqual({})
@@ -477,7 +493,7 @@ describe('The ladder can only stop repeating itself if something records a send'
       [invoice({ id: 'a', customerId: 'northbend', customerName: 'Northbend Athletic', dueAt: dueAgo(70) })],
       NOW
     ).byCurrency[0]
-    const sent = stepsAlreadySent([letter({ step: 'ESCALATED' })], openInvoiceIds(book))
+    const sent = stepsAlreadySent([letter({ step: 'LOCK' })], openInvoiceIds(book))
     const run = dunningRun(book, sent)
     expect(run.send).toHaveLength(0)
     expect(run.silent[0].reason).toBe('WITH_A_PERSON')

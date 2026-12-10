@@ -220,7 +220,11 @@ describe('a team sold as a project, billed on the deliverables the client accept
     const company = await prisma.company.findUniqueOrThrow({ where: { id: s.seller }, select: { id: true, name: true, kind: true } })
     const made = await generateBill({ company, person: { id: null, name: 'Ask Etyme' } }, { engagementId: s.engagementId }, { status: 'DRAFT' })
     expect(made.ok, JSON.stringify((made as any).body)).toBe(true)
-    expect(await prisma.invoiceLine.count({ where: { timesheetId: s.sheet } })).toBe(1)
+    // Decision 198: the week's days of an earlier month, on nobody's bill, are their own line.
+    const days = (await prisma.timesheet.findUniqueOrThrow({ where: { id: s.sheet }, select: { days: true } })).days as Record<string, number>
+    const last = Object.keys(days).sort().pop()!.slice(0, 7)
+    const prior = Object.entries(days).some(([d, h]) => d.slice(0, 7) < last && Number(h) > 0)
+    expect(await prisma.invoiceLine.count({ where: { timesheetId: s.sheet } })).toBe(prior ? 2 : 1)
     await prisma.projectOrder.update({ where: { id: s.projectOrderId }, data: { kind: 'MILESTONE' } })
   })
 

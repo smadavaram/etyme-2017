@@ -931,11 +931,9 @@ function Unapplied({ book }: { book: any }) {
 // ── The ladder ───────────────────────────────────────────────────────
 
 const STEP_WORD: Record<string, string> = {
-  COURTESY: 'courtesy note',
   FIRST: 'first reminder',
   SECOND: 'second reminder',
-  FINAL: 'final notice',
-  ESCALATED: 'hand to a person',
+  LOCK: 'new work paused, hand to a person',
 }
 
 function Reminders({ book }: { book: any }) {

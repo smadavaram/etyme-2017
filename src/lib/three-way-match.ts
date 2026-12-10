@@ -679,10 +679,11 @@ export function threeWayMatch(input: MatchInput): MatchResult {
     : {
         code: 'QUANTITY',
         outcome: 'FAIL',
-        reason: wrongHours.map(l => {
+        // Said once per week, however many lines it sits on.
+        reason: [...new Set(wrongHours.map(l => {
           const ts = timesheets[l.timesheetId!]
           return `${l.personName}: billed ${Math.round(billedOnWeek.get(l.timesheetId!)! * 100) / 100}h, approved ${ts.approvedHours}h`
-        }).join('; '),
+        }))].join('; '),
         lines: wrongHours.map(l => l.id),
       })
 

@@ -39,6 +39,7 @@ import { recordAccess, recordRefusal } from '@/lib/access-log'
 import { submissionReach, othersSubmissionsRefused, ownSubmissionsSays, clientSubmissionsRefused } from './own-only'
 import { notAtACompany } from '@/app/api/people/not-at-a-company'
 import { NOT_THE_SAMPLE_SEAT } from '@/lib/sample-seat'
+import { flowLockFor } from '@/app/api/ar/book'
 
 /**
  * POST /api/submissions
@@ -356,6 +357,13 @@ export async function POST(request: NextRequest) {
       },
       { status: 409 }
     )
+  }
+
+  // Decision 208: fourteen days after a bill to this customer fell due
+  // unpaid, new work with it is paused until a payment clears the bill.
+  const lock = await flowLockFor(fromCompanyId, toCompanyId)
+  if (lock.locked) {
+    return NextResponse.json({ error: { code: 'FLOW_PAUSED', message: lock.says } }, { status: 409 })
   }
 
   // Who the hold is against. The end client where it is known, because an

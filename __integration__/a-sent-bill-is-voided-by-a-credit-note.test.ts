@@ -112,7 +112,11 @@ describe('voiding a sent bill', () => {
   it('the week on a voided bill can be billed again on the same contract', async () => {
     const again = await draft()
     expect(again).not.toBe(it_.bill)
-    expect(await prisma.invoiceLine.count({ where: { invoiceId: again, timesheetId: it_.sheet.id } })).toBe(1)
+    // Decision 198: the week's days of an earlier month, on nobody's bill, are their own line.
+    const days = it_.sheet.days as Record<string, number>
+    const last = Object.keys(days).sort().pop()!.slice(0, 7)
+    const prior = Object.entries(days).some(([d, h]) => d.slice(0, 7) < last && Number(h) > 0)
+    expect(await prisma.invoiceLine.count({ where: { invoiceId: again, timesheetId: it_.sheet.id } })).toBe(prior ? 2 : 1)
     it_.second = again
   })
 

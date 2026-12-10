@@ -86,6 +86,22 @@ A bill over its order's amount is not drafted. A second approver for it: **Not l
 | "Say in a sentence why, when the reason is something else." | Write ten characters or more. |
 | "This bill was sent a moment ago by somebody else." | Reload. It is already sent. |
 
+## Overdue bills: open items and reminders (decision 208)
+
+A sent bill is an open item on the customer. A payment clears it. Nothing marks a bill paid by changing the bill.
+
+| Day past due | What happens |
+|---|---|
+| Before the due date | Nothing. Only an overdue bill is chased |
+| Day 3 | First reminder, a soft nudge to the customer's AP contact |
+| Day 7 | Second reminder, a soft nudge, the hiring manager copied |
+| Day 14 | New work with that customer is paused. No more letters; an account manager owns it |
+| A payment clears the bill | The pause lifts by itself |
+
+While paused, a new submission to that customer is refused: "New work for [customer] is paused: bill [number] is 14 days past due. A payment that clears it lifts the pause." Work already done is never stopped and keeps billing.
+
+Payables work the same way: an invoice receipt is an open item until the payment run's bank reference clears it.
+
 ## Who can do this
 
 | Act | Needs |

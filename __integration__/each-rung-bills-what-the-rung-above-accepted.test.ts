@@ -59,6 +59,18 @@ const receipt = async (number: string, hours: number) =>
 
 const check = (m: any, code: string) => m.checks.find((c: any) => c.code === code)
 
+// Decision 198 (2026-12-09): a week across a month end is billed by day.
+// Its days in the bill's own month are one line; its days of an earlier
+// month nobody billed ride on the same bill as their own line, marked
+// with that month. The lines of one week total the week.
+const linesOf = async (invoiceId: string, timesheetId: string) =>
+  prisma.invoiceLine.findMany({ where: { invoiceId, timesheetId }, orderBy: { servicePeriodStart: 'desc' } })
+const total = (ls: { hours: unknown; amountCents: number }[]) => ({
+  hours: Math.round(ls.reduce((n, l) => n + Number(l.hours), 0) * 100) / 100,
+  cents: ls.reduce((n, l) => n + l.amountCents, 0),
+})
+const crossesMonth = (from: string, to: string) => from.slice(0, 7) !== to.slice(0, 7)
+
 describe('each rung bills what the rung above it accepted, upward on the client’s signature, and never pays a week it has not accepted', () => {
   beforeAll(async () => {
     await freshWorld()
@@ -180,28 +192,34 @@ describe('each rung bills what the rung above it accepted, upward on the client�
     const r = await bill(s.top.engagementId, s.topWindow)
     expect(r.status, JSON.stringify(r.body)).toBe(201)
     expect(r.body.data.heldBack.weeks).toEqual([])
-    const line = await prisma.invoiceLine.findFirstOrThrow({ where: { invoiceId: r.body.data.invoice.id, timesheetId: s.week } })
-    expect(Number(line.hours)).toBe(38)
-    expect(line.rateCents).toBe(s.top.billRate)
-    expect(line.amountCents).toBe(Math.round(38 * s.top.billRate))
+    const ls = await linesOf(r.body.data.invoice.id, s.week)
+    expect(total(ls).hours).toBe(38)
+    for (const l of ls) expect(l.rateCents).toBe(s.top.billRate)
+    expect(total(ls).cents).toBe(Math.round(38 * s.top.billRate))
+    if (crossesMonth(s.from, s.to)) {
+      // The month the bill is for, then the earlier month's days as their own line.
+      expect(ls).toHaveLength(2)
+      expect(ls[1].description).toMatch(/^Helena Marsh — \w{3} \d{4} work, /)
+      expect(ls[1].servicePeriodEnd!.getTime()).toBeLessThan(ls[0].servicePeriodStart!.getTime())
+    } else expect(ls).toHaveLength(1)
     s.topInvoice = r.body.data.invoice.id
-    s.topLine = line.id
+    s.topLine = ls[0].id
   })
 
   it('Computer Systems’ bill to Northbend clears the receipt and hours checks on Northbend’s signature alone, not held for Tecwyn two rungs below', async () => {
     const m = await matchInvoice(s.topInvoice)
     expect(check(m, 'RECEIPT').outcome, JSON.stringify(m!.checks)).toBe('PASS')
-    expect(check(m, 'QUANTITY').outcome).toBe('PASS')
-    expect(check(m, 'EXTENSION').outcome).toBe('PASS')
+    expect(check(m, 'QUANTITY').outcome, check(m, 'QUANTITY').reason).toBe('PASS')
+    expect(check(m, 'EXTENSION').outcome, JSON.stringify(m!.checks.filter((c: any) => c.outcome !== 'PASS'))).toBe('PASS')
     expect(check(m, 'HEADER_TOTAL').outcome).toBe('PASS')
   })
 
   it('a Computer Systems bill to Northbend for all forty hours fails the hours check against the thirty-eight Northbend signed', async () => {
-    const forty = 40 * s.top.billRate
+    // Two more hours on the bill's own month line makes the week's lines forty.
     const before = await prisma.invoiceLine.findUniqueOrThrow({ where: { id: s.topLine } })
     const header = await prisma.invoice.findUniqueOrThrow({ where: { id: s.topInvoice } })
-    await prisma.invoiceLine.update({ where: { id: s.topLine }, data: { hours: 40, amountCents: forty } })
-    await prisma.invoice.update({ where: { id: s.topInvoice }, data: { total: forty / 100 } })
+    await prisma.invoiceLine.update({ where: { id: s.topLine }, data: { hours: Number(before.hours) + 2, amountCents: before.amountCents + 2 * s.top.billRate } })
+    await prisma.invoice.update({ where: { id: s.topInvoice }, data: { total: (Math.round(Number(header.total) * 100) + 2 * s.top.billRate) / 100 } })
 
     const m = await matchInvoice(s.topInvoice)
     expect(check(m, 'QUANTITY')).toMatchObject({ outcome: 'FAIL', reason: 'Helena Marsh: billed 40h, approved 38h' })
@@ -314,19 +332,20 @@ describe('each rung bills what the rung above it accepted, upward on the client�
     as(TECWYN)
     const r = await bill(s.rung.engagementId, s.rungWindow)
     expect(r.status, JSON.stringify(r.body)).toBe(201)
-    const line = await prisma.invoiceLine.findFirstOrThrow({ where: { invoiceId: r.body.data.invoice.id, timesheetId: s.week } })
-    expect(Number(line.hours)).toBe(38)
-    expect(line.rateCents).toBe(s.rung.billRate)
-    expect(line.amountCents).toBe(Math.round(38 * s.rung.billRate))
+    const ls = await linesOf(r.body.data.invoice.id, s.week)
+    expect(total(ls).hours).toBe(38)
+    for (const l of ls) expect(l.rateCents).toBe(s.rung.billRate)
+    expect(total(ls).cents).toBe(Math.round(38 * s.rung.billRate))
+    expect(ls).toHaveLength(crossesMonth(s.from, s.to) ? 2 : 1)
     s.rungInvoice = r.body.data.invoice.id
-    s.rungLine = line.id
+    s.rungLine = ls[0].id
   })
 
   it('Tecwyn’s bill for the thirty-eight hours clears the receipt, hours and arithmetic checks against Computer Systems’ own acceptance', async () => {
     const m = await matchInvoice(s.rungInvoice)
     expect(check(m, 'RECEIPT').outcome, JSON.stringify(m!.checks)).toBe('PASS')
-    expect(check(m, 'QUANTITY').outcome).toBe('PASS')
-    expect(check(m, 'EXTENSION').outcome).toBe('PASS')
+    expect(check(m, 'QUANTITY').outcome, check(m, 'QUANTITY').reason).toBe('PASS')
+    expect(check(m, 'EXTENSION').outcome, JSON.stringify(m!.checks.filter((c: any) => c.outcome !== 'PASS'))).toBe('PASS')
     expect(check(m, 'HEADER_TOTAL').outcome).toBe('PASS')
   })
 
@@ -340,9 +359,10 @@ describe('each rung bills what the rung above it accepted, upward on the client�
   })
 
   it('a Tecwyn bill for all forty hours, as one raised before this rule would read, fails the hours check against the thirty-eight Computer Systems accepted', async () => {
-    const forty = 40 * s.rung.billRate
-    await prisma.invoiceLine.update({ where: { id: s.rungLine }, data: { hours: 40, amountCents: forty } })
-    await prisma.invoice.update({ where: { id: s.rungInvoice }, data: { total: forty / 100 } })
+    const line = await prisma.invoiceLine.findUniqueOrThrow({ where: { id: s.rungLine } })
+    const header = await prisma.invoice.findUniqueOrThrow({ where: { id: s.rungInvoice } })
+    await prisma.invoiceLine.update({ where: { id: s.rungLine }, data: { hours: Number(line.hours) + 2, amountCents: line.amountCents + 2 * s.rung.billRate } })
+    await prisma.invoice.update({ where: { id: s.rungInvoice }, data: { total: (Math.round(Number(header.total) * 100) + 2 * s.rung.billRate) / 100 } })
 
     const m = await matchInvoice(s.rungInvoice)
     expect(check(m, 'QUANTITY')).toMatchObject({ outcome: 'FAIL', reason: 'Helena Marsh: billed 40h, approved 38h' })

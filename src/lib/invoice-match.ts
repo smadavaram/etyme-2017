@@ -14,6 +14,7 @@ import { payersOwn } from '@/lib/money/expense-acceptance'
 import { acceptancesOn } from '@/lib/money/expense-acceptance-read'
 import { payeeBankGate } from '@/lib/money/payee-bank'
 import { DRAWS_NOTHING } from '@/lib/money/bill-state'
+import { monthJudged } from '@/lib/money/service-period'
 
 /**
  * A line as this file needs to read it: the money on it, and the records
@@ -489,7 +490,10 @@ function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = 
   // A line carrying its own service period (decision 198) is priced on it.
   const lineServed = (line: object): Period | null => {
     const x = line as { servicePeriodStart?: Date | null; servicePeriodEnd?: Date | null }
-    return x.servicePeriodStart && x.servicePeriodEnd ? { start: x.servicePeriodStart, end: x.servicePeriodEnd, label: '' } : null
+    if (!x.servicePeriodStart || !x.servicePeriodEnd) return null
+    // Inside one month, judged on that month's edges, as the generator priced it.
+    const month = monthJudged(x.servicePeriodStart)
+    return x.servicePeriodEnd.getTime() <= month.end.getTime() ? month : { start: x.servicePeriodStart, end: x.servicePeriodEnd, label: '' }
   }
   const premiumOn = (line: PricedLine & { id: string }): number | null =>
     recompute(line, lineServed(line) ?? billedPeriod, null, carried.get(line.id) ?? null)?.premiumCents ?? null
@@ -533,7 +537,7 @@ function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = 
   // the hours check.
   const cutPricing = (l: (typeof invoice.invoiceLines)[number]): Working | null => {
     const r = receiptOf(l)
-    return r.cut ? recompute(l, billedPeriod, r.cut, carried.get(l.id) ?? null) : null
+    return r.cut ? recompute(l, lineServed(l) ?? billedPeriod, r.cut, carried.get(l.id) ?? null) : null
   }
   // Decision 198: where this bill's lines for a week bill only some of its
   // days (their service periods), what was approved is counted on those
@@ -550,7 +554,11 @@ function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = 
   }
   const approvedOn = (l: (typeof invoice.invoiceLines)[number]): number => {
     const span = l.timesheetId ? servedSpan(l.timesheetId) : null
-    if (!span) return cutPricing(l)?.hours ?? receiptOf(l).hours
+    if (!span) {
+      // The week's own approved hours: the cut priced on the whole bill, never one line's days.
+      const r = receiptOf(l)
+      return r.cut ? (recompute(l, billedPeriod, r.cut, carried.get(l.id) ?? null)?.hours ?? r.hours) : r.hours
+    }
     const r = receiptOf(l)
     if (r.cut) return recompute(l, span, r.cut, carried.get(l.id) ?? null)?.hours ?? r.hours
     const from = span.start.toISOString().slice(0, 10), to = span.end.toISOString().slice(0, 10)

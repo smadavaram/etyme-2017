@@ -6,14 +6,30 @@ For HR, compliance officers, suppliers and hiring managers: what papers a person
 
 | Paper | If it is missing or lapsed | Can it be waived? |
 |---|---|---|
-| I-9 | Stops the start | No |
+| I-9 Section 1 (the person's part) | Stops the start; due by the first day | No |
+| I-9 Section 2 (the employer's document check) | Due 3 business days after the start date; once late, stops work and puts a card on Today | No |
+| Background check, where the job requires one | Stops the start until the provider's result is on file and HR has decided on it | No |
+| Degree the job asks for | Stops the start until verified | No |
+| Work experience (company minimum, default 7 years; a job may raise it) | Stops the start until enough years are verified | No |
 | Proof of right to work (work authorization) | Stops the start | No |
 | Supplier insurance certificate, lapsed or never recorded | Stops the start | No |
 | Certificate of good standing, lapsed | Stops the start | No |
 | Any paper the document type marks "Stops work" | Stops the start | Yes, with a reason, unless it is work authorization |
-| Everything else (background check, degree, agreements) | Warns; you give a reason and go ahead | Yes, with a reason |
+| Everything else (agreements, a background check the job does not require) | Warns; you give a reason and go ahead | Yes, with a reason |
 
 A country or worker rule that regulatory has not confirmed warns and never stops a start.
+
+## Background check: three choices per job
+
+| Choice | What happens |
+|---|---|
+| Not required | No background check step. The I-9 runs alone. |
+| Side by side | The background check and the I-9 run at the same time. |
+| Background check first | The I-9 form goes out only after the check result arrives. |
+
+The I-9 deadlines are the same in every choice once work starts. Etyme sends a reminder before each paperwork deadline. A reminder never moves the deadline.
+
+Something she typed herself reads **Claimed, not verified** and does not open the start. A result HR has not decided on reads **Result received, waiting on HR**.
 
 ## 1. From award to a draft contract
 
@@ -76,6 +92,11 @@ A share link lets an outside reader, such as an immigration attorney, open named
 
 | The screen says | What to do |
 |---|---|
+| "[Name] cannot start: Section 1 of [Name]'s I-9 is not on file. Get it on file, then activate." | Get Section 1 on file. |
+| "[Name] cannot work: Section 2 of [Name]'s I-9 was due [day] and is not on file. Record it, then continue." | Record the employer's document check. |
+| "[Name] cannot start: [Name]'s degree is Claimed, not verified. Verify it, then activate." | Verify the degree yourself or record the provider's result. |
+| "[Name] cannot start: [N] of the [M] years of experience this job needs are verified …" | Verify the years. |
+| "[Name] cannot start: [Name]'s background check reads Result received, waiting on HR. …" | HR records its decision on the result. |
 | "[Name] cannot start without [papers]." | Get each paper on file and examined, then press Activate again. |
 | "[Paper] cannot be taken off a line. Nobody may agree to work without authorization, however urgent the start is. Get it on file, then activate." | Collect the work authorization. It cannot be skipped. |
 | "Nobody can start through [supplier] …" with the date the certificate lapsed | "Ask [supplier] for the renewed certificate. Once it is on file, the start goes ahead." |
@@ -96,5 +117,7 @@ A share link lets an outside reader, such as an immigration attorney, open named
 | Petitions, posted notices, public access files | HR and compliance officers (`governance.read`) |
 
 ## Not live yet
+
+- The I-9 sections, background check choice, HR decision and experience years are ruled and tested; the screen fields arrive with the next database change.
 
 - Papers sent by forwarded email. That door stays closed.

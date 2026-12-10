@@ -108,6 +108,16 @@ const { id: _drop, requirementId: _r, submittedAt: _s, ...copy } = seen
 const sub = (await prisma.submission.findFirst({ where: { requirementId: clientJob.id, personId: seen.personId }, select: { id: true, person: { select: { name: true } } } }))
   // SETUP: the cloned submission, on the client's own job.
   ?? (await prisma.submission.create({ data: { ...copy, requirementId: clientJob.id }, select: { id: true, person: { select: { name: true } } } }))
+// SETUP (decision 175, rule 8): both firms are on Etyme (taken possession of, not shells), and the supplier's
+// 60 free days ended long ago (its clock started 90 days back, attributed to the house), so a payment
+// settled in the walk earns the 2% flow fee. The seed leaves both as unclaimed shells with no clock.
+const ninetyDaysAgo = new Date(Date.now() - 90 * 86400000)
+await prisma.company.updateMany({ where: { id: { in: [tecwyn.id, talvern.id] }, claimedAt: null }, data: { claimedAt: ninetyDaysAgo } })
+await prisma.company.update({ where: { id: tecwyn.id }, data: { activatedAt: ninetyDaysAgo } })
+if (!(await prisma.affiliateAttribution.findUnique({ where: { tenantCompanyId: tecwyn.id } }))) {
+  const by = await prisma.context.findFirstOrThrow({ where: { companyId: tecwyn.id }, orderBy: { grantedAt: 'asc' }, select: { personId: true } })
+  await prisma.affiliateAttribution.create({ data: { tenantCompanyId: tecwyn.id, affiliateId: null, source: 'HOUSE', activatedAt: ninetyDaysAgo, recordedByPersonId: by.personId } })
+}
 // The contractor whose latest week the client approved: a receipt for weeks not accepted is refused, rightly.
 const contractorName = (await prisma.timesheet.findFirstOrThrow({ where: { status: 'APPROVED', sellContract: { companyId: tecwyn.id, clientCompanyId: talvern.id } }, orderBy: { periodStart: 'desc' }, select: { person: { select: { name: true } } } })).person.name
 const run = randomBytes(3).toString('hex')

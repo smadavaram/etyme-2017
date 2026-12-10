@@ -42,3 +42,15 @@ export function serviceSlices(a: {
   }))
 }
 
+
+/**
+ * The month a line's service period is judged on (decision 198). A line
+ * carries only some days of a week; the split in lib/periods reads them as
+ * a month only on a month's own edges, and keeps a week whole for dates
+ * that are not one. So a line's days are priced on the whole month they
+ * sit in. Its own service period stays what the line says.
+ */
+export function monthJudged(start: Date): { start: Date; end: Date; label: string } {
+  const y = start.getUTCFullYear(), m = start.getUTCMonth()
+  return { start: new Date(Date.UTC(y, m, 1)), end: new Date(Date.UTC(y, m + 1, 0)), label: '' }
+}

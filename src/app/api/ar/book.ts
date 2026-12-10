@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/db'
 import { fromPrismaDecimal, minorFromWhole } from '@/lib/money'
-import { ageBook, type ArInvoice, type Book } from '@/lib/ar-ageing'
+import { ageBook, ageInvoice, flowLock, type ArInvoice, type Book } from '@/lib/ar-ageing'
 import { resolveBillingTerms } from '@/lib/billing-cascade'
 import { invoicesRaisedBy, partiesOf } from '@/lib/money/invoice-parties'
 import { BILL_NOT_SENT, DRAWS_NOTHING, billStateWord, notSentSays } from '@/lib/money/bill-state'
@@ -360,4 +360,15 @@ export async function loadUnplacedPayments(companyId: string) {
     orderBy: { receivedAt: 'desc' },
     take: 2_000,
   })
+}
+
+/**
+ * Decision 208, the day-14 hard lock: is new work with this customer paused
+ * for the firm it owes? Read from the firm's open items (its sent bills,
+ * less payments and credit notes) through `flowLock`, so a payment that
+ * clears the bill lifts it by itself. Work already done is never stopped.
+ */
+export async function flowLockFor(companyId: string, customerId: string, now: Date = new Date()) {
+  const invoices = toArInvoices(await loadReceivables(companyId)).filter((i) => i.customerId === customerId)
+  return flowLock(invoices.map((i) => ageInvoice(i, now)))
 }

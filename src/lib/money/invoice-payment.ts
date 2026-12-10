@@ -1,3 +1,4 @@
+import { settleFlowFee } from '@/lib/money/flow-fee-db'
 import { needsVerifiedOwnerAt } from '@/lib/owner-proof'
 import type { Prisma } from '@prisma/client'
 import type { PaymentPath } from '@/lib/gl'
@@ -450,6 +451,12 @@ export async function emitInvoicePaid(
 ): Promise<{ id: string } | null> {
   if (!result.ok) return null
   await closeChaseOnPayment(result.invoice.id)
+  // Decision 175/189: the supplier's 2% flow fee settles from this payment,
+  // once per invoice, recorded for the monthly statement. Never fails the payment.
+  if (result.payment?.id) {
+    await settleFlowFee({ invoiceId: result.invoice.id, status: result.status, paymentId: result.payment.id })
+      .catch((err) => console.error('flow fee: settling from a payment failed', err))
+  }
   const [event] = await Promise.all([
     emit({ ...result.event, ...(actor ?? {}) }),
     result.notice ? tellPaidOrReport(result.notice, 'invoice payment') : Promise.resolve(0),

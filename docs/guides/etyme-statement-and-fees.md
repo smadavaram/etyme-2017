@@ -44,6 +44,17 @@ The Plan & billing statement and Etyme's bill read one price book (`lib/money/pr
 | Seat charge this month | Seats times $19.00. Nothing inside the 60 free days. |
 | AI usage | Drawn from prepaid credit packages, only on completed actions. |
 
+### The supplier's flow fee, from the payment (decisions 175, 177, 189)
+
+| Step | What happens |
+|---|---|
+| The client pays your bill in Etyme | A flow fee of 2% of the amount settled is recorded on your firm, once per bill |
+| The bill is paid inside your 60 free days | The fee is recorded at $0.00, and says the 2% starts on day 61 |
+| The payment is marked as settled outside Etyme | No fee |
+| The cycle ends | One statement lists each flow fee and a $0.00 tax line ("Tax not yet calculated") |
+
+Example: a $4,400.00 bill paid on day 61 or later: flow fee $88.00.
+
 The old per-contractor price list ($19.99, the $1,000 platform fee) is retired (2026-12-09).
 
 | Status badge | Meaning |

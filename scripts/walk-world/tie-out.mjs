@@ -64,19 +64,22 @@ export async function tieOut(ctx = {}, want = {}) {
     // A typed-in receipt is keyed on its own id; a bill sent through Etyme is the payer's receipt keyed `inv:<bill id>` (decision 205 item 1).
     const recKeys = [...vbIds, ...(bill ? [`inv:${bill.id}`] : [])]
     const recEntries = recKeys.length ? await db.journalEntry.findMany({ where: { companyId: clientId ?? undefined, source: 'VENDOR_BILL', sourceId: { in: recKeys } }, include: inc }) : []
-    const payEntries = run ? await db.journalEntry.findMany({ where: { companyId: clientId, source: 'PAYMENT_RUN', sourceId: { startsWith: run.id } }, include: inc }) : []
+    const payEntries = run ? await db.journalEntry.findMany({ where: { companyId: clientId, source: 'PAYMENT_RUN', sourceId: { in: [run.id, `bank:${run.id}`] } }, include: inc }) : []
     const client = clientId ? await db.company.findUnique({ where: { id: clientId }, select: { paymentPathVendor: true } }) : null
     // Every bill line holding this week, on the supplier's own bills: the service period split (decision 198).
     const weekLines = week && so ? await db.invoiceLine.findMany({ where: { timesheetId: week.id, sellContractId: so.id }, select: { hours: true, servicePeriodStart: true, servicePeriodEnd: true } }) : []
     const day = (d) => (d ? d.toISOString().slice(0, 10) : null)
     // The fee and the statement, read off Etyme's own invoices to the supplier (decision 175, 177).
+    // The fee itself is the charge row settled from this bill's payment (lib/money/flow-fee-db, source key flow-seller:<bill>);
+    // the statement is the Etyme invoice that later carries it.
+    const feeCharge = bill ? await db.billingCharge.findFirst({ where: { kind: 'FLOW_SELLER', sourceKey: `flow-seller:${bill.id}` } }) : null
     const feeRows = supplierIdOf(so) ? await db.etymeInvoice.findMany({ where: { tenantCompanyId: so.companyId }, orderBy: { issuedAt: 'desc' }, take: 5 }) : []
     const feeLines = feeRows.length ? await db.etymeInvoiceLine.findMany({ where: { invoiceId: { in: feeRows.map((r) => r.id) } } }) : []
     const flow = feeLines.filter((l) => l.kind === 'FLOW_SELLER')
     const stmt = feeRows.find((r) => flow.some((l) => l.invoiceId === r.id)) ?? feeRows[0] ?? null
     const checks = checks203({
       split: week ? { days: week.days ?? {}, lines: weekLines.map((l) => ({ hours: Number(l.hours), servicePeriodStart: day(l.servicePeriodStart), servicePeriodEnd: day(l.servicePeriodEnd) })) } : undefined,
-      fee: { settledCents: run?.run?.status === 'PAID' ? billCents ?? 0 : 0, feeCents: flow.length ? flow.reduce((n, l) => n + l.amountCents, 0) : null },
+      fee: { settledCents: run?.run?.status === 'PAID' ? billCents ?? 0 : 0, feeCents: feeCharge ? feeCharge.amountCents : null },
       statement: stmt ? { number: stmt.number, linesCents: feeLines.filter((l) => l.invoiceId === stmt.id).map((l) => l.amountCents), totalCents: stmt.totalCents } : null,
       hrs: accepted ?? 0, BILL, PAY, personId: so?.personId ?? null, buyId: buy?.buyContractId ?? null, path: client?.paymentPathVendor ?? 'ETYME_FILE',
       billCents, runPaid: run?.run?.status === 'PAID', reached: { week: !!week, bill: !!bill, receipt: !!week && !!clientId },

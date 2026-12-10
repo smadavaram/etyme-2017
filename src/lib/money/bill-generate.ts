@@ -65,7 +65,7 @@ import { billedElsewhere, type ReceiptOnRecord } from '@/lib/money/billed-elsewh
 import { weekOvertimeTerms } from '@/lib/money/week-overtime-terms'
 import { topLegsOver } from '@/lib/money/client-overtime-read'
 import { nothingToBillSays, alreadyBilledSays } from '@/lib/money/nothing-to-bill'
-import { serviceSlices } from '@/lib/money/service-period'
+import { monthJudged, serviceSlices } from '@/lib/money/service-period'
 import { formatMonth } from '@/lib/format-date'
 
 type Tx = Prisma.TransactionClient
@@ -1306,13 +1306,20 @@ export async function generateBill(caller: BillCaller, body: Record<string, any>
       }).filter((x) => x.priorMonth)
       const got: { start: Date; end: Date; hours: number; cents: number; working: string | null }[] = []
       for (const sl of slices) {
-        const at = { start: new Date(`${sl.start}T00:00:00.000Z`), end: new Date(`${sl.end}T00:00:00.000Z`), label: '' }
+        // Judged on that month's own edges, so the split reads it as a month
+        // (lib/periods keeps a week whole for dates that are not a month
+        // edge). Only where every worked day of that month on the week is in
+        // the slice: a day already on a sent line would otherwise count twice.
+        const month = sl.start.slice(0, 7)
+        const workedInMonth = Object.entries(sheet.days ?? {}).filter(([d, h]) => d.startsWith(month) && Number(h) > 0).map(([d]) => d)
+        if (workedInMonth.some((d) => d < sl.start || d > sl.end)) continue
+        const at = monthJudged(new Date(`${sl.start}T00:00:00.000Z`))
         const b = billableInPeriod(sheet, at, 'SPLIT', rate, policy, decisions, rung.kind === 'CUT' ? rung.accepted : null)
         if (!b || b.hours <= 0) continue
         pendingHours = Math.round((pendingHours + b.pendingHours) * 100) / 100
         const bands = bandsOf(b.split, rate)
         const adds = bands.reduce((n, x) => n + x.amountCents, 0) === b.value.totalCents
-        got.push({ start: at.start, end: at.end, hours: b.hours, cents: b.value.totalCents, working: bands.length > 1 && adds ? bands.map((x) => `${x.hours}h ${x.says}`).join(', ') : null })
+        got.push({ start: new Date(`${sl.start}T00:00:00.000Z`), end: new Date(`${sl.end}T00:00:00.000Z`), hours: b.hours, cents: b.value.totalCents, working: bands.length > 1 && adds ? bands.map((x) => `${x.hours}h ${x.says}`).join(', ') : null })
       }
       if (got.length > 0) late.set(ts.id, got)
     }

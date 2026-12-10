@@ -116,12 +116,20 @@ describe('a week signed at a premium, as far as the invoice', () => {
     expect(made.ok && made.status === 201, JSON.stringify((made as any).body)).toBe(true)
     return (made as { invoiceId: string }).invoiceId
   }
+  // Hours Omar worked in the month before the bill's own month, on this
+  // week: the days a bill for the week's last month carries as a prior-month line.
+  const priorMonthHours = () => {
+    const days = it_.sheet.days as Record<string, number>
+    const last = Object.keys(days).sort().pop()!.slice(0, 7)
+    return Object.entries(days).filter(([d]) => d.slice(0, 7) < last).reduce((n, [, h]) => n + Number(h), 0)
+  }
   const decisionBilledAt = async () =>
     (await prisma.overtimeDecision.findFirstOrThrow({ where: { timesheetId: it_.sheet.id }, select: { billedAt: true } })).billedAt
 
   it('a draft over the decided week leaves the decision open, and withdrawing the draft leaves the week to bill again', async () => {
     const draftId = await draftIt()
-    expect(await prisma.invoiceLine.count({ where: { invoiceId: draftId, timesheetId: it_.sheet.id } })).toBe(1)
+    // Decision 198: the week's days of an earlier month are their own line.
+    expect(await prisma.invoiceLine.count({ where: { invoiceId: draftId, timesheetId: it_.sheet.id } })).toBe(priorMonthHours() > 0 ? 2 : 1)
     expect(await decisionBilledAt()).toBeNull()
 
     as(BRIGHTMOOR)
@@ -171,12 +179,27 @@ describe('a week signed at a premium, as far as the invoice', () => {
     )
     expect(again.status).toBe(422)
 
-    const line = await prisma.invoiceLine.findFirstOrThrow({
+    // Decision 198: the week is billed by day. Its days of the bill's own
+    // month are one line, carrying the five hours over the line; its days
+    // of an earlier month, nobody's bill yet, are their own line marked
+    // with that month, at the usual rate. The lines of the week total it.
+    const lines = await prisma.invoiceLine.findMany({
       where: { invoiceId: it_.invoiceId, timesheetId: it_.sheet.id },
+      orderBy: { servicePeriodStart: 'asc' },
     })
-    expect(Number(line.hours)).toBe(45)
-    expect(line.rateCents).toBe(13_200)
-    expect(line.amountCents).toBe(627_000)
+    const priorHours = priorMonthHours()
+    expect(lines).toHaveLength(priorHours > 0 ? 2 : 1)
+    expect(lines.reduce((n, l) => n + Number(l.hours), 0)).toBe(45)
+    expect(lines.reduce((n, l) => n + l.amountCents, 0)).toBe(627_000)
+    for (const l of lines) expect(l.rateCents).toBe(13_200)
+    const own = lines[lines.length - 1]
+    expect(Number(own.hours)).toBe(45 - priorHours)
+    expect(own.amountCents).toBe((40 - priorHours) * 13_200 + 99_000)
+    if (priorHours > 0) {
+      expect(Number(lines[0].hours)).toBe(priorHours)
+      expect(lines[0].amountCents).toBe(priorHours * 13_200)
+      expect(lines[0].description).toMatch(/^Omar Haddad — \w{3} \d{4} work, /)
+    }
   })
 
   it('the decision is stamped billed the moment it reaches the invoice, and can no longer be changed', async () => {
@@ -268,13 +291,18 @@ describe('a week signed at a premium, as far as the invoice', () => {
     )
     expect(r.status, JSON.stringify(r.body)).toBe(200)
 
-    const line = r.body.data.lines.find((l: any) => l.amount === 6270)
+    // Decision 198: the five hours over the line are on the line for the
+    // bill's own month; any earlier month's days are their own line.
+    const prior = priorMonthHours()
+    const usual = 40 - prior
+    const line = r.body.data.lines.find((l: any) => l.amount === usual * 132 + 990)
     expect(line, JSON.stringify(r.body.data.lines)).toBeTruthy()
+    expect(r.body.data.lines.reduce((n: number, l: any) => n + l.amount, 0)).toBe(6270)
 
     // What a person reads under the amount: two bands, each of which
     // multiplies out on its own.
     expect(line.bands.map((b: any) => [b.hours, b.rate, b.amount, b.says])).toEqual([
-      [40, 132, 5280, 'at the usual rate'],
+      [usual, 132, usual * 132, 'at the usual rate'],
       [5, 198, 990, 'overtime, at time and a half'],
     ])
     for (const b of line.bands) expect(Math.round(b.hours * b.rate * 100) / 100).toBe(b.amount)
@@ -282,7 +310,7 @@ describe('a week signed at a premium, as far as the invoice', () => {
 
     // And the document itself says it, for the desk that files the PDF
     // rather than opening this screen.
-    expect(line.description).toContain('40h at the usual rate, 5h overtime, at time and a half')
+    expect(line.description).toContain(`${usual}h at the usual rate, 5h overtime, at time and a half`)
   })
 
   it('the three-way match adds up the premium the desk signed instead of calling the line bad arithmetic', async () => {

@@ -1475,6 +1475,13 @@ export const JOBS: Record<string, Job> = {
     says: 'Marks an agreement as running out or run out, and rolls an auto-renewing one on for another term. A date comparison against a document both sides signed.',
     writes: ['AGREEMENT_TERM_WATCH'],
   },
+  'flow-statements': {
+    job: 'flow-statements',
+    rung: 'L3',
+    basis: 'RULE',
+    says: 'Once a month it issues each firm its statement for a billing cycle that has ended, once per cycle. It charges nobody, and an issued statement never changes.',
+    writes: [],
+  },
   'end-contracts': {
     job: 'end-contracts',
     rung: 'L5',

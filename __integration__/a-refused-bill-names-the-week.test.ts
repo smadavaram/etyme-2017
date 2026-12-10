@@ -968,8 +968,23 @@ describe('a firm’s Tuesday: what it bills a month, and what is signed and not 
       select: { timesheetId: true, amountCents: true },
     })
     expect(billed.length).toBeGreaterThan(0)
-    for (const l of billed) {
-      expect(l.amountCents).toBe(before.weeks.find((w) => w.timesheetId === l.timesheetId)!.amountMinor)
+    // Decision 198: a week across the bill's period edge is billed by day.
+    // A week wholly inside the period is on this bill at the figure's
+    // amount; a week crossing its end has only its in-period days here, at
+    // the line's rate, and the rest of it stays signed and not yet billed.
+    const byWeek = new Map<string, number>()
+    for (const l of billed) byWeek.set(l.timesheetId!, (byWeek.get(l.timesheetId!) ?? 0) + l.amountCents)
+    const from = iso(period.start), to = iso(period.end)
+    const rate = (await prisma.sellContract.findUniqueOrThrow({ where: { id: first.sellContractId }, select: { billRate: true } })).billRate
+    const crossing = new Set<string>()
+    for (const [id, cents] of byWeek) {
+      const days = (await prisma.timesheet.findUniqueOrThrow({ where: { id }, select: { days: true } })).days as Record<string, number>
+      const inside = Object.entries(days).filter(([d]) => d >= from && d <= to).reduce((n, [, h]) => n + Number(h), 0)
+      const all = Object.values(days).reduce((n, h) => n + Number(h), 0)
+      if (inside < all) {
+        crossing.add(id)
+        expect(cents).toBe(inside * rate)
+      } else expect(cents).toBe(before.weeks.find((w) => w.timesheetId === id)!.amountMinor)
     }
     // Raised and not sent: nobody has been asked for the money, so the weeks
     // are still signed and not yet billed, and say which bill holds them.
@@ -984,8 +999,13 @@ describe('a firm’s Tuesday: what it bills a month, and what is signed and not 
     const sent = await json(await sendBill(req('POST', `/api/invoices/${raisedId}/submit`, {}), { params: Promise.resolve({ id: raisedId }) }))
     expect(sent.status, JSON.stringify(sent.body)).toBe(200)
     const after = (await read('world-brightmoor')).signedNotBilled
-    expect(after.count).toBe(before.count - billed.length)
-    for (const l of billed) expect(after.weeks.some((w) => w.timesheetId === l.timesheetId)).toBe(false)
+    expect(after.count).toBe(before.count - (byWeek.size - crossing.size))
+    for (const [id, cents] of byWeek) {
+      const still = after.weeks.find((w) => w.timesheetId === id)
+      if (!crossing.has(id)) expect(still).toBeUndefined()
+      // Its days after the period are still to bill, at what is left of the figure.
+      else expect(still?.amountMinor).toBe(before.weeks.find((w) => w.timesheetId === id)!.amountMinor! - cents)
+    }
   })
 
   it('a person with no rate is named with no amount, and blanks the month’s total rather than leaving the others to stand for all of them', async () => {

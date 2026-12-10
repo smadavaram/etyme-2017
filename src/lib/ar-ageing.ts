@@ -760,13 +760,13 @@ export function dso(
 
 // ── The dunning ladder ───────────────────────────────────────────────
 
-export type DunningStep = 'COURTESY' | 'FIRST' | 'SECOND' | 'FINAL' | 'ESCALATED'
+export type DunningStep = 'FIRST' | 'SECOND' | 'LOCK'
 
 export interface Rung {
   step: DunningStep
-  /** Days relative to the due date. Negative is before it falls due. */
+  /** Days past the due date. Only an overdue bill is ever chased (decision 208). */
   atDays: number
-  /** False on the last rung: a person sends it, not the system. */
+  /** False on the last rung: a person takes it from there, not a letter. */
   automated: boolean
   to: 'AP_CONTACT' | 'AP_AND_MANAGER' | 'OUR_ACCOUNT_MANAGER'
   channel: 'EMAIL' | 'PERSON'
@@ -775,62 +775,59 @@ export interface Rung {
 }
 
 /**
- * Four letters and then a person. Never a fifth letter.
- *
- * The shape matters more than the wording. A ladder that keeps climbing
- * has one guaranteed outcome: the AP clerk writes a rule and every
- * invoice you ever send lands in a folder nobody opens, including the
- * ones they would have paid. `src/app/api/cron/loose-ends` reached the
- * same conclusion about internal digests and stops after two.
- *
- * The courtesy rung is the one that actually collects money. Most late
- * invoices in staffing are late because they were never entered, never
- * approved, or went to the wrong address — all of which are fixable in
- * the week BEFORE the due date and none of which are fixable by a demand
- * afterwards.
+ * The owner's cadence (decision 208, 2026-12-10): overdue bills only. Day 3
+ * a soft nudge, day 7 a soft nudge, day 14 a hard lock: new work for that
+ * client is paused (`flowLock`) and a person owns the debt. Work already
+ * done is never stopped, and nothing is ever marked paid by editing a
+ * bill: only a payment clears it.
  */
+export const LOCK_AFTER_DAYS = 14
+
 export const LADDER: Rung[] = [
   {
-    step: 'COURTESY',
-    atDays: -7,
-    automated: true,
-    to: 'AP_CONTACT',
-    channel: 'EMAIL',
-    why: 'Most late bills were never entered. A week before is when that is still cheap to fix.',
-  },
-  {
     step: 'FIRST',
-    atDays: 7,
+    atDays: 3,
     automated: true,
     to: 'AP_CONTACT',
     channel: 'EMAIL',
-    why: 'One AP run has passed. Usually an approver on holiday.',
+    why: 'A soft nudge three days after the due date. Usually a bill that was never entered.',
   },
   {
     step: 'SECOND',
-    atDays: 21,
+    atDays: 7,
     automated: true,
     to: 'AP_AND_MANAGER',
     channel: 'EMAIL',
-    why: 'Two runs missed. The hiring manager who signed the timesheet is copied, because AP will not chase their own approver.',
+    why: 'A second soft nudge a week after the due date, with the hiring manager copied.',
   },
   {
-    step: 'FINAL',
-    atDays: 45,
-    automated: true,
-    to: 'AP_AND_MANAGER',
-    channel: 'EMAIL',
-    why: 'The last automated message. It says so, which is the only reason a final notice works.',
-  },
-  {
-    step: 'ESCALATED',
-    atDays: ESCALATE_AFTER_DAYS,
+    step: 'LOCK',
+    atDays: LOCK_AFTER_DAYS,
     automated: false,
     to: 'OUR_ACCOUNT_MANAGER',
     channel: 'PERSON',
-    why: 'Past sixty days this is a decision at their end, and a decision is answered by a person.',
+    why: 'Fourteen days past due: new work for this client is paused until a payment clears the bill, and a person takes it up.',
   },
 ]
+
+/**
+ * Is new work for this client paused (decision 208, the day-14 hard lock)?
+ * Read from the open items alone: a sent bill to this client with money
+ * still owed, fourteen days or more past its due date, not short paid in
+ * dispute. A payment that clears it lifts the lock by itself.
+ */
+export function flowLock(aged: readonly AgedInvoice[]): { locked: false } | { locked: true; invoiceNumbers: string[]; maxDaysOverdue: number; says: string } {
+  const late = aged.filter((a) => a.outstandingMinor > 0 && !a.disputed && a.daysOverdue >= LOCK_AFTER_DAYS)
+  if (late.length === 0) return { locked: false }
+  const maxDays = Math.max(...late.map((a) => a.daysOverdue))
+  const numbers = late.map((a) => a.number)
+  return {
+    locked: true,
+    invoiceNumbers: numbers,
+    maxDaysOverdue: maxDays,
+    says: `New work for ${late[0].customerName} is paused: bill ${numbers.join(', ')} is ${maxDays} days past due. A payment that clears it lifts the pause.`,
+  }
+}
 
 export type SilenceReason =
   | 'ALL_SETTLED'
@@ -938,7 +935,7 @@ export function dunningForCustomer(
     }
   }
 
-  if (alreadySent.includes('ESCALATED')) {
+  if (alreadySent.includes('LOCK')) {
     return {
       kind: 'SILENT',
       ...who,
@@ -980,42 +977,29 @@ export function dunningForCustomer(
 
 function label(step: DunningStep): string {
   return {
-    COURTESY: 'courtesy note',
     FIRST: 'first reminder',
     SECOND: 'second reminder',
-    FINAL: 'final notice',
-    ESCALATED: 'escalation',
+    LOCK: 'hard lock',
   }[step]
 }
 
 function subjectOf(step: DunningStep, customer: string, count: number): string {
   const n = `${count} bill${count === 1 ? '' : 's'}`
   switch (step) {
-    case 'COURTESY':
-      return `${n} falling due next week`
     case 'FIRST':
       return `${n} now past due`
     case 'SECOND':
-      return `${n} unpaid after two payment runs`
-    case 'FINAL':
-      return `Final notice — ${n} unpaid`
+      return `${n} a week past due`
     default:
-      return `${customer}: ${n} to be taken up in person`
+      return `${customer}: new work paused, ${n} to be taken up in person`
   }
 }
 
 function actionSays(step: DunningStep, count: number, maxDays: number): string {
-  if (step === 'ESCALATED') {
+  if (step === 'LOCK') {
     return (
-      `${maxDays} days out. Automated chasing stops here and an account manager picks ` +
-      `it up — past sixty days somebody at their end has decided, and a fifth email ` +
-      `does not change a decision.`
-    )
-  }
-  if (step === 'COURTESY') {
-    return (
-      `Due in a few days. Sent early on purpose: a bill that was never entered ` +
-      `into their system can still be fixed this week and cannot be fixed afterwards.`
+      `${maxDays} days past due. New work for this client is paused until a payment ` +
+      `clears the bill, and an account manager takes it up. No more letters go.`
     )
   }
   const name = label(step)
@@ -1031,7 +1015,7 @@ function actionSays(step: DunningStep, count: number, maxDays: number): string {
 /** One recorded send, as the `DunningSend` table holds it. */
 export interface SentLetter {
   clientCompanyId: string
-  /** COURTESY · FIRST · SECOND · FINAL · ESCALATED. Read, not trusted. */
+  /** FIRST · SECOND · LOCK. Read, not trusted; an older rung's name is ignored. */
   step: string
   sentAt: Date
   /** The invoices that letter named. */
@@ -1733,7 +1717,7 @@ export function collectionStage(c: CollectionCase, now: Date): CollectionVerdict
     }
   }
 
-  if (c.laddersSent.includes('ESCALATED')) {
+  if (c.laddersSent.includes('LOCK')) {
     return {
       stage: 'UNOWNED',
       action: 'Name somebody to own this.',

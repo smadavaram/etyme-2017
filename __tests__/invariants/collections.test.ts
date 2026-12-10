@@ -23,7 +23,7 @@ function caseOf(over: Partial<CollectionCase> = {}): CollectionCase {
     oldestDaysOverdue: 75,
     disputedMinor: 0,
     exposureMinor: 40_000_000,
-    laddersSent: ['COURTESY', 'FIRST', 'SECOND', 'FINAL', 'ESCALATED'],
+    laddersSent: ['FIRST', 'SECOND', 'LOCK'],
     ownerName: null,
     promise: null,
     brokenPromises: 0,
@@ -33,7 +33,7 @@ function caseOf(over: Partial<CollectionCase> = {}): CollectionCase {
 
 describe('The ladder stops, and then somebody has to own it', () => {
   it('while the ladder still has rungs, collections leaves it alone', () => {
-    const v = collectionStage(caseOf({ laddersSent: ['COURTESY', 'FIRST'], oldestDaysOverdue: 20 }), NOW)
+    const v = collectionStage(caseOf({ laddersSent: ['FIRST'], oldestDaysOverdue: 20 }), NOW)
     expect(v.stage).toBe('IN_LADDER')
     expect(v.silenceTheLadder).toBe(false)
   })

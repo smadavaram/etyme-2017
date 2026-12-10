@@ -29,6 +29,23 @@ A week runs Sunday Nov 29 to Saturday Dec 5.
 | December bill | Dec 1 to Dec 5 |
 | December bill, when November had no bill or was already sent | Two lines: "Nov 2026 work" for Nov 29 and Nov 30, and Dec 1 to Dec 5 |
 
+## Each line is priced on its own month (2026-12-10)
+
+| Check | Reads |
+|---|---|
+| The bill's own month line | That month's days, judged on the month's edges |
+| An earlier month's line | That month's days only, at the usual rate unless the week's overtime fell on them |
+| The hours check | The week's lines added together, said once per week |
+| A cut week (fewer hours accepted) | The cut comes off the bill's own month line first |
+
+Example: Helena's week Nov 29 – Dec 5, 8 hours a day, 38 of 40 accepted, at $145.
+
+| Line | Hours | Amount |
+|---|---|---|
+| Dec 1 – Dec 4 | 30 | $4,350.00 |
+| Nov 2026 work, Nov 30 | 8 | $1,160.00 |
+| Week | 38 | $5,510.00 |
+
 ## How to bill
 
 1. Open **Accounting › Receivables**.

@@ -1,0 +1,30 @@
+import { describe, it, expect } from 'vitest'
+import { flowFeeFor, cycleIndexOn } from '@/lib/money/flow-fee-db'
+
+// Decisions 175, 177, 189: the supplier pays a flat 2% of every client
+// invoice settled through Etyme, from day 61, invoiced once a cycle.
+const day = (s: string) => new Date(`${s}T00:00:00.000Z`)
+
+describe('the supplier’s flow fee settles from the payment', () => {
+  it('a $4,400 bill paid on day 61 or later earns Etyme a flow fee of $88, 2% of what settled', () => {
+    expect(flowFeeFor({ settledCents: 440_000, settledOn: day('2026-03-02'), supplierActivatedAt: day('2026-01-01') })).toEqual({ feeCents: 8_800, free: false })
+  })
+
+  it('a bill paid inside the supplier’s 60 free days earns nothing, and says it is free rather than leaving the fee out', () => {
+    // Activated Jan 1: day 60 is Mar 1, day 61 is Mar 2.
+    expect(flowFeeFor({ settledCents: 440_000, settledOn: day('2026-03-01'), supplierActivatedAt: day('2026-01-01') })).toEqual({ feeCents: 0, free: true })
+  })
+
+  it('the fee is whole cents, rounded half up, never a fraction of a cent', () => {
+    expect(flowFeeFor({ settledCents: 12_345, settledOn: day('2026-06-01'), supplierActivatedAt: day('2026-01-01') }).feeCents).toBe(247)
+  })
+
+  it('a payment counts in the cycle its day falls in, cycles anchored on the activation day', () => {
+    const at = day('2026-01-31')
+    expect(cycleIndexOn(at, day('2026-01-31'))).toBe(0)
+    expect(cycleIndexOn(at, day('2026-02-27'))).toBe(0)
+    // February has no 31st: the cycle starts on its last day.
+    expect(cycleIndexOn(at, day('2026-02-28'))).toBe(1)
+    expect(cycleIndexOn(at, day('2026-03-31'))).toBe(2)
+  })
+})
