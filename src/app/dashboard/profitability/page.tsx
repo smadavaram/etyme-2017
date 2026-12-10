@@ -161,8 +161,7 @@ export default function ProfitabilityPage() {
 
       <h2 className="pt-2 text-[14px] font-medium text-etyme-ink">The detail</h2>
       <p className="-mt-4 text-[12.5px] text-etyme-muted">
-        Every placement to date. Employer burden, commission and expenses are counted, and on the
-        candidate view, so is the bench.
+        Every placement to date, counting employer burden, commission and expenses, and the bench on the candidate view.
       </p>
 
       <FilterChips<By>

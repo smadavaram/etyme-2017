@@ -89,6 +89,17 @@ export function paidChargeOf(event: unknown): { eventId: string; type: string; c
 }
 
 /**
+ * Whether a paid report for one of Etyme's own charges says the money has
+ * not arrived. A completed checkout on a bank debit says payment_status
+ * 'unpaid' and settles, or fails, days later, so the charge is not paid on
+ * it. A report that names no payment status is read as before.
+ */
+export function chargeUnpaidOf(event: unknown): boolean {
+  const s = (event as { data?: { object?: { payment_status?: unknown } } })?.data?.object?.payment_status
+  return typeof s === 'string' && s !== 'paid'
+}
+
+/**
  * B6: a client payment the rail reports, where the link carries its Payment id.
  * The amount is the provider's own whole minor units, the currency upper-cased;
  * either missing is null, and the match then leaves it for staff.

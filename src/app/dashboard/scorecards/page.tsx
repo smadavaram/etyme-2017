@@ -310,10 +310,7 @@ export default function ScorecardsPage() {
           <p className="eyebrow">Standing</p>
           <h2 className="headline-serif text-[20px] leading-tight">Who is worth a look this month</h2>
           <p className="mt-1 max-w-[58ch] text-[12px] text-etyme-muted">
-            Certificates, payment behavior and whatever somebody last wrote
-            in the register. It warns and never blocks — lapsed cover stops a
-            placement through governance, which is a legal rule. This is
-            commercial judgment, and it has a date on it.
+            Certificates, payment behavior and the last register note. It warns, never blocks; lapsed cover is blocked elsewhere.
           </p>
         </div>
 
@@ -435,9 +432,7 @@ export default function ScorecardsPage() {
             <>
               <h2 className="headline-serif text-[20px] leading-tight">One supplier</h2>
               <p className="mt-1 max-w-[58ch] text-[12px] text-etyme-muted">
-                How much of what you buy runs through a single supplier. With
-                one supplier it is all of it, and that is a fact rather than a
-                finding, so no share is drawn until there are three.
+                How much you buy through one supplier. No share is drawn until there are three suppliers.
               </p>
             </>
           )}
@@ -445,11 +440,7 @@ export default function ScorecardsPage() {
             <>
               <h2 className="headline-serif text-[20px] leading-tight">One client, one supplier, one person</h2>
               <p className="mt-1 max-w-[58ch] text-[12px] text-etyme-muted">
-                None of these is a loss and none of them shows up on a margin
-                report. Together they decide whether a bad quarter is survivable.
-                Below a handful of names nothing is reported at all — a first
-                client is a hundred percent of the revenue, and that is
-                arithmetic rather than a finding.
+                None of these is a loss or shows on a margin report, but together they decide if a bad quarter is survivable.
               </p>
             </>
           )}

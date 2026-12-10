@@ -854,7 +854,7 @@ export function EditRequisition({
             <label className={label}>Sponsorship</label>
             {work.otherBasis ? (
               <p className="text-sm text-etyme-muted">
-                This job already holds people back on its own recorded basis, which is stricter than a sponsorship policy, so sponsorship is not changed here.
+                This job already holds people back on its own recorded basis, which is stricter, so sponsorship is not changed here.
               </p>
             ) : (
               <>
@@ -874,7 +874,7 @@ export function EditRequisition({
                       onChange={e => setSponsorshipPolicy(e.target.value)}
                       placeholder="We do not sponsor work visas for this role" />
                     <p className="text-xs text-etyme-muted mt-1">
-                      Only people who would need a visa filed are held back. Citizens, green card holders and anybody else already allowed to work are not.
+                      Only people who would need a visa filed are held back. Citizens, green card holders and others allowed to work are not.
                     </p>
                   </div>
                 )}

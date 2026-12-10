@@ -270,9 +270,7 @@ export default function PilePage() {
         <section className="space-y-3">
           <Lbl>Held back</Lbl>
           <p className="max-w-[58ch] text-[12px] text-etyme-faint">
-            Not a judgment on the person. These do not reach a hiring manager
-            until somebody fixes what is named — and the vendor is told exactly
-            what.
+            Not a judgment on the person. These reach no hiring manager until what is named is fixed, and the supplier is told.
           </p>
           {pile.heldBack.map((r) => (
             <article key={r.submissionId} className="panel">

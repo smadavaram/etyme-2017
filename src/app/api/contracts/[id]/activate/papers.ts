@@ -95,7 +95,19 @@ export async function startPapers(contract: StartPapersFor): Promise<ReturnType<
       }
     }),
   }))
-  const clearance = contractClearance({
+  const extras = await lineExtras({ sellContractId: contract.id })
+  const rule = await startWaitsOnFor(contract, now)
+  // Decision 207, the federal rule ("Federal rule wins"): Section 1 on file
+  // opens the start and Section 2 follows within three business days. The
+  // clearance reads an I-9 nobody has examined as missing, so inside that
+  // window the form is handed to it as held; once Section 2 lapses the
+  // start rule blocks on its own (P4 review, 2026-12-10: a start with
+  // Section 1 recorded was still refused for the whole I-9).
+  // Held as the I-9 and as the right to work it stands for (the clearance's
+  // own alias), and only where this line asks for an I-9 at all: a line
+  // whose work country asks another paper is read as written.
+  const I9_OPEN = ['I9_EVERIFY', 'RIGHT_TO_WORK'].map((key) => ({ key, expiresAt: null, accepted: true }))
+  const judge = (i9Open: boolean) => contractClearance({
     personName: contract.person.name,
     personVerifications,
     supplierName: supplier?.name ?? 'the supplier',
@@ -124,9 +136,12 @@ export async function startPapers(contract: StartPapersFor): Promise<ReturnType<
     // or a code of conduct and nothing at activation would read it. A
     // requirement a client typed and nobody enforces is worse than one
     // it was never offered.
-    ...(await lineExtras({ sellContractId: contract.id })),
+    ...extras,
+    extraHeld: [...(extras.extraHeld ?? []), ...(i9Open ? I9_OPEN : [])],
   })
-  return withStartRule(clearance, await startWaitsOnFor(contract, now))
+  const asWritten = judge(false)
+  const clearance = rule.i9Section2Open && asWritten.blocking.some((b) => b.key === 'I9_EVERIFY') ? judge(true) : asWritten
+  return withStartRule(clearance, rule)
 }
 
 /** The keys the start rule adds to the clearance. */

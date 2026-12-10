@@ -84,8 +84,7 @@ export default function MyCommissionsPage() {
       <div className="text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">You</div>
       <h1 className="font-serif text-[28px] text-etyme-ink tracking-[-0.02em] mb-1">Your commissions</h1>
       <p className="text-sm text-etyme-muted mb-4 max-w-prose">
-        What each commission set for you earned this month, on the line it is earned on, under its cap.
-        It is earned on the weeks the firm above accepted, or when the bill is paid, as the line says.
+        What each commission set for you earned this month, under its cap: on accepted weeks or paid bills, as the line says.
       </p>
       <label className="text-[13px] text-etyme-ink mb-4 inline-flex items-center gap-2">
         Month

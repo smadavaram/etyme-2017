@@ -737,6 +737,23 @@ export function differenceRefusal(doc: 'order' | 'placement', diffs: TermDiffere
   )
 }
 
+/**
+ * The net days typed on an order: a whole number of days from 0 to 180, the
+ * rule an agreement's net days are read by (lib/money/agreement-record).
+ * Blank is not said, so the agreement answers. Anything else is refused in
+ * a sentence: a negative term puts a bill past due the day it is raised,
+ * and a fraction was dropped for the default without a word (review of C1,
+ * 2026-12-10). Pure.
+ */
+export function netDaysSaid(raw: unknown): { ok: true; days: number | null } | { ok: false; field: 'paymentTerms'; says: string } {
+  if (raw == null || (typeof raw === 'string' && raw.trim() === '')) return { ok: true, days: null }
+  const n = Number(raw)
+  if (!Number.isInteger(n) || n < 0 || n > 180) {
+    return { ok: false, field: 'paymentTerms', says: 'Net days are a whole number of days, from 0 to 180.' }
+  }
+  return { ok: true, days: n }
+}
+
 /** A recorded reason, or null where none was given. */
 export function reasonFrom(raw: unknown): string | null {
   return typeof raw === 'string' && raw.trim().length > 0 ? raw.trim().slice(0, 1000) : null

@@ -11,6 +11,8 @@ import {
   type OwedWeek, type WaitingWeek, type WeekSigner, type CompanyPayCalendar,
 } from '@/lib/consultant-portfolio'
 import { companyPayPeriods } from '@/lib/money/company-pay-periods'
+import { storedPeriods } from '@/lib/money/stored-pay-periods-db'
+import { periodFor as storedPeriodFor } from '@/lib/money/stored-pay-periods'
 import { workerPayCalendar, periodHolding } from '@/lib/money/pay-periods'
 import { POST as createTimesheet } from '@/app/api/timesheets/route'
 import { rungVerdict } from '@/app/api/timesheets/filing'
@@ -489,11 +491,24 @@ export async function GET(request: NextRequest) {
   // in, the day Payroll and the pay file name, never the day somebody
   // pressed Process (walk, 2026-11-15).
   const payPeriodsOf = new Map<string, Awaited<ReturnType<typeof companyPayPeriods>>>()
-  for (const id of payers) payPeriodsOf.set(id, await companyPayPeriods(id))
+  // And each employer's written periods: a written pay day is read as
+  // written, so her page names the day Payroll names (docs/decisions/92; M7 review).
+  const writtenOf = new Map<string, Awaited<ReturnType<typeof storedPeriods>>>()
+  for (const id of payers) {
+    const own = await companyPayPeriods(id)
+    payPeriodsOf.set(id, own)
+    writtenOf.set(id, own.byPeriod ? await storedPeriods(id) : [])
+  }
   const employerOf = new Map([...payByCompany.values()].map((l) => [l.buyContract.id, l.buyContract.companyId]))
   const periodPayDayOf = (buyContractId: string, day: string): string | null => {
-    const co = payPeriodsOf.get(employerOf.get(buyContractId) ?? '')
-    return co?.byPeriod ? periodHolding(day, co.rhythm, co.rule)?.payOn ?? null : null
+    const employer = employerOf.get(buyContractId) ?? ''
+    const co = payPeriodsOf.get(employer)
+    if (!co?.byPeriod) return null
+    // The written period where it is written, else the arithmetic.
+    const written = writtenOf.get(employer) ?? []
+    return written.length > 0
+      ? storedPeriodFor(day, written, co.rhythm, co.rule)?.payOn ?? null
+      : periodHolding(day, co.rhythm, co.rule)?.payOn ?? null
   }
   const paidDates = payers.length
     ? paidDatesFrom(

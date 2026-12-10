@@ -103,7 +103,7 @@ export function LearningPanel() {
 
       <Panel className="mt-4">
         <h3 className="headline-serif text-[18px]">Post drafts</h3>
-        <p className="mt-1 text-[12px] text-etyme-muted">Drafted from your weekly summary. A draft that names a person or a company without its yes is blocked and shows only why.</p>
+        <p className="mt-1 text-[12px] text-etyme-muted">Drafted from your weekly summary. A draft naming a person or company without their yes is blocked, with the reason.</p>
         {drafts.length === 0 ? <p className="mt-2 text-[13px] text-etyme-muted">No drafts yet.</p> : (
           <ul className="mt-2 divide-y divide-etyme-rule text-[13px]">{drafts.map((d) => (
             <li key={d.id} className="py-2"><span className="text-etyme-ink">{d.title}</span> <span className="text-etyme-muted">{STATE[d.state] ?? d.state}</span>

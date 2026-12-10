@@ -99,6 +99,17 @@ describe('the provider’s paid report', () => {
     expect(r.status).toBe(200)
     expect(billing.recordPaid).toHaveBeenCalledWith({ eventId: 'evt_1', type: 'checkout.session.completed', chargeId: null, linkId: 'plink_1', reference: 'pi_1' })
   })
+
+  // B7 review: a completed checkout on a bank debit is not money arrived (189, rule 6).
+  it('a completed checkout whose bank debit has not paid is passed on as not settled, so the charge is not marked paid', async () => {
+    process.env.STRIPE_WEBHOOK_SECRET = secret
+    const ach = JSON.stringify({ id: 'evt_ach', type: 'checkout.session.completed', data: { object: { id: 'cs_2', payment_link: 'plink_2', payment_intent: 'pi_2', payment_status: 'unpaid' } } })
+    billing.recordPaid.mockReset().mockResolvedValue({ ok: false, says: 'The payment provider has not said this money arrived yet, so the charge stays unpaid.' })
+    const r = await webhook(req('http://x/api/billing/webhook', ach, { 'stripe-signature': sign(ach, secret) }))
+    expect(r.status).toBe(200)
+    expect(billing.recordPaid).toHaveBeenCalledWith({ eventId: 'evt_ach', type: 'checkout.session.completed', chargeId: null, linkId: 'plink_2', reference: 'pi_2', settled: false })
+    expect((await r.json()).data).toEqual({ unmatched: true })
+  })
 })
 
 describe('B6: the rail report of a client payment', () => {

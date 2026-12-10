@@ -226,7 +226,7 @@ export default function OutreachPage() {
                 disabled={!preview.draft || !subject.trim() || !body.trim() || preview.to.length === 0 || !!preview.blocked}
                 whyDisabled={preview.blocked ? preview.blocked.says : preview.to.length === 0 ? 'Nobody can be written to yet.' : 'Draft the letter first.'}
               >Ask for a yes</SubmitButton>
-              <p className="mt-2 text-[12px] text-etyme-muted">This raises one card for the Account Manager, or the Owner. Nothing is sent until they say yes, and only if the Outreach batch agent is On.{!setup.mail && ' No email can be sent from here yet, so after the yes the letters wait until email is set up.'}</p>
+              <p className="mt-2 text-[12px] text-etyme-muted">One card goes to the Account Manager or Owner. Nothing sends before their yes, or while the Outreach agent is Off.{!setup.mail && ' No email can be sent from here yet, so after the yes the letters wait until email is set up.'}</p>
             </div>
           </Panel>
         </>

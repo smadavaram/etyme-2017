@@ -11,7 +11,7 @@
  *   for word (provider, reference, result); HR's own decision.
  * - Degree: asked only where the job names a qualification; verified means
  *   a DEGREE row a person or provider confirmed.
- * - Experience: the largest verified years on an EXPERIENCE row; claimed
+ * - Experience: the verified years on the newest verified EXPERIENCE row; claimed
  *   years open nothing. The minimum is the employer's (default 7), and the
  *   job may raise it.
  */
@@ -21,6 +21,15 @@ import { startWaitsOn, i9FormMayIssue, type StartFacts, type StartBlock } from '
 
 const EXAMINED = ['CLEAR', 'CONDITIONAL'] as const
 const examined = (s: string) => (EXAMINED as readonly string[]).includes(s)
+
+/**
+ * The statuses a screening company's answer carries (the clearance's own
+ * list). A check ordered and still running (IN_PROGRESS) is not a result,
+ * and neither is a row marked EXPIRED: HR decides on a verdict, never on
+ * an order (P4 review, 2026-12-10).
+ */
+export const REPORTED_STATUSES = ['CLEAR', 'CONDITIONAL', 'FLAGGED', 'FAILED'] as const
+const isReported = (s: string) => (REPORTED_STATUSES as readonly string[]).includes(s)
 
 export interface FactsRow {
   type: string
@@ -63,10 +72,13 @@ export function factsFrom(input: {
   const section1On = i9.map((r) => r.section1CompletedAt ?? whenExamined(r)).find((d) => d) ?? null
   const section2On = i9.map((r) => r.section2CompletedAt ?? whenExamined(r)).find((d) => d) ?? null
 
-  const bgc = newest('BACKGROUND_CHECK').find((r) => r.status !== 'PENDING' && r.provider) ?? null
+  const bgc = newest('BACKGROUND_CHECK').find((r) => isReported(r.status) && r.provider) ?? null
   const degrees = newest('DEGREE')
   const exp = newest('EXPERIENCE')
-  const verifiedYears = Math.max(0, ...exp.filter((r) => examined(r.status)).map((r) => r.verifiedYears ?? 0))
+  // The newest verification is the one read, so a correction takes (P4
+  // review, 2026-12-10: the largest ever typed stood, and 17 typed for 5
+  // opened a seven-year start for good).
+  const verifiedYears = exp.find((r) => examined(r.status) && r.verifiedYears != null)?.verifiedYears ?? 0
   const claimedYears = Math.max(0, ...exp.map((r) => r.claimedYears ?? 0))
 
   return {
@@ -99,7 +111,11 @@ export function withI9Held<A extends { key: string }>(asks: A[], i9MayIssue: boo
   return i9MayIssue ? asks : asks.filter((a) => a.key !== 'I9_EVERIFY')
 }
 
-export async function startWaitsOnFor(contract: { id: string; personId: string; person: { name: string } }, today = new Date()): Promise<{ blocks: StartBlock[]; card: { key: 'I9_SECTION_2_LAPSED'; says: string } | null; i9MayIssue: boolean }> {
+export async function startWaitsOnFor(contract: { id: string; personId: string; person: { name: string } }, today = new Date()): Promise<{
+  blocks: StartBlock[]; card: { key: 'I9_SECTION_2_LAPSED'; says: string } | null; i9MayIssue: boolean
+  /** Section 1 is on file and Section 2 is still inside its three business days (`section2Open`). */
+  i9Section2Open: boolean
+}> {
   const [line, rows] = await Promise.all([
     prisma.sellContract.findUnique({
       where: { id: contract.id },
@@ -118,7 +134,7 @@ export async function startWaitsOnFor(contract: { id: string; personId: string; 
       },
     }),
   ])
-  if (!line) return { blocks: [], card: null, i9MayIssue: true }
+  if (!line) return { blocks: [], card: null, i9MayIssue: true, i9Section2Open: false }
   // HR's decision is the employer's own (decision 207): a decision made by
   // somebody not seated at this line's firm opens nothing here.
   const deciders = [...new Set(rows.map((r) => r.hrDecidedById).filter((x): x is string => !!x))]
@@ -138,5 +154,22 @@ export async function startWaitsOnFor(contract: { id: string; personId: string; 
     companyMinimum: line.company?.minExperienceYears ?? null,
     jobMinimum: line.requirement?.minExperienceYears ?? null,
   })
-  return { ...startWaitsOn(facts), i9MayIssue: i9FormMayIssue(facts.backgroundCheck) }
+  const waits = startWaitsOn(facts)
+  return { ...waits, i9MayIssue: i9FormMayIssue(facts.backgroundCheck), i9Section2Open: section2Open(scoped, waits.blocks) }
+}
+
+/**
+ * Decision 207, the federal rule: Section 1 by the first day opens the
+ * start, and Section 2 is due three business days after it. True where
+ * Section 1 is dated on her I-9, nobody has examined or refused the form
+ * yet, and Section 2 is neither dated nor lapsed. An I-9 with an answer on
+ * it (clear, flagged, refused) is read as that answer, never as open; and a
+ * Section 2 date alone is not the examined form (an I-9 is accepted only
+ * with the document shown named), so the clearance asks for it as before.
+ * Pure.
+ */
+export function section2Open(rows: Pick<FactsRow, 'type' | 'status' | 'section1CompletedAt' | 'section2CompletedAt'>[], blocks: readonly { key: string }[]): boolean {
+  const i9 = rows.filter((r) => r.type === 'I9_EVERIFY')
+  return i9.some((r) => r.section1CompletedAt) && !i9.some((r) => isReported(r.status) || r.section2CompletedAt)
+    && !blocks.some((b) => b.key === 'I9_SECTION_1' || b.key === 'I9_SECTION_2_LAPSED')
 }

@@ -52,11 +52,16 @@ The Plan & billing statement and Etyme's bill read one price book (`lib/money/pr
 | The bill is paid inside your 60 free days | The fee is recorded at $0.00, and says the 2% starts on day 61 |
 | Your firm has not yet placed anyone or issued its own bill | The 60 free days have not started. The fee is $0.00 and says so |
 | The payment is marked as settled outside Etyme | No fee |
+| The bill is not in US dollars | No fee is worked out. Etyme bills in US dollars and never converts by guess; a person checks it |
 | The cycle ends | One statement lists each flow fee and a $0.00 tax line ("Tax not yet calculated") |
+| Every payment in the cycle settled inside your 60 free days | No statement is issued: nothing is owed |
 
 Example: a $4,400.00 bill paid on day 61 or later: flow fee $88.00.
 
 The 60 free days start on your firm's first own business: the first person it places, or the first bill it issues. They never start on the day you signed up (decision 209).
+
+- The fee reads the day the payment settled: the day the payment provider or Etyme's staff confirmed it, else the day it was recorded.
+- The 60 free days never start twice. Once a flow fee is counted from your first own-business day, that day stays your start.
 
 The old per-contractor price list ($19.99, the $1,000 platform fee) is retired (2026-12-09).
 
@@ -80,6 +85,7 @@ Which month a change starts from is **Not live yet**. A change made on or after 
 
 1. Your firm never marks itself paid.
 2. A payment from the payment provider is marked Paid only when it matches: same reference, same amount, same currency.
+   A bank debit is marked Paid only when the provider says the money arrived, never when the checkout is completed. This holds for a credits package too.
 3. Anything else stays "Reported, waiting for Etyme" until Etyme's staff confirm it against the bank's proof.
 4. The person who reported a payment never confirms it.
 

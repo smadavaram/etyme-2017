@@ -465,8 +465,7 @@ function RaiseModal({ onClose, onRaised, team, me }: {
                   .map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
               <p className="text-xs text-etyme-muted mt-1">
-                The manager whose need this is. Both names show on the row when
-                they are different, and nobody gives the final word on their own.
+                The manager whose need this is. Both names show when they differ; nobody gives the final word alone.
               </p>
             </label>
           )}

@@ -220,8 +220,7 @@ export function OurBench({ firmName, drawsSignIn = false }: {
     <div className="space-y-6">
       <div>
         <p className="text-body-sm text-etyme-muted max-w-2xl">
-          Your own people coming off a project or between projects. Seen by {possessive(firmName)} managers and HR; no client sees it.
-          The manager releasing somebody confirms their last day; the manager taking them places them. HR is told of every step.
+          Your own people between projects. Seen by {possessive(firmName)} managers and HR, never a client. HR is told of every step.
         </p>
       </div>
 
@@ -409,7 +408,7 @@ function ActPanel({ act, data, onClose, onDone }: {
 
       {act.kind === 'RESERVE' && (
         data.positions.length === 0 ? (
-          <p className="text-[13px] text-etyme-muted">You have no open position to hold somebody for: no project of yours runs under an order, and no job request was sent to your firm that you may answer.</p>
+          <p className="text-[13px] text-etyme-muted">Nothing to hold somebody for: no project of yours runs under an order, and no job request reached your firm.</p>
         ) : (
           <form
             className="grid gap-3 sm:grid-cols-3 items-end"

@@ -57,7 +57,7 @@ export function DetectionPanel() {
     <div className="mt-10 border-t border-etyme-rule pt-6">
       <h2 className="headline-serif text-[24px]">Advanced outreach: detection</h2>
       <p className="mt-1 text-[13px] text-etyme-muted">
-        Etyme watches your own record for a reason to write, drafts the letter, and holds it. A letter leaves only inside a pack that one person approved. Its own site is not built yet, so this is where it lives.
+        Etyme finds a reason to write in your record, drafts the letter and holds it. It leaves only in an approved pack.
       </p>
       {error && !error.field && <div className="mt-3"><FormMessage tone="error">{error.says}</FormMessage></div>}
       {note && <div className="mt-3"><FormMessage tone="ok">{note}</FormMessage></div>}

@@ -1,5 +1,6 @@
 'use client'
 
+import { IconAction } from '@/components/ui/icon-action'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ListSurface, type Column } from '@/components/list-surface'
@@ -502,8 +503,7 @@ export default function CompliancePage() {
                 : `${startsHeld.length} starts are held up by paperwork`}
             </h3>
             <p className="text-[12px] text-etyme-muted mt-0.5">
-              The same check the start button runs. Right to work and lapsed cover stop a start;
-              everything else warns and records a reason.
+              The same check the start button runs. Right to work and lapsed cover stop a start; the rest warns with a reason.
             </p>
           </div>
           <div className="divide-y divide-etyme-rule">
@@ -532,12 +532,7 @@ export default function CompliancePage() {
                 )}
                 {s.own && [...s.blocking, ...s.chasing].some(l => /\bI-9\b/.test(l)) && (
                   <div className="mt-2 flex flex-wrap gap-3 text-[12px]">
-                    <button
-                      className="text-etyme-action hover:underline"
-                      onClick={() => setRecordingStart({ contractId: s.contractId, personId: s.personId, name: s.name })}
-                    >
-                      Record the I-9
-                    </button>
+                    <IconAction icon="id-card" label="Record the I-9" onClick={() => setRecordingStart({ contractId: s.contractId, personId: s.personId, name: s.name })} />
                   </div>
                 )}
               </div>
@@ -616,8 +611,7 @@ export default function CompliancePage() {
                 : `${owes.length} documents are still owed on the lines this firm is paid on`}
             </h3>
             <p className="text-[12px] text-etyme-muted mt-0.5">
-              Read from the same set the refusal at activation is built from, so what is listed
-              here and what stops a start are the same items.
+              Read from the same set the activation refusal uses, so this list and what stops a start always match.
             </p>
           </div>
           <div className="divide-y divide-etyme-rule">
@@ -636,12 +630,7 @@ export default function CompliancePage() {
                   {/* The employer records the I-9 from here, whether or not a
                       start is listed as held (the screen walk, 2026-11-01). */}
                   {o.recordI9 && o.personId && (
-                    <button
-                      className="text-etyme-action hover:underline"
-                      onClick={() => setRecordingStart({ contractId: o.lineId, personId: o.personId!, name: o.aboutName ?? 'this person' })}
-                    >
-                      Record the I-9
-                    </button>
+                    <IconAction icon="id-card" label="Record the I-9" onClick={() => setRecordingStart({ contractId: o.lineId, personId: o.personId!, name: o.aboutName ?? 'this person' })} />
                   )}
                   <a
                     className="text-etyme-action hover:underline"
@@ -1146,7 +1135,7 @@ function VerificationsTab({
                           const who = i9RecordFor(data, person.personId)
                           return who ? (
                             <div className="mt-2 flex flex-wrap gap-3 text-[12px]">
-                              <button className="text-etyme-action hover:underline" onClick={() => setRecording({ kind: 'I9', who })}>Record the I-9</button>
+                              <IconAction icon="id-card" label="Record the I-9" onClick={() => setRecording({ kind: 'I9', who })} />
                             </div>
                           ) : null
                         })()}
@@ -1156,15 +1145,10 @@ function VerificationsTab({
                           const flagged = person.checks.find(c => (c.status === 'FLAGGED' || c.status === 'FAILED') && c.id)
                           return (
                             <div className="mt-2 flex flex-wrap gap-3 text-[12px]">
-                              <button className="text-etyme-action hover:underline" onClick={() => setRecording({ kind: 'I9', who })}>Record the I-9</button>
-                              <button className="text-etyme-action hover:underline" onClick={() => setRecording({ kind: 'VERDICT', who })}>Record a screening company’s report</button>
+                              <IconAction icon="id-card" label="Record the I-9" onClick={() => setRecording({ kind: 'I9', who })} />
+                              <IconAction icon="shield" label="Record a screening company’s report" onClick={() => setRecording({ kind: 'VERDICT', who })} />
                               {flagged && (
-                                <button
-                                  className="text-etyme-action hover:underline"
-                                  onClick={() => setRecording({ kind: 'ADVERSE', who: { ...who, verificationId: flagged.id!, provider: flagged.provider } })}
-                                >
-                                  Next step after {flagged.provider ?? 'the'} report
-                                </button>
+                                <IconAction icon="arrow-right" label={`Next step after ${flagged.provider ?? 'the'} report`} onClick={() => setRecording({ kind: 'ADVERSE', who: { ...who, verificationId: flagged.id!, provider: flagged.provider } })} />
                               )}
                             </div>
                           )

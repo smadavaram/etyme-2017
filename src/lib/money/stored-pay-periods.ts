@@ -172,6 +172,18 @@ export function periodFor(
   return computed
 }
 
+/**
+ * A period the arithmetic gave, read as written where its row exists: the
+ * same two dates under the same schedule. Every list of periods (the
+ * Payroll picker, a run's answer, a worker's own page) reads through
+ * here, so a holiday added after a period was written moves its pay day
+ * nowhere (docs/decisions/92; M7 review).
+ */
+export function asWritten(p: PayPeriodOn, written: readonly StoredPeriod[], frequency: string): PayPeriodOn {
+  const row = written.find((w) => w.frequency === frequency && keyOf(w.periodStart) === p.start && keyOf(w.periodEnd) === p.end)
+  return row ? asPeriodOn(row) : p
+}
+
 // ── T2: the pay file handed to the outside provider ───────────────────
 
 /** The fingerprint of a pay file: the same file twice is the same hash. */

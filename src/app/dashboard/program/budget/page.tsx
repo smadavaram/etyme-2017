@@ -233,9 +233,8 @@ export default function BudgetPage() {
           </section>
           {(t.toPayCents > 0 || t.paidCents > 0) && (
             <p className="text-[12.5px] text-etyme-muted">
-              Of the {cash(t.actualCents, t.currency)} you have accepted, {cash(t.paidCents, t.currency)} is paid
-              and {cash(t.toPayCents, t.currency)} is invoiced and still to pay. The rest is work signed for
-              that nobody has billed you for yet — a cost you have already incurred.
+              Of the {cash(t.actualCents, t.currency)} accepted, {cash(t.paidCents, t.currency)} is paid and
+              {cash(t.toPayCents, t.currency)} is invoiced, still to pay. The rest is signed work not yet billed to you.
             </p>
           )}
         </div>

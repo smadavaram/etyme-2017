@@ -108,8 +108,7 @@ export function Receipts({ books, focus }: { books: Books; focus?: string | null
     <section className="space-y-4">
       <div className="panel flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-[70ch] text-[13px] text-etyme-muted">
-          What your suppliers sent, typed in here. Each is checked against the order, the hours you accepted
-          and every other invoice receipt from the same supplier, again every time it is opened.
+          What your suppliers sent. Each is checked against the order, the accepted hours and their other invoice receipts.
         </p>
         {role.mayRecord
           ? !recording && (
@@ -377,7 +376,7 @@ function ReceiptPanel({ receipt: r, books, onClose, onMoved }: {
                   <dt className="text-etyme-muted">Account</dt><dd className="text-etyme-ink tabular-nums">ending {r.doors.pay.bank.facts.accountLast4 ?? '????'}</dd>
                 </dl>
                 <p className="mt-2 text-[13px] text-etyme-muted">
-                  Check these against the supplier’s own proof, such as a voided check or a bank letter. Your name and today’s date go on the check.
+                  Check against the supplier’s proof, such as a voided check or bank letter. Your name and today’s date are recorded.
                 </p>
                 <button
                   type="button"

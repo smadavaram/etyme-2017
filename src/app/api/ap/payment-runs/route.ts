@@ -3,6 +3,8 @@ import { needsVerifiedOwnerAt, gateRefusal } from '@/lib/owner-proof'
 import { hasPermission } from '@/lib/permissions'
 import { getCallerContext, realPersonId, refusalFor } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
+import { minorFromWhole } from '@/lib/money'
+import { appliedCreditsMinor, owedAfterCredits } from '@/lib/money/whole-cents'
 import { payersBook } from '@/lib/money/payers-acceptance-read'
 import { mayPayKeyedReceipt } from '@/lib/money/keyed-receipt'
 import { mayPayInvoiceReceipt } from '@/lib/invoice-match'
@@ -281,7 +283,23 @@ export async function POST(request: NextRequest) {
   const advice = remittanceAdvice({ ...proposed, lines }, caller.company.name)
   const adviceByVendor = new Map(advice.map((a) => [a.vendorCompanyId, a.text]))
 
-  const run = await prisma.paymentRun.create({
+  // A bill enters one live run. Two presses of Assemble at the same moment
+  // both read the bill as free, and the database's key holds only inside
+  // one run, so the write waits its turn for this payer and asks again
+  // (M7 review). The second press is refused, naming the bill.
+  const typedIds = lines.filter((l) => !l.onEtyme).map((l) => l.billId)
+  const sentIds = lines.filter((l) => l.onEtyme).map((l) => l.billId)
+  const run = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`payment-run:${companyId}`}))`
+    const taken = await tx.paymentRunItem.findFirst({
+      where: {
+        run: { status: { in: ['DRAFT', 'APPROVED'] } },
+        OR: [{ vendorBillId: { in: typedIds } }, { invoiceId: { in: sentIds } }],
+      },
+      select: { vendorBill: { select: { number: true } }, invoice: { select: { number: true } } },
+    })
+    if (taken) return { taken: taken.vendorBill?.number ?? taken.invoice?.number ?? 'One invoice receipt' }
+    return tx.paymentRun.create({
     data: {
       companyId,
       currency: proposed.currency,
@@ -302,7 +320,19 @@ export async function POST(request: NextRequest) {
       id: true, currency: true, status: true, scheduledFor: true, totalCents: true,
       items: { select: { id: true, vendorBillId: true, invoiceId: true, amountCents: true } },
     },
+    })
   })
+  if ('taken' in run) {
+    return NextResponse.json(
+      {
+        error: {
+          code: 'ALREADY_IN_A_RUN',
+          message: `${run.taken} went into another run a moment ago, so this run was not assembled. Open Payment runs again to see it.`,
+        },
+      },
+      { status: 422 }
+    )
+  }
 
   return NextResponse.json(
     {
@@ -730,6 +760,7 @@ async function onEtymeReceipts(companyId: string): Promise<PayableBill[]> {
     },
     select: {
       id: true, number: true, currency: true, total: true, paid: true, dueAt: true,
+      creditNotes: { select: { amount: true, appliedAt: true } },
       paymentRunItems: { where: { run: { status: { in: ['DRAFT', 'APPROVED'] } } }, select: { runId: true } },
     },
     orderBy: { dueAt: 'asc' },
@@ -744,7 +775,10 @@ async function onEtymeReceipts(companyId: string): Promise<PayableBill[]> {
     const gate = await mayPayInvoiceReceipt(r.id)
     out.push({
       id: r.id, number: r.number, vendorCompanyId: vendor.id, vendorName: vendor.name,
-      currency: r.currency, totalCents: Math.round(Number(r.total) * 100), paidCents: Math.round(Number(r.paid) * 100),
+      // Minor units by the currency's own exponent, after applied credit notes (M1; M7 review).
+      currency: r.currency,
+      totalCents: owedAfterCredits({ totalMinor: minorFromWhole(r.total, r.currency), paidMinor: 0, creditedMinor: appliedCreditsMinor(r.creditNotes, r.currency) }).netMinor,
+      paidCents: minorFromWhole(r.paid, r.currency),
       dueAt: r.dueAt, status: 'RECEIVED', onEtyme: true,
       inRunId: r.paymentRunItems[0]?.runId ?? null,
       matched: !!gate?.ok, refused: gate && !gate.ok ? gate.says : gate ? null : 'This bill could not be read, so it is not paid.',

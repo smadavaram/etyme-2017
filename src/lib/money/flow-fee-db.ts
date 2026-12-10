@@ -25,6 +25,7 @@ import { cycle, cycleStart, firstChargedDay, flowFeeApplies } from './tenant-fee
 import { issueEtymeInvoice } from './etyme-books-db'
 import { TAX_NOT_CALCULATED } from './billing-module'
 import { firstOwnBusinessOn } from './own-business'
+import { reportError } from '@/lib/alerts'
 
 type Db = PrismaClient
 
@@ -74,7 +75,7 @@ export async function settleFlowFee(
   if (r.status !== 'PAID') return { charged: false, says: 'The fee is charged only when the client invoice is paid, never when it is issued.' }
   const payment = await db.payment.findUnique({
     where: { id: r.paymentId },
-    select: { receivedAt: true, settledVia: true, payerCompanyId: true, receivedByCompanyId: true },
+    select: { receivedAt: true, settledAt: true, settledVia: true, payerCompanyId: true, receivedByCompanyId: true },
   })
   const invoice = await db.invoice.findUnique({ where: { id: r.invoiceId }, select: { id: true, number: true, total: true, currency: true, status: true } })
   if (!payment || !invoice || !payment.receivedByCompanyId || !payment.payerCompanyId) return { charged: false, says: 'This payment names no supplier and client, so it carries no flow fee.' }
@@ -92,8 +93,16 @@ export async function settleFlowFee(
   })
   if (!rule.applies) return { charged: false, says: rule.why }
 
+  // Etyme bills in US dollars (177). A fee on another currency is never added to a dollar statement, and never converted by guess.
+  const currency = (invoice.currency ?? '').toUpperCase()
+  if (currency !== 'USD') {
+    const says = `Flow fee on ${invoice.number}: not worked out. It settled in ${currency || 'no named currency'}, and Etyme bills in US dollars; a fee is never converted by guess. A person checks it.`
+    void reportError(`Flow fee left for a person (invoice ${invoice.id}): ${says}`, new Error(says))
+    return { charged: false, says }
+  }
   const basisCents = Math.round(Number(invoice.total) * 100)
-  const settledOn = payment.receivedAt
+  // The fee follows the cash (191): the day it became paid where the rail or staff said so, else the day it was recorded as received.
+  const settledOn = payment.settledAt ?? payment.receivedAt
   // The tenant's clock: its activation, else its first own-business act (209); none yet, nothing is charged.
   const activatedAt = await clockOf(supplier, db)
   if (!activatedAt) return { charged: false, says: `Flow fee on ${invoice.number}: ${dollars(0)}. ${NOT_STARTED}` }
@@ -144,6 +153,8 @@ export async function issueFlowStatement(
     orderBy: { createdAt: 'asc' },
   })
   if (charges.length === 0) return { ok: false as const, says: 'Nothing settled in this cycle, so there is no flow fee to state.' }
+  // A statement of $0.00 would read "to pay" for ever: nobody can pay nothing, and nobody can confirm it.
+  if (charges.every((x) => x.amountCents === 0)) return { ok: false as const, says: 'Every payment in this cycle settled inside the 60 free days, so nothing is owed and no statement is issued.' }
   const numbers = new Map(
     (await db.invoice.findMany({ where: { id: { in: charges.map((x) => x.sourceInvoiceId).filter((x): x is string => !!x) } }, select: { id: true, number: true } }))
       .map((x) => [x.id, x.number]),

@@ -217,7 +217,7 @@ export async function setFlowOrigin(i: { sellContractId: string; to: FlowOrigin;
  * affiliate earns on it through the existing ledger.
  */
 export async function recordPaid(
-  r: { eventId: string; type: string; chargeId: string | null; linkId: string | null; reference: string | null },
+  r: { eventId: string; type: string; chargeId: string | null; linkId: string | null; reference: string | null; /** False: the provider says the money has not arrived (a bank debit still on its way). */ settled?: boolean },
   deps: BillingDeps = {},
 ): Promise<{ ok: true; chargeId: string; already: boolean } | { ok: false; says: string }> {
   const db = deps.db ?? defaultDb
@@ -233,6 +233,8 @@ export async function recordPaid(
   })
   if (!charge) { await keep(null); return { ok: false, says: 'No charge matches this payment.' } }
   if (charge.status === 'PAID') { await keep(now); return { ok: true, chargeId: charge.id, already: true } }
+  // Rule 6 (189): paid only when the money arrived. The event stays open; the provider's later report that the debit settled marks it paid.
+  if (r.settled === false) { await keep(null); return { ok: false, says: 'The payment provider has not said this money arrived yet, so the charge stays unpaid.' } }
   if (chargeIsSettledOrClosed(charge.status)) {
     // Money arrived on a charge that was voided or reversed. It is never swallowed: the webhook is refused and the event stays open.
     await keep(null)

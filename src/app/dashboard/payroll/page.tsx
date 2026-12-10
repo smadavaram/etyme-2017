@@ -1125,9 +1125,7 @@ function BenchReserves() {
       {pots.length === 0 && (
         <div className="panel mt-4">
           <p className="text-[13px] text-etyme-muted">
-            Nothing has been held back for anybody. A reserve only fills where the house
-            bench policy is to fund the bench from a slice of each share — on the other
-            three policies a consultant never sees a deduction they were not told about.
+            Nothing is held back for anybody. A reserve fills only under the policy that funds the bench from each share.
           </p>
         </div>
       )}

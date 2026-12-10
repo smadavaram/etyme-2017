@@ -224,10 +224,7 @@ export default function IdentityPage() {
 
       {matches.length > 0 && (
         <p className="border-t border-etyme-rule pt-4 text-[12px] leading-relaxed text-etyme-faint">
-          Nothing is merged. Confirming records that these are one person; the two
-          records stay separate and tenure reads the link. Merging two different
-          contractors would block one on a cap they never earned and pay the other
-          at somebody else&rsquo;s rate.
+          Nothing is merged. Confirming links these as one person; both records stay, and tenure reads the link.
         </p>
       )}
     </div>

@@ -29,8 +29,7 @@ export default function PaperworkPage() {
           page and the work page cannot describe the same list two
           different ways. */}
       <p className="text-sm text-etyme-muted mb-5 max-w-prose">
-        Nobody can start you on a site without the right papers on file, and the ones that run out are
-        yours to renew — from every firm you work through.
+        Nobody can start you on a site without the right papers. Renewing the ones that run out is yours, for every firm.
       </p>
 
       <YourPapers standalone />

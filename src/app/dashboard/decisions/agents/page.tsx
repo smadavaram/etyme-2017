@@ -1,5 +1,6 @@
 'use client'
 
+import { IconAction } from '@/components/ui/icon-action'
 import Link from 'next/link'
 import type { Route } from 'next'
 import { useCallback, useEffect, useState } from 'react'
@@ -127,20 +128,20 @@ export default function AgentControlPage() {
                     <td className="block py-1 text-etyme-muted sm:table-cell sm:py-2">
                       <span className="mr-2 text-[12px] sm:hidden">Cap</span>{a.cap}
                       {data.canSwitch && a.live && (
-                        <button className="ml-2 underline text-[12px]" onClick={() => {
+                        <IconAction icon="edit" label="Set cap" onClick={() => {
                           const v = window.prompt('Most acts a day, or leave empty for no cap', a.dailyCap?.toString() ?? '')
                           if (v === null) return
                           change(a.key, a.switchState, v.trim() === '' ? null : Number(v))
-                        }}>Set cap</button>
+                        }} />
                       )}
                       {data.canSwitch && a.live && (a.key === 'timesheet-chase' || a.key === 'money-owed-chase') && (
-                        <button className="ml-2 underline text-[12px]" onClick={() => {
+                        <IconAction icon="mail" label={`Set letters${a.chaseNumbers ? ` (${a.chaseNumbers.retries} after the first, ${a.chaseNumbers.daysApart} days apart)` : ''}`} onClick={() => {
                           const r = window.prompt('Letters after the first, 0 to 5', String(a.chaseNumbers?.retries ?? 2))
                           if (r === null) return
                           const d = window.prompt('Working days apart, 1 to 15', String(a.chaseNumbers?.daysApart ?? (a.key === 'timesheet-chase' ? 2 : 5)))
                           if (d === null) return
                           changeChase(a.key, Number(r), Number(d))
-                        }}>Set letters{a.chaseNumbers ? ` (${a.chaseNumbers.retries} after the first, ${a.chaseNumbers.daysApart} days apart)` : ''}</button>
+                        }} />
                       )}
                     </td>
                   </tr>
@@ -156,7 +157,7 @@ export default function AgentControlPage() {
               </label>
             )}
             {saying && <p className="mt-2 text-[13px] text-etyme-muted">{saying}</p>}
-            <p className="mt-3 text-[13px] text-etyme-muted">Off stops the next run and any send of a running task at once. Drafts only prepares tasks and sends nothing, even after a yes. Only the Owner changes a switch.</p>
+            <p className="mt-3 text-[13px] text-etyme-muted">Off stops the next run and any send at once. Drafts only prepares and sends nothing. Only the Owner changes a switch.</p>
           </Panel>
           <PerformancePanel canSet={data.canSwitch} entityId={entity || (data.entities.length === 1 ? data.entities[0].id : '')} />
           <div className="mt-6">

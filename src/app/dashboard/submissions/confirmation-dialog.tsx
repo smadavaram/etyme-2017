@@ -54,7 +54,7 @@ export function ConfirmationDialog({ submissionId, candidate, onDone, onCancel }
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={onCancel}>
       <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 mx-4" onClick={(e) => e.stopPropagation()}>
         <h3 className="headline-serif text-[18px] text-etyme-ink mb-1">Record confirmation for {candidate}</h3>
-        <p className="text-[12px] text-etyme-muted mb-4">Say how the other side confirmed they have the submission. It is recorded as of the day you choose, today unless you change it.</p>
+        <p className="text-[12px] text-etyme-muted mb-4">Say how the other side confirmed they have the submission. It is recorded as of the day you pick, today by default.</p>
         <div className="space-y-3">
           {entities.length > 1 && (
             <Field label="Recorded for">

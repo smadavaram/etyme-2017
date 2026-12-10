@@ -317,7 +317,7 @@ export default function PacketsPage() {
       {atSuppliers.length > 0 && (
         <section className="mb-8">
           <h2 className="font-serif text-lg text-etyme-ink mb-1">At your suppliers <span className="text-xs text-etyme-faint tabular-nums font-sans">{atSuppliers.length}</span></h2>
-          <p className="text-[13px] text-etyme-muted mb-2">Papers your orders ask for that arrived at the supplier. The supplier examines them; each reads on the placement once it is on file.</p>
+          <p className="text-[13px] text-etyme-muted mb-2">Papers your orders ask for, at the supplier. The supplier examines each; it shows on the placement once on file.</p>
           <ul className="bg-etyme-surface border border-etyme-rule rounded-lg divide-y divide-etyme-rule">
             {atSuppliers.map((r, n) => <li key={`${r.personId}-${n}`} className="px-4 py-2 text-[13px] text-etyme-ink">{r.says}</li>)}
           </ul>

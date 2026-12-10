@@ -578,10 +578,7 @@ function Detail({
             ))}
           </ul>
           <p className="mt-2 text-[11px] text-etyme-faint">
-            Every one of these carries a reason code rather than a note somebody typed, so it
-            can be counted across every agreement on file. None of them stops anybody working:
-            an expired commercial agreement is not one of the five things Addendum E allows a
-            block for, and refusing here produces the deal done in email.
+            Each carries a reason code, so it can be counted. None stops work: an expired agreement is not a reason to block.
           </p>
         </div>
       )}
@@ -641,8 +638,7 @@ function Detail({
             </tbody>
           </table>
           <p className="mt-2 text-[11px] text-etyme-faint">
-            This list is a table on purpose: it is read against the agreement above it, never
-            on its own. Every list on the page that stands alone offers a feed as well.
+            A table on purpose: it is read against the agreement above it. Every list that stands alone also offers a feed.
           </p>
         </div>
       )}
@@ -763,9 +759,7 @@ function Signing({
       </div>
 
       <p className="mt-2 text-[11px] text-etyme-faint">
-        Nothing here is an e-signature service. Somebody at this company looked at the
-        executed paper and attested that it says what it says — which is worth exactly what an
-        attestation is worth, and is why the attestor and the moment are both kept.
+        Not an e-signature. Somebody here checked the signed paper and attested to it; the attestor and the time are kept.
       </p>
     </div>
   )
@@ -925,8 +919,7 @@ function Executed({
         </p>
       ) : (
         <p className="text-sm text-etyme-muted">
-          No executed copy on file. The signed paper should be a document on this record, not
-          an attachment in somebody’s email — record where it lives.
+          No signed copy on file. Record where the signed paper lives, as a document on this record.
         </p>
       )}
 
@@ -1032,8 +1025,7 @@ function TermPanel({
 
       {agreement.status === 'TERMINATED' && (
         <p className="mt-3 text-[12px] text-etyme-muted">
-          These terms are history. An ended agreement cannot be amended — changing the payment
-          days on one would rewrite what a closed engagement was billed under.
+          These terms are history. An ended agreement cannot be amended, so a closed engagement keeps its billing terms.
         </p>
       )}
 
@@ -1332,8 +1324,7 @@ function Trail({ agreement }: { agreement: Agreement }) {
 
       {!loading && !failed && history && history.amendments.length === 0 && (
         <p className="text-[13px] text-etyme-muted">
-          Nothing has been amended since this agreement was recorded. The first change to the
-          payment days, the term or the floor will start the trail here.
+          Nothing amended since this agreement was recorded. The first change to payment days, term or floor starts the trail.
         </p>
       )}
 
@@ -1541,8 +1532,7 @@ function Engagements({
 
       {agreement.engagements.length === 0 && !adding && (
         <p className="text-sm text-etyme-muted">
-          Nothing under this agreement yet. An engagement is the project or statement of work
-          several people and several contracts hang off.
+          Nothing under this agreement yet. An engagement is the project or statement of work that contracts hang off.
         </p>
       )}
 
@@ -1663,8 +1653,7 @@ function Sow({
       </div>
       {refusal && <p className="mt-2 text-[12px] text-etyme-attention">{refusal}</p>}
       <p className="mt-2 text-[11px] text-etyme-faint">
-        A signature over an empty scope is refused. It is the one state worse than having
-        nothing, because every check downstream reads it as done and nobody chases it.
+        A signature over an empty scope is refused: every later check would read it as done and nobody would chase it.
       </p>
     </div>
   )

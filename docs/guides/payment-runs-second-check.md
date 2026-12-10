@@ -82,6 +82,7 @@ Each supplier paid is told, in the app and by email where email can leave. At th
 | "This run is a draft. Somebody other than whoever assembled it approves it first; ..." | Get it approved, then download. |
 | "This run is not released: one invoice receipt in it no longer passes the three-way check. ..." | Cancel the run and assemble it again. |
 | "This run is not released. ... Cancel the run and assemble it again without them, or check their details first." | Check the supplier's bank details, or assemble again without them. |
+| "[Number] went into another run a moment ago, so this run was not assembled. ..." | Open Payment runs again. The receipt is already in a run. |
 | "Enter the reference your bank or payment system gave this payment, then mark it paid." | Type the reference. |
 | "Enter the day the money left, then mark it paid." | Type the paid date. |
 | "...has not happened yet. A confirmation says the day money left." | A future paid date is refused. Use the real day. |

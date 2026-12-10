@@ -205,8 +205,7 @@ export function ReceiptForm({ books, onSaved, onClose }: {
         <button type="button" className="text-[13px] text-etyme-muted underline" onClick={onClose}>Close</button>
       </div>
       <p className="max-w-[70ch] text-[13px] text-etyme-muted">
-        Type in what the supplier&rsquo;s invoice states. Each line is checked against what you accepted: the
-        hours on a week, the amount you accepted on an expense, or an accepted milestone.
+        Type what the supplier&rsquo;s invoice says. Each line is checked against the hours, expense or milestone you accepted.
       </p>
 
       {recorded && <FormMessage tone="ok">{recorded}</FormMessage>}

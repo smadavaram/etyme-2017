@@ -19,7 +19,7 @@ import { orderIsTheirsSays, RAISES_AN_ORDER } from '@/lib/money/order-raiser'
 import { suppliersOf } from '@/lib/suppliers-of'
 import { supplierStanding } from '@/lib/counterparty'
 import { nounFor, referenceFor, sideOf } from '@/lib/order-naming'
-import { termsFor, AGREEMENT_TERMS_SELECT, differencesFrom, differenceRefusal, reasonFrom, headerRhythmFrom } from '@/lib/money/order-terms'
+import { termsFor, AGREEMENT_TERMS_SELECT, differencesFrom, differenceRefusal, reasonFrom, headerRhythmFrom, netDaysSaid } from '@/lib/money/order-terms'
 import { isAnchor, ANCHORS } from '@/lib/billing-cascade'
 
 /**
@@ -611,7 +611,11 @@ export async function POST(request: NextRequest) {
       { status: 422 }
     )
   }
-  const saidDays = body.paymentTerms != null && Number.isInteger(Number(body.paymentTerms)) ? Number(body.paymentTerms) : null
+  const netDays = netDaysSaid(body.paymentTerms)
+  if (!netDays.ok) {
+    return NextResponse.json({ error: { code: 'VALIDATION', message: netDays.says, field: netDays.field } }, { status: 422 })
+  }
+  const saidDays = netDays.days
   const differs = differencesFrom(agreement, {
     ...rhythm,
     paymentTerms: saidDays,

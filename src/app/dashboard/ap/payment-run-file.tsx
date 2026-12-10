@@ -204,8 +204,10 @@ export function DownloadReceiptLines({ runId, disabled, onOpenReceipts }: { runI
         </ul>
       )}
       {said && said.includes('no lines') && (
+        <>
+        <p className="text-[13px] text-etyme-ink">Lines cannot be added to an invoice receipt recorded as a total.</p>
         <p className="text-[13px] text-etyme-ink">
-          Lines cannot be added to an invoice receipt recorded as a total. Ask the supplier to send the bill from Etyme with its lines, or code that invoice in your own system.
+          Ask the supplier to send the bill from Etyme with its lines, or code it in your own system.
           {onOpenReceipts && (
             <>
               {' '}
@@ -215,6 +217,7 @@ export function DownloadReceiptLines({ runId, disabled, onOpenReceipts }: { runI
             </>
           )}
         </p>
+        </>
       )}
       {failed && <p className="text-[13px] text-etyme-attention">{failed}</p>}
     </div>

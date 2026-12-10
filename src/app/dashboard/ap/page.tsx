@@ -460,9 +460,8 @@ function Mirror({ book }: { book: any }) {
       )}
 
       <p className="max-w-[72ch] text-[11px] text-etyme-faint">
-        Days to pay is counted back through real months rather than divided by an
-        average, so growth does not move it. The textbook ratio reads{' '}
-        {book.dpo.naiveDays ?? '—'} days, which is what a spreadsheet would have said.
+        Days to pay counts back through real months, so growth does not move it. The simple ratio reads{' '}
+        {book.dpo.naiveDays ?? '—'} days.
       </p>
     </section>
   )
@@ -477,10 +476,7 @@ function Chains({ data }: { data: any; book: any }) {
     return (
       <div className="panel">
         <p className="text-[13px] text-etyme-muted">
-          A chain lays what a client paid beside what its supplier was paid for the same
-          work, and the gap between those two numbers is the margin on that placement. So
-          the chains are not shown to your role. Everything the firm owes, and when each
-          invoice receipt falls due, is above.
+          A chain shows the margin on a placement, so your role does not see chains. What the firm owes, and when, is above.
         </p>
       </div>
     )
@@ -490,10 +486,7 @@ function Chains({ data }: { data: any; book: any }) {
     return (
       <div className="panel">
         <p className="text-[13px] text-etyme-muted">
-          No invoice receipt here can be tied to the bill to the client that funds it, so
-          there is no chain to lay out. An invoice receipt needs a buy contract, and that buy contract needs
-          a linked sell contract — without both, a cost has no revenue beside it, and a
-          count of days between paying out and being paid would be invented rather than measured.
+          No invoice receipt here traces to a client bill. A chain needs a buy contract linked to a sell contract.
         </p>
       </div>
     )
@@ -502,9 +495,7 @@ function Chains({ data }: { data: any; book: any }) {
   return (
     <div className="space-y-4">
       <p className="max-w-[72ch] text-[13px] text-etyme-muted">
-        One chain per invoice receipt we can trace back to the bill to the client funding it.
-        The gap between paying out and being paid in is the number nobody has, because
-        each party can only see its own hop.
+        One chain per invoice receipt traced to the client bill that funds it, with the days between paying out and being paid.
       </p>
 
       {chains.map((c: any) => (
@@ -697,9 +688,7 @@ function Clause({ data }: { data: any; book: any }) {
     return (
       <div className="panel">
         <p className="text-[13px] text-etyme-muted">
-          No obligation here is written as conditional on somebody else paying first. That
-          is worth knowing: it means the wait stops where it started rather than traveling
-          downwards.
+          No obligation here waits on somebody else paying first, so no wait passes down the chain.
         </p>
       </div>
     )
@@ -708,10 +697,7 @@ function Clause({ data }: { data: any; book: any }) {
   return (
     <div className="space-y-3">
       <p className="max-w-[72ch] text-[13px] text-etyme-muted">
-        A pay-when-paid clause moves the wait for money one layer down. Between companies it is
-        ordinary and enforceable. Against a worker it is generally unenforceable and it is
-        the clause that decides whose rent waits on a client&rsquo;s payment run — which is
-        why those are listed apart rather than in the same column.
+        Pay-when-paid is ordinary between companies. Against a worker it is generally unenforceable, so those are listed apart.
       </p>
       {flags.map((f: any) => (
         <article
@@ -1060,8 +1046,7 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
             ))}
           </ul>
           <p className="mt-2 text-[11px] text-etyme-faint">
-            An invoice receipt that silently misses a run is a supplier who telephones, and &ldquo;it
-            was not picked up&rdquo; is not an answer anybody can act on.
+            An invoice receipt that silently misses a run is a supplier who calls. &ldquo;Not picked up&rdquo; is no answer.
           </p>
         </div>
       )}

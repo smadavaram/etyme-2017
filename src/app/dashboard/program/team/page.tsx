@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { readJson } from '@/lib/read-response'
 import { usePageSection } from '@/components/page-section'
 import { PageHead, RefusedState, LoadingState } from '@/components/ui'
+import { IconAction } from '@/components/ui/icon-action'
 
 /**
  * The program team — who approves, who leads, who owns which budget.
@@ -351,10 +352,7 @@ export default function ProgramTeamPage() {
       <section className="panel mb-6">
         <h2 className="headline-serif text-[17px] text-etyme-ink">Approvers</h2>
         <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-etyme-muted">
-          HR reads the job — is this a job for a contractor, and is it in the plan.
-          Procurement reads the suppliers and the rate. One person each, per
-          business unit; a unit with none inherits the one above it, and a unit
-          with none anywhere clears those questions with a note instead.
+          HR reads the job; Procurement reads suppliers and rate. One each per unit; a unit with none uses the unit above.
         </p>
         <div className="mt-4 overflow-scroll-x">
           <table className="w-full text-[13px]">
@@ -390,7 +388,9 @@ export default function ProgramTeamPage() {
                             )}
                           </>
                         ) : (
-                          <button
+                          <IconAction
+                            icon="plus"
+                            label="Name one"
                             onClick={() => {
                               setAdding(true)
                               setError(null)
@@ -402,10 +402,7 @@ export default function ProgramTeamPage() {
                                 teamId: d.unit.id,
                               })
                             }}
-                            className="text-[12px] text-etyme-action hover:underline"
-                          >
-                            Name one
-                          </button>
+                          />
                         )}
                       </td>
                     )
@@ -425,10 +422,7 @@ export default function ProgramTeamPage() {
       <section className="panel mb-6">
         <h2 className="headline-serif text-[17px] text-etyme-ink">Rules on the money</h2>
         <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-etyme-muted">
-          The final word on spend belongs to whoever owns the budget. These are
-          the extra people a figure brings in on top — a dollar line, or somebody
-          asked whenever a check routes anything. Most job requests match none of
-          them and clear themselves.
+          The budget owner has the final word on spend. A figure or a check adds these people; most requests match none.
         </p>
         <div className="mt-4 overflow-scroll-x">
           <table className="w-full text-[13px]">
@@ -465,13 +459,13 @@ export default function ProgramTeamPage() {
                   </td>
                   <td className="py-2 text-etyme-muted">{a.department?.name ?? 'everywhere'}</td>
                   <td className="py-2 text-right">
-                    <button
+                    <IconAction
+                      icon="trash"
+                      label="Remove"
+                      tone="danger"
                       onClick={() => removeRule(a.id, a.approver.name)}
                       disabled={busy}
-                      className="text-[12px] text-etyme-faint hover:text-etyme-danger"
-                    >
-                      Remove
-                    </button>
+                    />
                   </td>
                 </tr>
               ))}
@@ -606,7 +600,7 @@ function AddUnit({ teams, onAdded }: { teams: { id: string; name: string }[]; on
   return (
     <section className="mb-10">
       <h2 className="headline-serif text-[17px] text-etyme-ink">Add a unit</h2>
-      <p className="text-[13px] text-etyme-muted mt-1 mb-3">A business unit, practice, account, project or department. An approver named on the unit above answers for it until you name its own.</p>
+      <p className="text-[13px] text-etyme-muted mt-1 mb-3">A business unit, practice, account, project or department. The approver on the unit above answers until you name one.</p>
       {said && <p className="mb-2 text-sm text-etyme-verified">{said}</p>}
       {err && <p className="mb-2 text-sm text-etyme-attention">{err}</p>}
       <form onSubmit={add} className="bg-etyme-surface border border-etyme-rule rounded-lg p-4 flex flex-wrap gap-3 items-end">

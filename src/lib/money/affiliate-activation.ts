@@ -15,7 +15,7 @@
  */
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { prisma as defaultDb } from '@/lib/db'
-import { firmRunsOwnBusiness } from '@/lib/money/own-business'
+import { feeClockInUse, firmRunsOwnBusiness } from '@/lib/money/own-business'
 import { writeActivation, type AffiliateAct } from './affiliate-registry'
 import { doorOf } from './affiliate-links'
 
@@ -72,9 +72,12 @@ export async function startTrialClockIfRunning(
   }
   const byPersonId = i.byPersonId ?? (await db.context.findFirst({ where: { companyId: company.id }, orderBy: { grantedAt: 'asc' }, select: { personId: true } }))?.personId
   if (!byPersonId) return { started: false, already: false, says: `${company.name} has nobody seated to record the start against.` }
+  // A firm whose flow fees were already counted from its first own-business day keeps that day (decision 209): its free days never start twice.
+  const now = i.now ?? new Date()
+  const feeClock = await feeClockInUse(company.id, db)
   const r = await writeActivation(db, {
     tenantCompanyId: company.id, code: company.referredByCode, source: 'CODE',
-    activatedAt: i.now ?? new Date(), byPersonId, heldAs: i.heldAs ?? 'Own business started',
+    activatedAt: feeClock && feeClock.getTime() < now.getTime() ? feeClock : now, byPersonId, heldAs: i.heldAs ?? 'Own business started',
   })
   if (!r.ok) return { started: false, already: false, says: r.says }
   if (r.alreadyWritten) return { started: false, already: true, says: r.note ?? 'Attribution was written earlier.' }

@@ -225,8 +225,7 @@ export default function ProgramSeatsPage() {
         <div className="panel p-5">
           <h2 className="font-serif text-[17px] text-etyme-ink">No longer in the program</h2>
           <p className="mt-1 text-[13px] text-etyme-muted">
-            Kept rather than deleted: who was in the program, from when to when, and why they came out,
-            is the answer somebody may have to give later.
+            Kept, not deleted: who was in the program, when, and why they left is an answer somebody may need later.
           </p>
           <ul className="mt-3 space-y-2">
             {past.map((seat) => (

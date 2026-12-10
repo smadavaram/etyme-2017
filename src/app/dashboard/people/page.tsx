@@ -637,8 +637,7 @@ function AskForm({ busy, mail, onSubmit }: {
           Ask them
         </SubmitButton>
         <p className="text-[12px] text-etyme-muted">
-          This does not hire them. You contract through suppliers, so they will be asked who
-          represents them — and if nobody does, you pick one of your own firms to take them on.
+          This does not hire them. They are asked which supplier represents them; if none, you pick one of your firms.
         </p>
       </div>
     </form>

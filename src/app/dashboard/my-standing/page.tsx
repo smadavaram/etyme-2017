@@ -84,9 +84,7 @@ export default function MyStandingPage() {
         {section && <p className="eyebrow">{section}</p>}
         <h1 className="headline-serif text-[30px] leading-tight">How your clients see you</h1>
         <p className="mt-2 max-w-[58ch] text-[13px] text-etyme-muted">
-          The same numbers they read. You are not shown anybody else&rsquo;s, and
-          you are not ranked against them — but this is what decides who gets
-          the next job, so it should not be a secret from you.
+          The same numbers they read. You see nobody else&rsquo;s and are not ranked, but this decides who gets the next job.
         </p>
       </header>
 

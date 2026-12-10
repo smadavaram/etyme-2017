@@ -619,8 +619,7 @@ export function AddFirmDialog({
               </label>
 
               <p className="text-[11px] text-etyme-faint">
-                The request walks your supplier onboarding: department lead or program manager, then Procurement, HR and Finance.
-                The person&apos;s name and rate stay with {match.firm.name} until it is approved.
+                The request walks supplier onboarding: lead, Procurement, HR, Finance. Name and rate stay with {match.firm.name} until approved.
               </p>
               {error && <p className="text-[12px] text-etyme-danger" role="alert">{error}</p>}
             </>

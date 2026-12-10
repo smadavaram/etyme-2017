@@ -387,9 +387,7 @@ export default function PurchaseOrdersPage() {
             </Field>
           </div>
           <p className="text-[12px] text-etyme-muted mt-3">
-            Any contract already running with this supplier and no purchase order will be attached
-            to this one, so their invoices start matching. Its other lines come from the award: each
-            person you award from this supplier is a line on it.
+            Running contracts with this supplier and no purchase order attach to this one. Each person you award adds a line.
           </p>
           <SubmitButton
             type="button"

@@ -22,3 +22,38 @@ export const ORDER_FORM_FIELDS = [
   // the line is on (lib/money/one-time-charge).
   ...CHARGE_FORM_FIELDS,
 ] as const
+
+/**
+ * The fields a form on the order panel draws right now. The order form
+ * draws the picker only where there is an order to pick, and the order's
+ * own fields only while none is picked; the charge form draws the charge.
+ */
+export function fieldsDrawn(f: {
+  side: 'sell' | 'buy'
+  form: 'order' | 'charge'
+  hasChoices: boolean
+  picking: boolean
+  oneTime: boolean
+}): readonly (typeof ORDER_FORM_FIELDS)[number][] {
+  if (f.form === 'charge') return CHARGE_FORM_FIELDS
+  return [
+    ...(f.hasChoices ? (['workOrderId'] as const) : []),
+    ...(f.picking
+      ? []
+      : ([
+          'number', ...(f.side === 'sell' ? (['sellerNumber'] as const) : []), 'amount', 'startDate', 'endDate',
+          ...TERMS_FIELDS, ...(f.oneTime ? CHARGE_FORM_FIELDS : []), 'termsDifferReason',
+        ] as const)),
+  ]
+}
+
+/**
+ * Whether a refusal is shown at the foot of the form. A refusal naming a
+ * field the form draws is shown under that field. One naming no field, or
+ * a field this form does not draw (the order door names the customer or
+ * the supplier, which the line already decided), is shown at the foot, so
+ * no refusal is ever silent (review of C1, 2026-12-10).
+ */
+export function saysOnForm(field: string | undefined, drawn: readonly string[]): boolean {
+  return !field || !drawn.includes(field)
+}

@@ -129,6 +129,22 @@ describe('stored periods on all four schedules', () => {
     expect(periodHolding('2026-11-15', monthly(5, 2), { holidays: ['2026-12-04'] })!.payOn).toBe('2026-12-03')
   })
 
+  it('a written twice-a-month pay day stays as written when a holiday is added on it later, and only a period not yet written moves', () => {
+    const w = periodsToWrite(semi(), {}, '2027-01-15', [], { today: '2027-01-02' })
+    if (!w.ok) throw new Error(w.message)
+    expect(w.periods[0].payDate).toBe('2027-01-15')
+    expect(periodFor('2027-01-10', w.periods, semi(), { holidays: ['2027-01-15'] })!.payOn).toBe('2027-01-15')
+    expect(periodHolding('2027-01-10', semi(), { holidays: ['2027-01-15'] })!.payOn).toBe('2027-01-14')
+  })
+
+  it('every other week still starts its first stored period on Sunday Dec 27, 2026 and pays it Friday Jan 15, 2027', () => {
+    const biweekly: PayRhythm = { ...DEFAULT_PAY_RHYTHM, payFirstPeriodStart: '2026-12-27' }
+    const r = periodsToWrite(biweekly, {}, '2027-01-09', [], { today: '2026-12-20' })
+    expect(r.ok && r.periods.map((p) => [p.periodStart, p.periodEnd, p.payDate, p.frequency])).toEqual([
+      ['2026-12-27', '2027-01-09', '2027-01-15', 'BIWEEKLY'],
+    ])
+  })
+
   it('after a switch from every other week to once a month, the written two-week periods keep their pay days, a month overlapping them is refused, and the next whole month is written', () => {
     const old: StoredPeriod[] = [
       { periodStart: '2026-12-27', periodEnd: '2027-01-09', calcDate: '2027-01-13', payDate: '2027-01-15', frequency: 'BIWEEKLY' },

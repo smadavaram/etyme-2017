@@ -13,7 +13,8 @@ The Payroll panel in Settings offers four pay periods. Nothing else.
 | Twice a month | Two pay days, and how many days before each pay is worked out | Suggests the 15th and the 28th |
 | Once a month | One pay day, and how many days before it pay is worked out | Suggests the 28th |
 
-- A period runs Sunday to Saturday, in whole weeks.
+- Every week and every other week run Sunday to Saturday, in whole weeks.
+- Twice a month and once a month follow the calendar.
 - A pay day of 28 means the last day of the month.
 - Note: "Some US states require pay at least twice a month."
 - Monthly in arrears: pick **Once a month** with an early pay day, such as the 5th. November is then paid on Dec 5. A separate "days after the month ends" choice: Not live yet.
@@ -68,7 +69,15 @@ Settings and the Payroll page read this period through one reader, so they alway
 
 - A pay period can be written ahead, up to one year out.
 - Once written, its pay day stays. A holiday added later moves only periods not yet written.
+- All four choices are written ahead the same way: every week, every other week, twice a month and once a month.
+- Every other week counts from your first Sunday. With Sunday Dec 27, 2026 as the first Sunday, the first period is paid Friday Jan 15, 2027.
 - Writing periods ahead has a route but no button on a screen. Not live yet.
+
+## The pay file, pay stubs and the dry run on every choice
+
+- The pay file from **Accounting › Payroll** carries each period's own start, end and pay day, on all four choices.
+- Each release of pay writes one pay stub per person paid, in that period, on all four choices.
+- The dry run works a period out on any of the four choices and writes nothing.
 
 ## What stops you
 
@@ -84,7 +93,6 @@ Settings and the Payroll page read this period through one reader, so they alway
 | "Enter the first pay period's first day as a date, such as Dec 6, 2026." | Type a real date. It must be a Sunday. |
 | "Payroll is set up by a company, and you are not signed in at one." | Sign in at your company. |
 | "No pay period can be written until the Owner or an Admin sets the Sunday the first pay period starts on, in Settings." | Set the first Sunday. |
-| "Pay periods are written ahead only for a company that pays every week or every other week. This company pays by the month, so each line keeps its own pay days." | Nothing to fix. Monthly lines keep their own pay days. |
 | "Pay periods are written at most a year ahead, through [date], because holidays further out are not known and a written pay day never moves." | Pick an earlier day. |
 | "The pay period [dates] was written under a pay rhythm the company no longer uses. ..." | Payroll decides how to move to the new rhythm. |
 

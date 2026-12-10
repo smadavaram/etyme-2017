@@ -1289,7 +1289,7 @@ function VarianceTable({ rows }: { rows: VarianceRow[] }) {
         })}
       </ReplyTable>
       {notAccepted && (
-        <p className="text-[12px] text-etyme-muted">Hours billed on timesheets nobody has approved are not counted as over; they hold the invoice receipt until the timesheet is approved.</p>
+        <p className="text-[12px] text-etyme-muted">Hours on unapproved timesheets are not counted as over; they hold the invoice receipt until the timesheet is approved.</p>
       )}
     </>
   )

@@ -950,7 +950,7 @@ export function contractClearance(input: {
     // record, in somebody's name.
     requiredTypes: standing.filter((s) => s.required && !s.waived).map((s) => s.key),
   })
-  const cover = forActivation(rawCover, input.supplierName, input.supplierCertificates)
+  const cover = forActivation(rawCover, input.supplierName, input.supplierCertificates, input.on)
 
   // ── What moves the verdict, and what only gets said ──
   //
@@ -1053,10 +1053,14 @@ export const UNSUPPORTED_FORM_STOPS_A_START = false
  * firm records the contract at all. So a missing certificate is chased,
  * with a reason recorded on the way through, and an expired one is not.
  */
+/** A certificate a supplier produced, as the cover gate reads one (`supplierCoverGate`). */
+const PRODUCED = ['CLEAR', 'CONDITIONAL', 'EXPIRED']
+
 function forActivation(
   cover: CoverGate,
   supplierName: string,
-  certificates: ReadonlyArray<{ type: string; expiresAt?: Date | null }>,
+  certificates: ReadonlyArray<{ type: string; status?: string; expiresAt?: Date | null }>,
+  on: Date,
 ): CoverGate {
   if (cover.outcome !== 'BLOCK') return cover
   // Cover that has not begun is treated as lapsed cover, not as missing
@@ -1078,7 +1082,12 @@ function forActivation(
     const lapsedOn = lapsed
       .filter((b) => b.standing === 'EXPIRED')
       .map((b) => {
-        const ends = certificates.filter((c) => c.type === b.key && c.expiresAt).map((c) => c.expiresAt!.getTime())
+        // Only a certificate that ran out: a renewal received and not
+        // verified, or one whose cover ends next year, did not lapse (P4
+        // review, 2026-12-10: the sentence read "lapsed on Dec 6, 2027").
+        const ends = certificates
+          .filter((c) => c.type === b.key && c.expiresAt && c.expiresAt.getTime() < on.getTime() && (!c.status || PRODUCED.includes(c.status)))
+          .map((c) => c.expiresAt!.getTime())
         const label = b.label.charAt(0).toUpperCase() + b.label.slice(1)
         return ends.length ? `${label} lapsed on ${plainDate(new Date(Math.max(...ends)).toISOString())}.` : null
       })

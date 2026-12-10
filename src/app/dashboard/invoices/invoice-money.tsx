@@ -432,8 +432,7 @@ export function InvoiceMoney({
         <div className="border-t border-etyme-rule pt-6">
           <p className="eyebrow mb-2">Pay this invoice receipt</p>
           <p className="text-sm text-etyme-muted">
-            Not yet. Your supplier has raised it but not submitted it, so it has not been checked
-            against the hours you approved or the purchase order. It can be paid once it has.
+            Not yet. Your supplier raised it but has not submitted it, so it is unchecked. It can be paid once checked.
           </p>
         </div>
       )}
@@ -602,7 +601,7 @@ function BankCheck({
         <dt className="text-etyme-muted">Account</dt><dd className="text-etyme-ink tabular-nums">ending {facts.accountLast4 ?? '????'}</dd>
       </dl>
       <p className="mt-2 text-sm text-etyme-muted">
-        Check these against the supplier’s own proof, such as a voided check or a bank letter. Your name and today’s date go on the check.
+        Check against the supplier’s proof, such as a voided check or bank letter. Your name and today’s date are recorded.
       </p>
       <button
         type="button"

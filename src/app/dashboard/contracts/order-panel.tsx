@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Field, FormMessage, Input, Select, SubmitButton, Textarea } from '@/components/ui/form'
 import { IconAction } from '@/components/ui/icon-action'
-import { ORDER_FORM_FIELDS } from './order-form'
+import { ORDER_FORM_FIELDS, fieldsDrawn, saysOnForm } from './order-form'
 import { RHYTHM_CHOICES } from '@/lib/money/order-terms'
 import { amount } from '@/lib/money-display'
 
@@ -67,6 +67,8 @@ export function OrderPanel({ contractId, side }: { contractId: string; side: 'se
   if (!read) return null
   const err = (f: string) => (error?.field === f ? error.message : undefined)
   const picking = Boolean(values.workOrderId)
+  const drawn = (form: 'order' | 'charge') =>
+    fieldsDrawn({ side, form, hasChoices: (read.add?.choices.length ?? 0) > 0, picking, oneTime: values.billFrequency === 'ONE_TIME' })
 
   return (
     <div className="space-y-2">
@@ -112,6 +114,8 @@ export function OrderPanel({ contractId, side }: { contractId: string; side: 'se
                 </Field>
               </div>
           {error && !error.field && <FormMessage tone="error">{error.message}</FormMessage>}
+          {/* A refusal naming a field this form does not draw is shown here too, never silent. */}
+          {error && error.field && saysOnForm(error.field, drawn('charge')) && <FormMessage tone="error">{error.message}</FormMessage>}
           <SubmitButton pending={pending}>Add charge</SubmitButton>
         </form>
       )}
@@ -176,6 +180,8 @@ export function OrderPanel({ contractId, side }: { contractId: string; side: 'se
             </>
           )}
           {error && !error.field && <FormMessage tone="error">{error.message}</FormMessage>}
+          {/* A refusal naming a field this form does not draw is shown here too, never silent. */}
+          {error && error.field && saysOnForm(error.field, drawn('order')) && <FormMessage tone="error">{error.message}</FormMessage>}
           <SubmitButton pending={pending}>Save {read.add.short}</SubmitButton>
         </form>
       )}

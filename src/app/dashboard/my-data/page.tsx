@@ -180,23 +180,16 @@ export default function MyDataPage() {
               a worker, a business user or both is read off the work
               (`audiencesOf`), never off a seat type. */}
           <p className="text-sm text-etyme-muted mt-2">
-            Nothing happens for fourteen days, so you can change your mind, and you will get a
-            letter first saying exactly what goes and what stays.
+            Nothing happens for fourteen days, so you can change your mind. A letter first says what goes and what stays.
           </p>
           {youAre.includes('candidate') && (
             <p className="text-sm text-etyme-muted mt-2">
-              Some of it stays: whoever paid you keeps payroll and tax records, whoever took your
-              I-9 keeps it, and the client whose site you stood on keeps the days you were there.
-              Those are their obligations, not ours to waive.
+              Some records stay: payroll and tax with whoever paid you, your I-9 with whoever took it, your days with the client.
             </p>
           )}
           {youAre.includes('business') && (
             <p className="text-sm text-etyme-muted mt-2">
-              Your seat and what you decided from it stay under a marker: a job request you
-              raised, an approval you gave with its reason, a week of somebody&rsquo;s hours you
-              signed. Those are your company&rsquo;s record of its own decisions, and they keep
-              their dates and their reasons while they stop naming you. An approval with nobody
-              behind it is worse for everybody than one nobody is named on.
+              Your decisions stay with your company, with their dates and reasons, but stop naming you.
             </p>
           )}
           <p className="text-sm text-etyme-muted mt-2">
@@ -205,9 +198,7 @@ export default function MyDataPage() {
           </p>
           {told.length > 0 && (
             <p className="text-sm text-etyme-muted mt-2">
-              We write to {told.map((t) => t.name).join(', ')} the day it runs, because it is
-              their records that change. There is nothing for them to do and nothing for them to
-              decide.
+              We tell {told.map((t) => t.name).join(', ')} the day it runs, because their records change. They have nothing to do.
             </p>
           )}
           <div className="mt-3 flex gap-3">

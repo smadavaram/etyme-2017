@@ -140,8 +140,7 @@ export function CutTable() {
             )}
             <p className="text-[12.5px] text-etyme-muted">{data.says}</p>
             <p className="text-[12.5px] text-etyme-muted">
-              Billed is the weeks both sides signed, at your rate. Cost is the pay, overtime and, for your
-              own employees, the employer’s taxes on those weeks. It is not money paid out. {data.adminCostSays} {data.commissionSays}
+              Billed is signed weeks at your rate. Cost is pay, overtime and employer taxes on those weeks, not money paid out. {data.adminCostSays} {data.commissionSays}
             </p>
           </>
         )}

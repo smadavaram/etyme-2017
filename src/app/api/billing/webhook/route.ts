@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { PAID_EVENT_TYPES, PAYMENT_WEBHOOK_ENV, paidChargeOf, railPaymentOf, signatureOk } from '@/lib/money/pay-link'
+import { PAID_EVENT_TYPES, PAYMENT_WEBHOOK_ENV, chargeUnpaidOf, paidChargeOf, railPaymentOf, signatureOk } from '@/lib/money/pay-link'
 import { recordPaid } from '@/lib/money/billing-db'
 import { recordRailPayment } from '@/lib/money/rail-match-db'
 
@@ -25,6 +25,7 @@ export async function POST(request: NextRequest) {
     const m = await recordRailPayment(rail)
     return NextResponse.json({ data: m.ok ? { paymentId: m.paymentId, already: m.already } : { unmatched: true, says: m.says } })
   }
-  const r = await recordPaid(paid)
+  // A bank debit whose checkout completed has not paid yet: the charge waits for the provider to say it settled.
+  const r = await recordPaid(chargeUnpaidOf(event) ? { ...paid, settled: false } : paid)
   return NextResponse.json({ data: r.ok ? { chargeId: r.chargeId, already: r.already } : { unmatched: true } })
 }

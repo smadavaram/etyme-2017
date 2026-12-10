@@ -24,7 +24,7 @@ import { plainDate, daySpan } from '@/lib/plain-date'
 import { paidBook, paidKey, PAYROLL_RUN } from '@/lib/payroll-paid'
 import { workedOutKeys, isWorkedOut, payCovers, coversLeft } from '@/lib/money/payroll-worked-out'
 import { companyPayPeriods } from '@/lib/money/company-pay-periods'
-import { periodFor as storedPeriodFor } from '@/lib/money/stored-pay-periods'
+import { periodFor as storedPeriodFor, asWritten } from '@/lib/money/stored-pay-periods'
 import { storedPeriods, recordPayFile, writePayPeriods } from '@/lib/money/stored-pay-periods-db'
 import { reportError } from '@/lib/alerts'
 import { oneTimePayFileLines } from '@/lib/money/one-time-pay'
@@ -1188,7 +1188,9 @@ export async function GET(request: NextRequest) {
   const payPeriods = around
     ? {
         current: around[0].start,
-        periods: pickerPeriods(around, unpaidDays, co.rhythm, co.rule).map((p) => ({
+        // Each period as written where it is written, so the picker and the
+        // period shown name one pay day (docs/decisions/92; M7 review).
+        periods: pickerPeriods(around, unpaidDays, co.rhythm, co.rule).map((q) => ({ ...q, ...asWritten(q, written, co.rhythm.payPeriod) })).map((p) => ({
           ...said(p),
           // Said only where its pay day has passed: the current period's
           // hours are unpaid because its pay day has not come yet.

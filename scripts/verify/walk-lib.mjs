@@ -67,7 +67,15 @@ export async function startWalk(name) {
       r.ok(`${path} opens for the seat`, s > 0 && s < 400 && !p.url().includes('/login'), String(s))
       return s > 0 && s < 400
     },
-    async shot() { step++; await p.screenshot({ path: join(shots, `${String(step).padStart(2, '0')}.png`), fullPage: true }).catch(() => {}) },
+    // Each step is photographed at desktop width (1440) and at phone width (390), per the walk brief.
+    async shot() {
+      step++
+      const n = String(step).padStart(2, '0')
+      await p.screenshot({ path: join(shots, `${n}-1440.png`), fullPage: true }).catch(() => {})
+      await p.setViewportSize({ width: 390, height: 844 }).catch(() => {})
+      await p.screenshot({ path: join(shots, `${n}-390.png`), fullPage: true }).catch(() => {})
+      await p.setViewportSize({ width: 1440, height: 900 }).catch(() => {})
+    },
     /** Types into the field a person reads by its label. A missing field is a gap, never a shortcut. */
     async fill(label, value) {
       // The exact label first, so "Supplier" is never a search box whose label merely contains the word.

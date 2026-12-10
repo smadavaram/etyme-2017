@@ -8,6 +8,7 @@ import { columnRefuses, fromPrismaDecimal, toDecimal, wholeForColumn } from '@/l
 import { partiesOf } from '@/lib/money/invoice-parties'
 import { mayPayFirm } from '@/lib/setup-gates'
 import { bookEvent, billReceivedKey } from '@/lib/money/ledger-events'
+import { appliedCreditsMinor, owedAfterCredits } from '@/lib/money/whole-cents'
 import type { ItemKey } from '@/lib/setup-checklist'
 import { tellPaidOrReport, type PaidFacts } from '@/lib/money/paid-notice'
 import { closeChaseOnPayment } from '@/lib/money/money-owed-chase'
@@ -149,6 +150,7 @@ export async function recordInvoicePayment(
       paid: true,
       status: true,
       currency: true,
+      creditNotes: { select: { amount: true, appliedAt: true } },
       engagement: { select: { msa: { select: { vendorId: true, clientId: true } } } },
       workOrder: { select: { issuedById: true, issuedToId: true } },
       invoiceLines: {
@@ -226,7 +228,12 @@ export async function recordInvoicePayment(
 
   const totalCents = fromPrismaDecimal(invoice.total, currency).minor
   const paidCents = fromPrismaDecimal(invoice.paid, currency).minor
-  const owedCents = totalCents - paidCents
+  // An applied credit note is off the debt: the credited part is never
+  // paid (M7 review). The receivables book reads the same figure.
+  const creditedCents = appliedCreditsMinor(invoice.creditNotes ?? [], currency)
+  const { netMinor: netCents, owedMinor: owedCents } = owedAfterCredits({
+    totalMinor: totalCents, paidMinor: paidCents, creditedMinor: creditedCents,
+  })
   const money = (minor: number) => fromUnits(toDecimal({ minor, currency }), currency)
 
   if (owedCents <= 0) {
@@ -255,8 +262,28 @@ export async function recordInvoicePayment(
     }
   }
 
+  // Before the write, the bill row is locked, as the void and the credit
+  // note lock it, and asked again: a credit note applied a moment ago has
+  // changed what is owed, and this refuses rather than overpay (M7 review).
+  await tx.$queryRaw`SELECT id FROM "Invoice" WHERE id = ${invoiceId} FOR UPDATE`
+  const again = await tx.invoice.findUnique({
+    where: { id: invoiceId },
+    select: { paid: true, creditNotes: { select: { amount: true, appliedAt: true } } },
+  })
+  if (
+    !again ||
+    fromPrismaDecimal(again.paid, currency).minor !== paidCents ||
+    appliedCreditsMinor(again.creditNotes, currency) !== creditedCents
+  ) {
+    return {
+      ok: false,
+      code: 'INVALID_STATE',
+      says: `${Doc} ${invoice.number} was paid or changed while this was read. Nothing was written again.`,
+    }
+  }
+
   const newPaidCents = paidCents + amountCents
-  const status: 'PAID' | 'PARTIALLY_PAID' = newPaidCents >= totalCents ? 'PAID' : 'PARTIALLY_PAID'
+  const status: 'PAID' | 'PARTIALLY_PAID' = newPaidCents >= netCents ? 'PAID' : 'PARTIALLY_PAID'
   // Numbers for the log and the event, as they always were; text for the
   // Decimal columns, so no float reaches them (M1, whole cents).
   const amount = toDecimal({ minor: amountCents, currency })
@@ -350,7 +377,7 @@ export async function recordInvoicePayment(
       action: 'PAYMENT_RECORDED',
       summary:
         `Payment of ${money(amountCents)} recorded on ${doc} ${invoice.number}. ` +
-        (status === 'PAID' ? `${Doc} now fully paid.` : `${money(totalCents - newPaidCents)} outstanding.`),
+        (status === 'PAID' ? `${Doc} now fully paid.` : `${money(netCents - newPaidCents)} outstanding.`),
       reason:
         input.reason ??
         `Recorded by ${recordedBy.personName} at ${recordedBy.companyName}, ${payer ? 'paying' : 'receiving'}`,
@@ -412,7 +439,7 @@ export async function recordInvoicePayment(
       currency,
       totalCents,
       paidCents: newPaidCents,
-      outstandingCents: totalCents - newPaidCents,
+      outstandingCents: netCents - newPaidCents,
     },
     doc,
     amountCents,

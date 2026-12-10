@@ -261,7 +261,7 @@ function SupplierThreads({ requisitionId, title, suppliers, canOpen }: {
             />
           ) : (
             <p className="p-4 text-sm text-etyme-muted">
-              Pick a supplier to read what has been said, or to ask them something. They answer on the same thread; they cannot start one.
+              Pick a supplier to read the thread or ask them something. They answer on the same thread; they cannot start one.
             </p>
           )}
         </>

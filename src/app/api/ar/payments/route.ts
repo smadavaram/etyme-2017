@@ -7,7 +7,7 @@ import { prisma } from '@/lib/db'
 import { staffOnly } from '@/lib/seat'
 import { mayOpen, refusal, RECEIVABLE } from '@/lib/money/desks'
 import { fromPrismaDecimal, typedAmount, wholeForColumn } from '@/lib/money'
-import { rollUpFigures } from '@/lib/money/whole-cents'
+import { rollUpFigures, appliedCreditsMinor, owedAfterCredits } from '@/lib/money/whole-cents'
 import { unappliedCash, applyReceipt, type Receipt } from '@/lib/ar-ageing'
 
 /**
@@ -193,6 +193,16 @@ export async function POST(request: NextRequest) {
   }
 
   const created = await prisma.$transaction(async (tx) => {
+    // The bill row is locked and asked again (M7 review): two receipts keyed
+    // at the same moment, or a void a moment ago, and the second finds the
+    // first done instead of writing an overpayment.
+    if (invoiceId) {
+      await tx.$queryRaw`SELECT id FROM "Invoice" WHERE id = ${invoiceId} FOR UPDATE`
+      const now = await loadInvoice(invoiceId, companyId, tx)
+      if (!now) throw new ReceiptRefused('NOT_FOUND', 'That bill was voided or cancelled a moment ago, so it takes no receipt.')
+      const again = applyReceipt({ currency, amountMinor, appliedToInvoiceId: null }, now.forArithmetic)
+      if (!again.ok) throw new ReceiptRefused(again.refusal!, again.says)
+    }
     const payment = await tx.payment.create({
       data: {
         invoiceId,
@@ -220,7 +230,13 @@ export async function POST(request: NextRequest) {
       amountCents: amountMinor, currency, receivedAt: payment.receivedAt, billNumber,
     })
     return payment
+  }).catch((err: unknown) => {
+    if (err instanceof ReceiptRefused) return err
+    throw err
   })
+  if (created instanceof ReceiptRefused) {
+    return NextResponse.json({ error: { code: created.code, message: created.message, field: 'invoiceId' } }, { status: 422 })
+  }
 
   return NextResponse.json(
     {
@@ -317,13 +333,31 @@ export async function PATCH(request: NextRequest) {
     )
   }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.payment.update({
-      where: { id: paymentId },
+  const placed = await prisma.$transaction(async (tx) => {
+    // Locked and asked again, as recording one is (M7 review).
+    await tx.$queryRaw`SELECT id FROM "Invoice" WHERE id = ${invoiceId} FOR UPDATE`
+    const now = await loadInvoice(invoiceId, companyId, tx)
+    if (!now) throw new ReceiptRefused('NOT_FOUND', 'That bill was voided or cancelled a moment ago, so it takes no receipt.')
+    const again = applyReceipt(
+      { currency: payment.currency, amountMinor: fromPrismaDecimal(payment.amount, payment.currency).minor, appliedToInvoiceId: null },
+      now.forArithmetic
+    )
+    if (!again.ok) throw new ReceiptRefused(again.refusal!, again.says)
+    // Only a receipt still unplaced: the same receipt placed twice at once lands once.
+    const moved = await tx.payment.updateMany({
+      where: { id: paymentId, invoiceId: null },
       data: { invoiceId, appliedAt: new Date(), appliedById: realPersonId(caller) },
     })
+    if (moved.count !== 1) throw new ReceiptRefused('ALREADY_APPLIED', 'This receipt was placed a moment ago. Nothing was written again.')
     await rollUpInvoice(tx, invoiceId)
+    return null
+  }).catch((err: unknown) => {
+    if (err instanceof ReceiptRefused) return err
+    throw err
   })
+  if (placed instanceof ReceiptRefused) {
+    return NextResponse.json({ error: { code: placed.code, message: placed.message } }, { status: 422 })
+  }
 
   return NextResponse.json({
     data: {
@@ -337,8 +371,13 @@ export async function PATCH(request: NextRequest) {
 
 // ── Shared ────────────────────────────────────────────────────────────
 
-async function loadInvoice(invoiceId: string, companyId: string) {
-  const inv = await prisma.invoice.findFirst({
+/** A receipt refused inside its transaction, after the bill was locked and read again. */
+class ReceiptRefused extends Error {
+  constructor(readonly code: string, says: string) { super(says) }
+}
+
+async function loadInvoice(invoiceId: string, companyId: string, db: Pick<typeof prisma, 'invoice'> = prisma) {
+  const inv = await db.invoice.findFirst({
     where: {
       id: invoiceId,
       // Ours to apply cash to means ours to have billed — said by the
@@ -349,16 +388,21 @@ async function loadInvoice(invoiceId: string, companyId: string) {
       ...invoicesRaisedBy(companyId),
       status: { notIn: NOT_APPLICABLE },
     },
-    select: { id: true, number: true, currency: true, total: true, paid: true },
+    select: { id: true, number: true, currency: true, total: true, paid: true, creditNotes: { select: { amount: true, appliedAt: true } } },
   })
   if (!inv) return null
+  // What the bill owes after its applied credit notes: the credited part takes no cash (M7 review).
+  const net = owedAfterCredits({
+    totalMinor: fromPrismaDecimal(inv.total, inv.currency).minor, paidMinor: 0,
+    creditedMinor: appliedCreditsMinor(inv.creditNotes, inv.currency),
+  }).netMinor
 
   return {
     row: inv,
     forArithmetic: {
       number: inv.number,
       currency: inv.currency,
-      totalMinor: fromPrismaDecimal(inv.total, inv.currency).minor,
+      totalMinor: net,
       paidMinor: fromPrismaDecimal(inv.paid, inv.currency).minor,
     },
   }
@@ -378,7 +422,7 @@ async function rollUpInvoice(
 ) {
   const inv = await tx.invoice.findUnique({
     where: { id: invoiceId },
-    select: { currency: true, total: true, status: true },
+    select: { currency: true, total: true, status: true, creditNotes: { select: { amount: true, appliedAt: true } } },
   })
   if (!inv) return
 
@@ -389,7 +433,10 @@ async function rollUpInvoice(
 
   // Whole cents (M1): summed as integers, so 100.10 + 200.20 settles a
   // 300.30 bill instead of falling a float's hair short of it.
-  const { paidMinor: paid, settled } = rollUpFigures(inv.total, receipts.map((r: { amount: { toString(): string } }) => r.amount), inv.currency)
+  const figures = rollUpFigures(inv.total, receipts.map((r: { amount: { toString(): string } }) => r.amount), inv.currency)
+  const paid = figures.paidMinor
+  // Settled against what is owed after applied credit notes (M7 review).
+  const { settled } = owedAfterCredits({ totalMinor: figures.totalMinor, paidMinor: paid, creditedMinor: appliedCreditsMinor(inv.creditNotes, inv.currency) })
 
   await tx.invoice.update({
     where: { id: invoiceId },

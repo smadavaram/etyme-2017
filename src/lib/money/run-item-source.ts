@@ -1,4 +1,5 @@
 import { fromPrismaDecimal } from '@/lib/money'
+import { appliedCreditsMinor, owedAfterCredits } from '@/lib/money/whole-cents'
 import { mayPayKeyedReceipt } from '@/lib/money/keyed-receipt'
 import { mayPayInvoiceReceipt } from '@/lib/invoice-match'
 import { receiptParties } from '@/lib/money/payee-bank'
@@ -31,6 +32,7 @@ export const RUN_ITEM_SOURCE_SELECT = {
     select: {
       id: true, number: true, currency: true, total: true, paid: true, status: true,
       receivedAt: true, submittedAt: true, issuedAt: true, periodEnd: true, dueAt: true,
+      creditNotes: { select: { amount: true, appliedAt: true } },
       workOrder: { select: { number: true } },
     },
   },
@@ -84,7 +86,8 @@ export async function runItemSources(items: RunItemRow[]): Promise<RunItemSource
       out.push({
         runItemId: i.id, amountCents: i.amountCents, kind: 'ON_ETYME', billId: v.id, number: v.number,
         currency: v.currency,
-        totalCents: fromPrismaDecimal(v.total, v.currency).minor,
+        // What the bill owes after its applied credit notes (M7 review).
+        totalCents: owedAfterCredits({ totalMinor: fromPrismaDecimal(v.total, v.currency).minor, paidMinor: 0, creditedMinor: appliedCreditsMinor(v.creditNotes, v.currency) }).netMinor,
         paidCents: fromPrismaDecimal(v.paid, v.currency).minor,
         status: invoiceStatusAsReceipt(v.status),
         receivedAt: v.receivedAt ?? v.submittedAt ?? v.issuedAt ?? v.periodEnd,

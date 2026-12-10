@@ -33,3 +33,16 @@ export async function firstOwnBusinessOn(companyId: string, db: PrismaClient | P
   const days = [line?.createdAt, bill?.issuedAt].filter((d): d is Date => !!d)
   return days.length ? new Date(Math.min(...days.map((d) => d.getTime()))) : null
 }
+
+/**
+ * The clock the firm's flow fees were already recorded under, where one was
+ * (decision 209): a fee recorded before any activation date was written was
+ * counted from the first own-business day. Whoever writes the activation
+ * date afterwards writes this day. Writing today instead would start the 60
+ * free days again and leave those fees in a cycle no statement reads. Null
+ * where no flow fee is recorded yet.
+ */
+export async function feeClockInUse(companyId: string, db: PrismaClient | Prisma.TransactionClient): Promise<Date | null> {
+  const fee = await db.billingCharge.findFirst({ where: { tenantCompanyId: companyId, kind: 'FLOW_SELLER' }, select: { id: true } })
+  return fee ? firstOwnBusinessOn(companyId, db) : null
+}

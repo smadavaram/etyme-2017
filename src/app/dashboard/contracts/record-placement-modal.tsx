@@ -228,9 +228,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
           <div>
             <h2 className="text-lg font-semibold">Record a placement</h2>
             <p className="text-[12px] text-etyme-muted mt-0.5">
-              For work you are already running. The line goes on the order already open with
-              this client; where there is none yet, record the purchase order they gave you and
-              it attaches here.
+              For work already running. The line goes on the order open with this client, or on the purchase order you record.
             </p>
           </div>
           <button onClick={onClose} className="text-etyme-muted hover:text-etyme-ink p-1">

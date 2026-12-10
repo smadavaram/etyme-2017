@@ -289,8 +289,7 @@ export default function AlumniPage() {
                 sentence stays withheld rather than naming nobody. */}
             {clientName && (
               <p>
-                Institutional memory at {clientName} — every person who has held a contract here,
-                across all vendors. Asking somebody back is checked against the time limit and the break rules first.
+                Institutional memory at {clientName}: every contractor here, across all suppliers. Asking back checks the time limit first.
               </p>
             )}
           </>

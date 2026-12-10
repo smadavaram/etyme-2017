@@ -1510,7 +1510,7 @@ export default function ConsultantsPage() {
           )}
           <h1>{framing?.title ?? ''}</h1>
           {readerKind != null && (
-            <p>The people on your bench, kept to you or shown to your partners, with skills, availability and work authorization at a glance.</p>
+            <p>The people on your bench, kept to you or shown to your partners: skills, availability and work authorization.</p>
           )}
         </div>
         {mayAdd && (
@@ -1554,10 +1554,7 @@ export default function ConsultantsPage() {
       {!loading && onPayroll != null && onPayroll > 0 && (
         <div className="panel mb-6">
           <p className="text-body-sm text-etyme-ink">
-            {onPayroll} {onPayroll === 1 ? 'person is' : 'people are'} on your payroll and
-            {onPayroll === 1 ? ' is' : ' are'} not counted here. You need no bench listing to
-            staff your own — the employment is the consent — so they are on your payroll rather
-            than in this list.
+            {onPayroll} {onPayroll === 1 ? 'person is' : 'people are'} on your payroll, not here. Your own employees need no bench listing.
           </p>
           <Link href="/dashboard/bench" className="btn-secondary mt-3 inline-block">
             See who is on your payroll →

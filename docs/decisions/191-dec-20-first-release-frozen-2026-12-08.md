@@ -187,3 +187,111 @@ Open, for the lead to rule:
   bills with no lines, approved weeks with no client approval time and
   bills paid beyond their total; Timesheets does not yet read acceptance
   through the one reader Payables uses.
+
+## Review of M1 to M6, money integrity (strongest-model review, WBS M7, 2026-12-10)
+
+A reader who did not build M1 to M6 read them by five lenses: arithmetic,
+rules of record, security, ledger integrity, screens against routes. Each
+finding was attacked twice, once by tracing the code and once against the
+rulings. Five were confirmed and fixed, each with a test that failed
+first. One was confirmed and waits on the schema. Three split and go to
+Pax. Seven were refuted.
+
+Fixed:
+
+- **A bill could sit in two live payment runs.** Two presses of Assemble
+  at the same moment both read the bill as free. The database's key holds
+  only inside one run. The write now waits its turn for the payer and asks
+  again; the second press is refused, naming the bill.
+- **An applied credit note did not reduce what a payment could pay.** The
+  receivables book read the debt after credits. The one payment write, the
+  payment run and a receipt placed on a bill read the whole total. A bill
+  for 1,000 with 200 credited took a payment of 1,000, or stayed part paid
+  for good at 800. All of them now read what is owed after applied credits.
+- **The same receipt recorded twice at the same moment was written
+  twice.** Recording or placing a receipt checked the bill before its
+  transaction and never locked it, so two presses overpaid the bill and a
+  receipt could land on a bill voided a moment before. The bill row is
+  now locked and asked again, as the void and the credit note do.
+- **A written pay day moved on three screens when a holiday was added
+  later** (record 92). The period shown on Payroll read the written row.
+  The list of periods beside it, the payroll run's answer and the worker's
+  own page worked the day out again. All three now read the written row.
+- **A payment run read a bill sent through Etyme by multiplying by 100.**
+  A yen bill would enter a run at a hundred times what is owed. It is read
+  in the currency's own minor units now.
+
+Confirmed, not fixed (schema changes are held for Dec 20):
+
+- **The second approver on an over-bill (M4) does not hold for a bill a
+  supplier sent through Etyme.** `InvoiceMatchOverride` has no column for
+  the second person, and decision 205 now pays those bills through the
+  payment run. One person can still waive "over the order balance" or
+  "more hours than accepted" on such a bill. The column is queued through
+  `etyme-schema-change`.
+
+Split, for Pax:
+
+- May a credit note be issued for more than is still unpaid on a bill,
+  for example on a bill paid in full? The route's own sentence calls that
+  a refund, and the void refuses it. Two existing tests credit a paid bill.
+- A confirmation's paid date one day ahead of today is accepted, for time
+  zones. The rule says a paid date that has not happened is refused.
+- A twice-a-month period ends on its own pay day, so pay is worked out
+  before the period's last days are worked. Is that the intended shape?
+
+Also noted, not ruled: a payer's books carry no entry for a supplier's
+credit note (the credited part stays on 2100); the flow fee's basis is the
+bill's whole total, credits not taken off; a held credit note has no door
+that applies it later; the run proposal's "exclude with a reason" columns
+are not read by any route.
+
+## Review of C1, the order on a contract (strongest-model review, WBS C2, 2026-12-10)
+
+A reader who did not build C1 read the order door on the contract screen,
+the one order door it forwards to, and its form, by five lenses. Each
+finding was attacked twice, once by tracing the code and once against the
+rulings. Three were confirmed and fixed, each with a test that failed
+first. Three split. Three were refuted.
+
+Fixed:
+
+- **An order took net days below zero, and dropped a fraction without a
+  word.** Net -30 was saved, shown as "Net -30" and copied onto the line,
+  so a bill would be past due the day it was raised. Net 30.5 was saved as
+  the default net 30. The order door now reads net days by the rule an
+  agreement's are read by: a whole number from 0 to 180, refused under the
+  field otherwise. Blank is not said, and the agreement answers.
+- **A seat that sees no money read what a one-time charge bills.** The
+  order on a line answered any staff seat with each charge and its amount.
+  A Recruiter read a 5,000.00 charge. The charges are now read by a seat
+  that reads bills or adds the charge, the permission the orders list
+  asks for. The order's number and plan are read as before.
+- **A refusal naming a field the form does not draw was silent.** A
+  supplier whose customer is on Etyme pressed Save on a new sales order
+  and saw nothing: the order door names the customer field, which the
+  contract form does not have. Such a refusal is now shown above Save.
+
+Split, for the lead:
+
+- A date that is not a date, typed straight at the order door, ends in an
+  error with no sentence. No screen sends one.
+- The same one-time charge sent twice is written twice, and each bills.
+  Two equal charges on one day may also be meant.
+- A one-time charge may be larger than what is left on its order. The
+  bill is then refused at the ceiling until the buyer raises it, and a
+  supplier that recorded its customer's order has no door to raise it.
+
+For Pax:
+
+- A running line billed weekly, net 15, with no agreement, joins a new
+  sales order whose rhythm and net days were left as "As agreed". The
+  order takes the shipped monthly and net 30, and the line now bills on
+  those. The header wins by the terms rule, and the answer says the new
+  plan. Should an order that states nothing, with no agreement, take the
+  line's own terms instead?
+
+Refuted: an order amount typed with a third decimal place is rounded as
+every typed amount is (M1); a line joining an order keeps its own stored
+cycle dates by design; an order raised and then not joined is named in
+the refusal with the step that finishes it.

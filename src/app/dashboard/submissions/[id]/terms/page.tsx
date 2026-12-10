@@ -145,8 +145,7 @@ export default function TermsPage() {
       {data.may.agree && (
         <section className="rounded-lg border border-etyme-rule bg-etyme-raised p-5">
           <p className="text-[13px] text-etyme-ink">
-            Saying yes records that you agree to work as {t?.engagementWords.toLowerCase()} at {t?.payRateWords}.
-            Nothing starts until you do. If these are not the terms you agreed, do not say yes — reply to {data.firm.name} instead.
+            Yes records that you agree to work as {t?.engagementWords.toLowerCase()} at {t?.payRateWords}. Nothing starts until you do. Not your terms? Reply to {data.firm.name}.
           </p>
           {error && <div className="mt-2"><FormMessage tone="error">{error}</FormMessage></div>}
           <SubmitButton type="button" onClick={agree} pending={busy} pendingLabel="Saving…" className="mt-3">

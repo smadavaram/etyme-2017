@@ -312,8 +312,7 @@ function CanTheySeeForm({ people }: { people: Person[] }) {
     <section className="mb-10 pb-10 border-b border-etyme-rule">
       <h2 className="font-serif text-xl text-etyme-ink tracking-[-0.02em]">Can they see it?</h2>
       <p className="text-[13px] text-etyme-muted mt-1 max-w-prose">
-        Somebody says they cannot see something. Pick them, paste the link they were on, and
-        this says why — and which of the two things to change.
+        Pick the person and paste the link they were on. This says why they cannot see it, and what to change.
       </p>
 
       <div className="flex flex-wrap gap-2 mt-4">

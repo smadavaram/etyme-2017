@@ -130,7 +130,11 @@ export async function GET(request: NextRequest, { params }: Ctx) {
     const ref = side === 'sell' && line.workOrder.sellerNumber ? line.workOrder.sellerNumber : line.workOrder.number
     const oneTime = line.workOrder.billFrequency === ONE_TIME
     // A sales order's one-time charges, each with whether it is billed yet.
-    const charges = side === 'sell'
+    // What a charge bills is money: read by the seat that reads bills or
+    // adds the charge, the permission the orders list asks for, and never
+    // by a seat that sees no money (review of C1, 2026-12-10).
+    const readsCharges = hasPermission(desk.permissions, 'invoices.read') || hasPermission(desk.permissions, RAISES_AN_ORDER)
+    const charges = side === 'sell' && readsCharges
       ? await prisma.orderCharge.findMany({
           where: { orderId: line.workOrder.id },
           select: { id: true, description: true, amountCents: true, currency: true, chargeOn: true, billedAt: true },

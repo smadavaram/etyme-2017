@@ -87,6 +87,12 @@ A business day for Section 2 is Monday to Friday. US federal holidays do not cou
 | HR decides on the background check | Go ahead, or Do not go ahead | Go ahead opens the background-check step. Do not go ahead stops the start. |
 | Record verified experience | Years verified; years she claims (optional) | Verified years at or above the minimum open the start. Claimed years open nothing. |
 
+- Nobody records what their own start waits on. Somebody else who records the I-9 does it.
+- Section 1 on file opens the start. Inside the 3 business days, Section 2 is not asked. A Section 2 date alone is not the examined I-9: record the document shown under **Contracts › Paperwork**.
+- HR decides only on a result the provider has reported. A check that is ordered and still running is not a result.
+- On an unfavorable result, **Do not go ahead** is saved only after the pre-adverse action notice, the wait and the final notice are on record.
+- The newest verified years are the ones read, so a correction takes.
+
 The job request form sets **Background check** and **Minimum years of experience**. Empty years means the company minimum, 7 by default.
 
 Every night Etyme checks I-9 Section 2. The day before it is due, HR is reminded. The day after it is due, the person cannot work and a card goes on HR's Today.
@@ -114,6 +120,9 @@ A share link lets an outside reader, such as an immigration attorney, open named
 | "[Name] cannot start: [Name]'s degree is Claimed, not verified. Verify it, then activate." | Verify the degree yourself or record the provider's result. |
 | "[Name] cannot start: [N] of the [M] years of experience this job needs are verified …" | Verify the years. |
 | "[Name] cannot start: [Name]'s background check reads Result received, waiting on HR. …" | HR records its decision on the result. |
+| "Nobody records what their own start waits on. Somebody else who records the I-9 at your firm does it." | Ask another seat that records the I-9. |
+| "[Name]'s background check result is not on file. Record the provider's result first, then decide." | Record the provider's result, then decide. |
+| "[Provider] did not clear [Name]'s background check. Before HR decides not to go ahead, give [Name] the pre-adverse action notice with a copy of the report, wait, then give the final notice. Record each on the placement's papers, then decide." | Give the notices from the placement's papers, then decide. |
 | "[Name] cannot start without [papers]." | Get each paper on file and examined, then press Activate again. |
 | "[Paper] cannot be taken off a line. Nobody may agree to work without authorization, however urgent the start is. Get it on file, then activate." | Collect the work authorization. It cannot be skipped. |
 | "Nobody can start through [supplier] …" with the date the certificate lapsed | "Ask [supplier] for the renewed certificate. Once it is on file, the start goes ahead." |

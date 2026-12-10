@@ -335,9 +335,7 @@ export default function PrivacyPage() {
           )}
         </h2>
         <p className="text-sm text-etyme-muted mb-3 max-w-2xl">
-          A hold suspends the erasure of whoever it names everywhere, not only here. Only this
-          company can lift one it placed, and a hold with no review date is a retention schedule
-          set by forgetting.
+          A hold stops erasure of whoever it names, everywhere. Only this company lifts its own holds. Give each a review date.
         </p>
         {view.holds.show === 'refused' ? (
           <RefusedState says={view.holds.says} />
@@ -364,8 +362,7 @@ export default function PrivacyPage() {
           )}
         </h2>
         <p className="text-sm text-etyme-muted mb-3 max-w-2xl">
-          Where personal data went somewhere it should not have. A clock with no date on it means
-          nobody has decided whether a notice is owed, which is not the same as nothing being owed.
+          Personal data that went where it should not. No date on the clock means nobody has decided if a notice is owed.
         </p>
         <p className="text-sm text-etyme-attention mb-3 max-w-2xl">{NO_PERSON_IN_THE_TEXT}</p>
         {view.incidents.show === 'refused' ? (

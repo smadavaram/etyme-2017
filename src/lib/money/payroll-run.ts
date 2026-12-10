@@ -21,8 +21,8 @@ import { daySpan, plainDate } from '@/lib/plain-date'
 import { workedOutKeys, isWorkedOut, notWorkedOutSays, payCovers, type NotWorkedOut } from '@/lib/money/payroll-worked-out'
 import { overtimeNotPaidFor, type OvertimeNotPaid } from '@/lib/money/overtime-not-paid'
 import { repostPayFor } from '@/lib/order-postings'
-import { releaseStubs, writePayPeriods } from '@/lib/money/stored-pay-periods-db'
-import type { StubSource } from '@/lib/money/stored-pay-periods'
+import { releaseStubs, writePayPeriods, storedPeriods } from '@/lib/money/stored-pay-periods-db'
+import { periodFor as storedPeriodFor, type StubSource } from '@/lib/money/stored-pay-periods'
 import { windowBehind, daysPastWindow, weeksPastWindow, hoursIn, windowHeldSays } from '@/lib/money/outside-pay-window'
 
 /**
@@ -811,6 +811,11 @@ export async function runPayroll({ companyId, buyContractIds, period, action, ru
         // day the Payroll row and the pay file name; null for a calendar
         // month, which has no one pay day of the company's.
         payOn: askedIsOwn && askedKey && co ? periodHolding(askedKey, co.rhythm, co.rule)?.payOn ?? null : null,
+        // Read as written where the period is written: a holiday added after
+        // it was written moves no pay day (docs/decisions/92; M7 review).
+        ...(askedIsOwn && askedKey && co
+          ? { payOn: storedPeriodFor(askedKey, await storedPeriods(companyId), co.rhythm, co.rule)?.payOn ?? null }
+          : {}),
         message:
           `Payroll ${action} complete: ${result.length} contracts, ${grossSays} gross` +
           (refused.length > 0 ? `. ${refused.length} left out, each with a reason on the row.` : '') +

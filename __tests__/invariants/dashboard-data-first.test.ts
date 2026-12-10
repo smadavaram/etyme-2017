@@ -14,56 +14,11 @@ import { scan, longParagraphs, textActionButtons } from './dashboard-data-first.
  * screen, and no action column drawn as a text-only button.
  *
  * WAITING is the screens that broke the rule on the day the check was
- * written, by owner. They are not the architect's to rewrite (CLAUDE.md,
+ * written, by owner. Emptied by the D1 sweep (2026-12-10): no screen waits. They are not the architect's to rewrite (CLAUDE.md,
  * "Several agents at once"). The list may only shrink: a count that rises
  * fails, and a count that falls fails until it is lowered here.
  */
-const WAITING: Record<string, { owner: string; paragraphs: number; buttons: number }> = {
-  'app/dashboard/access/page.tsx': { owner: 'etyme-regulatory', paragraphs: 1, buttons: 0 },
-  'app/dashboard/alumni/page.tsx': { owner: 'etyme-supply', paragraphs: 1, buttons: 0 },
-  'app/dashboard/ap/page.tsx': { owner: 'etyme-money', paragraphs: 7, buttons: 0 },
-  'app/dashboard/ap/payment-run-file.tsx': { owner: 'etyme-money', paragraphs: 1, buttons: 0 },
-  'app/dashboard/ap/receipt-form.tsx': { owner: 'etyme-money', paragraphs: 1, buttons: 0 },
-  'app/dashboard/ap/receipts.tsx': { owner: 'etyme-money', paragraphs: 2, buttons: 0 },
-  'app/dashboard/ar/page.tsx': { owner: 'etyme-money', paragraphs: 5, buttons: 0 },
-  'app/dashboard/bench/our-bench.tsx': { owner: 'etyme-supply', paragraphs: 2, buttons: 0 },
-  'app/dashboard/companies/outreach/detection.tsx': { owner: 'etyme-conversation', paragraphs: 1, buttons: 0 },
-  'app/dashboard/companies/outreach/learning.tsx': { owner: 'etyme-conversation', paragraphs: 1, buttons: 0 },
-  'app/dashboard/companies/outreach/page.tsx': { owner: 'etyme-conversation', paragraphs: 1, buttons: 0 },
-  'app/dashboard/compliance/page.tsx': { owner: 'etyme-regulatory', paragraphs: 2, buttons: 4 },
-  'app/dashboard/consultants/page.tsx': { owner: 'etyme-supply', paragraphs: 2, buttons: 0 },
-  'app/dashboard/contracts/record-placement-modal.tsx': { owner: 'etyme-money', paragraphs: 1, buttons: 0 },
-  'app/dashboard/conversations/ask-etyme.tsx': { owner: 'etyme-conversation', paragraphs: 1, buttons: 0 },
-  'app/dashboard/decisions/agents/page.tsx': { owner: 'etyme-demand', paragraphs: 1, buttons: 2 },
-  'app/dashboard/governance/page.tsx': { owner: 'etyme-regulatory', paragraphs: 1, buttons: 0 },
-  'app/dashboard/identity/page.tsx': { owner: 'etyme-demand', paragraphs: 1, buttons: 0 },
-  'app/dashboard/invoices/invoice-money.tsx': { owner: 'etyme-money', paragraphs: 2, buttons: 0 },
-  'app/dashboard/leads/page.tsx': { owner: 'etyme-demand', paragraphs: 1, buttons: 0 },
-  'app/dashboard/my-data/page.tsx': { owner: 'etyme-regulatory', paragraphs: 4, buttons: 0 },
-  'app/dashboard/my-standing/page.tsx': { owner: 'etyme-supply', paragraphs: 1, buttons: 0 },
-  'app/dashboard/my-work/commissions/page.tsx': { owner: 'etyme-supply', paragraphs: 1, buttons: 0 },
-  'app/dashboard/my-work/paperwork/page.tsx': { owner: 'etyme-supply', paragraphs: 1, buttons: 0 },
-  'app/dashboard/packets/page.tsx': { owner: 'etyme-regulatory', paragraphs: 1, buttons: 0 },
-  'app/dashboard/payroll/page.tsx': { owner: 'etyme-money', paragraphs: 1, buttons: 0 },
-  'app/dashboard/people/page.tsx': { owner: 'etyme-demand', paragraphs: 1, buttons: 0 },
-  'app/dashboard/privacy/page.tsx': { owner: 'etyme-regulatory', paragraphs: 2, buttons: 0 },
-  'app/dashboard/profitability/cut-table.tsx': { owner: 'etyme-money', paragraphs: 1, buttons: 0 },
-  'app/dashboard/profitability/page.tsx': { owner: 'etyme-money', paragraphs: 1, buttons: 0 },
-  'app/dashboard/program/agreements/page.tsx': { owner: 'etyme-demand', paragraphs: 8, buttons: 0 },
-  'app/dashboard/program/budget/page.tsx': { owner: 'etyme-demand', paragraphs: 1, buttons: 0 },
-  'app/dashboard/program/page.tsx': { owner: 'etyme-demand', paragraphs: 1, buttons: 0 },
-  'app/dashboard/program/seats/page.tsx': { owner: 'etyme-demand', paragraphs: 1, buttons: 0 },
-  'app/dashboard/program/team/page.tsx': { owner: 'etyme-demand', paragraphs: 3, buttons: 2 },
-  'app/dashboard/purchase-orders/page.tsx': { owner: 'etyme-money', paragraphs: 1, buttons: 0 },
-  'app/dashboard/requirements/[id]/matches.tsx': { owner: 'etyme-demand', paragraphs: 1, buttons: 0 },
-  'app/dashboard/requirements/[id]/pile/page.tsx': { owner: 'etyme-demand', paragraphs: 1, buttons: 0 },
-  'app/dashboard/requisitions/[id]/page.tsx': { owner: 'etyme-demand', paragraphs: 1, buttons: 0 },
-  'app/dashboard/requisitions/chain.tsx': { owner: 'etyme-demand', paragraphs: 2, buttons: 0 },
-  'app/dashboard/requisitions/page.tsx': { owner: 'etyme-demand', paragraphs: 1, buttons: 0 },
-  'app/dashboard/scorecards/page.tsx': { owner: 'etyme-supply', paragraphs: 3, buttons: 0 },
-  'app/dashboard/submissions/[id]/terms/page.tsx': { owner: 'etyme-demand', paragraphs: 1, buttons: 0 },
-  'app/dashboard/submissions/confirmation-dialog.tsx': { owner: 'etyme-demand', paragraphs: 1, buttons: 0 },
-}
+const WAITING: Record<string, { owner: string; paragraphs: number; buttons: number }> = {}
 
 const SPRITE = readFileSync(join(process.cwd(), 'brand-kit/icons.svg'), 'utf8')
 const key = (file: string) => file.replace(/^src\//, '')

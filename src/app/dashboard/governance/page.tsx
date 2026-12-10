@@ -237,10 +237,9 @@ export default function GovernancePage() {
 
       {data?.policy && (
         <p className="text-xs text-etyme-faint mt-8 pt-6 border-t border-etyme-rule">
-          Measured against this client&apos;s own policy: {[8, 11, 18].includes(data.policy.tenureCapMonths) ? 'an' : 'a'}{' '}
-          {data.policy.tenureCapMonths}-month
-          time limit counted across every vendor, and a {data.policy.breakDays}-day break in
-          service. Tenure follows the person, not the assignment.
+          This client&apos;s policy: {[8, 11, 18].includes(data.policy.tenureCapMonths) ? 'an' : 'a'}{' '}
+          {data.policy.tenureCapMonths}-month time limit across every supplier, and a {data.policy.breakDays}-day break.
+          Tenure follows the person.
         </p>
       )}
     </div>
