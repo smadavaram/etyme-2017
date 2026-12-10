@@ -3,7 +3,7 @@
 import { readJson } from '@/lib/read-response'
 import { ratesSay } from '@/lib/money/pay-words'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, type MouseEvent } from 'react'
 import { PAY_RELEASED } from './pay-stubs'
 import { useSession } from '@/components/session-provider'
 import { usePageSection } from '@/components/page-section'
@@ -12,7 +12,7 @@ import { compact as formatRate, amount } from '@/lib/money-display'
 import { ListSurface, type Column } from '@/components/list-surface'
 import { FilterChips, LoadingState, PageHead, RefusedState, Stat } from '@/components/ui'
 import { plainDate } from '@/lib/plain-date'
-import { payFileHref } from '@/lib/money/payroll-rows'
+import { payFileHref, payFileSays } from '@/lib/money/payroll-rows'
 import { payItemsFrom } from '@/lib/money/payroll-page-read'
 import { hasPermission } from '@/lib/permissions'
 import { EXEMPTION_CHOICES, exemptBody, exemptSavedSays, type ExemptChoice } from '@/lib/money/exempt-form'
@@ -346,6 +346,30 @@ export default function PayrollPage() {
   const [runsHere, setRunsHere] = useState(true)
   const [nothingToPay, setNothingToPay] = useState<string | null>(null)
   const [payFileNote, setPayFileNote] = useState<string | null>(null)
+  // What the pay file just downloaded is, in the route's words (x-pay-file-changed).
+  const [payFileSaid, setPayFileSaid] = useState<string | null>(null)
+  const downloadPayFile = async (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault()
+    setPayFileSaid(null)
+    try {
+      const res = await fetch(e.currentTarget.href)
+      if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        setPayFileSaid(body?.error?.message ?? body?.says ?? 'The pay file could not be made. Reload the page and try again.')
+        return
+      }
+      const fileName = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? 'pay-file.csv'
+      const url = URL.createObjectURL(await res.blob())
+      const a = document.createElement('a')
+      a.href = url
+      a.download = fileName
+      a.click()
+      URL.revokeObjectURL(url)
+      setPayFileSaid(payFileSays({ fileName, changed: res.headers.get('x-pay-file-changed'), stubsKept: res.headers.get('x-pay-stubs-kept') }))
+    } catch {
+      setPayFileSaid('The pay file could not be made. Reload the page and try again.')
+    }
+  }
   // Why the pay file is not offered yet: the period is not worked out.
   const [payFileWaits, setPayFileWaits] = useState<string | null>(null)
   // Who has a week held off this pay, above the table, before the run.
@@ -841,7 +865,7 @@ export default function PayrollPage() {
             <span className="max-w-[36ch] text-[12px] text-etyme-attention">{payFileWaits}</span>
           )}
           {!nothingToPay && !payFileWaits && (
-            <a href={payFileHref(selectedPeriod)} className="btn-secondary" download>
+            <a href={payFileHref(selectedPeriod)} className="btn-secondary" download onClick={downloadPayFile}>
               Download pay file
             </a>
           )}
@@ -913,6 +937,7 @@ export default function PayrollPage() {
         </p>
       )}
       {runSaid && <p role="status" className="mb-2 text-[12.5px] text-etyme-verified">{runSaid}</p>}
+      {payFileSaid && <p role="status" className="mb-2 text-[12.5px] text-etyme-verified">{payFileSaid}</p>}
       <PayrollDrafts />
       <PayStubs />
 

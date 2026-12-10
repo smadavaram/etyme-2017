@@ -26,6 +26,36 @@ Etyme sends one statement a month, in US dollars and counts. It bills its own fe
 
 **When several agencies serve one client and one pays the client's fee:** the fee is split by each agency's share of payments settled. The agency that pays covers only its own share, and the client pays the rest.
 
+## What a client's monthly statement carries (B1, B2)
+
+Etyme writes each client's statement the day after its cycle ends, once.
+
+| Line | What it is |
+|---|---|
+| Team seats | Seats at the cycle's start times $19. Nothing inside the 60 free days. |
+| Client fee | 1% of payments settled, capped per contractor, at least $199 when a contractor who started was on site on a charged day |
+| Client fee, later payment | A payment settled after its month was billed: the difference, labeled "[service month YYYY-MM]" |
+| Tax not yet calculated | $0.00 |
+
+- Where an agency pays the client's fee, its share goes on the agency's own invoice, not the client's.
+- A month that now comes to less than was billed gets a credit note. The billed statement never changes.
+- An earlier month is worked out again at the rates in force in that month. A later raise never bills it again.
+- A contract nobody activated, or one called off, puts nobody on site. It brings no minimum.
+- A month whose fee an agency paid is not worked out again by the job. A person decides it.
+- A night the job did not run is caught up: every ended cycle after the last statement is written, oldest first.
+- A cycle a rule refuses (a contractor with no bill rate, a refund not split) stops that client's statements until a person fixes it.
+
+## Reminders and the pause
+
+| Day | What happens |
+|---|---|
+| Due date (30 days after the statement) | One reminder, with how to pay. Nothing is charged. |
+| 15 days past due | New flow for your firm is paused. Paying the invoice lifts it. |
+
+An invoice its credit notes cover in full owes nothing. It gets no reminder and pauses nothing.
+
+Where the pause stops work on screen: **Not live yet.** Today the nightly job lists the paused firms.
+
 ## Read your plan and statements
 
 1. Open **Settings › Company › Plan & billing**.

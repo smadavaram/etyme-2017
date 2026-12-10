@@ -26,6 +26,7 @@ const JOBS = [
   'visa-watch', 'agreement-terms', 'loose-ends', 'expire-invitations',
   'cold-openings', 'bench-stays', 'proactive-match', 'freshness-ping', 'deliver-webhooks',
   'watch', 'reap-demos', 'twin', 'email-intake', 'agents', 'outreach-detect', 'flow-statements',
+  'etyme-dunning',
 ] as const
 
 const outcome: Record<string, { status: number; body: unknown; threw?: string }> = {}

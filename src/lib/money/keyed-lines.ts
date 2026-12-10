@@ -163,6 +163,21 @@ export function awaitsSecond(w: StoredWaiver): boolean {
 }
 
 /**
+ * A stored exception on a bill sent through Etyme (`InvoiceMatchOverride`),
+ * read as a waiver. Since M4 that store keeps its second approver, so an
+ * over-bill there waits for a second person exactly as on a typed receipt.
+ */
+export function waiverFromInvoiceOverride(o: {
+  code: string; reason: string; byId: string; by: { name: string }; createdAt: Date
+  invoiceTotalCentsAtOverride: number; secondById: string | null; secondBy?: { name: string } | null
+}): StoredWaiver {
+  return {
+    code: o.code, reason: o.reason, byName: o.by.name, at: o.createdAt, totalCentsAtOverride: o.invoiceTotalCentsAtOverride,
+    second: { byId: o.byId, secondById: o.secondById, secondByName: o.secondBy?.name ?? null },
+  }
+}
+
+/**
  * The exceptions that still describe this receipt, and the ones that do
  * not.
  *

@@ -3,6 +3,7 @@ import { getCallerContext, type CallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { matchInvoice } from '@/lib/invoice-match'
 import { OVERRIDABLE, decimalToCents, type MatchCode } from '@/lib/three-way-match'
+import { OVER_BILL_CODES } from '@/lib/money/keyed-lines'
 import { invoiceScope } from '@/lib/resolve-client-company'
 import { booksFor, noteMoneyRead } from '@/lib/money/seated-books'
 import { directionFrom, partiesOf } from '@/lib/money/invoice-parties'
@@ -12,6 +13,7 @@ import type { CompanyKind } from '@/lib/company-defaults'
 /**
  * POST   /api/invoices/:id/match/override   { code, reason }
  * DELETE /api/invoices/:id/match/override?code=PRICE
+ * PATCH  /api/invoices/:id/match/override   { code }  — the second approver (M4)
  *
  * How an AP clerk resolves a variance by hand.
  *
@@ -165,8 +167,10 @@ export async function POST(
       reason,
       byId: caller.person.id,
       invoiceTotalCentsAtOverride: decimalToCents(invoice.total, invoice.currency),
-      // Recorded again, it is a new judgment, dated today.
+      // Recorded again, it is a new judgment, dated today, and needs its second again (M4).
       createdAt: new Date(),
+      secondById: null,
+      secondAt: null,
     },
   })
 
@@ -200,7 +204,10 @@ export async function POST(
       matched: after?.matched ?? false,
       cleanMatch: after?.cleanMatch ?? false,
       remainingFailures: after?.checks.filter(c => c.outcome === 'FAIL').map(c => c.reason) ?? [],
-      message: after?.matched
+      awaitingSecond: after?.awaitingSecond ?? null,
+      message: after?.awaitingSecond
+        ? `Exception recorded. ${after.awaitingSecond}`
+        : after?.matched
         ? `Exception recorded. The invoice can now be submitted, and carries the exception with it.`
         : `Exception recorded, but the invoice still does not match.`,
       // A waiver is for this total: once the invoice says another, it no
@@ -263,6 +270,55 @@ export async function DELETE(
       matched: after?.matched ?? false,
       message: 'Exception withdrawn',
     },
+  })
+}
+
+/**
+ * The second approver on an over-bill (M4), as on a typed receipt. An
+ * exception that lets a bill sent through Etyme be paid for more than stands
+ * behind it (`OVER_BILL_CODES`) counts only once a second person at a desk
+ * that pays agrees. Nobody seconds their own; a re-recorded exception needs
+ * its second again.
+ */
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { caller, error } = await getCallerContext(request)
+  if (error) return error
+  const { id } = await params
+  const body = await request.json().catch(() => ({}))
+  const code = String(body.code ?? '')
+  const desk = await deskFor(request, caller, id)
+  if (desk.error) return desk.error
+  const { invoice, reading } = desk
+  const existing = await prisma.invoiceMatchOverride.findUnique({ where: { invoiceId_code: { invoiceId: id, code } } })
+  const fail = (status: number, c: string, message: string) => NextResponse.json({ error: { code: c, message } }, { status })
+  if (!existing) return fail(404, 'NOT_FOUND', `There is no exception on invoice ${invoice.number} for that check.`)
+  if (!OVER_BILL_CODES.has(code)) return fail(409, 'NO_SECOND_NEEDED', `This exception does not bill more than stands behind invoice ${invoice.number}, so it needs no second approver.`)
+  if (existing.byId === caller.person.id) return fail(403, 'FORBIDDEN', 'You recorded this exception, so a second person must agree to it.')
+  const totalNow = decimalToCents(invoice.total, invoice.currency)
+  if (existing.invoiceTotalCentsAtOverride !== totalNow) return fail(409, 'INVALID_STATE', `The exception was for another total than invoice ${invoice.number} now carries. Record the exception again first.`)
+  if (existing.secondById) return fail(409, 'INVALID_STATE', `A second person already agreed to this exception on invoice ${invoice.number}.`)
+  const before = await matchInvoice(id)
+  if (!before?.checks.some((c) => c.code === code && c.outcome === 'FAIL')) return fail(409, 'NOT_FAILING', `${label(code as MatchCode)} is not failing on invoice ${invoice.number}, so there is nothing to agree to.`)
+  noteMoneyRead(reading, `Invoice ${invoice.number} exception seconded`)
+  // Guarded write: only the exception this person read. A re-recording in between changes it, and the second lands on nothing.
+  const written = await prisma.invoiceMatchOverride.updateMany({
+    where: { invoiceId: id, code, byId: existing.byId, reason: existing.reason, invoiceTotalCentsAtOverride: existing.invoiceTotalCentsAtOverride, secondById: null },
+    data: { secondById: caller.person.id, secondAt: new Date() },
+  })
+  if (written.count !== 1) return fail(409, 'CONFLICT', `The exception on invoice ${invoice.number} changed while you were reading it. Open it again and read the new reason before agreeing.`)
+  const after = await matchInvoice(id)
+  await prisma.automationLog.create({
+    data: {
+      companyId: caller.company?.id ?? invoice.engagement.sellContracts[0]?.companyId ?? '',
+      action: 'INVOICE_MATCH_OVERRIDE_SECONDED',
+      summary: `${caller.person.name} agreed to the ${label(code as MatchCode)} exception on invoice ${invoice.number}`,
+      reason: `Waived because: ${existing.reason}`,
+      payload: { invoiceId: id, code, recordedById: existing.byId },
+      reversible: true,
+    },
+  })
+  return NextResponse.json({
+    data: { invoiceId: id, code, secondBy: caller.person.name, matched: after?.matched ?? false, message: after?.matched ? 'Agreed. The invoice can now be paid, and carries the exception with it.' : 'Agreed, but the invoice still does not match.' },
   })
 }
 

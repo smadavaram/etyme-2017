@@ -59,6 +59,10 @@ interface Override {
   totalAtOverride: number
   /** Whether it still covers the bill at its total now. */
   stillCovers: boolean
+  /** M4: it bills more than stands behind the bill and waits for a second person. */
+  awaitsSecond?: boolean
+  /** The reader recorded it, so the reader is never the second person. */
+  recordedByYou?: boolean
 }
 interface Band {
   kind: 'REGULAR' | 'LEAVE' | 'OVERTIME'
@@ -133,8 +137,12 @@ function checkTitle(c: Check): string {
   return c.name ?? CHECK_NAME[c.code as MatchCode] ?? c.code
 }
 
-function CheckRow({ c, voided, mayWaive, onWaive, onWithdraw }: {
+function CheckRow({ c, voided, waiting, mayWaive, onWaive, onWithdraw, onAgree }: {
   c: Check
+  /** M4: an exception recorded on this check that counts only once a second person agrees. */
+  waiting?: Override | null
+  /** The second person's yes; null on success, else the route's sentence. */
+  onAgree: (code: string) => Promise<string | null>
   /**
    * An exception recorded on this check for another total. It no longer
    * covers the bill, so the row says so rather than reading as never
@@ -150,7 +158,7 @@ function CheckRow({ c, voided, mayWaive, onWaive, onWithdraw }: {
   const failed = c.outcome === 'FAIL'
   const waived = c.outcome === 'OVERRIDDEN'
   // Asked on the page, never in a browser prompt (the screen walk, 2026-11-02).
-  const [asking, setAsking] = useState<'WAIVE' | 'WITHDRAW' | null>(null)
+  const [asking, setAsking] = useState<'WAIVE' | 'WITHDRAW' | 'AGREE' | null>(null)
   return (
     <div className={`px-4 py-3 border-l-2 ${
       failed ? 'border-etyme-attention' : waived ? 'border-etyme-action' : 'border-transparent'
@@ -175,6 +183,11 @@ function CheckRow({ c, voided, mayWaive, onWaive, onWithdraw }: {
               The total has changed since, so this waiver no longer covers it.
             </p>
           )}
+          {failed && waiting && (
+            <p className="text-xs text-etyme-attention mt-1">
+              Waived by {waiting.by.name}: {waiting.reason} It counts once a second person, not {waiting.by.name}, agrees to it.
+            </p>
+          )}
           {failed && !c.overridable && (
             <p className="text-xs text-etyme-faint mt-1">
               This one cannot be waived — it has to be corrected.
@@ -182,7 +195,21 @@ function CheckRow({ c, voided, mayWaive, onWaive, onWithdraw }: {
           )}
         </div>
         <div className="shrink-0">
-          {failed && c.overridable && mayWaive && !asking && (
+          {failed && waiting && mayWaive && !asking && (
+            <span className="flex items-center gap-2">
+              {!waiting.recordedByYou && (
+                <button onClick={() => setAsking('AGREE')}
+                  className="px-3 py-1 border border-etyme-rule text-etyme-muted rounded text-xs hover:text-etyme-ink">
+                  Agree to this exception
+                </button>
+              )}
+              <button onClick={() => setAsking('WITHDRAW')}
+                className="px-3 py-1 text-xs text-etyme-muted hover:text-etyme-attention">
+                Withdraw
+              </button>
+            </span>
+          )}
+          {failed && c.overridable && mayWaive && !waiting && !asking && (
             <button onClick={() => setAsking('WAIVE')}
               className="px-3 py-1 border border-etyme-rule text-etyme-muted rounded text-xs hover:text-etyme-ink">
               Record an exception
@@ -206,6 +233,17 @@ function CheckRow({ c, voided, mayWaive, onWaive, onWithdraw }: {
             submit="Record the exception"
             onSend={(reason) => onWaive(c.code, reason)}
             onCancel={() => setAsking(null)}
+          />
+        </div>
+      )}
+      {asking === 'AGREE' && waiting && (
+        <div className="mt-2 max-w-[520px]">
+          <SaidYes
+            says={`Agree to ${waiting.by.name}’s exception? The invoice receipt can then be paid with it.`}
+            yes="Agree to this exception"
+            no="Not now"
+            onYes={() => onAgree(c.code)}
+            onNo={() => setAsking(null)}
           />
         </div>
       )}
@@ -288,6 +326,17 @@ export default function InvoiceDetail() {
       body: JSON.stringify({ code, reason }),
     })
     if (!res.ok) return refusalFrom(await res.json().catch(() => null), 'The exception was not recorded. Your reason is still here.')
+    await load()
+    return null
+  }
+
+  /** M4: the second person's yes on an over-bill exception somebody else recorded. */
+  async function agree(code: string): Promise<string | null> {
+    const res = await fetch(withBooks(`/api/invoices/${id}/match/override`, books), {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }),
+    })
+    if (!res.ok) return refusalFrom(await res.json().catch(() => null), 'Your yes was not recorded.')
     await load()
     return null
   }
@@ -618,6 +667,9 @@ export default function InvoiceDetail() {
               {m.voidedWaiver && (
                 <p className="text-sm text-etyme-attention mt-1">{m.voidedWaiver}</p>
               )}
+              {m.awaitingSecond && (
+                <p className="text-sm text-etyme-attention mt-1">{m.awaitingSecond}</p>
+              )}
               {/* Said beside the bill, never a reason it is held: its work
                   runs outside the window of the order it is on. */}
               {((m.notes ?? []) as string[]).map((n) => (
@@ -648,7 +700,8 @@ export default function InvoiceDetail() {
             {checks.map(c => (
               <CheckRow key={c.code} c={c}
                 voided={((m.overrides ?? []) as Override[]).find((o) => o.code === c.code && !o.stillCovers) ?? null}
-                mayWaive={waiveVerdict.mayWaive} onWaive={waive} onWithdraw={withdraw} />
+                waiting={((m.overrides ?? []) as Override[]).find((o) => o.code === c.code && o.awaitsSecond) ?? null}
+                mayWaive={waiveVerdict.mayWaive} onWaive={waive} onWithdraw={withdraw} onAgree={agree} />
             ))}
           </div>
         </div>

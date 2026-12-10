@@ -63,7 +63,7 @@ export function proratedSeats(i: { monthStart: Date; startSeats: number; changes
 
 // ── The consolidated monthly invoice ───────────────────────────────────
 
-export type LineKind = 'SEATS' | 'CLIENT_FEE' | 'FLOW_BUYER' | 'FLOW_SELLER' | 'CREDIT_PACKAGE' | 'SERVICE' | 'ROYALTY' | 'TAX'
+export type LineKind = 'SEATS' | 'CLIENT_FEE' | 'CLIENT_FEE_ABSORBED' | 'FLOW_BUYER' | 'FLOW_SELLER' | 'CREDIT_PACKAGE' | 'SERVICE' | 'ROYALTY' | 'TAX'
 export interface InvoiceLineDraft { kind: LineKind; description: string; quantity: number; unitCents: number; amountCents: number }
 
 /**

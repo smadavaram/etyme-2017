@@ -214,6 +214,19 @@ export function payFileHref(month: string): string {
   return `/api/payroll?${params}`
 }
 
+/**
+ * The sentence the screen shows after a pay file is downloaded, read from
+ * the route's own headers: a second file says addition or replacement in
+ * the route's words; stubs already issued are said as kept.
+ */
+export function payFileSays(h: { fileName: string; changed: string | null; stubsKept: string | null }): string {
+  const first = h.changed ? decodeURIComponent(h.changed) : `Pay file made: ${h.fileName}.`
+  const kept = Number(h.stubsKept ?? 0)
+  return kept > 0
+    ? `${first} ${kept} ${kept === 1 ? 'pay stub' : 'pay stubs'} already issued ${kept === 1 ? 'is' : 'are'} kept as issued.`
+    : first
+}
+
 export interface Named {
   id: string
   name: string

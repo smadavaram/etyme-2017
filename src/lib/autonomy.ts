@@ -572,7 +572,7 @@ const RULE_ATTRIBUTED = [
   'EXPENSE_SUBMITTED', 'HOLIDAYS_ADDED', 'HOLIDAY_REMOVED',
   'IMPORT_COMMITTED', 'INTERVIEW_ACCEPTED', 'INTERVIEW_DECLINED',
   'INVITATION_ACCEPTED', 'INVITATION_COPIED', 'INVITATION_DECLINED', 'INVITATION_SENT_AGAIN', 'INVITATION_WITHDRAWN',
-  'INVOICE_GENERATED', 'INVOICE_HELD', 'INVOICE_HOLD_LIFTED', 'INVOICE_MATCH_OVERRIDDEN', 'INVOICE_MATCH_OVERRIDE_WITHDRAWN',
+  'INVOICE_GENERATED', 'INVOICE_HELD', 'INVOICE_HOLD_LIFTED', 'INVOICE_MATCH_OVERRIDDEN', 'INVOICE_MATCH_OVERRIDE_SECONDED', 'INVOICE_MATCH_OVERRIDE_WITHDRAWN',
   'INVOICE_SUBMITTED', 'LEADS_READ', 'LEAD_KEPT_APART_BY_PERSON',
   'LEAD_MERGED_BY_PERSON', 'LEGAL_HOLD_LIFTED', 'LEGAL_HOLD_PLACED',
   'OPENING_WRITTEN_UP', 'ORDER_LOCKED', 'ORDER_SETTLED',
@@ -1485,6 +1485,13 @@ export const JOBS: Record<string, Job> = {
     rung: 'L3',
     basis: 'RULE',
     says: 'Once a month it issues each firm its statement for a billing cycle that has ended, once per cycle. It charges nobody, and an issued statement never changes.',
+    writes: [],
+  },
+  'etyme-dunning': {
+    job: 'etyme-dunning',
+    rung: 'L3',
+    basis: 'RULE',
+    says: 'Sends one reminder on each of Etyme’s own invoices that fell due and is still owed, once, and lists the firms fifteen days past due. It charges nobody and changes no invoice.',
     writes: [],
   },
   'end-contracts': {

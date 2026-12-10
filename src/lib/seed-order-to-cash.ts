@@ -963,6 +963,10 @@ export async function seedOrderToCash(
             where: { companyId: payerId, type: 'EMPLOYEE' },
             select: { personId: true }, orderBy: { grantedAt: 'asc' },
           }))
+        // M4: an over-bill exception counts only once a second person agrees; the seed records one where the payer has one.
+        const seconder = ap
+          ? await db.context.findFirst({ where: { companyId: payerId, type: 'EMPLOYEE', personId: { not: ap.personId } }, select: { personId: true }, orderBy: { grantedAt: 'asc' } })
+          : null
         if (ap) {
           await db.invoiceMatchOverride.create({
             data: {
@@ -973,6 +977,8 @@ export async function seedOrderToCash(
               byId: ap.personId,
               invoiceTotalCentsAtOverride: Math.round(Number(toCredit.total) * 100),
               createdAt: day(-2),
+              secondById: seconder?.personId ?? null,
+              secondAt: seconder ? day(-1) : null,
             },
           })
         }

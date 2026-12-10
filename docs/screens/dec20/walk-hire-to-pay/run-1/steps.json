@@ -1,21 +1,6 @@
 {
   "run": "1",
-  "figures": {
-    "soRate": 11000,
-    "payRate": 7000,
-    "lineRate": 11000,
-    "hours": 32,
-    "amount": 352000,
-    "total": "4400",
-    "period": "2026-12-01..2026-12-05",
-    "due": "2027-01-04",
-    "journalEntries": 7,
-    "delivery": 280000,
-    "goodsReceipt": 440000,
-    "ar": 440000,
-    "grirCleared": 440000,
-    "grirOpen": 0
-  },
+  "figures": null,
   "steps": [
     {
       "name": "01-job-request",
@@ -69,7 +54,7 @@
       "name": "09-bill-drawn",
       "seat": "Accounts receivable (supplier)",
       "result": "done on screen",
-      "detail": "cmxhau88o009a74ep8o6t1jlh"
+      "detail": "cmxhqf0b100agl5glnjeqf1vh"
     },
     {
       "name": "10-bill-sent",
@@ -80,44 +65,44 @@
     {
       "name": "11-invoice-receipt",
       "seat": "AP clerk (client)",
-      "result": "done on screen",
-      "detail": "IN_43NR8Z_001 arrived: IN_43NR8Z_001 Tecwyn Inc. $4,400.00 Jan 4 Submitted"
+      "result": "DEFECT",
+      "detail": "the sent bill IN_1XIKB1_001 is not on the client's Payables"
     },
     {
       "name": "12-three-way-check",
       "seat": "AP clerk (client)",
-      "result": "done on screen",
-      "detail": "match · 40 h signed, 40 h billed Ask Tecwyn Inc."
+      "result": "not reached",
+      "detail": "stopped at 11-invoice-receipt"
     },
     {
       "name": "13-payment-run-draft",
       "seat": "AP clerk (client)",
-      "result": "done on screen",
-      "detail": "draft run cmxhaup0g00at74epc9a2tcc9"
+      "result": "not reached",
+      "detail": "stopped at 11-invoice-receipt"
     },
     {
       "name": "14-payment-run-approved",
       "seat": "Second person (client)",
-      "result": "done on screen",
-      "detail": "CLIENT_OWNER, after a fresh second check"
+      "result": "not reached",
+      "detail": "stopped at 11-invoice-receipt"
     },
     {
       "name": "15-payment-recorded",
       "seat": "AP clerk (client)",
-      "result": "done on screen",
-      "detail": "USD $4,400 · 1 invoice receipt paid assembled by Walk AP Clerk approved by Walk Owner paid on Dec 10, 2026 Confirmed paid by Walk AP Clerk on 2026-12-10, p"
+      "result": "not reached",
+      "detail": "stopped at 11-invoice-receipt"
     },
     {
       "name": "16-etyme-fee",
       "seat": "Owner (supplier)",
-      "result": "done on screen",
-      "detail": "00 Flow fees by split · 1 Flow charge, seller side 2% 1 $88; expected $88.00 (2% of $4400.00)"
+      "result": "not reached",
+      "detail": "stopped at 11-invoice-receipt"
     },
     {
       "name": "17-monthly-statement",
       "seat": "Owner (supplier)",
-      "result": "done on screen",
-      "detail": "Flow fee Flow fee, 2% of $4,400.00 settled on IN_43NR8Z_001 $88.00 Tax not yet calculated Tax not yet calculated $0.00 Net $88.00"
+      "result": "not reached",
+      "detail": "stopped at 11-invoice-receipt"
     }
   ]
 }

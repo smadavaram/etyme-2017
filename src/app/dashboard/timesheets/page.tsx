@@ -454,7 +454,7 @@ function CreateTimesheetModal({
                       type="number"
                       min="0"
                       max="24"
-                      step="0.5"
+                      step="any"
                       aria-label={`Hours on ${head.day} ${head.date}`}
                       value={hours[date] ?? ''}
                       onChange={(e) => setDayHours(date, e.target.value)}
@@ -492,7 +492,7 @@ function CreateTimesheetModal({
                           type="number"
                           min="0"
                           max={hours[date] ?? 0}
-                          step="0.5"
+                          step="any"
                           value={leave[date] ?? ''}
                           onChange={(e) => {
                             const n = e.target.value === '' ? 0 : Number(e.target.value)

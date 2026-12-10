@@ -334,6 +334,7 @@ model Person {
   updatesYesAt                 DateTime?
   updatesRevokedAt             DateTime?
   vendorBillOverridesSeconded  VendorBillMatchOverride[] @relation("vendorBillOverrideSecond")
+  invoiceOverridesSeconded     InvoiceMatchOverride[]    @relation("invoiceOverrideSecond")
   payStubs                     PayStub[]                 @relation("payStubPerson")
 
   @@index([name])
@@ -6939,8 +6940,14 @@ model InvoiceMatchOverride {
   invoiceTotalCentsAtOverride Int
   createdAt                   DateTime @default(now())
 
+  /// M4: the second person who agreed to an over-bill exception (QUANTITY, PO_BALANCE), as on a typed receipt. Null: it waits.
+  secondById String?
+  secondBy   Person?   @relation("invoiceOverrideSecond", fields: [secondById], references: [id])
+  secondAt   DateTime?
+
   @@unique([invoiceId, code]) // one live exception per check
   @@index([byId])
+  @@index([secondById])
 }
 
 // Where a vendor is paid. Referenced on invoices so AP can remit.

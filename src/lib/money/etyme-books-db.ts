@@ -12,9 +12,10 @@ import { prisma as defaultDb } from '@/lib/db'
 import { emit } from '@/lib/events'
 import { hasPaymentKey } from './pay-link'
 import {
-  closeReport, creditNoteOk, dunningDue, mayPost, monthKey, reconcile, CURRENCY,
-  type InvoiceLineDraft, type LedgerKind,
+  closeReport, creditNoteOk, dunningDue, flowPaused, mayPost, monthKey, reconcile, CURRENCY,
+  type InvoiceLineDraft, type LedgerKind, FLOW_TERMS,
 } from './billing-module'
+const FLOW_TERMS_PAUSE = FLOW_TERMS.pauseAfterDays
 import { paymentStep } from './tenant-fee'
 
 type Db = PrismaClient
@@ -120,7 +121,9 @@ export async function issueCreditNote(i: { invoiceId: string; amountCents: numbe
     if (!posted.ok) throw new Error(posted.says)
     return n
   })
-  void emit({ type: 'billing.credit_note_issued', companyId: inv.tenantCompanyId, subjectType: 'EtymeCreditNote', subjectId: note.id, actorPersonId: i.byPersonId, payload: { number: note.number, invoice: inv.number, amountCents: i.amountCents } })
+  // A note the cycle writes names no person ('system:…'): told as automation, or the event names nobody on the record and is lost.
+  const byAPerson = !i.byPersonId.startsWith('system:')
+  void emit({ type: 'billing.credit_note_issued', companyId: inv.tenantCompanyId, subjectType: 'EtymeCreditNote', subjectId: note.id, actorPersonId: byAPerson ? i.byPersonId : null, actorKind: byAPerson ? 'PERSON' : 'AUTOMATION', payload: { number: note.number, invoice: inv.number, amountCents: i.amountCents } })
   return { ok: true as const, creditNote: note, already: false }
 }
 
@@ -155,9 +158,22 @@ export async function markEtymeInvoicePaid(i: { invoiceId: string; reference: st
   return { ok: true as const, already: false }
 }
 
+/**
+ * The invoices a firm still owes on: unpaid, and not covered in full by
+ * their credit notes. A credit note never edits its invoice, so one credited
+ * in full still reads ISSUED; it owes nothing, and is neither reminded nor a
+ * reason to pause new flow.
+ */
+async function stillOwed<T extends { id: string; totalCents: number }>(invoices: T[], db: Db): Promise<T[]> {
+  if (invoices.length === 0) return invoices
+  const notes = await db.etymeCreditNote.groupBy({ by: ['invoiceId'], where: { invoiceId: { in: invoices.map((i) => i.id) } }, _sum: { amountCents: true } })
+  const credited = new Map(notes.map((n) => [n.invoiceId, n._sum.amountCents ?? 0]))
+  return invoices.filter((i) => i.totalCents - (credited.get(i.id) ?? 0) > 0)
+}
+
 /** Sends the reminder owed at the due date, once, saying how to pay. Nothing is charged. */
 export async function runDunning(now: Date = new Date(), db: Db = defaultDb, env: Record<string, string | undefined> = process.env) {
-  const heads = await db.etymeInvoice.findMany({ where: { status: { in: UNPAID_INVOICE_STATUSES }, dueAt: { lte: now } } })
+  const heads = await stillOwed(await db.etymeInvoice.findMany({ where: { status: { in: UNPAID_INVOICE_STATUSES }, dueAt: { lte: now } } }), db)
   const sentRows = heads.length ? await db.dunningReminder.findMany({ where: { invoiceId: { in: heads.map((h) => h.id) } } }) : []
   const open = heads.map((h) => ({ ...h, reminders: sentRows.filter((r) => r.invoiceId === h.id) }))
   const sent: { invoiceId: string; step: number }[] = []
@@ -173,6 +189,22 @@ export async function runDunning(now: Date = new Date(), db: Db = defaultDb, env
     }
   }
   return { sent }
+}
+
+/**
+ * Decision 175/177: a firm with an Etyme invoice unpaid 15 days past due has
+ * its new flow paused, with the sentence. One reader for the job and any
+ * door that asks.
+ */
+export async function etymeFlowPausedFor(companyId: string, now: Date = new Date(), db: Db = defaultDb): Promise<{ paused: false } | { paused: true; says: string }> {
+  const open = await stillOwed(await db.etymeInvoice.findMany({ where: { tenantCompanyId: companyId, status: { in: UNPAID_INVOICE_STATUSES } }, orderBy: { dueAt: 'asc' } }), db)
+  const late = open.find((inv) => flowPaused({ dueAt: inv.dueAt, now, paid: false }))
+  return late ? { paused: true, says: `New flow is paused: Etyme invoice ${late.number} is ${FLOW_TERMS_PAUSE} days or more past due. Paying it lifts the pause.` } : { paused: false }
+}
+
+export async function etymeFlowPausedFirms(now: Date = new Date(), db: Db = defaultDb): Promise<string[]> {
+  const open = await stillOwed(await db.etymeInvoice.findMany({ where: { status: { in: UNPAID_INVOICE_STATUSES }, dueAt: { lte: now } }, select: { id: true, totalCents: true, tenantCompanyId: true, dueAt: true } }), db)
+  return [...new Set(open.filter((i) => flowPaused({ dueAt: i.dueAt, now, paid: false })).map((i) => i.tenantCompanyId))]
 }
 
 /** Closes a month: locks it and stores the close report computed from the ledger alone, with the AI reconciliation flags. */

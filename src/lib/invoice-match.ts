@@ -2,7 +2,7 @@ import { flagCutFallbacks, type CutFallbackCase } from '@/lib/money/cut-fallback
 import { prisma } from '@/lib/db'
 import type { Prisma } from '@prisma/client'
 import { threeWayMatch, decimalToCents, type MatchInput, type MatchResult } from '@/lib/three-way-match'
-import { liveWaivers } from '@/lib/money/keyed-lines'
+import { liveWaivers, waiverFromInvoiceOverride } from '@/lib/money/keyed-lines'
 import { rateInForce } from '@/lib/contract-rate'
 import { bandsOf, billableInPeriod, periodFor, type AcceptedCut, type Band, type Period } from '@/lib/periods'
 import { lineFor, type Decision } from '@/lib/overtime'
@@ -226,6 +226,8 @@ export type MatchWithLines = MatchResult & {
   lines: LineFact[]
   /** Where an exception was recorded for another total and so no longer stands — the sentence. */
   voidedWaiver?: string | null
+  /** M4: an over-bill exception waiting for its second approver — the sentence. */
+  awaitingSecond?: string | null
 }
 
 /**
@@ -299,7 +301,7 @@ const MATCH_INCLUDE = {
         },
       },
       workOrder: true,
-      matchOverrides: { include: { by: { select: { name: true } } } },
+      matchOverrides: { include: { by: { select: { name: true } }, secondBy: { select: { name: true } } } },
       engagement: {
         select: { sellContracts: { select: { workOrderId: true }, take: 1 } },
       },
@@ -586,16 +588,7 @@ function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = 
   // same invoice at $12,000. Now it is void once the total changes, said
   // in a sentence, and somebody records it again if it still stands.
   const waivers = liveWaivers(
-    invoice.matchOverrides.map(o => ({
-      code: o.code,
-      reason: o.reason,
-      byName: o.by.name,
-      at: o.createdAt,
-      totalCentsAtOverride: o.invoiceTotalCentsAtOverride,
-      // InvoiceMatchOverride keeps no second approver yet (needs a schema
-      // change): explicitly opted out, so M4 does NOT hold for platform invoices.
-      second: 'NOT_KEPT' as const,
-    })),
+    invoice.matchOverrides.map(waiverFromInvoiceOverride),
     decimalToCents(invoice.total, invoice.currency),
     invoice.currency,
     'invoice'
@@ -764,7 +757,7 @@ function matchFrom(invoice: LoadedInvoice, facts: SharedFacts, opts: MatchFor = 
       working: l.description?.includes(' · ') ? l.description.split(' · ').slice(1).join(' · ') : null,
     }
   })
-  return { ...result, lines, voidedWaiver: waivers.voided }
+  return { ...result, lines, voidedWaiver: waivers.voided, awaitingSecond: waivers.awaitingSecond }
 }
 
 // ── The payer's gate: may this invoice receipt be paid now? ───────────
@@ -823,7 +816,7 @@ export function receiptStateRefusal(inv: { number: string; status: string }): Pa
 /** The refusal the three-way check decides, or null. No database. */
 export function matchRefusal(
   number: string,
-  match: { matched: boolean; summary: string; voidedWaiver?: string | null } | null,
+  match: { matched: boolean; summary: string; voidedWaiver?: string | null; awaitingSecond?: string | null } | null,
 ): PayGate | null {
   if (!match) {
     return {
@@ -837,6 +830,7 @@ export function matchRefusal(
     says:
       `Invoice ${number} does not pass the check now: ${match.summary.replace(/[.\s]+$/, '')}. ` +
       (match.voidedWaiver ? `${match.voidedWaiver} ` : '') +
+      (match.awaitingSecond ? `${match.awaitingSecond} Recording it again would start over; a second person at a role that pays agrees to it on the invoice's page. ` : '') +
       `Fix it or record an exception with a reason on its page, then pay it.`,
   }
 }
@@ -854,7 +848,7 @@ export function matchRefusal(
  */
 export function payGate(
   inv: { number: string; status: string },
-  match: { matched: boolean; summary: string; voidedWaiver?: string | null } | null,
+  match: { matched: boolean; summary: string; voidedWaiver?: string | null; awaitingSecond?: string | null } | null,
 ): PayGate {
   return receiptStateRefusal(inv) ?? matchRefusal(inv.number, match) ?? { ok: true }
 }

@@ -61,7 +61,7 @@ Rules:
 - Until a second person agrees, the receipt does not pass.
 - Recording the waiver again clears any earlier second approval.
 - A button for the second person on the receipt screen: **Not live yet**.
-- For invoices a supplier sent through Etyme: **Not live yet**.
+- The same rule holds for a bill a supplier sent through Etyme. On the bill's page, the second person presses **Agree to this exception** on the check. The person who recorded it sees no such button.
 
 ### Checks nobody can waive
 
@@ -116,7 +116,7 @@ If the bank is not checked, compare the shown details with the supplier's proof.
 | "Invoice [number] is on hold. Lift the hold on its page first, then pay it." | Lift the hold. |
 | "Invoice [number] does not pass the check now: [what fails]. Fix it or record an exception with a reason on its page, then pay it." | Fix the record, or waive with a reason. |
 | "[Firm] has not accepted [person]'s week of [date]. Accept it first, then pay this invoice." | Approve the timesheet. |
-| "It counts once a second person, not [name], agrees to it." | A second person agrees. The screen button for this is **Not live yet**. |
+| "It counts once a second person, not [name], agrees to it." | A second person agrees. On a bill sent through Etyme: **Agree to this exception** on the bill's page. On a typed-in receipt the button is **Not live yet**. |
 | "[Supplier] changed its bank details, so payment to [supplier] is held." | Confirm by call back. Wait 72 hours. |
 | "Say why. This travels with the invoice receipt, and the next person to read it will be an auditor." | Give a reason of five or more letters. |
 | "Say why it is on hold. The supplier and the next AP clerk to open it will read it." | Give a hold reason. |

@@ -179,3 +179,16 @@ export async function issueFlowStatement(
   }
   return issued
 }
+
+/** The supplier's ended cycles that hold fees not yet on a statement, oldest first: a missed night is caught up. */
+export async function flowCyclesDue(companyId: string, now: Date, db: Db = defaultDb as Db): Promise<number[]> {
+  const supplier = await db.company.findUnique({ where: { id: companyId }, select: { id: true, activatedAt: true } })
+  if (!supplier) return []
+  const activatedAt = await clockOf(supplier, db)
+  if (!activatedAt) return []
+  const open = await db.billingCharge.findMany({
+    where: { tenantCompanyId: companyId, kind: 'FLOW_SELLER', periodEnd: { lt: now }, status: { in: ['NOT_LIVE', 'AWAITING_APPROVAL'] } },
+    select: { periodStart: true }, distinct: ['periodStart'],
+  })
+  return [...new Set(open.filter((o) => o.periodStart).map((o) => cycleIndexOn(activatedAt, o.periodStart!)))].sort((a, b) => a - b)
+}

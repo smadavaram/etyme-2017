@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { as, req, json, prisma, freshWorld } from './harness'
-import { POST as waive, DELETE as withdraw } from '@/app/api/invoices/[id]/match/override/route'
+import { POST as waive, DELETE as withdraw, PATCH as second } from '@/app/api/invoices/[id]/match/override/route'
 import { matchInvoice, matchRefusal } from '@/lib/invoice-match'
 
 /**
@@ -115,9 +115,24 @@ describe('a waiver on an invoice a supplier sent is for one total, as on a typed
     w.lineId = o.invoice.invoiceLines[0].id
     const payer = (await prisma.sellContract.findUniqueOrThrow({ where: { id: o.invoice.invoiceLines[0].sellContractId! } })).clientCompanyId
     w.ap = await payerAt({ id: payer })
+    w.payer = payer
+    // M4: a second person at a desk that pays the same invoice, not the one who waived it.
+    const apId = (await prisma.person.findFirstOrThrow({ where: { primaryEmail: w.ap } })).id
+    const other = await prisma.context.findFirst({ orderBy: { id: 'asc' },
+      where: { companyId: payer, revokedAt: null, type: { not: 'CONSULTANT' }, personId: { not: apId },
+        role: { OR: [{ permissions: { has: 'payments.record' } }, { permissions: { has: '*' } }] } },
+      include: { person: true },
+    })
+    if (!other) {
+      const extra = await prisma.person.create({ data: { name: 'Second Approver', primaryEmail: `second-${payer}@demo.etyme.local` } })
+      const apCtx = await prisma.context.findFirstOrThrow({ where: { companyId: payer, personId: apId, revokedAt: null } })
+      await prisma.context.create({ data: { companyId: payer, personId: extra.id, type: apCtx.type, roleId: apCtx.roleId } })
+      w.second = extra.primaryEmail
+    } else w.second = other.person.primaryEmail
   }, 120_000)
+  const agree = async (who: string) => { as(who); return json(await second(req('PATCH', `/api/invoices/${w.id}/match/override`, { code: 'QUANTITY' }), { params: Promise.resolve({ id: w.id }) })) }
 
-  it('a difference the paying team waives with a reason covers the invoice at the total it was waived at', async () => {
+  it('a difference the paying team waives with a reason covers the invoice at the total it was waived at, once a second person agrees (M4)', async () => {
     expect(await quantity()).toBe('PASS')
     w.first = await oneMoreHour()
     expect(await quantity()).toBe('FAIL')
@@ -125,6 +140,13 @@ describe('a waiver on an invoice a supplier sent is for one total, as on a typed
     const r = await json(await waive(req('POST', `/api/invoices/${w.id}/match/override`, { code: 'QUANTITY', reason: 'One hour of handover, agreed with the manager in writing.' }), { params: Promise.resolve({ id: w.id }) }))
     expect(r.status, JSON.stringify(r.body)).toBe(200)
     expect((await prisma.invoiceMatchOverride.findFirstOrThrow({ where: { invoiceId: w.id, code: 'QUANTITY' } })).invoiceTotalCentsAtOverride).toBe(w.first)
+    expect(await quantity()).toBe('FAIL')
+    expect(r.body.data.awaitingSecond).toMatch(/second person/)
+    const self = await agree(w.ap)
+    expect(self.status, JSON.stringify(self.body)).toBe(403)
+    expect(self.body.error.message).toMatch(/second person must agree/)
+    const ok = await agree(w.second)
+    expect(ok.status, JSON.stringify(ok.body)).toBe(200)
     expect(await quantity()).toBe('OVERRIDDEN')
     expect((await matchInvoice(w.id))?.voidedWaiver ?? null).toBeNull()
   })
@@ -141,10 +163,13 @@ describe('a waiver on an invoice a supplier sent is for one total, as on a typed
     expect(refused && !refused.ok && refused.says).toContain(m!.voidedWaiver!)
   })
 
-  it('recorded again at the new total by the team that pays, the waiver covers the invoice again', async () => {
+  it('recorded again at the new total by the team that pays, the waiver needs its second again, then covers the invoice again', async () => {
     as(w.ap)
     const r = await json(await waive(req('POST', `/api/invoices/${w.id}/match/override`, { code: 'QUANTITY', reason: 'Two hours of handover, agreed with the manager in writing.' }), { params: Promise.resolve({ id: w.id }) }))
     expect(r.status, JSON.stringify(r.body)).toBe(200)
+    expect((await prisma.invoiceMatchOverride.findFirstOrThrow({ where: { invoiceId: w.id, code: 'QUANTITY' } })).secondById).toBeNull()
+    expect(await quantity()).toBe('FAIL')
+    expect((await agree(w.second)).status).toBe(200)
     expect(await quantity()).toBe('OVERRIDDEN')
     expect((await matchInvoice(w.id))?.voidedWaiver ?? null).toBeNull()
   })

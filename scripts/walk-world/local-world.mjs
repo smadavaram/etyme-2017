@@ -98,7 +98,7 @@ const staffEmail = 'walk.staff@etyme.localhost'
 // The records, each picked by its state.
 const tecwyn = await company('Tecwyn Inc.')
 const draft = await prisma.sellContract.findFirstOrThrow({ where: { companyId: tecwyn.id, state: 'DRAFT' }, orderBy: { id: 'asc' }, select: { id: true, personId: true } })
-const toSend = await prisma.invoice.findFirstOrThrow({ where: { status: { in: ['DRAFT', 'ISSUED'] }, submittedAt: null }, orderBy: { number: 'desc' }, select: { id: true } })
+const toSend = await prisma.invoice.findFirstOrThrow({ where: { status: { in: ['DRAFT', 'ISSUED'] }, submittedAt: null, invoiceLines: { some: {} } }, orderBy: { number: 'desc' }, select: { id: true } })
 // SETUP: the seed's open submissions all sit on the supplier's own copies of jobs, which a client's
 // hiring manager never reads, so one interviewed person is put forward on a job the client itself raised.
 const talvern = await company('Talvern Medical')

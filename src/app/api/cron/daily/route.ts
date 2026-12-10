@@ -34,7 +34,8 @@ import { startRun, finishRun } from '@/lib/alerts'
 const JOBS = [
   { path: 'auto-approve', does: 'approves the timesheets nobody responded to' },
   { path: 'due-cycles', does: 'generates the billing and pay cycles that fell due' },
-  { path: 'flow-statements', does: 'issues each firm its monthly statement of flow fees for a cycle that has ended' },
+  { path: 'flow-statements', does: 'issues each firm and each client its monthly statement for every cycle that has ended and has none yet' },
+  { path: 'etyme-dunning', does: 'sends one reminder on each Etyme invoice that fell due, and lists the firms whose new flow is paused fifteen days past due' },
   { path: 'end-contracts', does: 'ends the contracts whose last day has passed' },
   // After end-contracts, never before it: the I-9 floor is counted from
   // the day employment ended, so a contract ended tonight moves the date

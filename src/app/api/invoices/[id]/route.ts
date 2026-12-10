@@ -8,6 +8,7 @@ import { prisma } from '@/lib/db'
 import { matchInvoice, recompute } from '@/lib/invoice-match'
 import { carriedForLines } from '@/lib/money/client-overtime-read'
 import { OVERRIDABLE, decimalToCents } from '@/lib/three-way-match'
+import { awaitsSecond, waiverFromInvoiceOverride } from '@/lib/money/keyed-lines'
 import { discountDeadline, discountOn, dueOn, ladderFor } from '@/lib/billing-cascade'
 import { ORDER_HEADER_SELECT, SELL_LINE_TERMS_SELECT, moneyTermsFor } from '@/lib/money/order-terms'
 import { directionFrom, partiesOf } from '@/lib/money/invoice-parties'
@@ -472,6 +473,8 @@ export async function GET(
             // An exception recorded for another total, which no longer
             // covers this invoice — the sentence, or null.
             voidedWaiver: match.voidedWaiver ?? null,
+            // M4: an over-bill exception waiting for its second approver — the sentence, or null.
+            awaitingSecond: match.awaitingSecond ?? null,
             checks: match.checks.map(c => ({
               ...c,
               // Say plainly whether this is anybody's to wave through.
@@ -493,6 +496,9 @@ export async function GET(
         totalAtOverride: o.invoiceTotalCentsAtOverride / per,
         // Whether it still covers the invoice at its total now.
         stillCovers: o.invoiceTotalCentsAtOverride === decimalToCents(invoice.total, invoice.currency),
+        // M4: it covers the total and still waits for a second person; the one who recorded it is never offered Agree.
+        awaitsSecond: o.invoiceTotalCentsAtOverride === decimalToCents(invoice.total, invoice.currency) && awaitsSecond(waiverFromInvoiceOverride(o)),
+        recordedByYou: o.byId === caller.person.id,
       })),
     },
   })

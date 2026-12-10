@@ -2999,6 +2999,117 @@ async function main() {
     })
   }
 
+  // ── The signatures behind an approved week, and one bill not yet sent ──
+  //
+  // Walk report of Dec 10, gaps S1 and S2. Weeks read APPROVED with no
+  // client acceptance on the ledger (WorkAssertion), so the invoice
+  // receipt offered no week, a payment run had nothing to match and
+  // payroll found no accepted hours. And every bill not yet sent had no
+  // lines, so Send was never offered.
+  //
+  // So: one more of Anita's weeks, the last full Sunday-to-Saturday week
+  // before today, filed and signed on both legs; every approved week on
+  // Tecwyn's direct placements carries the client's signature at the bill
+  // rate and Tecwyn's acceptance at the pay rate, as the approve route
+  // writes them; and that new week sits on a drafted bill nobody sent.
+  {
+    const anitaSell = sellContracts[0]
+    const sunday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+    sunday.setUTCDate(sunday.getUTCDate() - sunday.getUTCDay() - 7)
+    const saturday = new Date(sunday)
+    saturday.setUTCDate(saturday.getUTCDate() + 6)
+    const clash = await prisma.timesheet.findFirst({
+      where: { personId: anitaSell.personId, periodStart: { lte: saturday }, periodEnd: { gte: sunday } },
+      select: { id: true },
+    })
+    let billedWeekId: string | null = null
+    if (!clash) {
+      const days: Record<string, number> = {}
+      for (let k = 1; k <= 5; k++) {
+        const d = new Date(sunday)
+        d.setUTCDate(d.getUTCDate() + k)
+        days[d.toISOString().slice(0, 10)] = 8
+      }
+      const filed = new Date(saturday)
+      filed.setUTCDate(filed.getUTCDate() + 2)
+      const week = await prisma.timesheet.create({
+        data: {
+          sellContractId: anitaSell.id, personId: anitaSell.personId,
+          periodStart: sunday, periodEnd: saturday, days, totalHours: 40,
+          status: 'APPROVED', submittedAt: filed, approvedAt: filed,
+        },
+      })
+      billedWeekId = week.id
+    }
+
+    const signedWeeks = await prisma.timesheet.findMany({
+      where: {
+        status: 'APPROVED',
+        sellContract: { companyId: vendor.id, clientCompanyId: { in: [client.id, client2.id] } },
+      },
+      select: {
+        id: true, personId: true, totalHours: true, approvedAt: true, periodEnd: true,
+        sellContract: { select: { clientCompanyId: true, billRate: true, hiringManagerId: true } },
+      },
+    })
+    for (const w of signedWeeks) {
+      const payLine = await prisma.buyContractCandidate.findFirst({
+        where: { personId: w.personId, buyContract: { companyId: vendor.id, vendorCompanyId: null } },
+        select: { payRate: true },
+      })
+      const at = w.approvedAt ?? w.periodEnd
+      const hiringManagerId = w.sellContract.hiringManagerId
+      // A line that names no hiring manager has nobody to sign for the client: the seed never signs nobody's name.
+      if (!hiringManagerId) continue
+      await prisma.workAssertion.create({
+        data: {
+          timesheetId: w.id, companyId: w.sellContract.clientCompanyId, role: 'CLIENT_APPROVAL',
+          hours: w.totalHours, rateCents: w.sellContract.billRate, state: 'LIVE',
+          byId: hiringManagerId, auto: false, at,
+        },
+      })
+      if (payLine) {
+        await prisma.workAssertion.create({
+          data: {
+            timesheetId: w.id, companyId: vendor.id, role: 'EMPLOYER_ACCEPTANCE',
+            hours: w.totalHours, rateCents: payLine.payRate, state: 'LIVE',
+            byId: founder.id, auto: false, at,
+          },
+        })
+      }
+      await prisma.timesheet.update({
+        where: { id: w.id },
+        data: {
+          clientApprovedAt: at, clientApprovedById: hiringManagerId,
+          ...(payLine ? { employerAcceptedAt: at, employerAcceptedById: founder.id } : {}),
+        },
+      })
+    }
+
+    if (billedWeekId) {
+      const hours = 40
+      const rateCents = anitaSell.billRate
+      const amountCents = hours * rateCents
+      const dueAt = new Date(saturday)
+      dueAt.setUTCDate(dueAt.getUTCDate() + 30)
+      await prisma.invoice.create({
+        data: {
+          engagementId: eng1.id, number: 'IN_BRIM01_004',
+          periodStart: sunday, periodEnd: saturday,
+          currency: 'USD', total: amountCents / 100, paid: 0, dueAt, status: 'DRAFT',
+          workOrderId: poTalvernToTecwyn.id, remitToId: tecwynRemit.id,
+          invoiceLines: {
+            create: {
+              sellContractId: anitaSell.id, personId: anitaSell.personId, timesheetId: billedWeekId,
+              hours, rateCents, amountCents,
+              description: `${hours}h at $${Math.round(rateCents / 100)}/hr`,
+            },
+          },
+        },
+      })
+    }
+  }
+
   // ── Governance Policy + Rules (Talvern Medical) ────────────
 
   const talvernPolicy = await prisma.governancePolicy.create({
