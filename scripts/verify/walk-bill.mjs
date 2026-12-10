@@ -11,7 +11,7 @@ if (id && await w.signIn('AR') && await w.open(`/dashboard/invoices/${id}`)) {
 
   if (await w.save(/^Send/i, /sent/i)) {
     await w.onReload(/Sent/i)
-    await w.row(`/api/invoices/${id}`, (b) => /SENT|sent/.test(JSON.stringify(b)), 'the bill reads sent')
+    await w.row(`/api/invoices/${id}`, (b) => { const s = String(b?.data?.invoice?.status ?? ''); return s !== '' && !['DRAFT', 'ISSUED'].includes(s) }, 'the bill reads sent')
   }
 }
 await w.done()

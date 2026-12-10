@@ -14,6 +14,7 @@
  * Run: npx tsx prisma/seed.ts
  */
 
+import { freeWeekInOneMonth as pickFreeWeek } from './seed-weeks'
 import { dataSealKeySet, lastFourOf, taxIdToWrite } from '../src/lib/sensitive'
 
 /** A seeded tax ID, sealed where the deployment has the data key, else its last four only (record 99). */
@@ -795,7 +796,7 @@ async function main() {
       country: 'US',
       ...seedTaxId('81-4417392'),
       paymentMethod: 'WIRE',
-      bankName: 'Bank of America',
+      bankName: 'Harbor Federal Bank',
       accountLast4: '9902',
       routingLast4: '1173',
       isDefault: true,
@@ -3014,16 +3015,19 @@ async function main() {
   // writes them; and that new week sits on a drafted bill nobody sent.
   {
     const anitaSell = sellContracts[0]
-    const sunday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
-    sunday.setUTCDate(sunday.getUTCDate() - sunday.getUTCDay() - 7)
-    const saturday = new Date(sunday)
-    saturday.setUTCDate(saturday.getUTCDate() + 6)
-    const clash = await prisma.timesheet.findFirst({
-      where: { personId: anitaSell.personId, periodStart: { lte: saturday }, periodEnd: { gte: sunday } },
-      select: { id: true },
-    })
-    let billedWeekId: string | null = null
-    if (!clash) {
+    // Weeks are picked relative to today, never a fixed date (lead's ruling,
+    // 2026-12-10): the latest Sunday-to-Saturday week that is over, sits
+    // inside one calendar month (one billing period, decision 198, so Send
+    // is offered on the bill), and overlaps none of the person's weeks.
+    const DAY = 86400000
+    const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+    // A week is taken by its period or by any day it holds hours on: the
+    // PERIOD anomaly above moved one of Anita's weeks back and kept its days.
+    const freeWeekInOneMonth = async (personId: string, before: Date) =>
+      pickFreeWeek(before, await prisma.timesheet.findMany({
+        where: { personId }, select: { periodStart: true, periodEnd: true, days: true },
+      }))
+    const signedWeek = async (sunday: Date, saturday: Date) => {
       const days: Record<string, number> = {}
       for (let k = 1; k <= 5; k++) {
         const d = new Date(sunday)
@@ -3032,15 +3036,23 @@ async function main() {
       }
       const filed = new Date(saturday)
       filed.setUTCDate(filed.getUTCDate() + 2)
-      const week = await prisma.timesheet.create({
+      return prisma.timesheet.create({
         data: {
           sellContractId: anitaSell.id, personId: anitaSell.personId,
           periodStart: sunday, periodEnd: saturday, days, totalHours: 40,
           status: 'APPROVED', submittedAt: filed, approvedAt: filed,
         },
       })
-      billedWeekId = week.id
     }
+    const billedSlot = await freeWeekInOneMonth(anitaSell.personId, today)
+    const billedWeek = billedSlot ? await signedWeek(billedSlot.sunday, billedSlot.saturday) : null
+    const billedWeekId: string | null = billedWeek?.id ?? null
+    const sunday = billedSlot?.sunday ?? today
+    const saturday = billedSlot?.saturday ?? today
+    // The week the client's own receipt pays (walk-payment-run): one more
+    // signed week, before the billed one, inside one month.
+    const receiptSlot = billedSlot ? await freeWeekInOneMonth(anitaSell.personId, billedSlot.sunday) : null
+    const receiptWeek = receiptSlot ? await signedWeek(receiptSlot.sunday, receiptSlot.saturday) : null
 
     const signedWeeks = await prisma.timesheet.findMany({
       where: {
@@ -3107,6 +3119,76 @@ async function main() {
           },
         },
       })
+    }
+
+    // ── One supplier the client may pay in a run (walk-payment-run) ──
+    //
+    // Talvern's AP clerk checked Tecwyn's bank for Talvern itself, with the
+    // call back recorded (decision 86), ten days ago, so the three-day hold
+    // after a check is over. And Talvern holds Tecwyn's invoice receipt for
+    // the signed week above, with its line, due a week from today, so a run
+    // paying on that day picks it up.
+    if (receiptWeek) {
+      const apRole = await prisma.role.findFirst({ where: { companyId: client.id, name: 'AP Clerk' }, select: { id: true } })
+      const apClerk = await prisma.person.create({
+        data: { name: 'Lena Ortiz', primaryEmail: 'l.ortiz@talvern-medical.example' },
+      })
+      await prisma.context.create({
+        data: { personId: apClerk.id, type: 'EMPLOYEE', companyId: client.id, roleId: apRole?.id ?? null },
+      })
+      const checkedAt = new Date(today.getTime() - 10 * DAY)
+      await prisma.remitTo.update({
+        where: { id: tecwynRemit.id },
+        data: { verifiedAt: checkedAt, verifiedById: apClerk.id, verifiedByCompanyId: client.id },
+      })
+      await prisma.bankCheck.create({
+        data: {
+          remitToId: tecwynRemit.id, payerCompanyId: client.id,
+          bankName: tecwynRemit.bankName, accountLast4: tecwynRemit.accountLast4, routingLast4: tecwynRemit.routingLast4,
+          checkedById: apClerk.id, checkedAt,
+          callbackAt: checkedAt, callbackById: apClerk.id,
+          callbackNumber: '+1 214 555 0142', callbackNumberSource: 'Talvern supplier master record',
+          callbackSpokeWith: 'Tecwyn accounts receivable', callbackOutcome: 'CONFIRMED',
+        },
+      })
+      const hours = 40
+      const rateCents = anitaSell.billRate
+      const amountCents = hours * rateCents
+      await prisma.vendorBill.create({
+        data: {
+          companyId: client.id, vendorCompanyId: vendor.id, number: 'TEC-INV-2041',
+          workOrderId: poTalvernToTecwyn.id,
+          periodStart: receiptWeek.periodStart, periodEnd: receiptWeek.periodEnd,
+          currency: 'USD', totalCents: amountCents,
+          receivedAt: new Date(today.getTime() - 3 * DAY), dueAt: new Date(today.getTime() + 7 * DAY),
+          status: 'RECEIVED',
+          lines: {
+            create: {
+              timesheetId: receiptWeek.id, personId: anitaSell.personId,
+              hours, rateCents, amountCents,
+            },
+          },
+        },
+      })
+    }
+
+    // ── A past open week the worker files (walk-timesheet) ──
+    // The placement whose week is open today also gets an empty open week
+    // that is over and inside one month, so Save the week can be taken.
+    const openNow = await prisma.timesheet.findFirst({
+      where: { status: 'OPEN' }, orderBy: { periodStart: 'desc' },
+      select: { sellContractId: true, personId: true },
+    })
+    if (openNow) {
+      const slot = await freeWeekInOneMonth(openNow.personId, today)
+      if (slot) {
+        await prisma.timesheet.create({
+          data: {
+            sellContractId: openNow.sellContractId, personId: openNow.personId,
+            periodStart: slot.sunday, periodEnd: slot.saturday, days: {}, totalHours: 0, status: 'OPEN',
+          },
+        })
+      }
     }
   }
 

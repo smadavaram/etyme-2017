@@ -87,34 +87,13 @@ const DAY = 86400000
 const today = new Date(); today.setUTCHours(0, 0, 0, 0)
 const iso = (d) => d.toISOString().slice(0, 10)
 const sameMonth = (a, b) => a.getUTCFullYear() === b.getUTCFullYear() && a.getUTCMonth() === b.getUTCMonth()
-/** The latest Sunday-to-Saturday week that is over, inside one calendar month, and ending before `before`. */
-function pastWeekInOneMonth(before = today) {
-  const sun = new Date(Math.min(before.getTime(), today.getTime()) - 7 * DAY)
-  sun.setUTCDate(sun.getUTCDate() - sun.getUTCDay())
-  for (;;) {
-    const sat = new Date(sun.getTime() + 6 * DAY)
-    if (sat < today && sat < before && sameMonth(sun, sat)) return { start: sun, end: sat }
-    sun.setUTCDate(sun.getUTCDate() - 7)
-  }
-}
-
 // The worker: the person whose week is open, signed in as herself. The week is one whose days are
 // over and that sits inside one billing period, so Save the week can be taken; a week still running
 // is rightly refused ("Fri, Dec 11 has not happened yet").
 const openFor = { status: 'OPEN', periodEnd: { lt: today } }
-let openWeek = (await prisma.timesheet.findMany({ where: openFor, orderBy: { periodStart: 'desc' }, select: { id: true, periodStart: true, periodEnd: true, person: { select: { primaryEmail: true, name: true } } } }))
+const openWeek = (await prisma.timesheet.findMany({ where: openFor, orderBy: { periodStart: 'desc' }, select: { id: true, periodStart: true, periodEnd: true, person: { select: { primaryEmail: true, name: true } } } }))
   .find((t) => sameMonth(t.periodStart, t.periodEnd))
-if (!openWeek) {
-  // The seed's open week starts today. SETUP: an empty open week for the same placement, before any of
-  // its weeks, over and inside one month; the worker types its hours on the screen.
-  const current = await prisma.timesheet.findFirstOrThrow({ where: { status: 'OPEN' }, orderBy: { periodStart: 'desc' }, select: { sellContractId: true, personId: true } })
-  const first = await prisma.timesheet.findFirstOrThrow({ where: { sellContractId: current.sellContractId }, orderBy: { periodStart: 'asc' }, select: { periodStart: true } })
-  const wk = pastWeekInOneMonth(first.periodStart)
-  openWeek = await prisma.timesheet.create({
-    data: { sellContractId: current.sellContractId, personId: current.personId, periodStart: wk.start, periodEnd: wk.end, days: {}, totalHours: 0, status: 'OPEN' },
-    select: { id: true, periodStart: true, periodEnd: true, person: { select: { primaryEmail: true, name: true } } },
-  })
-}
+if (!openWeek) throw new Error('The seed holds no open week that is over and inside one month (prisma/seed.ts seeds one).')
 await seat('WORKER', 'Tecwyn Inc.', 'Owner', null, openWeek.person.primaryEmail)
 
 // Staff: Etyme's own address, staff by ETYME_STAFF_EMAILS on the local app only.
@@ -159,8 +138,8 @@ writeFileSync(certificate, '%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n')
 const day = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10)
 
 // The pay period the payroll walk pays: two weeks from a Sunday, over, holding a week the client
-// approved for one of the supplier's people. Pressing Calculate on the screen works it out.
-const approved = await prisma.timesheet.findFirstOrThrow({ where: { status: 'APPROVED', periodEnd: { lt: today }, sellContract: { companyId: tecwyn.id } }, orderBy: { periodStart: 'desc' }, select: { periodStart: true } })
+// approved for one of the supplier's own W-2 people, paid through payroll. Pressing Calculate on the screen works it out.
+const approved = await prisma.timesheet.findFirstOrThrow({ where: { status: 'APPROVED', periodEnd: { lt: today }, sellContract: { companyId: tecwyn.id }, person: { buyCandidacies: { some: { buyContract: { companyId: tecwyn.id, vendorCompanyId: null, contractType: 'W2' } } } } }, orderBy: { periodStart: 'desc' }, select: { periodStart: true } })
 const payStart = new Date(approved.periodStart); payStart.setUTCHours(0, 0, 0, 0); payStart.setUTCDate(payStart.getUTCDate() - payStart.getUTCDay())
 while (payStart.getTime() + 13 * DAY >= today.getTime()) payStart.setUTCDate(payStart.getUTCDate() - 7)
 
