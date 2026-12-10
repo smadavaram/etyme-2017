@@ -927,7 +927,7 @@ Full text → 49, 31, 17, 34, 35, 37, 20, 13.
   I-9 and the background check come at the award.
 - **Work authorization is checked where the work is done.** A job
   refuses a person over status only with a recorded lawful basis.
-- **A start waits on the whole I-9, a verified degree and verified
+- **A start waits on the whole I-9, a background check, a verified degree and verified
   experience** (default 7 years) (→ 207).
 - **Nothing is "On file" without the file or the verdict.** One reader
   says what is on file (`lib/document-stages/paper-record`).

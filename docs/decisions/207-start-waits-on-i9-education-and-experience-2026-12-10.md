@@ -12,3 +12,8 @@ Sharath: "A worker can't start until i9 is completed and also education and 7+ y
 
 ## Built
 First release, in the start gate (`src/app/api/contracts/[id]/activate/gate.ts`), with one test per block.
+
+## Amendment: the background check blocks too (Sharath, 2026-12-10: "Background check")
+- A start also waits on the background check: the provider's verdict recorded word for word (provider, reference, date; decision 206), and the employer's own decision on it.
+- Etyme never renders the verdict and never decides on it. A verdict the employer has not decided on reads "Result received, waiting on HR".
+- Ordered only after an offer, with her consent first.
