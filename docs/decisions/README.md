@@ -224,3 +224,4 @@ built, every release check, every walk and every deploy.
 | 207 | A start waits on the whole I-9, education and work experience — 2026-12-10 | 49 | [207-start-waits-on-i9-education-and-experience-2026-12-10.md](207-start-waits-on-i9-education-and-experience-2026-12-10.md) |
 | 208 | Open items and clearing for AP and AR; dunning — 2026-12-10 | 46 | [208-open-items-and-clearing-ap-ar-dunning-2026-12-10.md](208-open-items-and-clearing-ap-ar-dunning-2026-12-10.md) |
 | 209 | Pax's answers to twelve build questions — 2026-12-10 | 46 | [209-pax-answers-twelve-build-questions-2026-12-10.md](209-pax-answers-twelve-build-questions-2026-12-10.md) |
+| 210 | The Dec 10 requirements pack, deployed on green — 2026-12-10 | 40 | [210-requirements-pack-dec-10-deploy-on-green-2026-12-10.md](210-requirements-pack-dec-10-deploy-on-green-2026-12-10.md) |
