@@ -304,7 +304,7 @@ describe('who reads it', () => {
   it('every person whose pay a figure was worked from is on the access trail, under the reader’s name', async () => {
     const reader = await prisma.person.findUniqueOrThrow({ where: { primaryEmail: OWNER }, select: { id: true } })
     const trail = await prisma.accessLog.findMany({
-      where: { actorPersonId: reader.id, action: 'PAYROLL_VIEW', reason: { contains: 'bench profit' } },
+      where: { actorPersonId: reader.id, action: 'PAYROLL_VIEW', reason: { contains: 'bench performance' } },
       select: { subjectId: true, allowed: true },
     })
     const shown = owner.body.data.people.map((p: any) => p.personId)
