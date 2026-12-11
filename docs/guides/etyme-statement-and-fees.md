@@ -8,7 +8,7 @@ Etyme sends one statement a month, in US dollars and counts. It bills its own fe
 
 | Line on the statement | What it is | Figure in the code |
 |---|---|---|
-| Seats | Each admin or user seat, after 60 free days | $19 a month |
+| Seats | Your tier by team seats, after 60 free days | $49 up to 3 seats, $99 up to 10, $199 up to 25 |
 | Client fee | The client's flow fee: 1% of payments settled, capped per contractor | Cap $99, $49 or $25 a contractor |
 | Client fee you pay | A client's fee your firm chose to pay | Same as the client's fee |
 | Flow fee | The supplier's fee on payments settled | 2% |
@@ -23,6 +23,7 @@ Etyme sends one statement a month, in US dollars and counts. It bills its own fe
 - A rate exactly on a boundary takes the higher band.
 - The client fee is at least $199 a cycle, when a contractor was on site on a charged day.
 - The fee is earned only on a payment settled through Etyme, with both firms on Etyme.
+- Both fees apply only where Etyme is the MSP: the firm that runs the client's program. Elsewhere neither fee is charged (decision 210).
 
 **When several agencies serve one client and one pays the client's fee:** the fee is split by each agency's share of payments settled. The agency that pays covers only its own share, and the client pays the rest.
 
@@ -32,7 +33,7 @@ Etyme writes each client's statement the day after its cycle ends, once.
 
 | Line | What it is |
 |---|---|
-| Team seats | Seats at the cycle's start times $19. Nothing inside the 60 free days. |
+| Team seats | The tier for the seats at the cycle's start. Nothing inside the 60 free days. |
 | Client fee | 1% of payments settled, capped per contractor, at least $199 when a contractor who started was on site on a charged day |
 | Client fee, later payment | A payment settled after its month was billed: the difference, labeled "[service month YYYY-MM]" |
 | Tax not yet calculated | $0.00 |
@@ -49,8 +50,10 @@ Etyme writes each client's statement the day after its cycle ends, once.
 
 | Day | What happens |
 |---|---|
-| Due date (30 days after the statement) | One reminder, with how to pay. Nothing is charged. |
-| 15 days past due | New flow for your firm is paused. Paying the invoice lifts it. |
+| Due date (30 days after the statement) | Nothing is sent yet. |
+| 3 days past due | A first reminder, with how to pay. Nothing is charged. |
+| 7 days past due | A second reminder, with how to pay. |
+| 14 days past due | New flow for your firm is locked. Paying the invoice lifts it. |
 
 An invoice its credit notes cover in full owes nothing. It gets no reminder and pauses nothing.
 
@@ -69,9 +72,9 @@ The Plan & billing statement and Etyme's bill read one price book (`lib/money/pr
 | Row | What it says |
 |---|---|
 | Team seats | Your billable seats today. Workers, clients and viewers are never seats. |
-| Seat price | $19.00 per team seat a month, after 60 free days. |
+| Tiers | $49.00 up to 3 team seats, $99.00 up to 10, $199.00 up to 25, a month, after 60 free days. No per-seat charge. |
 | Flow | The client pays 1% of each active contractor's billed month, capped by bill rate, at least $199 a month. The supplier pays 2% of each payment settled through Etyme. Billed once a cycle. |
-| Seat charge this month | Seats times $19.00. Nothing inside the 60 free days. |
+| Seat charge this month | Your tier's price. Nothing inside the 60 free days. |
 | AI usage | Drawn from prepaid credit packages, only on completed actions. |
 
 ### The supplier's flow fee, from the payment (decisions 175, 177, 189)
@@ -80,15 +83,16 @@ The Plan & billing statement and Etyme's bill read one price book (`lib/money/pr
 |---|---|
 | The client pays your bill in Etyme | A flow fee of 2% of the amount settled is recorded on your firm, once per bill |
 | The bill is paid inside your 60 free days | The fee is recorded at $0.00, and says the 2% starts on day 61 |
-| Your firm has not yet placed anyone or issued its own bill | The 60 free days have not started. The fee is $0.00 and says so |
+| Nobody your firm placed has started work, and it has issued no bill | The 60 free days have not started. The fee is $0.00 and says so |
 | The payment is marked as settled outside Etyme | No fee |
+| Etyme was not the client's MSP on the day the payment settled | No fee |
 | The bill is not in US dollars | No fee is worked out. Etyme bills in US dollars and never converts by guess; a person checks it |
 | The cycle ends | One statement lists each flow fee and a $0.00 tax line ("Tax not yet calculated") |
 | Every payment in the cycle settled inside your 60 free days | No statement is issued: nothing is owed |
 
 Example: a $4,400.00 bill paid on day 61 or later: flow fee $88.00.
 
-The 60 free days start on your firm's first own business: the first person it places, or the first bill it issues. They never start on the day you signed up (decision 209).
+The 60 free days start the day your first contract starts, or the day it was created if that is later. A first bill starts them too. A contract nobody started starts no clock. They never start on the day you signed up (decisions 209, 210).
 
 - The fee reads the day the payment settled: the day the payment provider or Etyme's staff confirmed it, else the day it was recorded.
 - The 60 free days never start twice. Once a flow fee is counted from your first own-business day, that day stays your start.

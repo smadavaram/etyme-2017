@@ -113,7 +113,7 @@ Full text → 03, 11, 36, 37, 59, 62, 63.
   page, document, screen, test name, code comment, commit message, reply
   to the founder. A rule stands on its own reason. The one exception is an
   integration target a customer picks by name, as a label on a setting.
-  A second (Pax, 2026-12-02 → 150): the home page's LearnAI section cites
+  A second (Pax, 2026-12-02 → 150): a LearnAI section cites
   one report by exact title, publisher and date, linked, its figure in
   the source's own claim, attributed, never as our claim
   (`APPROVED_CITATIONS`; a report whose figures did not trace was removed,
@@ -158,11 +158,12 @@ Full text → 03, 11, 36, 37, 59, 62, 63.
   Packaging, the demo company, labeled "Demo — not a customer", every
   figure read from the seed through one reader (Sharath, 2026-12-02 →
   152, superseding 149 and 150's Tapin sample); no real firm's count is
-  on a public page. The
-  three chat doors are named; right after Ask Etyme comes the one LearnAI
-  section, the lead offer under the locked "AI from Zero in 3 Hours.
-  Free." (→ 150); Teams, built and unconnected, reads "Ready,
-  not yet in use" (Pax, 2026-12-02); one not built says "Not live yet". The price lines are his words and no agent adds a number.
+  on a public page. Since 2026-12-10 (→ 210) it runs the Confidence Flow:
+  promise, your door, pain, proof, honesty, real price (the tiers in the
+  three audience tabs, no paragraph above them), a low-risk first step,
+  one ask. No internal-state tile; demo figures once, in the proof;
+  LearnAI is one tile and its link under the locked "AI from Zero in 3
+  Hours. Free."; the title drops "Enterprise".
   Never on the page: a size range, or a hint that Etyme pays invoices
   on its own. Page analytics runs on public marketing pages only.
 - **Corvane is the demo company** (Sharath, 2026-12-02 → 152): never
@@ -822,6 +823,11 @@ Full text → 46, 47, 48, 41, 19, 55, 12, 20, 29, 35, 37, 64, 70, 71, 74.
   employment. A bill to a client not on Etyme
   shows the supplier's chosen account with "Confirm these details with
   [supplier] by phone before your first payment."
+- **Three billing layers, never merged** (→ 210): invoices read the SO,
+  payments the PO; Etyme's fee only where Etyme holds the client's MSP
+  seat the day a payment settles (`fee-rules-db`). The 60 free days start
+  at the later of a contract's created date and its start, never on a
+  line nobody activated.
 - **Etyme never moves money.** A payment run is a list. It leaves as a
   file for the client's own system; the confirmation marks receipts
   paid; the supplier is told the day it is paid.
@@ -1020,15 +1026,14 @@ Full text → 12, 14, 24, 32, 35.
   production gate. Steps name a tier, never a model; a tenant may bring its
   own model and keys; a failed model falls back within its tier, logged.
   The rate card prices the tier, never the model.
-- **The cheap tier does the clerical work** (founder, 2026-11-18 → 96):
-  the stronger tier only when the cheap answer cannot be trusted, and a
-  failure there goes to a person. Confidential data never goes to the
-  cheap provider directly without the tenant's opt-in. The owner pastes
-  each key, after the report he asked for.
 - **Ask Etyme's routing** (Pax via Sharath, 2026-12-02 → 148): signed
   out goes to the open provider, LOW, non-sensitive, and any text the mask
   would change goes to no model; a tenant goes to the US provider under a
   DPA, LOW, escalating to HIGH. `docs/model-routing-register.md`.
+- **The twin's two engines** (→ 210; replaces 96): DeepSeek the volume
+  lane, Claude judgment, by task kind; ChatGPT out entirely. One model per
+  workflow run; a starter allowance (a setting), then in-app bundles unlock
+  judgment; never metered; BYOK stays (`lib/model-gateway/twin`).
 - **Company agents come first** (founder, 2026-11-18 → 98): an agent for
   each role, account manager, recruiter, HR, contracts, timesheets,
   billing, invoice receipts and money flow, as acts in the role contract,
@@ -1466,28 +1471,22 @@ a supplier's own tenant gets the same 60 days, then pays. Day 61 unpaid is
 read-only, nothing deleted, agents stopped. The rule is recursive: every
 company is a free user in another's record, a supplier's own clients
 included. The pricing strategy (→ 127) is for approval only; no agent
-quotes its numbers until locked. LOCKED Nov 25 (→ 127): $20 per active
-contractor a month for Enterprise, Starter $19.99 per contractor a month plus a $1,000
-annual platform fee (later superseded, → 175).
-Editions at launch: User, Starter, Enterprise. Consulting is $200 an hour.
-Affiliates earn 40% of a referred tenant's subscription for 12 paid
-months, then 20% for as long as it pays (→ 140).
+quotes its numbers until locked. Its locked prices are superseded (→ 175, 210).
+Consulting is $200 an hour.
 Sharath, 2026-11-30 (→ 144): Learn
 AI is free until 500 finishers (first 500 free for good), then $7 vs $15 is
 tested; no lifetime deal yet.
 
-**Public pricing changed 2026-12-04 (Sharath via Pax → 155; its copy superseded by 169):** the hiring
-firm's record is free; suppliers and contractors join free; suppliers pay on
-the supply side; agent actions metered, rates published before billing. No client or supplier rate, platform fee or 60-day
-trial is shown. Learn AI: "Free for the first 100 learners. $7.99 after.",
+**Public pricing is the tiers since 2026-12-10 (→ 210):** Tier 1 $49 (3 seats), Tier 2 $99 (10), Tier 3 $199 (25), no per-seat price, no Tier 4, implementation unpriced; workers, clients and viewers free; AI as prepaid
+bundles, never metered. Learn AI: "Free for the first 100 learners. $7.99 after.",
 no list price.
 
 **The adopted spec (Pax and Sharath, 2026-12-07 → 175; supersedes 169's
-terms):** seats $19; a client pays 1% of each active contractor's billed month,
+terms):** seats by tier (→ 210: $49, $99, $199 for 3, 10, 25 seats); a client pays 1% of each active contractor's billed month,
 capped by its bill rate ($99 at $60/h or more, $49 under $60, $25 under $30; a
 boundary takes the higher band), $199 minimum, no floor; the supplier a flat 2% of
 every transaction (Sharath, 2026-12-08); charged only on payment settled through Etyme; an agency may absorb a client's fee (→ 189);
-the cap covers flow only: client seats bill at $19 (viewers free) and client AI
+the cap covers flow only: client seats bill by the same tiers (viewers free) and client AI
 draws on the client's own packages;
 day 61 unpaid is read-only (confirmed); AI in packages at about 3¢ a credit,
 drawn only on completed actions; daily and weekly caps; packages only, no
@@ -1496,16 +1495,15 @@ top-up unit. One partner program: 30% of net earnings for 24 months, then
 kept from referral; first payout after 90 days, $50 minimum (→ 176).
 Etyme's own billing (→ 177): invoices never edited, corrected by credit
 notes; proration to the day; one statement a month in dollars and counts;
-flow invoiced per client Net 30, one reminder at due, new flow paused 15
-days past due, never an automatic charge; USD, tax $0 "not yet calculated"; Superadmin closes and locks a
+flow invoiced per client Net 30, nudges on day 3 and day 7 past due, new flow locked
+on day 14 (→ 210), never an automatic charge; USD, tax $0 "not yet calculated"; Superadmin closes and locks a
 month. Settings › Company: Plan & billing (Owner, Finance), Usage (Owner).
 Hosting (subdomain, custom domain, certificate) is inside the seat price,
 never a line of its own; only flow and metered AI charge apart (Sharath, 06:49 → 183).
 The trainer pays a course's AI from a per-course budget; dry pauses agent
 help, enrollment stays open; course prices stay off to about Feb 2027 (→ 181).
 
-**The complete flow (Sharath via Pax, 2026-12-06 → 169; superseded by 175
-where they differ):** consultants and workers are never seats and never charged; prepaid credits ($20 minimum),
+**The complete flow (→ 169; 175 wins where they differ):** consultants and workers are never seats and never charged; prepaid credits ($20 minimum),
 a package, or BYOK, an empty balance stops and offers a top-up link; every
 charge is a payment link, no card on file; each charge type stays off until
 a person switches it live. Pages say "credits", never "tokens".

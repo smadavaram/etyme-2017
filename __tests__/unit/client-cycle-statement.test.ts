@@ -21,14 +21,20 @@ const base = (over: Partial<ClientCycleFacts> = {}): ClientCycleFacts => ({
 const amount = (lines: { kind: string; amountCents: number }[], kind: string) => lines.filter((l) => l.kind === kind).reduce((n, l) => n + l.amountCents, 0)
 
 describe('the client’s cycle on its statement', () => {
-  it('a client whose two contractors were paid $19,200 owes the $199 minimum, three seats at $19 each, and a $0.00 tax line', () => {
+  it('a client whose two contractors were paid $19,200 owes the $199 minimum, the Tier 1 price of $49 for its three seats (decision 210), and a $0.00 tax line', () => {
     const r = clientCycleStatement(base())
     expect(r.ok).toBe(true)
     if (!r.ok) return
     expect(amount(r.clientLines, 'CLIENT_FEE')).toBe(19900)
-    expect(amount(r.clientLines, 'SEATS')).toBe(5700)
+    expect(amount(r.clientLines, 'SEATS')).toBe(4900)
     expect(r.clientLines.at(-1)).toMatchObject({ kind: 'TAX', amountCents: 0 })
     expect(r.absorbed).toEqual([])
+  })
+
+  // Decision 210, found by the review: there is no Tier 4, and no tier is never a free month.
+  it('a client with 26 team seats is not billed its seats at $0.00 by silence: the cycle is refused in a sentence until a person decides it', () => {
+    const r = clientCycleStatement(base({ seats: { count: 26 } }))
+    expect(r).toEqual({ ok: false, says: 'Tier 3 holds up to 25 team seats; 26 is more, and there is no larger tier yet. Ask Etyme.' })
   })
 
   it('with its one agency absorbing, the agency’s statement carries the whole client fee and the client’s carries only its seats', () => {

@@ -15,7 +15,7 @@
  */
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { prisma as defaultDb } from '@/lib/db'
-import { feeClockInUse, firmRunsOwnBusiness } from '@/lib/money/own-business'
+import { firmRunsOwnBusiness, firstOwnBusinessOn } from '@/lib/money/own-business'
 import { writeActivation, type AffiliateAct } from './affiliate-registry'
 import { doorOf } from './affiliate-links'
 
@@ -72,12 +72,15 @@ export async function startTrialClockIfRunning(
   }
   const byPersonId = i.byPersonId ?? (await db.context.findFirst({ where: { companyId: company.id }, orderBy: { grantedAt: 'asc' }, select: { personId: true } }))?.personId
   if (!byPersonId) return { started: false, already: false, says: `${company.name} has nobody seated to record the start against.` }
-  // A firm whose flow fees were already counted from its first own-business day keeps that day (decision 209): its free days never start twice.
+  // Decision 210: the day written is the clock's own day, the later of the contract's created date and its
+  // actual start (or the first bill), never the later day this was called. It is the day any flow fee was
+  // already counted from (209), so the free days never start twice. No started line and no bill: no clock yet.
   const now = i.now ?? new Date()
-  const feeClock = await feeClockInUse(company.id, db)
+  const clock = await firstOwnBusinessOn(company.id, db)
+  if (!clock) return { started: false, already: false, says: `Nobody ${company.name} placed has started work and it has issued no bill, so its 60 days have not started.` }
   const r = await writeActivation(db, {
     tenantCompanyId: company.id, code: company.referredByCode, source: 'CODE',
-    activatedAt: feeClock && feeClock.getTime() < now.getTime() ? feeClock : now, byPersonId, heldAs: i.heldAs ?? 'Own business started',
+    activatedAt: clock.getTime() < now.getTime() ? clock : now, byPersonId, heldAs: i.heldAs ?? 'Own business started',
   })
   if (!r.ok) return { started: false, already: false, says: r.says }
   if (r.alreadyWritten) return { started: false, already: true, says: r.note ?? 'Attribution was written earlier.' }

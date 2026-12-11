@@ -3,13 +3,12 @@ import { SiteHeader } from '@/lib/public-site/frame'
 import { SkeletonFooter } from '@/lib/public-site/skeleton'
 import { homeSample } from '@/lib/public-site/home-sample'
 import { HomeAsk, RoleLink } from '@/lib/public-site/home-ask'
-import { LiveHomeLearnAI } from '@/lib/public-site/home-learnai-live'
 import { PublicSection } from '@/lib/public-site/public-section'
 import { ComplianceCheckForm } from '@/lib/public-site/compliance-check-form'
 import { HomePlans } from '@/lib/public-site/home-plans'
-import { DOOR_SOON, DOOR_READY,
-  HOME_TITLE, HOME_BADGE, HOME_NAV, START_FREE, HERO, ROLES, PAIN, ASK, GUARANTEE, CAPTURE, FEATURES, PRICE, START, SAMPLE_NOTE,
-  PAGE_BAR, PREVIEW, RESOURCES, FAQ,
+import {
+  HOME_TITLE, HOME_BADGE, HOME_NAV, START_FREE, HERO, ROLES, PAIN, ASK, GUARANTEE, HONESTY, CAPTURE, FEATURES, PRICE, START, SAMPLE_NOTE,
+  PAGE_BAR, PREVIEW, RESOURCES, LEARNAI_TILE, FAQ,
 } from '@/lib/public-site/home-page-words'
 
 /**
@@ -25,6 +24,13 @@ import { DOOR_SOON, DOOR_READY,
  * in-page bar, the roles, the plans in three audience tabs, Ask Etyme,
  * Learn AI, the guarantee on ink, resources, numbered questions and the
  * closing band. The words stay the ruled ones.
+ *
+ * Since 2026-12-10 (decision 210, §4) the sections run in the Confidence
+ * Flow: promise (hero), your door (the roles), the pain, proof of the
+ * mechanism (Ask Etyme, then the demo proof), honesty (what Etyme does not
+ * do yet), the real price (the tiers, in the three audience tabs), a
+ * low-risk first step (the compliance check, resources with one LearnAI
+ * tile, questions), and one ask. The demo figures appear once, in the proof.
  *
  * Every word is a constant in `lib/public-site/home-page-words`. The Ask
  * Etyme sample is Corvane Packaging, the demo company, labeled "Demo — not
@@ -56,7 +62,6 @@ const ROLE_ICONS = [
   <g key="b"><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4Z" /></g>,
   <g key="c"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></g>,
 ]
-const DOOR_COLORS = ['bg-etyme-action', 'bg-etyme-verified', 'bg-etyme-ink']
 
 export default function LandingPage() {
   return (
@@ -90,14 +95,6 @@ export default function LandingPage() {
                 <span className="ml-2 truncate font-mono text-[11.5px] text-etyme-muted">{SAMPLE.company} · {PREVIEW.bar}</span>
               </div>
               <div className="grid gap-3 p-4">
-                <dl className="grid gap-2 sm:grid-cols-3">
-                  {[[PREVIEW.contractors, SAMPLE.proof.contractors], [PREVIEW.suppliers, SAMPLE.proof.suppliers], ...(SAMPLE.proof.spend ? [[PREVIEW.spend, SAMPLE.proof.spend]] : [])].map(([l, v]) => (
-                    <div key={l} className="min-w-0 rounded-[10px] border border-etyme-rule bg-etyme-surface px-2.5 py-2">
-                      <dt className="font-mono text-[10px] uppercase tracking-wide text-etyme-muted">{l}</dt>
-                      <dd className="truncate text-[15px] font-semibold tabular-nums" style={GELASIO}>{v}</dd>
-                    </div>
-                  ))}
-                </dl>
                 <table className="w-full table-fixed overflow-hidden rounded-[10px] border border-etyme-rule text-[12.5px]">
                   <thead className="bg-etyme-surface font-mono text-[10px] uppercase tracking-wide text-etyme-muted">
                     <tr>{SAMPLE.questions[0].head.map((h, i) => <th key={h} className={`px-2.5 py-2 font-semibold ${i > 0 ? 'text-right' : 'text-left'}`}>{h}</th>)}</tr>
@@ -111,16 +108,6 @@ export default function LandingPage() {
                 <p className="rounded-[10px] bg-etyme-action/10 px-3 py-2 text-[13px] text-etyme-action-press"><b className="font-semibold">{ASK.kicker}:</b> {SAMPLE.questions[2].question}</p>
                 <p className="text-right font-mono text-[10.5px] text-etyme-muted">{PREVIEW.tag}</p>
               </div>
-            </div>
-          </div>
-          <div className={`${WRAP} pb-12`}>
-            <div aria-label="What Etyme replaces" className="grid overflow-hidden rounded-[18px] border border-white/30 bg-white/10 sm:grid-cols-3">
-              {HERO.stats.map((s, i) => (
-                <div key={s.b} className={`px-5 py-[18px] ${i > 0 ? 'border-t border-white/25 sm:border-l sm:border-t-0' : ''}`}>
-                  <strong className="block text-[22px] font-semibold leading-[1.1]" style={GELASIO}>{s.b}</strong>
-                  <span className="mt-1 block text-[13.5px] leading-[1.45] text-white/85">{s.s}</span>
-                </div>
-              ))}
             </div>
           </div>
         </div>
@@ -155,7 +142,7 @@ export default function LandingPage() {
         </PublicSection>
 
         {/* The pain, in the buyer's words; the plain incumbent; the fix in one line (2026-12-04) */}
-        <PublicSection id="pain" eyebrow={PAIN.kicker} heading={PAIN.heading} lead={PAIN.lead}
+        <PublicSection id="pain" tone="canvas" eyebrow={PAIN.kicker} heading={PAIN.heading} lead={PAIN.lead}
           links={[{ t: PAIN.cta, href: '#ask' }]}>
           <ul className="mt-8 grid gap-[18px] min-[760px]:grid-cols-3">
             {PAIN.today.map((t) => (
@@ -168,29 +155,11 @@ export default function LandingPage() {
           <p data-pain-fix="" className="mt-8 max-w-[720px] text-[19px] font-semibold leading-[1.5]">{PAIN.fix}</p>
         </PublicSection>
 
-        {/* Price, word for word as ruled (decision 155), and what is in it */}
-        <PublicSection id="price" tone="surface" heading={PRICE.heading} lead={PRICE.body}
-          primary={{ t: PRICE.button, href: START_FREE.href }} links={[{ t: PRICE.rateCard.t, href: PRICE.rateCard.href }]}>
-          <HomePlans />
-          <p className="mt-6 max-w-[720px] text-[15px] leading-[1.6] text-etyme-muted">
-            <strong className="font-semibold text-etyme-ink">{FEATURES.slice(0, 6)}</strong>{FEATURES.slice(6)}
-          </p>
-        </PublicSection>
-
         {/* Ask Etyme: the question, the answer, then the same record in chat */}
-        <PublicSection id="ask" tone="canvas" eyebrow={ASK.kicker} heading={ASK.heading} lead={ASK.lead}
+        <PublicSection id="ask" tone="surface" eyebrow={ASK.kicker} heading={ASK.heading} lead={ASK.lead}
           links={[{ t: ASK.cta, href: START_FREE.href }]} note={ASK.ctaLine}>
-          <HomeAsk sample={SAMPLE} />
-          {/* Then the same record where the firm already talks; a door not built, or built and not yet used, says so. */}
-          <h3 className="mt-8 text-[21px] font-semibold" style={GELASIO}>{ASK.doorsHeading}</h3>
-          <div className="mt-4 grid gap-[18px] min-[760px]:grid-cols-3">
-            {ASK.doors.map((d, i) => (
-              <div key={d.h} className={`flex items-center gap-3 p-6 ${CARD}`}>
-                <div aria-hidden="true" className={`flex h-11 w-11 flex-none items-center justify-center rounded-xl text-[15px] font-bold text-white ${DOOR_COLORS[i]}`}>{d.mark}</div>
-                <div className="min-w-0"><h4 className="text-[18px] font-bold">{d.h}{d.soon || d.ready ? <>{' '}<span className="ml-2 inline-block whitespace-nowrap align-middle rounded-full border border-etyme-rule px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-etyme-muted">{d.soon ? DOOR_SOON : DOOR_READY}</span></> : null}</h4><p className="mt-0.5 text-[14.5px] text-etyme-muted">{d.p}</p></div>
-              </div>
-            ))}
-          </div>
+          {/* Opens on the held invoices, the question the hero shows: the pay answer says the demo totals, and those are said once, in the proof (decision 210) */}
+          <HomeAsk sample={SAMPLE} startOn="held" />
           <p className="mt-6 max-w-[720px] text-[16.5px] text-etyme-ink/85">{ASK.doorsNote}</p>
         </PublicSection>
 
@@ -214,12 +183,23 @@ export default function LandingPage() {
               </li>
             ))}
           </ol>
-          <div className="mt-6 max-w-[720px] rounded-[18px] border border-etyme-canvas/25 px-6 py-6">
-            <h3 className="mb-3 text-[20px] font-semibold" style={GELASIO}>{GUARANTEE.notHeading}</h3>
-            <ul className="list-disc pl-5 text-[15.5px] text-etyme-canvas/85">
-              {GUARANTEE.not.map((n) => <li key={n.b} className="my-2"><strong className="font-semibold text-etyme-canvas">{n.b}</strong> {n.t}</li>)}
-            </ul>
-          </div>
+        </PublicSection>
+
+        {/* ⑤ Honesty (decision 210): what Etyme does not do yet, its own block */}
+        <PublicSection id="honesty" tone="canvas" heading={HONESTY.heading} links={[{ t: HONESTY.cta, href: '#price' }]}>
+          <ul className="mt-6 grid max-w-[760px] gap-3">
+            {HONESTY.items.map((n) => <li key={n.b} className={`px-6 py-5 text-[16px] ${CARD}`}><strong className="font-semibold">{n.b}</strong> {n.t}</li>)}
+          </ul>
+        </PublicSection>
+
+        {/* ⑥ Price, real (decision 210, §1): the tiers in the three audience tabs; no intro paragraph above them */}
+        <PublicSection id="price" tone="surface" heading={PRICE.heading}
+          primary={{ t: PRICE.button, href: START_FREE.href }} links={[{ t: PRICE.rateCard.t, href: PRICE.rateCard.href }]}>
+          <HomePlans />
+          <p className="mt-6 max-w-[720px] text-[15px] leading-[1.6] text-etyme-muted">{PRICE.note}</p>
+          <p className="mt-3 max-w-[720px] text-[15px] leading-[1.6] text-etyme-muted">
+            <strong className="font-semibold text-etyme-ink">{FEATURES.slice(0, 6)}</strong>{FEATURES.slice(6)}
+          </p>
         </PublicSection>
 
         {/* The free compliance check, for a firm that will not start today (decision 156): secondary, no filled button */}
@@ -227,12 +207,9 @@ export default function LandingPage() {
           <ComplianceCheckForm />
         </PublicSection>
 
-        {/* LearnAI: the free course, framed for the firm owner too */}
-        <LiveHomeLearnAI />
-
         {/* Resources (decision 162): look before talking to anyone */}
-        <PublicSection id="resources" tone="canvas" eyebrow={RESOURCES.kicker} heading={RESOURCES.heading}>
-          <div className="mt-8 grid gap-[18px] min-[860px]:grid-cols-3">
+        <PublicSection id="resources" tone="surface" eyebrow={RESOURCES.kicker} heading={RESOURCES.heading}>
+          <div className="mt-8 grid gap-[18px] min-[700px]:grid-cols-2 min-[1100px]:grid-cols-4">
             {RESOURCES.cards.map((c) => (
               <article key={c.h} className={`flex flex-col gap-2 px-6 py-6 ${CARD}`}>
                 <h3 className="text-[20px] font-semibold" style={GELASIO}>{c.h}</h3>
@@ -240,11 +217,17 @@ export default function LandingPage() {
                 <a href={c.href} className={LINK}>{c.t}</a>
               </article>
             ))}
+            {/* LearnAI: one tile and its link (decision 210) */}
+            <article id="learnai" className={`flex flex-col gap-2 px-6 py-6 ${CARD}`}>
+              <h3 className="text-[20px] font-semibold" style={GELASIO}>{LEARNAI_TILE.h}</h3>
+              <p className="flex-1 text-[15.5px] text-etyme-ink/85">{LEARNAI_TILE.p}</p>
+              <a href={LEARNAI_TILE.href} className={LINK}>{LEARNAI_TILE.t}</a>
+            </article>
           </div>
         </PublicSection>
 
         {/* Questions buyers ask, numbered (decision 162); every answer is a ruled line */}
-        <PublicSection id="faq" tone="surface" heading={FAQ.heading} links={[{ t: FAQ.more, href: '/pricing' }]}>
+        <PublicSection id="faq" tone="canvas" heading={FAQ.heading} links={[{ t: FAQ.more, href: '/pricing' }]}>
           <div className="mt-8 border-t border-etyme-rule">
             {FAQ.items.map((f, i) => (
               <details key={f.q} className="group border-b border-etyme-rule">
@@ -260,7 +243,7 @@ export default function LandingPage() {
         </PublicSection>
 
         {/* Start */}
-        <PublicSection id="start" tone="canvas" heading={START.heading} lead={START.lead}
+        <PublicSection id="start" tone="surface" heading={START.heading} lead={START.lead}
           primary={START_FREE} links={[{ t: START.talk, href: `mailto:${START.address}` }]}
           note={SAMPLE_NOTE}>
           <ul className="mt-6 max-w-[720px]">

@@ -12,11 +12,10 @@ import { PARTNER, PAYOUT_RULES, partnerRateBp, quarterActive, quarterTarget, pay
  */
 
 describe('seats (decision 175)', () => {
-  it('a team seat is $19 a month after 60 free days', () => {
-    expect(PRICING.seatCentsPerMonth).toBe(1900)
+  it('there is no per-seat price: 5 seats after 60 free days owe the Tier 2 price, $99 (decision 210)', () => {
+    expect('seatCentsPerMonth' in PRICING).toBe(false)
     expect(PRICING.freeDays).toBe(60)
-    // Example: 5 seats in a billed month = $95.00.
-    expect(seatMonthCharge({ startedAt: new Date('2026-01-01T00:00:00Z'), monthStart: new Date('2026-05-01T00:00:00Z'), seats: 5 })).toEqual({ owed: true, amountCents: 9500, seats: 5 })
+    expect(seatMonthCharge({ startedAt: new Date('2026-01-01T00:00:00Z'), monthStart: new Date('2026-05-01T00:00:00Z'), seats: 5 })).toMatchObject({ owed: true, amountCents: 9900, seats: 5, tier: { name: 'Tier 2' } })
   })
 })
 

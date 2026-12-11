@@ -12,8 +12,8 @@ import LandingPage from '@/app/page'
 import { homeSample } from '@/lib/public-site/home-sample'
 import { corvaneContractors } from '@/lib/seed-corvane'
 import { namedCompanies } from '@/lib/positioning'
-import { PAIN, GUARANTEE, CAPTURE, PRICE, START, START_FREE, HERO, homeBodyLines } from '@/lib/public-site/home-page-words'
-import { PRICING, SECURITY, COMPANY_PAGES, copyOfCompanyPage } from '@/lib/public-site/company'
+import { PAIN, GUARANTEE, HONESTY, CAPTURE, PRICE, PLANS, START, START_FREE, HERO, homeBodyLines } from '@/lib/public-site/home-page-words'
+import { ABOUT, PRICING, SECURITY, COMPANY_PAGES, copyOfCompanyPage } from '@/lib/public-site/company'
 import { checkComplianceCheckAsk, COMPLIANCE_CHECK_THANKS, COMPLIANCE_CHECK_ENDPOINT } from '@/lib/public-site/compliance-check'
 import { CTA_PRIMARY } from '@/lib/public-site/grid'
 
@@ -37,13 +37,26 @@ const walk = (dir: string): string[] => readdirSync(join(ROOT, dir)).flatMap((n)
 })
 
 describe('The home page below the hero converts a firm owner, one job per section', () => {
-  it('the sections run in the ruled order: who you are, the pain, price with its plans, Ask Etyme, proof, the compliance check, LearnAI, resources, questions, start (decision 162)', () => {
-    const order = ['desks', 'pain', 'price', 'ask', 'proof', 'compliance-check', 'resources', 'faq', 'start'].map((id) => ids.indexOf(id))
+  it('the sections run in the Confidence Flow: your door, the pain, Ask Etyme and the proof, what Etyme does not do yet, the price, the compliance check, resources with the LearnAI tile, questions, start (decision 210)', () => {
+    const order = ['desks', 'pain', 'ask', 'proof', 'honesty', 'price', 'compliance-check', 'resources', 'faq', 'start'].map((id) => ids.indexOf(id))
     expect(order.every((i) => i >= 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
     const learn = HTML.indexOf('id="learnai"')
-    expect(learn).toBeGreaterThan(HTML.indexOf('data-public-section="compliance-check"'))
-    expect(learn).toBeLessThan(HTML.indexOf('data-public-section="resources"'))
+    expect(learn).toBeGreaterThan(HTML.indexOf('data-public-section="resources"'))
+    expect(learn).toBeLessThan(HTML.indexOf('data-public-section="faq"'))
+  })
+
+  it('the demo figures are shown once, in the proof, and nowhere else on the open page; the CFO view stays closed until asked (decision 210)', () => {
+    const s = homeSample()
+    const cfoAt = HTML.indexOf('id="cfoPanel"')
+    const open = text(HTML.slice(0, cfoAt) + HTML.slice(HTML.indexOf('</ul>', cfoAt)))
+    expect(cfoAt).toBeGreaterThan(0)
+    // Independent review, 2026-12-11: all three figures, not the first alone. The Ask panel opened on the pay
+    // question, whose answer said the supplier count and the month's spend a second and third time.
+    for (const figure of [s.proof.contractors, s.proof.suppliers, s.proof.spend!]) expect(open.split(figure).length - 1, figure).toBe(1)
+    expect(open.indexOf(s.proof.spend!)).toBeGreaterThan(open.indexOf(GUARANTEE.heading))
+    expect(s.context).not.toMatch(/\d/)
+    expect(HTML).not.toContain('aria-label="What Etyme replaces"')
   })
 
   it('the hero is untouched: the locked line, offer and first-five-firms promise are as before', () => {
@@ -96,9 +109,10 @@ describe('The home page below the hero converts a firm owner, one job per sectio
     expect(TEXT).toContain(GUARANTEE.heading)
   })
 
-  it('"What Etyme doesn\'t do yet" stays on the page, minus SOC 2', () => {
+  it('"What Etyme doesn\'t do yet" stays on the page as its own block after the proof, minus SOC 2 (decision 210)', () => {
     expect(TEXT).toContain("What Etyme doesn't do yet")
-    expect(GUARANTEE.not.map((n) => n.b)).toEqual(['Not payroll.', 'Not a job board.', 'Not for thousands of contractors.'])
+    expect(ids[ids.indexOf('proof') + 1]).toBe('honesty')
+    expect(HONESTY.items.map((n) => n.b)).toEqual(['Not payroll.', 'Not a job board.', 'Not for thousands of contractors.'])
   })
 
   it('no page says SOC 2', () => {
@@ -115,7 +129,7 @@ describe('The home page below the hero converts a firm owner, one job per sectio
 })
 
 describe('The free compliance check (decision 156)', () => {
-  const CAPTURE_HTML = HTML.slice(HTML.indexOf('data-public-section="compliance-check"'), HTML.indexOf('id="learnai"'))
+  const CAPTURE_HTML = HTML.slice(HTML.indexOf('data-public-section="compliance-check"'), HTML.indexOf('data-public-section="resources"'))
 
   it('the compliance-check offer never says audit', () => {
     expect(Object.values(CAPTURE).join(' ')).not.toMatch(/audit/i)
@@ -133,8 +147,8 @@ describe('The free compliance check (decision 156)', () => {
     expect(text(CAPTURE_HTML)).toContain(CAPTURE.consent)
   })
 
-  it('it comes right after the proof and has no filled button', () => {
-    expect(ids[ids.indexOf('proof') + 1]).toBe('compliance-check')
+  it('it comes right after the price, as the low-risk first step, and has no filled button (decision 210)', () => {
+    expect(ids[ids.indexOf('price') + 1]).toBe('compliance-check')
     expect(CAPTURE_HTML).not.toContain('bg-etyme-action ')
     expect(CAPTURE_HTML).not.toContain(CTA_PRIMARY)
   })
@@ -160,28 +174,51 @@ describe('The free compliance check (decision 156)', () => {
   })
 })
 
-describe('Price, on the home page and /pricing (decision 169, superseding 155’s copy and 163)', () => {
-  it('the home page price line reads exactly as ruled, and links "How pricing works"', () => {
-    expect(PRICE.body).toBe('Team seats $10 a month after 60 days free. 2% to the buyer and 2% to the seller on money through Etyme. Prepaid credits for agents, or your own AI key. Workers never pay.')
+describe('Price, on the home page and /pricing (decision 210, §1, superseding 169’s copy)', () => {
+  it('the home page price section has no intro paragraph above the tabs, and links "How pricing works"', () => {
+    expect('body' in PRICE).toBe(false)
+    const price = HTML.slice(HTML.indexOf('data-public-section="price"'), HTML.lastIndexOf('<', HTML.indexOf('role="tablist"')))
+    expect(text(price.slice(price.indexOf('>') + 1)).replace(PRICE.heading, '').trim()).toBe('')
     expect(PRICE.rateCard).toEqual({ t: 'How pricing works', href: '/pricing' })
-    expect(TEXT).toContain(PRICE.body)
     expect(HTML).toContain('href="/pricing"')
   })
 
-  it('/pricing says what you pay, how you pay, and the affiliate terms, in that order', () => {
-    expect(PRICING.blocks.map((b) => b.id)).toEqual(['flow', 'paying', 'affiliates'])
-    expect(PRICING.blocks.find((b) => b.id === 'flow')!.items!.map((i) => i.t)).toEqual([
-      'Team seats: $10 a month each', 'Buyer: 2%', 'Seller: 2%', 'Credits: $20 minimum', 'Workers: never charged',
+  it('the hiring firm and supplier tabs show Tier 1 $49 up to 3 seats, Tier 2 $99 up to 10, Tier 3 $199 up to 25, and nothing more', () => {
+    for (const key of ['clients', 'suppliers']) {
+      const tab = PLANS.tabs.find((t) => t.key === key)!
+      expect(tab.cards.map((c) => [c.h, c.price, c.who]), key).toEqual([
+        ['Tier 1', '$49', 'Up to 3 team seats.'], ['Tier 2', '$99', 'Up to 10 team seats.'], ['Tier 3', '$199', 'Up to 25 team seats.'],
+      ])
+    }
+    for (const t of ['Tier 1', 'Tier 2', 'Tier 3', '$49', '$99', '$199']) expect(TEXT).toContain(t)
+    expect(TEXT).not.toMatch(/Tier 4|\$499|per seat|\$19 /)
+  })
+
+  it('the contractor tab is free, and the page says workers, clients and viewers are never seats', () => {
+    expect(PLANS.tabs.find((t) => t.key === 'contractors')!.cards.map((c) => c.price)).toEqual(['Free'])
+    expect(TEXT).toContain(PRICE.note)
+  })
+
+  it('/pricing says what you pay, how you pay, and the partner terms, in that order', () => {
+    expect(PRICING.blocks.map((b) => b.id)).toEqual(['tiers', 'paying', 'affiliates'])
+    expect(PRICING.blocks.find((b) => b.id === 'tiers')!.items!.map((i) => i.t)).toEqual([
+      'Tier 1: $49 a month', 'Tier 2: $99 a month', 'Tier 3: $199 a month', 'Free for 60 days',
+      'Workers, clients and viewers: free', 'AI: prepaid bundles', 'Implementation: priced separately',
     ])
   })
 
-  it('/pricing states no edition rate, no platform fee and no decision-155 line, and gives 60 days free', () => {
-    expect(PRICING_TEXT).toContain('after 60 days free')
-    expect(PRICING_TEXT).not.toMatch(/\$19\.99|\$20 per|\$199|\$1,000|\$12,000|Starter|worked out|platform fee|supply side|\$200 an hour/i)
+  it('/pricing states no per-seat price, no Tier 4, no flow charge and no price for implementation', () => {
+    expect(PRICING_TEXT).not.toMatch(/per seat|a month each|Tier 4|\$499|Buyer: |Seller: |white.?label|resell/i)
   })
 
-  it('/pricing’s dollar figures are the seat, the credit minimum and the payout minimum, and nothing else', () => {
-    expect([...new Set(PRICING_TEXT.match(/\$[\d,.]+/g))].sort()).toEqual(['$10', '$20', '$50'])
+  it('/pricing’s dollar figures are the three tiers and the payout minimum, and nothing else', () => {
+    expect([...new Set(PRICING_TEXT.match(/\$[\d,.]+/g))].sort()).toEqual(['$199', '$49', '$50', '$99'])
+  })
+
+  it('the About page’s price line names no edition: free for 60 days, and the tiers are on the price page (decision 210)', () => {
+    const about = (() => { const c = copyOfCompanyPage(ABOUT); return [...c.hero, ...c.body].join(' ') })()
+    expect(about).toContain('Price. Free for 60 days. Every tier is on the price page.')
+    expect(about).not.toMatch(/\bedition|Enterprise is free/i)
   })
 
   it('"first five firms" appears only in the locked hero', () => {

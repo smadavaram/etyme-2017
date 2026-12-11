@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Chip } from '@/components/ui'
 import { readJson } from '@/lib/read-response'
-import { centsWords, KIND_SAYS, LINK_STATE_SAYS, PACKAGES, PRICING, type ChargeKind, type PackageKey, type CapBar } from '@/lib/money/pricing-flow'
+import { centsWords, KIND_SAYS, LINK_STATE_SAYS, PACKAGES, PRICING, seatTierWords, type ChargeKind, type PackageKey, type CapBar } from '@/lib/money/pricing-flow'
 import type { BillingView } from '@/lib/money/pricing-flow'
 
 /**
@@ -68,7 +68,7 @@ export function BillingPanel({ b, onChange, part }: { b: BillingView; onChange: 
         <div className="rounded-lg border border-etyme-rule bg-etyme-raised p-4" data-seats>
           <div className="text-[12px] text-etyme-muted">Team seats today</div>
           <div className="text-[24px] font-semibold tabular-nums">{b.seatsToday}</div>
-          <div className="text-[12px] text-etyme-muted">{centsWords(PRICING.seatCentsPerMonth)} each a month after {PRICING.freeDays} free days · workers never</div>
+          <div className="text-[12px] text-etyme-muted">{seatTierWords(b.seatsToday)} after {PRICING.freeDays} free days · workers never</div>
         </div>
       </div>
 

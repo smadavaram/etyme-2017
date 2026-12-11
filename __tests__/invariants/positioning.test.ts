@@ -63,7 +63,7 @@ import { COVER_THAT_STOPS_WORK } from '@/lib/document-stages'
 import { MODULES, RULE_COUNT_LINE, WHAT_IS_LEFT, copyOfModule, spelled } from '@/lib/public-site/modules'
 import { STORY, storyCopy } from '@/lib/public-site/story'
 import { copyOfHome, homeLines } from '@/lib/public-site/home-copy'
-import { HOME_BADGE, HOME_HEADLINE, HOME_NAV, HERO, START_FREE, ROLES, GUARANTEE, START, PRICE, FEATURES, PAIN, CAPTURE, homeHeroLines, homeBodyLines } from '@/lib/public-site/home-page-words'
+import { HOME_BADGE, HOME_HEADLINE, HOME_NAV, HERO, START_FREE, ROLES, GUARANTEE, HONESTY, START, PRICE, FEATURES, PAIN, CAPTURE, homeHeroLines, homeBodyLines } from '@/lib/public-site/home-page-words'
 import { BAND, CATEGORY, OPEN_DEMO, bandWords, copyOfSkeleton, countWords, MOST_WORDS, DOORS as HOME_DOORS, FOOTER_LINKS as SKELETON_FOOTER_LINKS } from '@/lib/public-site/skeleton-words'
 import { ABOUT, COMPANY_PAGES, TWO_WAYS, copyOfCompanyPage } from '@/lib/public-site/company'
 import { copyOfDoc, copyOfDocsHome, docRoutes, TIME_AND_MONEY } from '@/lib/public-site/docs/index'
@@ -751,17 +751,18 @@ describe('Below the hero, the page says what the business is', () => {
     // 2026-10-14 the home page said it in four words in the sign-up band;
     // since the founder's brief of 2026-11-13 it says it in his own price
     // line and his last call, with no number; About says it in one line.
-    expect(body).toContain(PRICE.body)
+    expect(body).toContain(PRICE.note) // decision 210: the intro paragraph above the tabs is gone; the note under the tiers says what is free
     expect(priceClaims(all)).toEqual([])
     // The price was locked on 2026-11-25 (record 127), so About points at the rate card and no longer says no number exists.
-    expect(ABOUT_PAGE).toContain('Price. Enterprise is free for 60 days. Every edition is on the price page.')
+    // Decision 210 (§1): one tier system and no editions, so About says the free days and points at the tiers.
+    expect(ABOUT_PAGE).toContain('Price. Free for 60 days. Every tier is on the price page.')
     expect(ABOUT_PAGE).not.toContain('No number until we have one')
     expect(priceClaims(ABOUT_PAGE)).toEqual([])
   })
 
-  it('says what is settled about Etyme on About: what every supplier gets alike, that Enterprise is free for 60 days, and where it is', () => {
+  it('says what is settled about Etyme on About: what every supplier gets alike, that it is free for 60 days (decision 210: no editions), and where it is', () => {
     expect(ABOUT_PAGE).toContain('A supplier’s rates are never shown to another supplier.')
-    expect(ABOUT_PAGE).toContain('free for 60 days')
+    expect(ABOUT_PAGE).toContain('Free for 60 days.')
     expect(ABOUT_PAGE).toContain('Durham, NC 27713')
     // The footer every public page draws, the home page's included, links
     // to the top of About — no link lands in the middle of a page (2026-09-30).
@@ -1182,7 +1183,7 @@ describe('The record is the product, and Etyme running the program is offered qu
       const found = priceClaims(text)
       expect(found, found.join('; ')).toEqual([])
     }
-    expect(body).toContain(PRICE.body)
+    expect(body).toContain(PRICE.note) // decision 210: the intro paragraph above the tabs is gone; the note under the tiers says what is free
     expect(readsAsAimedAtSuppliers(ABOUT_PAGE)).toEqual([])
   })
 
@@ -1257,7 +1258,7 @@ describe('The page shows the product before it describes it', () => {
     // Northbend story's first step, read against the seed), then the CFO
     // view, before the proof cards describe it. Since 2026-12-02 (record 152)
     // the panel is Corvane, the demo company, read from the seed.
-    expect(PAGE).toContain('<HomeAsk sample={SAMPLE} />')
+    expect(PAGE).toContain('<HomeAsk sample={SAMPLE} startOn="held" />') // decision 210: opens on the held invoices; the totals are said once, in the proof
     expect(PAGE.indexOf('<HomeAsk')).toBeGreaterThan(PAGE.indexOf('<h1'))
     expect(PAGE.indexOf('{GUARANTEE.heading}')).toBeGreaterThan(PAGE.indexOf('<HomeAsk'))
     expect(PAGE).not.toMatch(/<SampleDesk|<LiveDemo|<CorvaneMapView/)
@@ -1350,7 +1351,7 @@ describe('The page shows the product before it describes it', () => {
     // And the page's own title says the same thing. Its description is
     // the layout's, inherited — see site-description.test.ts.
     expect(PAGE).toContain('title: { absolute: HOME_TITLE }')
-    expect(readFileSync(join(process.cwd(), 'src/lib/public-site/home-page-words.ts'), 'utf8')).toContain("'Etyme | Enterprise contingent workforce management'")
+    expect(readFileSync(join(process.cwd(), 'src/lib/public-site/home-page-words.ts'), 'utf8')).toContain("'Etyme | Contingent workforce management'") // decision 210, §4: the title drops "Enterprise"
   })
 
   it('shows the hardest answer to believe as the screen that gives it, live in the demo rather than as a picture', () => {
@@ -1838,7 +1839,7 @@ describe('The public page still says the four things it may not stop saying', ()
     // is a figure we have to walk back.
     const found = priceClaims(all)
     expect(found, found.join('; ')).toEqual([])
-    expect(body).toContain(PRICE.body)
+    expect(body).toContain(PRICE.note) // decision 210: the intro paragraph above the tabs is gone; the note under the tiers says what is free
   })
 
   it('nothing on the public page claims Etyme places anybody', () => {
@@ -1938,19 +1939,20 @@ function band(id: string): string {
 
 describe('The home page reads as a product page, and every band leads deeper', () => {
 
-  it('the home page is the approved design’s sections and nothing else: the hero, the roles, Ask Etyme with its CFO view and the chat doors in one section, the guarantees, price, and the start panel, within its word ceiling', () => {
+  it('the home page runs the Confidence Flow’s sections and nothing else, in order: the promise, your door, the pain, the proof, what Etyme does not do yet, the price, a low-risk first step and one ask, within its word ceiling (decision 210)', () => {
     const words = readerWords()
     expect(words, `${words} words between the header and the footer`).toBeLessThanOrEqual(CEILING)
     expect(words).toBeGreaterThan(300)
     expect(homeBodyLines().every((l) => homeLines().includes(l))).toBe(true)
     const ids = [...PAGE.matchAll(/<(?:section|main|PublicSection)\s+id="([\w-]+)"/g)].map((m) => m[1])
-    expect(ids).toEqual(['top', 'desks', 'pain', 'price', 'ask', 'proof', 'compliance-check', 'resources', 'faq', 'start'])
+    // Decision 210 (§4): the Confidence Flow: promise, your door, pain, proof of mechanism, honesty, price, a low-risk first step, one ask.
+    expect(ids).toEqual(['top', 'desks', 'pain', 'ask', 'proof', 'honesty', 'price', 'compliance-check', 'resources', 'faq', 'start'])
     expect(PAGE).not.toMatch(/<CloseBand|<SignUpBand|<LiveDemo|<WhyBelow|<CorvaneMapView|<SecurityLine/)
     for (const gone of ['problem', 'platform', 'specialist-teams', 'solutions', 'how-it-works', 'audit', 'close', 'gap', 'ways', 'join', 'steps', 'map', 'why', 'sign-up', 'doors']) {
       expect(PAGE, `#${gone} is still on the home page`).not.toContain(`id="${gone}"`)
     }
     // Security is the footer's link; the honesty card says no SOC 2 copy (decision 155, 2026-12-04).
-    expect(GUARANTEE.not.map((n) => n.b).join(' ')).not.toMatch(/SOC/)
+    expect(HONESTY.items.map((n) => n.b).join(' ')).not.toMatch(/SOC/)
     expect(STEPS).toHaveLength(4)
   })
   it('every section taken off the home page lives on a public page', () => {
@@ -2515,7 +2517,7 @@ describe('Plain words on public pages, defined once', () => {
     // full since the page moved to Corvane (2026-11-13), and are held to
     // the rule like every other line.
     // Since 2026-11-18 the owner-approved design's own lines that say "invoice" are set aside the same way, by name.
-    const verbatim = [HERO.sub, HERO.stats[1].s, ROLES.cards[0].p, ROLES.cards[1].p, GUARANTEE.items[0], GUARANTEE.items[1], GUARANTEE.ctaLine, FEATURES, PAIN.today[2].t, PAIN.fix]
+    const verbatim = [HERO.sub, ROLES.cards[0].p, ROLES.cards[1].p, GUARANTEE.items[0], GUARANTEE.items[1], GUARANTEE.ctaLine, FEATURES, PAIN.today[2].t, PAIN.fix]
     const setAside = (route: string, text: string) => (route === '/' ? verbatim.reduce((t, v) => t.split(v).join(' '), text) : text)
     for (const [route, text] of pages) {
       const found = supplierSide(setAside(route, text)).match(/\b(?:roles?|requisitions?|invoic\w*)\b/gi) ?? []

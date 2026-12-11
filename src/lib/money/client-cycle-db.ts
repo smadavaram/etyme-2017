@@ -3,14 +3,18 @@
  * One door: `issueClientCycle`. It reads the record, asks the pure rules
  * (`clientCycleStatement`) and writes, once per cycle by source key:
  *
- * - the client's statement: seats at $19, its 1% fee (or its share where an
+ * - the client's statement: its seat tier (decision 210), its 1% fee (or its share where an
  *   agency absorbs), extra lines for earlier months, and the $0.00 tax line;
  * - each absorbing agency's invoice for its slice of the client's fee;
  * - a credit note against an earlier statement that comes to less now.
  *
  * Which payments count is rule 8 (`flowFeeApplies`): an invoice issued in
  * Etyme, paid in full, its payment recorded in Etyme, both firms on Etyme,
- * in US dollars. Nothing here moves money; Etyme bills only its own fees.
+ * in US dollars. And only where Etyme itself was the MSP running the client's
+ * program the day the payment settled (decision 210, `fee-rules-db`): a
+ * client whose program Etyme does not run carries no client fee and no
+ * minimum, only its seat tier. Nothing here moves money; Etyme bills only
+ * its own fees.
  */
 import type { PrismaClient } from '@prisma/client'
 import { prisma as defaultDb } from '@/lib/db'
@@ -21,6 +25,8 @@ import { readSeatCount } from './billing-db'
 import { issueCreditNote, issueEtymeInvoice } from './etyme-books-db'
 import { cycleIndexOn, trialClockStart } from './flow-fee-db'
 import { clientCycleStatement, ratesAt, siteSpans, startedOn, type EarlierCycle, type SellLineFact } from './client-cycle'
+import { configuredFeeRules, mspWindowsFor } from './fee-rules-db'
+import { clipToFeeWindows, feeRulesOn } from './fee-rules'
 import { absorbNow, cycle, flowFeeApplies, lateMonthOf, type ConsultantSpan, type Settlement } from './tenant-fee'
 
 type Db = PrismaClient
@@ -34,6 +40,8 @@ const creditKey = (clientId: string, m: number, n: number) => `client-fee-credit
 /** The settled payments, rates, spans and agencies behind one client's fees, from the record. */
 async function factsFor(clientId: string, db: Db) {
   const client = await db.company.findUnique({ where: { id: clientId }, select: { claimedAt: true } })
+  // Decision 210: the fee is the MSP's own rule set, and Etyme's applies only where Etyme is that MSP.
+  const [windows, rulesByMsp] = await Promise.all([mspWindowsFor(clientId, db), configuredFeeRules(db)])
   const payments = await db.payment.findMany({
     where: { payerCompanyId: clientId, invoiceId: { not: null } },
     select: { id: true, invoiceId: true, receivedAt: true, settledAt: true, settledVia: true, receivedByCompanyId: true },
@@ -59,6 +67,8 @@ async function factsFor(clientId: string, db: Db) {
     if (!rule.applies || !agency) continue
     // The fee follows the cash: the day the payment that cleared it settled.
     const on = new Date(Math.max(...ps.map((p) => (p.settledAt ?? p.receivedAt).getTime())))
+    // No MSP with fee rules ran the program that day: the payment, and any refund of it, carries no fee.
+    if (!feeRulesOn({ windows, on, rulesByMsp }).applies) continue
     // A line with no person (a milestone, a one-time charge) has no bill rate, so the cycle refuses rather than guess its cap.
     const people = new Map<string, { cents: number; serviceOn: Date }>()
     for (const l of inv.invoiceLines) {
@@ -86,7 +96,7 @@ async function factsFor(clientId: string, db: Db) {
     orderBy: { startDate: 'asc' },
   })
   // On site means a line somebody activated: one waiting on its papers, or called off, brings no minimum.
-  const consultants: ConsultantSpan[] = siteSpans(lines as SellLineFact[])
+  const consultants: ConsultantSpan[] = clipToFeeWindows(siteSpans(lines as SellLineFact[]), windows, rulesByMsp)
   const sellerOf = new Map<string, string>()
   for (const l of lines) sellerOf.set(l.personId, l.companyId)
   for (const [p, a] of sellerOf) agencyOf[p] ??= a

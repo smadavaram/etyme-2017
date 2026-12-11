@@ -18,7 +18,7 @@ import { namedCompanies, sizesTheBuyer, incumbentComparison, unverifiableClaims 
 import { LEARN_WORDS, LEARN_TILES } from '@/lib/public-site/learn-tiles'
 import { CITATIONS, citationLine } from '@/lib/public-site/home-learnai-words'
 import { FOOTER_LINKS } from '@/lib/public-site/skeleton-words'
-import { HOME_TITLE, HOME_BADGE, HERO, PRICE, CAPTURE, START_FREE, ASK, ROLES, SAMPLE_NOTE, DOOR_READY, homeBodyLines, homeHeroLines } from '@/lib/public-site/home-page-words'
+import { HOME_TITLE, HOME_BADGE, HERO, PRICE, CAPTURE, START_FREE, ASK, ROLES, SAMPLE_NOTE, FAQ, homeBodyLines, homeHeroLines } from '@/lib/public-site/home-page-words'
 
 const ROOT = process.cwd()
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
@@ -40,8 +40,8 @@ const walk = (dir: string): string[] =>
   })
 
 describe('The homepage keeps the owner’s seven non-negotiables', () => {
-  it('the homepage title is "Etyme | Enterprise contingent workforce management"', () => {
-    expect(HOME_TITLE).toBe('Etyme | Enterprise contingent workforce management')
+  it('the homepage title is "Etyme | Contingent workforce management", without "Enterprise" (decision 210)', () => {
+    expect(HOME_TITLE).toBe('Etyme | Contingent workforce management')
     expect(metadata.title).toEqual({ absolute: HOME_TITLE })
   })
 
@@ -57,8 +57,9 @@ describe('The homepage keeps the owner’s seven non-negotiables', () => {
     // Since decision 162 the price section holds the plans, so the whole section is taken away.
     // Pax's ruling, 2026-12-02: the course headline "AI from Zero in 3 Hours. Free." is locked and
     // carries the word, so the LearnAI headline is the fourth place, and only its headline.
-    const priceHtml = HTML.slice(HTML.indexOf('data-public-section="price"'), HTML.indexOf('data-public-section="ask"'))
-    const rest = text(HTML.replace(priceHtml, ' ')).split(HERO.offer).join(' ').split(PRICE.body).join(' ').split(PRICE.button).join(' ').split(START_FREE.t).join(' ')
+    // Decision 210: the price section follows the honesty block and comes before the compliance check.
+    const priceHtml = HTML.slice(HTML.indexOf('data-public-section="price"'), HTML.indexOf('data-public-section="compliance-check"'))
+    const rest = text(HTML.replace(priceHtml, ' ')).split(HERO.offer).join(' ').split(PRICE.button).join(' ').split(START_FREE.t).join(' ')
       .split(`${LEARN_WORDS.headline} ${LEARN_WORDS.free}`).join(' ')
       // Decision 156: the compliance check is the free offer by its ruled name, and its consent line is word for word.
       .split(CAPTURE.heading).join(' ').split(CAPTURE.consent).join(' ')
@@ -66,7 +67,7 @@ describe('The homepage keeps the owner’s seven non-negotiables', () => {
     expect(rest).not.toMatch(/\bfree\b/i)
     // And each of the three places is really there.
     expect(TEXT).toContain(HERO.offer)
-    expect(TEXT).toContain(PRICE.body)
+    expect(TEXT).toContain(PRICE.note)
     expect(TEXT).toContain(PRICE.button)
     // Every Start free is a button that opens the sign-up.
     const startLinks = [...HTML.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*Start free[^<]*)<\/a>/g)]
@@ -135,9 +136,10 @@ describe('The homepage keeps the owner’s seven non-negotiables', () => {
 })
 
 describe('The homepage says what the approved design says', () => {
-  it('the hero says the headline, the offer and two calls, then the three things Etyme replaces', () => {
+  it('the hero says the headline, the offer and two calls, and no strip under it repeats the pain section (decision 210)', () => {
     expect(homeHeroLines().slice(0, 3)).toEqual([HOME_BADGE, 'Every contractor. Every supplier. One record.', HERO.sub])
-    for (const s of HERO.stats) expect(TEXT).toContain(s.b)
+    expect('stats' in HERO).toBe(false)
+    expect(HTML).not.toContain('aria-label="What Etyme replaces"')
     expect(TEXT).toContain('See who it is for')
   })
 
@@ -167,33 +169,33 @@ describe('The homepage says what the approved design says', () => {
     expect(TEXT).not.toMatch(/\b(?:we(?:'ll| will)|will be) (?:email|send|reply)|\bemailed\b|\bnotified by email\b/i)
   })
 
-  it('Ask Etyme and the chat doors are one section: the question, the answer, then the same record in Teams, Google Chat and WhatsApp', () => {
-    // Sharath, 2026-12-02 (Phase 2.1): two sections became one, read in that order.
+  it('Ask Etyme is one section: the question, the answer, then one line on sign-in, with one call at its foot', () => {
     const sections = HTML.match(/<section\b[\s\S]*?<\/section>/g) ?? []
     const ask = sections.find((x) => x.includes('id="ask"')) ?? ''
     expect(ask).not.toBe('')
     expect(HTML).not.toContain('id="doors"')
     const t = text(ask)
-    const order = [ASK.heading, ASK.title, ASK.doorsHeading, 'Microsoft Teams', 'Google Chat', 'WhatsApp', ASK.cta]
+    const order = [ASK.heading, ASK.title, ASK.doorsNote, ASK.cta]
     const at = order.map((w) => t.indexOf(w))
     expect(at.every((i) => i >= 0), order.join(' | ')).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
-    // One call at the foot of the section, not one per half.
     expect(t.split(ASK.cta).length - 1).toBe(1)
   })
 
-  it('Google Chat and WhatsApp say "Not live yet" beside their names, and Microsoft Teams says "Ready, not yet in use" until a real firm connects it', () => {
-    // Pax's ruling, 2026-12-02: Teams is built and no firm has connected it, so it is not called live.
-    const t = text((HTML.match(/<section\b[^>]*id="ask"[\s\S]*?<\/section>/) ?? [''])[0])
-    expect(ASK.doors.map((d) => d.h)).toEqual(['Microsoft Teams', 'Google Chat', 'WhatsApp'])
-    expect(DOOR_READY).toBe('Ready, not yet in use')
-    expect(t).toContain('Microsoft Teams Ready, not yet in use')
-    expect(t).toContain('Google Chat Not live yet')
-    expect(t).toContain('WhatsApp Not live yet')
-    expect(t).not.toContain('Microsoft Teams Not live yet')
-    expect(t.split('Not live yet').length - 1).toBe(2)
-    expect(t.split(DOOR_READY).length - 1).toBe(1)
-    expect(t).not.toMatch(/\blive now\b|\bis live\b/i)
+  it('the questions answer setup time, bringing in your own records, security and leaving, after the first three (decision 210)', () => {
+    expect(FAQ.items.map((f) => f.q)).toEqual([
+      'Do contractors pay anything?', 'Is there a contract or a card to start?', 'Is Etyme payroll?',
+      'How long does setup take?', 'Can we bring in our own records?', 'How is our data kept safe?', 'What happens if we leave?',
+    ])
+    for (const f of FAQ.items) { expect(TEXT).toContain(f.q); expect(TEXT).toContain(f.a.replace(/’/g, '’')) }
+    expect(FAQ.items.map((f) => f.a).join(' ')).not.toMatch(/\b\d+ (?:minutes?|hours?|days?) to set up|guarantee|certified|SOC/i)
+  })
+
+  it('no tile on the home page shows an internal state: no "Ready, not yet in use" and no "Not live yet" (decision 210)', () => {
+    expect(TEXT).not.toContain('Ready, not yet in use')
+    expect(TEXT).not.toContain('Not live yet')
+    expect('doors' in ASK).toBe(false)
+    expect(TEXT).not.toMatch(/\blive now\b|\bis live\b/i)
   })
 
   it('the CFO view is the demo company’s, closed until asked for, behind one button', () => {

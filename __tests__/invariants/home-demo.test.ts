@@ -34,9 +34,11 @@ describe('The Ask Etyme sample on the home page is the seed’s', () => {
     expect(S.company).toBe('Corvane Packaging')
   })
 
-  it('says the contractors and suppliers of the seeded company and what they cost a month at the sample rates', () => {
-    expect(S.context).toContain(`${onSite.length} contractors through ${f.suppliers === 0 ? 0 : new Set(onSite.map((c) => c.supplier)).size} suppliers`)
-    expect(S.context).toContain(usd(spendInDollars(onSite)!))
+  it('the proof says the contractors and suppliers of the seeded company and what they cost a month, and the Ask panel’s opening line repeats none of it (decision 210)', () => {
+    expect(S.proof.contractors).toBe(`${onSite.length} contractors`)
+    expect(S.proof.suppliers).toBe(`${f.suppliers === 0 ? 0 : new Set(onSite.map((c) => c.supplier)).size} suppliers`)
+    expect(S.proof.spend).toBe(usd(spendInDollars(onSite)!))
+    expect(S.context).not.toMatch(/\d/)
   })
 
   it('the spend by supplier adds up to the month’s total, and names five suppliers with the rest on one line', () => {
@@ -81,17 +83,17 @@ describe('Corvane is the home page’s demo company, labeled and never a custome
   })
 
   it('the sample’s opening line says Corvane is a demo company and not a customer, before any figure', () => {
-    expect(S.context.startsWith('Corvane Packaging, a demo company, not a customer:')).toBe(true)
+    expect(S.context).toBe('Corvane Packaging, a demo company, not a customer.')
   })
 
   it('the record set is the earlier one: 359 contractors through 25 suppliers, $3,615,443.20 this month at sample rates, all read from the seed', () => {
     expect(onSite.length).toBe(359)
     expect(new Set(onSite.map((c) => c.supplier)).size).toBe(25)
     expect(usd(spendInDollars(onSite)!)).toBe('$3,615,443.20')
-    expect(S.context).toBe(`Corvane Packaging, a demo company, not a customer: 359 contractors through 25 suppliers · $3,615,443.20 this month at sample rates`)
+    expect(S.proof).toEqual({ contractors: '359 contractors', suppliers: '25 suppliers', spend: '$3,615,443.20' })
   })
 
-  it('every Corvane figure on the home page reads from one source: the context line, the pay total and the CFO tiles say the same count and the same spend', () => {
+  it('every Corvane figure on the home page reads from one source: the proof, the pay total and the CFO tiles say the same count and the same spend', () => {
     const spend = usd(spendInDollars(onSite)!)
     expect(q('pay').total).toEqual(['All suppliers', String(onSite.length), spend])
     expect(S.cfo.tiles[0].b).toBe(String(onSite.length))
@@ -116,7 +118,7 @@ describe('Corvane is the home page’s demo company, labeled and never a custome
     const page = read('src/app/page.tsx')
     expect(page).not.toMatch(/Tapin/)
     for (const l of homeLines()) expect(l).not.toMatch(/Tapin|our own staffing firm/)
-    expect(page).toContain('<HomeAsk sample={SAMPLE} />')
+    expect(page).toContain('<HomeAsk sample={SAMPLE} startOn="held" />') // decision 210: opens on the held invoices; the totals are said once, in the proof
   })
 
   it('the page’s closing note says demo and sample companies are labeled and are not customers', () => {

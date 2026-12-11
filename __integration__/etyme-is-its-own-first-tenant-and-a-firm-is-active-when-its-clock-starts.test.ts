@@ -176,19 +176,21 @@ describe('a firm is active when its trial clock starts', () => {
     expect(await prisma.affiliateAttribution.count({ where: { tenantCompanyId: client } })).toBe(0)
   })
 
-  it('a firm’s first placement as the supplier starts its clock and writes who referred it, once', async () => {
+  // Decision 210 supersedes the day written: the later of the contract's created date and its start day
+  // (here the start, 2027-01-01), never the later day the clock was asked about (2027-01-12).
+  it('a firm’s first placement as the supplier starts its clock on the contract’s start day (decision 210) and writes who referred it, once', async () => {
     const supplier = await shell('Placing Firm', 'placing-firm')
     const client = await shell('Placed At Firm', 'placed-at-firm', 'CLIENT')
     const person = (await prisma.person.create({ data: { name: 'Another Person', primaryEmail: 'another@clock.example' } })).id
     await rememberReferral(supplier, affCode)
-    await prisma.sellContract.create({ data: { companyId: supplier, clientCompanyId: client, personId: person, state: 'IN_PROGRESS', billRate: 5000, billCurrency: 'USD', startDate: D('2027-01-01') } as never })
+    await prisma.sellContract.create({ data: { companyId: supplier, clientCompanyId: client, personId: person, state: 'IN_PROGRESS', billRate: 5000, billCurrency: 'USD', startDate: D('2027-01-01'), createdAt: D('2026-12-01') } as never })
     const r = await startTrialClockIfRunning({ companyId: supplier, byPersonId: founderId, now: D('2027-01-12') })
     expect(r).toMatchObject({ started: true, affiliateId: affId })
     const c = await prisma.company.findUniqueOrThrow({ where: { id: supplier } })
-    expect(c.activatedAt?.toISOString()).toBe(D('2027-01-12').toISOString())
+    expect(c.activatedAt?.toISOString()).toBe(D('2027-01-01').toISOString())
     const att = await prisma.affiliateAttribution.findUniqueOrThrow({ where: { tenantCompanyId: supplier } })
     expect(att).toMatchObject({ affiliateId: affId, source: 'CODE', recordedByPersonId: founderId })
-    expect(att.activatedAt.toISOString()).toBe(D('2027-01-12').toISOString())
+    expect(att.activatedAt.toISOString()).toBe(D('2027-01-01').toISOString())
   })
 
   it('a second start changes nothing: the date and the attribution stay as they were', async () => {
@@ -196,12 +198,12 @@ describe('a firm is active when its trial clock starts', () => {
     const client = await shell('Twice Client', 'twice-client', 'CLIENT')
     const person = (await prisma.person.create({ data: { name: 'Twice Person', primaryEmail: 'twice@clock.example' } })).id
     await rememberReferral(id, affCode)
-    await prisma.sellContract.create({ data: { companyId: id, clientCompanyId: client, personId: person, state: 'IN_PROGRESS', billRate: 5000, billCurrency: 'USD', startDate: D('2027-01-01') } as never })
+    await prisma.sellContract.create({ data: { companyId: id, clientCompanyId: client, personId: person, state: 'IN_PROGRESS', billRate: 5000, billCurrency: 'USD', startDate: D('2027-01-01'), createdAt: D('2026-12-01') } as never })
     await startTrialClockIfRunning({ companyId: id, now: D('2027-01-12') })
     const again = await startTrialClockIfRunning({ companyId: id, now: D('2027-03-01') })
     expect(again).toMatchObject({ started: false, already: true })
     expect(await prisma.affiliateAttribution.count({ where: { tenantCompanyId: id } })).toBe(1)
-    expect((await prisma.company.findUniqueOrThrow({ where: { id } })).activatedAt?.toISOString()).toBe(D('2027-01-12').toISOString())
+    expect((await prisma.company.findUniqueOrThrow({ where: { id } })).activatedAt?.toISOString()).toBe(D('2027-01-01').toISOString())
     expect(await prisma.recordAction.count({ where: { companyId: id, action: 'ATTRIBUTED' } })).toBe(1)
   })
 

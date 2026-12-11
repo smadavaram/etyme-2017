@@ -7,7 +7,47 @@ Today production has no `ETYME_MODEL_REGISTER` and no keys, so Ask Etyme
 answers from the rules alone. Nothing below changes that until Sharath
 sets the values.
 
-## Who is served by what
+## The twin's lanes (decision 210, 2026-12-10)
+
+The requirements pack governs where it differs from 148 below.
+
+| Lane | Tier | Engine | Task kinds |
+|---|---|---|---|
+| Volume | LOW | DeepSeek | mining, extraction, sorting, first drafts; the free starter allowance |
+| Judgment | HIGH | Claude | customer-facing work, grading, decisions, money-adjacent work |
+
+- **ChatGPT is out**, as a primary and as a spare. The register refuses
+  any entry whose id or label names ChatGPT or its provider, and names
+  it on the health page. Adding it back needs a new ruling. The
+  `openai-compatible` adapter is a wire protocol that DeepSeek speaks; it
+  stays.
+  It is also caught by its reasoning models' ids (o1, o3-mini), by the
+  name of its key or base-address variable, and by a base address that
+  points at its provider.
+- **One model per workflow run.** A call carrying `workflowPin` is
+  answered only by that model: no fallback, no escalation. Routing
+  changes between runs. A pin never lifts an account with no bundle
+  onto the judgment lane: that call stops and asks for a bundle.
+- **Free starter allowance.** Platform setting
+  `AI_STARTER_ALLOWANCE_MICROS`, default 2,000,000 ($2, the low end of the
+  pack's ~$2–3). Without a paid bundle every task runs on the volume
+  lane until the allowance is spent; then AI stops with a sentence and the
+  link to buy a bundle. A paid bundle unlocks the judgment lane. AI is
+  never metered and never in the tier price. The firm's own key stays.
+  The own key is the route that would answer, never the caller's word.
+  With no bundle, an own route that fails is not replaced by Etyme's
+  model. A paid bundle never moves a consequential skill off the high
+  tier.
+- **The serving model** is written on every ledger row (`AgentRun.model`),
+  answered or failed.
+- **Memory** is assembled per tenant from the record (ledger, working
+  memory, action log, with maintained summaries); another tenant's entry
+  is never included (`assembleMemory`).
+- Tenant data still goes only to a US-hosted model under a DPA. DeepSeek
+  is not one, so a starter call on tenant data finds no admitted model
+  and says "Not configured" until Pax rules (see below).
+
+## Who is served by what (record 148)
 
 | Who asks | Data class | Tier | Provider |
 |---|---|---|---|

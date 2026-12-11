@@ -30,44 +30,51 @@ const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
 const HTML = renderToStaticMarkup(createElement(LandingPage))
 const text = (h: string) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'")
   .replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim()
-const SECTIONS = [...HTML.matchAll(/<section\b[^>]*>/g)].map((m) => ({ tag: m[0], at: m.index! }))
-const LEARN_AT = HTML.lastIndexOf('<section', HTML.indexOf('id="learnai"'))
-const LEARN_HTML = HTML.slice(LEARN_AT, SECTIONS.find((x) => x.at > LEARN_AT)?.at ?? HTML.length)
+// Decision 210 (§4): on the home page LearnAI is one tile and its link. The band itself is
+// held below as a component (`HomeLearnAI`), rendered on its own, until Pax rules whether it goes.
+const TILE_AT = HTML.indexOf('id="learnai"')
+const TILE_HTML = HTML.slice(HTML.lastIndexOf('<article', TILE_AT), HTML.indexOf('</article>', TILE_AT) + '</article>'.length)
+const LEARN_HTML = renderToStaticMarkup(createElement(HomeLearnAI, { entry: null }))
 const LEARN = text(LEARN_HTML).replace(/ ,/g, ',')
 const SYL = syllabusOf(course())
 
-describe('The home page carries exactly one LearnAI section, right after Ask Etyme', () => {
-  it('there is exactly one LearnAI section on the home page', () => {
+describe('The home page carries LearnAI as one tile and its link (decision 210)', () => {
+  it('there is exactly one LearnAI tile on the home page, and the locked headline is said once', () => {
     expect(HTML.split('id="learnai"').length - 1).toBe(1)
+    expect(TILE_HTML.startsWith('<article')).toBe(true)
     expect(text(HTML).split(LEARN_WORDS.headline).length - 1).toBe(1)
   })
 
-  it('the LearnAI section comes after Ask Etyme, the proof and the compliance check, and the hero still comes first', () => {
-    // Moved 2026-12-04 (the two-page conversion build): the pain, proof and the compliance check sit between them.
-    const ids = SECTIONS.map((x) => (x.tag.match(/id="([^"]+)"/) ?? [])[1] ?? '')
-    expect(ids[ids.indexOf('compliance-check') + 1]).toBe('learnai')
-    expect(HTML.indexOf('<h1')).toBeLessThan(HTML.indexOf('id="ask"'))
-    expect(HTML.indexOf('id="ask"')).toBeLessThan(LEARN_AT)
+  it('the tile sits with the resources, after the price and the compliance check and before the questions', () => {
+    expect(TILE_AT).toBeGreaterThan(HTML.indexOf('data-public-section="resources"'))
+    expect(TILE_AT).toBeLessThan(HTML.indexOf('data-public-section="faq"'))
+    expect(HTML.indexOf('data-public-section="compliance-check"')).toBeLessThan(TILE_AT)
   })
 
-  it('the headline is exactly "AI from Zero in 3 Hours. Free.", as Pax ruled', () => {
+  it('the tile reads "AI from Zero in 3 Hours. Free." and links to /learnai', () => {
     expect(`${LEARN_WORDS.headline} ${LEARN_WORDS.free}`).toBe('AI from Zero in 3 Hours. Free.')
-    expect(LEARN).toContain('AI from Zero in 3 Hours. Free.')
+    expect(text(TILE_HTML)).toContain('AI from Zero in 3 Hours. Free.')
+    expect(TILE_HTML).toContain('href="/learnai"')
   })
 
+  it('no other part of the home page pitches the course; the header’s Learn AI tab is a tab on every page, not a section', () => {
+    const outside = HTML.replace(TILE_HTML, ' ').replace(/<header[\s\S]*?<\/header>/, '')
+    expect(text(outside)).not.toMatch(/learn ?ai|the course|syllabus|AI from Zero|lesson/i)
+    expect(outside).not.toContain('/learnai')
+  })
+
+  it('the home page no longer carries the LearnAI band, its topic tiles or its report citations', () => {
+    expect(HTML).not.toContain('data-answer=')
+    for (const c of CITATIONS) expect(HTML).not.toContain(c.href)
+  })
+})
+
+describe('The LearnAI band, as a component: its ten locked topic tiles', () => {
   it('the ten locked topic tiles are shown in order, LLMs first and Deploy last', () => {
     expect(LEARN_TILES.map((t) => t.name)).toEqual(['LLMs', 'Agents', 'Tools', 'RAG + Data', 'Training', 'Compute', 'Cloud', 'Cost', 'Performance', 'Deploy'])
     const at = LEARN_TILES.map((t) => LEARN.indexOf(t.line))
     expect(at.every((i) => i >= 0)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
-  })
-
-  it('no other section of the home page pitches the course; the header’s Learn AI tab is a tab on every page, not a section', () => {
-    // The shared header carries the Learn AI tab since Sharath's ruling of 2026-12-02 (record 152).
-    const outside = (HTML.slice(0, LEARN_AT) + HTML.slice(LEARN_AT + LEARN_HTML.length)).replace(/<header[\s\S]*?<\/header>/, '')
-    const rest = text(outside)
-    expect(rest).not.toMatch(/learn ?ai|the course|syllabus|AI from Zero|lesson/i)
-    expect(outside).not.toContain('/learnai')
   })
 })
 
@@ -101,7 +108,7 @@ describe('Every number in the LearnAI section is traced', () => {
   })
 })
 
-describe('"What are you?" on the home page routes into the live course', () => {
+describe('"What are you?" in the LearnAI band routes into the live course', () => {
   it('the home page offers the door’s own four answers, in the door’s words', () => {
     expect(LEARN).toContain('What are you?')
     for (const a of DOOR_ANSWERS) expect(LEARN, a.label).toContain(`${a.label} ${a.line}`)

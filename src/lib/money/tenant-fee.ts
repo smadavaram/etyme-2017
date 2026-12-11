@@ -15,7 +15,8 @@
  *      an anchor of the 29th to 31st falls on a shorter month's last day
  *   6  the payer never marks itself paid; a report is REPORTED until the rail
  *      matches or staff confirm; whoever recorded a payment never approves its refund
- *   7  stated hours govern; else day ÷ 8, month ÷ 173.33, compared unrounded;
+ *   7  a day rate converts at 8 hours a day (decision 210); a month rate by its
+ *      stated hours, else ÷ 173.33; compared unrounded;
  *      a boundary takes the higher band
  *   8  the fee applies only when both firms are on the record and the invoice
  *      was issued and its payment matched in Etyme
@@ -71,7 +72,8 @@ const DEFAULT_HUNDREDTHS: Record<RateUnit, number> = { HOUR: 100, DAY: 800, MONT
 export function capForRate(r: RateFact): { ok: true; capCents: number; hundredths: number } | { ok: false; says: string } {
   if (r.rateCents == null || !isCents(r.rateCents)) return { ok: false, says: 'This contractor has no bill rate recorded, so the cap cannot be chosen.' }
   if ((r.currency ?? '').toUpperCase() !== 'USD') return { ok: false, says: 'The cap bands are in US dollars; a rate in another currency is not converted by guess.' }
-  const stated = r.unit === 'DAY' ? r.statedHundredthsPerDay : r.unit === 'MONTH' ? r.statedHundredthsPerMonth : null
+  // Decision 210: a day rate converts at 8 hours a day for banding; stated day hours do not move the band.
+  const stated = r.unit === 'MONTH' ? r.statedHundredthsPerMonth : null
   if (stated != null && !(Number.isInteger(stated) && stated > 0)) return { ok: false, says: 'The contract’s stated hours must be above zero.' }
   const hundredths = stated ?? DEFAULT_HUNDREDTHS[r.unit]
   // hourly ≥ line  ⇔  rateCents × 100 ≥ line × hundredths
@@ -110,6 +112,16 @@ export function chargedDays(activatedAt: Date, c: { start: Date; end: Date; days
   if (from.getTime() > c.end.getTime()) return 0
   if (from.getTime() <= c.start.getTime()) return c.days
   return Math.round((c.end.getTime() - from.getTime()) / DAY_MS) + 1
+}
+
+/**
+ * Where a contract's 60 free days start (decision 210): the later of the day
+ * the contract was created and the day work actually started. The clock never
+ * burns before work starts, so a contract with no actual start starts no clock.
+ */
+export function contractClockStart(c: { createdAt: Date; actualStartOn: Date | null }): Date | null {
+  if (!c.actualStartOn) return null
+  return c.actualStartOn.getTime() > c.createdAt.getTime() ? c.actualStartOn : c.createdAt
 }
 
 /** A fixed amount for part of a cycle, by the day, rounded half up to the cent. */

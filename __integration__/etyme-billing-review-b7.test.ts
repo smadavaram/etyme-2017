@@ -4,6 +4,7 @@ import { recordCharge, recordPaid } from '@/lib/money/billing-db'
 import { settleFlowFee, issueFlowStatement } from '@/lib/money/flow-fee-db'
 import { firstOwnBusinessOn } from '@/lib/money/own-business'
 import { startTrialClockIfRunning } from '@/lib/money/affiliate-activation'
+import { seatEtymeAsMsp } from './etyme-msp-seat'
 import { chargeUnpaidOf } from '@/lib/money/pay-link'
 
 /**
@@ -35,6 +36,8 @@ describe('the review of Etyme billing: defects confirmed and fixed', () => {
     const paid = []
     for (const inv of mine.slice(0, 3)) {
       const c = inv.invoiceLines[0].sellContract!
+      // SETUP (decision 210): Etyme is the MSP in this flow, so its fee applies.
+      await seatEtymeAsMsp(c.clientCompanyId)
       const pay = await prisma.payment.create({ data: { invoiceId: inv.id, payerCompanyId: c.clientCompanyId, receivedByCompanyId: c.companyId, amount: inv.total, currency: inv.currency, reference: `BANK-${inv.number}` } })
       await prisma.invoice.update({ where: { id: inv.id }, data: { status: 'PAID', paid: inv.total } })
       paid.push({ id: inv.id, number: inv.number, payment: pay.id, cents: Math.round(Number(inv.total) * 100) })
@@ -109,6 +112,7 @@ describe('the review of Etyme billing: defects confirmed and fixed', () => {
     const c = inv.invoiceLines[0].sellContract!
     // SETUP: a firm on day 10 of its free days, with one bill paid today.
     await prisma.company.update({ where: { id: c.companyId }, data: { activatedAt: new Date(Date.now() - 9 * DAY) } })
+    await seatEtymeAsMsp(c.clientCompanyId)
     await prisma.payment.deleteMany({ where: { invoiceId: inv.id } })
     const pay = await prisma.payment.create({ data: { invoiceId: inv.id, payerCompanyId: c.clientCompanyId, receivedByCompanyId: c.companyId, amount: inv.total, currency: 'USD', reference: 'BANK-FREE' } })
     await prisma.invoice.update({ where: { id: inv.id }, data: { status: 'PAID', paid: inv.total } })

@@ -1,8 +1,9 @@
+import * as billingModule from '@/lib/money/billing-module'
 import { describe, it, expect } from 'vitest'
 import {
-  proratedSeats, daysInMonth, monthInvoiceLines, dunningDue, lifecycleOf, creditNoteOk, mayPost, closeReport, reconcile,
+  DUNNING_STEPS, proratedSeats, daysInMonth, monthInvoiceLines, dunningDue, lifecycleOf, creditNoteOk, mayPost, closeReport, reconcile,
   TAX_NOT_CALCULATED, SERVICE_RATES, REFUND_RULE, CURRENCY,
-  FLOW_TERMS, flowPaused, monthlyStatement, originOf, MARKETPLACE_TIER, tierAllows, taxCollects, recognitionEvents, recognitionCsv,
+  FLOW_TERMS, flowPaused, monthlyStatement, originOf, taxCollects, recognitionEvents, recognitionCsv,
 } from '@/lib/money/billing-module'
 
 /** Decision 177: the billing module and Etyme's own books. Every figure exact to the cent; every example labeled. */
@@ -11,20 +12,25 @@ const DAY = 86_400_000
 const dec = new Date('2026-12-01T00:00:00Z')
 
 describe('proration (decision 177)', () => {
-  it('a full month of seats is $19 a seat', () => {
+  it('a full month of 3 seats is the Tier 1 price, $49, never a per-seat sum (decision 210)', () => {
     expect(daysInMonth(dec)).toBe(31)
-    expect(proratedSeats({ monthStart: dec, startSeats: 3 })).toEqual({ ok: true, seatDays: 93, days: 31, amountCents: 5700 })
+    expect(proratedSeats({ monthStart: dec, startSeats: 3 })).toEqual({ ok: true, seatDays: 93, days: 31, amountCents: 4900 })
   })
 
-  it('a seat added on the 16th of a 31-day month is charged for 16 days', () => {
-    // Example: 2 seats all month (62 seat-days) + 1 added on Dec 16 (16 seat-days) = 78 seat-days.
-    // 78 × $19 ÷ 31 = $47.806…, rounded half up to $47.81.
-    expect(proratedSeats({ monthStart: dec, startSeats: 2, changes: [{ day: 16, delta: 1 }] })).toEqual({ ok: true, seatDays: 78, days: 31, amountCents: 4781 })
+  it('a seat added inside the same tier changes nothing, and one that crosses into the next tier is charged by the day (decision 210)', () => {
+    // 2 seats, then 3 from Dec 16: Tier 1 all month, $49.
+    expect(proratedSeats({ monthStart: dec, startSeats: 2, changes: [{ day: 16, delta: 1 }] })).toEqual({ ok: true, seatDays: 78, days: 31, amountCents: 4900 })
+    // 3 seats, then 4 from Dec 16: 15 days of Tier 1 ($49) and 16 of Tier 2 ($99): $2,319 cent-days ÷ 31 = $74.806… → $74.81.
+    expect(proratedSeats({ monthStart: dec, startSeats: 3, changes: [{ day: 16, delta: 1 }] })).toEqual({ ok: true, seatDays: 109, days: 31, amountCents: 7481 })
   })
 
-  it('a seat removed on the 11th stops counting that day', () => {
-    // Example: 3 seats for 10 days (30) + 2 seats for 21 days (42) = 72 seat-days; 72 × $19 ÷ 31 = $44.129… → $44.13.
-    expect(proratedSeats({ monthStart: dec, startSeats: 3, changes: [{ day: 11, delta: -1 }] })).toMatchObject({ seatDays: 72, amountCents: 4413 })
+  it('a seat removed on the 11th stops counting that day, and dropping back a tier is charged by the day (decision 210)', () => {
+    // 4 seats for 10 days (Tier 2) + 3 seats for 21 days (Tier 1): (10 × $99 + 21 × $49) ÷ 31 = $65.129… → $65.13.
+    expect(proratedSeats({ monthStart: dec, startSeats: 4, changes: [{ day: 11, delta: -1 }] })).toMatchObject({ seatDays: 103, amountCents: 6513 })
+  })
+
+  it('more than 25 seats on any day is refused: there is no Tier 4 (decision 210)', () => {
+    expect(proratedSeats({ monthStart: dec, startSeats: 25, changes: [{ day: 20, delta: 1 }] }).ok).toBe(false)
   })
 
   it('refuses a change on a day the month does not have, or fewer than no seats', () => {
@@ -72,17 +78,19 @@ describe('the consolidated monthly invoice (decision 177)', () => {
 describe('dunning and the subscription lifecycle (decision 177)', () => {
   const due = new Date('2026-12-01T00:00:00Z')
 
-  it('one reminder goes at the due date, once, and none when paid (simplified, 2026-12-07)', () => {
-    expect(dunningDue({ dueAt: due, now: new Date(due.getTime() - DAY), sentSteps: [], paid: false })).toEqual([])
-    expect(dunningDue({ dueAt: due, now: new Date(due.getTime() + 15 * DAY), sentSteps: [], paid: false })).toEqual([0])
-    expect(dunningDue({ dueAt: due, now: new Date(due.getTime() + 15 * DAY), sentSteps: [0], paid: false })).toEqual([])
-    expect(dunningDue({ dueAt: due, now: new Date(due.getTime() + 15 * DAY), sentSteps: [], paid: true })).toEqual([])
+  it('an overdue invoice gets a soft nudge on day 3 and day 7 past due, once each, and none when paid (decision 210)', () => {
+    expect(DUNNING_STEPS).toEqual([3, 7])
+    expect(dunningDue({ dueAt: due, now: new Date(due.getTime() + 2 * DAY), sentSteps: [], paid: false })).toEqual([])
+    expect(dunningDue({ dueAt: due, now: new Date(due.getTime() + 3 * DAY), sentSteps: [], paid: false })).toEqual([3])
+    expect(dunningDue({ dueAt: due, now: new Date(due.getTime() + 7 * DAY), sentSteps: [3], paid: false })).toEqual([7])
+    expect(dunningDue({ dueAt: due, now: new Date(due.getTime() + 20 * DAY), sentSteps: [3, 7], paid: false })).toEqual([])
+    expect(dunningDue({ dueAt: due, now: new Date(due.getTime() + 20 * DAY), sentSteps: [], paid: true })).toEqual([])
   })
 
-  it('a client’s flow invoice is Net 30, and new flow pauses 15 days past due until it is paid', () => {
-    expect(FLOW_TERMS).toEqual({ netDays: 30, pauseAfterDays: 15 })
-    expect(flowPaused({ dueAt: due, now: new Date(due.getTime() + 14 * DAY), paid: false })).toBe(false)
-    expect(flowPaused({ dueAt: due, now: new Date(due.getTime() + 15 * DAY), paid: false })).toBe(true)
+  it('a client’s flow invoice is Net 30, and new flow is hard-locked on day 14 past due until it is paid (decision 210)', () => {
+    expect(FLOW_TERMS).toEqual({ netDays: 30, pauseAfterDays: 14 })
+    expect(flowPaused({ dueAt: due, now: new Date(due.getTime() + 13 * DAY), paid: false })).toBe(false)
+    expect(flowPaused({ dueAt: due, now: new Date(due.getTime() + 14 * DAY), paid: false })).toBe(true)
     expect(flowPaused({ dueAt: due, now: new Date(due.getTime() + 40 * DAY), paid: true })).toBe(false)
   })
 
@@ -157,13 +165,9 @@ describe('the simplified bill (Pax and Sharath, 2026-12-07)', () => {
     expect(originOf({ firstTouch: 'PARTNER' })).toBe('ORIGINATED')
   })
 
-  it('the $499 marketplace-partner tier grants team, white label, resale and flow share, and redemption is not live', () => {
-    expect(MARKETPLACE_TIER.priceCents).toBe(49900)
-    expect(MARKETPLACE_TIER.redemptionLive).toBe(false)
-    for (const r of ['TEAM_SEATS', 'WHITE_LABEL_PORTAL', 'RESELL', 'FLOW_SHARE'] as const) {
-      expect(tierAllows('MARKETPLACE_PARTNER', r)).toBe(true)
-      expect(tierAllows(null, r)).toBe(false)
-    }
+  it('there is no $499 Tier 4, and no white-label or resell right is sold (decision 210)', () => {
+    expect('MARKETPLACE_TIER' in billingModule).toBe(false)
+    expect('tierAllows' in billingModule).toBe(false)
   })
 
   it('tax is collected only where the owner’s toggle and that state’s own switch are both on', () => {

@@ -42,13 +42,14 @@ describe('an Etyme invoice that credit notes cover in full owes nothing', () => 
   })
 
   it('no reminder is sent on an invoice credited in full, and one is sent on an invoice credited in part', async () => {
-    const { sent } = await runDunning(new Date(s.full.dueAt.getTime() + 1000))
+    // Decision 210: the first nudge is on day 3 past due, never at the due date.
+    const { sent } = await runDunning(new Date(s.full.dueAt.getTime() + 3 * DAY))
     expect(sent.filter((x) => x.invoiceId === s.full.id)).toEqual([])
-    expect(sent.filter((x) => x.invoiceId === s.part.id)).toEqual([{ invoiceId: s.part.id, step: 0 }])
+    expect(sent.filter((x) => x.invoiceId === s.part.id)).toEqual([{ invoiceId: s.part.id, step: 3 }])
   })
 
-  it('fifteen days past due, an invoice credited in full pauses nobody’s new flow, and one credited in part still does', async () => {
-    const late = new Date(s.full.dueAt.getTime() + 15 * DAY)
+  it('fourteen days past due (decision 210), an invoice credited in full pauses nobody’s new flow, and one credited in part still does', async () => {
+    const late = new Date(s.full.dueAt.getTime() + 14 * DAY)
     expect(await etymeFlowPausedFor(s.a, late)).toEqual({ paused: false })
     expect(await etymeFlowPausedFor(s.b, late)).toMatchObject({ paused: true })
     const firms = await etymeFlowPausedFirms(late)

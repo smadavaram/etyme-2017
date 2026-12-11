@@ -32,12 +32,11 @@ describe('seats (decision 169)', () => {
     expect(countSeats([desk, { ...desk, type: 'PARTNER' }, { ...desk, revokedAt: new Date(start.getTime() - DAY) }], start)).toBe(2)
   })
 
-  it('60 free days, then seats bill at $19 a seat a month (decision 175)', () => {
+  it('60 free days, then the seat tier bills: 3 seats are Tier 1, $49 a month (decision 210)', () => {
     expect(freeUntil(start).toISOString()).toBe('2026-03-02T00:00:00.000Z')
     expect(seatMonthCharge({ startedAt: start, monthStart: new Date('2026-02-01T00:00:00Z'), seats: 3 })).toEqual({ owed: false, why: 'Inside the 60 free days.' })
     expect(seatMonthCharge({ startedAt: start, monthStart: new Date('2026-03-01T00:00:00Z'), seats: 3 }).owed).toBe(false)
-    // Example: 3 seats in April = $57.00.
-    expect(seatMonthCharge({ startedAt: start, monthStart: new Date('2026-04-01T00:00:00Z'), seats: 3 })).toEqual({ owed: true, amountCents: 5700, seats: 3 })
+    expect(seatMonthCharge({ startedAt: start, monthStart: new Date('2026-04-01T00:00:00Z'), seats: 3 })).toMatchObject({ owed: true, amountCents: 4900, seats: 3 })
   })
 
   it('a month with no team seats owes nothing', () => {
@@ -223,7 +222,8 @@ describe('affiliates (decision 176, the referral track)', () => {
 describe('the published words (decision 175: public copy waits on Sharath’s yes)', () => {
   it('the public price words read the pending figures, never the live charge, until the new words are approved', () => {
     expect(PUBLIC_WORDS_PENDING).toMatchObject({ seatCentsPerMonth: 1000, freeDays: 60, flowBuyerBp: 200, flowSellerBp: 200, creditMinimumCents: 2000 })
-    expect(PRICING.seatCentsPerMonth).toBe(1900)
+    // Decision 210: the live charge has no per-seat price at all.
+    expect('seatCentsPerMonth' in PRICING).toBe(false)
   })
 })
 

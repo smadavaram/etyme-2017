@@ -11,7 +11,7 @@ import { invoicesRaisedBy } from '@/lib/money/invoice-parties'
 import { amount } from '@/lib/money-display'
 import { onSiteOf, headcount } from '@/app/api/program/figures'
 import { runsOwnBusiness, trialOf, type PricedEdition, type TrialState } from '@/lib/money/pricing'
-import { PRICING, CLIENT_FEE } from '@/lib/money/pricing-flow'
+import { PRICING, CLIENT_FEE, tierForSeats } from '@/lib/money/pricing-flow'
 import { readSeatCount } from '@/lib/money/billing-db'
 
 /** The seat charge for a month: the adopted price book's seat price, times the firm's billable seats. */
@@ -54,9 +54,11 @@ export function statementOf(i: {
   now: Date
 }): Statement {
   const trial = trialOf(i)
+  // The tier's monthly price for the seat count (decision 210); past Tier 3 is not known, never guessed.
+  const tier = tierForSeats(i.seats)
   const charge: SeatCharge | null =
-    !Number.isInteger(i.seats) || i.seats < 0 ? null
-    : { seats: i.seats, monthlyCents: i.edition === 'USER' ? 0 : i.seats * PRICING.seatCentsPerMonth }
+    !tier.ok ? null
+    : { seats: i.seats, monthlyCents: i.edition === 'USER' || i.seats === 0 ? 0 : tier.tier.priceCents }
   const owes = trial.state === 'PAID' || trial.state === 'UNPAID'
   const dueMonthlyCents = charge == null ? null : owes ? charge.monthlyCents : 0
   const money = (c: SeatCharge | null) => (c ? amount(c.monthlyCents) : 'not known')

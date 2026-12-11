@@ -36,11 +36,12 @@ async function invoiceFor(key: string, now: Date, periodEnd: Date | null = null)
 }
 
 describe('the billing module on the record (decision 177)', () => {
-  it('a seat added on December 16 is billed for 16 days: 78 seat-days come to $47.81, with a $0.00 tax line', async () => {
+  // Decision 210 supersedes the $19 seat: the month is the tier's price for the seat count, never a per-seat sum.
+  it('a third seat added on December 16 stays inside Tier 1: the month is $49.00, never 78 seat-days at a seat price, with a $0.00 tax line', async () => {
     const inv = await invoiceFor('scn-prorate', D('2026-12-31'))
-    expect(inv.lines.map((x) => [x.kind, x.amountCents])).toEqual([['SEATS', 4781], ['TAX', 0]])
-    expect(inv).toMatchObject({ totalCents: 4781, taxCents: 0, taxNote: 'Tax not yet calculated', currency: 'USD', status: 'ISSUED' })
-    expect(await prisma.platformLedgerEntry.findFirst({ where: { sourceKey: `inv:${inv.id}:0` } })).toMatchObject({ kind: 'REVENUE', line: 'Seats', amountCents: 4781, month: '2026-12' })
+    expect(inv.lines.map((x) => [x.kind, x.amountCents])).toEqual([['SEATS', 4900], ['TAX', 0]])
+    expect(inv).toMatchObject({ totalCents: 4900, taxCents: 0, taxNote: 'Tax not yet calculated', currency: 'USD', status: 'ISSUED' })
+    expect(await prisma.platformLedgerEntry.findFirst({ where: { sourceKey: `inv:${inv.id}:0` } })).toMatchObject({ kind: 'REVENUE', line: 'Seats', amountCents: 4900, month: '2026-12' })
   })
 
   it('a credit note is the only correction to an invoice: the invoice is unchanged and the ledger takes the negative', async () => {
@@ -50,7 +51,7 @@ describe('the billing module on the record (decision 177)', () => {
     const cn = await issueCreditNote({ invoiceId: inv.id, amountCents: 1900, reason: 'One seat billed in error.', byPersonId: staffId, now: D('2026-12-31') }, prisma)
     expect(cn).toMatchObject({ ok: true })
     const after = await prisma.etymeInvoice.findUniqueOrThrow({ where: { id: inv.id } })
-    expect([after.totalCents, after.subtotalCents]).toEqual([4781, 4781])
+    expect([after.totalCents, after.subtotalCents]).toEqual([4900, 4900])
     expect(await prisma.platformLedgerEntry.findFirst({ where: { note: { contains: inv.number }, amountCents: -1900 } })).toMatchObject({ kind: 'REVENUE' })
   })
 

@@ -120,7 +120,8 @@ describe('The home page below the hero is drawn on the grid', () => {
   it('every section below the hero is a public section, and their backgrounds alternate brand tokens', () => {
     const tones = [...HTML.matchAll(/data-tone="([a-z]+)"/g)].map((m) => m[1])
     // Decision 162's order: roles, pain, price, Ask Etyme, proof, compliance check, LearnAI, resources, questions, start.
-    expect(tones).toEqual(['surface', 'canvas', 'surface', 'canvas', 'ink', 'canvas', 'surface', 'canvas', 'surface', 'canvas'])
+    // Decision 210: the Confidence Flow adds the honesty block after the proof; the tones still alternate.
+    expect(tones).toEqual(['surface', 'canvas', 'surface', 'ink', 'canvas', 'surface', 'canvas', 'surface', 'canvas', 'surface'])
     for (let i = 1; i < tones.length; i++) expect(tones[i]).not.toBe(tones[i - 1])
   })
 
@@ -137,11 +138,11 @@ describe('The home page below the hero is drawn on the grid', () => {
   })
 
   it('the price section no longer says "Free for the first five firms", and the start section no longer counts five spots', () => {
-    expect(PRICE.body).not.toMatch(/first five/i)
+    expect(JSON.stringify(PRICE)).not.toMatch(/first five/i) // decision 210: the price paragraph is gone; nothing in the price words says it
     expect(JSON.stringify(START)).not.toMatch(/\b5\b|five|founding/i)
     expect(JSON.stringify(PRICE)).not.toMatch(/founding/i)
-    // Decision 169 replaced decision 155's line: the price section now opens on seats after the free days.
-    expect(PRICE.body).toContain('Team seats $10 a month after 60 days free.')
+    // Decision 210 replaced decision 169's line: the price section opens on the tier tabs, and its note says who is never a seat.
+    expect(PRICE.note).toContain('never seats')
   })
 
   it('the hero is not rebuilt: it still draws in its own container with its own headline', () => {

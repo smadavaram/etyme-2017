@@ -305,7 +305,7 @@ describe('No button promises what the site cannot give', () => {
     expect(said).not.toMatch(/no card and no sign-up/i)
   })
 
-  it('the line about the price says Enterprise is free for 60 days, with no other number, and the menu leads to what is settled', () => {
+  it('the line about the price says free for 60 days and names no edition (decision 210), with no other number, and the menu leads to what is settled', () => {
     // "What is settled →" read as a riddle, and "None set yet. Free for
     // the first five firms →" was a row of the home page's close until
     // 2026-10-14. The founder's page says it in four words in the sign-up

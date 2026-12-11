@@ -98,7 +98,8 @@ export function homeSample(): HomeSample {
   ]
   return {
     company: f.company,
-    context: `${f.company}, a demo company, not a customer: ${plural(onSite.length, 'contractor')} through ${plural(suppliers.length, 'supplier')}` + (total === null ? '' : ` · ${usd(total)} this month at sample rates`),
+    // Decision 210 (§4): the demo figures are shown once, in the proof slot, so the Ask panel names the company only.
+    context: `${f.company}, a demo company, not a customer.`,
     questions,
     cfo: homeCfo(),
     proof: { contractors: plural(onSite.length, 'contractor'), suppliers: plural(suppliers.length, 'supplier'), spend: total === null ? null : usd(total) },

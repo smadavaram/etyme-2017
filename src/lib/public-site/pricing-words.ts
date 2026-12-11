@@ -1,14 +1,15 @@
 /**
- * The /pricing page, as data. Decision 169 (2026-12-06) replaced decision
- * 155's copy and decision 163: seats after 60 free days, 2% + 2% on money
- * through Etyme, prepaid credits, workers never charged, every charge a
- * payment link, affiliates active. Every figure is read from the money
- * modules and printed through one formatter, so the page cannot say a
- * number the arithmetic does not.
+ * The /pricing page, as data. Decision 210 (§1, 2026-12-10) replaced
+ * decision 169's copy: one tier system by team seats after 60 free days, no
+ * per-seat charge, no Tier 4, workers, clients and viewers free, AI bought
+ * in the app, implementation priced separately (no number: its shape is not
+ * ruled), and the partner program under the Etyme brand. Every figure is
+ * read from the money modules and printed through one formatter, so the page
+ * cannot say a number the arithmetic does not.
  */
 
-import { PUBLIC_WORDS_PENDING as P } from '@/lib/money/pricing-flow'
-import { PAYOUT_MINIMUM_CENTS } from '@/lib/money/affiliate-commission'
+import { PRICING as P, SEAT_TIERS } from '@/lib/money/pricing-flow'
+import { AFFILIATE_TERMS as A, PAYOUT_MINIMUM_CENTS } from '@/lib/money/affiliate-commission'
 import type { Block } from './company'
 
 /** The one formatter: whole dollars print without cents, every other amount prints both places. Never rounded. */
@@ -19,25 +20,24 @@ export function dollars(cents: number): string {
   return rest === 0 ? head : `${head}.${String(rest).padStart(2, '0')}`
 }
 
-export const PRICING_LEDE = 'What Enterprise contingent workforce management costs: seats, a flow charge and prepaid credits. Workers never pay.'
+export const PRICING_LEDE = 'What Enterprise contingent workforce management costs: one price for your team, by seats. Workers never pay.'
 
 const pct = (bp: number) => `${bp / 100}%`
 
 /**
- * Decision 169 (Sharath via Pax, 2026-12-06): the complete flow, as short
- * lines. Supersedes decision 155's copy and decision 163. Every figure is
- * read from `lib/money/pricing-flow` and printed through `dollars`.
+ * Decision 210 (§1): the tiers, as short lines. Supersedes decision 169's
+ * seats, flow and credit lines.
  */
 export const PRICING_BLOCKS: Block[] = [
   {
-    id: 'flow',
+    id: 'tiers',
     title: 'What you pay',
     items: [
-      { t: `Team seats: ${dollars(P.seatCentsPerMonth)} a month each`, d: `Admins and users only, after ${P.freeDays} days free.` },
-      { t: `Buyer: ${pct(P.flowBuyerBp)}`, d: 'On money paid through Etyme.' },
-      { t: `Seller: ${pct(P.flowSellerBp)}`, d: 'On money received through Etyme.' },
-      { t: `Credits: ${dollars(P.creditMinimumCents)} minimum`, d: 'Prepaid, for agent actions. Or a package, or your own AI key.' },
-      { t: 'Workers: never charged', d: 'Consultants and workers are never seats.' },
+      ...SEAT_TIERS.map((t) => ({ t: `${t.name}: ${dollars(t.priceCents)} a month`, d: `Up to ${t.maxSeats} team seats.` })),
+      { t: `Free for ${P.freeDays} days`, d: 'Then monthly, or once for life.' },
+      { t: 'Workers, clients and viewers: free', d: 'They are never seats.' },
+      { t: 'AI: prepaid bundles', d: 'Bought in the app. Never in the tier price.' },
+      { t: 'Implementation: priced separately', d: 'Ask us before you start.' },
     ],
   },
   {
@@ -46,15 +46,15 @@ export const PRICING_BLOCKS: Block[] = [
     items: [
       { t: 'A payment link for every charge', d: 'No card is kept on file.' },
       { t: 'A receipt on your record', d: 'Every payment lands on your usage page.' },
-      { t: 'Empty credits stop the agent', d: 'You get a top-up link. Nothing is billed afterward.' },
+      { t: 'A once-for-life tier', d: 'Covers seats and access only. AI and implementation are extra.' },
     ],
   },
   {
     id: 'affiliates',
-    title: 'Affiliates',
+    title: 'Partners',
     items: [
-      { t: `${P.partnerFirstBp / 100}% for ${P.partnerFirstMonths} paid months`, d: 'Of a referred firm’s subscription.' },
-      { t: `${P.partnerAfterBp / 100}% after that`, d: 'For as long as the firm pays.' },
+      { t: `${A.firstYearBp / 100}% for ${A.firstYearMonths} months`, d: 'Of net earnings from a firm you bring.' },
+      { t: `${A.afterBp / 100}% after that`, d: 'For as long as you stay active.' },
       { t: `Paid out from ${dollars(PAYOUT_MINIMUM_CENTS)}`, d: 'One referral per firm. The first valid one counts.' },
     ],
   },

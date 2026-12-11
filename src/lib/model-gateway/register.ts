@@ -21,6 +21,7 @@
  */
 
 import type { DataClass } from '@/lib/skills/registry'
+import { isExcludedProvider, EXCLUDED_PROVIDER_SAYS } from './twin'
 
 export type ModelTier = 'LOW' | 'HIGH'
 export const MODEL_TIERS: readonly ModelTier[] = ['LOW', 'HIGH']
@@ -127,6 +128,7 @@ export function parseRegister(raw: string | undefined): ParsedRegister {
       id, label: str('label') ?? id, adapter, tier, classes, region: region.toUpperCase(), dpaSignedOn: dpa,
       keyEnv: str('keyEnv'), ...(str('baseUrlEnv') ? { baseUrlEnv: str('baseUrlEnv') } : {}), ...(price ? { price } : {}), ...(o.byTenant === true ? { byTenant: true } : {}),
     }
+    if (isExcludedProvider(m)) return void problems.push(`${where} ${EXCLUDED_PROVIDER_SAYS}`)
     if (classes.includes('TENANT_BUSINESS') && !usWithDpa(m)) {
       return void problems.push(`${where} is entered for tenant business data but is not hosted in the US under a signed data processing agreement, so it is left out.`)
     }
@@ -157,7 +159,7 @@ export function candidatesFor(
   opts: { models?: readonly RegisteredModel[] } = {},
 ): RegisteredModel[] {
   const models = opts.models ?? registerFrom(env).models
-  return models.filter((m) => m.tier === tier && admits(m, dataClass).ok && keyPresent(m, env))
+  return models.filter((m) => !isExcludedProvider(m, m.baseUrlEnv ? env[m.baseUrlEnv] : null) && m.tier === tier && admits(m, dataClass).ok && keyPresent(m, env))
 }
 
 /** The price of a registered model id, or null where none is set. Never a guess. */

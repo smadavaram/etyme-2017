@@ -16,17 +16,19 @@ const staff = { personId: 's1', staff: true, companyId: null, roleName: null, as
 const recruiter = { ...owner, roleName: 'Recruiter' }
 
 describe('the statement document', () => {
-  it('the statement document names the amount due and how to pay outside Etyme', () => {
+  it('the statement document names the amount due, the Tier 1 price for three seats (decision 210), and how to pay outside Etyme', () => {
     expect(doc).toContain('Amount due this month')
-    expect(doc).toContain('$57.00')
+    expect(doc).toContain('$49.00')
     expect(doc).toContain(HOW_TO_PAY_SAYS)
     expect(doc).toContain(ASK_FOR_BANK_SAYS)
   })
-  it('the statement document carries Etyme’s name and postal address, the period and the adopted prices', () => {
+  it('the statement document carries Etyme’s name and postal address, the period and the tier prices of decision 210', () => {
     expect(doc).toContain(ADDRESS.company)
     expect(doc).toContain(ADDRESS.street)
     expect(doc).toContain('2027-03-01 to 2027-03-31')
-    expect(doc).toContain('$19.00 per team seat a month')
+    expect(doc).toContain('Tier 1 $49.00 a month, up to 3 team seats')
+    expect(doc).toContain('No per-seat charge.')
+    expect(doc).not.toContain('per team seat a month')
     expect(doc).toContain('2% of each payment settled through Etyme')
   })
   it('AI usage on the statement reads as drawn from prepaid credits', () => {

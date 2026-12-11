@@ -1,4 +1,4 @@
-import { PRICING, bpOf, type FlowOrigin } from '@/lib/money/pricing-flow'
+import { PRICING, bpOf, tierForSeats, type FlowOrigin } from '@/lib/money/pricing-flow'
 
 /**
  * Decision 171: "Start Your AI Agency Tonight", the founder course's workbook.
@@ -202,7 +202,10 @@ export function profitMath(i: { billRate: unknown; payRate: unknown; hoursPerMon
   }
   const revenue = bill * hours * n
   const payCost = pay * hours * n
-  const seatCost = (seats * PRICING.seatCentsPerMonth) / 100
+  // Decision 210: one tier price by seat count, never per seat.
+  const tier = tierForSeats(seats)
+  if (!tier.ok) return { refused: tier.says }
+  const seatCost = seats === 0 ? 0 : tier.tier.priceCents / 100
   const origin: FlowOrigin = i.flowOrigin ?? 'OWNED'
   const sellerBp = PRICING.flowBp[origin].seller
   const flow = i.paidThroughEtyme === false ? 0 : bpOf(Math.round(revenue * 100), sellerBp) / 100
@@ -210,7 +213,7 @@ export function profitMath(i: { billRate: unknown; payRate: unknown; hoursPerMon
   const lines: ProfitLine[] = [
     { label: 'Billed to clients', monthly: revenue, kind: 'IN' },
     { label: 'Pay to contractors', monthly: payCost, kind: 'OUT' },
-    { label: `Team seats (${seats} × $${PRICING.seatCentsPerMonth / 100}, after ${PRICING.freeDays} free days)`, monthly: seatCost, kind: 'OUT' },
+    { label: `${tier.tier.name} for ${seats} team seat${seats === 1 ? '' : 's'} (after ${PRICING.freeDays} free days)`, monthly: seatCost, kind: 'OUT' },
     { label: `Etyme ${sellerBp / 100}% on money paid through Etyme (${origin === 'OWNED' ? 'work you brought in' : 'work Etyme brought you'})`, monthly: flow, kind: 'OUT' },
     { label: 'Credits for your agents', monthly: credits, kind: 'OUT' },
   ]

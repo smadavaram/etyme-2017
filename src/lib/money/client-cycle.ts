@@ -8,7 +8,7 @@
  * - Where an agency absorbs, its slice goes on the agency's statement; with
  *   more than one agency the minimum's top-up is split by settled share
  *   (`splitClientFee`, `statementLines`).
- * - Seats at $19 each (`seatMonthCharge`), nothing inside the free days.
+ * - The seat tier's price (`seatMonthCharge`, decision 210), nothing inside the free days.
  * - Every earlier cycle is worked out again: more than was invoiced is an
  *   extra line labeled with its month; less is a credit note (`creditNoteFor`).
  *   An issued statement is never edited.
@@ -16,7 +16,7 @@
  * The supplier's own 2% is billed on its own statement (`issueFlowStatement`),
  * never here, so it is not written twice.
  */
-import { PRICING, seatMonthCharge } from './pricing-flow'
+import { seatMonthCharge, tierForSeats } from './pricing-flow'
 import { TAX_NOT_CALCULATED, monthKey, type InvoiceLineDraft } from './billing-module'
 import {
   clientCycleFee, creditNoteFor, cycle, splitClientFee, statementLines,
@@ -129,9 +129,14 @@ export function clientCycleStatement(f: ClientCycleFacts): ClientCycleStatement 
   if (!split.ok) return split
 
   const clientLines: InvoiceLineDraft[] = []
+  // No tier holds the seat count (decision 210: no Tier 4): refused, never a month of seats at nothing.
+  if (f.seats) {
+    const tier = tierForSeats(f.seats.count)
+    if (!tier.ok) return tier
+  }
   if (f.seats) {
     const due = seatMonthCharge({ startedAt: f.clientActivatedAt, monthStart: c.start, seats: f.seats.count })
-    if (due.owed) clientLines.push({ kind: 'SEATS', description: `Team seats, ${due.seats} at $19`, quantity: due.seats, unitCents: PRICING.seatCentsPerMonth, amountCents: due.amountCents })
+    if (due.owed) clientLines.push({ kind: 'SEATS', description: `${due.tier.name}, ${due.seats} team seat${due.seats === 1 ? '' : 's'}`, quantity: 1, unitCents: due.amountCents, amountCents: due.amountCents })
   }
   const clientFee = split.lines.filter((l) => l.tenant === 'CLIENT' && l.kind === 'CLIENT_FEE').reduce((n, l) => n + l.cents, 0)
   if (clientFee > 0) {

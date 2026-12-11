@@ -7,10 +7,10 @@ import { amount } from '@/lib/money-display'
 const D = (s: string) => new Date(s)
 
 describe('one price book', () => {
-  it('the statement prices seats at the adopted $19 a month from the one price book', () => {
-    expect(PRICING.seatCentsPerMonth).toBe(1900)
+  it('the statement prices 4 seats at the Tier 2 price of $99 a month from the one price book, never per seat (decision 210)', () => {
+    expect('seatCentsPerMonth' in PRICING).toBe(false)
     const s = statementOf({ edition: 'STARTER', activatedAt: D('2026-12-01T00:00:00Z'), paidThrough: null, billingExempt: false, annualPrepaid: false, activeContractors: 15, seats: 4, placements: 1, invoices: 0, now: D('2027-02-05T00:00:00Z') })
-    expect(s.charge).toEqual({ seats: 4, monthlyCents: 4 * PRICING.seatCentsPerMonth })
+    expect(s.charge).toEqual({ seats: 4, monthlyCents: 9900 })
   })
   it('the statement says the client pays 1% and the supplier 2% of flow', () => {
     expect(FLOW_SAYS).toContain('1%')
@@ -74,15 +74,15 @@ describe('the 60-day clock', () => {
 
 describe('a tenant’s own statement', () => {
   const i = { edition: 'STARTER' as const, activatedAt: D('2026-12-01T00:00:00Z'), paidThrough: null, billingExempt: false, annualPrepaid: false, activeContractors: 15, seats: 3, placements: 15, invoices: 2 }
-  it('says nothing is due during the trial and what it comes to after', () => {
+  it('says nothing is due during the trial and what its tier comes to after (decision 210)', () => {
     const s = statementOf({ ...i, now: D('2026-12-10T00:00:00Z') })
     expect(s.dueMonthlyCents).toBe(0)
     expect(s.says).toContain('Day 10 of 60, free')
-    expect(s.says).toContain('$57.00 a month')
+    expect(s.says).toContain('$49.00 a month')
   })
-  it('owes the month’s charge and says the tenant is read-only on day 61 unpaid', () => {
+  it('owes the month’s tier charge and says the tenant is read-only on day 61 unpaid (decision 210)', () => {
     const s = statementOf({ ...i, now: D('2027-02-05T00:00:00Z') })
-    expect(s.dueMonthlyCents).toBe(5700)
+    expect(s.dueMonthlyCents).toBe(4900)
     expect(s.says).toContain('read-only')
   })
   it('a tenant not activated yet owes nothing', () => {

@@ -15,7 +15,7 @@
  *               over 2% is flagged before close
  */
 
-import { PRICING, CLIENT_FEE, bpOf, PACKAGES, type PackageKey } from './pricing-flow'
+import { PRICING, CLIENT_FEE, bpOf, PACKAGES, tierForSeats, type PackageKey } from './pricing-flow'
 
 const DAY_MS = 86_400_000
 const isCents = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0
@@ -23,7 +23,8 @@ const isCents = (n: unknown): n is number => typeof n === 'number' && Number.isI
 export const CURRENCY = 'USD'
 export const TAX_NOT_CALCULATED = 'Tax not yet calculated'
 export const SERVICE_RATES = { CLIENT_HOURLY_CENTS: 20000, PARTNER_HOURLY_CENTS: 15000 } as const
-export const DUNNING_STEPS = [0] as const
+/** Decision 210: soft nudges on day 3 and day 7 past due; day 14 is the hard lock (FLOW_TERMS). */
+export const DUNNING_STEPS = [3, 7] as const
 export const VARIANCE_FLAG_BP = 200
 export const REFUND_RULE =
   'Credits never expire and are not refunded, except where the law requires it. (Owner to confirm.)'
@@ -36,10 +37,11 @@ export function daysInMonth(monthStart: Date): number {
 }
 
 /**
- * A month of seats, prorated to the day. `changes` are seats added (+) or
- * removed (−) on a day of the month (1-based); a seat counts from the day it
- * is added and stops the day it is removed. Seat-days × $19 ÷ days in the
- * month, rounded half up to the cent once.
+ * A month of the tier, prorated to the day (decision 210). `changes` are seats
+ * added (+) or removed (−) on a day of the month (1-based); a seat counts from
+ * the day it is added and stops the day it is removed. Each day costs its
+ * tier's monthly price ÷ days in the month; the sum is rounded half up to the
+ * cent once. A day with no seats costs nothing. Never a per-seat price.
  */
 export function proratedSeats(i: { monthStart: Date; startSeats: number; changes?: readonly { day: number; delta: number }[] }):
   { ok: true; seatDays: number; days: number; amountCents: number } | { ok: false; says: string } {
@@ -49,15 +51,25 @@ export function proratedSeats(i: { monthStart: Date; startSeats: number; changes
   for (const c of changes) if (!Number.isInteger(c.day) || c.day < 1 || c.day > days || !Number.isInteger(c.delta)) return { ok: false, says: 'A seat change names a day of the month and a whole number of seats.' }
   let seats = i.startSeats
   let seatDays = 0
+  let tierCentDays = 0
+  const span = (n: number): { ok: false; says: string } | null => {
+    const t = tierForSeats(seats)
+    if (!t.ok) return t
+    seatDays += seats * n
+    if (seats > 0) tierCentDays += t.tier.priceCents * n
+    return null
+  }
   let day = 1
   for (const c of changes) {
-    seatDays += seats * (c.day - day)
+    const bad = span(c.day - day)
+    if (bad) return bad
     seats += c.delta
     if (seats < 0) return { ok: false, says: 'A firm cannot have fewer than no seats.' }
     day = c.day
   }
-  seatDays += seats * (days + 1 - day)
-  const amountCents = Math.floor((seatDays * PRICING.seatCentsPerMonth * 2 + days) / (2 * days))
+  const bad = span(days + 1 - day)
+  if (bad) return bad
+  const amountCents = Math.floor((tierCentDays * 2 + days) / (2 * days))
   return { ok: true, seatDays, days, amountCents }
 }
 
@@ -90,7 +102,7 @@ export function monthInvoiceLines(i: {
   const lines: InvoiceLineDraft[] = []
   const onClientFee = i.clientFee != null
   if (i.seats && i.seats.amountCents > 0) {
-    lines.push({ kind: 'SEATS', description: `Team seats, ${i.seats.seatDays} seat-days of ${i.seats.days}`, quantity: i.seats.seatDays, unitCents: PRICING.seatCentsPerMonth, amountCents: i.seats.amountCents })
+    lines.push({ kind: 'SEATS', description: `Team tier, ${i.seats.seatDays} seat-days of ${i.seats.days}`, quantity: 1, unitCents: i.seats.amountCents, amountCents: i.seats.amountCents })
   }
   if (onClientFee) {
     const fee = i.clientFee!
@@ -126,7 +138,7 @@ export function monthInvoiceLines(i: {
 
 // ── Dunning ─────────────────────────────────────────────────────────────
 
-/** The reminder steps owed now for an unpaid invoice, not yet sent: at due, +7 and +14 days. */
+/** The nudges owed now for an unpaid invoice, not yet sent: day 3 and day 7 past due (decision 210). */
 export function dunningDue(i: { dueAt: Date; now: Date; sentSteps: readonly number[]; paid: boolean }): number[] {
   if (i.paid) return []
   return DUNNING_STEPS.filter((s) => i.now.getTime() >= i.dueAt.getTime() + s * DAY_MS && !i.sentSteps.includes(s))
@@ -216,10 +228,10 @@ export function mayReadFirmBilling(i: { roleName: string | null; readsBills: boo
 
 // ── Simplified billing (Pax and Sharath, 2026-12-07) ─────────────────────
 
-/** The flow side: one invoice a month per client, Net 30; new flow pauses 15 days past due. */
-export const FLOW_TERMS = { netDays: 30, pauseAfterDays: 15 } as const
+/** The flow side: one invoice a month per client, Net 30; new flow is hard-locked 14 days past due (decision 210). */
+export const FLOW_TERMS = { netDays: 30, pauseAfterDays: 14 } as const
 
-/** Is new flow paused for this client: an unpaid flow invoice 15 days or more past due. Work already done is never stopped. */
+/** Is new flow paused for this client: an unpaid flow invoice 14 days or more past due. Work already done is never stopped. */
 export function flowPaused(i: { dueAt: Date; now: Date; paid: boolean }): boolean {
   return !i.paid && i.now.getTime() >= i.dueAt.getTime() + FLOW_TERMS.pauseAfterDays * DAY_MS
 }
@@ -257,22 +269,6 @@ export function monthlyStatement(i: {
  */
 export function originOf(i: { firstTouch: 'AGENCY' | 'ETYME' | 'PARTNER' | null | undefined }): 'OWNED' | 'ORIGINATED' {
   return i.firstTouch === 'ETYME' || i.firstTouch === 'PARTNER' ? 'ORIGINATED' : 'OWNED'
-}
-
-/** The $499 marketplace-partner tier (Pax, 2026-12-07): its rules only. Redemption waits on the owner's marketplace key. */
-export const MARKETPLACE_TIER = {
-  priceCents: 49900,
-  unlimitedTeam: true,
-  whiteLabelClientPortal: true,
-  resellAsAgencyOfRecord: true,
-  flowShareEligible: true,
-  redemptionLive: false,
-} as const
-
-export type TierRight = 'TEAM_SEATS' | 'WHITE_LABEL_PORTAL' | 'RESELL' | 'FLOW_SHARE'
-export function tierAllows(tier: 'MARKETPLACE_PARTNER' | null, right: TierRight): boolean {
-  if (tier !== 'MARKETPLACE_PARTNER') return false
-  return { TEAM_SEATS: MARKETPLACE_TIER.unlimitedTeam, WHITE_LABEL_PORTAL: MARKETPLACE_TIER.whiteLabelClientPortal, RESELL: MARKETPLACE_TIER.resellAsAgencyOfRecord, FLOW_SHARE: MARKETPLACE_TIER.flowShareEligible }[right]
 }
 
 /**

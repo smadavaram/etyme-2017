@@ -202,9 +202,9 @@ describe('rule 5: day 61, by the day, anchored on activation', () => {
 })
 
 describe('rule 7: the band from a day or month rate', () => {
-  it('stated hours govern where the contract has them', () => {
-    // $500 a day over a stated 10 hours is $50 an hour: $49 band, not the $62.50 of a day of 8.
-    expect(capForRate({ rateCents: 50000, unit: 'DAY', currency: 'USD', statedHundredthsPerDay: 1000 })).toMatchObject({ ok: true, capCents: 4900 })
+  it('a day rate converts at 8 hours a day for banding, even where the contract states other hours (decision 210)', () => {
+    // $500 a day is $62.50 an hour at 8 hours: the $99 band, whatever hours the contract states.
+    expect(capForRate({ rateCents: 50000, unit: 'DAY', currency: 'USD', statedHundredthsPerDay: 1000 })).toMatchObject({ ok: true, capCents: 9900, hundredths: 800 })
   })
   it('a day rate with no stated hours is divided by 8', () => {
     expect(capForRate({ rateCents: 48000, unit: 'DAY', currency: 'USD' })).toMatchObject({ ok: true, capCents: 9900 })

@@ -4,8 +4,11 @@
  * payment has committed (`emitInvoicePaid`), for every way a payment is
  * recorded (the invoice's own page, a payment run marked paid, the twin).
  *
- * - The fee is 2% of what settled, on the supplier, never the client's
- *   money (`PRICING.flowSellerBp`).
+ * - The fee applies only where Etyme itself is the MSP running the client's
+ *   program on the day the payment settled (decision 210, `feeRulesAt`). A
+ *   flow with no MSP, or another MSP's, earns Etyme nothing.
+ * - The fee is the supplier rate of Etyme's own configuration, 2% of what
+ *   settled, on the supplier, never the client's money.
  * - Only a payment that leaves the client invoice PAID earns it, and only
  *   where both firms are on Etyme and the invoice was issued and its payment
  *   recorded in Etyme (rule 8, `flowFeeApplies`). A payment recorded as
@@ -26,6 +29,7 @@ import { issueEtymeInvoice } from './etyme-books-db'
 import { TAX_NOT_CALCULATED } from './billing-module'
 import { firstOwnBusinessOn } from './own-business'
 import { reportError } from '@/lib/alerts'
+import { feeRulesAt } from './fee-rules-db'
 
 type Db = PrismaClient
 
@@ -62,9 +66,9 @@ async function clockOf(c: { id: string; activatedAt: Date | null }, db: Db): Pro
  * a free day earns $0.00; the supplier's fee is flat, with no cap and no
  * minimum, so the cycle's fee is the sum of its payments' fees.
  */
-export function flowFeeFor(i: { settledCents: number; settledOn: Date; supplierActivatedAt: Date }): { feeCents: number; free: boolean } {
+export function flowFeeFor(i: { settledCents: number; settledOn: Date; supplierActivatedAt: Date; supplierBp?: number }): { feeCents: number; free: boolean } {
   const free = i.settledOn.getTime() < firstChargedDay(i.supplierActivatedAt).getTime()
-  return { feeCents: free ? 0 : bpOf(i.settledCents, PRICING.flowSellerBp), free }
+  return { feeCents: free ? 0 : bpOf(i.settledCents, i.supplierBp ?? PRICING.flowSellerBp), free }
 }
 
 export async function settleFlowFee(
@@ -92,6 +96,13 @@ export async function settleFlowFee(
     invoiceStatus: invoice.status,
   })
   if (!rule.applies) return { charged: false, says: rule.why }
+  // The fee follows the cash (191): the day it became paid where the rail or staff said so, else the day it was recorded as received.
+  const settledOn = payment.settledAt ?? payment.receivedAt
+  // Decision 210: Etyme's fee applies only when Etyme is the MSP in the flow, by its own configuration.
+  const msp = await feeRulesAt(payment.payerCompanyId, settledOn, db)
+  if (!msp.applies) return { charged: false, says: msp.why }
+  const supplierBp = msp.rules.supplierBp
+  const pct = `${supplierBp / 100}%`
 
   // Etyme bills in US dollars (177). A fee on another currency is never added to a dollar statement, and never converted by guess.
   const currency = (invoice.currency ?? '').toUpperCase()
@@ -101,12 +112,10 @@ export async function settleFlowFee(
     return { charged: false, says }
   }
   const basisCents = Math.round(Number(invoice.total) * 100)
-  // The fee follows the cash (191): the day it became paid where the rail or staff said so, else the day it was recorded as received.
-  const settledOn = payment.settledAt ?? payment.receivedAt
   // The tenant's clock: its activation, else its first own-business act (209); none yet, nothing is charged.
   const activatedAt = await clockOf(supplier, db)
   if (!activatedAt) return { charged: false, says: `Flow fee on ${invoice.number}: ${dollars(0)}. ${NOT_STARTED}` }
-  const { feeCents, free } = flowFeeFor({ settledCents: basisCents, settledOn, supplierActivatedAt: activatedAt })
+  const { feeCents, free } = flowFeeFor({ settledCents: basisCents, settledOn, supplierActivatedAt: activatedAt, supplierBp })
   // The cycle it is stated in is the one open when it is recorded: a payment
   // dated into a cycle that has ended would miss that cycle's issued statement.
   const recordedOn = deps.now ?? new Date()
@@ -116,15 +125,15 @@ export async function settleFlowFee(
   const c = cycle(activatedAt, n)
   const charge = await recordCharge({
     tenantCompanyId: supplier.id, kind: 'FLOW_SELLER', amountCents: feeCents, currency: invoice.currency,
-    sourceKey: `flow-seller:${invoice.id}`, basisCents, rateBp: PRICING.flowSellerBp,
+    sourceKey: `flow-seller:${invoice.id}`, basisCents, rateBp: supplierBp,
     periodStart: c.start, periodEnd: c.end,
   }, deps)
   if (!charge.sourceInvoiceId) {
     await db.billingCharge.update({ where: { id: charge.id }, data: { sourceInvoiceId: invoice.id, sourcePaymentId: r.paymentId } })
   }
   const says = free
-    ? `Flow fee on ${invoice.number}: ${dollars(0)}. ${dollars(basisCents)} settled inside your 60 free days; the 2% starts on day 61.`
-    : `Flow fee on ${invoice.number}: ${dollars(feeCents)}, 2% of the ${dollars(basisCents)} settled. It is on your next monthly statement.`
+    ? `Flow fee on ${invoice.number}: ${dollars(0)}. ${dollars(basisCents)} settled inside your 60 free days; the ${pct} starts on day 61.`
+    : `Flow fee on ${invoice.number}: ${dollars(feeCents)}, ${pct} of the ${dollars(basisCents)} settled. It is on your next monthly statement.`
   return { charged: true, chargeId: charge.id, feeCents, basisCents, says }
 }
 

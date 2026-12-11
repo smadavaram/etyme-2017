@@ -1,18 +1,21 @@
 import { describe, it, expect, beforeAll } from 'vitest'
+import { tierForSeats } from '@/lib/money/pricing-flow'
 import { prisma, freshWorld } from './harness'
 import { issueClientCycle, clientCyclesDue, clientStatementKey } from '@/lib/money/client-cycle-db'
 import { cycleIndexOn } from '@/lib/money/flow-fee-db'
 import { cycle } from '@/lib/money/tenant-fee'
 import { readSeatCount } from '@/lib/money/billing-db'
 import { runDunning, etymeFlowPausedFor } from '@/lib/money/etyme-books-db'
+import { seatEtymeAsMsp } from './etyme-msp-seat'
 
 /**
  * B1/B2 (decisions 175, 177, 189, 191): the client's cycle is written on
- * Etyme's statement — seats at $19, its 1% fee raised to the $199 minimum,
+ * Etyme's statement — the seat tier's price (decision 210), its 1% fee raised to the $199 minimum,
  * the $0.00 tax line — once per cycle, a missed night is caught up, and
- * Etyme's own invoice gets one reminder at due and pauses new flow 15 days on.
+ * Etyme's own invoice gets nudges on day 3 and day 7 past due and locks new flow on day 14 (decision 210).
  *
- * SETUP: the client's activation, one payment and the PAID status are
+ * SETUP: Etyme's own record is seated as the client's MSP (decision 210: the
+ * fee applies only where Etyme is the MSP in the flow); the client's activation, one payment and the PAID status are
  * written here; recording a payment is the payment door's (its own tests).
  * The client's other payments are marked settled outside Etyme so only the
  * one this story pays counts.
@@ -41,6 +44,7 @@ describe('the client’s cycle is written on Etyme’s statement', () => {
     await prisma.invoice.update({ where: { id: inv.id }, data: { status: 'PAID', paid: inv.total, periodStart: new Date(c.start.getTime() + 2 * DAY) } })
     await prisma.invoiceLine.updateMany({ where: { invoiceId: inv.id }, data: { servicePeriodStart: new Date(c.start.getTime() + 2 * DAY) } })
     await prisma.payment.create({ data: { invoiceId: inv.id, payerCompanyId: sc.clientCompanyId, receivedByCompanyId: sc.companyId, amount: inv.total, currency: 'USD', reference: 'BANK-CLIENT-1', receivedAt: new Date(c.start.getTime() + 5 * DAY), settledVia: 'UNKNOWN' } })
+    await seatEtymeAsMsp(sc.clientCompanyId)
     Object.assign(s, { client: sc.clientCompanyId, supplier: sc.companyId, activatedAt, n, c })
   }, 240_000)
 
@@ -51,13 +55,13 @@ describe('the client’s cycle is written on Etyme’s statement', () => {
     expect(await prisma.etymeInvoice.findUnique({ where: { sourceKey: clientStatementKey(s.client, open) } })).toBeNull()
   })
 
-  it('the ended cycle is written on the client’s statement: seats at $19 each, the client fee at the $199 minimum or more, and a $0.00 tax line, adding up', async () => {
+  it('the ended cycle is written on the client’s statement: the seat tier’s price, never per seat (decision 210), the client fee at the $199 minimum or more, and a $0.00 tax line, adding up', async () => {
     const r = await issueClientCycle({ clientId: s.client, cycleIndex: s.n })
     expect(r.ok, JSON.stringify(r)).toBe(true)
     const inv = await prisma.etymeInvoice.findUniqueOrThrow({ where: { sourceKey: clientStatementKey(s.client, s.n) } })
     const lines = await prisma.etymeInvoiceLine.findMany({ where: { invoiceId: inv.id }, orderBy: { position: 'asc' } })
     const seats = await readSeatCount(s.client, s.c.start)
-    expect(lines.filter((l) => l.kind === 'SEATS').reduce((t, l) => t + l.amountCents, 0)).toBe(seats * 1900)
+    expect(lines.filter((l) => l.kind === 'SEATS').reduce((t, l) => t + l.amountCents, 0)).toBe(seats === 0 ? 0 : (tierForSeats(seats) as { ok: true; tier: { priceCents: number } }).tier.priceCents)
     const fee = lines.filter((l) => l.kind === 'CLIENT_FEE').reduce((t, l) => t + l.amountCents, 0)
     expect(fee).toBeGreaterThanOrEqual(19900)
     expect(lines.at(-1)).toMatchObject({ kind: 'TAX', amountCents: 0, description: 'Tax not yet calculated' })
@@ -99,20 +103,22 @@ describe('the client’s cycle is written on Etyme’s statement', () => {
   })
 })
 
-describe('Etyme’s own invoices: one reminder at due, new flow paused 15 days past due', () => {
-  it('an unpaid statement gets one reminder on its due date, and a second run sends none', async () => {
+describe('Etyme’s own invoices: soft nudges on day 3 and day 7 past due, hard lock on day 14 (decision 210)', () => {
+  it('an unpaid statement gets a nudge on day 3 and day 7 past due, and a third run sends none', async () => {
     const inv = await prisma.etymeInvoice.findUniqueOrThrow({ where: { sourceKey: clientStatementKey(s.client, s.n) } })
-    const atDue = new Date(inv.dueAt.getTime() + 1000)
-    const first = await runDunning(atDue)
-    expect(first.sent.filter((x) => x.invoiceId === inv.id)).toEqual([{ invoiceId: inv.id, step: 0 }])
-    const again = await runDunning(new Date(atDue.getTime() + 20 * DAY))
+    expect((await runDunning(new Date(inv.dueAt.getTime() + 1000))).sent.filter((x) => x.invoiceId === inv.id)).toEqual([])
+    const d3 = await runDunning(new Date(inv.dueAt.getTime() + 3 * DAY))
+    expect(d3.sent.filter((x) => x.invoiceId === inv.id)).toEqual([{ invoiceId: inv.id, step: 3 }])
+    const d7 = await runDunning(new Date(inv.dueAt.getTime() + 7 * DAY))
+    expect(d7.sent.filter((x) => x.invoiceId === inv.id)).toEqual([{ invoiceId: inv.id, step: 7 }])
+    const again = await runDunning(new Date(inv.dueAt.getTime() + 20 * DAY))
     expect(again.sent.filter((x) => x.invoiceId === inv.id)).toEqual([])
   })
 
-  it('new flow is not paused at 14 days past due, and is paused at 15, in a sentence naming the invoice', async () => {
+  it('new flow is not locked at 13 days past due, and is locked at 14, in a sentence naming the invoice', async () => {
     const inv = await prisma.etymeInvoice.findUniqueOrThrow({ where: { sourceKey: clientStatementKey(s.client, s.n) } })
-    expect(await etymeFlowPausedFor(s.client, new Date(inv.dueAt.getTime() + 14 * DAY))).toEqual({ paused: false })
-    const p = await etymeFlowPausedFor(s.client, new Date(inv.dueAt.getTime() + 15 * DAY))
+    expect(await etymeFlowPausedFor(s.client, new Date(inv.dueAt.getTime() + 13 * DAY))).toEqual({ paused: false })
+    const p = await etymeFlowPausedFor(s.client, new Date(inv.dueAt.getTime() + 14 * DAY))
     expect(p).toEqual({ paused: true, says: expect.stringContaining(inv.number) })
   })
 })

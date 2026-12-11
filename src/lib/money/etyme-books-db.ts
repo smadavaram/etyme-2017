@@ -192,7 +192,7 @@ export async function runDunning(now: Date = new Date(), db: Db = defaultDb, env
 }
 
 /**
- * Decision 175/177: a firm with an Etyme invoice unpaid 15 days past due has
+ * Decision 175/177: a firm with an Etyme invoice unpaid 14 days past due has (decision 210)
  * its new flow paused, with the sentence. One reader for the job and any
  * door that asks.
  */

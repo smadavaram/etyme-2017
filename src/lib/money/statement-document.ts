@@ -10,7 +10,7 @@
  */
 import { ADDRESS } from '@/lib/public-site/nav'
 import { amount } from '@/lib/money-display'
-import { PRICING } from './pricing-flow'
+import { PRICING, SEAT_TIERS } from './pricing-flow'
 import type { Statement } from './tenant-statement'
 
 /** Etyme's own bank, as a setting would hold it. Absent today. */
@@ -37,7 +37,7 @@ export function amountDueSays(s: Statement): string {
 export function pricesSay(s: Statement): Array<[label: string, says: string]> {
   if (s.edition === 'USER') return [['Edition', 'User edition: free inside another firm’s record.']]
   return [
-    ['Price per seat', `${amount(PRICING.seatCentsPerMonth)} per team seat a month, after ${PRICING.freeDays} free days.`],
+    ['Tiers', `${SEAT_TIERS.map((t) => `${t.name} ${amount(t.priceCents)} a month, up to ${t.maxSeats} team seats`).join('; ')}. After ${PRICING.freeDays} free days. No per-seat charge.`],
     ['Flow', s.flowSays],
   ]
 }

@@ -3,12 +3,14 @@
  * database, no clock of its own, no payment. Every money figure is integer
  * cents; AI is counted in credits.
  *
- *   seats   $19 a month per admin or user seat, after 60 free days
+ *   tiers   by team seats, after 60 free days (decision 210): Tier 1 $49 up to
+ *           3 seats, Tier 2 $99 up to 10, Tier 3 $199 up to 25; no per-seat
+ *           charge, no Tier 4; monthly, or lifetime (seats and access only)
  *   flow    on money through Etyme: 1% client (inside its capped client fee)
  *           and a flat 2% supplier, whoever brought the work (2026-12-08)
  *   AI      prepaid packages of credits (Starter 100 for $20, Growth 600 for
  *           $99, Agency 3,000 for $399), non-expiring; a completed action
- *           draws Quick 1, Work 4 or Deep 16; the trial grants 100 once; the
+ *           draws Quick 1, Work 4 or Deep 16; the trial grants TRIAL_CREDITS once; the
  *           firm's own key draws nothing
  *
  * Workers, clients and viewers are never seats and are never charged.
@@ -23,7 +25,6 @@
 export type FlowOrigin = 'OWNED' | 'ORIGINATED'
 
 export const PRICING = {
-  seatCentsPerMonth: 1900,
   freeDays: 60,
   /** Sharath, 2026-12-08 (amends 175): the client pays 1% (inside its capped client fee), the supplier a flat 2%, whoever brought the work. */
   flowBuyerBp: 100,
@@ -44,6 +45,43 @@ export const PUBLIC_WORDS_PENDING = {
   seatCentsPerMonth: 1000, freeDays: 60, flowBuyerBp: 200, flowSellerBp: 200, creditMinimumCents: 2000,
   partnerFirstBp: 4000, partnerFirstMonths: 12, partnerAfterBp: 2000,
 } as const
+
+// ── Tiers (decision 210, §1) ───────────────────────────────────────────
+
+/**
+ * One tier system, by team seats. Monthly and lifetime buyers get the same
+ * bands, names and gates; only the payment shape differs. No per-seat charge
+ * and no Tier 4: a firm past 25 seats is refused in a sentence, never priced
+ * by guess. Workers, clients and viewers are never seats (`isBillableSeat`).
+ */
+export const SEAT_TIERS = [
+  { key: 'TIER_1', name: 'Tier 1', maxSeats: 3, priceCents: 4900 },
+  { key: 'TIER_2', name: 'Tier 2', maxSeats: 10, priceCents: 9900 },
+  { key: 'TIER_3', name: 'Tier 3', maxSeats: 25, priceCents: 19900 },
+] as const
+export type SeatTier = (typeof SEAT_TIERS)[number]
+export type PaymentShape = 'MONTHLY' | 'LIFETIME'
+
+/** The tier a seat count sits in: the smallest whose limit holds it. Tier 1 is the entry price. */
+export function tierForSeats(seats: number): { ok: true; tier: SeatTier } | { ok: false; says: string } {
+  if (!Number.isInteger(seats) || seats < 0) return { ok: false, says: 'A seat count is a whole number.' }
+  const tier = SEAT_TIERS.find((t) => seats <= t.maxSeats)
+  return tier ? { ok: true, tier } : { ok: false, says: `Tier 3 holds up to 25 team seats; ${seats} is more, and there is no larger tier yet. Ask Etyme.` }
+}
+
+/** What a lifetime purchase covers (decision 210): seats and access, at the buyer's tier. Never AI, never implementation. */
+export function lifetimeCovers(item: 'SEATS' | 'ACCESS' | 'AI' | 'IMPLEMENTATION'): boolean {
+  return item === 'SEATS' || item === 'ACCESS'
+}
+
+/** The tier a seat count reads as, in words: "Tier 1, $49 a month (up to 3 seats)". */
+export function seatTierWords(seats: number): string {
+  const t = tierForSeats(seats)
+  return t.ok ? `${t.tier.name}, $${t.tier.priceCents / 100} a month (up to ${t.tier.maxSeats} seats)` : t.says
+}
+
+/** Implementation is extra (decision 210); its shape and price are not ruled, so it holds no number. */
+export const IMPLEMENTATION_PRICING = { shape: null, priceCents: null, says: 'Implementation is priced separately; its price is not set yet.' } as const
 
 const DAY_MS = 86_400_000
 const isCents = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0
@@ -79,16 +117,19 @@ export function freeUntil(startedAt: Date): Date {
 }
 
 /**
- * One month of seats. Nothing is owed for a month that ends on or before the
- * free period's end; a month the free period runs into is charged only for
- * the seats, whole, from the month after, so a month is never split.
+ * One month of the tier. Nothing is owed for a month that starts inside the
+ * 60 free days, for a firm with no team seats, or for a lifetime buyer, whose
+ * purchase covers seats and access (decision 210). Otherwise the tier's price
+ * for the seat count, never a per-seat sum.
  */
-export function seatMonthCharge(i: { startedAt: Date; monthStart: Date; seats: number }):
-  { owed: false; why: string } | { owed: true; amountCents: number; seats: number } {
-  if (!Number.isInteger(i.seats) || i.seats < 0) return { owed: false, why: 'A seat count is a whole number.' }
+export function seatMonthCharge(i: { startedAt: Date; monthStart: Date; seats: number; shape?: PaymentShape }):
+  { owed: false; why: string } | { owed: true; amountCents: number; seats: number; tier: SeatTier } {
+  const t = tierForSeats(i.seats)
+  if (!t.ok) return { owed: false, why: t.says }
   if (i.monthStart.getTime() < freeUntil(i.startedAt).getTime()) return { owed: false, why: 'Inside the 60 free days.' }
   if (i.seats === 0) return { owed: false, why: 'No team seats this month.' }
-  return { owed: true, amountCents: i.seats * PRICING.seatCentsPerMonth, seats: i.seats }
+  if (i.shape === 'LIFETIME') return { owed: false, why: 'Seats and access are covered by the lifetime purchase.' }
+  return { owed: true, amountCents: t.tier.priceCents, seats: i.seats, tier: t.tier }
 }
 
 // ── Flow charge ────────────────────────────────────────────────────────

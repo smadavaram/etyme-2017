@@ -187,7 +187,7 @@ describe('No public page says what we agreed never to say', () => {
       expect(priceClaims(all(c)), `${p.route} quotes a price`).toEqual([])
     }
     expect(priceClaims(frameCopy().join(' '))).toEqual([])
-    expect(all(copyOfCompanyPage(ABOUT))).toContain('Enterprise is free for 60 days.')
+    expect(all(copyOfCompanyPage(ABOUT))).toContain('Free for 60 days.') // decision 210 (§1): one tier system, no editions
     expect(all(copyOfCompanyPage(ABOUT))).not.toContain('No number until we have one')
   })
 
@@ -599,7 +599,7 @@ describe('Security, About and Contact say only what can be checked', () => {
     expect(offersTheProgramOffice(about)).toEqual([])
     expect(about).not.toMatch(/\bVMS\b|\bMSP\b|vendor management system/i)
     expect(about).not.toContain('paid by suppliers')
-    expect(about).toContain('Price. Enterprise is free for 60 days. Every edition is on the price page.')
+    expect(about).toContain('Price. Free for 60 days. Every tier is on the price page.') // decision 210 (§1): one tier system, no editions
   })
 
   it('the spend-audit landing page with invented numbers is not brought across', () => {

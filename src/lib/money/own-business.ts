@@ -10,6 +10,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { invoicesRaisedBy } from '@/lib/money/invoice-parties'
 import { runsOwnBusiness } from '@/lib/money/pricing'
+import { contractClockStart } from '@/lib/money/tenant-fee'
+import { RUNNING_STATES } from '@/lib/document-stages/start-day'
 
 export async function firmRunsOwnBusiness(companyId: string, db: PrismaClient | Prisma.TransactionClient): Promise<boolean> {
   const [lines, bills] = await Promise.all([
@@ -21,28 +23,19 @@ export async function firmRunsOwnBusiness(companyId: string, db: PrismaClient | 
 
 /**
  * The day the firm's own business started on the record (decision 209,
- * answer 1): the earliest of a line it supplies past draft and a bill it
- * issued. Null while it has neither, so its 60 free days have not started.
- * Never the day it signed up.
+ * answer 1, clock rule of decision 210): the earliest of a line it supplies
+ * that somebody activated, counted from the later of its created date and its
+ * start, and a bill it issued. A line waiting on its papers, or called off,
+ * starts no clock: work has not started on it. Null while it has neither, so
+ * its 60 free days have not started. Never the day it signed up.
  */
 export async function firstOwnBusinessOn(companyId: string, db: PrismaClient | Prisma.TransactionClient): Promise<Date | null> {
-  const [line, bill] = await Promise.all([
-    db.sellContract.findFirst({ where: { companyId, state: { not: 'DRAFT' } }, orderBy: { createdAt: 'asc' }, select: { createdAt: true } }),
+  const [lines, bill] = await Promise.all([
+    db.sellContract.findMany({ where: { companyId, state: { in: [...RUNNING_STATES] as never } }, select: { createdAt: true, startDate: true } }),
     db.invoice.findFirst({ where: { issuedAt: { not: null }, ...(invoicesRaisedBy(companyId) as Prisma.InvoiceWhereInput) }, orderBy: { issuedAt: 'asc' }, select: { issuedAt: true } }),
   ])
-  const days = [line?.createdAt, bill?.issuedAt].filter((d): d is Date => !!d)
+  // Decision 210: a line's clock is the later of its created date and its start, never before work starts.
+  const lineDays = lines.map((l) => contractClockStart({ createdAt: l.createdAt, actualStartOn: l.startDate }))
+  const days = [...lineDays, bill?.issuedAt].filter((d): d is Date => !!d)
   return days.length ? new Date(Math.min(...days.map((d) => d.getTime()))) : null
-}
-
-/**
- * The clock the firm's flow fees were already recorded under, where one was
- * (decision 209): a fee recorded before any activation date was written was
- * counted from the first own-business day. Whoever writes the activation
- * date afterwards writes this day. Writing today instead would start the 60
- * free days again and leave those fees in a cycle no statement reads. Null
- * where no flow fee is recorded yet.
- */
-export async function feeClockInUse(companyId: string, db: PrismaClient | Prisma.TransactionClient): Promise<Date | null> {
-  const fee = await db.billingCharge.findFirst({ where: { tenantCompanyId: companyId, kind: 'FLOW_SELLER' }, select: { id: true } })
-  return fee ? firstOwnBusinessOn(companyId, db) : null
 }

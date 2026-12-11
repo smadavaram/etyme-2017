@@ -80,14 +80,14 @@ describe('the founder workbook', () => {
     expect(r.agent).toContain('add credits or your own AI key')
   })
 
-  it('profit math on her own numbers carries the platform costs (decision 175, flat 2% from 2026-12-08) as honest lines', () => {
+  it('profit math on her own numbers carries the platform costs (the Tier 1 price for one seat, decision 210; flat 2% from 2026-12-08) as honest lines', () => {
     const r = profitMath({ billRate: 100, payRate: 70, hoursPerMonth: 160, contractors: 2, teamSeats: 1, creditsPerMonth: 20, freedomMonthly: 8000 })
     if ('refused' in r) throw new Error(r.refused)
-    // Revenue 32,000; pay 22,400; seat 19; the supplier's flat 2% on money through Etyme 640; credits 20.
+    // Revenue 32,000; pay 22,400; Tier 1 for one seat 49; the supplier's flat 2% on money through Etyme 640; credits 20.
     expect(r.gross).toBe(9600)
-    expect(r.lines.find((l) => l.label.startsWith('Team seats'))!.monthly).toBe(19)
+    expect(r.lines.find((l) => l.label.startsWith('Tier 1'))!.monthly).toBe(49)
     expect(r.lines.find((l) => l.label.startsWith('Etyme 2%'))!.monthly).toBe(640)
-    expect(r.net).toBe(9600 - 19 - 640 - 20)
+    expect(r.net).toBe(9600 - 49 - 640 - 20)
     expect(r.vsFreedom).toBe(r.net - 8000)
   })
 

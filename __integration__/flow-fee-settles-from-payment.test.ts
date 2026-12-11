@@ -2,11 +2,15 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import { prisma, freshWorld } from './harness'
 import { invoicesRaisedBy } from '@/lib/money/invoice-parties'
 import { settleFlowFee, issueFlowStatement, cycleIndexOn } from '@/lib/money/flow-fee-db'
+import { seatEtymeAsMsp } from './etyme-msp-seat'
 
 /**
  * Decisions 175, 177 and 189, walk steps 16 and 17: a client invoice paid
  * in Etyme settles the supplier's 2% flow fee from that payment, once, and
  * the cycle's statement is produced from the fees settled in it.
+ *
+ * Decision 210: the fee applies only where Etyme is the MSP in the flow, so
+ * SETUP seats Etyme's own record in the client's program first.
  *
  * SETUP: the payment row and the PAID status are written here, because how
  * a payment is recorded is the payment door's (its own tests); this is about
@@ -28,6 +32,7 @@ describe('the flow fee settles from the payment, and the monthly statement is pr
       data: { invoiceId: inv.id, payerCompanyId: sc.clientCompanyId, receivedByCompanyId: sc.companyId, amount: inv.total, currency: inv.currency, reference: 'BANK-FLOW-1' },
     })
     await prisma.invoice.update({ where: { id: inv.id }, data: { status: 'PAID', paid: inv.total } })
+    await seatEtymeAsMsp(sc.clientCompanyId)
     Object.assign(s, { inv, supplier: sc.companyId, payment: pay.id, cents: Math.round(Number(inv.total) * 100) })
   }, 240_000)
 

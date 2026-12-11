@@ -17,7 +17,7 @@ import { contrastRatio, MIN_TEXT_CONTRAST } from '@/lib/public-site/contrast'
 import { publicCourseTitle, syllabusOf, syllabusText } from '@/lib/public-site/syllabus'
 import { course } from '@/lib/training/courses/index'
 import { GET as syllabus } from '@/app/(site)/learnai/syllabus/route'
-import { ROLES, ASK, GUARANTEE, DOOR_READY } from '@/lib/public-site/home-page-words'
+import { ROLES, ASK, GUARANTEE } from '@/lib/public-site/home-page-words'
 
 vi.mock('@/lib/public-site/home-learnai-live', async () => {
   const { HomeLearnAI } = await import('@/lib/public-site/home-learnai')
@@ -100,9 +100,10 @@ describe('A screen reader meets the headings in order', () => {
     expect(h).not.toMatch(/<h[14]/)
   })
 
-  it('"Microsoft Teams" and its label are read as two words, with a space between them', () => {
+  it('no chat door tile with a state label is left on the home page to be read run together (decision 210 removed them)', () => {
     const text = HTML.replace(/<[^>]+>/g, '')
-    expect(text).toContain(`Microsoft Teams ${DOOR_READY}`)
+    expect(text).not.toMatch(/Microsoft Teams|Google Chat|WhatsApp/)
+    expect(HTML).not.toMatch(/<h4/)
   })
 })
 
