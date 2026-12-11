@@ -26,3 +26,11 @@ Fix the live Tapin records from the load's source data, never from an inferred s
 
 ## Addition 3 (Sharath via Pax, 2026-12-10: "Give me the public link")
 A candidate profile has a public, shareable link: an NDA-safe page with the interview-facing profile only (name, title, skills, experience, education, certifications). Never on it: rates, phone, email, work-authorization detail or notes. Inside the firm by default; public only when switched on from the record. Lead's reading with decision 170 (resume `/c`, each section her yes, private by default): the switch on the record publishes only with her own yes on the record, and she can turn it off.
+
+## Pax's rulings on the six open items (2026-12-11)
+1. One yes publishes title, skills, experience, education and certifications together; rates, phone, email, work authorization and notes never.
+2. A certification reads "verified" on the public page only after a person examined the paper; before that it reads "self-reported".
+3. Once email can leave, one email per public-profile request beside the in-app notice; no reminders.
+4. Source partner on a job is picked from Companies; no free text.
+5. A firm reads a phone it typed itself on its own record before her yes; a phone she supplied only after her yes.
+6. The live-name correction script runs at deploy.
