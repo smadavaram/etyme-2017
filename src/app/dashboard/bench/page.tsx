@@ -1230,7 +1230,7 @@ export default function BenchPage() {
               showProfit ? 'bg-white text-etyme-ink shadow-sm' : 'text-etyme-muted hover:text-etyme-ink'
             }`}
           >
-            Bench profit
+            Bench performance
           </button>
         )}
       </div>

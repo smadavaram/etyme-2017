@@ -378,7 +378,7 @@ export async function GET(request: NextRequest) {
         actorPersonId: caller.person.id,
         actorCompanyId: companyId,
         action: 'PAYROLL_VIEW',
-        reason: 'Read on Bench profit: commission taken off each placement’s margin',
+        reason: 'Read on Bench performance: commission taken off each placement’s margin',
       })
     }
   }
@@ -514,7 +514,7 @@ export async function GET(request: NextRequest) {
   await writePayTrail(
     caller,
     payTrail({ permissions: caller.permissions, personId: caller.person.id }, trail),
-    'bench profit'
+    'bench performance'
   )
 
   return NextResponse.json({

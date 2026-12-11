@@ -85,17 +85,17 @@ export function mayReadBenchProfit(r: BenchProfitReader): BenchProfitVerdict {
   if (r.consultantSeat) {
     return {
       ok: false, code: 'NOT_STAFF',
-      message: 'Bench profit is the firm’s own figure, read by its owner, admin and finance. Your own work is on your own page.',
+      message: 'Bench performance is the firm’s own figure, read by its owner, admin and finance. Your own work is on your own page.',
     }
   }
   if (!r.companyKind) {
-    return { ok: false, code: 'NO_COMPANY', message: 'Bench profit belongs to a firm. Sign in at the firm whose bench it is.' }
+    return { ok: false, code: 'NO_COMPANY', message: 'Bench performance belongs to a firm. Sign in at the firm whose bench it is.' }
   }
   if (r.companyKind === 'CLIENT') {
     return {
       ok: false, code: 'CLIENT',
       message:
-        'Bench profit is a supplier’s own margin, and no client reads it. What reaches a client is ' +
+        'Bench performance is a supplier’s own margin, and no client reads it. What reaches a client is ' +
         'the people matched to its job requests.',
     }
   }
@@ -104,7 +104,7 @@ export function mayReadBenchProfit(r: BenchProfitReader): BenchProfitVerdict {
   return {
     ok: false, code: 'NOT_THIS_DESK',
     message:
-      `Bench profit at ${r.companyName} is read by the owner, the admin and finance, and by anybody the Owner gives the right to read what placements make. ` +
+      `Bench performance at ${r.companyName} is read by the owner, the admin and finance, and by anybody the Owner gives the right to read what placements make. ` +
       `Your seat${r.roleName ? ` (${r.roleName})` : ''} has neither. Ask the Owner.`,
   }
 }

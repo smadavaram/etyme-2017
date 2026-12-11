@@ -4142,7 +4142,7 @@ export const MATRIX: L1[] = [
         // The founder, 2026-09-30 ("go"): "Bench profit, next after the
         // integrator flow" — a section on Our bench, read by the owner,
         // admin and finance desks, adding no money rule.
-        { code: 'L3.7.2.4', name: 'Bench profit', owner: 'Bench operator', status: B,
+        { code: 'L3.7.2.4', name: 'Bench performance', owner: 'Bench operator', status: B,
           tasks: [
             'Per person, bench to bill: the days on the bench, from the later of the day they joined the bench and the day their last placement here ended, to the day the next one started or today',
             'What those days cost under the firm’s bench pay policy, through `benchCost` at `burnOf`’s day rate; no pay rate on record, or a reserve-funded bench, is “not known yet” with the reason; nobody paid through their own company costs the bench anything',

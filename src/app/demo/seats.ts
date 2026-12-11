@@ -339,7 +339,7 @@ export const SUPPLIER_SEATS: Program[] = [
       'own course. It employs them and sells them to Sundara Systems. The client never learns its name.',
     desks: [
       { desk: 'finance', label: 'Finance',
-        waiting: 'Bench profit, on Our bench: what each person’s days on the bench cost, and when their margin paid it back.' },
+        waiting: 'Bench performance, on Our bench: what each person’s days on the bench cost, and when their margin paid it back.' },
       { desk: '', label: 'Owner',
         waiting: 'Everything, including the course, the bench pay policy and bench profit.' },
     ],

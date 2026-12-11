@@ -130,7 +130,7 @@ export function BenchProfit() {
       setData(body.data)
       setError(null)
     } catch (e: any) {
-      setError(e.message ?? 'Bench profit could not be read.')
+      setError(e.message ?? 'Bench performance could not be read.')
     } finally {
       setLoading(false)
     }
