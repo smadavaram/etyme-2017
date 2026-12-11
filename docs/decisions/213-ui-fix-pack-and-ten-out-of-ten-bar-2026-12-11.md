@@ -9,3 +9,9 @@
 7. **The bar:** the re-audit scores 10/10 on UI, UX, conversion, visual cues, contrast and trust; anything below comes back with a named defect and a fix, until it passes or needs Sharath (money, signing, people).
 
 Validation: a desktop 1440 and phone 390 pair per changed screen, walks by doing, Pax's live re-audit. No deploy before that. The builder never marks UI done.
+
+## Addition: the header (owner-reported live, via Pax, 2026-12-11)
+1. One public header (wordmark, Learn AI, Pricing, About, Sign in, Start free) on every public page: /, /pricing, /about, /terms, /privacy, /login, /demo and the rest.
+2. Exactly one header on the home page (it renders twice today).
+3. Sticky: it stays at the top while the reader scrolls, site-wide; a page it breaks is reported.
+Proof: desktop 1440 and phone 390 pairs of the home page and two inner pages, one header each, still visible after a scroll.
