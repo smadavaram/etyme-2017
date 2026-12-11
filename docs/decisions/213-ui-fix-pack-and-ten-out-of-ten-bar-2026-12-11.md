@@ -59,3 +59,12 @@ Purchase and sales orders no longer sit as peers of contracts on one "Your order
 4. One "All orders" list across contracts stays, as a secondary filtered view for billing and payment runs.
 5. The orders pages follow the clarity pass: the "Two kinds on one list" paragraph goes; a one-line heading, count and action.
 Proof: pairs of a sell contract with its SOs, a buy contract with its POs, and All orders.
+
+## Pack-wide: remove the explainer prose (owner via Pax, 2026-12-11: "The whole app is with text and paragraph junk — remove ai slop and provide data or analysis.")
+Part of the clarity pass, on every page of the app and the public site. Example: Timesheets opens with two near-identical paragraphs on how timesheets work, above the data.
+1. Delete paragraphs that explain how a feature works: that is documentation (docs/guides), not product.
+2. At most one one-line subheading per page.
+3. The space becomes data or analysis from the tenant's own record (counts, amounts, who is waiting and on what, what is flagged and why, gaps, trends), or nothing, so the table starts.
+4. Every figure is computed from the real record; never an invented number or filler.
+5. An empty state is one line.
+The clarity package reports the full list of pages cleaned, with before and after pairs where practical.
