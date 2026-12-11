@@ -23,3 +23,6 @@ The deploy report says which of the three are live and which follow.
 
 ## Live records (Sharath via Pax, 2026-12-10)
 Fix the live Tapin records from the load's source data, never from an inferred split. Confirmed from source: "Anudeep Kumar Panchireddy", "Sowjanya Kuppili", skill "Java Developer". The same rule holds for skills. A record whose correct form is not in the source data is flagged back to Pax, never guessed. The correction is a logged act on the record at deploy.
+
+## Addition 3 (Sharath via Pax, 2026-12-10: "Give me the public link")
+A candidate profile has a public, shareable link: an NDA-safe page with the interview-facing profile only (name, title, skills, experience, education, certifications). Never on it: rates, phone, email, work-authorization detail or notes. Inside the firm by default; public only when switched on from the record. Lead's reading with decision 170 (resume `/c`, each section her yes, private by default): the switch on the record publishes only with her own yes on the record, and she can turn it off.
