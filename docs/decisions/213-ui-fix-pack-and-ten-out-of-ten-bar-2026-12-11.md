@@ -34,3 +34,10 @@ The switcher does not render anywhere: the account menu holds only Set a passwor
 - Build: the switcher in the sidebar footer and the account menu, listing every seat his identity holds and Superadmin for a staff address, switching without a new sign-in; /choose shows the chooser when there is more than one place to go.
 - A test that a person with two seats and a staff address sees three entries, and a walk that switches and does one real act in each.
 The Superadmin surface being unreachable also blocks the platform-keys step of the deploy chain.
+
+## Addition: the bench page (owner-reported live, via Pax, 2026-12-11)
+On /dashboard/bench the "Invited, not answered" list (47 people, each with Resend and Copy link) and the letter block sit above the bench table, so the table starts below the fold. Owner: give it a tab or an icon instead.
+1. The invited list leaves the page flow.
+2. It is reached by a tab on the page ("Invited · waiting (47)") and by a bell with a count in the top bar that opens the one Activity surface (decision 159; the Notifications page stays deleted).
+3. The bench table sits directly under the heading, stats and filter row.
+Proof: pairs of the bench page with the table above the fold, and the tab and bell with their counts.
