@@ -71,3 +71,8 @@ The clarity package reports the full list of pages cleaned, with before and afte
 
 ## Correction to the prose removal (owner via Pax, 2026-12-11)
 Explanations are moved, not deleted: each heading or section that had explainer text carries one small "?" icon, and clicking it opens that explanation in a popover or panel. The page surface shows data only. One shared component for the icon and popover (keyboard reachable, labeled for screen readers); every other line of the prose-removal section stands.
+
+## Addition: Ask Etyme's voice (owner via Pax, 2026-12-11: "be short crisp and direct yet kind. Less text, less ai slop.")
+1. The Ask Etyme page: the truncated header blurb goes behind the "?" or to one short line; the stray fragment "this deployment." goes; empty states are one kind line ("Nothing needs you today." is the standard).
+2. The agent's replies, everywhere: the answer or the data first; no preamble, no explaining how it works, no filler; a list when it is a list; short, crisp, direct, kind. Set once in the agent's system copy, never edited answer by answer.
+Proof: a pair of the cleaned page and one sample answer thread in the new style.
