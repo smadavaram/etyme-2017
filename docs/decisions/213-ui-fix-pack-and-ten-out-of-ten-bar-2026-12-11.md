@@ -50,3 +50,12 @@ On every main surface (Today, Candidates, Companies, Jobs, Submissions, Contract
 4. Notices never sit inline above content; they live behind the bell or a tab, on the one Activity surface.
 5. Secondary blocks (letters, composers, explanations) go below the main content or behind their own tab.
 Clarity over transparency: an internal state is never user copy. Proof: a pair per surface with the main content above the fold. A surface that needs an exception is reported, never silently kept.
+
+## Addition: the contracts structure (owner's question, Pax's ruling, 2026-12-11)
+Purchase and sales orders no longer sit as peers of contracts on one "Your orders" list. The MSA/SO/PO model of decisions 188 and 210:
+1. A sell contract is the parent; it opens to its sales orders (bill rates and bill plan live on the SO).
+2. A buy contract is the parent; it opens to its purchase orders (pay rates and terms live on the PO).
+3. Every order shows its parent contract. A rate or terms change makes the new order under the same contract and shows the old one closed: the lineage is on the contract page.
+4. One "All orders" list across contracts stays, as a secondary filtered view for billing and payment runs.
+5. The orders pages follow the clarity pass: the "Two kinds on one list" paragraph goes; a one-line heading, count and action.
+Proof: pairs of a sell contract with its SOs, a buy contract with its POs, and All orders.
