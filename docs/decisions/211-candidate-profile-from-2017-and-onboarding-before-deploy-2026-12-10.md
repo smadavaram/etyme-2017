@@ -20,3 +20,6 @@ The 2017 profile is inspiration for completeness (what a full profile carries), 
 2. AI reads her résumé into the profile and keeps it current as documents, education and reviews arrive. Standing rules hold: the model reads her own paper only on her yes, the company's model switch is on, Lane C reaches no model, and what the model read is confirmed on a card before it is written.
 3. Every submission links to the one candidate profile; the business opens it from the submission.
 The deploy report says which of the three are live and which follow.
+
+## Live records (Sharath via Pax, 2026-12-10)
+Fix the live Tapin records from the load's source data, never from an inferred split. Confirmed from source: "Anudeep Kumar Panchireddy", "Sowjanya Kuppili", skill "Java Developer". The same rule holds for skills. A record whose correct form is not in the source data is flagged back to Pax, never guessed. The correction is a logged act on the record at deploy.
