@@ -353,6 +353,9 @@ export async function GET(request: NextRequest) {
       // domain): the row offers no Resend, as Bench's row does (`offersSend`).
       sample: demoEmail(p.person.primaryEmail ?? ''),
       workAuth: typed ? typed.workAuth : p.workAuth,
+      // Decision 211: her phone. Before her yes on a record whose words are
+      // not this firm's, nothing of hers leaves (`firmReadsAt`).
+      phone: typed ? null : p.phone ?? null,
       rateFloor: showRate ? (typed ? typed.rateFloor : p.rateFloor) : undefined,
       availableFrom: typed ? typed.availableFrom : p.availableFrom?.toISOString() ?? null,
       visibility: typed ? typed.visibility : p.visibility,
@@ -508,6 +511,7 @@ export async function POST(request: NextRequest) {
                 skills: skills.map((s: unknown) => String(s)),
                 location: typeof location === 'string' && location.trim() ? location.trim() : null,
                 workAuth: workAuth || null,
+                phone: typeof body.phone === 'string' && body.phone.trim() ? body.phone.trim() : null,
                 availableFrom: availableFrom ? new Date(availableFrom) : null,
                 visibility: 'INTERNAL',
               },
@@ -603,6 +607,7 @@ export async function POST(request: NextRequest) {
         skills,
         location,
         workAuth,
+        phone: typeof body.phone === 'string' ? body.phone : null,
         rateFloor: rateFloor != null ? parseInt(String(rateFloor), 10) : null,
         availableFrom: availableFrom ? new Date(availableFrom) : null,
       },

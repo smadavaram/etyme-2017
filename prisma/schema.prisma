@@ -2841,6 +2841,9 @@ model ConsultantProfile {
   /// then nothing writes it.
   country                String?
   workAuth               String?
+  /// Her phone, as the firm or she wrote it (decision 211). Never on her
+  /// public profile link, never read by a model.
+  phone                  String?
   /// Whether the person said they need sponsorship to work, now or later,
   /// in their own words at screening. Decided by the founder, 2026-11-03
   /// ("Work authorization is checked where the work is done"): the answer
@@ -3713,6 +3716,10 @@ model Requirement {
   /// Decision 207: raises the company's minimum years of verified
   /// experience for this job; never lowers it. Null: the company's.
   minExperienceYears  Int?
+
+  /// Decision 211 (defect 4): the partner the job came from, in the words
+  /// the recruiter typed. Free text: the partner may not be on Etyme.
+  sourcePartner    String?
 
   /// The site as free text, from before a job named its site by id.
   /// Kept while demand moves its readers to `locationId` (2026-10-28).

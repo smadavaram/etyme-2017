@@ -21,9 +21,11 @@ import { wholeFromMinor } from '@/lib/money'
  *    own bench listing. Their profile, free date and lowest rate are
  *    theirs to change, and the form says so rather than offering them.
  */
-export function ProfileEditor({ consultantId, name, keptBy, listed, skills, availableFrom, rateFloor, firmView, mayRate, onSaved }: {
+export function ProfileEditor({ consultantId, name, phone = null, keptBy, listed, skills, availableFrom, rateFloor, firmView, mayRate, onSaved }: {
   consultantId: string
   name: string
+  /** Her phone as the record holds it (decision 211). */
+  phone?: string | null
   /** Whose record this is to change (`recordKeptBy`). */
   keptBy: 'FIRM' | 'THEM'
   /** Whether this firm has a listing for them, where its own words are kept. */
@@ -40,7 +42,7 @@ export function ProfileEditor({ consultantId, name, keptBy, listed, skills, avai
   if (keptBy === 'THEM') {
     return <FirmViewEditor consultantId={consultantId} name={name} listed={listed} view={firmView} onSaved={onSaved} />
   }
-  return <RecordEditor consultantId={consultantId} skills={skills} availableFrom={availableFrom} rateFloor={rateFloor} mayRate={mayRate} onSaved={onSaved} />
+  return <RecordEditor consultantId={consultantId} name={name} phone={phone} skills={skills} availableFrom={availableFrom} rateFloor={rateFloor} mayRate={mayRate} onSaved={onSaved} />
 }
 
 async function patch(consultantId: string, body: unknown): Promise<string | null> {
@@ -52,8 +54,10 @@ async function patch(consultantId: string, body: unknown): Promise<string | null
   return (out as { data?: { message?: string } } | null)?.data?.message ?? null
 }
 
-function RecordEditor({ consultantId, skills, availableFrom, rateFloor, mayRate, onSaved }: {
+function RecordEditor({ consultantId, name, phone, skills, availableFrom, rateFloor, mayRate, onSaved }: {
   consultantId: string
+  name: string
+  phone: string | null
   skills: string[]
   availableFrom: string | null
   rateFloor: number | null
@@ -63,6 +67,8 @@ function RecordEditor({ consultantId, skills, availableFrom, rateFloor, mayRate,
   // Rates typed here are in the firm’s own currency, by its own exponent.
   const currency = useFirmCurrency()
   const [form, setForm] = useState({
+    name,
+    phone: phone ?? '',
     skills: skills.join(', '),
     availableFrom: availableFrom ? availableFrom.slice(0, 10) : '',
     rateFloor: rateFloor != null ? String(wholeFromMinor(rateFloor, currency)) : '',
@@ -94,6 +100,15 @@ function RecordEditor({ consultantId, skills, availableFrom, rateFloor, mayRate,
   return (
     <form onSubmit={save} className="space-y-3">
       <p className="eyebrow">What matching reads</p>
+      {/* Decision 211: the name is editable on the record, spaces kept. */}
+      <label className="block text-[12px] text-etyme-muted">Full name
+        <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
+          className="mt-1 w-full border border-etyme-rule rounded px-2 py-1.5 text-sm text-etyme-ink" />
+      </label>
+      <label className="block text-[12px] text-etyme-muted">Phone
+        <input type="tel" inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })}
+          className="mt-1 w-full border border-etyme-rule rounded px-2 py-1.5 text-sm text-etyme-ink" />
+      </label>
       <label className="block text-[12px] text-etyme-muted">Skills, separated by commas
         <input value={form.skills} onChange={(e) => setForm({ ...form, skills: e.target.value })}
           className="mt-1 w-full border border-etyme-rule rounded px-2 py-1.5 text-sm text-etyme-ink" />
@@ -173,7 +188,7 @@ function FirmViewEditor({ consultantId, name, listed, view, onSaved }: {
         <input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })}
           className="mt-1 w-full border border-etyme-rule rounded px-2 py-1.5 text-sm text-etyme-ink" />
       </label>
-      <label className="block text-[12px] text-etyme-muted">Your note
+      <label className="block text-[12px] text-etyme-muted">Notes
         <textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={2}
           className="mt-1 w-full border border-etyme-rule rounded px-2 py-1.5 text-sm text-etyme-ink" />
       </label>

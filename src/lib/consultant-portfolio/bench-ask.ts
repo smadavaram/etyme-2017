@@ -87,6 +87,8 @@ export interface BenchAskInput {
     skills?: string[]
     location?: string | null
     workAuth?: string | null
+    /** Decision 211: her phone, as the firm typed it, on a profile this ask creates. */
+    phone?: string | null
     rateFloor?: number | null
     availableFrom?: Date | null
   }
@@ -371,6 +373,7 @@ export async function askOntoBench(o: BenchAskInput): Promise<BenchAskOutcome> {
               skills: (p?.skills ?? []).map((s) => s.trim()).filter(Boolean),
               location: p?.location?.trim() || null,
               workAuth: p?.workAuth || null,
+              phone: p?.phone?.trim() || null,
               rateFloor: p?.rateFloor ?? null,
               availableFrom: p?.availableFrom ?? null,
               visibility: 'INTERNAL',

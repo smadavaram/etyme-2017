@@ -11,6 +11,7 @@ import { range as showRange } from '@/lib/money-display'
 import { statusWord, statusWordLower, stageWordFor, stageReason, ARCHIVED_WORD, ownJobsAddress, readsMarginClass } from './words'
 import { stageOf } from '@/lib/requisition-stage'
 import { centsTyped, typedFromCents } from '../requisitions/facts'
+import { jobRequestBody, JOB_WORK_AUTH_OPTIONS } from '@/lib/job-request-body'
 
 /**
  * Requirements working surface — open demand.
@@ -70,6 +71,10 @@ function NewRequirementModal({ onClose, onCreated }: { onClose: () => void; onCr
     months: '',
     marginClass: '' as '' | 'ARBITRAGE' | 'EXPERTISE',
     rateVisible: false,
+    // Decision 211: the description, the work authorization asked for, and the partner it came from.
+    description: '',
+    workAuthRequired: '',
+    sourcePartner: '',
   })
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -145,17 +150,8 @@ function NewRequirementModal({ onClose, onCreated }: { onClose: () => void; onCr
       const res = await fetch('/api/requirements', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: form.title,
-          skills: form.skills.split(',').map((s) => s.trim()).filter(Boolean),
-          location: form.location || null,
-          // Entered in dollars, stored in cents.
-          billMin: centsTyped(form.billMin),
-          billMax: centsTyped(form.billMax),
-          months: form.months ? parseInt(form.months) : null,
-          marginClass: form.marginClass || null,
-          rateVisible: form.rateVisible,
-        }),
+        // Built in one place the route's reader is tested against (`jobRequestBody`).
+        body: JSON.stringify(jobRequestBody(form, { billMin: centsTyped(form.billMin), billMax: centsTyped(form.billMax) })),
       })
 
       if (!res.ok) {
@@ -299,6 +295,31 @@ function NewRequirementModal({ onClose, onCreated }: { onClose: () => void; onCr
               placeholder="Remote / Dallas, TX / Hybrid"
             />
           </Field>
+
+          <Field label="Job description">
+            <Textarea
+              rows={5}
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              placeholder="What the person will do, and what they need to know"
+            />
+          </Field>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Work authorization needed">
+              <Select value={form.workAuthRequired} onChange={(e) => setForm({ ...form, workAuthRequired: e.target.value })}>
+                {JOB_WORK_AUTH_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </Select>
+            </Field>
+            <Field label="Source partner">
+              <Input
+                type="text"
+                value={form.sourcePartner}
+                onChange={(e) => setForm({ ...form, sourcePartner: e.target.value })}
+                placeholder="Who sent you this job"
+              />
+            </Field>
+          </div>
 
           {/* Rate transparency — Addendum D §D.3.1 & D.3.2 */}
           <div className="border-t border-etyme-rule pt-4 mt-2">

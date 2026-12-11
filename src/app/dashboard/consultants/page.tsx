@@ -30,6 +30,7 @@ import { resendListingId } from '@/lib/consultant-portfolio/bench-invites'
 import { nudgeBody } from '@/lib/consultant-portfolio/forms'
 import { readJson } from '@/lib/read-response'
 import { alreadyKept } from '@/lib/consultant-portfolio/already-kept'
+import { recordFacts, currentResume, resumeUploadForm, NOT_SET } from '@/lib/consultant-portfolio/record-facts'
 import { InternalStaffSwitch } from '@/components/bench/internal-staff-switch'
 import { internalStaffSwitchShown } from '@/lib/consultant-portfolio/internal-staff-row'
 
@@ -57,6 +58,8 @@ interface Consultant {
   skills: string[]
   location: string | null
   workAuth: string | null
+  /** Her phone (decision 211); null where nobody wrote one, or before her yes on her own record. */
+  phone?: string | null
   availableFrom: string | null
   visibility: string
   tier: string | null
@@ -130,6 +133,8 @@ function AddConsultantModal({
     skillDraft: '',
     location: '',
     workAuth: '',
+    // Decision 211: her phone, on every record.
+    phone: '',
     // Adding somebody also asks them to join your bench — said on the
     // form, with the choice of who sees them and at what rate, rather
     // than done in silence (bench tester, 2026-10-01).
@@ -404,8 +409,9 @@ function AddConsultantModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-etyme-muted mb-1">Work authorization</label>
+              <label htmlFor="add-work-auth" className="block text-xs font-semibold text-etyme-muted mb-1">Work authorization</label>
               <select
+                id="add-work-auth"
                 value={form.workAuth}
                 onChange={(e) => setForm({ ...form, workAuth: e.target.value })}
                 className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg bg-white
@@ -422,6 +428,25 @@ function AddConsultantModal({
                 <option value="GBP_SW">UK Skilled Worker</option>
               </select>
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="add-phone" className="block text-xs font-semibold text-etyme-muted mb-1">Phone</label>
+            <input
+              id="add-phone"
+              type="tel"
+              inputMode="tel"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              aria-invalid={!!fieldErrors.phone}
+              className={`w-full px-3 py-2 text-sm border rounded-lg
+                         focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action
+                         ${fieldErrors.phone ? 'border-etyme-attention' : 'border-etyme-rule'}`}
+              placeholder="+1 555 0100"
+            />
+            {fieldErrors.phone && (
+              <p className="mt-1 text-[12px] text-etyme-attention">{fieldErrors.phone}</p>
+            )}
           </div>
 
           <div>
@@ -593,6 +618,70 @@ interface RateProgressionData {
   }
 }
 
+/** Decision 211: the record's five lines, read the same on every record. */
+function RecordFacts({ consultant }: { consultant: Consultant }) {
+  const [resume, setResume] = useState<{ label: string; url: string } | null | undefined>(undefined)
+  const [busy, setBusy] = useState(false)
+  const [said, setSaid] = useState<{ text: string; ok: boolean } | null>(null)
+
+  const load = useCallback(() => {
+    fetch(`/api/me/resumes?personId=${encodeURIComponent(consultant.personId)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body) => setResume(currentResume(body)))
+      .catch(() => setResume(null))
+  }, [consultant.personId])
+  useEffect(() => { load() }, [load])
+
+  async function upload(file: File) {
+    setBusy(true)
+    setSaid(null)
+    try {
+      const out = await readJson(await fetch('/api/me/resumes', { method: 'POST', body: resumeUploadForm(consultant.personId, file) }))
+      setSaid({ text: (out as { data?: { message?: string } } | null)?.data?.message ?? 'Résumé saved.', ok: true })
+      load()
+    } catch (err: any) {
+      setSaid({ text: err.message, ok: false })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const facts = recordFacts(consultant)
+  return (
+    <div>
+      <p className="eyebrow mb-2">Profile</p>
+      <dl className="space-y-2">
+        {facts.map((f) => (
+          <div key={f.label} className="flex items-start justify-between gap-3">
+            <dt className="text-[12px] text-etyme-muted shrink-0">{f.label}</dt>
+            <dd className="text-sm text-right min-w-0 break-words">
+              {f.value ? f.value : <span className="chip chip--passive">{NOT_SET}</span>}
+            </dd>
+          </div>
+        ))}
+        <div className="flex items-start justify-between gap-3">
+          <dt className="text-[12px] text-etyme-muted shrink-0">Résumé</dt>
+          <dd className="text-sm text-right">
+            {resume === undefined ? (
+              <span className="text-etyme-faint">…</span>
+            ) : resume ? (
+              <a href={resume.url} className="text-etyme-action-text underline">{resume.label}</a>
+            ) : (
+              <span className="chip chip--passive">{NOT_SET}</span>
+            )}
+            <label className="block mt-1 text-[12px] text-etyme-action-text cursor-pointer">
+              {busy ? 'Uploading…' : resume ? 'Upload a newer résumé' : 'Upload résumé'}
+              <input type="file" aria-label="Upload résumé" accept=".pdf,.doc,.docx,.txt" className="sr-only" disabled={busy}
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = '' }} />
+            </label>
+          </dd>
+        </div>
+      </dl>
+      {said && <p className={`mt-1 text-[12px] ${said.ok ? 'text-etyme-verified' : 'text-etyme-attention'}`}>{said.text}</p>}
+    </div>
+  )
+}
+
 function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
   consultant: Consultant
   onClose: () => void
@@ -756,9 +845,6 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
             {consultant.headline && (
               <p className="text-[13px] text-etyme-muted mt-0.5">{consultant.headline}</p>
             )}
-            {consultant.notes && (
-              <p className="text-[13px] text-etyme-muted mt-1">Your note: {consultant.notes}</p>
-            )}
           </div>
           <button onClick={onClose} className="text-etyme-muted hover:text-etyme-ink p-1">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -774,6 +860,7 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
             <ProfileEditor
               consultantId={consultant.id}
               name={consultant.name}
+              phone={consultant.phone ?? null}
               keptBy={consultant.keptBy ?? 'THEM'}
               listed={consultant.listed ?? false}
               skills={consultant.own?.skills ?? consultant.skills}
@@ -784,6 +871,9 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
               onSaved={onSaved}
             />
           )}
+
+          {/* Decision 211: the same five lines on every record, each with its value or "Not set". */}
+          <RecordFacts consultant={consultant} />
 
           {/* Contact */}
           <div>
@@ -837,10 +927,6 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
             <div>
               <p className="eyebrow mb-1">Location</p>
               <p className="text-sm">{consultant.location ?? 'Not specified'}</p>
-            </div>
-            <div>
-              <p className="eyebrow mb-1">Work auth</p>
-              <p className="text-sm">{formatWorkAuth(consultant.workAuth)}</p>
             </div>
             <div>
               <p className="eyebrow mb-1">Tier</p>

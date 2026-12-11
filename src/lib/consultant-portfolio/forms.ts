@@ -47,6 +47,8 @@ export interface AddConsultantTyped {
   skillDraft: string
   location: string
   workAuth: string
+  /** Her phone, as typed (decision 211). Optional: older callers send none. */
+  phone?: string
   tier: string
   termsEngagementType: string
   /** Whole units an hour, as typed, in `termsPayCurrency`. */
@@ -60,7 +62,7 @@ export interface AddConsultantTyped {
 
 /** Every field the Add consultant form draws, by the name its body carries. */
 export const ADD_CONSULTANT_FIELDS = [
-  'name', 'email', 'headline', 'skills', 'location', 'workAuth', 'tier',
+  'name', 'email', 'headline', 'skills', 'location', 'workAuth', 'phone', 'tier',
   'rateMin', 'rateMax', 'termsEngagementType', 'termsPayRateCents', 'termsPayCurrency', 'notes', 'ownEmployee',
 ] as const
 
@@ -79,6 +81,7 @@ export function addConsultantBody(
     skills: addSkillTags(form.skills, form.skillDraft),
     location: form.location || null,
     workAuth: form.workAuth || null,
+    phone: form.phone?.trim() || null,
     tier: form.tier,
     rateMin: rates.rateMin,
     rateMax: rates.rateMax,
@@ -122,7 +125,20 @@ export function readAddConsultant(body: Record<string, unknown>): { ok: true } |
   if (workAuth && !(WORK_AUTH_CODES as readonly unknown[]).includes(workAuth)) {
     return { ok: false, code: 'VALIDATION', message: `workAuth must be one of: ${WORK_AUTH_CODES.join(', ')}`, field: 'workAuth' }
   }
+  const phone = phoneRefusal(body.phone)
+  if (phone) return phone
   return { ok: true }
+}
+
+/** Decision 211: a phone is optional; when sent it is digits, spaces, dashes, dots, brackets and a leading +. */
+export function phoneRefusal(value: unknown): FieldRefusal | null {
+  if (value == null || value === '') return null
+  if (typeof value !== 'string') return { ok: false, code: 'VALIDATION', message: 'Type the phone number as text.', field: 'phone' }
+  const t = value.trim()
+  if (t && !/^\+?[()0-9.\- ]{7,25}$/.test(t)) {
+    return { ok: false, code: 'VALIDATION', message: `"${t}" is not a phone number. Use digits, spaces and an optional + at the start.`, field: 'phone' }
+  }
+  return null
 }
 
 // ── Add to bench: somebody already on Etyme, onto this firm's bench ─────
@@ -196,7 +212,7 @@ export interface ProfileEditRead {
 
 export function readProfileEdit(body: Record<string, unknown>): ProfileEditRead | FieldRefusal {
   const updateData: Record<string, unknown> = {}
-  for (const field of ['headline', 'skills', 'location', 'workAuth', 'rateFloor', 'availableFrom', 'visibility'] as const) {
+  for (const field of ['headline', 'skills', 'location', 'workAuth', 'phone', 'rateFloor', 'availableFrom', 'visibility'] as const) {
     if (!(field in body)) continue
     const value = body[field]
     if (field === 'skills') {
@@ -219,6 +235,11 @@ export function readProfileEdit(body: Record<string, unknown>): ProfileEditRead 
         return { ok: false, code: 'VALIDATION', message: `workAuth must be one of: ${WORK_AUTH_CODES.join(', ')}`, field: 'workAuth' }
       }
       updateData.workAuth = value
+    } else if (field === 'phone') {
+      // Decision 211: a phone is kept as typed, spaces and all; blank clears it.
+      const refused = phoneRefusal(value)
+      if (refused) return refused
+      updateData.phone = typeof value === 'string' && value.trim() ? value.trim() : null
     } else {
       updateData[field] = typeof value === 'string' ? value.trim() : value
     }

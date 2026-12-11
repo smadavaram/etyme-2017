@@ -816,15 +816,22 @@ export function submitFields(
  * sentence rather than sent to a door that refuses it.
  */
 export function profileEditBody(
-  typed: { skills: string; availableFrom: string; rateFloor: string },
+  typed: { skills: string; availableFrom: string; rateFloor: string; name?: string; phone?: string },
   mayRate: boolean,
   /** The currency the rate is typed in; its own exponent turns it into minor units. */
   currency: string = 'USD'
-): { ok: true; body: { skills: string[]; availableFrom: string | null; rateFloor?: number | null } } | { ok: false; says: string } {
-  const skills = [...new Set(typed.skills.split(',').map((x) => x.trim()).filter(Boolean))]
+): { ok: true; body: { skills: string[]; availableFrom: string | null; rateFloor?: number | null; name?: string; phone?: string | null } } | { ok: false; says: string } {
+  const skills = [...new Set(typed.skills.split(',').map((x) => x.trim().replace(/\s+/g, ' ')).filter(Boolean))]
   const day = typed.availableFrom.trim()
   if (day && !/^\d{4}-\d{2}-\d{2}$/.test(day)) return { ok: false, says: 'Say the free date as a day on the calendar.' }
-  const body: { skills: string[]; availableFrom: string | null; rateFloor?: number | null } = { skills, availableFrom: day || null }
+  const body: { skills: string[]; availableFrom: string | null; rateFloor?: number | null; name?: string; phone?: string | null } = { skills, availableFrom: day || null }
+  // Decision 211: the name is editable on the record, its spaces kept.
+  if (typed.name !== undefined) {
+    const name = typed.name.trim().replace(/\s+/g, ' ')
+    if (name.length < 2) return { ok: false, says: 'Type their full name, first and last.' }
+    body.name = name
+  }
+  if (typed.phone !== undefined) body.phone = typed.phone.trim() || null
   const rate = typed.rateFloor.trim()
   if (rate) {
     if (!mayRate) return { ok: false, says: 'The lowest rate somebody takes is pay, set by payroll, finance or the person.' }

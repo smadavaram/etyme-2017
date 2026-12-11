@@ -7,6 +7,7 @@ import { prisma } from '@/lib/db'
 import { requirementForReader } from './visible'
 import { actingDesk } from '@/lib/program-seat'
 import { notAtACompany } from '@/app/api/people/not-at-a-company'
+import { readJobRequestExtras } from '@/lib/job-request-body'
 
 /**
  * GET /api/requirements
@@ -290,6 +291,15 @@ export async function POST(request: NextRequest) {
     )
   }
 
+  // Decision 211: the description, the work authorization asked for, and the source partner.
+  const extras = readJobRequestExtras(body)
+  if (!extras.ok) {
+    return NextResponse.json(
+      { error: { code: 'VALIDATION', message: extras.message, field: extras.field } },
+      { status: 422 }
+    )
+  }
+
   // Verify company exists
 
   const requirement = await prisma.requirement.create({
@@ -321,6 +331,9 @@ export async function POST(request: NextRequest) {
       msaId: msaId ?? null,
       marginClass: marginClass ?? null,
       rateVisible: rateVisible === true,
+      description: extras.description,
+      workAuthRequired: extras.workAuthRequired,
+      sourcePartner: extras.sourcePartner,
       status: 'OPEN',
       source: 'MANUAL',
     },

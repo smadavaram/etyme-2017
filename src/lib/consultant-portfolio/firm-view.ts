@@ -93,7 +93,7 @@ export function readAsTheFirm(
 // her" would tell one firm about another firm's bench.
 
 /** What only the person, or a firm keeping a record nobody else has, may change. */
-export const PERSON_FIELDS = ['name', 'workAuth', 'rateFloor', 'availableFrom', 'visibility'] as const
+export const PERSON_FIELDS = ['name', 'workAuth', 'phone', 'rateFloor', 'availableFrom', 'visibility'] as const
 /** What a firm types about a person, each kept on its listing as `firm…`. */
 export const FIRM_VIEW_FIELDS = ['headline', 'skills', 'location', 'notes'] as const
 
@@ -102,6 +102,7 @@ type PersonField = (typeof PERSON_FIELDS)[number]
 const FIELD_WORD: Record<PersonField, string> = {
   name: 'name',
   workAuth: 'work authorization',
+  phone: 'phone',
   rateFloor: 'lowest rate',
   availableFrom: 'free date',
   visibility: 'visibility',

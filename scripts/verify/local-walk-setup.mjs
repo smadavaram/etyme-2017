@@ -73,7 +73,7 @@ if (argv.exec) {
   process.exit(code ?? 1)
 }
 
-const ORDER = ['walk-i9', 'walk-insurance', 'walk-activate', 'walk-offer', 'walk-award', 'walk-timesheet', 'walk-bill', 'walk-invoice-receipt', 'walk-payment-run', 'walk-payroll-file', 'walk-statement', 'walk-absorb', 'walk-confirm-payment', 'walk-refund', 'walk-hire-to-pay', 'walk-payroll-semimonthly']
+const ORDER = ['walk-candidate-profile', 'walk-candidate-onboarding', 'walk-i9', 'walk-insurance', 'walk-activate', 'walk-offer', 'walk-award', 'walk-timesheet', 'walk-bill', 'walk-invoice-receipt', 'walk-payment-run', 'walk-payroll-file', 'walk-statement', 'walk-absorb', 'walk-confirm-payment', 'walk-refund', 'walk-hire-to-pay', 'walk-payroll-semimonthly']
 const only = argv.only ? String(argv.only).split(',') : ORDER
 const verdicts = []
 for (const name of ORDER.filter((n) => only.includes(n))) {

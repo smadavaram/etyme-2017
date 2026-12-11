@@ -270,7 +270,7 @@ export const DOMAINS: Domain[] = [
       // The client's side of a sold team: its deliverables and its yes (record 120, pods).
       'app/api/program/pods',
       'app/api/checks', 'app/api/why',
-      'lib/openings', 'lib/lead-reader', 'lib/requirement-quality',
+      'lib/openings', 'lib/lead-reader', 'lib/requirement-quality', 'lib/job-request-body',
       // The generated world's jobs, invitations, submissions and interviews.
       'lib/seed-scale/jobs',
       'lib/screening', 'lib/checks', 'lib/award', 'lib/first-good', 'lib/chain-top', 'lib/timesheet-flag',
@@ -313,6 +313,9 @@ export const DOMAINS: Domain[] = [
     owns: [
       // Its stations of the simulation (scripts/simulate, 2026-10-20).
       'scripts/simulate/stages/supply',
+      // Decision 211: the run-together name and skill correction.
+      'lib/corrections',
+      'lib/candidate-onboarding',
       'app/dashboard/alumni', 'app/dashboard/my-benches', 'app/dashboard/my-page',
       'app/dashboard/training', 'app/api/training',
       // The founder course's workbook (decision 171): the learner's own answers, and the portal they set up.
