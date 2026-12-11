@@ -21,3 +21,6 @@ Proof: desktop 1440 and phone 390 pairs of the home page and two inner pages, on
 2. No page was missing its header and none had two. The "On this page" strip under the hero reads as a second bar: restyle it so it reads as section navigation. Headers that are present and single are not rebuilt.
 3. Signed in, the public header shows the account menu (initials) linking to the dashboard instead of "Sign in" and "Start free".
 Proof: pairs of the public header after a scroll, and of the signed-in home page header.
+
+## Second refinement (owner's photo of etyme.com/learnai, via Pax, 2026-12-11)
+Inner pages carry a stripped header (wordmark, Learn AI, Sign in); the home page carries the full one (Who it is for, Ask Etyme, Price, Learn AI, Sign in, Start free). That split is the "missing header". One header, the full nav, identical on every public page (/learnai, /about, /pricing, /terms, /privacy, /demo and the rest); no stripped variant. Lead's reading: the home page's section links open the same sections from any page (for example /#price), and the header also carries Pricing and About per item 5. Proof: pairs of /learnai and /about beside the home page.
