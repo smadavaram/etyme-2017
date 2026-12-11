@@ -27,3 +27,10 @@ Inner pages carry a stripped header (wordmark, Learn AI, Sign in); the home page
 
 ## Addition: the workspace switcher (owner-reported live, via Pax, 2026-12-11)
 Decision 161's switcher is in production (commits dc236b836 and 3586c2c26, live before today and in 1ca3896): it is the list of seats inside the account menu (src/components/shell/hat-list.tsx), so it is buried, not missing. The sidebar footer ("Tapin · Supplier · Owner") is static text. Fix: the sidebar footer becomes the switcher (current workspace with its logo, a chevron, the other workspaces one click away, Superadmin listed for a staff address), the account menu keeps the same list, and a switch never asks for sign-in again. Proof: pairs switching Tapin, to the second tenant, and back, and the Superadmin entry visible.
+
+## Correction to the switcher addition (Pax's live test as the owner, 2026-12-11)
+The switcher does not render anywhere: the account menu holds only Set a password, Second check, Settings, Users & permissions, Sign out; the footer label does nothing; search finds no switch page; /choose redirects through /setup into Tapin. So the code from 161 exists but never draws for him. This is a build item, not a surfacing fix:
+- Find why: which seats the session carries for his sign-in, whether his second-tenant seat and the staff list (ETYME_STAFF_EMAILS) are tied to the address he signs in with, and why /choose skips the chooser.
+- Build: the switcher in the sidebar footer and the account menu, listing every seat his identity holds and Superadmin for a staff address, switching without a new sign-in; /choose shows the chooser when there is more than one place to go.
+- A test that a person with two seats and a staff address sees three entries, and a walk that switches and does one real act in each.
+The Superadmin surface being unreachable also blocks the platform-keys step of the deploy chain.
