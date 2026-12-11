@@ -68,3 +68,6 @@ Part of the clarity pass, on every page of the app and the public site. Example:
 4. Every figure is computed from the real record; never an invented number or filler.
 5. An empty state is one line.
 The clarity package reports the full list of pages cleaned, with before and after pairs where practical.
+
+## Correction to the prose removal (owner via Pax, 2026-12-11)
+Explanations are moved, not deleted: each heading or section that had explainer text carries one small "?" icon, and clicking it opens that explanation in a popover or panel. The page surface shows data only. One shared component for the icon and popover (keyboard reachable, labeled for screen readers); every other line of the prose-removal section stands.
