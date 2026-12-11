@@ -1,0 +1,108 @@
+{
+  "run": "9",
+  "figures": null,
+  "steps": [
+    {
+      "name": "01-job-request",
+      "seat": "Hiring manager (client)",
+      "result": "done on screen",
+      "detail": ""
+    },
+    {
+      "name": "02-send-to-supplier",
+      "seat": "Hiring manager (client)",
+      "result": "done on screen",
+      "detail": "sent from the job request form"
+    },
+    {
+      "name": "03-submission",
+      "seat": "Supplier owner",
+      "result": "done on screen",
+      "detail": "John Martinez at $110/h"
+    },
+    {
+      "name": "04-award",
+      "seat": "Hiring manager (client)",
+      "result": "done on screen",
+      "detail": ""
+    },
+    {
+      "name": "05-contract-so-po",
+      "seat": "Owner, HR, then contract manager (supplier)",
+      "result": "done on screen",
+      "detail": "SO $110/h monthly net 30; pay $70/h W2; start gate (HR): Record verified experience: (no sentence) / HR decides on the background check: (no sentence)"
+    },
+    {
+      "name": "06-worker-files-week",
+      "seat": "Worker",
+      "result": "done on screen",
+      "detail": "40.0 h, week of 2026-11-22"
+    },
+    {
+      "name": "07-client-approves",
+      "seat": "Hiring manager (client)",
+      "result": "done on screen",
+      "detail": ""
+    },
+    {
+      "name": "08-supplier-accepts",
+      "seat": "AP & Payroll (supplier)",
+      "result": "done on screen",
+      "detail": ""
+    },
+    {
+      "name": "09-bill-drawn",
+      "seat": "Accounts receivable (supplier)",
+      "result": "done on screen",
+      "detail": "cmxiapfan00jqk6uvd62tioxh"
+    },
+    {
+      "name": "10-bill-sent",
+      "seat": "Accounts receivable (supplier)",
+      "result": "done on screen",
+      "detail": ""
+    },
+    {
+      "name": "11-invoice-receipt",
+      "seat": "AP clerk (client)",
+      "result": "done on screen",
+      "detail": "IN_8BY29A_001 arrived: IN_8BY29A_001 Tecwyn Inc. $4,400.00 Dec 28 Submitted"
+    },
+    {
+      "name": "12-three-way-check",
+      "seat": "AP clerk (client)",
+      "result": "done on screen",
+      "detail": "matches · 40 h signed, 40 h billed Ask Tecwyn Inc."
+    },
+    {
+      "name": "13-payment-run-draft",
+      "seat": "AP clerk (client)",
+      "result": "done on screen",
+      "detail": "draft run cmxiapwb800l4k6uvm30kvkdb"
+    },
+    {
+      "name": "14-payment-run-approved",
+      "seat": "Second person (client)",
+      "result": "done on screen",
+      "detail": "CLIENT_OWNER, after a fresh second check"
+    },
+    {
+      "name": "15-payment-recorded",
+      "seat": "AP clerk (client)",
+      "result": "done on screen",
+      "detail": "USD $9,200 · 2 invoice receipts paid assembled by Lena Ortiz approved by Walk Owner paid on Dec 11, 2026 Confirmed paid by Lena Ortiz on 2026-12-11, payer’s"
+    },
+    {
+      "name": "16-etyme-fee",
+      "seat": "Owner (supplier)",
+      "result": "DEFECT",
+      "detail": "the Owner's Plan & billing shows no fee for the settled $4400.00; expected $88.00"
+    },
+    {
+      "name": "17-monthly-statement",
+      "seat": "Owner (supplier)",
+      "result": "not reached",
+      "detail": "stopped at 16-etyme-fee"
+    }
+  ]
+}

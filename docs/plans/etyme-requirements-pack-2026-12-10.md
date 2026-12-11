@@ -69,7 +69,7 @@ Status: FOR SHARATH'S FINAL REVIEW — on his approval, this pack is submitted t
 
 ## 5. Not in this pack (unchanged, not reopened)
 - Dec 20 first release: build closed (2a8045824); no deploy before Dec 20; this pack's items land as post-close fixes on the release branch unless they are already in the closed build.
-- Sales gate, lane map (Tapin / CloudEPA), plugin architecture, Trainings/Pods/Websites module specs: unchanged.
+- Sales gate, lane map (Tapin and the second lane, see the lane map), plugin architecture, Trainings/Pods/Websites module specs: unchanged.
 - Owner actions are not requirements: Stripe liveness + entity change, keys into Settings/Vercel, staging DB values, Founders Hub LinkedIn sign-in. They stay on Sharath's list separately.
 
 ## 6. Open items this pack does NOT decide

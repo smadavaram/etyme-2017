@@ -450,7 +450,9 @@ await step('15-payment-recorded', 'AP clerk (client)', async () => {
 })
 
 await step('16-etyme-fee', 'Owner (supplier)', async () => {
-  // Decision 175: the supplier pays 2% of every transaction settled through Etyme. The Owner reads it on Plan & billing.
+  // Decision 210 (supersedes 175's flat 2%): Etyme's fee applies only where Etyme holds the client's MSP
+  // seat the day a payment settles. This world seats no MSP at the client, so the settled payment must
+  // carry no flow fee on the Owner's Plan & billing.
   if (!(await as('OWNER'))) return { detail: 'sign-in failed' }
   await go('/dashboard/settings/billing')
   await see(/Plan & billing/, 20000)
@@ -460,10 +462,11 @@ await step('16-etyme-fee', 'Owner (supplier)', async () => {
   await shot('16-plan-billing')
   const says = (await p.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ')
   const fee = (Number(BILL) * 40 * 0.02).toFixed(2)
-  const m = says.match(new RegExp(`[^.]{0,120}(flow fee|transaction fee|2%)[^.]{0,120}`, 'i'))
+  const m = says.match(new RegExp(`[^.]{0,120}(flow fee|transaction fee)[^.]{0,120}`, 'i'))
+  const charged = !!m && says.includes(`$${fee}`)
   ctx.feeSays = m ? m[0].slice(0, 160) : `no fee line on Plan & billing (${n} statements)`
-  ctx.feeOk = m ? says.includes(`$${fee}`) : false
-  return { ok: ctx.feeOk, detail: m ? `${m[0].slice(0, 160)}; expected $${fee} (2% of $${(Number(BILL) * 40).toFixed(2)})` : `the Owner's Plan & billing shows no fee for the settled $${(Number(BILL) * 40).toFixed(2)}; expected $${fee}` }
+  ctx.feeOk = !charged
+  return { ok: ctx.feeOk, detail: charged ? `a $${fee} fee was charged on a flow no MSP runs: ${m[0].slice(0, 160)}` : `no flow fee on the settled $${(Number(BILL) * 40).toFixed(2)}: no MSP seat at the client (decision 210)` }
 })
 
 await step('17-monthly-statement', 'Owner (supplier)', async () => {
@@ -473,7 +476,20 @@ await step('17-monthly-statement', 'Owner (supplier)', async () => {
   if (!supplierId) return { detail: 'WALK_SUPPLIER_ID not set: the walk never picks the first row' }
   if (!(await as('STAFF'))) return { detail: 'SETUP: the Superadmin sign-in failed' }
   const closed = await p.request.post(`${w.a.base}/api/superadmin/platform-books`, { data: { act: 'CLOSE_FLOW_CYCLE', companyId: supplierId } })
-  if (!closed.ok()) return { detail: `SETUP: closing the cycle was refused (${closed.status()}): ${(await closed.text()).slice(0, 120)}` }
+  const fee0 = (Number(BILL) * 40 * 0.02).toFixed(2)
+  if (!closed.ok()) {
+    // Decision 210: no MSP seat at the client means nothing settled carries a fee, so there is no flow-fee
+    // statement to issue. That refusal is the rule, and the Owner's Plan & billing must show no such fee.
+    const why = (await closed.text()).slice(0, 160)
+    if (closed.status() !== 409 || !/no flow fee to state/i.test(why)) return { detail: `SETUP: closing the cycle was refused (${closed.status()}): ${why}` }
+    if (!(await as('OWNER'))) return { detail: 'sign-in failed' }
+    await go('/dashboard/settings/billing')
+    await see(/Plan & billing/, 20000)
+    await shot('17-no-flow-fee-statement')
+    const says = (await p.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ')
+    const carries = /flow fee/i.test(says) && says.includes(`$${fee0}`)
+    return { ok: !carries, detail: carries ? `a $${fee0} flow fee shows on Plan & billing for a flow no MSP runs` : `no flow-fee statement: ${why.replace(/[{}"]/g, '').slice(0, 120)} (decision 210)` }
+  }
   if (!(await as('OWNER'))) return { detail: 'sign-in failed' }
   await go('/dashboard/settings/billing')
   await see(/Statements/, 20000)
@@ -484,8 +500,9 @@ await step('17-monthly-statement', 'Owner (supplier)', async () => {
   await shot('17-statement-open')
   const net = (await p.locator('[data-statement-lines]').first().innerText().catch(() => '')).replace(/\s+/g, ' ')
   const fee = (Number(BILL) * 40 * 0.02).toFixed(2)
+  // Decision 210: no MSP seat at the client, so the statement carries no flow fee for this payment.
   const carries = /flow fee/i.test(net) && net.includes(`$${fee}`)
-  return { ok: ok && /Net/.test(net) && carries, detail: (carries ? '' : `expected the $${fee} flow fee on the statement; `) + (net.slice(0, 160) || 'the statement lines did not open') }
+  return { ok: ok && /Net/.test(net) && !carries, detail: (carries ? `a $${fee} flow fee is on the statement of a flow no MSP runs; ` : '') + (net.slice(0, 160) || 'the statement lines did not open') }
 })
 
 const table = await tieOut(ctx, { BILL, PAY })
