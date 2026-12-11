@@ -76,3 +76,6 @@ Explanations are moved, not deleted: each heading or section that had explainer 
 1. The Ask Etyme page: the truncated header blurb goes behind the "?" or to one short line; the stray fragment "this deployment." goes; empty states are one kind line ("Nothing needs you today." is the standard).
 2. The agent's replies, everywhere: the answer or the data first; no preamble, no explaining how it works, no filler; a list when it is a list; short, crisp, direct, kind. Set once in the agent's system copy, never edited answer by answer.
 Proof: a pair of the cleaned page and one sample answer thread in the new style.
+
+## Governing principle for Ask Etyme (owner via Pax, 2026-12-11: "Agent should solve the user's problem — not what you and I think are their problems.")
+In the agent's system copy: it works on the problem the person states, their question and their job, and never substitutes Etyme's model of what their problem should be. Pinned and suggested questions and the decision queue serve the person's asks and never reframe them. When an ask is genuinely unclear, it asks one short question; it never guesses a different problem and solves that. A test reads the system copy for this rule beside the voice rule.
