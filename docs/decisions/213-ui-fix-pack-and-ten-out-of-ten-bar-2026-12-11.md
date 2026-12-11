@@ -1,0 +1,11 @@
+# 213. UI fix pack and the 10/10 bar (Sharath approved, via Pax, 2026-12-11 ~15:32 MT)
+
+1. **Visual cues:** status shown with icons, badges and color; the home Ask and Proof sections lead with badges, not paragraphs; /pricing is tier cards with badges; one accent color, for the primary buy button only.
+2. **One free story, word for word:** "Free for 60 days. No card, no contract." The hero pill replaces "Free for the first five firms"; Terms section 9 matches the $49 / $99 / $199 tiers and the 60 free days; the stale "launch by March 31, 2026" box goes. /pricing reads as one offer: a per-customer line buried in a paragraph is stated cleanly or removed. Locked prices do not change.
+3. **Sign-in:** /login never paints an empty card; it offers what Terms section 3 promises (Microsoft, Google, email link) or the Terms are corrected to match; a way back to the public site; the sign-in button renders cleanly.
+4. **Polish:** no surviving "Enterprise" (hero eyebrow, pricing intro); no phone-width truncation of demo supplier names; no on-page nav overflow; no glued middle dots; "Demo — not a customer" once per section, not four times.
+5. **Every link resolves:** header is wordmark, Pricing, About, Learn AI, Sign in, and a Start free button on every page; footer one flat list, each link real ("Clients" gets a page or leaves); a way back to the public site from /login and the app shell; a public profile reachable from the bench where she made it public; refund and cancellation terms linked from pricing and the footer; tenant doors carry "Powered by Etyme" with a link to etyme.com.
+6. **Conversion path:** one ask, the same words at the hero, mid-page and bottom; landing, proof, one short form, a confirmed next step, no dead ends; trust beside the ask (demo figures labeled Demo, security facts, FAQ); the hire-to-pay proof video at the top of the Proof section and a "Watch the 3-minute walk" intro on /demo, lazy-loaded, never in the hero; pricing cards carry the same ask.
+7. **The bar:** the re-audit scores 10/10 on UI, UX, conversion, visual cues, contrast and trust; anything below comes back with a named defect and a fix, until it passes or needs Sharath (money, signing, people).
+
+Validation: a desktop 1440 and phone 390 pair per changed screen, walks by doing, Pax's live re-audit. No deploy before that. The builder never marks UI done.
