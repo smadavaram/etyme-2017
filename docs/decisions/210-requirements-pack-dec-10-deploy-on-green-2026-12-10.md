@@ -34,3 +34,9 @@ Two defects were confirmed against the pack and fixed, each with a test that fai
 - **The About page still sold editions.** "Enterprise is free for 60 days. Every edition is on the price page." Now: "Free for 60 days. Every tier is on the price page."
 - CLAUDE.md: the citation rule no longer says the home page has a LearnAI section.
 Not settled, for Pax: the hero offer "Free for the first five firms" beside "Free for 60 days"; "Suppliers and contractors join at no cost" beside the supplier tiers; "we do the setup with you" (four places) beside "Implementation is priced separately"; "once for life" on etyme.com with no way to buy it there; "clients are free" under the tab "For the firm that hires".
+
+## Deployed (2026-12-11, on Pax's word relaying Sharath's)
+- Production commit 1ca3896 on etyme2040 main, the replay of branch commit 8b23bba94 (decisions 210 and 211 with the Dec 20 build). DB_PUSH_ON_BUILD=1 set by Pax for this build; to be unset now.
+- Health serves 1ca38962; database reachable, schema present.
+- Read-only verify against www.etyme.com: health, home, pricing, billing, LearnAI, founder course, tenant site, tenant hosts and learner flow all GREEN. The pricing check was updated to the pack's words (it still asserted decision 169's copy).
+- Not done here: the Tapin live-name correction (scripts/fix-run-together-211.ts) needs the production database; routed to Sharath.

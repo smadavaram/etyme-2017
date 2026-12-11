@@ -1,12 +1,12 @@
-// Price words (decision 169): the home Price section and /pricing say the complete flow,
-// workers are never charged, and the retired copy (155, 163) is gone.
+// Price words (decision 210, superseding 169): the three tiers, workers, clients and viewers
+// free, AI as prepaid bundles, and the retired copy (155, 163, the $19 seat, the $499 tier) gone.
 //   node scripts/verify/pricing.mjs https://www.etyme.com
 // The surfaces this check opens, read by scripts/feature-map.ts.
 export const ROUTES = ['/pricing', '/']
 import { args, browser, report } from './lib.mjs'
 
-const MUST = ['Workers: never charged', 'A payment link for every charge', 'Empty credits stop the agent']
-const NEVER = [/platform fee/i, /\$12,000/, /\$1,000/, /What a supplier pays after that is not on this page yet/i, /\btokens?\b/i]
+const MUST = ['Workers, clients and viewers: free', 'AI: prepaid bundles', '$49', '$99', '$199']
+const NEVER = [/platform fee/i, /\$12,000/, /\$1,000/, /What a supplier pays after that is not on this page yet/i, /\btokens?\b/i, /\$499/, /\$19 a seat/i]
 
 const a = args()
 const r = report('pricing')
