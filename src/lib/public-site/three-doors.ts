@@ -14,25 +14,32 @@
  */
 
 /** The sections of a worker's own page she turns on one by one. */
-export const RESUME_SECTIONS = ['skills', 'completions', 'placements'] as const
+export const RESUME_SECTIONS = ['skills', 'completions', 'placements', 'education', 'certifications'] as const
 export type ResumeSection = (typeof RESUME_SECTIONS)[number]
 
 export const RESUME_SECTION_LABEL: Record<ResumeSection, string> = {
   skills: 'Skills',
   completions: 'Courses completed',
-  placements: 'Work',
+  placements: 'Experience',
+  education: 'Education',
+  certifications: 'Certifications',
 }
 
 export type SectionConsent = {
   showSkillsAt: Date | null
   showCompletionsAt: Date | null
   showPlacementsAt: Date | null
+  /** Decision 211 addition 3. Optional so a reader written before it reads as not set. */
+  showEducationAt?: Date | null
+  showCertificationsAt?: Date | null
 }
 
 const CONSENT_FIELD: Record<ResumeSection, keyof SectionConsent> = {
   skills: 'showSkillsAt',
   completions: 'showCompletionsAt',
   placements: 'showPlacementsAt',
+  education: 'showEducationAt',
+  certifications: 'showCertificationsAt',
 }
 
 export const consentFieldOf = (s: ResumeSection): keyof SectionConsent => CONSENT_FIELD[s]
@@ -44,11 +51,18 @@ export const consentFieldOf = (s: ResumeSection): keyof SectionConsent => CONSEN
  */
 export const SECTION_CONSENT_FROM = new Date('2026-12-06T00:00:00Z')
 
+/**
+ * The sections a page had before section consent. Only these are kept for a
+ * page turned on before that day: education and certifications came later
+ * (decision 211), nobody had published them, so they wait for her own yes.
+ */
+export const SECTIONS_BEFORE_CONSENT: readonly ResumeSection[] = ['skills', 'completions', 'placements']
+
 /** The sections she said yes to. None is the default: a field she never set is private. */
 export function sectionsShown(c: SectionConsent & { pageLiveAt?: Date | null }): ResumeSection[] {
   const set = RESUME_SECTIONS.filter((s) => c[CONSENT_FIELD[s]] instanceof Date)
-  const untouched = RESUME_SECTIONS.every((s) => c[CONSENT_FIELD[s]] === null)
-  if (untouched && c.pageLiveAt instanceof Date && c.pageLiveAt < SECTION_CONSENT_FROM) return [...RESUME_SECTIONS]
+  const untouched = RESUME_SECTIONS.every((s) => c[CONSENT_FIELD[s]] == null)
+  if (untouched && c.pageLiveAt instanceof Date && c.pageLiveAt < SECTION_CONSENT_FROM) return [...SECTIONS_BEFORE_CONSENT]
   return set
 }
 

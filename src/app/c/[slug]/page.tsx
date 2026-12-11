@@ -12,7 +12,7 @@ import { ShareLink } from './share-link'
  * who for: work is by sector, and no client is named.
  *
  * It is off until she turns it on, and each section (skills, courses
- * completed, work) shows only while she said yes to it. A course counts
+ * completed, experience, education, certifications) shows only while she said yes to it. A course counts
  * only when every project in it was confirmed by a person (decision 168).
  * Nothing here carries a rate.
  *
@@ -39,7 +39,7 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
   }
   const p = r.portfolio
   const brand: Brand = { name: p.name, logoUrl: r.photoUrl, coverUrl: null, primary: null, accent: null, headFont: null, bodyFont: null, fontHref: null }
-  const show = (s: 'skills' | 'completions' | 'placements') => r.shown.includes(s)
+  const show = (s: 'skills' | 'completions' | 'placements' | 'education' | 'certifications') => r.shown.includes(s)
   const free = p.availability.startsWith('Available now')
   const figs: Fig[] = [
     ...(show('placements') && p.totalYears !== null ? [{ label: 'Years of contract work', value: p.totalYears }] : []),
@@ -82,7 +82,7 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
           </DoorSection>
         )}
         {show('placements') && (
-          <DoorSection id="engagements" title="Work" tone="soft">
+          <DoorSection id="engagements" title="Experience" tone="soft">
             {p.engagements.length === 0 ? (
               <p className="meta">No engagements through Etyme yet. This fills in from real work as it happens.</p>
             ) : (
@@ -99,12 +99,20 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
                 </div>
               </>
             )}
-            {p.verified.length > 0 && (
-              <div className="mt-6">
-                <p className="meta">Checks that are current. Recorded on Etyme. The documents themselves stay private.</p>
-                <div className="flex flex-wrap gap-2 mt-2">{p.verified.map((v) => <span key={v} className="kind k-placed">✓ {v}</span>)}</div>
-              </div>
-            )}
+          </DoorSection>
+        )}
+        {show('education') && r.education.length > 0 && (
+          <DoorSection id="education" title="Education">
+            <ul className="grid gap-2 mt-4" data-resume-education>
+              {r.education.map((e) => <li key={e} className="card">{e}</li>)}
+            </ul>
+          </DoorSection>
+        )}
+        {show('certifications') && r.certifications.length > 0 && (
+          <DoorSection id="certifications" title="Certifications" tone="soft">
+            <ul className="grid gap-2 mt-4" data-resume-certifications>
+              {r.certifications.map((c) => <li key={c} className="card"><b>{c}</b></li>)}
+            </ul>
           </DoorSection>
         )}
         {show('completions') && r.completions.length > 0 && (

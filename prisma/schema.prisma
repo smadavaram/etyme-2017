@@ -724,6 +724,7 @@ enum Edition {
 }
 
 model Company {
+  onboardingAsks          OnboardingAsk[]
   submissionConfirmations SubmissionConfirmation[]
   offers                  Offer[]
   checklistItems          ChecklistItem[]
@@ -2942,6 +2943,29 @@ model ConsultantProfile {
   /// listing and nothing more.
   pageLiveAt DateTime?
 
+  /// Decision 211 addition 3: the public profile link. A firm asks her to
+  /// make her profile public; only her own yes turns /c on. Set by the ask,
+  /// cleared by her answer (yes or no). Null means nobody is waiting on her.
+  publicAskedAt          DateTime?
+  /// The firm that asked. A plain id, read only to name the firm to her.
+  publicAskedByCompanyId String?
+  /// Decision 170 sections added by decision 211 addition 3: education and
+  /// certifications on her /c page, each shown only while she said yes.
+  showEducationAt        DateTime?
+  showCertificationsAt   DateTime?
+
+  /// Decision 211 addition 2 item 1: each firm's own request for her
+  /// onboarding, and her answer to that firm (`OnboardingAsk`).
+  onboardingAsks  OnboardingAsk[]
+  /// Her certifications and experience, typed by her while she completes
+  /// her profile: [{ name, issuer?, year? }] and [{ title, company?, from?, to? }].
+  certifications  Json?
+  experience      Json?
+  /// Decision 211 addition 2 item 2: her own yes to having her résumé read
+  /// by the firm's AI model into her profile. Set and cleared by her alone,
+  /// on her page. Null means no: nothing of hers reaches a model.
+  resumeReadYesAt DateTime?
+
   /// The words on it. Same rule as a company: written from what they have
   /// actually done, editable, and never covering the facts.
   bioHeadline   String?
@@ -2963,6 +2987,25 @@ enum Visibility {
 }
 
 // A consultant may appear on several marketing benches, one retained bench.
+/// Decision 211 addition 2 item 1: one firm's request for her onboarding.
+///
+/// One row per firm and person, so a second firm's request never touches
+/// the first firm's, and no firm reads another's. Written by the firm's
+/// request (`askedAt`); `acceptedAt` is written by her alone, from her own
+/// page.
+model OnboardingAsk {
+  id           String            @id @default(cuid())
+  consultantId String
+  consultant   ConsultantProfile @relation(fields: [consultantId], references: [id], onDelete: Cascade)
+  companyId    String
+  company      Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  askedAt      DateTime          @default(now())
+  acceptedAt   DateTime?
+
+  @@unique([consultantId, companyId])
+  @@index([companyId])
+}
+
 model BenchListing {
   id           String            @id @default(cuid())
   consultantId String
@@ -3719,7 +3762,7 @@ model Requirement {
 
   /// Decision 211 (defect 4): the partner the job came from, in the words
   /// the recruiter typed. Free text: the partner may not be on Etyme.
-  sourcePartner    String?
+  sourcePartner String?
 
   /// The site as free text, from before a job named its site by id.
   /// Kept while demand moves its readers to `locationId` (2026-10-28).

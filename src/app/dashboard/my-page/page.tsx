@@ -6,6 +6,8 @@ import { Lbl, Panel, LoadingState, ErrorState } from '@/components/ui'
 import { useEffect, useState, useCallback } from 'react'
 import { ShowOnPagePanel } from './show-on-page-panel'
 import { PageSectionsPanel } from './page-sections-panel'
+import { PublicProfilePanel } from './public-profile-panel'
+import { OnboardingPanel } from './onboarding-panel'
 import type { EducationShown } from '@/lib/consultant-portfolio/education'
 
 /**
@@ -161,6 +163,7 @@ export default function MyPagePage() {
         <p className="text-[15px] text-etyme-muted mt-3 max-w-prose leading-relaxed">
           {data.standing}
         </p>
+        <div className="mt-6"><OnboardingPanel /></div>
       </div>
     )
   }
@@ -229,6 +232,8 @@ export default function MyPagePage() {
       {error && <p className="text-[13px] text-etyme-attention mt-4">{error}</p>}
 
       <div className="mt-6">
+        <OnboardingPanel />
+        <PublicProfilePanel />
         {/* ── The address ──────────────────────────────────────────── */}
         <Panel className="mb-5"
           title="Your address"

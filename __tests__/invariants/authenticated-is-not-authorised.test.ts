@@ -251,6 +251,12 @@ const SELF_SCOPED = [
   'me/show-on-page/route.ts',
   // Which sections of her own page show (decision 170): only her own page.
   'me/page-sections/route.ts',
+  // Her own yes or no to her public profile link (decision 211): only her own page.
+  'me/public-profile/route.ts',
+  // Her own Accept of a firm's onboarding ask and her own profile (decision 211): only her own record.
+  'me/onboarding/route.ts',
+  // Her own I-9 Section 1 and background-check consent (decision 211): only her own rows.
+  'me/onboarding/documents/route.ts',
   'me/context/route.ts',
   'me/portfolio/route.ts',
   'me/portfolio/write/route.ts',

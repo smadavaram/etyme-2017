@@ -158,7 +158,7 @@ export const DELETE_ORDER = [
   // line and the payer; the payer's coding settings name the payer.
   'BillFeedMessage', 'CompanyCoding',
   'Credential', 'EmailToken', 'SignInFailure', 'Context', 'ProgramSeat', 'ProgramSeatRequest', 'TradeLinkRequest', 'AccessLog', 'Interview', 'IdentityMatch', 'SupplierInvite',
-  'Counterparty', 'CompanyContact', 'BenchListing', 'BenchWant', 'BenchHolidaySwitch', 'VisaDocument', 'VisaEvent', 'MasterAgreementVersion',
+  'Counterparty', 'CompanyContact', 'OnboardingAsk', 'BenchListing', 'BenchWant', 'BenchHolidaySwitch', 'VisaDocument', 'VisaEvent', 'MasterAgreementVersion',
   'AgreementSignature', 'EarlyPaymentDiscount', 'HeadcountPlan', 'ApprovalRuleVersion', 'RequirementApproval',
   'RequirementInvitation', 'Match', 'Lead', 'Representation', 'DoNotSubmit', 'BuyContractCandidate',
   // A commission row (2026-11-08) names a sell or buy line and the people
@@ -378,6 +378,8 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'Cohort.trainerPersonId': { as: 'RECORD' },
   'Assessment.assessorPersonId': { as: 'RECORD' },
   'Certification.issuedByPersonId': { as: 'RECORD' },
+  // Decision 211: the firm whose ask to go public waits on her; emptied when that firm goes.
+  'ConsultantProfile.publicAskedByCompanyId': { as: 'LINK', to: ['Company'] },
   'BenchAsk.askedByPersonId': { as: 'RECORD' },
   'BenchAsk.companyId': { as: 'OWNED', to: ['Company'] },
   // LearnAI projects (decision 168): her work goes with her and her firm; who confirmed it is history.

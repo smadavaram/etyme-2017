@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { portfolioOf, movedTo } from '@/lib/portfolio-data'
+import { movedTo } from '@/lib/portfolio-data'
+import { resumeOf } from '@/lib/public-site/three-doors-db'
 
 /**
  * GET /api/c/:slug
@@ -14,16 +15,16 @@ import { portfolioOf, movedTo } from '@/lib/portfolio-data'
  *
  * No authentication, because it is public — which means what comes back is
  * only what the consultant turned on. No client names, no rates, no
- * documents.
+ * documents, and never which checks she passed.
  */
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params
-  const portfolio = await portfolioOf(slug)
+  const r = await resumeOf(slug)
 
-  if (!portfolio) {
+  if (!r) {
     // An address they used to hold still answers, so a link on a CV from
     // two years ago is never simply dead.
     const now = await movedTo(slug)
@@ -39,5 +40,19 @@ export async function GET(
     )
   }
 
-  return NextResponse.json({ data: portfolio })
+  // The same sections the page draws (decision 170), each only while she
+  // shows it. Decision 211 addition 3: the interview profile only, so which
+  // checks she passed is not sent.
+  const p = r.portfolio
+  const show = (s: (typeof r.shown)[number]) => r.shown.includes(s)
+  return NextResponse.json({
+    data: {
+      name: p.name, headline: p.headline, intro: p.intro, location: p.location, availability: p.availability,
+      ...(show('skills') ? { skills: p.skills } : {}),
+      ...(show('placements') ? { engagements: p.engagements, totalYears: p.totalYears } : {}),
+      ...(show('completions') ? { completions: r.completions } : {}),
+      ...(show('education') ? { education: r.education } : {}),
+      ...(show('certifications') ? { certifications: r.certifications } : {}),
+    },
+  })
 }

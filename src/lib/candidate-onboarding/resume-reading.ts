@@ -36,3 +36,50 @@ export function onboardingRequest(i: { mailLeaves: boolean }): { startFlow: true
     ? { startFlow: true, sendInvitation: true, says: 'Onboarding started. Her invitation is on its way.' }
     : { startFlow: true, sendInvitation: false, says: 'Onboarding started. Email is not set up, so copy her invitation from the record.' }
 }
+
+/** The fields a reading may propose. Each is written only after a person ticks it on the card. */
+export const READ_FIELDS = ['headline', 'location', 'skills'] as const
+export type ReadField = (typeof READ_FIELDS)[number]
+export type ReadProposal = { headline?: string; location?: string; skills?: string[] }
+
+export const READ_FIELD_LABELS: Record<ReadField, string> = { headline: 'Title', location: 'Location', skills: 'Skills' }
+
+export const RESUME_READ_SYSTEM =
+  'You read a résumé into profile fields. Answer with one JSON object only: ' +
+  '{"headline": string, "location": string, "skills": string[]}. Use only words in the résumé. ' +
+  'Leave a field out when the résumé does not say it.'
+
+/** The model's answer, kept only where it is the shape asked for. Anything else proposes nothing. */
+export function parseReading(text: string): ReadProposal {
+  const m = text.match(/\{[\s\S]*\}/)
+  if (!m) return {}
+  let raw: Record<string, unknown>
+  try { raw = JSON.parse(m[0]) } catch { return {} }
+  const out: ReadProposal = {}
+  if (typeof raw.headline === 'string' && raw.headline.trim()) out.headline = raw.headline.trim().slice(0, 200)
+  if (typeof raw.location === 'string' && raw.location.trim()) out.location = raw.location.trim().slice(0, 200)
+  if (Array.isArray(raw.skills)) {
+    const skills = [...new Set(raw.skills.filter((s): s is string => typeof s === 'string').map((s) => s.trim()).filter(Boolean))].slice(0, 40)
+    if (skills.length) out.skills = skills
+  }
+  return out
+}
+
+/** What a person confirmed on the card: only the ticked fields, only in the proposal's shape. */
+export function confirmedBody(body: unknown): { ok: true; data: ReadProposal } | { ok: false; says: string } {
+  if (!body || typeof body !== 'object') return { ok: false, says: 'Tick at least one line to save it to her profile.' }
+  const parsed = parseReading(JSON.stringify((body as { confirmed?: unknown }).confirmed ?? {}))
+  if (Object.keys(parsed).length === 0) return { ok: false, says: 'Tick at least one line to save it to her profile.' }
+  return { ok: true, data: parsed }
+}
+
+/** The card's badge, per answer of the reading route. */
+export const READING_BADGE: Record<string, string> = {
+  READ: 'Read, check it',
+  WAITING: 'Reading is waiting',
+  ASK_HER: 'Waiting for her yes',
+  SWITCH_OFF: 'AI is off',
+  LANE_C: 'Not sent',
+  NO_TEXT: 'Not read',
+  FAILED: 'Not read',
+}

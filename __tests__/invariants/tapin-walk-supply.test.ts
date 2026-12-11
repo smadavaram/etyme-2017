@@ -61,6 +61,8 @@ vi.mock('@/lib/db', () => {
       count: async () => h.invited,
     },
     context: { findFirst: async () => h.context },
+    // Decision 211: each firm's own onboarding ask; nobody asked in this world.
+    onboardingAsk: { findMany: async () => [] },
     accessLog: {
       create: async ({ data }: Row) => { h.logs.push(data); return data },
       createMany: async ({ data }: Row) => { h.logs.push(...data); return { count: data.length } },

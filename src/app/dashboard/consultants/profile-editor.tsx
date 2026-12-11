@@ -101,7 +101,7 @@ function RecordEditor({ consultantId, name, phone, skills, availableFrom, rateFl
     <form onSubmit={save} className="space-y-3">
       <p className="eyebrow">What matching reads</p>
       {/* Decision 211: the name is editable on the record, spaces kept. */}
-      <label className="block text-[12px] text-etyme-muted">Full name
+      <label className="block text-[12px] text-etyme-muted">Name
         <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
           className="mt-1 w-full border border-etyme-rule rounded px-2 py-1.5 text-sm text-etyme-ink" />
       </label>

@@ -9,6 +9,7 @@ import { sendOnRefusalSays } from './send-on-words'
 import { centsTyped, typedFromCents } from '@/app/dashboard/requisitions/facts'
 import { bandHint, rateHelp, CURRENCY_SAYS } from './rate-words'
 import Link from 'next/link'
+import type { Route } from 'next'
 import { whoAppliedSays, EVERY_JOB_SAYS } from '@/app/api/submissions/job-heading'
 
 import { useEffect, useState, useCallback } from 'react'
@@ -1214,6 +1215,14 @@ export default function SubmissionsPage() {
             {row.kind === 'INTERNAL' && direction === 'sent' ? 'Our own employee' : row.fromCompany.name}
             {row.requirement.site ? ` · ${row.requirement.site}` : ''}
           </p>
+          {/* Decision 211 addition 2 item 3: every submission links to the one candidate profile. */}
+          <Link
+            href={`/dashboard/submissions/${row.id}` as Route}
+            onClick={(e) => e.stopPropagation()}
+            className="text-[11px] text-etyme-action-text underline"
+          >
+            Profile
+          </Link>
         </div>
       ),
       sortValue: (row) => row.person.name,

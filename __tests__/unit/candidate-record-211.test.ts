@@ -100,8 +100,8 @@ describe('decision 211: the phone on the add form and on the record', () => {
 })
 
 describe('decision 211: the name and phone are editable on the record', () => {
-  it('the record editor draws Full name and Phone', () => {
-    expect(editor).toMatch(/>Full name\n/)
+  it('the record editor draws Name and Phone', () => {
+    expect(editor).toMatch(/>Name\n/)
     expect(editor).toMatch(/>Phone\n/)
   })
   it('a name edited with three words keeps every space', () => {
@@ -131,5 +131,17 @@ describe('decision 211: the name and phone are editable on the record', () => {
   it('her phone is hers to change once the record is hers, said in words', () => {
     expect(PERSON_FIELDS).toContain('phone')
     expect(theirsToChangeSays({ name: 'Ann', firm: 'Corvane', fields: ['phone'] })).toMatch(/Ann’s phone is theirs to change/)
+  })
+})
+
+describe('decision 211: the add form’s first two boxes are tied to their labels', () => {
+  const page = readFileSync(join(process.cwd(), 'src/app/dashboard/consultants/page.tsx'), 'utf8')
+  it('Full name is a label for its own box', () => {
+    expect(page).toMatch(/<label htmlFor="add-name"[^>]*>Full name \*<\/label>/)
+    expect(page).toMatch(/id="add-name"/)
+  })
+  it('Email is a label for its own box', () => {
+    expect(page).toMatch(/<label htmlFor="add-email"[^>]*>Email \*<\/label>/)
+    expect(page).toMatch(/id="add-email"/)
   })
 })

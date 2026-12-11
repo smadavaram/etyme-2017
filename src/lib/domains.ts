@@ -343,6 +343,8 @@ export const DOMAINS: Domain[] = [
       'lib/releasing-soon', 'lib/shared-consultant', 'lib/scorecard',
       'lib/benchmark', 'lib/resumes', 'lib/cv-reader', 'lib/extract',
       'lib/consultant-portfolio', 'lib/portfolio-data', 'lib/onboarding',
+      // The public profile link: the firm's ask, her yes (decision 211 addition 3).
+      'lib/public-profile-link',
       // A day as a worker reads it, split out of consultant-portfolio so a
       // browser page can print one without that module's server imports.
       'lib/plain-date',

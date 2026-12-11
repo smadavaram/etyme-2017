@@ -8,7 +8,7 @@ import {
 
 /**
  * GET   /api/me/page-sections — which sections of her own page are shown
- * PATCH /api/me/page-sections — { section: 'skills' | 'completions' | 'placements', on }
+ * PATCH /api/me/page-sections — { section: 'skills' | 'completions' | 'placements' | 'education' | 'certifications', on }
  *
  * Decision 170, the resume portal: each section is hers to turn on or off,
  * and every section starts private. Authenticated by session, never by a
@@ -29,7 +29,7 @@ const unauthenticated = () =>
 async function read(personId: string) {
   const p = await prisma.consultantProfile.findUnique({
     where: { personId },
-    select: { slug: true, pageLiveAt: true, showSkillsAt: true, showCompletionsAt: true, showPlacementsAt: true },
+    select: { slug: true, pageLiveAt: true, showSkillsAt: true, showCompletionsAt: true, showPlacementsAt: true, showEducationAt: true, showCertificationsAt: true },
   })
   const shown = p ? sectionsShown(p) : []
   return {
@@ -55,7 +55,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: { code: 'BAD_BODY', message: 'Nothing readable arrived.' } }, { status: 400 })
   }
   if (!isResumeSection(body.section)) {
-    return NextResponse.json({ error: { code: 'VALIDATION', message: 'Say which section: skills, completions or placements.', field: 'section' } }, { status: 422 })
+    return NextResponse.json({ error: { code: 'VALIDATION', message: 'Say which section: skills, courses, experience, education or certifications.', field: 'section' } }, { status: 422 })
   }
   if (typeof body.on !== 'boolean') {
     return NextResponse.json({ error: { code: 'VALIDATION', message: 'Say whether the section is on or off.', field: 'on' } }, { status: 422 })
@@ -70,7 +70,7 @@ export async function PATCH(request: NextRequest) {
   const now = new Date()
   const current = await prisma.consultantProfile.findUniqueOrThrow({
     where: { id: made.id },
-    select: { pageLiveAt: true, showSkillsAt: true, showCompletionsAt: true, showPlacementsAt: true },
+    select: { pageLiveAt: true, showSkillsAt: true, showCompletionsAt: true, showPlacementsAt: true, showEducationAt: true, showCertificationsAt: true },
   })
   const shown = sectionsShown(current)
   const data: Record<string, Date | null> = {}
