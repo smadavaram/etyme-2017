@@ -226,3 +226,4 @@ built, every release check, every walk and every deploy.
 | 209 | Pax's answers to twelve build questions — 2026-12-10 | 46 | [209-pax-answers-twelve-build-questions-2026-12-10.md](209-pax-answers-twelve-build-questions-2026-12-10.md) |
 | 210 | The Dec 10 requirements pack, deployed on green — 2026-12-10 | 40 | [210-requirements-pack-dec-10-deploy-on-green-2026-12-10.md](210-requirements-pack-dec-10-deploy-on-green-2026-12-10.md) |
 | 211 | The candidate profile restored from the 2017 code, with onboarding, before the deploy — 2026-12-10 | 49 | [211-candidate-profile-from-2017-and-onboarding-before-deploy-2026-12-10.md](211-candidate-profile-from-2017-and-onboarding-before-deploy-2026-12-10.md) |
+| 212 | Search terms and NAICS codes on candidates and companies — 2026-12-11 | 49 | [212-search-terms-and-naics-on-candidates-and-companies-2026-12-11.md](212-search-terms-and-naics-on-candidates-and-companies-2026-12-11.md) |
