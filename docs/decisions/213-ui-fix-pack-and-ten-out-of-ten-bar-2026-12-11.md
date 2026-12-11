@@ -15,3 +15,9 @@ Validation: a desktop 1440 and phone 390 pair per changed screen, walks by doing
 2. Exactly one header on the home page (it renders twice today).
 3. Sticky: it stays at the top while the reader scrolls, site-wide; a page it breaks is reported.
 Proof: desktop 1440 and phone 390 pairs of the home page and two inner pages, one header each, still visible after a scroll.
+
+## Refinement of the header addition (Pax's live check, 2026-12-11; replaces items 1 and 2 above)
+1. The defect is that the public header scrolls away; make it stay at the top on every public page. The in-app top bar already stays; leave it.
+2. No page was missing its header and none had two. The "On this page" strip under the hero reads as a second bar: restyle it so it reads as section navigation. Headers that are present and single are not rebuilt.
+3. Signed in, the public header shows the account menu (initials) linking to the dashboard instead of "Sign in" and "Start free".
+Proof: pairs of the public header after a scroll, and of the signed-in home page header.
