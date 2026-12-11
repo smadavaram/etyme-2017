@@ -41,3 +41,12 @@ On /dashboard/bench the "Invited, not answered" list (47 people, each with Resen
 2. It is reached by a tab on the page ("Invited · waiting (47)") and by a bell with a count in the top bar that opens the one Activity surface (decision 159; the Notifications page stays deleted).
 3. The bench table sits directly under the heading, stats and filter row.
 Proof: pairs of the bench page with the table above the fold, and the tab and bell with their counts.
+
+## Pack-wide: the clarity pass (owner via Pax, 2026-12-11: "Same problem across app — clarity not given importance.")
+On every main surface (Today, Candidates, Companies, Jobs, Submissions, Contracts, Timesheets, Expenses, Receivables, Payables, Bench):
+1. A one-line heading, the count and the primary action at the top.
+2. The page's main table or list is the main content, above the fold.
+3. No prose above a table; status as badges and icons, never sentences.
+4. Notices never sit inline above content; they live behind the bell or a tab, on the one Activity surface.
+5. Secondary blocks (letters, composers, explanations) go below the main content or behind their own tab.
+Clarity over transparency: an internal state is never user copy. Proof: a pair per surface with the main content above the fold. A surface that needs an exception is reported, never silently kept.
