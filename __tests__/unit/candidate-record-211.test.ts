@@ -94,8 +94,8 @@ describe('decision 211: the phone on the add form and on the record', () => {
   it('the add route writes the phone onto a new profile', () => {
     expect(route).toMatch(/phone: typeof body\.phone === 'string'/)
   })
-  it('a firm reads no phone before her yes on a record whose words are not its own', () => {
-    expect(route).toMatch(/phone: typed \? null : p\.phone/)
+  it('before her yes, on a record whose words are not its own, a firm reads only the phone it typed (Pax ruling 5)', () => {
+    expect(route).toMatch(/phone: typed \? typed\.phone : p\.phone/)
   })
 })
 

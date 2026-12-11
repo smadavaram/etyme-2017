@@ -33,7 +33,7 @@ describe('her public page shows nothing she did not say yes to', () => {
 describe('her public certifications are hers, never the name of a paper on file', () => {
   it('a certification Etyme issued her and one she typed both show, each once', () => {
     expect(publicCertifications({ issued: ['Data Engineering'], typedByHer: [{ name: 'AWS Solutions Architect' }, { name: ' Data Engineering ' }] }))
-      .toEqual(['Data Engineering', 'AWS Solutions Architect'])
+      .toEqual([{ name: 'Data Engineering', standing: 'Verified' }, { name: 'AWS Solutions Architect', standing: 'Self-reported' }])
   })
   it('a list she never typed adds nothing', () => {
     expect(publicCertifications({ issued: [], typedByHer: null })).toEqual([])
@@ -173,5 +173,49 @@ describe('the public link carries the interview profile only (decision 211 addit
     const api = src('src/app/api/c/[slug]/route.ts')
     expect(api).toMatch(/resumeOf\(/)
     for (const s of ['skills', 'placements', 'completions', 'education', 'certifications']) expect(api).toMatch(new RegExp(`show\\('${s}'\\)`))
+  })
+})
+
+/**
+ * The independent review of Pax's rulings 2 to 5 (2026-12-11). Each
+ * sentence is a defect the review confirmed, written to fail before its fix.
+ */
+describe('ruling 2: a certificate that has expired never reads Verified', () => {
+  const issued = [
+    { title: 'AI from Zero', expiresAt: null },
+    { title: 'Forklift Safety', expiresAt: new Date('2026-12-01T00:00:00Z') },
+    { title: 'Data Engineering', expiresAt: new Date('2027-06-01T00:00:00Z') },
+  ]
+  it('an issued certificate past its expiry date is not counted as issued', () => {
+    expect(link.issuedInForce(issued, day)).toEqual(['AI from Zero', 'Data Engineering'])
+  })
+  it('an expired certificate she also typed herself reads Self-reported, never Verified', () => {
+    expect(publicCertifications({ issued: link.issuedInForce(issued, day), typedByHer: [{ name: 'Forklift Safety' }] }))
+      .toContainEqual({ name: 'Forklift Safety', standing: 'Self-reported' })
+  })
+  it('the public page reads each issued certificate with its expiry date', () => {
+    const db = src('src/lib/public-site/three-doors-db.ts')
+    expect(db).toMatch(/select: \{ title: true, expiresAt: true \}/)
+    expect(db).toMatch(/issuedInForce\(certs, new Date\(\)\)/)
+  })
+})
+
+describe('ruling 3: two clicks at once still send her one notice and one email', () => {
+  const route = src('src/app/api/consultants/[id]/public-link/route.ts')
+  it('the ask is claimed only where no ask waits and the page is not public', () => {
+    expect(link.publicAskClaim('prof_1')).toEqual({ id: 'prof_1', publicAskedAt: null, OR: [{ slug: null }, { pageLiveAt: null }] })
+  })
+  it('the route claims the ask in one conditional write before it tells her anything', () => {
+    expect(route).toMatch(/updateMany\(\{ where: publicAskClaim\(profile\.id\)/)
+    expect(route.indexOf('publicAskClaim(profile.id)')).toBeLessThan(route.indexOf('notification.create'))
+    expect(route.indexOf('publicAskClaim(profile.id)')).toBeLessThan(route.indexOf('sendEmailNow('))
+  })
+  it('the click that lost the claim is refused and sends nothing', () => {
+    expect(route).toMatch(/claimed\.count === 0/)
+  })
+  it('where email can leave but she has no address, the screen does not say email is not set up', () => {
+    expect(link.publicAskedSays('Priya', 'NO_ADDRESS')).not.toMatch(/not set up/)
+    expect(link.publicAskedSays('Priya', 'NO_ADDRESS')).not.toMatch(/emailed/)
+    expect(link.publicAskedSays('Priya', 'NO_ADDRESS')).toMatch(/private until her yes/)
   })
 })

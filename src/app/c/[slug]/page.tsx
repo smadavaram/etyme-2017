@@ -111,7 +111,13 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
         {show('certifications') && r.certifications.length > 0 && (
           <DoorSection id="certifications" title="Certifications" tone="soft">
             <ul className="grid gap-2 mt-4" data-resume-certifications>
-              {r.certifications.map((c) => <li key={c} className="card"><b>{c}</b></li>)}
+              {r.certifications.map((c) => (
+                <li key={c.name} className="card flex items-center justify-between gap-3">
+                  <b>{c.name}</b>
+                  {/* Pax's ruling 2: Verified only after a person examined the paper. */}
+                  <span className={`chip ${c.standing === 'Verified' ? 'chip--verified' : 'chip--passive'}`} data-cert-standing={c.standing}>{c.standing}</span>
+                </li>
+              ))}
             </ul>
           </DoorSection>
         )}

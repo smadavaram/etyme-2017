@@ -490,6 +490,12 @@ export async function PATCH(
           await tx.benchListing.update({ where: { id: listing.id }, data: { firmName: personUpdate.name } })
         }
       }
+      // Pax's ruling 5: a phone the firm typed on a record it keeps is kept
+      // on its listing too, so it still reads it before her yes if she later
+      // takes an account; the phone she supplies it reads only after.
+      if (plan.profile && listing && !isSubject && 'phone' in updateData) {
+        await tx.benchListing.update({ where: { id: listing.id }, data: { firmPhone: updateData.phone as string | null } })
+      }
       const view = plan.listing && listing
         ? await tx.benchListing.update({
             where: { id: listing.id },

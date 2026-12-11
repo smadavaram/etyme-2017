@@ -3,6 +3,10 @@
  * one place the route's reader is tested against. The form gains the job
  * description, the work authorization the job asks for, and the partner it
  * came from; the board keeps its display.
+ *
+ * Pax's ruling 4 (2026-12-11): the source partner is picked from the
+ * firm's own Companies and sent as that company's id. No free text: a
+ * typed name is never matched to a company.
  */
 
 /** The work authorizations a job may ask for: the candidate record's own list, so the two read the same words. */
@@ -29,7 +33,8 @@ export interface JobRequestTyped {
   rateVisible: boolean
   description: string
   workAuthRequired: string
-  sourcePartner: string
+  /** The picked company's id; '' for none. */
+  sourcePartnerCompanyId: string
 }
 
 /** `cents` is the bill band already turned into minor units by the page (`centsTyped`). */
@@ -46,13 +51,27 @@ export function jobRequestBody(f: JobRequestTyped, cents: { billMin: number | nu
     rateVisible: f.rateVisible,
     description: f.description.trim() || null,
     workAuthRequired: f.workAuthRequired || null,
-    sourcePartner: f.sourcePartner.trim().replace(/\s+/g, ' ') || null,
+    sourcePartnerCompanyId: f.sourcePartnerCompanyId || null,
   }
 }
 
-/** The route's reading of the three new fields; a refusal names its field. */
-export function readJobRequestExtras(body: Record<string, unknown>):
-  | { ok: true; description: string | null; workAuthRequired: string | null; sourcePartner: string | null }
+/** The picker's options: None first, then the firm's Companies by name, never the firm itself. */
+export function sourcePartnerOptions(companies: { id: string; name: string }[], ownCompanyId: string | null): { value: string; label: string }[] {
+  return [
+    { value: '', label: 'None' },
+    ...companies.filter((c) => c.id !== ownCompanyId).map((c) => ({ value: c.id, label: c.name })),
+  ]
+}
+
+export const SOURCE_PARTNER_NOT_LISTED = 'Pick the source partner from your Companies. Add the company there first if it is not listed.'
+
+/**
+ * The route's reading of the three new fields; a refusal names its field.
+ * `companies` is the firm's own Companies list (`companiesOnList`): a
+ * source partner is accepted only from it.
+ */
+export function readJobRequestExtras(body: Record<string, unknown>, companies: ReadonlySet<string>):
+  | { ok: true; description: string | null; workAuthRequired: string | null; sourcePartnerCompanyId: string | null }
   | { ok: false; field: string; message: string } {
   const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
   const description = text(body.description)
@@ -61,7 +80,9 @@ export function readJobRequestExtras(body: Record<string, unknown>):
   if (wa && !JOB_WORK_AUTH_OPTIONS.some((o) => o.value === wa)) {
     return { ok: false, field: 'workAuthRequired', message: 'Pick the work authorization from the list.' }
   }
-  const sp = text(body.sourcePartner)
-  if (sp && sp.length > 200) return { ok: false, field: 'sourcePartner', message: 'Keep the source partner under 200 characters.' }
-  return { ok: true, description, workAuthRequired: wa, sourcePartner: sp }
+  // Free text is never guessed into a company.
+  if (text(body.sourcePartner)) return { ok: false, field: 'sourcePartnerCompanyId', message: SOURCE_PARTNER_NOT_LISTED }
+  const sp = text(body.sourcePartnerCompanyId)
+  if (sp && !companies.has(sp)) return { ok: false, field: 'sourcePartnerCompanyId', message: SOURCE_PARTNER_NOT_LISTED }
+  return { ok: true, description, workAuthRequired: wa, sourcePartnerCompanyId: sp }
 }

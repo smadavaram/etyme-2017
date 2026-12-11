@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { reportingErrors } from '@/lib/alerts'
 import { prisma } from '@/lib/db'
 import { accessActor, logAccess } from '@/lib/access-log'
-import { mayAskPublic, publicLinkPath, publicLinkState, PUBLIC_LINK_BADGE } from '@/lib/public-profile-link'
+import { mailLeaves } from '@/lib/notify/mail-leaves'
+import { sendEmailNow } from '@/lib/notify/send-now'
+import { mailedBase } from '@/lib/app-url'
+import { mayAskPublic, publicAskClaim, publicAskedSays, publicLinkPath, publicLinkState, publicProfileLetter, PUBLIC_LINK_BADGE, type PublicAskMail } from '@/lib/public-profile-link'
 import { firmDoor, refuseBeforeHerYes } from '../firm-door'
 
 /**
@@ -11,6 +14,11 @@ import { firmDoor, refuseBeforeHerYes } from '../firm-door'
  * Decision 211 addition 3, read with decision 170: the firm asks from its
  * record, and only her own yes on her own page turns /c on. This route
  * never turns the link on. It stamps the ask and tells her in the app.
+ *
+ * Pax's ruling 3 (2026-12-11): where email can leave (`mailLeaves`), she
+ * is also sent one email, beside the in-app notice. One per ask and never
+ * a reminder: a second ask is refused while the first waits. The sentence
+ * says she was emailed only when the send returned SENT.
  *
  * A firm she has not answered yet is refused before her page is read, so
  * no answer here moves with her page or with another firm's ask.
@@ -32,10 +40,13 @@ export const POST = reportingErrors('consultants/public-link POST', async (reque
   const may = mayAskPublic(profile, name)
   if (!may.ok) return NextResponse.json({ error: { code: 'ALREADY', message: may.says } }, { status: 409 })
 
+  // One conditional write takes the ask. A second click at the same moment
+  // matches nothing, is refused, and sends no notice and no email.
   const now = new Date()
-  await prisma.$transaction([
-    prisma.consultantProfile.update({ where: { id: profile.id }, data: { publicAskedAt: now, publicAskedByCompanyId: companyId } }),
-    prisma.notification.create({
+  const asked = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.consultantProfile.updateMany({ where: publicAskClaim(profile.id), data: { publicAskedAt: now, publicAskedByCompanyId: companyId } })
+    if (claimed.count === 0) return false
+    await tx.notification.create({
       data: {
         personId: profile.personId,
         companyId,
@@ -45,8 +56,10 @@ export const POST = reportingErrors('consultants/public-link POST', async (reque
         entityId: profile.id,
         data: { kind: 'PUBLIC_PROFILE_ASK', href: '/dashboard/my-page' },
       },
-    }),
-  ])
+    })
+    return true
+  })
+  if (!asked) return NextResponse.json({ error: { code: 'ALREADY', message: `${name} was asked already. It waits on her yes.` } }, { status: 409 })
   logAccess({
     subjectId: profile.personId,
     ...accessActor(caller),
@@ -55,6 +68,18 @@ export const POST = reportingErrors('consultants/public-link POST', async (reque
     reason: 'Asked her to make her profile public',
   })
 
+  // The letter goes to her own address and greets her by her own name.
+  let mail: PublicAskMail = mailLeaves() ? 'NO_ADDRESS' : 'NO_MAIL'
+  const her = await prisma.person.findUnique({ where: { id: profile.personId }, select: { name: true, primaryEmail: true } })
+  if (mailLeaves() && her?.primaryEmail) {
+    const letter = publicProfileLetter({ firm, name: her.name, signInUrl: `${mailedBase()}/login?next=/dashboard/my-page` })
+    const sent = await sendEmailNow({
+      to: her.primaryEmail, ...letter, companyId, personId: profile.personId,
+      about: { template: 'public-profile-request', companyId, actorPersonId: caller.person.id, recordType: 'ConsultantProfile', recordId: profile.id },
+    }).catch(() => null)
+    mail = sent?.state === 'SENT' ? 'SENT' : 'NOT_SENT'
+  }
+
   const facts = { slug: profile.slug, pageLiveAt: profile.pageLiveAt, publicAskedAt: now }
   const state = publicLinkState(facts)
   return NextResponse.json({
@@ -62,7 +87,8 @@ export const POST = reportingErrors('consultants/public-link POST', async (reque
       state,
       badge: PUBLIC_LINK_BADGE[state].label,
       url: publicLinkPath(facts),
-      message: `${name} was asked. Her profile stays private until her yes.`,
+      mail,
+      message: publicAskedSays(name, mail),
     },
   })
 })

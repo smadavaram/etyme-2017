@@ -70,6 +70,8 @@ export interface TypedListing {
   firmSkills: string[]
   firmLocation: string | null
   firmNotes: string | null
+  /** The phone this firm typed itself (Pax's ruling 5). Optional: older readers select none. */
+  firmPhone?: string | null
 }
 
 /**
@@ -90,6 +92,8 @@ export function typedOnly(listing: TypedListing | null | undefined, email: strin
     skills: listing?.firmSkills ?? [],
     location: listing?.firmLocation ?? null,
     notes: listing?.firmNotes ?? null,
+    // Pax's ruling 5: a phone this firm typed itself; never the one she supplied.
+    phone: listing?.firmPhone ?? null,
     // Her own words are not this firm's to read before her yes.
     own: { headline: null, skills: [] as string[], location: null },
     education: null,
@@ -236,7 +240,7 @@ export async function firmReadsAt(
       },
       listings: {
         where: { companyId, revokedAt: null },
-        select: { state: true, firmName: true, firmHeadline: true, firmSkills: true, firmLocation: true, firmNotes: true },
+        select: { state: true, firmName: true, firmHeadline: true, firmSkills: true, firmLocation: true, firmNotes: true, firmPhone: true },
       },
       _count: { select: { listings: { where: { companyId: { not: companyId } } } } },
     },

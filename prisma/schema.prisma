@@ -724,6 +724,8 @@ enum Edition {
 }
 
 model Company {
+  /// Jobs whose source partner is this company (decision 211, ruling 4).
+  requirementsSourced     Requirement[]            @relation("requirementSourcePartner")
   onboardingAsks          OnboardingAsk[]
   submissionConfirmations SubmissionConfirmation[]
   offers                  Offer[]
@@ -3168,6 +3170,11 @@ model BenchListing {
   firmLocation String?
   /// The firm's own note on the person. Never shown to the person's other firms.
   firmNotes    String?
+  /// Decision 211, Pax's ruling 5 (2026-12-11): the phone this firm typed
+  /// itself, kept on its listing. Before her yes the firm reads this and
+  /// never the phone she supplied; after her yes it reads hers. Null: the
+  /// firm typed none.
+  firmPhone    String?
 
   @@unique([consultantId, companyId])
   @@index([companyId, revokedAt])
@@ -3760,9 +3767,13 @@ model Requirement {
   /// experience for this job; never lowers it. Null: the company's.
   minExperienceYears  Int?
 
-  /// Decision 211 (defect 4): the partner the job came from, in the words
-  /// the recruiter typed. Free text: the partner may not be on Etyme.
-  sourcePartner String?
+  /// Decision 211 (defect 4), as ruled by Pax 2026-12-11 (ruling 4): the
+  /// partner the job came from, picked from the firm's own Companies. An
+  /// id, never free text; null where nobody picked one. Replaces the free
+  /// text column `sourcePartner`, which was never deployed: any text it
+  /// held locally is left unset, never matched to a company by its name.
+  sourcePartnerCompanyId String?
+  sourcePartnerCompany   Company? @relation("requirementSourcePartner", fields: [sourcePartnerCompanyId], references: [id], onDelete: SetNull)
 
   /// The site as free text, from before a job named its site by id.
   /// Kept while demand moves its readers to `locationId` (2026-10-28).
@@ -4070,6 +4081,7 @@ model Requirement {
   @@index([mirroredFromId])
   @@index([payerCompanyId])
   @@index([internalOrderId])
+  @@index([sourcePartnerCompanyId])
 }
 
 // ─────────────────────────────────────────────

@@ -68,7 +68,8 @@ export type PublicProfileInput = {
   headline: string | null
   skills: string[]
   education: unknown
-  certifications: string[]
+  /** Each with its standing (Pax's ruling 2): `publicCertifications`. */
+  certifications: PublicCertification[]
   // Read so the rule is tested against a full record; never copied out.
   rate?: unknown
   phone?: unknown
@@ -82,7 +83,7 @@ export type PublicProfile = {
   title: string | null
   skills: string[]
   education: string[]
-  certifications: string[]
+  certifications: PublicCertification[]
 }
 
 /** One education line as a sentence, without the résumé quote it was read from. */
@@ -111,7 +112,7 @@ export function publicProfileOf(i: PublicProfileInput): PublicProfile {
     title: i.headline,
     skills: [...i.skills],
     education: educationLines(i.education),
-    certifications: [...new Set(i.certifications.map((c) => c.trim()).filter(Boolean))],
+    certifications: [...new Map(i.certifications.filter((c) => c.name.trim()).map((c) => [c.name.trim(), { name: c.name.trim(), standing: c.standing }] as const)).values()],
   }
 }
 
@@ -121,12 +122,66 @@ export function publicProfileOf(i: PublicProfileInput): PublicProfile {
  * firm names its own papers, an uploaded paper is nobody's verdict, and a
  * name such as a naturalization certificate or a driver's license would put
  * her work authorization or her identity on a public page.
+ *
+ * Pax's ruling 2 (2026-12-11): a certification reads "Verified" on the
+ * public page only after a person examined the paper; before that it
+ * reads "Self-reported". A certificate Etyme issued was confirmed by a
+ * person before it was issued (decisions 168, 181: a person confirms every
+ * certificate), so it is Verified. A name she typed has no paper a person
+ * examined behind it, so it is Self-reported. One name is listed once,
+ * the Verified reading winning. Pure.
  */
-export function publicCertifications(i: { issued: string[]; typedByHer: unknown }): string[] {
+export type CertStanding = 'Verified' | 'Self-reported'
+export type PublicCertification = { name: string; standing: CertStanding }
+
+export function publicCertifications(i: { issued: string[]; typedByHer: unknown }): PublicCertification[] {
   const typed = (Array.isArray(i.typedByHer) ? i.typedByHer : [])
     .map((r) => (r && typeof r === 'object' ? (r as Record<string, unknown>).name : null))
     .filter((v): v is string => typeof v === 'string')
-  return [...new Set([...i.issued, ...typed].map((c) => c.trim()).filter(Boolean))]
+  const out = new Map<string, PublicCertification>()
+  for (const n of i.issued.map((c) => c.trim()).filter(Boolean)) out.set(n, { name: n, standing: 'Verified' })
+  for (const n of typed.map((c) => c.trim()).filter(Boolean)) if (!out.has(n)) out.set(n, { name: n, standing: 'Self-reported' })
+  return [...out.values()]
+}
+
+/**
+ * Issued certificates still in force (review of ruling 2): one past its
+ * expiry date is no longer a person's standing verdict, so it is not read
+ * as issued and never reads Verified. Pure.
+ */
+export function issuedInForce(certs: { title: string; expiresAt: Date | null }[], now: Date): string[] {
+  return certs.filter((c) => !c.expiresAt || c.expiresAt > now).map((c) => c.title)
+}
+
+/**
+ * The one conditional write that takes the ask (review of ruling 3): it
+ * matches only where no ask waits and the page is not public, the same
+ * facts as `mayAskPublic`. Two clicks at once: one write matches, the
+ * other matches nothing, so she gets one notice and one email. Pure.
+ */
+export function publicAskClaim(profileId: string) {
+  return { id: profileId, publicAskedAt: null, OR: [{ slug: null }, { pageLiveAt: null }] }
+}
+
+export type PublicAskMail = 'SENT' | 'NOT_SENT' | 'NO_MAIL' | 'NO_ADDRESS'
+
+/** What the firm reads after asking: "emailed" only when the send said SENT (ruling 3). Pure. */
+export function publicAskedSays(name: string, mail: PublicAskMail): string {
+  if (mail === 'SENT') return `${name} was asked and emailed. Her profile stays private until her yes.`
+  if (mail === 'NO_ADDRESS') return `${name} was asked. No email address is on her record, so she sees the ask on her page. Her profile stays private until her yes.`
+  if (mail === 'NOT_SENT') return `${name} was asked. The email did not leave; she sees the ask on her page. Her profile stays private until her yes.`
+  return `${name} was asked. Email is not set up here, so she sees the ask on her page. Her profile stays private until her yes.`
+}
+
+/** The one letter for a public-profile ask (ruling 3). Never a reminder. Pure. */
+export function publicProfileLetter(i: { firm: string; name: string; signInUrl: string }): { subject: string; body: string } {
+  return {
+    subject: `${i.firm} asks to share your profile by a public link`,
+    body:
+      `Hello ${i.name},\n\n${i.firm} asks to share your profile by a public link: name, title, skills, experience, education and certifications.\n\n` +
+      `Never your rate, phone, email or work authorization.\n\n` +
+      `Sign in and say yes or no on your page: ${i.signInUrl}`,
+  }
 }
 
 /** `canAsk` is false before her yes: the ask route refuses such a firm, so the button is not drawn. */

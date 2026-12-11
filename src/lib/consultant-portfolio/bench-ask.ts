@@ -87,7 +87,11 @@ export interface BenchAskInput {
     skills?: string[]
     location?: string | null
     workAuth?: string | null
-    /** Decision 211: her phone, as the firm typed it, on a profile this ask creates. */
+    /**
+     * Decision 211: her phone, as the firm typed it, on a profile this ask
+     * creates; and, Pax's ruling 5, kept on the firm's listing as
+     * `firmPhone`, the phone it reads before her yes.
+     */
     phone?: string | null
     rateFloor?: number | null
     availableFrom?: Date | null
@@ -384,7 +388,7 @@ export async function askOntoBench(o: BenchAskInput): Promise<BenchAskOutcome> {
       // a recruiter states one; the page leaves whatever the firm said.
       // The name typed is the firm's at every ask, from either door, so it
       // reads it until she says yes (`firmReadsAt`, ./before-her-yes).
-      const data = { tier, rateMin: min, rateMax: max, ...invitation(new Date()), ...terms.fields, ...(o.by ? view : {}), firmName: name || null }
+      const data = { tier, rateMin: min, rateMax: max, ...invitation(new Date()), ...terms.fields, ...(o.by ? view : {}), ...(o.by && o.newProfile?.phone?.trim() ? { firmPhone: o.newProfile.phone.trim() } : {}), firmName: name || null }
       const row =
         path === 'ASK_AGAIN'
           ? await tx.benchListing.update({

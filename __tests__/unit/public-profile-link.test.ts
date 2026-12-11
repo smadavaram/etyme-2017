@@ -92,7 +92,7 @@ describe('the public page shows the interview profile and nothing else', () => {
     headline: 'Java Developer',
     skills: ['Java', 'Spring Boot'],
     education: [{ qualification: 'B.Tech', fieldOfStudy: 'Computer Science', institution: 'JNTU', year: 2015, quote: 'B.Tech CS, JNTU 2015, anu@example.com' }],
-    certifications: ['AWS Solutions Architect', ' AWS Solutions Architect '],
+    certifications: [{ name: 'AWS Solutions Architect', standing: 'Self-reported' as const }, { name: ' AWS Solutions Architect ', standing: 'Self-reported' as const }],
     rate: '$85/hr',
     phone: '+1 555 0100',
     email: 'anu@example.com',
@@ -108,7 +108,7 @@ describe('the public page shows the interview profile and nothing else', () => {
   it('it shows her education as a line, without the résumé quote it came from', () => {
     expect(out.education).toEqual(['B.Tech in Computer Science, JNTU, 2015'])
   })
-  it('it shows each certification once', () => expect(out.certifications).toEqual(['AWS Solutions Architect']))
+  it('it shows each certification once', () => expect(out.certifications).toEqual([{ name: 'AWS Solutions Architect', standing: 'Self-reported' }]))
   it('it never shows a rate', () => { expect(text).not.toContain('$85'); expect(text).not.toMatch(/\/hr/) })
   it('it never shows her phone', () => expect(text).not.toContain('555 0100'))
   it('it never shows her email', () => expect(text).not.toContain('@'))

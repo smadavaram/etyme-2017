@@ -8,6 +8,7 @@ import { requirementForReader } from './visible'
 import { actingDesk } from '@/lib/program-seat'
 import { notAtACompany } from '@/app/api/people/not-at-a-company'
 import { readJobRequestExtras } from '@/lib/job-request-body'
+import { companiesOnList } from '@/app/api/companies/dealings'
 
 /**
  * GET /api/requirements
@@ -292,7 +293,12 @@ export async function POST(request: NextRequest) {
   }
 
   // Decision 211: the description, the work authorization asked for, and the source partner.
-  const extras = readJobRequestExtras(body)
+  // Pax's ruling 4: a source partner only from this firm's own Companies list.
+  const onList = typeof body.sourcePartnerCompanyId === 'string' && body.sourcePartnerCompanyId && desk?.companyId === caller.company?.id
+    ? (await companiesOnList(caller, false, true)).ids
+    : new Set<string>()
+  onList.delete(mine)
+  const extras = readJobRequestExtras(body, onList)
   if (!extras.ok) {
     return NextResponse.json(
       { error: { code: 'VALIDATION', message: extras.message, field: extras.field } },
@@ -333,7 +339,7 @@ export async function POST(request: NextRequest) {
       rateVisible: rateVisible === true,
       description: extras.description,
       workAuthRequired: extras.workAuthRequired,
-      sourcePartner: extras.sourcePartner,
+      sourcePartnerCompanyId: extras.sourcePartnerCompanyId,
       status: 'OPEN',
       source: 'MANUAL',
     },

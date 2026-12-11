@@ -215,6 +215,7 @@ export async function GET(request: NextRequest) {
             firmSkills: true,
             firmLocation: true,
             firmNotes: true,
+            firmPhone: true,
           },
         }
       : false,
@@ -380,9 +381,10 @@ export async function GET(request: NextRequest) {
       // domain): the row offers no Resend, as Bench's row does (`offersSend`).
       sample: demoEmail(p.person.primaryEmail ?? ''),
       workAuth: typed ? typed.workAuth : p.workAuth,
-      // Decision 211: her phone. Before her yes on a record whose words are
-      // not this firm's, nothing of hers leaves (`firmReadsAt`).
-      phone: typed ? null : p.phone ?? null,
+      // Decision 211, Pax's ruling 5: before her yes on a record whose words
+      // are not this firm's, only a phone it typed itself (`firmReadsAt`);
+      // the phone she supplied only after her yes.
+      phone: typed ? typed.phone : p.phone ?? null,
       // Decision 211 addition 3: the public link's badge and, once on, its
       // address. Before her yes a firm reads only its own ask, never her page.
       publicLink: publicLinkOnCard(p, typed != null, companyId),

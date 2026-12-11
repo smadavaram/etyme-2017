@@ -11,7 +11,7 @@ import { range as showRange } from '@/lib/money-display'
 import { statusWord, statusWordLower, stageWordFor, stageReason, ARCHIVED_WORD, ownJobsAddress, readsMarginClass } from './words'
 import { stageOf } from '@/lib/requisition-stage'
 import { centsTyped, typedFromCents } from '../requisitions/facts'
-import { jobRequestBody, JOB_WORK_AUTH_OPTIONS } from '@/lib/job-request-body'
+import { jobRequestBody, sourcePartnerOptions, JOB_WORK_AUTH_OPTIONS } from '@/lib/job-request-body'
 
 /**
  * Requirements working surface — open demand.
@@ -74,8 +74,17 @@ function NewRequirementModal({ onClose, onCreated }: { onClose: () => void; onCr
     // Decision 211: the description, the work authorization asked for, and the partner it came from.
     description: '',
     workAuthRequired: '',
-    sourcePartner: '',
+    sourcePartnerCompanyId: '',
   })
+  // Pax's ruling 4: the source partner is picked from the firm's own Companies.
+  const { company: ownCompany } = useSession()
+  const [partners, setPartners] = useState<{ id: string; name: string }[]>([])
+  useEffect(() => {
+    fetch('/api/companies?records=1')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b) => setPartners(Array.isArray(b?.data?.companies) ? b.data.companies.map((c: { id: string; name: string }) => ({ id: c.id, name: c.name })) : []))
+      .catch(() => setPartners([]))
+  }, [])
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [parseConfidence, setParseConfidence] = useState<Record<string, { confidence: number; flagged: boolean }>>({})
@@ -312,12 +321,9 @@ function NewRequirementModal({ onClose, onCreated }: { onClose: () => void; onCr
               </Select>
             </Field>
             <Field label="Source partner">
-              <Input
-                type="text"
-                value={form.sourcePartner}
-                onChange={(e) => setForm({ ...form, sourcePartner: e.target.value })}
-                placeholder="Who sent you this job"
-              />
+              <Select value={form.sourcePartnerCompanyId} onChange={(e) => setForm({ ...form, sourcePartnerCompanyId: e.target.value })}>
+                {sourcePartnerOptions(partners, ownCompany?.id ?? null).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </Select>
             </Field>
           </div>
 
