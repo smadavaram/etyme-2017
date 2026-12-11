@@ -14,3 +14,9 @@ Sharath, ~19:04 MT: "This is very important for demo — please fix this tonight
 
 ## Correction (Sharath via Pax, 2026-12-10): "2017 code is inspiration — make sure it fits in our work and preview it."
 The 2017 profile is inspiration for completeness (what a full profile carries), not a literal port. The page is built on the current record model, the brand kit and the UI rules: one-line headings, status as badges, no internal-state copy. The desktop and phone preview pair is how the owner judges the fit, and it is part of the report before the deploy counts as done.
+
+## Addition 2 (Sharath via Pax, 2026-12-10): the profile is the hub of the supply side
+1. A supplier firm can request a candidate's onboarding; the request starts her onboarding flow.
+2. AI reads her résumé into the profile and keeps it current as documents, education and reviews arrive. Standing rules hold: the model reads her own paper only on her yes, the company's model switch is on, Lane C reaches no model, and what the model read is confirmed on a card before it is written.
+3. Every submission links to the one candidate profile; the business opens it from the submission.
+The deploy report says which of the three are live and which follow.
