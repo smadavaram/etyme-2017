@@ -50,7 +50,7 @@
 ## For Pax
 
 - **Test browser.** This machine cannot download Playwright's browser (the download is switched off here, and overriding it was refused). Screen walks and screenshots cannot run on this machine; the lead session's machine would have to run them. Package 3 is all walks.
-- **The NAICS list.** census.gov cannot be reached from this machine, so Etyme's list is 26 hand-picked codes for staffing and services work, and any other code is refused. Should someone with access load the full official 2022 list later, or is a short list the intent?
+- **The NAICS list (answered 2026-12-12).** Pax: the 26 codes cover the lanes Etyme works and are enough; loading the full official list is a later data job, noted in STATE.md under Backlog.
 - **The model-scored match.** Only the rules score reads a job's codes so far. Should the model's score read them too?
 - **Buttons.** Packages 1 and 2 built the routes but no buttons: "Download PDF" on the bill screens, and "Email to client" on a submission to a client off Etyme. Should they be built now or later?
 - **The client link's length.** It runs 14 days. Is that right?
