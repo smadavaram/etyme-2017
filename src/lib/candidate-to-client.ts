@@ -31,8 +31,8 @@ export const CLIENT_FIELDS = ['name', 'title', 'skills', 'experience', 'educatio
 /** Never shown to a client, whatever is on her record. Named so a test can hold the line. */
 export const NEVER_TO_CLIENT = ['rate', 'phone', 'email', 'workAuthorization', 'notes'] as const
 
-/** How long the link stays open. Long enough for a hiring round, short enough to end. */
-export const CLIENT_LINK_DAYS = 14
+/** How long the link stays open (Pax, 2026-12-12). */
+export const CLIENT_LINK_DAYS = 7
 
 /** The item kind on a share that stands for her profile, not a file. */
 export const CANDIDATE_PROFILE = 'CANDIDATE_PROFILE'
@@ -129,28 +129,41 @@ export function clientAddress(raw: unknown): string | null {
 /**
  * The email, as the person sending it reads it before pressing Send.
  * Where the link is not made yet, the draft says where it will go.
+ *
+ * Plain and short (Pax, 2026-12-12): it introduces her by name and title,
+ * carries the private link to the rest of the six safe fields, and says
+ * three things: the link is private to that client, it expires in
+ * CLIENT_LINK_DAYS days, and it closes if she withdraws consent; every
+ * open is recorded. Nothing else of hers is in the email itself, so her
+ * withdrawal really takes her profile away.
  */
 export function clientEmail(i: {
   candidateName: string
+  title: string | null
   jobTitle: string
+  clientName: string
   firmName: string
   senderName: string
   link: string | null
   expiresAt: Date
 }): { subject: string; text: string } {
   const where = i.link ?? '[a private link, made when you press Send]'
+  const who = i.title ? `${i.candidateName}, ${i.title},` : i.candidateName
   const subject = `${i.candidateName} for ${i.jobTitle}, from ${i.firmName}`
   const text = [
     'Hello,',
     '',
-    `${i.firmName} is putting ${i.candidateName} forward for ${i.jobTitle}, with ${i.candidateName}'s agreement.`,
+    `${i.firmName} is putting ${who} forward for ${i.jobTitle}, with ${i.candidateName}'s consent.`,
     '',
     `Their profile (title, skills, experience, education and certifications) is at this private link:`,
     where,
     '',
-    `The link works until ${formatDayLong(i.expiresAt)}. ${i.firmName} can see when it is opened and can withdraw it at any time. Please do not forward it.`,
+    `The link is private to ${i.clientName}. Please do not forward it.`,
+    `It expires in ${CLIENT_LINK_DAYS} days, on ${formatDayLong(i.expiresAt)}.`,
+    `It closes at once if ${i.candidateName} withdraws consent.`,
+    'Every open is recorded.',
     '',
-    `${i.candidateName} is represented to you by ${i.firmName} for this role. To talk about rate, availability or an interview, reply to this email.`,
+    'To talk about rate, availability or an interview, reply to this email.',
     '',
     i.senderName,
     i.firmName,

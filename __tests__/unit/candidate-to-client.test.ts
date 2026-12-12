@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   CLIENT_FIELDS, NEVER_TO_CLIENT, profileForClient, consentStands, clientAddress, clientEmail,
-  experienceSays, certificationSays, NO_CONSENT_SAYS,
+  experienceSays, certificationSays, NO_CONSENT_SAYS, CLIENT_LINK_DAYS,
 } from '@/lib/candidate-to-client'
 
 /**
@@ -61,16 +61,31 @@ describe('her yes comes first', () => {
 })
 
 describe('the email', () => {
-  const words = { candidateName: 'Avery Lindqvist', jobTitle: 'Data engineer', firmName: 'Tellisford Solutions', senderName: 'Morgan Pell', expiresAt: new Date('2026-12-26T12:00:00Z') }
+  const words = { candidateName: 'Avery Lindqvist', title: 'Senior data engineer', jobTitle: 'Data engineer', clientName: 'Harbor Clinic', firmName: 'Tellisford Solutions', senderName: 'Morgan Pell', expiresAt: new Date('2026-12-19T12:00:00Z') }
 
-  it('carries the private link, its end date and who represents her, and no rate', () => {
+  it('runs the link for 7 days (Pax, 2026-12-12)', () => {
+    expect(CLIENT_LINK_DAYS).toBe(7)
+  })
+
+  it('introduces her by name and title and carries the private link, and no rate', () => {
     const m = clientEmail({ ...words, link: 'https://app.etyme.test/shared/abc' })
     expect(m.subject).toBe('Avery Lindqvist for Data engineer, from Tellisford Solutions')
+    expect(m.text).toContain('Tellisford Solutions is putting Avery Lindqvist, Senior data engineer, forward for Data engineer')
     expect(m.text).toContain('https://app.etyme.test/shared/abc')
-    expect(m.text).toContain('The link works until December 26, 2026.')
-    expect(m.text).toContain('Please do not forward it.')
-    expect(m.text).toContain('is represented to you by Tellisford Solutions for this role')
     expect(m.text).not.toMatch(/\$|per hour|\/hr/)
+  })
+
+  it('says the three things in plain words: private to that client, 7 days, closes if she withdraws; and every open is recorded', () => {
+    const m = clientEmail({ ...words, link: 'https://app.etyme.test/shared/abc' })
+    expect(m.text).toContain('The link is private to Harbor Clinic. Please do not forward it.')
+    expect(m.text).toContain('It expires in 7 days, on December 19, 2026.')
+    expect(m.text).toContain('It closes at once if Avery Lindqvist withdraws consent.')
+    expect(m.text).toContain('Every open is recorded.')
+  })
+
+  it('leaves the title out cleanly when her record has none', () => {
+    const m = clientEmail({ ...words, title: null, link: null })
+    expect(m.text).toContain('Tellisford Solutions is putting Avery Lindqvist forward for Data engineer')
   })
 
   it('says in the draft where the link will go before it is made', () => {

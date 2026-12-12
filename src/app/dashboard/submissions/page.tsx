@@ -5,6 +5,8 @@ import { AwardDialog } from './award-dialog'
 import { OfferDialog } from './offer-dialog'
 import { offerLine, mayRecordHerAnswer, rowStatusWord, type RowOffer } from './offer-words'
 import { ConfirmationDialog } from './confirmation-dialog'
+import { ClientEmailDialog } from './client-email-dialog'
+import { EMAIL_TO_CLIENT } from './client-email-words'
 import { sendOnRefusalSays } from './send-on-words'
 import { centsTyped, typedFromCents } from '@/app/dashboard/requisitions/facts'
 import { bandHint, rateHelp, CURRENCY_SAYS } from './rate-words'
@@ -95,6 +97,8 @@ interface Submission {
    */
   sendOn?: { open: boolean; says: string | null }
   message?: { open: boolean; says: string | null }
+  /** Whether "Email to client" is drawn: a client not on Etyme, by the firm that put her forward. */
+  clientEmail?: { open: boolean; says: string | null }
 }
 
 type StatusFilter = 'ALL' | 'SUBMITTED' | 'SHORTLISTED' | 'INTERVIEW' | 'OFFERED' | 'PLACED' | 'REJECTED' | 'WITHDRAWN'
@@ -1007,6 +1011,7 @@ export default function SubmissionsPage() {
   const [offerSubmission, setOfferSubmission] = useState<Submission | null>(null)
   const [confirmSubmission, setConfirmSubmission] = useState<Submission | null>(null)
   const [sendOn, setSendOn] = useState<Submission | null>(null)
+  const [clientEmail, setClientEmail] = useState<Submission | null>(null)
   // Who the client is asking to meet, and which round it will be.
   const [propose, setPropose] = useState<{ row: Submission; round: number } | null>(null)
   // A question for the firm that sent this candidate — or, from their
@@ -1368,6 +1373,22 @@ export default function SubmissionsPage() {
               </button>
             )}
 
+          {/* The firm that put her forward emails a client that is not on
+              Etyme (duet package 2): a private link, never a file. */}
+          {direction === 'sent' && row.clientEmail?.open === true && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                setClientEmail(row)
+              }}
+              className="text-[10px] font-medium text-etyme-action hover:text-etyme-action/80
+                         border border-etyme-action/30 rounded px-2 py-0.5 hover:bg-etyme-action/5
+                         transition-colors whitespace-nowrap"
+            >
+              {EMAIL_TO_CLIENT}
+            </button>
+          )}
+
           {/* A word with the other firm about this candidate. The desk
               that received them opens it, where the threads rule lets it
               (`row.message`, from the route); the firm that sent them
@@ -1673,6 +1694,19 @@ export default function SubmissionsPage() {
           onCreated={() => {
             setToast({ message: 'Consultant submitted successfully', type: 'success' })
             setTimeout(() => setToast(null), 3500)
+            fetchSubmissions()
+          }}
+        />
+      )}
+
+      {clientEmail && (
+        <ClientEmailDialog
+          submissionId={clientEmail.id}
+          candidate={clientEmail.person.name}
+          onCancel={() => setClientEmail(null)}
+          onDone={(says) => {
+            setSaid(says)
+            setClientEmail(null)
             fetchSubmissions()
           }}
         />
