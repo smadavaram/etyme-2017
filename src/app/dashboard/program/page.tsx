@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import { readJson } from '@/lib/read-response'
 import { hasPermission } from '@/lib/permissions'
 import { reasonAsked, answersFor, unanswered, type ReasonAsked } from '@/lib/award/reason-asked'
@@ -553,14 +554,16 @@ function ProgramToday() {
           <h1 className="mt-1 font-serif text-3xl md:text-4xl leading-tight tracking-[-0.02em]" style={{ textWrap: 'balance' }}>
             {decisions === null ? 'Reading what needs you…' : queueSays ? 'Your queue could not be read.' : said.says}
           </h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-etyme-muted">
-            {plural(s.activeContractors, 'contractor')} on site through {plural(s.vendors, 'supplier')}
-            {(s.notStarted ?? 0) > 0 ? `, and ${s.notStarted} more signed who ${s.notStarted === 1 ? 'has' : 'have'} not started yet` : ''}.
-            {' '}{spendThisMonth(s)}.
-            {s.endingSoon > 0 && ` ${plural(s.endingSoon, 'contract')} ending within 60 days.`}
-            {watch != null && watch > 0 && ` ${plural(watch, 'person', 'people')} at or near the time limit.`}
-            {urgent > 0 && ` ${urgent} of yours ${urgent === 1 ? 'has' : 'have'} waited more than five days.`}
-          </p>
+          {/* Four stat chips, not a paragraph (decision 213). */}
+          <div className="mt-3 flex flex-wrap gap-2" data-testid="today-chips">
+            <span className="chip chip--passive">{plural(s.activeContractors, 'contractor')} on site</span>
+            <span className="chip chip--passive">{plural(s.vendors, 'supplier')}</span>
+            {(s.notStarted ?? 0) > 0 && <span className="chip chip--passive">{s.notStarted} not started</span>}
+            <span className="chip chip--passive">{spendThisMonth(s)}</span>
+            {s.endingSoon > 0 && <span className="chip chip--attention">{plural(s.endingSoon, 'contract')} ending in 60 days</span>}
+            {watch != null && watch > 0 && <span className="chip chip--attention">{plural(watch, 'person', 'people')} near the time limit</span>}
+            {urgent > 0 && <span className="chip chip--attention">{urgent} waiting over 5 days</span>}
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {/* The paper behind the program. An order carries a ceiling, a
@@ -718,12 +721,12 @@ function Today({ data, queue, queueLoaded, queueSays, tenure, tenureSays, busy, 
     return (
       <section className="bg-etyme-surface border border-etyme-rule rounded-lg p-6 max-w-2xl">
         <h2 className="font-serif text-xl text-etyme-ink">Nothing here yet.</h2>
-        <p className="mt-2 text-sm text-etyme-muted leading-relaxed">
+        <HelpTip label="What comes here">
           {data.mayRaise
             ? 'Raise a job request and, within plan, it publishes itself to the suppliers Procurement cleared.'
             : 'When somebody here raises a job request, within plan it publishes itself to the suppliers Procurement cleared.'}
           {' '}Their submissions, interviews, awards, papers, hours and invoices come back here, for every contractor on site.
-        </p>
+        </HelpTip>
         <div className="mt-4 flex flex-wrap gap-2">
           {data.mayRaise && (
             <Link href={{ pathname: '/dashboard/requisitions' }} className="px-3 py-1.5 bg-etyme-action text-white rounded text-xs font-medium hover:opacity-90">Raise a job request</Link>

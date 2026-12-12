@@ -912,8 +912,8 @@ export default function PayrollPage() {
         </div>
       )}
       {periodSays && (
-        <p className="mb-2 text-[12.5px] text-etyme-muted">
-          {periodSays}
+        <p className="mb-2 flex flex-wrap items-center gap-2 text-[12.5px] text-etyme-muted">
+          Pay periods <HelpTip label="About pay periods">{periodSays}</HelpTip>
           {/* The act that ends the calendar month, for a seat that may do it
               (Area E, 2026-11-14); any other seat's sentence names who to ask. */}
           {firstDayLink && (
@@ -928,8 +928,8 @@ export default function PayrollPage() {
           holiday calendar moves no pay day off a public holiday. */}
       {payPeriods && noHolidays && <p className="mb-2 text-[12.5px] text-etyme-attention">{noHolidays}</p>}
       {payPeriods && firstPeriodSays && (
-        <p className="mb-2 text-[12.5px] text-etyme-muted">
-          {firstPeriodSays}
+        <p className="mb-2 flex flex-wrap items-center gap-2 text-[12.5px] text-etyme-muted">
+          First period <HelpTip label="About the first period">{firstPeriodSays}</HelpTip>
           {firstPeriodStart && selectedPeriod !== firstPeriodStart && (
             <> <button type="button" onClick={() => setSelectedPeriod(firstPeriodStart)} className="text-etyme-action hover:underline">Open the first period</button></>
           )}

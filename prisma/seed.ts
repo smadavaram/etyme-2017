@@ -2780,7 +2780,7 @@ async function main() {
     },
     {
       action: 'BLACKLIST_ADD',
-      summary: `Unreliable Staffing LLC added to blacklist — permanent`,
+      summary: `Unreliable Staffing LLC added to the do-not-use list — permanent`,
       reason: 'Failed background verification audit — falsified candidate credentials',
       payload: { targetType: 'COMPANY', targetName: 'Unreliable Staffing LLC', permanent: true },
       reversible: true,
@@ -2797,7 +2797,7 @@ async function main() {
     {
       action: 'BENCH_LISTING_REVOKED',
       summary: `${consultantData[6].name} revoked bench listing — no longer available`,
-      reason: 'Consultant requested removal from vendor bench',
+      reason: 'She asked to come off the bench',
       payload: { personId: people[6].id },
       reversible: false,
       daysAgo: 1,

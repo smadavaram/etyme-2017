@@ -1333,7 +1333,7 @@ export default function SubmissionsPage() {
                 setPlaceSubmission(row)
               }}
               title={row.award.says}
-              className="text-[10px] font-medium text-white bg-etyme-action hover:bg-etyme-action/90
+              className="text-[10px] font-medium text-etyme-action-press border border-etyme-action bg-etyme-raised hover:bg-etyme-canvas
                          rounded px-2 py-0.5 transition-colors whitespace-nowrap"
             >
               Place

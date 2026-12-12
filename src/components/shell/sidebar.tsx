@@ -10,6 +10,8 @@ import { getNavForKind, activeHref, menuFor, menuLinks, viewOf, ASK_ETYME_HREF, 
 import { ViewSwitch } from '@/components/shell/view-switch'
 import { RailSlotOutlet } from '@/components/shell/rail-slots'
 import { WorkspaceSwitcher } from '@/components/shell/workspace-switcher'
+import { kitIconFor } from '@/components/shell/nav-icon-kit'
+import { KIT_ICONS } from '@/components/ui/kit-icons'
 
 /**
  * Sidebar navigation — from CLAUDE.md design system.
@@ -238,7 +240,15 @@ export function Sidebar({
 
 
 /** A menu icon: the Etyme mark where the table names it, else the glyph. */
-function NavIcon({ icon, active }: { icon: string; active: boolean }) {
+function NavIcon({ icon, active, href }: { icon: string; active: boolean; href?: string }) {
+  const kit = href && icon !== ETYME_MARK_ICON ? kitIconFor(href) : null
+  if (kit) {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 24" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={1.6}
+        strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${active ? 'opacity-90' : 'opacity-75'}`}
+        dangerouslySetInnerHTML={{ __html: KIT_ICONS[kit] }} />
+    )
+  }
   if (icon === ETYME_MARK_ICON) {
     return (
       <span aria-hidden="true" className="w-4 flex items-center justify-center">
@@ -300,7 +310,7 @@ function NavLink({ item, active, sheet, onDismiss }: { item: Pick<MenuLink, 'lab
       {active && (
         <span aria-hidden="true" className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-pill bg-etyme-action" />
       )}
-      <NavIcon icon={item.icon} active={active} />
+      <NavIcon icon={item.icon} active={active} href={item.href} />
       <span className="truncate">{item.label}</span>
       {item.badge !== undefined && (
         <span className="ml-auto text-[10px] font-semibold text-etyme-attention

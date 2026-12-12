@@ -461,6 +461,8 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
 
   return (
     <section aria-label="Ask Etyme" className="flex h-full min-h-0 flex-1 flex-col bg-etyme-canvas">
+      {/* Decision 213: the page keeps an h1 at phone width, read by a screen reader only. */}
+      <h1 className="sr-only md:hidden">Ask Etyme</h1>
       {/* On a phone there is no heading: the header says where you are and
           the flip is the way back (founder, 2026-10-13, "no words in the
           header"). From md up the chat sits beside the list and keeps its
@@ -507,7 +509,8 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
       ) : (
         <>
           {/* The one-card block sits directly under the header, outside the scrolling transcript: score bar, card and the Queue row are the first screen (record 130). */}
-          <div className="max-h-[calc(100%-9rem)] shrink-0 overflow-y-auto px-3 pt-3 empty:hidden sm:px-6 sm:pt-6"><OneCard onShown={setOneCard} /></div>
+          {/* Once the person has asked, the card yields: at most 40% of the height, so the thread keeps the rest (decision 213). */}
+          <div className={`${cardBlockHeight(turns.some((t) => t.from === 'you'))} shrink-0 overflow-y-auto px-3 pt-3 empty:hidden sm:px-6 sm:pt-6`}><OneCard onShown={setOneCard} /></div>
           <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-3 sm:px-6 sm:pt-6">
             {notKept && (
               <p role="note" className="mx-auto mb-5 max-w-[760px] text-center text-[12.5px] leading-snug text-etyme-muted">{notKept}</p>
@@ -587,7 +590,7 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
                   type="submit"
                   aria-label="Send"
                   disabled={pending || !text.trim()}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-etyme-action text-white hover:bg-etyme-action-hover disabled:opacity-40"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-etyme-action bg-etyme-raised text-etyme-action-press hover:bg-etyme-canvas disabled:opacity-40"
                 >
                   <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                     <path d="M10 16V4M5 9l5-5 5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -1484,4 +1487,9 @@ function WorkerCardView({ card, busy, done, onRenew, later, onLater }: {
       {done && !done.ok && <div className="mt-2"><FormMessage tone="error">{done.says}</FormMessage></div>}
     </li>
   )
+}
+
+/** The one-card block's height cap: the first screen before a question, 40% once the person has asked (decision 213). */
+export function cardBlockHeight(asked: boolean): string {
+  return asked ? 'max-h-[40%]' : 'max-h-[calc(100%-9rem)]'
 }

@@ -1,3 +1,4 @@
+import { publicLinkPath } from '@/lib/public-profile-link'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { readiness, saysToVendor } from '@/lib/profile-readiness'
@@ -373,6 +374,11 @@ export async function GET(request: NextRequest) {
         ? whenFree({ lines: [], lastEnded: null, availableFrom: null, onBenchSince: null, now })
         : freeOf(l.consultant.personId, l.consultant.availableFrom, l.state === 'GRANTED' ? l.grantedAt : null),
       stay: stayRow({ state: l.state, stayDays: l.stayDays, staysUntil: l.staysUntil }, now),
+      // Her public page, only where she switched it on and said yes to this
+      // listing (decision 213 item 5); never read from a typed record.
+      publicPage: !typed && l.state === 'GRANTED'
+        ? publicLinkPath({ slug: l.consultant.slug, pageLiveAt: l.consultant.pageLiveAt, publicAskedAt: null })
+        : null,
       oursSays: oursOf.get(l.consultant.personId) ?? null,
       proof: proofs.get(l.id) ?? null,
       // Whether `benchAt` names them today; null where this scope does not read it.

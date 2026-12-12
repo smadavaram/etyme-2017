@@ -265,7 +265,7 @@ function LineCard({ row, viewerId }: { row: Contract; viewerId: string | null })
           )}
         </span>
       </div>
-      <p className="text-[12px] text-etyme-muted mt-1">{line.does}</p>
+      <span className="chip chip--passive mt-1 inline-block" title={line.does}>{line.does.startsWith('You pay') ? 'You pay' : line.does.startsWith('You bill') ? 'You bill' : 'Supplier bills'}</span>
       <p className="text-[12px] text-etyme-muted">
         {row.pairedWith ? pair : row.pairedWithHidden ? '' : 'No line on the other side of this one yet.'}
       </p>
@@ -385,7 +385,7 @@ function ContractDetailDrawer({
   const canComplete = isActive && extend?.mayEnd === true
   const isRolloff = contract.daysUntilEnd != null && contract.daysUntilEnd >= 0 && contract.daysUntilEnd <= 28
   const drawerRateLabel = tab === 'sell' ? 'Bill rate' : 'Pay rate'
-  const drawerCounterpartyLabel = tab === 'sell' ? 'Client' : 'Vendor'
+  const drawerCounterpartyLabel = tab === 'sell' ? 'Client' : 'Supplier'
 
   // Three-party: the line names an end client other than the company
   // billed. `viaName` is that billed company, set only where they differ.
@@ -1129,7 +1129,10 @@ export default function ContractsPage() {
   )
 
   const rateLabel = tab === 'sell' ? 'Bill rate' : 'Pay rate'
-  const counterpartyLabel = tab === 'sell' ? 'Client' : 'Vendor'
+  const counterpartyLabel = tab === 'sell' ? 'Client' : 'Supplier'
+
+  // Decision 213: a column that reads "Not tagged" on every row is noise.
+  const anyMasterTagged = contracts.some((c) => c.masterContract)
 
   // ── Column definitions ──
   const columns: Column<Contract>[] = [
@@ -1389,18 +1392,18 @@ export default function ContractsPage() {
         />
         {tab === 'sell' && (
           activeTotals.refusedBecause ? (
-            <Stat label="Active bill rates" value={null} sub={activeTotals.refusedBecause} />
+            <Stat label="Average bill rate" value={null} sub={activeTotals.refusedBecause} />
           ) : activeTotals.byCurrency.length === 0 ? (
-            <Stat label="Active bill rates" value={null} sub="Nothing is running" />
+            <Stat label="Average bill rate" value={null} sub="Nothing is running" />
           ) : (
             /* One line per currency: two currencies are never added. */
             <Stat
-              label="Active bill rates"
+              label="Average bill rate"
               tone="verified"
-              value={activeTotals.byCurrency.map((t) => (
+              value={activeTotals.averageByCurrency.map((t) => (
                 <span key={t.currency} className="block">{rateText(t.cents, t.currency)}</span>
               ))}
-              sub={`added per hour${activeTotals.byCurrency.length > 1 ? ', one total per currency' : ''}`}
+              sub={`across ${activeTotals.lines} running line${activeTotals.lines === 1 ? '' : 's'}${activeTotals.averageByCurrency.length > 1 ? ', per currency' : ''}`}
             />
           )
         )}
@@ -1436,12 +1439,12 @@ export default function ContractsPage() {
 
       {/* DataTable with state filter tabs */}
       <ListSurface
-        columns={columns}
+        columns={anyMasterTagged ? columns : columns.filter((c) => c.key !== 'masterContract')}
         data={filtered}
         rowKey={(row) => row.id}
         loading={loading}
         error={error}
-        searchPlaceholder={`Search by consultant, order number${tab === 'sell' ? ', client' : ', vendor'}…`}
+        searchPlaceholder={`Search by consultant, order number${tab === 'sell' ? ', client' : ', supplier'}…`}
         searchFilter={(row, q) =>
           row.personName.toLowerCase().includes(q) ||
           (row.counterpartyName?.toLowerCase().includes(q) ?? false) ||

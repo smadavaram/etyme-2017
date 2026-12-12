@@ -428,6 +428,8 @@ export interface BenchRow {
   sample: boolean
   /** Where she was trained at this firm, read by the route only while the plugin is on. Null otherwise. */
   proof: Proof | null
+  /** Her public page, where she switched it on and said yes to this listing (decision 213). */
+  publicPage?: string | null
 }
 
 export type BenchReading =
@@ -689,6 +691,7 @@ function benchRowOf(l: any, tier: 'RETAINED' | 'MARKETING'): BenchRow | null {
     onBenchToday: typeof l.onBenchToday === 'boolean' ? l.onBenchToday : null,
     sample: l.sample === true,
     proof: l.proof && typeof l.proof === 'object' && Array.isArray(l.proof.scores) ? (l.proof as Proof) : null,
+    publicPage: typeof l.publicPage === 'string' && l.publicPage.startsWith('/c/') ? l.publicPage : null,
   }
 }
 

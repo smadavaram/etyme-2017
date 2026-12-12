@@ -7,6 +7,8 @@ import { WeekPanel } from '@/components/settings/week-panel'
 import { PayrollPanel } from '@/components/settings/payroll-panel'
 import { InviteTeammate } from '@/components/invite-teammate'
 import { Lbl } from '@/components/ui/surface'
+import Link from 'next/link'
+import { EtymeLogo } from '@/components/logo'
 import { deskHome } from '@/components/desk-home'
 import { railFor, stepLabel, packSentence, currencyFor, asksPayroll, noPayrollLine, type SetupStep } from '@/lib/setup-steps'
 import { packFor, MEMBER_ROLE, type CompanyKind } from '@/lib/company-defaults'
@@ -45,7 +47,7 @@ function Rail({ at, done, kind }: { at: 'SIGN_IN' | SetupStep; done: (k: 'SIGN_I
             aria-current={on ? 'step' : undefined}
             className={`flex items-center gap-2 px-3 py-1 rounded-full text-[12.5px] ${on ? 'bg-etyme-ink text-etyme-canvas font-semibold' : isDone ? 'text-etyme-muted' : 'text-etyme-faint'}`}>
             <span className={`w-[17px] h-[17px] rounded-full grid place-items-center text-[10px] font-bold ${
-              isDone ? 'bg-etyme-verified/15 text-etyme-verified' : on ? 'bg-etyme-canvas text-etyme-ink' : 'border border-etyme-rule'}`}>
+              isDone ? 'bg-etyme-verified text-white' : on ? 'bg-etyme-canvas text-etyme-ink' : 'border border-etyme-rule'}`}>
               {isDone ? '✓' : i + 1}
             </span>
             <span className="hidden sm:inline">{s.label}</span>
@@ -243,17 +245,15 @@ export default function StartPage() {
 
   return (
     <div className="min-h-screen bg-etyme-canvas">
-      {step && (
-        <div className="border-b border-etyme-rule">
-          <div className="max-w-3xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
-            <Lbl>Etyme setup</Lbl>
-            <Rail at={step} done={answered} kind={kind} />
-          </div>
+      {/* Decision 213: a header with the way back to the site, and a main landmark. */}
+      <header className="border-b border-etyme-rule">
+        <div className="max-w-3xl mx-auto px-6 min-h-16 py-3 flex flex-wrap items-center justify-between gap-4">
+          <Link href="/" aria-label="Etyme home"><EtymeLogo size="md" /></Link>
+          {step && <Rail at={step} done={answered} kind={kind} />}
         </div>
-      )}
+      </header>
 
-      <div className="max-w-3xl mx-auto px-6 py-12">
-        {!step && <Lbl>Etyme</Lbl>}
+      <main className="max-w-3xl mx-auto px-6 py-12">
 
         {state?.action === 'JOIN' && (
           <>
@@ -515,7 +515,7 @@ export default function StartPage() {
 
         {/* Who this is, and the way out, on the first screen after sign-in (founder, 2026-10-20). */}
         <AnotherAccount className="mt-10" />
-      </div>
+      </main>
     </div>
   )
 }

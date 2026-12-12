@@ -1,6 +1,6 @@
 'use client'
 
-import { HelpTip } from '@/components/help-tip'
+import { HelpTip, gapBadge } from '@/components/help-tip'
 import { readJson } from '@/lib/read-response'
 import { AGE_BANDS, segmentStyle } from '@/lib/chart-colors'
 
@@ -183,17 +183,13 @@ export default function ArPage() {
         </div>
       )}
 
-      {/* ── Partial — what could not be counted ────────────────────── */}
+      {/* ── Partial — what could not be counted: one badge, the list behind the "?" (213) ── */}
       {!loading && data?.gaps?.length > 0 && data.source !== 'NONE' && (
-        <div className="panel" style={{ borderColor: 'var(--color-attention)' }}>
-          <Lbl>What this screen cannot yet see</Lbl>
-          <ul className="mt-2 space-y-1">
-            {data.gaps.map((g: string, i: number) => (
-              <li key={i} className="text-[13px] text-etyme-muted">
-                — {g}
-              </li>
-            ))}
-          </ul>
+        <div className="flex items-center gap-2">
+          <span className="chip chip--attention">{gapBadge(data.gaps.length)}</span>
+          <HelpTip label="What this screen cannot yet see">
+            {data.gaps.map((g: string, i: number) => <span key={i} className="block">— {g}</span>)}
+          </HelpTip>
         </div>
       )}
 
@@ -273,7 +269,7 @@ function StatRow({ book }: { book: any }) {
         tone={ninety > 0 ? 'attention' : 'default'}
         sub={`${book.buckets.D90_PLUS.count} bill${book.buckets.D90_PLUS.count === 1 ? '' : 's'}`}
       />
-      <Stat label="Days to get paid" value={book.dso.days == null ? null : book.dso.days} sub={book.dso.says} />
+      <Stat label="Days to get paid" value={book.dso.days == null ? null : book.dso.days} sub={book.dso.days == null ? book.dso.says : <HelpTip label="How days to get paid is counted">{book.dso.says}</HelpTip>} />
       {book.unappliedMinor > 0 && (
         <Stat label="Cash we cannot place" value={compact(book.unappliedMinor, ccy)} tone="attention" />
       )}
@@ -1267,3 +1263,4 @@ function Collections() {
     </div>
   )
 }
+

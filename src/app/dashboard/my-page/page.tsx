@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import { readJson } from '@/lib/read-response'
 import { Lbl, Panel, LoadingState, ErrorState } from '@/components/ui'
 
@@ -224,9 +225,7 @@ export default function MyPagePage() {
       <p className="text-[15px] text-etyme-muted mt-2 max-w-prose leading-relaxed">
         {data.standing}
       </p>
-      <p className="text-[14px] text-etyme-faint mt-2 max-w-prose leading-relaxed">
-        It shows what you did without naming who for.
-      </p>
+      <div className="mt-2"><HelpTip label="About your page">It shows what you did without naming who for.</HelpTip></div>
 
       {flash && <p className="text-[13px] text-etyme-verified mt-4">{flash}</p>}
       {error && <p className="text-[13px] text-etyme-attention mt-4">{error}</p>}

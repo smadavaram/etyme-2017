@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import { readJson } from '@/lib/read-response'
 import { Lbl, Chip, LoadingState, ErrorState, FormMessage } from '@/components/ui'
 
@@ -510,7 +511,7 @@ function YourCV() {
   return (
     <section className="mt-10 pt-8 border-t border-etyme-rule">
       <h2 className="font-serif text-xl text-etyme-ink tracking-[-0.02em]">Your CV</h2>
-      <p className="text-[13px] text-etyme-muted mt-1 max-w-prose">{data.note}</p>
+      <div className="mt-1"><HelpTip label="About your CV">{data.note}</HelpTip></div>
 
       <label className="inline-block mt-4">
         <span
@@ -654,7 +655,6 @@ function NothingYet({ says, listedBy = null, ownFirm = null }: {
             <li>What is approved</li>
             <li>What you are owed</li>
           </ul>
-          <p className="text-[13px] text-etyme-muted mt-3">Until then, this page stays empty.</p>
         </section>
 
         <section className="bg-etyme-surface border border-etyme-rule rounded-lg p-5">
@@ -683,9 +683,7 @@ function NothingYet({ says, listedBy = null, ownFirm = null }: {
           depends on their standing, and the page says that part
           (OWN_MAKING: through their page; a bench: the firm that lists
           them, in the line above). */}
-      <p className="text-[13px] text-etyme-muted mt-4">
-        Only a firm you have said yes to can put you forward.
-      </p>
+      <div className="mt-4"><HelpTip label="Who puts you forward">Only a firm you have said yes to can put you forward. Until then, this page stays empty.</HelpTip></div>
 
       {/* The one-person firm is a sign-up type, and the line is its door:
           the sign-up form opens on that type (`/signup?type=solo`). Not

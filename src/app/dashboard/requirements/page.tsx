@@ -12,6 +12,7 @@ import { statusWord, statusWordLower, stageWordFor, stageReason, ARCHIVED_WORD, 
 import { stageOf } from '@/lib/requisition-stage'
 import { centsTyped, typedFromCents } from '../requisitions/facts'
 import { jobRequestBody, sourcePartnerOptions, JOB_WORK_AUTH_OPTIONS } from '@/lib/job-request-body'
+import { formatDay } from '@/lib/format-date'
 
 /**
  * Requirements working surface — open demand.
@@ -592,7 +593,7 @@ export default function RequirementsPage() {
       label: 'Created',
       render: (row) => (
         <span className="text-etyme-muted text-[12px] tabular-nums">
-          {new Date(row.createdAt).toLocaleDateString()}
+          {formatDay(row.createdAt)}
         </span>
       ),
       sortValue: (row) => new Date(row.createdAt).getTime(),

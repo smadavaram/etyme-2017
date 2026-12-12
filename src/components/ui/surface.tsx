@@ -38,7 +38,9 @@ export function Panel({ title, subtitle, action, children, className = '', as: T
         <div className="mb-4 flex items-start justify-between gap-4">
           <div className="min-w-0">
             {title && <h2 className="font-serif text-h3 text-etyme-ink">{title}</h2>}
-            {subtitle && <p className="mt-1 max-w-prose text-[13px] leading-relaxed text-etyme-muted">{subtitle}</p>}
+            {/* A long panel subtitle is an explainer: behind the "?" (decision 213). */}
+            {subtitle && subtitleStaysALine(subtitle) && <p className="mt-1 max-w-prose text-[13px] leading-relaxed text-etyme-muted">{subtitle}</p>}
+            {subtitle && !subtitleStaysALine(subtitle) && <div className="mt-1"><HelpTip label={`About ${typeof title === 'string' ? title : 'this section'}`}>{subtitle}</HelpTip></div>}
           </div>
           {action && <div className="shrink-0">{action}</div>}
         </div>
@@ -79,7 +81,8 @@ export function Stat({ label, value, sub, tone = 'default', href }: {
       {sub && <div className="mt-1.5 text-[12px] leading-snug text-etyme-muted">{sub}</div>}
     </>
   )
-  const box = 'block rounded-panel border border-etyme-rule bg-etyme-surface px-4 py-4 sm:px-5'
+  // h-full: every tile in a grid row is the same height (decision 213).
+  const box = 'block h-full rounded-panel border border-etyme-rule bg-etyme-surface px-4 py-4 sm:px-5'
   return href
     ? <a href={href} className={`${box} transition-shadow hover:shadow-lift`}>{body}</a>
     : <div className={box}>{body}</div>

@@ -39,3 +39,8 @@ export function HelpTip({ label, children }: { label: string; children: React.Re
     </span>
   )
 }
+
+/** Gaps a page could not count, as one badge; the list sits behind the "?" (decision 213). */
+export function gapBadge(n: number): string {
+  return `${n} gap${n === 1 ? '' : 's'} not counted`
+}

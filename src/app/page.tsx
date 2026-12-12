@@ -203,7 +203,6 @@ export default function LandingPage() {
               ))}
             </ul>
           </div>
-          <p className="mt-8 max-w-[720px] text-[17px] text-etyme-canvas/85">{GUARANTEE.sub}</p>
           {/* Decision 213 (item 1): each guarantee under its status badge */}
           <ol className="mt-8 grid gap-[18px] min-[860px]:grid-cols-3">
             {GUARANTEE.items.map((t, i) => {
@@ -219,6 +218,8 @@ export default function LandingPage() {
               )
             })}
           </ol>
+          {/* Decision 213 (item 1): the badges lead; the sentence follows them. */}
+          <p className="mt-8 max-w-[720px] text-[17px] text-etyme-canvas/85">{GUARANTEE.sub}</p>
         </PublicSection>
 
         {/* ⑤ Honesty (decision 210): what Etyme does not do yet, its own block */}

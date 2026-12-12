@@ -22,7 +22,7 @@ import { useHolidaySwitches, HolidaySwitchCell } from './holiday-switch'
 import { BENCH_POLICY_HREF, BENCH_POLICY_LABEL } from './bench-policy-link'
 import { usePageSection } from '@/components/page-section'
 import { HelpTip } from '@/components/help-tip'
-import { invitedTabLabel } from './invited-tab'
+import { invitedTabLabel, benchHeadCount, availableShort } from './invited-tab'
 import { hasPermission } from '@/lib/permissions'
 import { READS_PAY } from '@/lib/money/pay-visibility'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -77,6 +77,8 @@ interface BenchEntry {
   stay: string | null
   /** Where she was trained at this firm; null where the plugin is off or she came another way. */
   proof?: Proof | null
+  /** Her public page, where she switched it on (decision 213 item 5). */
+  publicPage?: string | null
   /** NOBODY · FIRM_ONLY · NETWORK — from the consent and the tier. */
   reach: string | null
   reachSays: string | null
@@ -740,6 +742,7 @@ export default function BenchPage() {
         free: freeOnTheBench(r.free, r.onBenchToday),
         stay: r.stay,
         proof: r.proof,
+        publicPage: r.publicPage ?? null,
         reach: r.reach,
         reachSays: r.reachSays,
         grantedAt: r.grantedAt,
@@ -867,6 +870,7 @@ export default function BenchPage() {
                 : <p className="font-medium text-etyme-ink truncate">{row.name}</p>}
               {/* Never another firm's person's contact (`benchSubtitle`). */}
               <p className="text-[11px] text-etyme-faint truncate">{benchSubtitle(row, scope === 'company')}</p>
+              {row.publicPage && <a href={row.publicPage} target="_blank" rel="noopener noreferrer" className="mr-2 text-[11px] text-etyme-action-press underline">Public page</a>}
               {scope === 'company' && row.proof && <a href="/dashboard/training" className="text-[11px] text-etyme-action-text underline">Training record</a>}
             </div>
           </div>
@@ -942,7 +946,7 @@ export default function BenchPage() {
       label: 'Available',
       render: (row) => {
         const status = availabilityStatus(row.free)
-        return <span className={`text-[12px] ${status.cls}`}>{status.text}</span>
+        return <span className={`text-[12px] whitespace-nowrap ${status.cls}`} title={status.text}>{availableShort(status.text)}</span>
       },
       sortValue: (row) => (row.free?.state === 'NOW' ? 0 : row.free?.on ? Date.parse(row.free.on) : Infinity),
     },
@@ -1165,7 +1169,7 @@ export default function BenchPage() {
           <div className="eyebrow mb-2">{section ?? ''}</div>
           <div className="flex items-center gap-2">
           <h1 className="headline-serif text-heading text-etyme-ink mb-1">
-            Bench{scope !== 'payroll' && !showProfit && !loading ? ` · ${onBenchCount ?? stats.total}` : ''}
+            Bench{scope !== 'payroll' && !showProfit && !loading ? ` · ${benchHeadCount(stats.total, onBenchCount)}` : ''}
           </h1>
           {clientRefused.ok && (
           <HelpTip label="About the bench">
@@ -1726,9 +1730,9 @@ function BenchBurnPanel({ data }: { data: BurnData }) {
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="stat-label text-[9px] mb-0.5">Bench Cost</div>
-            <h3 className="text-base font-serif font-medium text-etyme-ink">
+            <h2 className="text-base font-serif font-medium text-etyme-ink">
               Bench Burn
-            </h3>
+            </h2>
           </div>
           <button
             onClick={() => setExpanded(!expanded)}

@@ -18,6 +18,7 @@ import type { WeekAct } from '@/lib/notify/week-words'
 import { statusWords } from './status-words'
 import { listTotals, totalsRowOf, rateColumnLabel, approvedValueSays, paidValueSays } from './totals'
 import { RATE_WITHHELD_CELL } from '@/app/api/timesheets/own-weeks'
+import { HelpTip } from '@/components/help-tip'
 import { TIMESHEETS_NOT_AT_A_COMPANY } from '@/app/api/people/not-at-a-company'
 import { DEFAULT_DAYS_OFF, daysOffFromAnswer, isOffDay, expectedHours } from './days-off'
 import { BillThisWeek } from '@/app/dashboard/invoices/bill-this-week'
@@ -938,7 +939,7 @@ export default function TimesheetsPage() {
         <div>
           <p className="font-medium text-etyme-ink">{row.person.name}</p>
           {row.sellContract.engagement && (
-            <p className="text-[11px] text-etyme-faint truncate max-w-[160px]">
+            <p className="text-[11px] text-etyme-faint line-clamp-2 max-w-[260px]">
               {row.sellContract.engagement.title}
             </p>
           )}
@@ -1127,7 +1128,7 @@ export default function TimesheetsPage() {
               <button
                 onClick={(e) => { e.stopPropagation(); setRejectTarget(row.id) }}
                 disabled={acting === row.id}
-                className="text-[11px] text-red-500 hover:underline disabled:opacity-50 whitespace-nowrap"
+                className="text-[13px] text-etyme-danger hover:underline disabled:opacity-50 whitespace-nowrap"
               >
                 {rejectButton()}
               </button>
@@ -1193,7 +1194,7 @@ export default function TimesheetsPage() {
             </button>
           )}
           {filing && !filing.may && filing.says && (
-            <p className="text-[12px] text-etyme-muted max-w-xs">{filing.says}</p>
+            <HelpTip label="Who files hours">{filing.says}</HelpTip>
           )}
         </>}
       />
@@ -1589,7 +1590,7 @@ function TileButton({ tile, on, set, children }: { tile: Tile; on: Tile | null; 
       onClick={() => set(pressed ? null : tile)}
       aria-pressed={pressed}
       title={pressed ? 'Show every week' : `Show only these weeks`}
-      className={`block w-full text-left rounded-panel transition-shadow hover:shadow-lift ${pressed ? 'ring-2 ring-etyme-action' : ''}`}
+      className={`block h-full w-full text-left rounded-panel transition-shadow hover:shadow-lift ${pressed ? 'ring-2 ring-etyme-action' : ''}`}
     >
       {children}
     </button>

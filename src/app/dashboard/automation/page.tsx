@@ -1,5 +1,7 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
+
 import { usePageSection } from '@/components/page-section'
 import { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
@@ -89,21 +91,7 @@ function actionIcon(action: string): string {
   return map[action] ?? '●'
 }
 
-/**
- * The machine's word, said the way a reader says it. The action names are
- * enum values and do not move; what a person reads does (CLAUDE.md, "Plain
- * words"): a requisition is a job request, and what the firm raises to
- * its customer is a bill.
- */
-const PLAIN_WORD: Record<string, string> = { REQUISITION: 'Job request', INVOICE: 'Bill', REVERSAL: 'Reverse pressed' }
-
-function actionLabel(action: string): string {
-  return action
-    .split('_')
-    .map((w) => PLAIN_WORD[w] ?? w.charAt(0) + w.slice(1).toLowerCase())
-    .join(' ')
-}
-
+/** The kind of work an action belongs to, in the trade's words: the filter chips (decision 213). */
 function actionCategory(action: string): string {
   if (action.startsWith('ROLLOFF')) return 'Rolloff'
   if (action.startsWith('BENCH')) return 'Bench'
@@ -184,7 +172,7 @@ export default function AutomationPage() {
     try {
       const params = new URLSearchParams()
       params.set('limit', '100')
-      if (actionFilter) params.set('action', actionFilter)
+      // The chips name a kind of work (decision 213); the kind is read here, never sent.
       if (showReversibleOnly) params.set('reversible', '')
       if (levelFilter) params.set('level', levelFilter)
 
@@ -209,7 +197,7 @@ export default function AutomationPage() {
       setLoading(false)
       setAnswered(true)
     }
-  }, [actionFilter, showReversibleOnly, levelFilter])
+  }, [showReversibleOnly, levelFilter])
 
   useEffect(() => {
     fetchEntries()
@@ -242,6 +230,7 @@ export default function AutomationPage() {
     .sort((a, b) => b[1] - a[1])
 
   const total = Object.values(counts).reduce((a, b) => a + b, 0)
+  const shown = actionFilter ? entries.filter((e) => actionCategory(e.action) === actionFilter) : entries
   const reversibleCount = entries.filter((e) => e.reversible && !e.reversedAt).length
   const undoes = logUndoesAnything()
 
@@ -260,7 +249,6 @@ export default function AutomationPage() {
     levelCounts[act.rung] = (levelCounts[act.rung] ?? 0) + count
   }
   const rungsPresent = RUNGS.filter((r) => (levelCounts[r] ?? 0) > 0)
-  const topRung = rungsPresent.length ? rungsPresent[rungsPresent.length - 1] : null
 
   if (refused) return <RefusedState says={refused} />
   if (!answered) return <LoadingState says="Opening the activity log…" />
@@ -285,8 +273,7 @@ export default function AutomationPage() {
         <Stat label="Total actions" value={total} sub="recorded" />
         <Stat label="On its own" value={unpromptedCount} sub="nobody asked" />
         {undoes && <Stat label="Reversible" value={reversibleCount} sub="can be undone" />}
-        <Stat label="Highest level" value={topRung} sub={topRung ? LADDER[topRung].name.toLowerCase() : 'nothing yet'} />
-        <Stat label="By a rule" value={ruleCount} sub="no model involved" />
+        <Stat label="Automatic" value={ruleCount} sub="by your rules" />
       </div>
 
       {/* The ladder, as the reader's own filter. Only rungs we actually
@@ -298,16 +285,16 @@ export default function AutomationPage() {
             label={UNPROMPTED_PANEL_HEADING}
             options={[
               { key: 'ALL', label: 'Everything', count: total },
-              ...rungsPresent.map((r) => ({ key: r, label: `${r} ${LADDER[r].name}`, count: levelCounts[r] })),
+              ...rungsPresent.map((r) => ({ key: r, label: LADDER[r].name.charAt(0).toUpperCase() + LADDER[r].name.slice(1), count: levelCounts[r] })),
             ]}
             value={levelFilter ?? 'ALL'}
             onChange={(k) => setLevelFilter(k === 'ALL' ? null : k)}
           />
-          <p className="text-[12px] text-etyme-muted mt-2.5">
+          <HelpTip label="About these levels">
             {levelFilter
               ? LADDER[levelFilter].says
               : 'A level is only given to what Etyme did unprompted. A refusal aimed at somebody who asked for something is governance, not autonomy, and carries no level.'}
-          </p>
+          </HelpTip>
         </Panel>
       )}
 
@@ -318,10 +305,9 @@ export default function AutomationPage() {
             label="What it did"
             options={[
               { key: '', label: 'All', count: total },
-              ...Object.entries(counts)
-                .sort((a, b) => b[1] - a[1])
+              ...categories
                 .slice(0, 8)
-                .map(([action, count]) => ({ key: action, label: actionLabel(action), count })),
+                .map(([cat, count]) => ({ key: cat, label: cat, count })),
             ]}
             value={actionFilter ?? ''}
             onChange={(k) => setActionFilter(k === '' ? null : k)}
@@ -345,7 +331,7 @@ export default function AutomationPage() {
         {AGENTS_ELSEWHERE} <Link href={'/dashboard/decisions/agents' as Route} className="text-etyme-action hover:underline">Open Agent control</Link>
       </p>
 
-      {!loading && entries.length === 0 && (
+      {!loading && shown.length === 0 && (
         <EmptyState
           says="Nothing in the activity log yet."
           detail={actionFilter || levelFilter
@@ -355,9 +341,9 @@ export default function AutomationPage() {
       )}
 
       {/* Log entries */}
-      {!loading && entries.length > 0 && (
+      {!loading && shown.length > 0 && (
         <div className="space-y-1">
-          {entries.map((entry) => {
+          {shown.map((entry) => {
             const isExpanded = expandedId === entry.id
             const isReversed = !!entry.reversedAt
 
@@ -523,10 +509,10 @@ export default function AutomationPage() {
       )}
 
       {/* Footer */}
-      {!loading && entries.length > 0 && (
+      {!loading && shown.length > 0 && (
         <p className="text-xs text-etyme-faint mt-4 tabular-nums">
           {entries.length} entr{entries.length !== 1 ? 'ies' : 'y'}
-          {actionFilter && ` · ${actionLabel(actionFilter).toLowerCase()}`}
+          {actionFilter && ` · ${actionFilter.toLowerCase()}`}
           {levelFilter && ` · ${levelFilter} ${LADDER[levelFilter].name.toLowerCase()}`}
           {showReversibleOnly && ' · reversible only'}
         </p>

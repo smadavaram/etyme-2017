@@ -382,7 +382,7 @@ function MappingStep({
                     <span className={`text-xs font-medium ${
                       m.confidence >= 0.9 ? 'text-etyme-verified' :
                       m.confidence >= 0.5 ? 'text-etyme-attention' :
-                      'text-red-500'
+                      'text-etyme-danger'
                     }`}>
                       {Math.round(m.confidence * 100)}%
                     </span>

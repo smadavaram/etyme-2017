@@ -44,4 +44,19 @@ describe('the running bill rates are added one currency at a time', () => {
     expect(page).toMatch(/activeRateTotals\(/)
     expect(page).not.toMatch(/total \$\/hr/)
   })
+
+  it('the tile shows the average bill rate per currency, labeled, never the sum of hourly rates (decision 213)', () => {
+    const t = activeRateTotals([
+      { rate: 10_000, currency: 'USD', withheld: false },
+      { rate: 15_000, currency: 'USD', withheld: false },
+      { rate: 800_000, currency: 'INR', withheld: false },
+    ])
+    expect(t.averageByCurrency).toEqual([
+      { currency: 'INR', cents: 800_000, lines: 1 },
+      { currency: 'USD', cents: 12_500, lines: 2 },
+    ])
+    const page = readFileSync('src/app/dashboard/contracts/page.tsx', 'utf8')
+    expect(page).toMatch(/label="Average bill rate"/)
+    expect(page).not.toMatch(/added per hour/)
+  })
 })

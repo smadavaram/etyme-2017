@@ -22,6 +22,7 @@ import { RecordOrder, type RecordedOrder } from './record-order'
 import { Agreements } from './agreements'
 import { afterHeader, type FirstLineSide } from '@/lib/money/order-first-line'
 import { hasPermission } from '@/lib/permissions'
+import { formatDay } from '@/lib/format-date'
 
 /**
  * What has been authorized, and how much of it is left.
@@ -632,7 +633,7 @@ function Row({ po, onAddLine }: { po: PO; onAddLine: (() => void) | null }) {
 
       <p className={`text-[12px] mt-2 ${po.canInvoice ? 'text-etyme-muted' : 'text-etyme-attention'}`}>
         {po.reason}
-        {po.endDate && <span className="text-etyme-faint"> · runs to {po.endDate}</span>}
+        {po.endDate && <span className="text-etyme-faint"> · runs to {formatDay(po.endDate)}</span>}
       </p>
       {(po.notSent ?? 0) > 0 && (
         <p className="text-[12px] mt-1 text-etyme-muted">

@@ -866,7 +866,7 @@ export default function InvoicesPage() {
             className="font-medium text-etyme-ink font-mono text-[12px] hover:text-etyme-action">
             {row.number}
           </a>
-          <p className="text-[11px] text-etyme-faint truncate max-w-[140px]">
+          <p className="text-[11px] text-etyme-faint line-clamp-2 max-w-[240px]">
             {row.engagement.title}
           </p>
         </div>
@@ -989,7 +989,7 @@ export default function InvoicesPage() {
             className="font-medium text-etyme-ink font-mono text-[12px] hover:text-etyme-action">
             {row.number}
           </a>
-          <p className="text-[11px] text-etyme-muted truncate max-w-[180px]">from {counterpartyName(row)}</p>
+          <p className="text-[11px] text-etyme-muted line-clamp-2 max-w-[260px]">from {counterpartyName(row)}</p>
         </div>
       ),
       sortValue: (row) => row.number,
@@ -1000,10 +1000,10 @@ export default function InvoicesPage() {
       label: 'Who and what',
       render: (row) => (
         <div className="min-w-0">
-          <p className="text-[13px] text-etyme-ink truncate max-w-[220px]">
+          <p className="text-[13px] text-etyme-ink line-clamp-2 max-w-[280px]">
             {row.receipt?.people.join(', ') || 'Nobody named on it'}
           </p>
-          <p className="text-[11px] text-etyme-muted truncate max-w-[220px]">
+          <p className="text-[11px] text-etyme-muted line-clamp-2 max-w-[280px]">
             {(row.receipt?.jobs.join(', ') || row.engagement.title)} · {row.receipt?.row ?? ''}
           </p>
           <p className="text-[11px] text-etyme-faint tabular-nums">

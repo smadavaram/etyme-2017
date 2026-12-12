@@ -12,6 +12,7 @@ import { sidebarPropsFrom } from '@/components/shell/sidebar-props'
 import { WhereItStands } from './where-it-stands'
 import { RecordPlacementModal } from '../contracts/record-placement-modal'
 import { RECORDED_NOT_STARTED, mayRecordPlacementInline } from '@/lib/money/inline-placement'
+import { formatDay } from '@/lib/format-date'
 
 /**
  * Expenses working surface — reimbursable and company expenses.
@@ -92,12 +93,12 @@ function statusChipClass(status: string): string {
 
 function categoryLabel(cat: string): string {
   const map: Record<string, string> = {
-    TRAVEL:     '✈ Travel',
-    EQUIPMENT:  '🖥 Equipment',
-    TRAINING:   '📚 Training',
-    RELOCATION: '🏠 Relocation',
-    MEALS:      '🍽 Meals',
-    OTHER:      '📋 Other',
+    TRAVEL:     'Travel',
+    EQUIPMENT:  'Equipment',
+    TRAINING:   'Training',
+    RELOCATION: 'Relocation',
+    MEALS:      'Meals',
+    OTHER:      'Other',
   }
   return map[cat] ?? cat
 }
@@ -133,7 +134,7 @@ function timeAgo(dateStr: string): string {
   if (hours < 24) return `${hours}h ago`
   const days = Math.floor(hours / 24)
   if (days < 7) return `${days}d ago`
-  return d.toLocaleDateString()
+  return formatDay(d)
 }
 
 // ── Contract option for the consultant dropdown ─────
@@ -701,7 +702,7 @@ export default function ExpensesPage() {
       render: (row) => (
         <div>
           <p className="font-medium text-etyme-ink">{row.person.name}</p>
-          <p className="text-[11px] text-etyme-faint truncate max-w-[180px]">{row.description}</p>
+          <p className="text-[11px] text-etyme-faint line-clamp-2 max-w-[260px]">{row.description}</p>
         </div>
       ),
       sortValue: (row) => row.person.name,
@@ -924,7 +925,7 @@ export default function ExpensesPage() {
             <button
               onClick={() => handleBatchAction('approve')}
               disabled={actionLoading}
-              className="btn-primary text-[13px] disabled:opacity-50"
+              className="btn-secondary text-[13px] disabled:opacity-50"
             >
               {actionLoading ? 'Processing…' : `Approve all submitted (${stats.pending})`}
             </button>

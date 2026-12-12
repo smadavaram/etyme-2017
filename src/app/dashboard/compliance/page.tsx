@@ -497,11 +497,11 @@ export default function CompliancePage() {
       {startsHeld.length > 0 && (
         <div className="mb-6 border border-etyme-rule rounded-[6px] overflow-hidden">
           <div className="px-4 py-3 border-b border-etyme-rule bg-etyme-surface">
-            <h3 className="text-sm font-semibold text-etyme-ink">
+            <h2 className="text-sm font-semibold text-etyme-ink">
               {startsHeld.length === 1
                 ? 'One start is held up by paperwork'
                 : `${startsHeld.length} starts are held up by paperwork`}
-            </h3>
+            </h2>
             <p className="text-[12px] text-etyme-muted mt-0.5">
               The same check the start button runs. Right to work and lapsed cover stop a start; the rest warns with a reason.
             </p>
@@ -547,11 +547,11 @@ export default function CompliancePage() {
       {(data?.noAgreement?.length ?? 0) > 0 && (
         <div className="mb-6 border border-etyme-rule rounded-[6px] overflow-hidden">
           <div className="px-4 py-3 border-b border-etyme-rule bg-etyme-surface">
-            <h3 className="text-sm font-semibold text-etyme-ink">
+            <h2 className="text-sm font-semibold text-etyme-ink">
               {data!.noAgreement!.length === 1
                 ? 'One supplier has people on site with no agreement on file'
                 : `${data!.noAgreement!.length} suppliers have people on site with no agreement on file`}
-            </h3>
+            </h2>
           </div>
           <div className="divide-y divide-etyme-rule">
             {data!.noAgreement!.map(v => (
@@ -572,11 +572,11 @@ export default function CompliancePage() {
       {lapsed.length > 0 && (
         <div className="mb-6 border border-etyme-rule rounded-[6px] overflow-hidden">
           <div className="px-4 py-3 border-b border-etyme-rule bg-etyme-surface">
-            <h3 className="text-sm font-semibold text-etyme-ink">
+            <h2 className="text-sm font-semibold text-etyme-ink">
               {lapsed.length === 1
                 ? 'One supplier cannot submit anybody today'
                 : `${lapsed.length} suppliers cannot submit anybody today`}
-            </h3>
+            </h2>
             <p className="text-[12px] text-etyme-muted mt-0.5">
               Lapsed cover, and a firm the state no longer says may trade, are among the few things
               that block rather than warn.
@@ -605,11 +605,11 @@ export default function CompliancePage() {
       {owes.length > 0 && (
         <div className="panel mb-6 p-0 overflow-hidden">
           <div className="px-4 py-3 border-b border-etyme-rule">
-            <h3 className="text-sm font-semibold text-etyme-ink">
+            <h2 className="text-sm font-semibold text-etyme-ink">
               {owes.length === 1
                 ? 'One document is still owed on the lines this firm is paid on'
                 : `${owes.length} documents are still owed on the lines this firm is paid on`}
-            </h3>
+            </h2>
             <p className="text-[12px] text-etyme-muted mt-0.5">
               Read from the same set the activation refusal uses, so this list and what stops a start always match.
             </p>
@@ -808,9 +808,9 @@ function ClassificationTab({
       {stale.length > 0 && (
         <div className="border border-etyme-rule rounded-[6px] overflow-hidden">
           <div className="px-4 py-3 border-b border-etyme-rule bg-etyme-surface">
-            <h3 className="text-sm font-semibold text-etyme-ink">
+            <h2 className="text-sm font-semibold text-etyme-ink">
               {stale.length === 1 ? 'One call needs looking at again' : `${stale.length} calls need looking at again`}
-            </h3>
+            </h2>
             <p className="text-[12px] text-etyme-muted mt-0.5">
               {calls.review.overdue} overdue · {calls.review.noReviewDate} with no review date ·{' '}
               {calls.review.dueSoon} due soon
@@ -943,7 +943,7 @@ function PoliciesTab({
       {policies.map(policy => (
         <div key={policy.id} className="bg-etyme-surface border border-etyme-rule rounded-[6px] overflow-hidden">
           <div className="px-4 py-3 border-b border-etyme-rule">
-            <h3 className="text-sm font-semibold text-etyme-ink">{policy.name}</h3>
+            <h2 className="text-sm font-semibold text-etyme-ink">{policy.name}</h2>
             {policy.description && (
               <p className="text-[12px] text-etyme-muted mt-0.5">{policy.description}</p>
             )}
@@ -1052,7 +1052,7 @@ function VerificationsTab({
       {/* Person verifications */}
       {persons.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-etyme-ink mb-3">Contractor verifications</h3>
+          <h2 className="text-sm font-semibold text-etyme-ink mb-3">Contractor verifications</h2>
           <div className="bg-etyme-surface border border-etyme-rule rounded-[6px] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="data-table w-full text-[13px]">
@@ -1182,7 +1182,7 @@ function VerificationsTab({
       {/* Company verifications */}
       {companies.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-etyme-ink mb-3">Vendor verifications</h3>
+          <h2 className="text-sm font-semibold text-etyme-ink mb-3">Supplier verifications</h2>
           <div className="bg-etyme-surface border border-etyme-rule rounded-[6px] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="data-table w-full text-[13px]">
