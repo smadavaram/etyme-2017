@@ -12,6 +12,7 @@ import { workStops, type PaperRow, type RunningOut } from './paperwork-rows'
 import { formatDay } from '@/lib/format-date'
 import { momentFor, readerZone } from '@/lib/when'
 import { askedWeek, openingWeek, allFiledSays } from './asked-week'
+import { YourTrainings } from './your-trainings'
 
 /**
  * A consultant's own page.
@@ -1197,6 +1198,7 @@ export default function MyWorkPage() {
             "Answer interview" lands here: the answer comes first (the
             Tapin walk's dead end). It draws nothing when none is open. */}
         <YourInterviews />
+        <YourTrainings />
         <NothingYet says={data.empty.says} listedBy={data.empty.listedBy} ownFirm={data.empty.ownFirm} />
         {foundByPage && (
           <p className="text-[13px] text-etyme-muted mt-1">
@@ -1367,6 +1369,7 @@ export default function MyWorkPage() {
       {/* Somebody is waiting on them to answer. Nothing else on this
           page expires. */}
       <YourInterviews />
+      <YourTrainings />
 
       <section className="mb-8">
         <h2 className="font-serif text-lg text-etyme-ink mb-3">Where you work</h2>

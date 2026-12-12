@@ -31,7 +31,6 @@ import { FilterChips, Stat, FormMessage } from '@/components/ui'
 import { addToBenchBody, nudgeBody } from '@/lib/consultant-portfolio/forms'
 import { useFirmCurrency } from '@/app/dashboard/consultants/firm-currency'
 import type { Proof } from '@/lib/training/proof'
-import { BenchTraining } from '@/app/learn/_components/core/bench-training'
 
 /**
  * Bench — working surface for the company's consultant bench.
@@ -579,6 +578,8 @@ export default function BenchPage() {
         ? 'payroll'
         : 'company'
   const session = useSession()
+  // Training links out to the learning site (record 134), only while the plugin is on.
+  const trainingOn = (session.company?.pluginsOn ?? []).includes('TRAIN_TO_BENCH')
   // The section on the reader's own menu, not the company's whole one
   // (round seven: a desk-less seat read a section its menu lacks).
   const section = usePageSection('/dashboard/bench')
@@ -868,7 +869,12 @@ export default function BenchPage() {
                 : <p className="font-medium text-etyme-ink truncate">{row.name}</p>}
               {/* Never another firm's person's contact (`benchSubtitle`). */}
               <p className="text-[11px] text-etyme-faint truncate">{benchSubtitle(row, scope === 'company')}</p>
-              {scope === 'company' && <BenchTraining proof={row.proof ?? null} personId={row.personId} consent={row.consent} />}
+              {scope === 'company' && trainingOn && (
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5" data-bench-training>
+                  {(row.proof?.completions ?? []).map((c) => <span key={`${c.title}${c.from}`} className="chip chip--verified text-[10px]" title={`Finished ${c.finished ?? ''} at ${c.from}`}>{c.title}</span>)}
+                  {(row.proof || row.consent === 'GRANTED') && <a href={`/dashboard/training?person=${row.personId}`} className="text-[11px] text-etyme-action-text underline">{row.proof ? 'Training record' : 'Put on a path'}</a>}
+                </span>
+              )}
             </div>
           </div>
         </div>

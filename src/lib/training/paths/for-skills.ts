@@ -75,5 +75,5 @@ export function teamPath(track: Track, o: { podId: string; podName: string; role
 export function jobGaps(jobSkills: string[], herSkills: string[]): string[] {
   const has = new Set(herSkills.map(norm).filter(Boolean))
   const seen = new Set<string>()
-  return jobSkills.filter((s) => { const n = norm(s); if (!n || has.has(n) || seen.has(n)) return false; seen.add(n); return true })
+  return jobSkills.filter((s) => { const n = norm(s); if (!n || has.has(n) || seen.has(n)) return false; seen.add(n); return true }).map((s) => s.trim().replace(/\s+/g, ' '))
 }

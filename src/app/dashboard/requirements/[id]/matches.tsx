@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { JobReady } from '@/app/learn/_components/core/job-ready'
 import { confidenceWords } from './confidence-words'
 import { readJson } from '@/lib/read-response'
 import { range } from '@/lib/money-display'
@@ -34,6 +33,12 @@ import { chooseAdded, mayAddUnder, noPrimeSays, underAddField } from './matches-
  *   ASK         a buyer asks the firm to put them forward
  *   ASK_TO_ADD  a suggestion: ask to add the firm as a supplier
  */
+
+/** Whether the job lists a skill she does not (case and spaces aside). */
+function lacks(job: readonly string[], hers: readonly string[]): boolean {
+  const have = new Set(hers.map((x) => x.trim().toLowerCase()))
+  return job.some((x) => x.trim() && !have.has(x.trim().toLowerCase()))
+}
 
 export interface MatchFactor {
   label: string
@@ -140,6 +145,8 @@ export function MatchList({
   onChanged: () => void
 }) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
+  // A job-ready path is made on the learning site; the match only links there (record 134).
+  const trainingOn = (useSession().company?.pluginsOn ?? []).includes('TRAIN_TO_BENCH')
   const [flash, setFlash] = useState<{ id: string; text: string; bad: boolean } | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [rates, setRates] = useState<Record<string, string>>({})
@@ -415,8 +422,8 @@ export function MatchList({
                           {m.firm.id === viewer.companyId ? 'Your listing' : `${m.firm.name}'s listing`}: {range(m.rate.min, m.rate.max)}
                         </p>
                       )}
-                      {m.reach === 'OWN' && m.consultant.personId && (
-                        <JobReady requirementId={requirementId} personId={m.consultant.personId} jobSkills={requirementSkills} herSkills={m.consultant.skills} />
+                      {trainingOn && m.reach === 'OWN' && m.consultant.personId && lacks(requirementSkills, m.consultant.skills) && (
+                        <p className="mt-3 text-[12px]"><a href={`/dashboard/training?person=${m.consultant.personId}&job=${requirementId}`} className="text-etyme-action-text underline">Get job-ready</a></p>
                       )}
                       <p className="text-[10px] text-etyme-faint mt-3">
                         Computed {new Date(m.computedAt).toLocaleString('en-US')}

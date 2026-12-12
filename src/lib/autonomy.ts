@@ -787,6 +787,10 @@ ATTRIBUTED.COURSE_ADOPTED = { basis: 'RECORDED' }
 ATTRIBUTED.COURSE_MADE_FROM_SOURCE = { basis: 'RECORDED' }
 ATTRIBUTED.LEARNER_ASKED_TO_JOIN = { basis: 'RECORDED' }
 ATTRIBUTED.LEARNING_COMPLETED = { basis: 'RECORDED' }
+// Trainings search and adopt-a-course (Pax, 2026-12-12): a learner joining a course she found, or choosing a paid one (her intent; nothing is charged), and a firm assigning its own people to a course it adopted. Each is a person's act.
+ATTRIBUTED.COURSE_ENROLLED = { basis: 'RECORDED' }
+ATTRIBUTED.PAID_COURSE_INTENT = { basis: 'RECORDED' }
+ATTRIBUTED.ADOPTED_COURSE_ASSIGNED = { basis: 'RECORDED' }
 // A learner submitting her own project for a grade (decision 168): her act; a person confirms the grade.
 ATTRIBUTED.LEARNING_PROJECT_SUBMITTED = { basis: 'RECORDED' }
 ATTRIBUTED.CREDENTIAL_SHARED = { basis: 'RECORDED' }

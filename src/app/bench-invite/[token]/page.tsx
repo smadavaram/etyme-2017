@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import { readJson } from '@/lib/read-response'
 import { TokenPageFrame } from '@/lib/public-site/token-page-frame'
 import { CTA_PRIMARY, TYPE } from '@/lib/public-site/grid'
-import { OnboardingOffer } from '@/app/learn/_components/core/onboarding-offer'
 
 /**
  * The page a consultant lands on from a bench invitation.
@@ -20,6 +19,8 @@ import { OnboardingOffer } from '@/app/learn/_components/core/onboarding-offer'
 
 interface Ask {
   name: string
+  /** The firm's onboarding course while she has not answered, or null. */
+  learnHref?: string | null
   vendor: string
   awaiting: boolean
   state: string
@@ -249,7 +250,11 @@ export default function BenchInvitePage({ params }: { params: { token: string } 
         Sent by {ask.vendor}. No password and no account — this link only
         answers this one question.
       </p>
-      <OnboardingOffer token={token} />
+      {ask.learnHref ? (
+        <p className="mt-4 text-[13px] text-etyme-ink">
+          While you decide: <a className="text-etyme-accent underline" href={ask.learnHref}>{ask.vendor}&apos;s onboarding course</a>, free.
+        </p>
+      ) : null}
     </TokenPageFrame>
   )
 }

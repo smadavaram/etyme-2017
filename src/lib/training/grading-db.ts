@@ -162,8 +162,9 @@ export async function returnSubmission(o: { id: string; graderId: string; reason
 
 /** Re-read finishing for one enrollment after a grade: the same writer as a lesson, with no move. */
 async function refreshFinish(enrollmentId: string): Promise<boolean> {
-  const e = await prisma.enrollment.findUnique({ where: { id: enrollmentId }, select: { companyId: true, personId: true, trackKey: true, status: true, person: { select: { name: true } }, company: { select: { name: true } } } })
-  if (!e || !e.companyId || !e.trackKey) return false
-  const r = await saveProgress({ tenantId: e.companyId, tenantName: e.company?.name ?? '', trackKey: e.trackKey, personId: e.personId, personName: e.person.name, move: {} })
+  // The course's own learning site, which for an adopted course is its creator's; the enrollment keeps the adopter's record.
+  const e = await prisma.enrollment.findUnique({ where: { id: enrollmentId }, select: { personId: true, trackKey: true, status: true, person: { select: { name: true } }, course: { select: { companyId: true, company: { select: { name: true } } } } } })
+  if (!e || !e.trackKey) return false
+  const r = await saveProgress({ tenantId: e.course.companyId, tenantName: e.course.company.name, trackKey: e.trackKey, personId: e.personId, personName: e.person.name, move: {} })
   return r.ok ? r.complete : false
 }

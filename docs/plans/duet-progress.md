@@ -9,6 +9,7 @@
 | 3 Three staff screens | **Built, ready for the lead session's review.** The Owner's absorb panel on Plan & billing; the staff payments queue drawn on Superadmin. The three walks now press the screens | 6 unit + 7 integration (the walks' saves through the real routes) pass; the walk world was built three times on a scratch local database | Not run: no test browser here; Forge runs them twice | None from a browser |
 | 4 Worker home address | Waiting: UI pack 213 is still red on the lead branch (ea91ce1) | — | — | — |
 | 5 Search terms and NAICS | **Built, ready for the lead session's review.** Schema change applied locally only, row in STATE.md's schema queue, push held | 25 unit (search-terms-and-naics) + 18 (link-and-reading-211, its exact field list updated to six) + 7 integration pass; 19 route, schema and matcher rule files (316) pass | Not run: no test browser here; Forge runs them | None from a browser |
+| 6 Trainings integration and the learner loop | **Built, ready for the lead session's review.** No schema change applied; one row queued in STATE.md | 13 unit (training profile, search and job gaps) + 271 integration (28 training files) pass; whole unit suite 23,583 pass | The learner loop walk (`__integration__/learner-loop.test.ts`) runs twice on fresh data through the real routes: 20 of 20 | None from a browser |
 
 ## Package 1: what was built
 
@@ -54,3 +55,27 @@
 - **The NAICS list (answered 2026-12-12).** Pax: the 26 codes cover the lanes Etyme works and are enough; loading the full official list is a later data job, noted in STATE.md under Backlog.
 - **The model-scored match (answered 2026-12-12).** Pax: no. NAICS counts once, as the rules score's Nature of Work part; the model score must not read the codes, or the same signal would count twice.
 - **Buttons.** Package 1 built the route but no "Download PDF" button on the bill screens. Should it be built now or later? ("Email to client" is built, Pax 2026-12-12.)
+
+## Package 6: Trainings integration and the learner loop (Pax, 2026-12-12)
+
+What was built:
+- Candidate record: `GET /api/training/people/[personId]` (assigned, in progress, finished, certificates, adopted courses, what the firm may assign; `?job=` adds the job's gaps). Drawn on the learning site at `/learn/<firm>/manage/people/<id>` with Assign, Put on a path and Get job-ready. The core reaches it only through the Training door (`/dashboard/training?person=&job=`), per record 134.
+- Job to path: `jobGaps` (only the job's skills she lacks); the paths route refuses a job with no gaps (422 NO_GAPS). The job's match list links "Get job-ready" through the door.
+- Bench card: shown completions as chips, and a door link (Training record, or Put on a path when her listing is GRANTED). The bench availability letter takes shown completions as proof.
+- Bench invite: her invite page links the firm's onboarding course while she hasn't answered (`learnHref` on the core bench-invite API). No email.
+- Learner loop: "Your trainings" on My work (`/api/me/trainings`), assigned courses and paths on her learning home, course search across own firm, named firms and the full directory (`/api/learn/search`), joining a course (`/api/learn/enroll`), completions back onto her record, the assigner's notifications, proof and the bench card.
+- Adopt a course: assign under an existing adoption; an adopted course's enrollments, paths and completions sit on the adopter; the creator's ledger carries no learner name, and the creator reads counts only.
+
+Gaps the walk found and fixed: a confirmed grade did not finish an adopted course (refreshFinish used the adopter as tenant); an adopted path was not found at the creator's site; the creator's ledger carried the learner's name; the mentor's path notice was skipped when a path finished in one step.
+
+## For Pax (package 6)
+
+1. **Paid courses (conflict).** You asked for the price to show and to be recorded on a paid enrolment. Records 133 and 181 forbid any amount on the learning site and its routes until the owner opens pricing (about Feb 2027), and the rule tests enforce it. So a paid course shows "Paid", side by side with "Free"; joining one records the intent (`PAID_COURSE_INTENT`, charged false) with no amount and no money. Showing the price needs your ruling to change those records.
+2. **Record 134.** The core never draws a plugin, so the profile, bench card and job match link through the Training door to a learning-site page that draws the training section and its buttons.
+3. **Decision queue.** Per 181, completions are notifications to the assigner and mentor, not decision-queue cards.
+4. **Named firms.** Search takes the firms the searcher names. A course published to named firms only needs a Course field: queued in STATE.md, not applied.
+5. **One-login seam (lead session).** The dashboard and the learning site share the sign-in on the same host and etyme.com subdomains today. A firm's own domain and decision 161 seating are the lead session's one-login work.
+6. **Flow map.** I could not read trainings-full-flow-2026-12-12; the build traces to your three messages. Please check it against the map.
+7. **Defaults taken where the record was silent.** Job-ready paths stay proposed until the mentor's yes; consent to show a completion is her own "show" on the credential plus a GRANTED listing (the other choice is a per-profile field, which needs schema); the onboarding offer is a link on her invite page, not an email; proof is shown finished tracks plus this firm's unexpired certificates; adoption assigns only to people whose listing is GRANTED.
+8. **No route publishes a LearnAI track course** to another firm; the walk seeds the creator's public course directly.
+9. **No test browser** here: the walk goes through the real routes, not the screens.
