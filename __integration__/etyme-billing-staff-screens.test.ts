@@ -8,7 +8,8 @@ import { GET as staffGet, POST as staffPost } from '@/app/api/billing/staff-paym
  * Etyme-billing screens' saves, in the order their walks press them, through
  * the real routes on the seeded world. The Owner changes who pays one client's
  * fee and changes it back; staff confirm a payment the Owner reported; staff
- * ask for a refund, and the one who asked cannot decide it.
+ * ask for a refund, the one who asked cannot decide it, and another person's
+ * approval issues a credit note against the original invoice.
  */
 
 type Seat = { id: string; companyId: string; personId: string; person: { primaryEmail: string } }
@@ -20,6 +21,8 @@ const staffBefore = process.env.ETYME_STAFF_EMAILS
 const s: { owner?: Seat; clerk?: Seat; client?: { id: string; name: string }; reported?: { id: string; number: string }; paid?: { id: string; number: string } } = {}
 
 const ownerCall = (seat: Seat, method: 'GET' | 'POST', body?: unknown) => { as(seat.person.primaryEmail); return req(method, '/api/settings/billing/absorb', body, { 'x-context-id': seat.id }) }
+/** The absorb route's types allow no response; the route always answers, so a missing one fails the test plainly. */
+const answered = async (r: Promise<Response | undefined>) => { const res = await r; if (!res) throw new Error('The route gave no answer.'); return json(res) }
 const staffCall = (email: string, method: 'GET' | 'POST', body?: unknown) => { as(email); return req(method, '/api/billing/staff-payments', body) }
 
 beforeAll(async () => {
@@ -49,27 +52,27 @@ afterAll(() => {
 
 describe('walk-absorb: the Owner chooses who pays one client’s fee, with a reason kept', () => {
   it('the Owner reads the client, saves “we pay it”, and the record reads it with the reason', async () => {
-    const before = await json((await absorbGet(ownerCall(s.owner!, 'GET')))!)
+    const before = await answered(absorbGet(ownerCall(s.owner!, 'GET')))
     expect(before.status).toBe(200)
     const row = (before.body as { data: { clients: { name: string; absorb: boolean }[] } }).data.clients.find((c) => c.name === s.client!.name)
     expect(row?.absorb).toBe(false)
-    const saved = await json((await absorbPost(ownerCall(s.owner!, 'POST', { clientCompanyId: s.client!.id, absorb: true, reason: 'Agreed in the contract.' })))!)
+    const saved = await answered(absorbPost(ownerCall(s.owner!, 'POST', { clientCompanyId: s.client!.id, absorb: true, reason: 'Agreed in the contract.' })))
     expect(saved.status).toBe(201)
     expect((saved.body as { data: { says: string } }).data.says).toContain('You pay this client’s fee')
-    const after = await json((await absorbGet(ownerCall(s.owner!, 'GET')))!)
+    const after = await answered(absorbGet(ownerCall(s.owner!, 'GET')))
     const now = (after.body as { data: { clients: { name: string; absorb: boolean; reason: string | null }[] } }).data.clients.find((c) => c.name === s.client!.name)
     expect(now).toMatchObject({ absorb: true, reason: 'Agreed in the contract.' })
   })
 
   it('a second run changes it back the other way, so the walk passes twice', async () => {
-    const saved = await json((await absorbPost(ownerCall(s.owner!, 'POST', { clientCompanyId: s.client!.id, absorb: false, reason: 'The year is over.' })))!)
+    const saved = await answered(absorbPost(ownerCall(s.owner!, 'POST', { clientCompanyId: s.client!.id, absorb: false, reason: 'The year is over.' })))
     expect(saved.status).toBe(201)
     expect((saved.body as { data: { says: string } }).data.says).toContain('The client pays its own fee')
     expect(await prisma.clientFeeAbsorbChange.count({ where: { clientCompanyId: s.client!.id } })).toBe(2)
   })
 
   it('any other seat is refused, so the panel draws nothing for it', async () => {
-    const got = await json((await absorbGet(ownerCall(s.clerk!, 'GET')))!)
+    const got = await answered(absorbGet(ownerCall(s.clerk!, 'GET')))
     expect(got.status).toBe(403)
   })
 })
@@ -99,13 +102,16 @@ describe('walk-refund: staff ask for a refund, and another person decides it', (
     expect(mine).toMatchObject({ status: 'REQUESTED', amountCents: 2500, requestedByPersonId: q.data.me })
   })
 
-  it('the one who asked cannot refuse or approve it; another person’s approval is refused until the books rule is made', async () => {
+  it('the one who asked cannot refuse or approve it; another person’s approval issues a credit note against the original invoice (Pax, Dec 12)', async () => {
     const refund = await prisma.paymentRefund.findFirstOrThrow({ where: { etymeInvoiceId: s.paid!.id } })
     const self = await json(await staffPost(staffCall(STAFF, 'POST', { act: 'REFUSE_REFUND', refundId: refund.id })))
     expect(self.status).toBe(409)
+    const selfApprove = await json(await staffPost(staffCall(STAFF, 'POST', { act: 'APPROVE_REFUND', refundId: refund.id })))
+    expect(selfApprove.status).toBe(409)
     const other = await json(await staffPost(staffCall(SECOND, 'POST', { act: 'APPROVE_REFUND', refundId: refund.id })))
-    expect(other.status).toBe(409)
-    expect(JSON.stringify(other.body)).toContain('not ruled yet')
-    expect((await prisma.paymentRefund.findUniqueOrThrow({ where: { id: refund.id } })).status).toBe('REQUESTED')
+    expect(other.status).toBe(200)
+    expect((await prisma.paymentRefund.findUniqueOrThrow({ where: { id: refund.id } })).status).toBe('APPROVED')
+    expect(await prisma.etymeCreditNote.findFirst({ where: { invoiceId: s.paid!.id, sourceKey: `refund:${refund.id}` } })).toMatchObject({ amountCents: 2500 })
+    expect((await prisma.etymeInvoice.findUniqueOrThrow({ where: { id: s.paid!.id } })).totalCents).toBe(50000)
   })
 })

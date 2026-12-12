@@ -115,13 +115,6 @@ describe('a refund is asked for by one person and approved by another', () => {
     expect(await decideRefund({ refundId: asked, approve: true, byPersonId: ana }, prisma)).toMatchObject({ ok: false, says: expect.stringMatching(/recorded this payment/) })
   })
 
-  it('a third person’s approval passes every gate and is still refused, because how a refunded Etyme invoice is corrected is not ruled', async () => {
-    const out = await decideRefund({ refundId: asked, approve: true, byPersonId: cleo, now: D('2026-11-10') }, prisma)
-    expect(out).toMatchObject({ ok: false, says: expect.stringMatching(/not ruled/) })
-    expect(await prisma.paymentRefund.findUnique({ where: { id: asked } })).toMatchObject({ status: 'REQUESTED', approvedByPersonId: null })
-    expect((await prisma.etymeInvoice.findUnique({ where: { id: paid } }))?.status).toBe('PAID')
-  })
-
   it('a third person may refuse the refund once, and a second decision is refused', async () => {
     expect(await decideRefund({ refundId: asked, approve: false, byPersonId: cleo }, prisma)).toEqual({ ok: true, status: 'REFUSED' })
     expect(await decideRefund({ refundId: asked, approve: false, byPersonId: cleo }, prisma)).toMatchObject({ ok: false, says: 'This refund was already decided.' })
@@ -148,5 +141,74 @@ describe('a refund is asked for by one person and approved by another', () => {
     expect(q.reported.map((x) => x.firm)).toContain('Marrow Talent')
     expect(q.refunds.find((r) => r.id === asked)).toMatchObject({ status: 'REFUSED', invoice: { firm: 'Marrow Talent' } })
     expect(q.paid.some((x) => x.id === paid)).toBe(true)
+  })
+})
+
+describe('an approved refund is a credit note against the original invoice, never an edit of it (Pax, Dec 12)', () => {
+  let paid = '', asked = ''
+  beforeAll(async () => {
+    paid = await invoice('b5-approvable')
+    const r = await confirmReportedPayment({ invoiceId: paid, bankProof: 'BANK-3001', byPersonId: ana, now: D('2026-11-06') }, prisma)
+    if (!r.ok) throw new Error('setup')
+    const q = await requestRefund({ invoiceId: paid, amountCents: 15000, reason: 'One hour billed in error', byPersonId: ben }, prisma)
+    if (!q.ok) throw new Error(q.says)
+    asked = q.refund.id
+  })
+
+  it('a third person’s approval turns the refund approved and issues a credit note for its amount against the original invoice, in one entry', async () => {
+    const before = await prisma.etymeInvoice.findUnique({ where: { id: paid } })
+    const out = await decideRefund({ refundId: asked, approve: true, byPersonId: cleo, now: D('2026-11-10') }, prisma)
+    expect(out).toMatchObject({ ok: true, status: 'APPROVED', creditNote: { amountCents: 15000 } })
+    expect(await prisma.paymentRefund.findUnique({ where: { id: asked } })).toMatchObject({ status: 'APPROVED', approvedByPersonId: cleo })
+    const notes = await prisma.etymeCreditNote.findMany({ where: { invoiceId: paid } })
+    expect(notes).toHaveLength(1)
+    expect(notes[0]).toMatchObject({ amountCents: 15000, byPersonId: cleo, sourceKey: `refund:${asked}`, reason: expect.stringMatching(/One hour billed in error/) })
+    // The original invoice is never edited: same total, same status, same paid date.
+    expect(await prisma.etymeInvoice.findUnique({ where: { id: paid } })).toMatchObject({ totalCents: before!.totalCents, status: 'PAID', paidAt: before!.paidAt })
+  })
+
+  it('Etyme’s fee on the invoice reverses in that same entry: a negative revenue line in the month of the approval, naming the original invoice', async () => {
+    const note = await prisma.etymeCreditNote.findFirstOrThrow({ where: { sourceKey: `refund:${asked}` } })
+    const inv = await prisma.etymeInvoice.findUniqueOrThrow({ where: { id: paid } })
+    expect(await prisma.platformLedgerEntry.findUnique({ where: { sourceKey: `cn:${note.id}` } })).toMatchObject({ month: '2026-11', kind: 'REVENUE', line: 'Services', amountCents: -15000, tenantCompanyId: firm, note: expect.stringContaining(inv.number) })
+  })
+
+  it('a service invoice earns no partner share, so its refund writes no partner entry', async () => {
+    expect(await prisma.affiliateCommissionEntry.count({ where: { tenantCompanyId: firm } })).toBe(0)
+  })
+
+  it('a second approval is refused and issues no second credit note', async () => {
+    expect(await decideRefund({ refundId: asked, approve: true, byPersonId: cleo, now: D('2026-11-10') }, prisma)).toMatchObject({ ok: false })
+    expect(await prisma.etymeCreditNote.count({ where: { invoiceId: paid } })).toBe(1)
+  })
+
+  it('an approved refund counts against what is left: a refund for more than the rest is refused when it is asked', async () => {
+    expect(await requestRefund({ invoiceId: paid, amountCents: 25001, reason: 'The rest and a cent more', byPersonId: ben }, prisma)).toMatchObject({ ok: false, says: expect.stringMatching(/more than is left/) })
+  })
+
+  it('an approval in a closed month writes nothing: the refund stays waiting and no credit note is issued', async () => {
+    const q = await requestRefund({ invoiceId: paid, amountCents: 5000, reason: 'Part of an hour billed in error', byPersonId: ben }, prisma)
+    if (!q.ok) throw new Error(q.says)
+    await prisma.monthClose.create({ data: { month: '2026-10', lockedByPersonId: ana, report: {} } })
+    const out = await decideRefund({ refundId: q.refund.id, approve: true, byPersonId: cleo, now: D('2026-10-31') }, prisma)
+    expect(out).toMatchObject({ ok: false })
+    expect(await prisma.paymentRefund.findUnique({ where: { id: q.refund.id } })).toMatchObject({ status: 'REQUESTED', approvedByPersonId: null })
+    expect(await prisma.etymeCreditNote.count({ where: { invoiceId: paid } })).toBe(1)
+  })
+
+  it('a month invoice’s refund passes every gate and is refused in a sentence, because matching it to the partner’s receipt and the paid-through month is not ruled', async () => {
+    const r = await issueEtymeInvoice({ tenantCompanyId: firm, kind: 'SUBSCRIPTION', periodStart: D('2026-11-01'), periodEnd: D('2026-11-30'), lines: [{ kind: 'SEATS', description: 'Seats, November', quantity: 1, unitCents: 9900, amountCents: 9900 }], taxNote: TAX_NOT_CALCULATED, sourceKey: 'b5-month', now: D('2026-11-02') }, prisma)
+    if (!r.ok) throw new Error(r.says)
+    await prisma.etymeInvoice.update({ where: { id: r.invoice.id }, data: { status: 'PAID', paidAt: D('2026-11-04'), confirmedByPersonId: ana, confirmedAt: D('2026-11-04'), proofReference: 'BANK-4001' } })
+    const q = await requestRefund({ invoiceId: r.invoice.id, amountCents: 9900, reason: 'Seat removed before the month began', byPersonId: ben }, prisma)
+    if (!q.ok) throw new Error(q.says)
+    expect(await decideRefund({ refundId: q.refund.id, approve: true, byPersonId: cleo, now: D('2026-11-10') }, prisma)).toMatchObject({ ok: false, says: expect.stringMatching(/month invoice.*not ruled/) })
+    expect(await prisma.paymentRefund.findUnique({ where: { id: q.refund.id } })).toMatchObject({ status: 'REQUESTED' })
+    expect(await prisma.etymeCreditNote.count({ where: { invoiceId: r.invoice.id } })).toBe(0)
+  })
+
+  it('the staff queue names each refund’s invoice kind, so the screen offers Approve only where it is ruled', async () => {
+    const q = await readStaffPayments(prisma)
+    expect(q.refunds.find((x) => x.id === asked)).toMatchObject({ status: 'APPROVED', invoice: { kind: 'SERVICE' } })
   })
 })

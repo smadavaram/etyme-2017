@@ -60,4 +60,11 @@ describe('the three Etyme-billing walks press real screens', () => {
     expect(queue).toContain("'Refund asked for. Another person approves it.'")
     expect(queue).toContain('You asked')
   })
+
+  it('a second person is offered Approve refund only on a service invoice; a month invoice’s refund still reads that it waits on a ruling', () => {
+    expect(queue).toContain("r.invoice.kind === 'SERVICE'")
+    expect(queue).toContain('label="Approve refund"')
+    expect(queue).toContain("act: 'APPROVE_REFUND'")
+    expect(queue).toContain('Approval waits on a ruling')
+  })
 })
