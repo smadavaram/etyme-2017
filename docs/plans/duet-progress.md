@@ -5,7 +5,7 @@
 | Sales playbook draft | Written, with Pax's four rulings (2026-12-12): `docs/plans/sales-playbook-draft.md` | n/a | n/a | n/a |
 | Growth loops, ranked | Written, with Pax's four rulings (2026-12-12): `docs/plans/virality-loops-draft.md`. The partner page's stale "then 10%" comment is fixed to 15% | n/a | n/a | n/a |
 | 1 Bill as a PDF | **Built, ready for the lead session's review.** `GET /api/invoices/[id]/pdf` | 12 unit + 8 integration pass; the two bill-link integration files (13) still pass; 15 route-wide rule files (446) pass | Not run: no test browser on this machine | None from a browser. A rendered sample of the PDF itself was checked with a PDF reader |
-| 2 Candidate to an off-Etyme client | Not started. Pax ruled (2026-12-12): a private, expiring, revocable link that logs every open; never an attachment | — | — | — |
+| 2 Candidate to an off-Etyme client | **Built, ready for the lead session's review.** `POST /api/submissions/[id]/client-email` and the page `/shared/[token]`. No schema change | 8 unit + 7 integration pass; the whole unit and rule suite (1281 files, 23430 tests) passes | Not run: no test browser here; Forge runs them | None from a browser |
 | 3 Three staff screens | Not started. Pax ruled (2026-12-12): build it; Forge runs the walks and screenshots at review | — | — | — |
 | 4 Worker home address | Waiting: UI pack 213 is still red on the lead branch (ea91ce1) | — | — | — |
 | 5 Search terms and NAICS | **Built, ready for the lead session's review.** Schema change applied locally only, row in STATE.md's schema queue, push held | 25 unit (search-terms-and-naics) + 18 (link-and-reading-211, its exact field list updated to six) + 7 integration pass; 19 route, schema and matcher rule files (316) pass | Not run: no test browser here; Forge runs them | None from a browser |
@@ -28,9 +28,20 @@
 - Matching: the rules score gains a "Nature of Work" factor (weight 0.10) only when the job names codes: 100 when she holds one of them, 30 when she holds only others, 50 when she holds none. A job with no codes scores exactly as before. The model-scored path does not read codes yet.
 - Not built: the screens that edit a company's or a job's codes (the routes are there). The brief named the data and the saves.
 
+## Package 2: what was built (decisions 214 and 215, Pax 2026-12-12)
+
+- `src/lib/candidate-to-client.ts`: the six NDA-safe fields (name, title, skills, experience, education, certifications), taken by name so a field added to her record later cannot reach a client by accident; never rate, phone, email, work authorization or notes. Her yes (`consentStands`): the representation at this client with a consent day, held or asked, not ended, not run out. The email's words, the one-address check, and the lines the link page prints.
+- `POST /api/submissions/[id]/client-email`: `draft` shows the email and the profile and makes nothing; `send` is the one person's yes. Only the firm that put her forward (another firm gets a 404, logged); only to a client not on Etyme; her yes first; nothing is made where no email can leave (`mailLeaves()`). It makes a private link (a `DocumentShare` with one `CANDIDATE_PROFILE` item, 14 days), writes `DOCUMENTS_SHARED_EXTERNALLY` on her record before the mail goes, sends through the mail door, and withdraws the link at once if the mail did not leave. The firm withdraws a sent link with the existing `POST /api/document-shares/[id]/revoke`.
+- The résumé file never leaves, not even by link: the file carries her phone and email. The client reads the six fields on the link page.
+- `GET /api/shared/[token]` now returns the safe profile for a candidate share (only for the person the share is about), and leaves it out of the file list. Every open was already logged on her record.
+- `src/app/shared/[token]/page.tsx`: the page the link opens. It did not exist, so document-share links (`/shared/...`) opened a 404 before this; the same page now serves them too.
+- Not built: the Send button on the submission screen. The route is there.
+- Also fixed here, left red by packages 1 and 5: two rule checks. `lib/naics` had no owning domain, and `docs/security-posture.md` still counted the access-logging routes before packages 1, 2 and 5 (now 153 of 559).
+
 ## For Pax
 
 - **Test browser.** This machine cannot download Playwright's browser (the download is switched off here, and overriding it was refused). Screen walks and screenshots cannot run on this machine; the lead session's machine would have to run them. Package 3 is all walks.
 - **The NAICS list.** census.gov cannot be reached from this machine, so Etyme's list is 26 hand-picked codes for staffing and services work, and any other code is refused. Should someone with access load the full official 2022 list later, or is a short list the intent?
 - **The model-scored match.** Only the rules score reads a job's codes so far. Should the model's score read them too?
-- **A PDF button.** Should the bill screens get a "Download PDF" button in this package, or later?
+- **Buttons.** Packages 1 and 2 built the routes but no buttons: "Download PDF" on the bill screens, and "Email to client" on a submission to a client off Etyme. Should they be built now or later?
+- **The client link's length.** It runs 14 days. Is that right?

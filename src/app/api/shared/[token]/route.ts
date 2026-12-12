@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { recordAccess } from '@/lib/access-log'
 import { checkShare } from '@/lib/document-share'
+import { CANDIDATE_PROFILE, profileForClient, type ClientProfile } from '@/lib/candidate-to-client'
 
 /**
  * GET /api/shared/:token
@@ -71,13 +72,45 @@ export async function GET(
     })
   }
 
+  // Duet package 2: a candidate sent to a client off Etyme. Her profile is
+  // read here, the six NDA-safe fields only (lib/candidate-to-client), and
+  // only for the person the share is about.
+  const profileItem = share.items.find((i) => i.kind === CANDIDATE_PROFILE)
+  let profile: ClientProfile | null = null
+  if (profileItem && share.subjectPersonId) {
+    const sub = await prisma.submission.findUnique({
+      where: { id: profileItem.refId },
+      select: {
+        personId: true,
+        person: {
+          select: {
+            name: true,
+            consultant: { select: { headline: true, skills: true, experience: true, education: true, certifications: true } },
+          },
+        },
+      },
+    })
+    if (sub && sub.personId === share.subjectPersonId) {
+      const c = sub.person.consultant
+      profile = profileForClient({
+        name: sub.person.name,
+        headline: c?.headline ?? null,
+        skills: c?.skills ?? [],
+        experience: c?.experience ?? null,
+        education: c?.education ?? null,
+        certifications: c?.certifications ?? null,
+      })
+    }
+  }
+
   return NextResponse.json({
     data: {
+      profile,
       from: share.company.name,
       purpose: share.purpose,
       about: share.subjectPerson?.name ?? null,
       expiresAt: share.expiresAt.toISOString().slice(0, 10),
-      documents: share.items.map(i => ({
+      documents: share.items.filter(i => i.kind !== CANDIDATE_PROFILE).map(i => ({
         id: i.id,
         label: i.label,
         kind: i.kind,

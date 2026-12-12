@@ -86,6 +86,8 @@ export const DOMAINS: Domain[] = [
       // that cites it.
       'docs/security-posture.md',
       'app/api/shared', 'app/api/packet', 'app/packet',
+      // Duet package 2: the page a private link opens, and a candidate sent to a client off Etyme by one.
+      'app/shared', 'lib/candidate-to-client',
       'lib/document-stages', 'lib/contract-clearance', 'lib/packets', 'lib/packet-derivation', 'lib/attestation',
       'lib/worker-classification', 'lib/holds', 'lib/representation',
       'lib/work-authorisation', 'lib/visa-worksite', 'lib/sourcing-exit', 'lib/sourcing-approach', 'lib/candidate-fixture', 'lib/profile-readiness', 'lib/rate-negotiation', 'lib/bench-consent', 'lib/bench-invite', 'lib/signed-link',
@@ -316,6 +318,8 @@ export const DOMAINS: Domain[] = [
       // Decision 211: the run-together name and skill correction.
       'lib/corrections',
       'lib/candidate-onboarding',
+      // Decision 212: search terms, NAICS codes and industries served.
+      'lib/naics',
       'app/dashboard/alumni', 'app/dashboard/my-benches', 'app/dashboard/my-page',
       'app/dashboard/training', 'app/api/training',
       // The founder course's workbook (decision 171): the learner's own answers, and the portal they set up.

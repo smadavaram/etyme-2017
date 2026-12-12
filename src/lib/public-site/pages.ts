@@ -164,6 +164,7 @@ export const NOT_MARKETING: { prefix: string; why: string }[] = [
   { prefix: 'src/app/portal/', why: 'A client’s own vendor portal (decision 170), in its own branding, held to the site rules rather than to Etyme’s positioning.' },
   { prefix: 'src/app/apply/', why: 'A supplier’s private onboarding link.' },
   { prefix: 'src/app/packet/', why: 'A private document request link.' },
+  { prefix: 'src/app/shared/', why: 'A private share link: papers a firm shared, or a candidate a firm sent a client off Etyme.' },
   { prefix: 'src/app/answer/', why: 'A private reply link.' },
   { prefix: 'src/app/reply/', why: 'A private reply link.' },
   { prefix: 'src/app/claim/', why: 'A private claim link.' },
