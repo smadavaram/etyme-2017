@@ -311,7 +311,7 @@ export default function InterviewsPage() {
                     rows={3}
                     placeholder="What happened. On a rejection this is the only thing that makes the next submission better."
                     className="w-full rounded border border-etyme-rule bg-etyme-raised p-2
-                               text-[13px] text-etyme-ink placeholder:text-etyme-faint"
+                               text-[13px] text-etyme-ink placeholder:text-etyme-muted"
                   />
                   <div className="flex flex-wrap gap-2">
                     {(['ADVANCE', 'OFFER', 'REJECT'] as const).map((o) => (
@@ -442,7 +442,7 @@ export default function InterviewsPage() {
                     onChange={(e) => setAdding(e.target.value)}
                     placeholder="Their name"
                     className="rounded border border-etyme-rule bg-etyme-surface px-2 py-1 text-[13px]
-                               text-etyme-ink placeholder:text-etyme-faint focus:border-etyme-action focus:outline-none"
+                               text-etyme-ink placeholder:text-etyme-muted focus:border-etyme-action focus:outline-none"
                   />
                   <button type="submit" disabled={busy === r.id} className="btn-secondary text-[12px]">
                     Add
@@ -481,7 +481,7 @@ export default function InterviewsPage() {
                     onChange={(e) => setOffReason(e.target.value)}
                     placeholder="Everybody in the round reads this."
                     className="w-full rounded border border-etyme-rule bg-etyme-raised p-2
-                               text-[13px] text-etyme-ink placeholder:text-etyme-faint"
+                               text-[13px] text-etyme-ink placeholder:text-etyme-muted"
                   />
                   <div className="flex flex-wrap gap-2">
                     <button

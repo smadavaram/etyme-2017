@@ -27,7 +27,7 @@ export const START_FREE = { t: 'Start free', href: '/signup' } as const
 export const HERO = {
   line1: 'Every contractor. Every supplier.',
   line2: 'One record.',
-  sub: 'One record for every contractor, supplier, timesheet and invoice.',
+  sub: 'On day one you see who works for you, through which supplier, and what each one costs.',
   offer: 'Free for 60 days. No card, no contract.', // decision 213 (item 2): the one free story, word for word
   seeRole: 'See who it is for',
   micro: 'Set up with you, on your own contractors. Suppliers and contractors join at no cost.',
@@ -36,14 +36,14 @@ export const HERO = {
 export const ROLES = {
   kicker: 'Start where you sit',
   heading: 'Which one are you?',
-  lead: 'Etyme is bought by the people who feel the mess first — not just the person who signs off at the end. Pick yours.',
+  lead: 'Etyme is bought by the people who see the problem first — not just the person who signs off at the end. Pick yours.',
   link: 'See this one',
   cards: [
     { h: 'Hiring manager', p: "Friday's hours arrive already matched — the rate, the papers, the invoice check done. You just sign.", ask: 'limit', href: '#ask' },
     { h: 'Recruiter / supplier', p: 'Jobs arrive clear. Submissions are tracked on the record. The invoice writes itself from the signed week — no Friday timesheet chase.', ask: 'held', href: '#proof' },
-    { h: 'Program manager', p: 'Every supplier, every rate, every contractor — one record, so nothing is hired off the side.', ask: 'pay', href: '#pain' },
+    { h: 'Program manager', p: 'Every supplier, every rate, every contractor — one record, so nobody is hired outside the program.', ask: 'pay', href: '#pain' },
   ],
-  cta: 'Get started',
+  cta: 'Start free', // decision 213: one ask in the same words
   ctaLine: 'Whichever one is yours, it starts with your own contractors on the record.',
 } as const
 
@@ -56,11 +56,11 @@ export const ROLES = {
 export const ASK = {
   kicker: 'Ask Etyme',
   heading: 'Ask a plain question. Get the record behind it.',
-  lead: "No dashboards to learn, no report to build. Ask the question you'd ask in the hallway — and check the rows behind the answer.",
+  lead: "Ask the question you would ask a colleague, then check the rows behind the answer.",
   title: 'Ask Etyme — sample',
   tag: 'Demo — not a customer',
   cfoShow: 'See the CFO view',
-  cfoNote: 'The CFO view is one view of the same record — the cards above run the work day to day. Demo figures — not a customer.',
+  cfoNote: 'The CFO view is one view of the same record — the cards above run the work day to day.',
   doorsNote: 'Your people sign in with your company account.',
   /** Decision 213 (item 1): the section leads with status badges, not a paragraph. The last is `doorsNote`. */
   cues: [
@@ -68,7 +68,7 @@ export const ASK = {
     { icon: 'chat', t: 'Plain questions, no report to build' },
     { icon: 'lock', t: 'Your people sign in with your company account.' },
   ],
-  cta: 'See it with your numbers',
+  cta: 'Start free', // decision 213: one ask in the same words
   ctaLine: 'Same questions, answered from your own record.',
 } as const
 
@@ -86,7 +86,7 @@ export const PAIN = {
     { b: 'One portal per agency', t: 'A login for every supplier, and none of them agree with each other.' },
     { b: 'Email', t: 'Timesheets, approvals and invoices, scattered across inboxes.' },
   ],
-  fix: 'Etyme is one record for every contractor, supplier, timesheet and invoice.',
+  fix: 'Etyme is one record for every contractor, supplier, timesheet and invoice.', // decision 213: said once on the page, here
   cta: 'See it on a demo company',
 } as const
 
@@ -111,7 +111,7 @@ export const GUARANTEE = {
     { badge: 'Held', tone: 'attention', icon: 'pause' },
     { badge: 'Blocked', tone: 'danger', icon: 'stop' },
   ],
-  cta: 'Get started',
+  cta: 'Start free', // decision 213: one ask in the same words
   ctaLine: 'Put your next invoice through all three checks.',
 } as const
 
@@ -200,6 +200,8 @@ export const PREVIEW = {
   contractors: 'Contractors',
   suppliers: 'Suppliers',
   spend: 'This month',
+  /** Decision 213 (item 1): the proof figure says what it measures. */
+  spendLabel: 'this month at bill rate, all suppliers',
   tag: 'Demo — not a customer',
 } as const
 

@@ -54,9 +54,10 @@ describe('Six segment pages, each at its own plain address', () => {
   })
 
   it('the four standing doors still stand at their own addresses, and ?tab= still opens each tab', () => {
-    expect(PARTY_PAGES.map((p) => p.route)).toEqual(['/for/suppliers', '/for/program-offices', '/for/integrators', '/for/contractors'])
+    // Decision 213 (item 5) added the clients door ahead of the four.
+    expect(PARTY_PAGES.map((p) => p.route)).toEqual(['/for/clients', '/for/suppliers', '/for/program-offices', '/for/integrators', '/for/contractors'])
     expect(everyDoorView().map((v) => v.href)).toEqual([
-      '/for/suppliers', '/for/suppliers?tab=sub', '/for/suppliers?tab=bench',
+      '/for/clients', '/for/suppliers', '/for/suppliers?tab=sub', '/for/suppliers?tab=bench',
       '/for/program-offices', '/for/integrators', '/for/contractors', '/for/contractors?tab=solo',
     ])
     const sub = renderToStaticMarkup(createElement(PartyPageView, { slug: 'suppliers', params: { searchParams: { tab: 'sub' } } }))

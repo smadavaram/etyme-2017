@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { EtymeMark } from '@/components/logo'
+import { PillIcon } from './pill-icon'
 import {
   STORIES, DEFAULT_STORY, ASK_ETYME, STORY_DONE, STORY_NOT_NOW, STORY_STEPS_LABEL, STORY_STEP_MS,
   STORY, cellText, startOf, type Cell, type Pill, type PillCell, type StoryStep, type StoryKey,
@@ -55,12 +56,17 @@ const PILL: Record<Pill, string> = {
   ok: 'bg-etyme-verified-wash text-etyme-verified',
   wait: 'bg-etyme-action-wash text-etyme-action-press',
   att: 'bg-etyme-attention-wash text-etyme-attention',
-  mute: 'bg-etyme-sunk text-etyme-muted',
+  mute: 'bg-etyme-sunk text-etyme-ink',
 }
 
 function PillView({ c, pressed }: { c: PillCell; pressed: boolean }) {
   const p = pressed && c.then ? c.then : c
-  return <span className={`inline-block whitespace-nowrap rounded-full px-2 py-px text-[11px] font-semibold transition-colors ${PILL[p.pill]}`}>{p.t}</span>
+  return (
+    <span data-pill={p.pill} className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-px text-[11px] font-semibold transition-colors ${PILL[p.pill]}`}>
+      <PillIcon tone={p.pill} />
+      {p.t}
+    </span>
+  )
 }
 
 function CellView({ c, pressed, today }: { c: Cell; pressed: boolean; today: string | null }) {

@@ -26,10 +26,10 @@ import { CONTAINER, SECTION_Y, TYPE, CTA_PRIMARY } from '@/lib/public-site/grid'
  */
 export const DOOR_STEPS: readonly string[] = STEPS.map((s) => s.home)
 
-export function DoorFrame({ children }: { children: React.ReactNode }) {
+export function DoorFrame({ children, here }: { children: React.ReactNode; here?: string }) {
   return (
     <div className="min-h-screen flex flex-col bg-etyme-canvas">
-      <SiteHeader />
+      <SiteHeader here={here} />
       <main className="flex-1">
         <section data-public-section="door" className={`bg-etyme-canvas text-etyme-ink ${SECTION_Y}`}>
           <div data-grid-container="" className={CONTAINER}>
@@ -69,7 +69,7 @@ export const doorHeading = `font-serif text-etyme-ink text-left ${TYPE.heading}`
 
 export const doorField =
   'w-full px-3.5 py-2.5 rounded-lg border border-etyme-rule bg-etyme-raised text-sm text-etyme-ink ' +
-  'placeholder:text-etyme-faint focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action transition-all'
+  'placeholder:text-etyme-muted focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action transition-all'
 
 // The grid's one filled pill (`CTA_PRIMARY`), full width. A transparent
 // 1px border so a filled door and an outlined one stand the same height
@@ -118,8 +118,9 @@ export function DoorDivider({ words }: { words: string }) {
 export function DoorWho({ email, onChange }: { email: string; onChange: () => void }) {
   return (
     <div data-door-who className="flex items-center justify-between gap-3 mb-5 rounded-lg border border-etyme-rule bg-etyme-canvas px-3.5 py-2.5">
-      <span className="text-sm text-etyme-ink min-w-0 [overflow-wrap:anywhere]">{email}</span>
-      <button type="button" onClick={onChange} className="text-sm text-etyme-action-press hover:underline shrink-0">Change</button>
+      {/* Decision 213: the address breaks after the @ first, never mid-word unless it must. */}
+      <span className="text-sm text-etyme-ink min-w-0 [overflow-wrap:anywhere]">{email.includes('@') ? <>{email.slice(0, email.indexOf('@') + 1)}<wbr />{email.slice(email.indexOf('@') + 1)}</> : email}</span>
+      <button type="button" onClick={onChange} className="inline-flex min-h-11 items-center text-sm text-etyme-action-press hover:underline shrink-0">Change</button>
     </div>
   )
 }

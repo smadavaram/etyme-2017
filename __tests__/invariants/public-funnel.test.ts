@@ -114,7 +114,9 @@ describe('One ladder, named once', () => {
     expect(header).toContain('href={HEADER.signIn.href}')
     // Decision 213 (item 5): Pricing and About joined the header on every page.
     expect(HEADER).toEqual({ signIn: { t: 'Sign in', href: '/login' }, learnAi: { t: 'Learn AI', href: '/learnai' }, pricing: { t: 'Pricing', href: '/pricing' }, about: { t: 'About', href: '/about' } })
-    expect(header).not.toMatch(/<details|<summary|aria-label=\{HEADER\.menu\}|>Menu</)
+    // Decision 213 (header additions): the one details element is the phone Menu, hidden from 760 wide.
+    expect(header).not.toMatch(/aria-label=\{HEADER\.menu\}/)
+    expect(header.match(/<details/g)).toHaveLength(1)
     expect(header).not.toContain('CountedLink')
     expect(header).not.toContain('bg-etyme-action')
     // One 44-pixel tap target for Sign in, at every width, and one shared
@@ -172,10 +174,11 @@ describe('One ladder, named once', () => {
     const cls = (href: string) => (html.match(new RegExp(`<a[^>]*href="${href}"[^>]*class="([^"]*)"`)) ?? html.match(new RegExp(`<a[^>]*class="([^"]*)"[^>]*href="${href}"`)))![1]
     const tab = cls('#price').replace(/\s*max-\[759px\]:hidden/, '').trim()
     expect(cls('/learnai').trim()).toBe(tab)
-    // The tab row itself is never hidden: Learn AI shows at phone width.
-    expect(html).toMatch(/data-header-links=""[^>]*class="ml-auto flex items-center/)
-    expect(cls('/learnai')).not.toMatch(/hidden/)
-    expect(cls('#price')).toContain('max-[759px]:hidden')
+    // Decision 213: on a phone the whole row folds into the Menu, Learn AI included, and the Menu holds it.
+    expect(html).toMatch(/class="ml-auto flex items-center gap-x-1 max-\[759px\]:hidden" data-header-links=""/)
+    const menu = html.slice(html.indexOf('data-header-menu=""'), html.indexOf('</details>'))
+    expect(menu).toContain('href="/learnai"')
+    expect(menu).toContain('href="#price"')
   })
 
   it('Learn AI is a tab, not a button: the header’s only button is still Sign in', () => {
@@ -194,7 +197,8 @@ describe('One ladder, named once', () => {
     expect(frame).not.toMatch(/close\??:\s*boolean/)
     for (const f of ['docs-page.tsx', 'company-page.tsx']) {
       const src = read(`src/lib/public-site/${f}`)
-      expect(src, f).toContain('<SiteFrame>')
+      // Decision 213 (item 6): the frame may carry a setting (/pricing drops the second ask band).
+      expect(src, f).toMatch(/<SiteFrame[ >]/)
     }
     const framed = PUBLIC_PAGES.filter((p) => ['DOCS', 'COMPANY'].includes(p.kind))
     // Since 2026-10-15: the documentation home, five step pages, who does
@@ -256,7 +260,8 @@ describe('No button promises what the site cannot give', () => {
       OPEN_DEMO,
       // The home page's own buttons, constants since 2026-11-13, but Start
       // free, which goes to the sign-up door and is set aside below.
-      HERO.seeRole, ROLES.link, ASK.cta, ASK.cfoShow,
+      // ASK.cta reads Start free since decision 213 (one ask in the same words) and is checked below with the others.
+      HERO.seeRole, ROLES.link, ASK.cfoShow,
     ]
     expect(labels.length, 'the guard reads real buttons').toBeGreaterThan(20)
     expect(labels).toContain('See it working, no account')

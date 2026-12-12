@@ -81,6 +81,10 @@ export function SignInLink({ personId, className = '' }: { personId: string; cla
   }
 
   if (!line || !line.show) return null
+  // A sample person is a badge, not a sentence (decision 213: an internal state is never user copy).
+  if (!line.link && !line.action && /is a sample person/.test(line.says)) {
+    return <span className={`chip chip--passive ${className}`} title={line.says} data-testid="sign-in-link">Sample person</span>
+  }
 
   return (
     <div className={`rounded-md border border-etyme-rule bg-etyme-surface px-3 py-2 text-sm ${className}`} data-testid="sign-in-link">

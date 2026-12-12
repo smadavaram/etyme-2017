@@ -124,6 +124,9 @@ export const PUBLIC_PAGES: PublicPage[] = [
   { route: '/about', title: 'About Etyme', kind: 'COMPANY', routeFile: `${SITE_GROUP}/about/page.tsx` },
   { route: '/pricing', title: 'Price', kind: 'COMPANY', routeFile: `${SITE_GROUP}/pricing/page.tsx` },
   { route: '/contact', title: 'Contact', kind: 'COMPANY', routeFile: `${SITE_GROUP}/contact/page.tsx` },
+  // Decision 213 (item 5): refund and cancellation terms, linked from /pricing and the footer.
+  { route: '/refunds', title: 'Refunds and cancellation', kind: 'COMPANY', routeFile: `${SITE_GROUP}/refunds/page.tsx` },
+  { route: '/partners', title: 'Partners', kind: 'COMPANY', routeFile: `${SITE_GROUP}/partners/page.tsx` },
   // Decision 171: the three doors (agency, vendor portal, resume portal).
   { route: '/get-started', title: 'Start where you sit', kind: 'DOOR', routeFile: `${SITE_GROUP}/get-started/page.tsx` },
 

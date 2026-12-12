@@ -131,10 +131,16 @@ export default function SuperadminPage() {
       <PageHead
         eyebrow="Superadmin"
         title="Ask Etyme limits"
-        subtitle="How much free-text answers may use, and how long each person's free trial lasts. Set for every company on this deployment. A company cannot change them."
+        subtitle="Platform limits and the firms on Etyme."
       />
 
-      <Panel title="The limits now" subtitle={data.note}>
+      {/* Decision 213: the firms table first, not under screens of prose. */}
+      <PluginListPanel />
+
+      <PluginSwitchPanel />
+
+      {/* Decision 213: the long note sits behind the "?" beside the title, not above the content. */}
+      <Panel title={<span>The limits now <abbr title={data.note} aria-label={data.note} className="ml-1 cursor-help rounded-full border border-etyme-rule px-1.5 text-[12px] text-etyme-muted no-underline">?</abbr></span>}>
         <ul className="space-y-3">
           {data.limits.map((l) => (
             <li key={l.key} className="text-[14px] text-etyme-ink">
@@ -147,7 +153,7 @@ export default function SuperadminPage() {
         </ul>
       </Panel>
 
-      <Panel title="Change the limits" subtitle="Whole numbers. Leave a box empty to use the deployment's own setting, or for the trial its default.">
+      <Panel title="Change the limits" subtitle="Whole numbers. An empty box uses the default.">
         <form onSubmit={save} className="space-y-4 max-w-md">
           {data.limits.map((l) => (
             <Field
@@ -201,10 +207,6 @@ export default function SuperadminPage() {
       <BooksPanel />
 
       <EtymePaymentsQueue embedded />
-
-      <PluginListPanel />
-
-      <PluginSwitchPanel />
 
       <IdentityCheckPanel />
     </div>

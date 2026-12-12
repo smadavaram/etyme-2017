@@ -49,7 +49,7 @@ A company account must be opened with a work email address. A personal email add
 
 ## 3. Accounts and company access
 
-**Business Users.** Business Users sign in with their employer's Microsoft or Google account, with an email link, or with an email address and password. A Business User's access belongs to the Customer that granted it. An owner or administrator at that Customer can suspend or end it at any time.
+**Business Users.** Business Users sign in with their employer's Microsoft or Google account, or with an email address and password. A Business User's access belongs to the Customer that granted it. An owner or administrator at that Customer can suspend or end it at any time.
 
 **Workers.** A Worker's account belongs to the Worker, not to any Supplier that invited them. It stays with the Worker if they work through a different Supplier.
 

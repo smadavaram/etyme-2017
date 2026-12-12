@@ -71,6 +71,16 @@ export const WORKER_QUESTIONS: readonly string[] = [
 export const WORKER_ANSWERS =
   'Ask about what needs you, your signed weeks, your pay, your papers or your consent.'
 
+/** One short question where no rule reads her ask (decision 213: ask, never refuse an unclear ask). */
+export const WORKER_CLARIFY = 'What would you like to know: your weeks, your pay or your papers?'
+
+/** An ask with nothing to hold on to: keyboard noise, or a pointer at nothing named ("the other thing"). */
+export function unclearAsk(raw: string): boolean {
+  const t = raw.toLowerCase().replace(/[.!?]+$/, '').trim()
+  if (t.split(/\s+/).some((w) => /^[a-z]{4,}$/.test(w) && !/[aeiouy]/.test(w))) return true
+  return /\b(the|that|this|other) (thing|stuff)\b/.test(t)
+}
+
 /** Said once wherever a card offers to file a week: the card opens her own page. */
 export const NEVER_FILES = 'Etyme never files a week for you; the button opens your own page.'
 
@@ -915,8 +925,10 @@ export function readWorkerAsk(raw: string): WorkerIntent {
   if (/\b(last|latest) (paid|pay ?check|payment|pay)\b|\bwhen was i (last )?paid\b|\bwhen did i (last )?get paid\b/.test(t)) return 'LAST_PAID'
   if (/\b(is there|are there|any) (a |any )?(jobs?|work|roles?|openings?|positions?) (for me|i can)\b|\bjobs? for me\b|\bfind me (a )?(job|work|role)\b|\bwhat jobs?\b.*\b(me|i)\b/.test(t)) return 'JOBS'
   if (/\b(my (pay )?rate|my hourly|hourly rate|what am i paid (an|per) hour|my pay rate)\b/.test(t)) return 'MY_RATE'
-  if (/\b(owed|owe me|get paid|pay ?day|paycheck|pay check|when (do|will) i (be )?paid|how much (do|will|have) i|been paid|my pay\b)/.test(t)) return 'OWED'
+  if (/\b(owed|owe me|get paid|pay ?day|paycheck|pay check|when (do|will) i (be )?paid|when am i (being )?paid|how much (do|will|have) i|been paid|my pay\b)/.test(t)) return 'OWED'
   if (/\b(sign(ed)?|approved?|accept(ed)?|sign(ed)? off)\b/.test(t) && /\b(week|weeks|hours|timesheets?)\b/.test(t)) return 'SIGNED'
+  // "What is on hold?": where each of her weeks stands (decision 213).
+  if (/\b(on hold|held( up)?)\b/.test(t)) return 'SIGNED'
   if (/\b(papers?|paperwork|documents?|docs|upload|forms?|i-9|license|certificates?)\b/.test(t)) return 'PAPERS'
   if (/\binterviews?\b/.test(t)) return 'INTERVIEWS'
   if (/\b(consent|who has (me|my)|benches|bench|marketing me|put me forward|submit me|list(ed|s)? me)\b/.test(t)) return 'CONSENT'
@@ -982,7 +994,8 @@ export async function respondWorker(question: string, read: WorkerReaders): Prom
     case 'THEIR_RATE':
       return text(NOT_THEIR_RATE)
     case 'NOT_YET':
-      return text(`I cannot answer that yet. ${WORKER_ANSWERS}`)
+      // Decision 213: an unclear ask gets one short question; a clear one no rule reads is said honestly.
+      return text(unclearAsk(question) ? WORKER_CLARIFY : `I cannot answer that yet. ${WORKER_ANSWERS}`)
     default:
       break
   }

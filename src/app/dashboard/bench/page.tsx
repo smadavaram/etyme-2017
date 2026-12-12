@@ -21,6 +21,8 @@ import { mayChangeBenchPay } from '@/lib/bench-holiday-switch'
 import { useHolidaySwitches, HolidaySwitchCell } from './holiday-switch'
 import { BENCH_POLICY_HREF, BENCH_POLICY_LABEL } from './bench-policy-link'
 import { usePageSection } from '@/components/page-section'
+import { HelpTip } from '@/components/help-tip'
+import { invitedTabLabel } from './invited-tab'
 import { hasPermission } from '@/lib/permissions'
 import { READS_PAY } from '@/lib/money/pay-visibility'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -608,6 +610,8 @@ export default function BenchPage() {
     companyName: session.company?.name ?? null,
   })
   const [profitOpen, setProfitOpen] = useState(asked === 'profit')
+  // The invited list is its own tab (decision 213), never above the table.
+  const [invitedOpen, setInvitedOpen] = useState(false)
   // A link to ?scope=profit opens it for anybody, so a seat that may not
   // read it is shown the route's own sentence rather than a different tab
   // in silence (bench tester, 2026-10-01). The tab is drawn only for the
@@ -1159,20 +1163,24 @@ export default function BenchPage() {
       <div className="flex items-start justify-between mb-6">
         <div>
           <div className="eyebrow mb-2">{section ?? ''}</div>
+          <div className="flex items-center gap-2">
           <h1 className="headline-serif text-heading text-etyme-ink mb-1">
-            Bench
+            Bench{scope !== 'payroll' && !showProfit && !loading ? ` · ${onBenchCount ?? stats.total}` : ''}
           </h1>
-          <p className="text-body-sm text-etyme-muted">
-            {!clientRefused.ok
-              ? null
-              : showProfit
+          {clientRefused.ok && (
+          <HelpTip label="About the bench">
+            {showProfit
               ? 'What your bench cost, and whether the work paid it back.'
               : scope === 'company'
               ? 'People who granted you a listing — retained and marketing. Their consent is what lets you market them.'
               : scope === 'payroll'
                 ? 'People you employ, and what each of them is on. You need no listing to staff your own — and nothing here markets them.'
                 : 'People the firms you work with are marketing, who agreed to it. To put one forward yourself, ask to represent them — they answer, not their firm.'}
-          </p>
+            {scope !== 'payroll' && !readsPay ? ` ${BURN_READ_BY}` : ''}
+            {scope !== 'payroll' && !session.loading && !writesBench ? ` ${whoAsks}` : ''}
+          </HelpTip>
+          )}
+          </div>
         </div>
         <div className="flex items-center gap-4 mt-3 shrink-0">
           {/* Bench policy is set in Settings (owner via Pax, 2026-12-01); one link here, for the seats that set it. */}
@@ -1213,9 +1221,9 @@ export default function BenchPage() {
         ] : []) as { key: BenchScope; label: string }[]).map(({ key, label }) => (
           <button
             key={key}
-            onClick={() => { setScopeChosen(true); setScope(key); setProfitOpen(false) }}
+            onClick={() => { setScopeChosen(true); setScope(key); setProfitOpen(false); setInvitedOpen(false) }}
             className={`px-3.5 py-1.5 text-[12px] font-medium rounded transition-colors ${
-              scope === key && !showProfit
+              scope === key && !showProfit && !(invitedOpen && key === 'company')
                 ? 'bg-white text-etyme-ink shadow-sm'
                 : 'text-etyme-muted hover:text-etyme-ink'
             }`}
@@ -1223,9 +1231,20 @@ export default function BenchPage() {
             {label}
           </button>
         ))}
+        {readsBench && askedPeople.length > 0 && (
+          <button
+            data-invited-tab=""
+            onClick={() => { setScopeChosen(true); setScope('company'); setProfitOpen(false); setInvitedOpen(true) }}
+            className={`px-3.5 py-1.5 text-[12px] font-medium rounded transition-colors ${
+              invitedOpen && scope === 'company' && !showProfit ? 'bg-white text-etyme-ink shadow-sm' : 'text-etyme-muted hover:text-etyme-ink'
+            }`}
+          >
+            {invitedTabLabel(askedPeople.filter((a) => a.consent === 'INVITED').length || askedPeople.length)}
+          </button>
+        )}
         {readsProfit && (
           <button
-            onClick={() => setProfitOpen(true)}
+            onClick={() => { setProfitOpen(true); setInvitedOpen(false) }}
             className={`px-3.5 py-1.5 text-[12px] font-medium rounded transition-colors ${
               showProfit ? 'bg-white text-etyme-ink shadow-sm' : 'text-etyme-muted hover:text-etyme-ink'
             }`}
@@ -1236,6 +1255,8 @@ export default function BenchPage() {
       </div>
       )}
 
+      {/* Bench Burn sits on Bench performance (decision 213), not above the table. */}
+      {showProfit && burnData && burnData.benchSize > 0 && <BenchBurnPanel data={burnData} />}
       {showProfit && <BenchProfit />}
 
       {clientRefused.ok && !readsBench && !showProfit && (
@@ -1245,11 +1266,6 @@ export default function BenchPage() {
       )}
 
       <div className={showProfit || !asksBench ? 'hidden' : undefined}>
-
-      {/* Who may ask, resend or copy a link, where this seat may not (layer five, b). */}
-      {scope !== 'payroll' && !session.loading && !writesBench && (
-        <p role="status" className="text-[12px] text-etyme-muted mb-6">{whoAsks}</p>
-      )}
 
       {/* Stats row */}
       {scope !== 'payroll' && !loading && (entries.length > 0 || askedPeople.length > 0) && (
@@ -1268,12 +1284,6 @@ export default function BenchPage() {
       {/* Bench burn panel — visible only if the user has cost permission.
           Burn is about people a firm pays to sit on a bench, which is the
           listing side; a roster's own cost is payroll and not this number. */}
-      {scope !== 'payroll' && burnData && burnData.benchSize > 0 && (
-        <BenchBurnPanel data={burnData} />
-      )}
-      {scope !== 'payroll' && !readsPay && (
-        <p className="text-[12px] text-etyme-muted mb-6">{BURN_READ_BY}</p>
-      )}
 
       {/* Our bench, for the firm's managers and HR: who is coming off a
           project, who is between projects, and the moves between the
@@ -1285,37 +1295,7 @@ export default function BenchPage() {
         </div>
       )}
 
-      {/* "What we need" at the top of Partner bench, and what the firms
-          we trade with ask for at the top of Our bench (BenchWant). */}
-      {scope === 'network' && (
-        <WhatWeNeed onSaid={(said) => { setToast({ message: said.text, type: said.ok ? 'success' : 'error' }); setTimeout(() => setToast(null), 6000) }} />
-      )}
-      {scope === 'company' && <WhatPartnersNeed />}
-      {/* "Send who is available" (D-005 a): the listed bench as one letter to
-          customers or suppliers, raised as one card for a yes. */}
-      {scope === 'company' && <WhoIsAvailable permissions={session.permissions} companyKind={session.company?.kind} pluginsOn={session.company?.pluginsOn} />}
-
-      {scope === 'company' && ended.length > 0 && (
-        <section className="mb-6 bg-etyme-surface border border-etyme-rule rounded-lg divide-y divide-etyme-rule">
-          <p className="px-4 py-2 text-[11px] uppercase tracking-wide text-etyme-muted">Stay ended</p>
-          {ended.map((e) => (
-            <div key={e.listingId} className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[13px] text-etyme-ink"><span className="font-medium">{e.name}</span> · {e.says}</span>
-              {writesBench && !offersSend(e) && (
-                <span className="basis-full text-[12px] text-etyme-muted">{sampleRowSays(e.name)}</span>
-              )}
-              {writesBench && offersSend(e) && <span className="flex gap-3">
-                <button onClick={() => nudge(e.listingId, false)} disabled={busyRow === e.listingId}
-                  className="text-[12px] text-etyme-action hover:underline disabled:opacity-40">Ask to renew</button>
-                <button onClick={() => nudge(e.listingId, true)} disabled={busyRow === e.listingId}
-                  className="text-[12px] text-etyme-action hover:underline disabled:opacity-40">Copy link</button>
-              </span>}
-            </div>
-          ))}
-        </section>
-      )}
-
-      {scope === 'company' && askedPeople.length > 0 && (
+      {scope === 'company' && invitedOpen && askedPeople.length > 0 && (
         <section className="mb-6 bg-etyme-surface border border-etyme-rule rounded-lg divide-y divide-etyme-rule">
           <p className="px-4 py-2 text-[11px] uppercase tracking-wide text-etyme-muted">{ASKED_HEADING}</p>
           {askedPeople.map((a) => (
@@ -1349,7 +1329,7 @@ export default function BenchPage() {
         </section>
       )}
 
-      {scope === 'payroll' ? (
+      {scope === 'company' && invitedOpen ? null : scope === 'payroll' ? (
         <RosterSurface
           rows={roster}
           summary={rosterSays}
@@ -1458,6 +1438,42 @@ export default function BenchPage() {
           </div>
         }
       />
+      )}
+
+      {/* Secondary blocks below the main table (decision 213). */}
+      {!invitedOpen && (
+        <div className="mt-8">
+      {/* "What we need" at the top of Partner bench, and what the firms
+          we trade with ask for at the top of Our bench (BenchWant). */}
+      {scope === 'network' && (
+        <WhatWeNeed onSaid={(said) => { setToast({ message: said.text, type: said.ok ? 'success' : 'error' }); setTimeout(() => setToast(null), 6000) }} />
+      )}
+      {scope === 'company' && <WhatPartnersNeed />}
+      {/* "Send who is available" (D-005 a): the listed bench as one letter to
+          customers or suppliers, raised as one card for a yes. */}
+      {scope === 'company' && <WhoIsAvailable permissions={session.permissions} companyKind={session.company?.kind} pluginsOn={session.company?.pluginsOn} />}
+
+      {scope === 'company' && ended.length > 0 && (
+        <section className="mb-6 bg-etyme-surface border border-etyme-rule rounded-lg divide-y divide-etyme-rule">
+          <p className="px-4 py-2 text-[11px] uppercase tracking-wide text-etyme-muted">Stay ended</p>
+          {ended.map((e) => (
+            <div key={e.listingId} className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[13px] text-etyme-ink"><span className="font-medium">{e.name}</span> · {e.says}</span>
+              {writesBench && !offersSend(e) && (
+                <span className="basis-full text-[12px] text-etyme-muted">{sampleRowSays(e.name)}</span>
+              )}
+              {writesBench && offersSend(e) && <span className="flex gap-3">
+                <button onClick={() => nudge(e.listingId, false)} disabled={busyRow === e.listingId}
+                  className="text-[12px] text-etyme-action hover:underline disabled:opacity-40">Ask to renew</button>
+                <button onClick={() => nudge(e.listingId, true)} disabled={busyRow === e.listingId}
+                  className="text-[12px] text-etyme-action hover:underline disabled:opacity-40">Copy link</button>
+              </span>}
+            </div>
+          ))}
+        </section>
+      )}
+
+        </div>
       )}
       </div>
 
@@ -1837,7 +1853,7 @@ function BenchBurnPanel({ data }: { data: BurnData }) {
                     <span className="text-etyme-faint text-[11px] hidden md:inline">
                       {e.daysOnBench}d on bench
                     </span>
-                    <span className="text-etyme-attention/70 text-[11px] hidden lg:inline">
+                    <span className="text-etyme-attention text-[11px] hidden lg:inline">
                       {compact(e.toDateCents, e.currency)} burned
                     </span>
                   </div>
@@ -1862,3 +1878,4 @@ function OurBenchGate({ firmName, permissions, roleName }: { firmName: string; p
   if (!manager && !hr) return null
   return <OurBench firmName={firmName} drawsSignIn={drawsSignInLine(permissions)} />
 }
+

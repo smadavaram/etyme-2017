@@ -866,7 +866,8 @@ describe('The maps say what a door may say', () => {
     expect(drawn).toContain('min-[340px]:grid-cols-2 lg:grid-cols-5')
     expect(drawn).toMatch(/data-map-scroll="" className="overflow-x-auto/)
     expect(drawn).toContain("const STICKY = 'sticky left-0 z-10 bg-etyme-surface'")
-    expect(read('src/lib/public-site/sub-page.tsx')).toContain('min-h-screen overflow-x-hidden')
+    // Decision 213: clip, not hidden, so the sticky header keeps sticking.
+    expect(read('src/lib/public-site/sub-page.tsx')).toContain('min-h-screen [overflow-x:clip]')
     // The door draws the home page's own view, never a second one.
     expect(read('src/lib/public-site/party-page.tsx')).toContain('<CorvaneMapView map={drawn.map}')
     for (const s of Object.values(DOOR_SEATS)) expect(s.length).toBeGreaterThan(0)

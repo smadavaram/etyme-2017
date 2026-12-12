@@ -334,7 +334,8 @@ describe('Every product page and party door is the home page’s shape, opened a
     // are not trimmed to fit, and the count is pinned here so neither
     // grows by a word without this test saying so.
     // Four step pages, four doors, and the four segment pages of 2026-11-22.
-    expect(SKELETON_PAGES).toHaveLength(12)
+    // Decision 213 (item 5) added the clients door: five doors now.
+    expect(SKELETON_PAGES).toHaveLength(13)
     for (const p of SKELETON_PAGES.flatMap(withTabs)) {
       const c = copyOf(p.route)!
       const n = countWords([...c.hero, ...c.body])
@@ -365,7 +366,7 @@ describe('Every product page and party door is the home page’s shape, opened a
   it('each party door opens the frame at the screen its party acts on: suppliers and integrators at Submit, program offices at Source, contractors at Approve', () => {
     const at = Object.fromEntries(PARTY_PAGES.map((p) => [p.route, p.step]))
     expect(at).toEqual({
-      '/for/suppliers': 'submit', '/for/program-offices': 'source', '/for/integrators': 'submit', '/for/contractors': 'approve',
+      '/for/clients': 'source', '/for/suppliers': 'submit', '/for/program-offices': 'source', '/for/integrators': 'submit', '/for/contractors': 'approve',
     })
   })
 
@@ -623,7 +624,7 @@ describe('One header and footer on every new page', () => {
     // The footer, one row on every page since 2026-10-15, carries what the
     // sheet carried that it did not already: the demo and About.
     expect(FOOTER.flatMap((g) => g.links.map((l) => l.label))).toEqual([
-      'MSPs', 'Integrators', 'Suppliers', 'Workers', 'Demo', 'Pricing', 'Documentation', 'About', 'Security', 'Privacy', 'Terms', 'Fees and cancellation', 'DPA', 'Contact',
+      'Clients', 'MSPs', 'Integrators', 'Suppliers', 'Workers', 'Demo', 'Pricing', 'Partners', 'Documentation', 'About', 'Security', 'Privacy', 'Terms', 'Refunds and cancellation', 'DPA', 'Contact',
     ])
     for (const h of ['/demo', '/docs', '/about', '/contact']) expect(FOOTER.flatMap((g) => g.links.map((l) => l.href)), h).toContain(h)
     // The home page draws the same header, rather than a copy of it
@@ -634,9 +635,12 @@ describe('One header and footer on every new page', () => {
     expect(home).not.toContain('const NAV_MENUS')
     const frame = read('src/lib/public-site/frame.tsx')
     expect(frame).not.toContain('onHome')
-    expect(frame).not.toMatch(/<details|SheetCloser|MENU\./)
+    // Decision 213 (header additions): the one details element is the phone Menu, hidden from 760 wide.
+    expect(frame).not.toMatch(/SheetCloser|MENU\./)
+    expect(frame.match(/<details/g)).toHaveLength(1)
     for (const f of ['docs-page.tsx', 'company-page.tsx']) {
-      expect(read(`src/lib/public-site/${f}`), f).toContain('<SiteFrame>')
+      // Decision 213 (item 6): /pricing draws the frame without the second ask band, so the frame may carry a setting.
+      expect(read(`src/lib/public-site/${f}`), f).toMatch(/<SiteFrame[ >]/)
     }
     // The step pages and the party doors draw the same header.
     expect(read('src/lib/public-site/sub-page.tsx')).toContain('<SiteHeader />')
@@ -666,7 +670,8 @@ describe('One header and footer on every new page', () => {
     expect(right).toContain('href={HEADER.signIn.href}')
     // The filled button is drawn only from the `button` a page passes.
     expect(right.slice(0, right.indexOf('{button && ('))).not.toContain('bg-etyme-action')
-    expect(right).not.toMatch(/<summary|aria-label=\{HEADER\.menu\}/)
+    // Decision 213 (header additions): the one details element is the phone Menu, hidden from 760 wide.
+    expect(right).not.toMatch(/aria-label=\{HEADER\.menu\}/)
     const passing = [...walk(join(ROOT, 'src/app')), ...readdirSync(join(ROOT, 'src/lib/public-site')).filter((f) => f.endsWith('.tsx')).map((f) => `src/lib/public-site/${f}`)]
       .filter((f) => /<SiteHeader button=/.test(read(f)))
     expect(passing).toEqual(['src/app/page.tsx'])
@@ -730,7 +735,8 @@ describe('One header and footer on every new page', () => {
   it('every new page is drawn inside the one frame, or in the home page’s shape', () => {
     for (const f of ['docs-page.tsx', 'company-page.tsx']) {
       const src = read(`src/lib/public-site/${f}`)
-      expect(src, f).toContain('<SiteFrame>')
+      // Decision 213 (item 6): the frame may carry a setting (/pricing drops the second ask band).
+      expect(src, f).toMatch(/<SiteFrame[ >]/)
     }
     // The product pages and the party doors, since 2026-10-14: the shared
     // header, the home page's skeleton and its one-row footer.
@@ -783,7 +789,8 @@ describe('An address that does not exist opens a page in the brand (sign-up walk
 describe('Four doors for the parties who are not the client, reached by link and not from the home page', () => {
 
   it('there are four doors, at /for/suppliers, /for/program-offices, /for/integrators and /for/contractors, each a three-line route over its words', () => {
-    expect(PARTY_PAGES.map((p) => p.route)).toEqual(['/for/suppliers', '/for/program-offices', '/for/integrators', '/for/contractors'])
+    // Decision 213 (item 5): Clients gets a page, the clients door.
+    expect(PARTY_PAGES.map((p) => p.route)).toEqual(['/for/clients', '/for/suppliers', '/for/program-offices', '/for/integrators', '/for/contractors'])
     for (const p of PARTY_PAGES) {
       const page = pageAt(p.route)
       expect(page?.kind, p.route).toBe('PARTY')
@@ -811,7 +818,8 @@ describe('Four doors for the parties who are not the client, reached by link and
       expect(SKELETON_FOOTER.map((d) => d.href), p.route).toContain(p.route)
       expect(SITE_FOOTER.flatMap((g) => g.links.map((l) => l.href)), p.route).toContain(p.route)
     }
-    expect(DOORS[0]).toEqual({ t: 'Clients', href: '/' })
+    // Decision 213 (item 5): Clients opens its own door.
+    expect(DOORS[0]).toEqual({ t: 'Clients', href: '/for/clients' })
     const view = read('src/lib/public-site/sub-page.tsx')
     expect(view).toContain('<SignUpBand primary={signUp} band={band} says={bandSays} tone={bandTone} />')
     expect(view).toContain('<SkeletonFooter />')
@@ -825,6 +833,7 @@ describe('Four doors for the parties who are not the client, reached by link and
     expect(lines).toEqual({
       // Her job is on the bar above; the line names her and her firm, so
       // the tab stays at 165 words with the category line on top (2026-10-20).
+      '/for/clients': 'You are watching Marcus Oyelaran, hiring manager at Northbend Athletic, a demo company, not a customer.',
       '/for/suppliers': 'You are watching Marisa Delacroix at Brightmoor Staffing, a demo company, not a customer.',
       '/for/suppliers?tab=sub': 'You are watching Bhavesh Nair, owner of Tecwyn, a demo company, not a customer.',
       '/for/suppliers?tab=bench': 'You are watching Linnea Qadri, recruiter at Tecwyn, a demo company, not a customer.',
@@ -840,15 +849,16 @@ describe('Four doors for the parties who are not the client, reached by link and
     expect(ON_SCREEN_DOOR).toBe('Every firm on this screen is a demo company, not a customer.')
   })
 
-  it('the band’s Clients door opens the home page, and the footer carries no Clients link (decision 213, item 5)', () => {
+  it('the band’s Clients door and the footer’s Clients link both open the clients door (decision 213, item 5)', () => {
     // Founder, 2026-10-15: "Footer is missing clients which links to home
     // page". The onboarding walk of 2026-10-27 found the band's Clients door
     // going to the sign-up form instead; both now open the home page, on
     // every page that draws them.
     const clients = (links: { t: string; href: string }[]) => links.filter((l) => l.t === 'Clients').map((l) => l.href)
-    expect(clients(SKELETON_FOOTER)).toEqual([])
-    expect(SITE_FOOTER.flatMap((g) => g.links).filter((l) => l.label === 'Clients').map((l) => l.href)).toEqual([])
-    expect(clients(DOORS)).toEqual(['/'])
+    // Decision 213 (item 5): "Clients gets a page or leaves"; it has a page now.
+    expect(clients(SKELETON_FOOTER)).toEqual(['/for/clients'])
+    expect(SITE_FOOTER.flatMap((g) => g.links).filter((l) => l.label === 'Clients').map((l) => l.href)).toEqual(['/for/clients'])
+    expect(clients(DOORS)).toEqual(['/for/clients'])
   })
 
   it('Sign up on the Workers door opens the candidate form, and on every other door the company form', () => {
@@ -935,6 +945,7 @@ describe('Four doors for the parties who are not the client, reached by link and
     expect(all(copyOfPartyPage(p))).toContain('an MSP running Cavanaugh Glassworks’ program')
     // Every other door and tab plays its own party's person (2026-10-19).
     expect(Object.fromEntries(everyDoorView().map((v) => [v.href, [v.story, v.step]]))).toEqual({
+      '/for/clients': ['northbend', 'source'],
       '/for/suppliers': ['brightmoor', 'submit'],
       '/for/suppliers?tab=sub': ['tecwyn-sub', 'approve'],
       '/for/suppliers?tab=bench': ['tecwyn-bench', 'submit'],
@@ -979,6 +990,7 @@ describe('Four doors for the parties who are not the client, reached by link and
   it('a door’s headline is a statement in its party’s own words, not a question, as the founder chose on 2026-10-16', () => {
     const heads = Object.fromEntries(everyDoorView().map((v) => [v.href, [v.headline, v.purpose]]))
     expect(heads).toEqual({
+      '/for/clients': ['Know every contractor you pay, and every supplier who sends them.', 'One record from the job request to the paid bill.'],
       '/for/suppliers': ['Fill your client’s jobs through every sub-vendor at once, and keep your client yours.', 'Each sub-vendor sees its own rate. Your client’s name is yours to share.'],
       '/for/suppliers?tab=sub': ['Bill from the same approved week as your prime.', 'Your rates and your people stay yours.'],
       '/for/suppliers?tab=bench': ['Your whole bench in front of every firm you sell to, at once.', 'Each person by their own consent.'],
@@ -1035,6 +1047,7 @@ describe('Four doors for the parties who are not the client, reached by link and
     // since 2026-10-20 (founder, on a phone: the door labels wrapped to two
     // lines); the bar and the line under the panel say who you open as.
     expect(Object.fromEntries(everyDoorView().map((v) => [v.href, v.demo]))).toEqual({
+      '/for/clients': { target: { as: 'world-northbend', desk: 'hiring', screen: '/dashboard/requisitions', seat: 'the hiring manager' } },
       '/for/suppliers': { target: { as: 'world-brightmoor', desk: 'account', screen: '/dashboard', seat: 'the account manager' } },
       '/for/suppliers?tab=sub': { target: { as: 'world-tecwyn', desk: '', screen: '/dashboard/timesheets', seat: 'Tecwyn’s owner' } },
       '/for/suppliers?tab=bench': { target: { as: 'world-tecwyn', desk: 'recruiter', screen: '/dashboard/bench', seat: 'Tecwyn’s recruiter' } },

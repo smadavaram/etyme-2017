@@ -72,7 +72,11 @@ export function HatList({ onPicked, roomy = false }: {
           {line.hat === 'firm' && (
             <FirmMark name={line.label} logoUrl={seats.find((x) => x.contextId === line.contextId)?.logoUrl ?? null} size={roomy ? 22 : 18} />
           )}
-          <span className="truncate">{line.label}</span>
+          {/* Decision 213: the role goes on its own line, so a long firm name never cuts it off. */}
+          <span className="min-w-0">
+            <span className="block truncate">{line.label.split(' · ')[0]}</span>
+            {line.label.includes(' · ') && <span data-hat-role="" className="block truncate text-[11.5px] text-etyme-muted">{line.label.split(' · ').slice(1).join(' · ')}</span>}
+          </span>
         </button>
       ))}
     </div>

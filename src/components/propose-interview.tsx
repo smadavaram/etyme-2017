@@ -91,7 +91,7 @@ export function ProposeInterview({
     }
   }
 
-  const field = 'w-full h-9 rounded-md border border-etyme-rule bg-etyme-raised px-3 text-[13px] text-etyme-ink placeholder:text-etyme-faint focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action/40'
+  const field = 'w-full h-9 rounded-md border border-etyme-rule bg-etyme-raised px-3 text-[13px] text-etyme-ink placeholder:text-etyme-muted focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action/40'
   const label = 'block text-[10px] font-semibold uppercase tracking-[0.14em] text-etyme-faint mb-1.5'
 
   return (

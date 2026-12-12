@@ -45,7 +45,7 @@ export function FilterChips<K extends string>({ options, value, onChange, label 
             }`}
           >
             {o.label}
-            {o.count !== undefined && <span className="tabular-nums opacity-70">{o.count}</span>}
+            {o.count !== undefined && <span className="tabular-nums">{o.count}</span>}
           </button>
         )
       })}

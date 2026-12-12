@@ -115,7 +115,7 @@ describe('the first screen: the account buttons first, then the email (founder, 
     expect(doors).toContain('<Mark />')
     expect(page).toContain("className={retried ? doorOutline : doorButton}")
     expect(CONTINUE).toBe('Continue')
-    expect(EMAIL_HINT).toBe('For a password, or your company\u2019s own sign-in.')
+    expect(EMAIL_HINT).toBe('Next: your password, or your company\u2019s sign-in.') // decision 213
     // The development banner's way in is a link, so it never makes a second filled button.
     expect(page).not.toContain('bg-etyme-navy')
   })
@@ -419,7 +419,9 @@ describe('a browser already signed in is shown one card (fault 2)', () => {
     expect(frame).toContain('className="mx-auto w-full min-w-0 max-w-md"')
     expect(frame).toContain('className="w-full min-w-0 max-w-md text-left"')
     const who = frame.slice(frame.indexOf('export function DoorWho'))
-    expect(who).toContain('min-w-0 [overflow-wrap:anywhere]">{email}</span>')
+    // Decision 213 fix pack: still wraps whole, and breaks after the @ first.
+    expect(who).toContain('min-w-0 [overflow-wrap:anywhere]">')
+    expect(who).toContain('<wbr />')
     expect(who).not.toContain('truncate')
   })
 

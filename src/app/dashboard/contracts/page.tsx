@@ -235,7 +235,7 @@ function DocumentChip({ row, viewerId }: { row: Contract; viewerId: string | nul
   }
   return (
     <span className="font-mono text-[12px] text-etyme-ink">
-      {label.prefix && <span className="text-etyme-faint mr-1.5">{label.prefix}</span>}
+      {label.prefix && <><span className="chip mr-1.5">{label.prefix}</span>{' '}</>}
       {label.reference}
     </span>
   )
@@ -497,7 +497,6 @@ function ContractDetailDrawer({
                 {stateLabel(contract.state)}
               </span>
             </div>
-            <p className="text-[11px] text-etyme-faint font-mono mt-1">{contract.id.slice(0, 12)}…</p>
             {/* The placed person's one-time sign-in link, for a seat that manages the team, where they have no account. */}
             {contract.personId && <SignInLink personId={contract.personId} className="mt-2" />}
           </div>
@@ -1323,7 +1322,8 @@ export default function ContractsPage() {
       {framing && (
         <PageHead
           eyebrow={framing.eyebrow}
-          title={framing.title}
+          // A one-line heading with its count (decision 213): "Sell contracts · 7".
+          title={`${framing.title.charAt(0)}${framing.title.slice(1).toLowerCase()}${loading ? '' : ` · ${contracts.length}`}`}
           /* "Everyone working at your sites" is the firm's book; a
              narrowed reader is told whose lines these are instead. */
           subtitle={scope === 'own' ? 'Contract lines that name you.' : framing.subtitle}

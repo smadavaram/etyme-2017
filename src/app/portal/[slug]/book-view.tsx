@@ -30,7 +30,16 @@ export function PortalBookView({ slug }: { slug: string }) {
   }, [slug])
   useEffect(() => { void load() }, [load])
 
-  if (!book) return null
+  // Signed out, or not a seat here: the menu's "Your book" still lands, on one line that says how in.
+  // Decision 213: no gray band around one link; a heading and the line, in the page's plain rhythm.
+  if (!book) return (
+    <section id="book" data-section="book-signed-out" className="sec plain">
+      <div className="in">
+        <h2 className="sec-h">Your book</h2>
+        <p><a href={`/login?next=${encodeURIComponent(`/portal/${slug}#book`)}`} className="underline">Sign in to your book</a></p>
+      </div>
+    </section>
+  )
   const missing = book.suppliers.filter((s) => !s.standing.current)
   const top = Math.max(1, ...book.pipeline.map((p) => p.count))
   return (

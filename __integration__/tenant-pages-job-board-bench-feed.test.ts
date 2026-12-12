@@ -352,7 +352,8 @@ describe('the words', () => {
     await prisma.benchListing.updateMany({ where: { companyId: s.firm }, data: { showInMatches: false } })
     const empty = (await page()).replace(/<[^>]+>/g, ' ')
     expect(internalStateWords(empty)).toEqual([])
-    expect(empty).toContain('Ask the firm')
-    expect(empty).toContain('join the bench')
+    // Decision 213: an empty shelf is one line, its title and the next step.
+    expect(empty).toContain('Ask what is coming')
+    expect(empty).toContain('Join the bench')
   })
 })

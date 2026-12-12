@@ -113,7 +113,7 @@ function PasteBox({ onRead }: { onRead: (summary: string) => void }) {
         aria-label="Job advert or forwarded email"
         spellCheck={false}
         placeholder={`Senior Cost Accountant\nLocation: Denver, CO (Hybrid)\nRate: $62 - $68/hr C2C\nSkills: Cost accounting, General ledger\nPosted by: Harborline Tech`}
-        className="w-full rounded-md border border-etyme-rule bg-etyme-raised p-3 font-mono text-[12px] leading-relaxed text-etyme-ink placeholder:text-etyme-faint focus:border-etyme-action focus:outline-none"
+        className="w-full rounded-md border border-etyme-rule bg-etyme-raised p-3 font-mono text-[12px] leading-relaxed text-etyme-ink placeholder:text-etyme-muted focus:border-etyme-action focus:outline-none"
       />
 
       <div className="mt-3 flex items-center gap-3">

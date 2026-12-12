@@ -3,6 +3,7 @@
 import { useState, type MouseEvent } from 'react'
 import { EtymeMark } from '@/components/logo'
 import { DemoLink } from './demo-link'
+import { PillIcon } from './pill-icon'
 import type { MapCell, RoleMap, Tone } from './corvane-map'
 
 /**
@@ -47,7 +48,7 @@ const CHIP: Record<Tone, string> = {
 
 function Cell({ c }: { c: MapCell }) {
   const words = c.chip
-    ? <span className={`inline-block whitespace-nowrap rounded-full px-2 py-px text-[11px] font-semibold ${CHIP[c.chip]}`}>{c.t}</span>
+    ? <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-px text-[11px] font-semibold ${CHIP[c.chip]}`}><PillIcon tone={c.chip} />{c.t}</span>
     : <span className={`${c.strong ? 'font-semibold text-etyme-ink' : ''} ${c.att ? 'text-etyme-attention' : ''}`}>{c.t}</span>
   return (
     <>
@@ -99,8 +100,8 @@ export function CorvaneMapView({ map, seat, hrefs, doorsOpen, inPage = false }: 
               aria-current={v.key === cur ? (inPage ? 'true' : 'page') : undefined}
               className={`whitespace-nowrap rounded-full border px-3 py-1 text-[13px] transition-colors ${FOCUS} ${
                 v.key === cur
-                  ? 'border-etyme-action bg-etyme-action text-white'
-                  : 'border-etyme-rule bg-etyme-canvas text-etyme-ink hover:border-etyme-action'
+                  ? 'border-etyme-ink bg-etyme-ink text-etyme-canvas'
+                  : 'border-etyme-rule bg-etyme-canvas text-etyme-ink hover:border-etyme-ink'
               }`}
             >
               {v.tab}
@@ -157,7 +158,7 @@ export function CorvaneMapView({ map, seat, hrefs, doorsOpen, inPage = false }: 
                 <DemoLink
                   target={v.demo.target}
                   label={v.demo.label}
-                  className={`font-semibold text-etyme-action-press underline-offset-4 hover:underline ${FOCUS} rounded-sm`}
+                  className={`tap font-semibold text-etyme-action-press underline-offset-4 hover:underline ${FOCUS} rounded-sm`}
                 />
               </span>
             ) : (

@@ -434,8 +434,9 @@ describe('The home page’s CFO view is the Corvane seed’s, in short lines', (
     expect(homeCfoCopy().some((l) => / over on one supplier invoice\.$/.test(l))).toBe(true)
   })
 
-  it('says the CFO view’s figures are the demo’s, not a customer’s, under the lines', () => {
-    expect(CFO_LABEL).toContain('Demo figures — not a customer.')
+  it('the CFO view sits under the panel’s one demo badge and does not repeat it', () => {
+    // Decision 213 (item 4): demo is said once per section, on the panel's badge; the CFO view and the panel line do not repeat it.
+    expect(CFO_LABEL).not.toContain('not a customer')
   })
 
   it('names no real company, does not lead with AI, and says neither desk nor program office', () => {

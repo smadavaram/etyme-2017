@@ -603,7 +603,7 @@ export async function publicSite(slug: string): Promise<PublicSite | null> {
       where: { companyId: company.id, state: { in: [...STARTED_STATES] }, startDate: { lte: now } },
       orderBy: { startDate: 'desc' },
       take: 20,
-      select: { id: true, startDate: true, projectOrder: { select: { podProject: { select: { onSite: true } } } } },
+      select: { id: true, startDate: true, requirement: { select: { title: true } }, projectOrder: { select: { podProject: { select: { onSite: true } } } } },
     }),
     // A course finished at this firm, only where its learning door is open:
     // otherwise its page never says it trains anybody (record 69).
@@ -717,7 +717,7 @@ export async function publicSite(slug: string): Promise<PublicSite | null> {
     ...startedLines
       .filter((c) => !isHiddenTeamLine(c))
       .map((c) => ({
-        kind: 'PLACEMENT_MADE' as const, says: feedSays('PLACEMENT_MADE', null), on: day(c.startDate),
+        kind: 'PLACEMENT_MADE' as const, says: feedSays('PLACEMENT_MADE', c.requirement?.title ?? null), on: day(c.startDate),
         source: { type: 'SellContract' as const, id: c.id },
       })),
     ...completed.map((e) => ({

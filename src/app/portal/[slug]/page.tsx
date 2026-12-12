@@ -52,7 +52,7 @@ export default async function VendorPortal({ params }: { params: Promise<{ slug:
         act={{ href: '#become', label: 'Become a supplier' }}
         second={site.openPositions.length > 0 ? { href: '#open', label: 'See open jobs' } : null}
         figs={figs}
-        menu={[{ href: '#book', label: 'Your book' }, { href: '#open', label: 'Open jobs' }, { href: '#become', label: 'Become a supplier' }]}
+        menu={[{ href: '#book', label: 'Your book' }, { href: '#open', label: 'Open jobs' }]}
       />
       <main>
         <PortalBookView slug={slug} />
@@ -74,7 +74,7 @@ export default async function VendorPortal({ params }: { params: Promise<{ slug:
           )}
         </DoorSection>
         <DoorSection id="become" title="Become a supplier" tone="soft">
-          <Ask source="GENERATED_SITE" firm={{ slug, name: site.name }} />
+          <Ask source="GENERATED_SITE" firm={{ slug, name: site.name }} asSupplier />
         </DoorSection>
       </main>
     </DoorShell>

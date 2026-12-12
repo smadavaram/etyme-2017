@@ -500,7 +500,7 @@ describe('round two of the sign-up walk, said as the walk found it', () => {
 
   it('the sign-in page sits in the same frame as the other doors, says no false footer, and links the terms', () => {
     const page = read('src/app/(auth)/login/page.tsx')
-    expect(page).toContain('<DoorFrame>')
+    expect(page).toMatch(/<DoorFrame( here="\/login")?>/) // decision 213: the site header carries where she is
     // The title is the frame's serif on the grid's heading scale (Item 0, 2026-12-03).
     expect(page).toContain('className={`${doorHeading} mb-1`}')
     expect(read('src/app/(auth)/door-frame.tsx')).toContain('export const doorHeading = `font-serif')

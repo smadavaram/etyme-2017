@@ -21,6 +21,7 @@
     --muted:#6B6862;    /* secondary text, table body labels */
     --faint:#9C9891;    /* eyebrows, column headers, placeholders */
     --rule:#E3DFD5;     /* borders and dividers */
+    --edge:#86827A;     /* decision 213: a control's edge, 3:1 on canvas, surface and raised (WCAG 1.4.11) */
 
     /* Brand strength — logo, primary buttons, focus ring */
     --violet:#5228FF; --orange:#E16400; --green:#00C800;
@@ -389,13 +390,17 @@
     line-height: 1.4;
     color: var(--color-ink);
     background: var(--color-raised);
-    border: 1px solid var(--color-rule);
+    border: 1px solid var(--edge);
     border-radius: var(--r);
     transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
   }
 
   .input::placeholder {
-    color: var(--color-faint);
+    color: var(--muted);
+  }
+  /* Decision 213: every placeholder meets 4.5:1 on its field. */
+  input::placeholder, textarea::placeholder {
+    color: var(--muted);
   }
 
   .input:focus {
@@ -494,4 +499,20 @@
     letter-spacing: -0.02em;
     text-wrap: balance;
   }
+}
+
+/* Decision 213 (WCAG 2.5.8): a stand-alone link is a 44px target. */
+.tap, a[data-powered-by] {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+/* Decision 213 (contrast): the edge of every text field, select and text
+   area meets 3:1 against the page (WCAG 1.4.11). Unlayered so it holds over a
+   divider-colored border utility; focus keeps its own brand color. */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=submit]):not([type=button]):not(:focus),
+select:not(:focus),
+textarea:not(:focus) {
+  border-color: var(--edge);
 }

@@ -1171,7 +1171,7 @@ export default function SuppliersPage() {
             'Brightmoor Staffing <hello@brightmoor.example>'
           }
           className="w-full rounded-lg border border-etyme-rule bg-white p-3 font-mono
-                     text-[12px] leading-relaxed text-etyme-ink placeholder:text-etyme-faint"
+                     text-[12px] leading-relaxed text-etyme-ink placeholder:text-etyme-muted"
         />
         <div className="flex items-center gap-3">
           <button

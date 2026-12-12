@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import { readJson } from '@/lib/read-response'
 import { ratesSay } from '@/lib/money/pay-words'
 
@@ -936,7 +937,9 @@ export default function PayrollPage() {
       )}
       {/* Etyme moves no money and holds no W-4, bank account or tax number:
           the payroll provider does. Said once, beside the pay file. */}
-      {payFileNote && !nothingToPay && <p className="mb-2 text-[12.5px] text-etyme-muted">{payFileNote}</p>}
+      {payFileNote && !nothingToPay && (
+        <p className="mb-2 flex items-center gap-2 text-[12.5px] text-etyme-muted">Pay file <HelpTip label="About the pay file">{payFileNote}</HelpTip></p>
+      )}
       {nothingToPay && <p className="mb-2 text-[12.5px] text-etyme-ink">{nothingToPay}</p>}
       {/* A held week is found before the run, not after it: who has one,
           and that the answer is recorded on the row. */}

@@ -40,7 +40,7 @@
  */
 
 import { ADDRESS } from './nav'
-import { PRICING_BLOCKS, PRICING_LEDE } from './pricing-words'
+import { PRICING_BLOCKS, PRICING_LEDE, PARTNER_BLOCKS } from './pricing-words'
 
 export interface Block {
   id: string
@@ -57,6 +57,8 @@ export interface Block {
   ordered?: string[]
   /** One small line under the block. */
   note?: string
+  /** One plain link under the block, to the text that rules it. */
+  link?: { t: string; href: string }
 }
 
 /**
@@ -76,7 +78,7 @@ export const TWO_WAYS: { label: string; says: string }[] = [
 ]
 
 export interface CompanyPage {
-  route: '/about' | '/contact' | '/security' | '/pricing'
+  route: '/about' | '/contact' | '/security' | '/pricing' | '/refunds' | '/partners'
   eyebrow: string
   title: string
   lede: string
@@ -218,7 +220,7 @@ export const SECURITY: CompanyPage = {
   ],
 }
 
-// PRICING_TERMS_LINK (decision 213, item 5) is drawn under the tier cards in ./pricing-cards.
+// PRICING_REFUNDS_LINK (decision 213, item 5) is drawn under the tier cards in ./pricing-cards.
 export const PRICING: CompanyPage = {
   route: '/pricing',
   eyebrow: 'Price',
@@ -227,7 +229,54 @@ export const PRICING: CompanyPage = {
   blocks: PRICING_BLOCKS,
 }
 
-export const COMPANY_PAGES: CompanyPage[] = [ABOUT, CONTACT, SECURITY, PRICING]
+/**
+ * Refunds and cancellation (decision 213, item 5), linked from /pricing and
+ * the footer. Every line is one the record already rules: Terms section 9
+ * (free 60 days, day 61 unpaid read-only, nothing deleted, cancel any time),
+ * decision 169 (a payment link per charge, no card kept) and decision 177
+ * (an invoice is never edited; a credit note corrects it). Whether a paid
+ * month is refunded is not ruled, so the page does not say.
+ */
+export const REFUNDS: CompanyPage = {
+  route: '/refunds',
+  eyebrow: 'Refunds and cancellation',
+  title: 'Refunds and cancellation',
+  lede: 'Cancel at any time. Your records of contractors and suppliers stay yours.',
+  blocks: [
+    {
+      id: 'cancel',
+      title: 'Cancelling',
+      tone: 'ok',
+      lines: [
+        { t: 'Cancel at any time.' },
+        { t: 'Free for 60 days. No card, no contract.' },
+        { t: 'On day 61, an unpaid account becomes read-only.' },
+        { t: 'Nothing is deleted.' },
+      ],
+    },
+    {
+      id: 'charges',
+      title: 'Charges and mistakes',
+      tone: 'ok',
+      lines: [
+        { t: 'Every charge is a payment link. No card is kept on file.' },
+        { t: 'A bill is never edited. A mistake on a bill is corrected with a credit note.' },
+      ],
+      link: { t: 'Read the Terms, section 9: Fees', href: '/terms' },
+    },
+  ],
+}
+
+/** The partner terms, moved off /pricing by decision 213 (item 2). */
+export const PARTNERS: CompanyPage = {
+  route: '/partners',
+  eyebrow: 'Partners',
+  title: 'Partners',
+  lede: 'Bring a firm that runs contractors and suppliers on Etyme, and share in what it pays.',
+  blocks: PARTNER_BLOCKS,
+}
+
+export const COMPANY_PAGES: CompanyPage[] = [ABOUT, CONTACT, SECURITY, PRICING, REFUNDS, PARTNERS]
 
 /** Every word a reader sees on a company page, split at the fold. */
 export function copyOfCompanyPage(p: CompanyPage): { hero: string[]; body: string[] } {

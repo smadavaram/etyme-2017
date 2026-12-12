@@ -1,5 +1,6 @@
 import { notFound, permanentRedirect } from 'next/navigation'
 import { portfolioOf, movedTo } from '@/lib/portfolio-data'
+import { readableSkill } from '@/lib/consultant-portfolio'
 import { resumeOf } from '@/lib/public-site/three-doors-db'
 import { DoorArt, DoorMark, DoorProof, DoorSection, DoorShell, type Brand, type Fig } from '../../site/door-kit'
 import { ShareLink } from './share-link'
@@ -76,7 +77,7 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
             <p className="meta">Years counted from real engagements, not from a claim.</p>
             <div className="flex flex-wrap gap-2 mt-4" data-resume-skills>
               {p.skills.map((s) => (
-                <span key={s.skill} className="kind">{s.skill}{s.years !== null && <span className="tabular-nums"> · {s.years}y</span>}</span>
+                <span key={s.skill} className="kind">{readableSkill(s.skill)}{s.years !== null && <span className="tabular-nums"> · {s.years}y</span>}</span>
               ))}
             </div>
           </DoorSection>
@@ -93,7 +94,7 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
                     <article key={i} className="card">
                       <div className="row-h"><b>{e.role}</b><span className="meta">{e.lasted}{e.current ? ' · now' : ''}</span></div>
                       <p className="meta">{[e.sector, e.location].filter(Boolean).join(' · ')}</p>
-                      {e.skills.length > 0 && <p className="meta">{e.skills.slice(0, 6).join(' · ')}</p>}
+                      {e.skills.length > 0 && <p className="meta">{e.skills.slice(0, 6).map(readableSkill).join(' · ')}</p>}
                     </article>
                   ))}
                 </div>

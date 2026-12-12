@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import { readJson } from '@/lib/read-response'
 
 import { useEffect, useState, useCallback } from 'react'
@@ -471,7 +472,7 @@ function OrderRef({
   return (
     <>
       {label.prefix && (
-        <span className={`text-etyme-faint mr-1.5 ${sizeClass}`}>{label.prefix}</span>
+        <><span className={`chip mr-1.5 ${sizeClass}`}>{label.prefix}</span>{' '}</>
       )}
       {label.reference}
     </>
@@ -597,18 +598,23 @@ function Lines({ po }: { po: PO }) {
 
 function Row({ po, onAddLine }: { po: PO; onAddLine: (() => void) | null }) {
   return (
+    <div id={`order-${po.id}`} className="scroll-mt-20">
     <Panel as="article">
-      {po.offSystem && (
-        <p className="text-[12px] text-etyme-muted mb-2">{po.offSystem}</p>
-      )}
       <div className="flex items-baseline justify-between gap-4 mb-2">
         <div>
           <span className="text-[14px] font-mono text-etyme-ink">
             <OrderRef reference={po.reference} short={po.short} sizeClass="text-[12px]" />
-          </span>
+          </span>{' '}
           <span className="ml-3 text-[13px] text-etyme-muted">
             {po.direction === 'issued' ? 'to' : 'from'} {po.counterparty.name}
           </span>
+          {/* A firm not on Etyme is a badge; the sentence is behind the "?" (decision 213). */}
+          {po.offSystem && (
+            <span className="ml-2 inline-flex items-center gap-1 align-middle">
+              <span className="chip chip--passive">Not on Etyme</span>
+              <HelpTip label={`About ${po.counterparty.name}`}>{po.offSystem}</HelpTip>
+            </span>
+          )}{' '}
           {po.contractsAgainst > 0 && (
             <span className="ml-2 text-[12px] text-etyme-faint tabular-nums">
               · {po.contractsAgainst} contract{po.contractsAgainst === 1 ? '' : 's'}
@@ -649,5 +655,6 @@ function Row({ po, onAddLine }: { po: PO; onAddLine: (() => void) | null }) {
         title={`Papers this ${po.noun} asks for`}
       />
     </Panel>
+    </div>
   )
 }

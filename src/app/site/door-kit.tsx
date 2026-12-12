@@ -79,16 +79,26 @@ export function DoorHero({
   brand: Brand; home: string; kicker: string; title: string; lede: string
   act: Act | null; second?: Act | null; figs: Fig[]; menu: Act[]
 }) {
+  // Decision 213: the door's header stays on screen with its one filled ask, so it sits above the
+  // hero, not inside it (a sticky bar inside the hero would scroll away with it).
   return (
-    <div className="stage">
-      <DoorArt brand={brand} className="stage-art" />
-      <header className="nav over" data-public-section="site-bar">
+    <>
+      <header className="nav sticky" data-public-section="site-bar">
         <div className="in">
           <a className="brand" href={home}><DoorMark brand={brand} size="sm" /><span>{brand.name}</span></a>
           <nav className="menu" aria-label="Main">{menu.map((m) => <a key={m.href} href={m.href}>{m.label}</a>)}</nav>
-          {act && <a className="btn btn-light sm" href={act.href}>{act.label}</a>}
+          {/* Decision 213: on a phone the same links fold into one Menu, so none is lost; a details element opens with JavaScript off. */}
+          {menu.length > 0 && (
+            <details className="phone-menu" data-door-menu="">
+              <summary aria-label="Menu">Menu</summary>
+              <div className="phone-menu-list">{menu.map((m) => <a key={m.href} href={m.href}>{m.label}</a>)}</div>
+            </details>
+          )}
+          {act && <a className="btn btn-fill sm" href={act.href}>{act.label}</a>}
         </div>
       </header>
+    <div className="stage">
+      <DoorArt brand={brand} className="stage-art" />
       <section className="hero-agency" data-public-section="site-header">
         <div className="in">
           <p className="kicker">{kicker}</p>
@@ -104,6 +114,7 @@ export function DoorHero({
       </section>
       <div className="in"><DoorProof figs={figs} tone="on-hero" /></div>
     </div>
+    </>
   )
 }
 

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { HelpTip } from '@/components/help-tip'
 
 /**
  * The prototype's surface primitives — Panel, Stat, Chip, Lbl and the
@@ -102,6 +103,16 @@ export function Chip({ tone = 'passive', children, title }: { tone?: ChipTone; c
  * menu — `usePageSection(href)` on a client page, `pageFraming` on a
  * server one — and is left out rather than guessed when that is null.
  */
+/**
+ * The clarity pass (decision 213): at most one one-line subheading. Plain
+ * words of eight or fewer stay as that line; anything longer, or anything
+ * that is not plain words, is an explanation and moves behind the "?".
+ */
+export function subtitleStaysALine(subtitle: ReactNode): boolean {
+  if (typeof subtitle !== 'string') return false
+  return subtitle.trim().split(/\s+/).length <= 8
+}
+
 export function PageHead({ eyebrow, title, subtitle, actions }: {
   eyebrow?: string | null
   title: ReactNode
@@ -112,8 +123,14 @@ export function PageHead({ eyebrow, title, subtitle, actions }: {
     <header className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h1 className={`headline-serif text-[26px] leading-[1.15] text-etyme-ink sm:text-display ${eyebrow ? 'mt-2' : ''}`}>{title}</h1>
-        {subtitle && <p className="mt-2 max-w-[620px] text-[14.5px] leading-relaxed text-etyme-muted">{subtitle}</p>}
+        <div className={`flex items-center gap-2 ${eyebrow ? 'mt-2' : ''}`}>
+          <h1 className="headline-serif text-[26px] leading-[1.15] text-etyme-ink sm:text-display">{title}</h1>
+          {/* Decision 213: an explainer moves behind the "?", never above the table. */}
+          {subtitle && !subtitleStaysALine(subtitle) && (
+            <HelpTip label={`About ${typeof title === 'string' ? title : 'this page'}`}>{subtitle}</HelpTip>
+          )}
+        </div>
+        {subtitle && subtitleStaysALine(subtitle) && <p className="mt-2 max-w-[620px] text-[14.5px] leading-relaxed text-etyme-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>}
     </header>

@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import { formatDay, formatMonth } from '@/lib/format-date'
 import { readBench } from '@/lib/bench-filter'
 import type { Proof } from '@/lib/training/proof'
@@ -1793,10 +1794,13 @@ export default function ConsultantsPage() {
           {readerKind != null && (
             <p className="eyebrow">{framing?.eyebrow || section || ''}</p>
           )}
-          <h1>{framing?.title ?? ''}</h1>
-          {readerKind != null && (
-            <p>The people on your bench, kept to you or shown to your partners: skills, availability and work authorization.</p>
-          )}
+          <div className="flex items-center gap-2">
+            <h1>{framing?.title ?? ''}</h1>
+            {/* Decision 213: the explainer is behind the "?". */}
+            {readerKind != null && (
+              <HelpTip label="About Candidates">The people on your bench, kept to you or shown to your partners: skills, availability and work authorization.</HelpTip>
+            )}
+          </div>
         </div>
         {mayAdd && (
           <div className="flex gap-2 self-start md:mt-3 md:shrink-0">

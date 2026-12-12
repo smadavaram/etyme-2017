@@ -1232,7 +1232,10 @@ export default function TimesheetsPage() {
       {/* Filed weeks that wait for the client's approval: how many, and
           each week's own page, where its approval is attached. */}
       {readOnce && !error && clientApproval?.says && waitingClient.length > 0 && (
-        <div className="mb-4 rounded-lg border border-etyme-rule bg-etyme-surface px-4 py-3 text-[13px] text-etyme-ink">
+        // A chip with its count, not a notice above the table (decision 213); the detail opens under it.
+        <details data-waiting-client="" className="mb-4 text-[13px] text-etyme-ink">
+          <summary className="chip chip--attention cursor-pointer w-fit list-none">Waiting for the client · {waitingClient.length}</summary>
+          <div className="mt-2 rounded-lg border border-etyme-rule bg-etyme-surface px-4 py-3">
           <p>{clientApproval.says}</p>
           {/* Contacts first, where nobody at a client off Etyme who approves
               hours is recorded: drawn only for a seat that adds a contact. */}
@@ -1253,7 +1256,8 @@ export default function TimesheetsPage() {
             ))}
             {waitingClient.length > 5 && <li className="text-etyme-muted">and {waitingClient.length - 5} more on the list</li>}
           </ul>
-        </div>
+          </div>
+        </details>
       )}
 
       {/* A tile was pressed: say what the list is narrowed to, with the way back. */}

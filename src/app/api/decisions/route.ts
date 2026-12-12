@@ -49,6 +49,7 @@ import { emailSender } from '@/lib/senders'
 import { readerScope } from '@/app/api/program/reader-scope'
 import { papersWaitingOn } from '@/lib/document-stages/arrived-papers'
 import { regionContracts } from '@/lib/region-scope'
+import { money } from '@/lib/order'
 import { claimSays, currencyOfExpense, LINE_CURRENCY_SELECT } from '@/lib/expense-currency'
 import { asksAddressedTo } from '@/lib/owner-asks'
 import { pageAskDecisions } from '@/lib/page-asks'
@@ -998,7 +999,7 @@ export async function GET(request: NextRequest) {
         // "$76.00 outstanding", which is an amount nobody chases.
         subtitle:
           `${inv.engagement.msa?.client.name ?? inv.engagement.sellContracts[0]?.clientCompany?.name ?? 'Client'}` +
-          ` · $${outstanding.toFixed(2)} outstanding · ${daysSays(daysOverdue)} overdue`,
+          ` · ${money(Math.round(outstanding * 100), inv.currency)} outstanding · ${daysSays(daysOverdue)} overdue`,
         urgency: daysOverdue >= 60 ? 'HIGH' : daysOverdue >= 30 ? 'MEDIUM' : 'LOW',
         entityType: 'INVOICE',
         entityId: inv.id,

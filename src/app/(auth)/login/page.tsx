@@ -17,6 +17,7 @@ import { AccountButtons, AccountDoorButton, useKnownDoors } from '../account-doo
 import { useSwitchAccount } from '../another-account'
 import { afterSignInHref, tenantFromLink, type DoorBrand } from '@/lib/one-login'
 import { FirmMark } from '@/components/shell/firm-mark'
+import { PUBLIC_SITE_HOME, PUBLIC_SITE_LABEL } from '@/lib/public-site/public-site-url'
 
 /**
  * Signing in: the account buttons first, then the email (founder,
@@ -312,7 +313,7 @@ export default function LoginPage() {
   }
 
   return (
-    <DoorFrame>
+    <DoorFrame here="/login">
       {brand && (
         <div data-door-brand className="flex items-center gap-3 mb-5">
           <FirmMark name={brand.name} logoUrl={brand.logoUrl} size={40} />
@@ -327,7 +328,7 @@ export default function LoginPage() {
           {!signedIn ? (
             <p className="text-sm text-etyme-muted mb-6">
               New here?{' '}
-              <a href={signUpWith(email)} data-door="create" className="text-etyme-action-press hover:underline">Sign up</a>
+              <a href={signUpWith(email)} data-door="create" className="tap text-etyme-action-press hover:underline">Sign up</a>
             </p>
           ) : <div className="mb-6" />}
           {sentBack && <p role="alert" className="mb-5 text-sm text-etyme-attention">{sentBack}</p>}
@@ -338,6 +339,9 @@ export default function LoginPage() {
           <p className="text-xs text-etyme-muted mt-6 text-center">
             By continuing, you agree to the Etyme{' '}
             <Link href="/terms" className="text-etyme-action-press hover:underline">Terms of Service</Link>.
+          </p>
+          <p className="mt-3 text-center text-sm">
+            <a href={PUBLIC_SITE_HOME} data-back-to-site="" className="inline-flex min-h-11 items-center text-etyme-action-press hover:underline">{PUBLIC_SITE_LABEL}</a>
           </p>
         </>
       )}

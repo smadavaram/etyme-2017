@@ -108,9 +108,9 @@ function Strip({ here }: { here: string }) {
       <span className="eyebrow">{part.title}</span>
       {part.links.map((l) =>
         l.href === here ? (
-          <a key={l.href} href={l.href} aria-current="page" className="font-semibold text-etyme-ink">{l.label}</a>
+          <a key={l.href} href={l.href} aria-current="page" className="tap font-semibold text-etyme-ink">{l.label}</a>
         ) : (
-          <a key={l.href} href={l.href} className="text-etyme-action-press hover:underline">{l.label}</a>
+          <a key={l.href} href={l.href} className="tap text-etyme-action-press hover:underline">{l.label}</a>
         )
       )}
     </nav>
@@ -163,7 +163,7 @@ export function DocsHomeView() {
                 {g.links.map((l, i) => (
                   <span key={l.href}>
                     {i > 0 && <span aria-hidden="true" className="text-etyme-faint">{' · '}</span>}
-                    <a href={l.href} className="font-semibold text-etyme-ink hover:underline">{l.t}</a>
+                    <a href={l.href} className="tap font-semibold text-etyme-ink hover:underline">{l.t}</a>
                   </span>
                 ))}
               </p>

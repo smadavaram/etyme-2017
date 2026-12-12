@@ -524,7 +524,7 @@ export default function ConversationsPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search conversations"
-            className="w-full rounded-nav border border-etyme-rule bg-etyme-raised px-2.5 py-1.5 text-[13px] text-etyme-ink placeholder:text-etyme-faint focus-visible:outline-none focus-visible:border-etyme-action"
+            className="w-full rounded-nav border border-etyme-rule bg-etyme-raised px-2.5 py-1.5 text-[13px] text-etyme-ink placeholder:text-etyme-muted focus-visible:outline-none focus-visible:border-etyme-action"
           />
         </div>
       </RailSlot>
@@ -573,7 +573,7 @@ export default function ConversationsPage() {
                     aria-current={!askOpen && activeConvo?.id === c.id ? 'page' : undefined}
                     onClick={() => router.push(`/dashboard/conversations?open=${c.id}` as Route)}
                     className={`block w-full rounded-nav px-2.5 py-1.5 text-left transition-colors ${
-                      !askOpen && activeConvo?.id === c.id ? 'bg-etyme-sunk text-etyme-ink' : 'text-etyme-muted hover:bg-etyme-sunk'
+                      !askOpen && activeConvo?.id === c.id ? 'bg-etyme-sunk text-etyme-ink' : 'text-etyme-muted hover:bg-etyme-sunk hover:text-etyme-ink'
                     }`}
                   >
                     <span className="flex items-center gap-2">
@@ -625,7 +625,7 @@ export default function ConversationsPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search conversations"
-              className="mb-3 w-full rounded-nav border border-etyme-rule bg-etyme-raised px-3 py-2 text-[14px] text-etyme-ink placeholder:text-etyme-faint focus-visible:outline-none focus-visible:border-etyme-action"
+              className="mb-3 w-full rounded-nav border border-etyme-rule bg-etyme-raised px-3 py-2 text-[14px] text-etyme-ink placeholder:text-etyme-muted focus-visible:outline-none focus-visible:border-etyme-action"
             />
             <AskConversationList threads={askThreads} query={query} openId={askOpenId} onOpen={openAsk} />
           </div>

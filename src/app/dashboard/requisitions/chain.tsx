@@ -365,7 +365,7 @@ export function PanelField({ names, onChange }: {
     setTyped('')
   }
 
-  const field = 'w-full h-9 rounded border border-etyme-rule bg-etyme-raised px-3 text-[13px] text-etyme-ink placeholder:text-etyme-faint focus:outline-none focus:border-etyme-action'
+  const field = 'w-full h-9 rounded border border-etyme-rule bg-etyme-raised px-3 text-[13px] text-etyme-ink placeholder:text-etyme-muted focus:outline-none focus:border-etyme-action'
 
   return (
     <div>

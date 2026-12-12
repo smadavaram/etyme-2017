@@ -96,7 +96,8 @@ describe('The homepage keeps the owner’s seven non-negotiables', () => {
 
   it('the homepage ends in the standard site footer: the fourteen links of decision 213 and the © line', () => {
     expect(FOOTER_LINKS.map((l) => l.t)).toEqual([
-      'MSPs', 'Integrators', 'Suppliers', 'Workers', 'Demo', 'Pricing', 'Documentation', 'About', 'Security', 'Privacy', 'Terms', 'Fees and cancellation', 'DPA', 'Contact',
+      // Decision 213 (item 5): Clients opens its own door; refunds have their own page.
+      'Clients', 'MSPs', 'Integrators', 'Suppliers', 'Workers', 'Demo', 'Pricing', 'Partners', 'Documentation', 'About', 'Security', 'Privacy', 'Terms', 'Refunds and cancellation', 'DPA', 'Contact',
     ])
     const footer = HTML.slice(HTML.lastIndexOf('<footer'))
     for (const l of FOOTER_LINKS) expect(footer, l.t).toContain(`href="${l.href}"`)
@@ -109,7 +110,8 @@ describe('The homepage keeps the owner’s seven non-negotiables', () => {
   it('the Ask Etyme sample is Corvane, labeled "Demo — not a customer", no real firm’s count is on the page, and no customer or logo is claimed', () => {
     expect(TEXT).toContain(ASK.tag)
     expect(ASK.tag).toBe('Demo — not a customer')
-    expect(TEXT).toContain('Corvane Packaging, a demo company, not a customer')
+    // Decision 213 (item 4): demo is said once per section, on the badge; the panel line names the company.
+    expect(TEXT).toContain('Corvane Packaging')
     expect(TEXT).toContain(ASK.cfoNote)
     expect(TEXT).not.toMatch(/Tapin|our own staffing firm/)
     expect(TEXT).toContain(SAMPLE_NOTE)
@@ -150,7 +152,8 @@ describe('The homepage says what the approved design says', () => {
     expect(read('src/app/(auth)/signup/page.tsx')).toContain('export default')
     const signUpLinks = [...HTML.matchAll(/href="(\/signup[^"]*)"/g)].map((m) => m[1])
     // Seven since 2026-12-02: the doors' own call went when they joined the Ask section.
-    expect(signUpLinks.length).toBe(7)
+    // Thirteen since decision 213 (item 6): each of the six tier cards in the two paying tabs carries Start free.
+    expect(signUpLinks.length).toBe(13)
     expect(new Set(signUpLinks)).toEqual(new Set(['/signup']))
   })
 

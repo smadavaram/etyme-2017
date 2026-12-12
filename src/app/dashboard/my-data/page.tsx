@@ -140,13 +140,13 @@ export default function MyDataPage() {
       {said && (
         <div className="mt-4 px-4 py-3 rounded-lg bg-etyme-verified/10 text-sm text-etyme-verified flex justify-between gap-4">
           <span>{said}</span>
-          <button onClick={() => setSaid(null)} className="text-etyme-verified/70 shrink-0">Close</button>
+          <button onClick={() => setSaid(null)} className="text-etyme-verified shrink-0">Close</button>
         </div>
       )}
       {error && (
         <div className="mt-4 px-4 py-3 rounded-lg bg-etyme-attention/10 text-sm text-etyme-attention flex justify-between gap-4">
           <span>{error}</span>
-          <button onClick={() => setError(null)} className="text-etyme-attention/70 shrink-0">Close</button>
+          <button onClick={() => setError(null)} className="text-etyme-attention shrink-0">Close</button>
         </div>
       )}
 

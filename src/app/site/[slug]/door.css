@@ -36,7 +36,7 @@
 .d-skip{position:absolute;left:-999px}.d-skip:focus{left:12px;top:12px;background:var(--bg);padding:8px 12px;z-index:5}
 
 /* Bar */
-.d-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1160px;margin-inline:auto;padding:14px 16px}
+.d-bar{position:sticky;top:0;z-index:30;background:var(--bg,#fff);display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1160px;margin-inline:auto;padding:14px 16px}
 .d-brand{display:flex;align-items:center;gap:10px;font:700 17px/1 var(--f-head);text-decoration:none;color:var(--ink)}
 .d-mark{width:36px;height:36px;border-radius:10px;display:inline-grid;place-items:center;background:var(--c-primary);color:#fff;font-weight:800;object-fit:contain}
 img.d-mark{background:transparent}
@@ -122,3 +122,7 @@ img.d-mark{background:transparent}
 [data-skin=SOCIAL] .d-mark{border-radius:999px}
 
 @media (prefers-reduced-motion:reduce){.door *{transition:none!important;animation:none!important}}
+
+/* Decision 213: the sticky bar's ask, compact so the bar stays one row on a phone */
+.d-bar-ask{min-height:44px;padding-inline:16px;font-size:14px;white-space:nowrap;margin-left:auto}
+.d-bar .d-nav{margin-left:auto}

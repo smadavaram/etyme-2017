@@ -40,6 +40,8 @@ const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:rin
 
 /** The tap target for Sign in, the one thing on the right of the header: 44 pixels tall. */
 const TAP = 'inline-flex h-11 items-center justify-center rounded-lg'
+/** A link inside the phone Menu (decision 213): a 44-pixel row. */
+const MENU_ITEM = 'flex h-11 items-center rounded-lg px-3 text-[15px] font-medium text-etyme-ink hover:bg-etyme-sunk'
 /** A header tab: the in-page links and Learn AI, one treatment. */
 const TAB = `${TAP} whitespace-nowrap px-2.5 text-sm font-medium text-etyme-muted transition-colors hover:text-etyme-ink ${FOCUS}`
 
@@ -58,13 +60,13 @@ const TAB = `${TAP} whitespace-nowrap px-2.5 text-sm font-medium text-etyme-mute
  * passes nothing draws the home page's header: the home sections (opened
  * from any page as /#…), Pricing, About, Learn AI, Sign in and Start free.
  */
-export function SiteHeader({ button = START_FREE, links = HOME_NAV }: { button?: { t: string; href: string }; links?: readonly { t: string; href: string }[] } = {}) {
+export function SiteHeader({ button = START_FREE, links = HOME_NAV, here }: { button?: { t: string; href: string }; links?: readonly { t: string; href: string }[]; here?: string } = {}) {
   return (
     <header
       className="sticky top-0 z-40 border-b border-etyme-rule bg-etyme-canvas/95 backdrop-blur
                  [html:has(&)]:scroll-pt-[69px] lg:[html:has(&)]:scroll-pt-[69px]"
     >
-      <nav aria-label="Main" className="mx-auto flex max-w-6xl items-center gap-x-1 px-4 py-3 sm:gap-x-2 sm:px-6" data-grid-container="">
+      <nav aria-label="Main" className="mx-auto flex max-w-6xl items-center gap-x-1 px-4 py-3 max-[339px]:gap-x-0 max-[339px]:px-2 sm:gap-x-2 sm:px-6" data-grid-container="">
         <a href="/" aria-label="Etyme — home" className={`shrink-0 rounded-md ${FOCUS}`}>
           <EtymeLogo size="md" />
         </a>
@@ -75,24 +77,37 @@ export function SiteHeader({ button = START_FREE, links = HOME_NAV }: { button?:
             only, then Learn AI (Sharath, 2026-12-02 ruling 2), drawn as one
             more tab on every page at every width, phones included,
             signed out and signed in. */}
-        <div data-header-links="" className="ml-auto flex items-center gap-x-1">
+        {/* From 760 wide the links sit in one row; on a phone they fold into the Menu below (decision 213). */}
+        <div className="ml-auto flex items-center gap-x-1 max-[759px]:hidden" data-header-links="">
           {[...links, HEADER.pricing, HEADER.about, HEADER.learnAi].map((l) => (
             <a
               key={l.href}
               href={l.href}
               data-header-tab={l.href === HEADER.learnAi.href ? 'learnai' : undefined}
-              className={`${TAB} ${l.href === HEADER.learnAi.href ? '' : 'max-[759px]:hidden'}`}
+              className={TAB}
             >
               {l.t}
             </a>
           ))}
         </div>
 
+        {/* On a phone: one Menu button holding the same links, a details element so it opens with JavaScript off. */}
+        <details className="group relative ml-auto min-[760px]:hidden" data-header-menu="">
+          <summary className={`${TAB} max-[339px]:px-1.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden`} aria-label="Menu">Menu</summary>
+          <div className="fixed inset-x-4 top-[72px] z-50 flex flex-col rounded-xl border border-etyme-rule bg-etyme-raised p-2 shadow-lift">
+            {[...links, HEADER.pricing, HEADER.about, HEADER.learnAi].map((l) => (
+              <a key={l.href} href={l.href} className={`${MENU_ITEM} ${FOCUS}`}>{l.t}</a>
+            ))}
+          </div>
+        </details>
+
         <HeaderAccount focus={FOCUS}>
+          {/* Decision 213: on /login the Sign in link is the page the reader is on, so it is marked current. */}
           <a
             href={HEADER.signIn.href}
-            className={`${TAP} whitespace-nowrap px-3 text-sm font-medium text-etyme-muted transition-colors
-                       hover:text-etyme-ink ${FOCUS}`}
+            className={`${TAP} whitespace-nowrap px-3 max-[339px]:px-1.5 text-sm font-medium transition-colors
+                       ${here === HEADER.signIn.href ? 'text-etyme-ink underline underline-offset-4' : 'text-etyme-muted hover:text-etyme-ink'} ${FOCUS}`}
+            aria-current={here === HEADER.signIn.href ? 'page' : undefined}
           >
             {HEADER.signIn.t}
           </a>
@@ -100,7 +115,7 @@ export function SiteHeader({ button = START_FREE, links = HOME_NAV }: { button?:
             <a
               href={button.href}
               data-header-button=""
-              className={`${TAP} ml-1 whitespace-nowrap border border-etyme-ink px-4 text-sm font-semibold text-etyme-ink
+              className={`${TAP} ml-1 whitespace-nowrap border border-etyme-ink px-4 max-[339px]:px-2.5 text-sm font-semibold text-etyme-ink
                          transition-colors hover:bg-etyme-sunk ${FOCUS}`}
             >
               {button.t}
@@ -132,12 +147,12 @@ export function SiteFooter() {
  * is no switch to leave it off: a page that should not end in it is not
  * a page of this site.
  */
-export function SiteFrame({ children }: { children: React.ReactNode }) {
+export function SiteFrame({ children, closeBand = true }: { children: React.ReactNode; closeBand?: boolean }) {
   return (
     <div className="min-h-screen bg-etyme-canvas">
       <SiteHeader />
       <main>{children}</main>
-      <CloseBand />
+      {closeBand && <CloseBand />}
       <SiteFooter />
     </div>
   )

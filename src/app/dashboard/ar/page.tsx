@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import { readJson } from '@/lib/read-response'
 import { AGE_BANDS, segmentStyle } from '@/lib/chart-colors'
 
@@ -164,10 +165,10 @@ export default function ArPage() {
           yet. Never aged and never chased; listed apart (2026-11-02). ── */}
       {!loading && !error && !denied && (data?.toSend?.length ?? 0) > 0 && (
         <div className="panel">
-          <Lbl>To send</Lbl>
-          <p className="mt-1 text-[12px] text-etyme-muted">
-            Nobody owes a bill until it is sent, so these are not aged or chased. Send each from its page.
-          </p>
+          <div className="flex items-center gap-2">
+            <Lbl>To send · {data.toSend.length}</Lbl>
+            <HelpTip label="About bills to send">Nobody owes a bill until it is sent, so these are not aged or chased. Send each from its page.</HelpTip>
+          </div>
           <ul className="mt-2 divide-y divide-etyme-rule">
             {data.toSend.map((t: { id: string; number: string; word: string; customerName: string; currency: string; totalMinor: number }) => (
               <li key={t.id} className="flex items-baseline justify-between gap-3 py-1.5">

@@ -66,7 +66,7 @@ export function ViewSwitch({
      transition-colors duration-fast
      ${here ? 'bg-etyme-raised text-etyme-ink font-medium shadow-lift' : 'text-etyme-muted hover:text-etyme-ink'}`
   return (
-    <nav aria-label="Ask Etyme or Dashboard" data-view-switch className={`flex gap-1 p-1 rounded-nav bg-etyme-sunk ${className}`}>
+    <nav aria-label="Ask Etyme or Dashboard" data-view-switch className={`flex gap-1 p-1 rounded-nav bg-etyme-canvas ${className}`}>
       <Link
         href={ASK_ETYME_HREF as any}
         aria-current={view === 'ask' ? 'page' : undefined}

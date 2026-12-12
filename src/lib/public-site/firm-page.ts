@@ -228,6 +228,12 @@ export function offersAsk(kind: string): boolean {
   return kind === 'VENDOR'
 }
 
+/** Decision 213: on a client's supplier portal the reader supplies, so the question is a supplier's. */
+export const SUPPLIER_ASK_COPY = {
+  askLabel: 'What do you supply?',
+  askPlaceholder: 'Nurses and lab technicians in two states, on W2.',
+} as const
+
 export const FIRM_ASK_COPY = {
   heading: (firm: string) => `Ask ${firm}`,
   means: (firm: string) =>
