@@ -37,11 +37,13 @@ const FEED_ORDER: SectionKey[] = ['feed', 'board', 'comingFree', 'pods', 'openPo
 const STATIC_ORDER: SectionKey[] = ['openPositions', 'board', 'comingFree', 'pods', 'track', 'skills', 'reputation', 'featured', 'courses', 'learn', 'proof', 'feed', 'joinBench', 'ask', 'contact', 'credentials']
 /** Job board and Marketplace: the jobs, then the people. */
 const JOBS_ORDER: SectionKey[] = ['board', 'openPositions', 'comingFree', 'pods', 'joinBench', 'feed', 'ask', 'track', 'skills', 'reputation', 'featured', 'courses', 'learn', 'proof', 'contact', 'credentials']
+/** Bench: the skills on the bench first, then the way to join it or ask for someone. */
+const BENCH_ORDER: SectionKey[] = ['skills', 'track', 'joinBench', 'ask', 'openPositions', 'board', 'comingFree', 'pods', 'reputation', 'featured', 'courses', 'learn', 'proof', 'feed', 'contact', 'credentials']
 const ORDERS: Record<SiteTemplateKey, SectionKey[]> = {
   ASK_FIRST: ASK_FIRST_ORDER, FEED: FEED_ORDER, BOARD: FEED_ORDER,
   STATIC: STATIC_ORDER, PROFILE_FEED: FEED_ORDER, RANKED_FEED: FEED_ORDER, TIMELINE_FEED: FEED_ORDER,
   MARKETPLACE: JOBS_ORDER, JOB_BOARD: JOBS_ORDER,
-  LAUNCH: ASK_FIRST_ORDER, ESTABLISHED: STATIC_ORDER, COMMUNITY: FEED_ORDER,
+  LAUNCH: ASK_FIRST_ORDER, ESTABLISHED: STATIC_ORDER, COMMUNITY: FEED_ORDER, BENCH: BENCH_ORDER,
 }
 
 /** The order a template reads the sections in. A template never removes one that is present. */
