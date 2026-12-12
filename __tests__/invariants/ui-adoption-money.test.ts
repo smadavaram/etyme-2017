@@ -107,7 +107,8 @@ describe('the money pages draw their states through the shared primitives', () =
     expect(page('reports')).toContain('value={figureOf(flow.totals.net, cur)}')
     expect(page('reports')).toContain('return minor == null ? null : amount(minor, currency)')
     expect(page('profitability')).toContain('value={data.agreed.pct == null ? null : `${data.agreed.pct}%`}')
-    expect(page('contracts')).toContain('<Stat label="Active bill rates" value={null} sub={activeTotals.refusedBecause} />')
+    // Decision 213: the tile reads the average bill rate, never a sum of hourly rates.
+    expect(page('contracts')).toContain('<Stat label="Average bill rate" value={null} sub={activeTotals.refusedBecause} />')
   })
 
   it('an empty book is drawn by the shared empty state, and a narrowed reader still reads the sentence about their own lines', () => {

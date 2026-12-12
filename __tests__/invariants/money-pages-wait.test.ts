@@ -122,12 +122,12 @@ describe('money pages wait until they know whose page it is', () => {
     expect(gate).toBeLessThan(src.indexOf("'Owed to us'"))
   })
 
-  it('the contracts page draws neither the Sell and Buy tabs nor "Active bill rates" while the session loads', () => {
+  it('the contracts page draws neither the Sell and Buy tabs nor "Average bill rate" while the session loads (the tile was renamed by decision 213)', () => {
     const src = readFileSync(join(DASHBOARD, 'contracts', 'page.tsx'), 'utf8')
     const gate = src.search(WAITS)
     expect(gate).toBeGreaterThan(-1)
     expect(gate).toBeLessThan(src.indexOf('Sell / Buy tabs'))
-    expect(gate).toBeLessThan(src.indexOf('Active bill rates'))
+    expect(gate).toBeLessThan(src.indexOf('Average bill rate'))
   })
 
   it('accounts receivable and accounts payable draw no figure before the session says whose books they are', () => {
