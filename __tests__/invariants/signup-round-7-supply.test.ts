@@ -109,7 +109,8 @@ describe('6 · the Bench page is its refusal alone, with no heading or prose abo
     const gate = page.indexOf('if (closed) {')
     expect(gate).toBeGreaterThan(-1)
     expect(page.slice(gate, gate + 140)).toContain('{closed}</p>')
-    expect(gate).toBeLessThan(page.indexOf('Bench\n          </h1>'))
+    // Decision 213: the heading carries its count, "Bench · 12".
+    expect(gate).toBeLessThan(page.indexOf('Bench{scope'))
     expect(gate).toBeLessThan(page.indexOf('People who granted you a listing'))
     expect(gate).toBeLessThan(page.indexOf('People you employ, and what each of them is on'))
   })

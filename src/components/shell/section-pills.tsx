@@ -160,7 +160,6 @@ function GroupedTabRow({ label, groups, current }: { label: string; groups: read
             ) : (
               <span className="shrink-0 text-[11px] uppercase tracking-wider text-etyme-faint">{row.name}</span>
             )}
-            {row.pages.length > 0 && <span aria-hidden="true" className="text-etyme-faint text-[13px]">:</span>}
             {row.pages.map((p) => <Pill key={p.href} item={p} on={p.href === current} />)}
           </div>
         )

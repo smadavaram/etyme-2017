@@ -66,7 +66,7 @@ export function sidebarPropsFrom(
     // company to name.
     // Optional too: a fixture describing a seat need not know about a
     // program office's desk, and almost nobody holds one.
-    Partial<Pick<SessionState, 'person' | 'seat' | 'isDemo' | 'termsHref' | 'hat' | 'roleName' | 'earnsCommission'>>
+    Partial<Pick<SessionState, 'person' | 'seat' | 'isDemo' | 'termsHref' | 'hat' | 'roleName' | 'earnsCommission' | 'superadmin'>>
 ): SidebarIdentity {
   // While the session loads, the frame without nav items — rather than
   // flashing the wrong company's navigation.
@@ -111,6 +111,9 @@ export function sidebarPropsFrom(
     // their banner.
     companyLabel: session.seat
       ? `At ${session.seat.clientName}${holdsNoRole(session.seat.roleName) ? '' : ` · ${roleWords(session.seat.roleName)}`}`
+      // A staff address with no firm seat is Etyme's own staff, never a
+      // consultant (decision 213: the footer read "Walk Staff · Consultant").
+      : !session.company && session.superadmin ? 'Superadmin'
       : isConsultant ? 'Consultant' : footerRole(kind, session.roleName),
     // A seat is exactly the desk the client granted: the client's own
     // role's permissions, never the office's. Read through `deskOf`, so

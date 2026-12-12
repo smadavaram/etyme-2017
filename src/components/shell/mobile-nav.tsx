@@ -12,6 +12,7 @@ import { HatList } from '@/components/shell/hat-list'
 import { LimitedSeatLine, SuperadminLine } from '@/components/shell/superadmin-line'
 import { PasswordLine } from '@/components/shell/password-line'
 import { SecondCheckLine } from '@/components/shell/second-check-line'
+import { PUBLIC_SITE_URL } from '@/lib/public-site/public-site-url'
 
 /**
  * The navigation, on a phone.
@@ -197,6 +198,8 @@ function Account({
       <LimitedSeatLine roomy />
       <PasswordLine roomy />
       <SecondCheckLine roomy />
+      {/* The way back to the public site (decision 213). */}
+      <a href={PUBLIC_SITE_URL} data-public-site-link="" className="flex min-h-11 items-center px-4 text-[13px] text-etyme-ink hover:bg-etyme-sunk">etyme.com</a>
     <div className="px-4 py-3">
       <p className="text-[13px] font-medium text-etyme-ink truncate">{name || 'Signed in'}</p>
       {email && <p className="text-[12px] text-etyme-muted truncate">{email}</p>}

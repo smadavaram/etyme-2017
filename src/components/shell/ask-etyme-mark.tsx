@@ -38,6 +38,7 @@
  */
 
 import { useEffect, useState } from 'react'
+import { useSession } from '@/components/session-provider'
 import { OWED_CHANGED_EVENT, OWED_REFRESH_MS, OWED_SETTLE_MS, isAct, mayReadOnReturn, mayRefresh, owedBadge, owedFrom } from '@/lib/owed-count'
 
 let owed: number | null = null
@@ -144,11 +145,21 @@ function listenForReturn(on: boolean): void {
 /** What this seat owes right now, or null while unknown. Reads only when `enabled`. */
 export function useOwedCount(enabled: boolean): number | null {
   const [n, setN] = useState<number | null>(owed)
+  // Decision 213: a caller with no seat and no work of her own (Etyme staff on
+  // the platform tools) owes no decisions, so the queue is never asked; asking
+  // was a refused request on every load.
+  const session = useSession()
+  const on = enabled && mayAskOwed(session)
   useEffect(() => {
-    if (!enabled) return
+    if (!on) return
     return subscribeOwed(setN)
-  }, [enabled])
-  return enabled ? n : null
+  }, [on])
+  return on ? n : null
+}
+
+/** Whether this caller has a decision queue to ask: a seat, or her own work as a worker. */
+export function mayAskOwed(s: { loading: boolean; contextType: unknown; isWorker: boolean }): boolean {
+  return !s.loading && (s.contextType !== null || s.isWorker)
 }
 
 /**

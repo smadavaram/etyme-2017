@@ -109,14 +109,15 @@ describe('setup asks five things, then stops', () => {
     expect(reminderFor({ startedAt: NOW, record: r, facts: { peopleImported: true, teammates: 2 } })).toBeNull()
     // A company formed before the steps existed is never reminded.
     expect(reminderFor({ startedAt: null, record: {}, facts: none })).toBeNull()
-    // Drawn on the consoles only, from one component in the layout.
-    expect(src('src/app/dashboard/layout.tsx')).toContain('<SetupReminder />')
-    expect(src('src/components/setup-reminder.tsx')).toContain("new Set(['/dashboard', '/dashboard/program', '/dashboard/my-work'])")
+    // Decision 213 (clarity item 4): notices live behind the bell or in the
+    // Ask Etyme greeting, never as a banner above the page.
+    expect(src('src/app/dashboard/layout.tsx')).not.toContain('<SetupReminder />')
   })
 
   it('a company that finished setup never sees the steps again', () => {
     const base = { startedAt: NOW, mayRun: true, owed: 2 }
-    expect(showsSteps({ ...base, finishedAt: null, followedLinkBack: false })).toBe(true)
+    // Decision 213: an unfinished setup no longer catches every sign-in.
+    expect(showsSteps({ ...base, finishedAt: null, followedLinkBack: true })).toBe(true)
     expect(showsSteps({ ...base, finishedAt: NOW, followedLinkBack: false })).toBe(false)
     // Only on purpose, from the reminder's link, and only while something is owed.
     expect(showsSteps({ ...base, finishedAt: NOW, followedLinkBack: true })).toBe(true)
@@ -125,6 +126,12 @@ describe('setup asks five things, then stops', () => {
     expect(showsSteps({ ...base, finishedAt: null, followedLinkBack: false, mayRun: false })).toBe(false)
     expect(showsSteps({ ...base, startedAt: null, finishedAt: null, followedLinkBack: false })).toBe(false)
     expect(outstanding({}, { peopleImported: false, teammates: 0 })).toEqual(['COMPANY', 'SITES', 'WORK', 'PEOPLE', 'TEAM'])
+  })
+
+  it('an Owner whose setup is unfinished signs in to the work, and the steps open only from the greeting line', () => {
+    const base = { startedAt: NOW, mayRun: true, owed: 3, finishedAt: null }
+    expect(showsSteps({ ...base, followedLinkBack: false })).toBe(false)
+    expect(showsSteps({ ...base, followedLinkBack: true })).toBe(true)
   })
 
   it('a colleague joining on a claimed domain gets a seat with the Member role, and Member reads only their own work', () => {

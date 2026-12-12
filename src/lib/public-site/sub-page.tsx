@@ -80,7 +80,7 @@ export function SubPageView({ tabs, question, purpose, step, caption, label, lin
   const mapTone = map ? rest.shift()! : undefined
   const [productTone, bandTone] = rest
   return (
-    <div className="min-h-screen overflow-x-hidden bg-etyme-canvas">
+    <div className="min-h-screen [overflow-x:clip] bg-etyme-canvas">
       <SiteHeader />
 
       <main>
@@ -136,7 +136,7 @@ export function SubPageView({ tabs, question, purpose, step, caption, label, lin
                 {link && i === shown.length - 1 && (
                   <>
                     {' '}
-                    <a href={link.href} className="font-medium text-etyme-action-press underline-offset-4 hover:underline">{link.t}</a>
+                    <a href={link.href} className="tap font-medium text-etyme-action-press underline-offset-4 hover:underline">{link.t}</a>
                   </>
                 )}
               </li>

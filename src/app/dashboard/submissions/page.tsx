@@ -1250,7 +1250,7 @@ export default function SubmissionsPage() {
     },
     {
       key: 'counterparty',
-      label: direction === 'sent' ? 'Client' : 'From vendor',
+      label: direction === 'sent' ? 'Client' : 'From supplier',
       render: (row) => (
         <span className="text-etyme-ink">
           {direction === 'sent' ? row.toCompany.name : row.fromCompany.name}

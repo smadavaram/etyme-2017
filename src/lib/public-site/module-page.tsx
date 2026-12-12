@@ -37,7 +37,7 @@ function StepButton({ m }: { m: ModulePage }) {
 
 export function ModulePageView({ m }: { m: ModulePage }) {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-etyme-canvas">
+    <div className="min-h-screen [overflow-x:clip] bg-etyme-canvas">
       <SiteHeader />
 
       <main>
@@ -89,10 +89,10 @@ export function ModulePageView({ m }: { m: ModulePage }) {
 
         {/* ── Previous and Next ── */}
         <nav aria-label="Steps" data-prev-next="bottom" className="mt-6 flex justify-between gap-4 text-[14px]">
-          <a href={m.prev.href} rel="prev" className={`rounded-sm text-etyme-action-press underline-offset-4 hover:underline ${FOCUS}`}>
+          <a href={m.prev.href} rel="prev" className={`tap rounded-sm text-etyme-action-press underline-offset-4 hover:underline ${FOCUS}`}>
             <span aria-hidden="true">← </span>{m.prev.t}
           </a>
-          <a href={m.next.href} rel="next" className={`rounded-sm text-right text-etyme-action-press underline-offset-4 hover:underline ${FOCUS}`}>
+          <a href={m.next.href} rel="next" className={`tap justify-end rounded-sm text-right text-etyme-action-press underline-offset-4 hover:underline ${FOCUS}`}>
             {m.next.t}<span aria-hidden="true"> →</span>
           </a>
         </nav>

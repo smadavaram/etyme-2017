@@ -478,7 +478,7 @@ export default function CompliancePage() {
       {startRecorded && (
         <div className="mb-4 px-4 py-3 rounded-lg bg-etyme-verified/10 text-sm text-etyme-verified flex justify-between">
           <span>{startRecorded}</span>
-          <button onClick={() => setStartRecorded(null)} className="text-etyme-verified/70">Close</button>
+          <button onClick={() => setStartRecorded(null)} className="text-etyme-verified">Close</button>
         </div>
       )}
       {recordingStart && (
@@ -1038,7 +1038,7 @@ function VerificationsTab({
       {recorded && (
         <div className="px-4 py-3 rounded-lg bg-etyme-verified/10 text-sm text-etyme-verified flex justify-between">
           <span>{recorded}</span>
-          <button onClick={() => setRecorded(null)} className="text-etyme-verified/70">Close</button>
+          <button onClick={() => setRecorded(null)} className="text-etyme-verified">Close</button>
         </div>
       )}
       {recording && (

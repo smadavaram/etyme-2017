@@ -76,7 +76,8 @@ describe('a new company walks five steps, then stops', () => {
     as(FOUNDER)
     let s = await json(await readSetup(req('GET', '/api/onboarding/setup')))
     // Sites right after the company (2026-10-28): one site, made with the company.
-    expect(s.body.data).toMatchObject({ shows: true, next: 'SITES', finishedAt: null })
+    // Decision 213: a sign-in lands on the work; the steps open only from the greeting line's link.
+    expect(s.body.data).toMatchObject({ shows: false, next: 'SITES', finishedAt: null })
     expect(s.body.data.sites).toMatchObject({ count: 1, confirmSays: 'Confirm this site and continue' })
     expect(s.body.data.record.COMPANY).toMatchObject({ outcome: 'DONE', byId: founderId })
 
@@ -206,7 +207,8 @@ describe('a new company walks five steps, then stops', () => {
     as(mara.primaryEmail)
     const got = (await json(await entry(req('GET', '/api/onboarding')))).body.data
     expect(got.action).toBe('ALREADY_IN')
-    expect(got.setup).toMatchObject({ shows: true, next: 'SITES', claimedSays: 'Northbend Athletic Co is your client. Next: your sites, then your week and payroll.' })
+    expect(got.setup).toMatchObject({ shows: false, next: 'SITES', claimedSays: 'Northbend Athletic Co is your client. Next: your sites, then your week and payroll.' })
+    // Decision 213: she lands on the work; the steps wait behind the greeting line.
     expect(got.setup.record.COMPANY).toMatchObject({ outcome: 'DONE', byId: mara.id })
     expect(await prisma.automationLog.count({ where: { companyId: shell.id, action: 'SETUP_STARTED' } })).toBe(1)
     // Said in plain words about her own firm, never a log line in the third person (round four, item 18).

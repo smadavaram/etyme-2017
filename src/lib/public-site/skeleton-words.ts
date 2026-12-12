@@ -53,7 +53,8 @@ export const OPEN_DEMO = 'Open the demo, no account'
  * a second sign-up (onboarding walk, 2026-10-27).
  */
 export const DOORS: { t: string; href: string }[] = [
-  { t: 'Clients', href: '/' },
+  // Decision 213 (item 5): Clients opens its own door.
+  { t: 'Clients', href: '/for/clients' },
   { t: 'MSPs', href: '/for/program-offices' },
   { t: 'Integrators', href: '/for/integrators' },
   { t: 'Suppliers', href: '/for/suppliers' },
@@ -71,18 +72,22 @@ export const DOORS: { t: string; href: string }[] = [
  * is missing clients which links to home page").
  */
 export const FOOTER_LINKS: { t: string; href: string }[] = [
+  // Decision 213 (item 5): Clients gets a page of its own, the clients door.
+  { t: 'Clients', href: '/for/clients' },
   { t: 'MSPs', href: '/for/program-offices' },
   { t: 'Integrators', href: '/for/integrators' },
   { t: 'Suppliers', href: '/for/suppliers' },
   { t: 'Workers', href: '/for/contractors' },
   { t: 'Demo', href: '/demo' },
   { t: 'Pricing', href: '/pricing' },
+  // Decision 213 (item 2): the partner terms left /pricing for a page of their own.
+  { t: 'Partners', href: '/partners' },
   { t: 'Documentation', href: '/docs' },
   { t: 'About', href: '/about' },
   { t: 'Security', href: '/security' },
   { t: 'Privacy', href: '/privacy' },
   { t: 'Terms', href: '/terms' },
-  { t: 'Fees and cancellation', href: '/terms#fees' },
+  { t: 'Refunds and cancellation', href: '/refunds' },
   { t: 'DPA', href: '/dpa' },
   { t: 'Contact', href: '/contact' },
 ]

@@ -750,7 +750,7 @@ export default function PlacementPage() {
         subtitle={
           p.origin
             ? `${p.origin.raisedBy.name} needed somebody${p.origin.neededBy ? ` by ${day(p.origin.neededBy)}` : ''}.`
-            : 'No requirement is recorded against this placement.'
+            : 'No job request is recorded for this placement.'
         }
       >
         {p.origin && (

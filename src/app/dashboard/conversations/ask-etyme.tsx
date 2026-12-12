@@ -581,7 +581,7 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
                   onKeyDown={onKey}
                   maxLength={2000}
                   placeholder={worker ? placeholderFor('WORKER') : placeholderFor(party)}
-                  className="max-h-40 min-h-[24px] flex-1 resize-none bg-transparent py-1.5 text-[15px] text-etyme-ink placeholder:text-etyme-faint focus-visible:outline-none"
+                  className="max-h-40 min-h-[24px] flex-1 resize-none bg-transparent py-1.5 text-[15px] text-etyme-ink placeholder:text-etyme-muted focus-visible:outline-none"
                 />
                 <button
                   type="submit"

@@ -69,6 +69,11 @@ function ProofStrip({ m }: { m: DoorModel }) {
   )
 }
 
+/** The lane's skills, without the one the lane is named after. */
+export function laneSkills(l: { name: string; skills: readonly string[] }): string[] {
+  return l.skills.filter((s) => s.trim().toLowerCase() !== l.name.trim().toLowerCase()).slice(0, 5)
+}
+
 function Lanes({ m }: { m: DoorModel }) {
   return (
     <>
@@ -77,7 +82,8 @@ function Lanes({ m }: { m: DoorModel }) {
         {m.lanes.map((l) => (
           <li key={l.name} data-lane={l.name}>
             <h3>{l.name}</h3>
-            {l.skills.length > 0 && <p>{l.skills.slice(0, 5).join(' · ')}</p>}
+            {/* Decision 213: a skill that is the lane's own name is not said twice. */}
+            {laneSkills(l).length > 0 && <p>{laneSkills(l).join(' · ')}</p>}
           </li>
         ))}
       </ul>
@@ -113,9 +119,10 @@ function Process({ m }: { m: DoorModel }) {
 function Reach({ site, m, nodes }: { site: PublicSite; m: DoorModel; nodes: Nodes }) {
   return (
     <>
-      {nodes.contact ?? (<><h2>Talk to {m.name}</h2>{site.askBox
-        ? <p className="d-line"><a href="#ask">Send {m.name} a question</a>. It goes to the people who put consultants forward.</p>
-        : <p className="d-line">{site.does}</p>}</>)}
+      {/* Decision 213: no heading without a control under it. With an Ask box the section points at it; without one it is not drawn. */}
+      {nodes.contact ?? (site.askBox
+        ? <><h2>Talk to {m.name}</h2><p className="d-line"><a href="#ask">Ask {m.name} a question</a></p></>
+        : null)}
     </>
   )
 }
@@ -147,6 +154,8 @@ export function DoorView({ site, nodes }: { site: PublicSite; nodes: Nodes }) {
           <a href="#about">About</a>
           <a href="#reach">Contact</a>
         </nav>
+        {/* Decision 213: the one ask stays reachable after a scroll, on the sticky bar */}
+        <a className="d-btn d-bar-ask" data-bar-ask="" href={m.primary.href}>{m.primary.label}</a>
       </header>
       <main id="main">
         {m.slots.map((s) => (

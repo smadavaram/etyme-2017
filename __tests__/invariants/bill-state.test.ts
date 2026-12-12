@@ -130,7 +130,8 @@ describe('accounts receivable owes, ages and chases only what was sent (coordina
     expect(toSend).toMatch(/word: billStateWord\(r\.status, 'SENDER'\)/)
     expect(toSend).toMatch(/totalMinor: fromPrismaDecimal\(r\.total, r\.currency\)\.minor/)
     expect(read('src/app/api/ar/route.ts')).toMatch(/const toSend = \(await loadToSend\(companyId\)\)/)
-    expect(read('src/app/dashboard/ar/page.tsx')).toMatch(/<Lbl>To send<\/Lbl>/)
+    // Decision 213: the heading carries its count; the explanation sits behind the "?".
+    expect(read('src/app/dashboard/ar/page.tsx')).toMatch(/<Lbl>To send · \{data\.toSend\.length\}<\/Lbl>/)
   })
 
   it('a paid bill that is no longer paid in full is owed again, part paid or sent, never put back to raised and not sent', () => {

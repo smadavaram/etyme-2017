@@ -48,3 +48,6 @@ export default function SignUpPage({ searchParams }: { searchParams: { claim?: s
   // confirmation link waits with staff; the page says so before the form.
   return <SignUpForm claimToken={claimToken} initialType={type} initialTab={tab} initialEmail={email} initialName={name} noEmailHere={mailLeaves() ? null : NO_EMAIL_HERE} />
 }
+
+/** Decision 213: the tab and the search result name the page. */
+export const metadata = { title: 'Sign up' }

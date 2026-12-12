@@ -32,13 +32,22 @@ const anchorFor = (label: string) => HTML.match(new RegExp(`<a[^>]*>${label}</a>
 const CSS = read('src/lib/public-site/learn-section.module.css')
 
 describe('One filled action per section on the home page', () => {
-  it('"Get started" and "See it with your numbers" are plain links, never filled buttons', () => {
-    for (const label of [ROLES.cta, ASK.cta, GUARANTEE.cta]) {
-      const a = anchorFor(label)
-      expect(a, label).not.toBe('')
-      expect(a, label).not.toMatch(/bg-etyme-action|rounded-full/)
-      expect(a, label).toMatch(/underline/)
-    }
+  it('every mid-page ask reads "Start free", the one ask in the same words (decision 213), and is a plain link, never a filled button', () => {
+    for (const label of [ROLES.cta, ASK.cta, GUARANTEE.cta]) expect(label).toBe('Start free')
+    const plain = HTML.match(/<a[^>]*underline[^>]*>Start free<\/a>/g) ?? []
+    expect(plain.length).toBeGreaterThanOrEqual(3)
+    for (const a of plain) expect(a).not.toMatch(/bg-etyme-action|rounded-full/)
+  })
+
+  it('every link to /signup on the home page reads "Start free" (decision 213)', () => {
+    const toSignup = [...HTML.matchAll(/<a[^>]*href="\/signup"[^>]*>([^<]*)<\/a>/g)].map((m) => m[1])
+    expect(toSignup.length).toBeGreaterThan(0)
+    for (const t of toSignup) expect(t).toBe('Start free')
+  })
+
+  it('the compliance-check form sends with an outline button, not a text link (decision 213)', () => {
+    const form = read('src/lib/public-site/compliance-check-form.tsx')
+    expect(form).toMatch(/type="submit"[^>]*className=\{OUTLINE\}/)
   })
 
   it('"Start free" stays filled in the hero and the closing panel, where it is the section’s one primary', () => {
@@ -122,5 +131,13 @@ describe('A public page never names a firm in the course title', () => {
 
   it('the home page does not say "Tapin onboarding"', () => {
     expect(HTML).not.toMatch(/Tapin onboarding/)
+  })
+})
+
+describe('the hero free line (decision 213)', () => {
+  it('is a check-marked line sized to its text, not a bordered box that reads as an input', () => {
+    const line = HTML.match(/<p data-offer=""[^>]*>/)?.[0] ?? ''
+    expect(line).toContain('inline-flex')
+    expect(line).not.toMatch(/border|w-full|max-w-\[620px\]/)
   })
 })

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { readAsk as askOf, rolloffSays, unpaidSays, VOICE_RULES, MODEL_SYSTEM } from '@/app/api/conversations/twin/ask'
+import { readAsk as askOf, rolloffSays, unpaidSays, VOICE_RULES, MODEL_SYSTEM, SOLVE_THEIR_PROBLEM } from '@/app/api/conversations/twin/ask'
 import { NOT_OPEN_YET } from '@/lib/model-allowance'
 
 describe('Ask Etyme voice: short, crisp, direct, kind (decision 213)', () => {
@@ -35,5 +35,12 @@ describe('Ask Etyme voice: short, crisp, direct, kind (decision 213)', () => {
   it('the page draws no explainer line under the box', () => {
     const src = readFileSync('src/app/dashboard/conversations/ask-etyme.tsx', 'utf8')
     expect(src).not.toMatch(/FOOTER_LINE/)
+  })
+  it('the system copy tells the agent to solve the problem the person states, and to ask one short question when the ask is unclear, beside the voice rule', () => {
+    expect(SOLVE_THEIR_PROBLEM).toMatch(/problem the person states/)
+    expect(SOLVE_THEIR_PROBLEM).toMatch(/one short question/)
+    expect(SOLVE_THEIR_PROBLEM).toMatch(/never guess a different problem/i)
+    expect(MODEL_SYSTEM).toContain(SOLVE_THEIR_PROBLEM)
+    expect(MODEL_SYSTEM.indexOf(SOLVE_THEIR_PROBLEM)).toBeLessThan(MODEL_SYSTEM.indexOf('The voice:'))
   })
 })

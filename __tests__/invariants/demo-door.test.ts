@@ -238,7 +238,8 @@ describe('the door for somebody with no firm at all', () => {
 
 describe('the page is read on a phone first', () => {
   it('gutters at 16px on a small screen, so nothing runs off the edge at 390px', () => {
-    expect(page).toContain('px-4')
+    // Decision 213: the shared container (px-4 at phone width) replaces the page's own.
+    expect(page).toMatch(/px-4|\$\{CONTAINER\}/)
   })
 
   it('wraps the desk chips instead of scrolling them sideways', () => {

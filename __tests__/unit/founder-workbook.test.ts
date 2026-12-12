@@ -151,3 +151,17 @@ describe('the founder workbook', () => {
     expect(resume.primary.href).toContain('/dashboard/my-page')
   })
 })
+
+describe('the get-started page (decision 213)', () => {
+  const page = require('node:fs').readFileSync('src/app/(site)/get-started/page.tsx', 'utf8') as string
+  it('has one filled Start free for the page, in the pill shape, and each card ask is a plain link', () => {
+    expect(page.match(/className=\{PRIMARY\}/g)).toHaveLength(1)
+    expect(page).toMatch(/const PRIMARY = '[^']*rounded-full/)
+    expect(page).not.toContain('btn-primary')
+  })
+  it('says supplier portal, never vendor portal, freedom number or tonight', () => {
+    const text = START_DOORS.flatMap((d) => [d.title, ...d.steps, d.primary.t]).join(' ')
+    expect(text).not.toMatch(/vendor|freedom number|tonight|compliance check/i)
+    expect(text).toContain('supplier portal')
+  })
+})

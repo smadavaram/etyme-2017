@@ -568,6 +568,7 @@ describe('Each door plays its own party’s person, every name and figure the se
 
   it('each door and tab plays its own story at the step its person acts on', () => {
     expect(Object.fromEntries(everyDoorView().map((v) => [v.href, [v.story, v.step]]))).toEqual({
+      '/for/clients': ['northbend', 'source'],
       '/for/suppliers': ['brightmoor', 'submit'],
       '/for/suppliers?tab=sub': ['tecwyn-sub', 'approve'],
       '/for/suppliers?tab=bench': ['tecwyn-bench', 'submit'],

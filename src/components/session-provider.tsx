@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import {
-  HAT_COOKIE, ASK_ETYME_HREF, START_HREF, readHatCookie, hatCookieValue, hatForPath, offersYouHat,
+  HAT_COOKIE, ASK_ETYME_HREF, readHatCookie, hatCookieValue, hatForPath, offersYouHat,
   type Hat, type HatLine,
 } from '@/lib/nav-table'
 
@@ -435,6 +435,17 @@ export function SessionProvider({
  * exactly the same way. `firmSeats` is how many firm seats she holds;
  * `activeContextId` the seat in use now, or null where none is open yet.
  */
+/**
+ * Where a switch or a choice of seat lands (decision 213): straight into
+ * the workspace, never through /setup. A firm seat opens /dashboard, which
+ * reads that firm's own home setting (→ 107) and lands on it; the You hat
+ * opens Ask Etyme.
+ */
+export const FIRM_SWITCH_HREF = '/dashboard'
+export function switchLandsOn(line: Pick<HatLine, 'hat'>): string {
+  return line.hat === 'firm' ? FIRM_SWITCH_HREF : ASK_ETYME_HREF
+}
+
 export async function putOnHat(line: HatLine, firmSeats: number, activeContextId: string | null): Promise<void> {
   const changesSeat = Boolean(line.contextId && line.contextId !== activeContextId)
   // A seat is pinned only where there is a choice of seat to make.
@@ -448,9 +459,9 @@ export async function putOnHat(line: HatLine, firmSeats: number, activeContextId
   }
   rememberHat(hatCookieValue(line.hat, pin))
   // A whole page, so the shell, the mark and Ask Etyme's greeting are
-  // all read again for the hat now worn. A firm seat goes through
-  // /setup, which reads that firm's own home setting (→ 107).
-  window.location.assign(line.hat === 'firm' ? START_HREF : ASK_ETYME_HREF)
+  // all read again for the hat now worn (decision 213: never through
+  // /setup; an unfinished setup is the one line on Today).
+  window.location.assign(switchLandsOn(line))
 }
 
 export function useSession(): SessionState {

@@ -502,15 +502,11 @@ export function EmptyState({ icon, title, line, href, act }: { icon: 'jobs' | 'b
     feed: 'M5 6h14M5 11h14M5 16h9',
   } as const
   return (
-    <div data-empty={icon} className="empty-state mt-4 flex items-start gap-4 rounded-[12px] border border-dashed p-5">
-      <span aria-hidden className="empty-icon grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-white">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={paths[icon]} /></svg>
-      </span>
-      <div className="min-w-0">
-        <p className="m-0 text-[15.5px] font-semibold text-etyme-ink">{title}</p>
-        <p className="m-0 mt-1 max-w-xl text-[14px] leading-relaxed text-etyme-muted">{line}</p>
-        {href && act && <a href={href} className="empty-act mt-2 inline-flex items-center gap-1 text-[13.5px] font-semibold">{act} →</a>}
-      </div>
+    // Decision 213: an empty shelf is one line, its title and the next step; the record's sentence is the hover text.
+    <div data-empty={icon} title={line} className="empty-state mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] border border-dashed px-4 py-2">
+      <svg aria-hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="empty-icon shrink-0"><path d={paths[icon]} /></svg>
+      <p className="m-0 text-[15px] font-semibold text-etyme-ink">{title}</p>
+      {href && act && <a href={href} className="empty-act inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold">{act} →</a>}
     </div>
   )
 }
@@ -703,7 +699,7 @@ function Contact({ site, contact }: { site: PublicSite; contact: NonNullable<Pub
 function Credentials({ site }: { site: PublicSite }) {
   return (
     <>
-      <H2 look={site.look}>{site.headings.credentials ?? 'What they hold'}</H2>
+      <H2 look={site.look}>{site.headings.credentials ?? 'What we hold'}</H2>
       <div className="mt-5 space-y-2">
         {site.credentials.map((c) => (
           <div key={c.what} className="flex items-baseline justify-between gap-4 max-w-md">
@@ -711,7 +707,7 @@ function Credentials({ site }: { site: PublicSite }) {
             {/* A date, so this is a fact with a shelf life rather than a
                 badge that never comes off. */}
             <span className="text-[13px] text-etyme-muted tabular-nums shrink-0">
-              {c.until ? `to ${c.until}` : 'held'}
+              {c.until ? `to ${formatDayLong(c.until)}` : 'held'}
             </span>
           </div>
         ))}

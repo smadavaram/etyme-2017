@@ -189,7 +189,8 @@ export function feedSays(kind: FeedKind, what: string | null): string {
   switch (kind) {
     case 'JOB_POSTED': return what ? `Job posted: ${what}` : 'Job posted'
     case 'BENCH_ADDED': return what ? `Joined the bench: ${what}` : 'A consultant joined the bench'
-    case 'PLACEMENT_MADE': return 'A placement started'
+    // Decision 213: say the role, so six starts do not read as six identical rows. Never the client.
+    case 'PLACEMENT_MADE': return what ? `A placement started: ${what}` : 'A placement started'
     case 'COURSE_COMPLETED': return what ? `Course completed: ${what}` : 'A course was completed'
   }
 }

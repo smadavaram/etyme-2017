@@ -49,7 +49,7 @@ export const dynamic = 'force-dynamic'
 
 const SAMPLE = homeSample()
 
-const GELASIO = { fontFamily: 'var(--font-gelasio), Georgia, serif' } as const
+const GELASIO = { fontFamily: 'var(--serif)' /* decision 213: the brand kit's one headline stack */ } as const
 const WRAP = 'mx-auto max-w-6xl px-4 sm:px-6'
 const PRIMARY = 'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-etyme-action px-6 py-3 text-[16px] font-semibold text-white shadow-[0_6px_20px_rgba(82,40,255,.22)] hover:opacity-90'
 const SECONDARY = 'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-etyme-rule px-6 py-3 text-[16px] font-semibold text-etyme-ink hover:border-etyme-ink'
@@ -94,7 +94,7 @@ export default function LandingPage() {
                 {HERO.line1} <em className="italic text-etyme-canvas">{HERO.line2}</em>
               </h1>
               <p className="mt-5 max-w-[620px] text-[18px] leading-[1.6] text-white/90">{HERO.sub}</p>
-              <p className="mt-4 max-w-[620px] rounded-xl border border-white/30 bg-white/10 px-[18px] py-3 text-[16px] font-semibold">{HERO.offer}</p>
+              <p data-offer="" className="mt-4 inline-flex items-center gap-2 text-[16px] font-semibold">{/* Decision 213: a check-marked line sized to its text, never a box that reads as an input */}<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>{HERO.offer}</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <a href={START_FREE.href} className={`${HERO_PRIMARY} max-sm:flex-1`}>{START_FREE.t}</a>
                 <a href="#desks" className={`${HERO_SECONDARY} max-sm:flex-1`}>{HERO.seeRole}</a>
@@ -106,16 +106,17 @@ export default function LandingPage() {
             <div aria-label={PREVIEW.tag} className="min-w-0 overflow-hidden rounded-2xl bg-etyme-raised text-etyme-ink shadow-[0_30px_80px_rgba(31,30,29,.35)] min-[960px]:-rotate-1">
               <div className="flex items-center gap-1.5 border-b border-etyme-rule bg-etyme-surface px-4 py-2.5">
                 <i aria-hidden="true" className="h-2 w-2 rounded-full bg-etyme-sunk" /><i aria-hidden="true" className="h-2 w-2 rounded-full bg-etyme-sunk" /><i aria-hidden="true" className="h-2 w-2 rounded-full bg-etyme-sunk" />
-                <span className="ml-2 truncate font-mono text-[11.5px] text-etyme-muted">{SAMPLE.company} · {PREVIEW.bar}</span>
+                <span className="ml-2 min-w-0 break-words font-mono text-[11.5px] text-etyme-muted">{SAMPLE.company} · {PREVIEW.bar}</span>
               </div>
               <div className="grid gap-3 p-4">
-                <table className="w-full table-fixed overflow-hidden rounded-[10px] border border-etyme-rule text-[12.5px]">
+                {/* Decision 213 (item 4): a demo supplier's name is never cut; it wraps, and the figures keep their own width. */}
+                <table className="w-full overflow-hidden rounded-[10px] border border-etyme-rule text-[12.5px]">
                   <thead className="bg-etyme-surface font-mono text-[10px] uppercase tracking-wide text-etyme-muted">
                     <tr>{SAMPLE.questions[0].head.map((h, i) => <th key={h} className={`px-2.5 py-2 font-semibold ${i > 0 ? 'text-right' : 'text-left'}`}>{h}</th>)}</tr>
                   </thead>
                   <tbody className="tabular-nums">
                     {SAMPLE.questions[0].rows.slice(0, 3).map((r) => (
-                      <tr key={r[0]} className="border-t border-etyme-rule">{r.map((c, i) => <td key={i} className={`truncate px-2.5 py-2 ${i === 0 ? 'font-semibold' : 'text-right'}`}>{c}</td>)}</tr>
+                      <tr key={r[0]} className="border-t border-etyme-rule">{r.map((c, i) => <td key={i} className={`px-2.5 py-2 ${i === 0 ? 'break-words font-semibold' : 'whitespace-nowrap text-right'}`}>{c}</td>)}</tr>
                     ))}
                   </tbody>
                 </table>
@@ -128,9 +129,9 @@ export default function LandingPage() {
 
         {/* The in-page links (decision 162), restyled by decision 213 as section navigation: a labeled row of chips in the page, not a second bar */}
         <nav aria-label="On this page" data-section-nav="" className="bg-etyme-canvas">
-          <div className={`${WRAP} flex items-center gap-2 overflow-x-auto py-4 [scrollbar-width:none]`}>
+          <div className={`${WRAP} flex flex-wrap items-center gap-x-4 gap-y-1 py-3`}>
             <span className="mr-1 whitespace-nowrap font-mono text-[11px] uppercase tracking-wide text-etyme-muted">On this page</span>
-            {PAGE_BAR.map((l) => <a key={l.href} href={l.href} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-etyme-rule bg-etyme-surface px-3.5 text-[14px] font-medium text-etyme-ink hover:border-etyme-ink">{l.t}</a>)}
+            {PAGE_BAR.map((l) => <a key={l.href} href={l.href} className="inline-flex min-h-11 items-center whitespace-nowrap text-[14px] font-medium text-etyme-ink underline decoration-etyme-rule underline-offset-4 hover:decoration-etyme-ink">{l.t}</a>)}
           </div>
         </nav>
 
@@ -154,6 +155,8 @@ export default function LandingPage() {
               </article>
             ))}
           </div>
+          {/* Decision 213 (item 6): the three doors, linked from where the reader picks a role */}
+          <p className="mt-6"><a href="/get-started" data-get-started="" className={LINK}>See the three ways to start</a></p>
         </PublicSection>
 
         {/* The pain, in the buyer's words; the plain incumbent; the fix in one line (2026-12-04) */}
@@ -171,7 +174,7 @@ export default function LandingPage() {
         </PublicSection>
 
         {/* Ask Etyme: the question, the answer, then the same record in chat */}
-        <PublicSection id="ask" tone="surface" eyebrow={ASK.kicker} heading={ASK.heading} lead={ASK.lead}
+        <PublicSection id="ask" tone="surface" eyebrow={ASK.kicker} heading={ASK.heading}
           links={[{ t: ASK.cta, href: START_FREE.href }]} note={ASK.ctaLine}>
           {/* Opens on the held invoices, the question the hero shows: the pay answer says the demo totals, and those are said once, in the proof (decision 210) */}
           {/* Decision 213 (item 1): status badges lead, not a paragraph */}
@@ -183,11 +186,12 @@ export default function LandingPage() {
               </li>
             ))}
           </ul>
+          <p className="max-w-[720px] text-[16px] text-etyme-ink/85">{ASK.lead}</p>
           <HomeAsk sample={SAMPLE} startOn="held" />
         </PublicSection>
 
         {/* Proof: the demo company, labeled demo, its figures read from the seed; the guarantee; what Etyme does not do yet */}
-        <PublicSection id="proof" tone="ink" eyebrow={GUARANTEE.kicker} heading={GUARANTEE.heading} lead={GUARANTEE.sub}
+        <PublicSection id="proof" tone="ink" eyebrow={GUARANTEE.kicker} heading={GUARANTEE.heading}
           links={[{ t: GUARANTEE.cta, href: START_FREE.href }]} note={GUARANTEE.ctaLine}>
           <div className="mt-8"><ProofVideo /></div>
           <div aria-label={SAMPLE.company} className="mt-8">
@@ -195,10 +199,11 @@ export default function LandingPage() {
             <p className="mt-3 text-[16px] text-etyme-canvas/85">{SAMPLE.company}</p>
             <ul className="mt-3 grid gap-4 sm:grid-cols-3">
               {[SAMPLE.proof.contractors, SAMPLE.proof.suppliers, ...(SAMPLE.proof.spend ? [SAMPLE.proof.spend] : [])].map((f) => (
-                <li key={f} data-proof-figure="" className="text-[26px] font-semibold leading-[1.15]" style={GELASIO}>{f}</li>
+                <li key={f} data-proof-figure="" className="text-[26px] font-semibold leading-[1.15]" style={GELASIO}>{f}{f === SAMPLE.proof.spend && <span data-proof-label="" className="block text-[14px] font-normal text-etyme-canvas/85" style={{ fontFamily: 'inherit' }}>{PREVIEW.spendLabel}</span>}</li>
               ))}
             </ul>
           </div>
+          <p className="mt-8 max-w-[720px] text-[17px] text-etyme-canvas/85">{GUARANTEE.sub}</p>
           {/* Decision 213 (item 1): each guarantee under its status badge */}
           <ol className="mt-8 grid gap-[18px] min-[860px]:grid-cols-3">
             {GUARANTEE.items.map((t, i) => {

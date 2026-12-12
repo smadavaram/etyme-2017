@@ -90,7 +90,7 @@ export function OneCard({ onShown }: { onShown?: (shown: boolean) => void }) {
           <h2 className="font-serif text-[24px] font-normal leading-[1.15] sm:text-[30px] tracking-[-0.02em] text-etyme-ink">{card.act}</h2>
           <p className="mt-1.5 text-[17px] sm:mt-2 sm:text-[18px] font-medium text-etyme-ink">{card.name}</p>
           {card.figure && <p className="mt-2 font-mono text-[24px] sm:mt-3 sm:text-[28px] font-medium tabular-nums text-etyme-ink">{card.figure}</p>}
-          {card.tag && <span className={`mt-2 inline-block sm:mt-3 text-[13px] font-medium ${/^Late/.test(card.tag) ? 'text-etyme-attention' : 'text-etyme-muted'}`}>{card.tag}</span>}
+          {card.tag && <span className={`mt-2 inline-block sm:mt-3 text-[13px] font-medium ${/^Late/.test(card.tag) ? 'text-etyme-attention' : 'text-etyme-muted'}`}>{/^Late/.test(card.tag) && <svg aria-hidden="true" data-status-icon="attention" viewBox="0 0 12 12" className="mr-1 inline h-3 w-3 -translate-y-px" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 1.8 10.6 10H1.4z" /><path d="M6 5v2.2M6 8.6v.1" /></svg>}{card.tag}</span>}
           <div className="mt-4 flex gap-3 sm:mt-6">
             {card.yes ? (
               <button type="button" disabled={busy} onClick={() => void answer(card.yes!)} className="min-h-[48px] flex-1 rounded-[10px] bg-etyme-action px-5 py-3.5 text-[16px] font-medium text-white hover:bg-etyme-action-hover disabled:opacity-60">
@@ -125,12 +125,12 @@ export function OneCard({ onShown }: { onShown?: (shown: boolean) => void }) {
         <Cell value={String(read.queue)} label="Queue" />
         <Cell value={read.doneToday === null ? '–' : String(read.doneToday)} label="Done today" />
         {read.agent && (read.agent.ownerMaySwitch ? (
-          <Link href={read.agent.href as Route} aria-label={`Agents on: ${read.agent.words}. Change it in Agent control.`} className="min-w-0 flex-1 rounded-[12px] border border-etyme-rule bg-etyme-surface px-1.5 py-2.5">
+          <Link href={read.agent.href as Route} aria-label={`Agents: ${read.agent.words}. Change it in Agent control.`} className="min-w-0 flex-1 rounded-[12px] border border-etyme-rule bg-etyme-surface px-1.5 py-2.5">
             <b className={`block font-mono text-[20px] font-medium ${read.agent.on > 0 ? 'text-etyme-verified' : 'text-etyme-ink'}`}>{read.agent.words}</b>
-            <span className="text-[12px] text-etyme-muted">Agents on</span>
+            <span className="text-[12px] text-etyme-muted">Agents</span>
           </Link>
         ) : (
-          <Cell value={read.agent.words} label="Agents on" tone={read.agent.on > 0 ? 'ok' : undefined} />
+          <Cell value={read.agent.words} label="Agents" tone={read.agent.on > 0 ? 'ok' : undefined} />
         ))}
       </div>
     </section>

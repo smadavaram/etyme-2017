@@ -201,7 +201,7 @@ export default function DocumentsPage() {
       {said && (
         <div className="mb-4 px-4 py-3 rounded-lg bg-etyme-verified/10 text-sm text-etyme-verified flex justify-between">
           <span>{said}</span>
-          <button onClick={() => setSaid(null)} className="text-etyme-verified/70">Close</button>
+          <button onClick={() => setSaid(null)} className="text-etyme-verified">Close</button>
         </div>
       )}
       {error && <div className="mb-4"><FormMessage tone="error">{error}</FormMessage></div>}

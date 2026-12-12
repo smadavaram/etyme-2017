@@ -1,5 +1,6 @@
 'use client'
 
+import { formatDay } from '@/lib/format-date'
 import { useCallback, useEffect, useState } from 'react'
 import { Field, FormMessage, Input, Select, SubmitButton, Textarea } from '@/components/ui/form'
 import { IconAction } from '@/components/ui/icon-action'
@@ -77,7 +78,7 @@ export function OrderPanel({ contractId, side }: { contractId: string; side: 'se
       <div className="flex items-center gap-2 flex-wrap">
         {read.on ? (
           <>
-            <span className="chip chip--verified font-mono">{read.on.short} {read.on.number}</span>
+            <a href={`/dashboard/purchase-orders#order-${read.on.id}`} className="chip chip--verified font-mono underline">{read.on.short} {read.on.number}</a>
             {read.plan.map((p) => <span key={p} className="chip">{p}</span>)}
             {read.mayCharge && <IconAction icon="plus" label="Add a one-time charge" onClick={() => setCharging((o) => !o)} />}
           </>
@@ -107,8 +108,9 @@ export function OrderPanel({ contractId, side }: { contractId: string; side: 'se
           <ul className="mt-1 space-y-1">
             {read.lineage.map((o) => (
               <li key={o.id} className="flex items-center gap-2 flex-wrap text-[12px]">
-                <span className="font-mono">{o.short} {o.number}</span>
-                <span className="text-etyme-faint tabular-nums">from {o.startDate}</span>
+                {/* Each order opens on its own page (decision 213), its date in words. */}
+                <a href={`/dashboard/purchase-orders#order-${o.id}`} className="font-mono text-etyme-action underline"><span className="chip mr-1">{o.short}</span> {o.number}</a>
+                <span className="text-etyme-muted tabular-nums">from {o.startDate ? formatDay(o.startDate) : '—'}</span>
                 <span className={o.state === 'Current' ? 'chip chip--verified' : 'chip'}>{o.state}</span>
                 {o.replacedBy && <span className="text-etyme-muted">replaced by {o.short} {o.replacedBy}</span>}
               </li>

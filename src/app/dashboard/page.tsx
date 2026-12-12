@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import { useEffect, useState, useCallback, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -277,11 +278,14 @@ export default function DashboardPage() {
       {/* The headline: one sentence with the names in it. */}
       <div className="mb-8">
         <div className="eyebrow mb-2">Today · {formatDayLong(t.asOf, { weekday: true, year: false })}</div>
-        <h1 className="headline-serif text-heading text-etyme-ink mb-2 max-w-3xl">{queue.says}</h1>
+        <div className="flex items-center gap-2 mb-2">
+          <h1 className="headline-serif text-heading text-etyme-ink max-w-3xl">{queue.says}</h1>
+          {/* Decision 213: the picture of the day is behind the "?", so the queue starts the page. */}
+          {t.picture && <HelpTip label="About Today">{t.picture}</HelpTip>}
+        </div>
         {queue.welcome && queue.total === 0 && (
           <p className="text-body text-etyme-ink max-w-xl mb-1">{queue.welcome}</p>
         )}
-        <p className="text-body text-etyme-muted max-w-2xl">{t.picture}</p>
       </div>
 
       {/* The queue as rows, each with Yes and Not now, and "Yes to all N"
@@ -439,7 +443,7 @@ function Bills({ t, busy, said, onAct }: {
                           {` for ${d.weeks} ${d.weeks === 1 ? 'week' : 'weeks'}.`}
                         </span>
                         {d.send ? (
-                          <button className="btn-primary" disabled={busy === key} onClick={() => onAct(key, `/api/invoices/${d.invoiceId}/submit`)}>
+                          <button className="btn-secondary" disabled={busy === key} onClick={() => onAct(key, `/api/invoices/${d.invoiceId}/submit`)}>
                             {busy === key ? 'Sending…' : 'Send'}
                           </button>
                         ) : (

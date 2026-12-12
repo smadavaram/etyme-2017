@@ -1,5 +1,5 @@
 import { SEAT_TIERS } from '@/lib/money/pricing-flow'
-import { dollars, PRICING_OFFER, PRICING_ASK, PRICING_TERMS_LINK } from './pricing-words'
+import { dollars, PRICING_OFFER, PRICING_ASK, PRICING_REFUNDS_LINK, PRICING_BESIDE_ASK } from './pricing-words'
 import type { Block } from './company'
 import { SERIF } from './grid'
 
@@ -40,8 +40,21 @@ export function PricingTierCards({ block }: { block: Block }) {
           </li>
         ))}
       </ul>
-      <a href={PRICING_ASK.href} className="mt-8 inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-etyme-action px-6 py-3 text-[16px] font-semibold text-white hover:opacity-90">{PRICING_ASK.t}</a>
-      <p className="mt-4 text-[14px]"><a href={PRICING_TERMS_LINK.href} className="font-semibold text-etyme-action-press underline underline-offset-4">{PRICING_TERMS_LINK.t}</a></p>
+    </div>
+  )
+}
+
+/** The end of /pricing (decision 213, item 6): the one ask, Start free, with trust beside it. Nothing follows it but the footer. */
+export function PricingClose() {
+  return (
+    <div data-pricing-close="" className="mt-10">
+      <a href={PRICING_ASK.href} className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-etyme-action px-6 py-3 text-[16px] font-semibold text-white hover:opacity-90">{PRICING_ASK.t}</a>
+      {/* Trust beside the ask (decision 213, item 6): refunds, security, and the demo as plain links. */}
+      <ul data-beside-ask="" className="mt-4 flex flex-col gap-1 text-[15px] sm:flex-row sm:flex-wrap sm:gap-x-6">
+        {[PRICING_REFUNDS_LINK, ...PRICING_BESIDE_ASK].map((l) => (
+          <li key={l.href}><a href={l.href} className="inline-flex min-h-11 items-center font-semibold text-etyme-action-press underline underline-offset-4">{l.t}</a></li>
+        ))}
+      </ul>
     </div>
   )
 }

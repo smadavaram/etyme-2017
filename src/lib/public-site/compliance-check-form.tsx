@@ -2,7 +2,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { CAPTURE } from './home-page-words'
 import { COMPLIANCE_CHECK_ENDPOINT } from './compliance-check'
-import { CTA_LINK } from './grid'
+
+// Decision 213: the form's send reads as a button, drawn in outline so the page keeps one filled ask.
+const OUTLINE = 'inline-flex min-h-11 items-center justify-center rounded-full border border-etyme-ink px-6 py-2.5 text-[15px] font-semibold text-etyme-ink hover:bg-etyme-sunk disabled:opacity-50'
 
 /**
  * The compliance check's email box (decision 156): secondary and plain,
@@ -58,7 +60,7 @@ export function ComplianceCheckForm() {
         <input type="checkbox" checked={yes} onChange={(e) => setYes(e.target.checked)} className="mt-1 h-5 w-5 flex-none" />
         <span>{CAPTURE.consent}</span>
       </label>
-      <div><button type="submit" disabled={busy} className={`${CTA_LINK} text-etyme-action-press`}>{CAPTURE.send}</button></div>
+      <div><button type="submit" disabled={busy} className={OUTLINE}>{CAPTURE.send}</button></div>
       {said && !said.ok && <p role="alert" className="text-[15px] text-etyme-danger">{said.t}</p>}
       <p className="text-[14px] text-etyme-muted">{CAPTURE.later}</p>
     </form>

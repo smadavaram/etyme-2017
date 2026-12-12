@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import resolveConfig from 'tailwindcss/resolveConfig'
 import config from '../../tailwind.config'
 
@@ -35,5 +36,46 @@ describe('small text reads at WCAG AA on every ground (decision 213)', () => {
   it('ink on the sunk ground reads at 4.5:1 or better, where muted does not', () => {
     expect(ratio('#1F1E1D', '#E7E4DA')).toBeGreaterThanOrEqual(4.5)
     expect(ratio('#6B6862', '#E7E4DA')).toBeLessThan(4.5)
+  })
+})
+
+function tsxFiles(dir: string, out: string[] = []): string[] {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name)
+    if (e.isDirectory()) tsxFiles(p, out)
+    else if (p.endsWith('.tsx')) out.push(p)
+  }
+  return out
+}
+const screens = tsxFiles('src').map((f) => ({ f, s: readFileSync(f, 'utf8') }))
+const classStrings = (s: string) => s.match(/["'`][^"'`\n]*etyme-[^"'`\n]*["'`]/g) ?? []
+
+describe('words on the sunk ground and status cues (decision 213, contrast and visual cues)', () => {
+  it('no class string draws muted or faint words on the full sunk ground, where they read under 4.5:1', () => {
+    const bad: string[] = []
+    for (const { f, s } of screens) for (const c of classStrings(s)) {
+      if (/(^|[\s"'`])bg-etyme-sunk(?![/\w-])/.test(c) && /(^|[\s"'`])text-etyme-(muted|faint)\b/.test(c)) bad.push(`${f}: ${c.slice(0, 90)}`)
+    }
+    expect(bad).toEqual([])
+  })
+  it('no status word is drawn in a faded copy of its color (attention, verified, muted or faint at an opacity)', () => {
+    const bad = screens.filter(({ s }) => /(^|[\s"'`])text-etyme-(attention|verified|muted|faint)\/\d+/.test(s)).map(({ f }) => f)
+    expect(bad).toEqual([])
+  })
+  it('every status pill on a public panel carries its own icon, so it never rests on color alone', () => {
+    expect(readFileSync('src/lib/public-site/story-panel.tsx', 'utf8')).toContain('<PillIcon tone={p.pill} />')
+    const s = readFileSync('src/lib/public-site/pill-icon.tsx', 'utf8')
+    expect(s).toContain('data-pill-icon')
+    for (const tone of ['ok', 'wait', 'att', 'mute']) expect(s).toMatch(new RegExp(`PILL_ICON[\\s\\S]*\\b${tone}: <`))
+  })
+  it('the sign-in refusal and the late tag on a decision card each carry a warning icon beside the words', () => {
+    for (const f of ['src/app/(auth)/sso/page.tsx', 'src/app/(auth)/sso/finish.tsx', 'src/app/dashboard/conversations/one-card.tsx']) {
+      expect(readFileSync(f, 'utf8'), f).toContain('data-status-icon="attention"')
+    }
+  })
+  it('a status chip on a role map carries the same icon, and the chosen seat tab is ink, keeping the one accent color for the buy button', () => {
+    const s = readFileSync('src/lib/public-site/corvane-map-view.tsx', 'utf8')
+    expect(s).toContain('<PillIcon tone={c.chip} />')
+    expect(s).not.toContain('bg-etyme-action text-white')
   })
 })

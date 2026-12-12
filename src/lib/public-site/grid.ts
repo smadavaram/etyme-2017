@@ -55,7 +55,7 @@ export const TYPE = {
   measure: 'max-w-[720px]',
 } as const
 
-export const SERIF = { fontFamily: 'var(--font-gelasio), Georgia, serif' } as const
+export const SERIF = { fontFamily: 'var(--serif)' /* decision 213: the brand kit's one headline stack */ } as const
 
 /** The one filled action: the hero's Start free pill. */
 export const CTA_PRIMARY =

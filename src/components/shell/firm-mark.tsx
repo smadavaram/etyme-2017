@@ -15,7 +15,7 @@ export function FirmMark({ name, logoUrl, size = 20 }: { name: string; logoUrl: 
   }
   return (
     <span aria-hidden="true" style={{ ...box, fontSize: Math.round(size * 0.5) }}
-      className="shrink-0 rounded bg-etyme-sunk text-etyme-muted font-semibold grid place-items-center">
+      className="shrink-0 rounded bg-etyme-sunk text-etyme-ink font-semibold grid place-items-center">
       {initialOf(name)}
     </span>
   )

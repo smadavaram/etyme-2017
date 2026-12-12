@@ -107,9 +107,17 @@ function orList(xs: string[]): string {
   return xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} or ${xs[xs.length - 1]}`
 }
 
+/**
+ * Decision 213: a missing demo company is the deployment's fault, never the
+ * visitor's job. The public page reads this sentence; staff are told the rest.
+ */
+export const DEMO_NOT_READY = 'The demo is not available right now.'
+
 export interface DeskRefusal {
   /** The sentence the visitor reads. */
   message: string
+  /** Where the seed is missing, what staff are told; never shown to the visitor. */
+  staff?: string
   /** The keyed desks that do open here, so a caller can retry without parsing. */
   desks: Desk[]
 }
@@ -132,7 +140,8 @@ export function deskRefusal(input: {
   const { asWorld, company, desk } = input
   if (!company) {
     return {
-      message: `There is no ${asWorld} in this deployment's world. POST /api/seed-world to build it first.`,
+      message: DEMO_NOT_READY,
+      staff: `There is no ${asWorld} in this deployment's world. POST /api/seed-world to build it first.`,
       desks: [],
     }
   }
@@ -140,7 +149,8 @@ export function deskRefusal(input: {
   const open = desksOpen(seated)
   if (seated.length === 0) {
     return {
-      message: `Nobody is seated at ${company.name} yet. POST /api/seed-world to build it first.`,
+      message: DEMO_NOT_READY,
+      staff: `Nobody is seated at ${company.name} yet. POST /api/seed-world to build it first.`,
       desks: [],
     }
   }

@@ -270,7 +270,9 @@ export function showsSteps(input: {
   owed: number
 }): boolean {
   if (!input.startedAt || !input.mayRun) return false
-  if (!input.finishedAt) return true
+  // Decision 213 (signed-in fix pack): the company works at once, and nothing
+  // nags. A sign-in lands on the work; the steps open only from the one
+  // greeting line's link, finished or not, while something is still owed.
   return input.followedLinkBack && input.owed > 0
 }
 

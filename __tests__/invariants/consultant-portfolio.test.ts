@@ -88,7 +88,8 @@ describe('when they are free', () => {
   it('says the date and the countdown, which is what somebody asks', () => {
     const p = availabilityOf(null, [eng({ endedAt: ahead(21) })], NOW)
     expect(p).toMatch(/free in 21 days/i)
-    expect(p).toContain('2026-09-09')
+    // Decision 213: a date a reader reads, never the machine's 2026-09-09.
+    expect(p).toContain('Sep 9, 2026')
   })
 
   it('says available now when nothing is running', () => {

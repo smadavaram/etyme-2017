@@ -223,7 +223,8 @@ describe('a firm that chose the decision queue as its home', () => {
     const calls = demo.split('landingFor({').slice(1).map((c) => c.slice(0, 500))
     expect(calls.length).toBe(3)
     for (const c of calls) expect(c).toMatch(/homePage: homeSetting\(/)
-    expect(readFileSync(join(process.cwd(), 'src/components/session-provider.tsx'), 'utf8')).toMatch(/line\.hat === 'firm' \? START_HREF/)
+    // Decision 213: a seat switch lands on /dashboard, which reads the firm's home setting, never through /setup.
+    expect(readFileSync(join(process.cwd(), 'src/components/session-provider.tsx'), 'utf8')).toMatch(/line\.hat === 'firm' \? FIRM_SWITCH_HREF/)
     expect(readFileSync(join(process.cwd(), 'src/app/(auth)/reset/[token]/form.tsx'), 'utf8')).toMatch(/j\.data\.landing \?\? START_HREF/)
     const access = readFileSync(join(process.cwd(), 'src/app/api/access/route.ts'), 'utf8')
     expect(access.slice(access.indexOf('landing: consoleHome({'), access.indexOf('landing: consoleHome({') + 400)).toMatch(/homePage/)

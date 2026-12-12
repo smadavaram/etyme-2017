@@ -70,6 +70,8 @@ export type Intent =
   | { kind: 'WEEKS' }
   | { kind: 'NEVER'; act: NeverAct }
   | { kind: 'MARGIN' }
+  /** What another company pays its other suppliers: closed by rule, before any model (213). */
+  | { kind: 'OTHER_RATES' }
   /** "What did I earn in commission this period?": money's commission rows, the reader's own or, at the firm's reach, others' (2026-11-08). */
   | { kind: 'COMMISSION'; asked: CommissionAsked }
   /** "Who can see margin?": the roles and the grants that hold a permission, by name (2026-11-08). */
@@ -518,6 +520,9 @@ export function readMarginCut(lower: string): Extract<Intent, { kind: 'MARGIN_CU
  * because "approve" at the start is an instruction and in the middle of a
  * sentence is a question about approving.
  */
+/** One sentence, the reason, no promise of a later answer (213). */
+export const OTHER_RATES_SAYS = 'What a company pays its other suppliers is closed to you, so I cannot answer it.'
+
 export function readAsk(raw: string): Intent {
   const text = raw.trim().replace(/\s+/g, ' ')
   if (!text || /^(help|\?|what can you do\??|what do you answer\??)$/i.test(text)) return { kind: 'HELP' }
@@ -537,6 +542,8 @@ export function readAsk(raw: string): Intent {
   // Commission before the margin cut: "which recruiter earned the most commission" is a commission question.
   const commission = readCommission(text)
   if (commission) return { kind: 'COMMISSION', asked: commission }
+  // Another company's rates with its other suppliers are closed (213): refused by rule.
+  if (/\b(pay|pays|paid|rates?|bill rates?|charges?)\b/.test(lower) && /\bother (suppliers?|vendors?|firms?|agencies)\b/.test(lower)) return { kind: 'OTHER_RATES' }
   const cut = readMarginCut(lower)
   if (cut) return cut
   if (/\b(mark-?up|margin)s?\b/.test(lower)) return { kind: 'MARGIN' }
@@ -1161,6 +1168,11 @@ export const REPLY_STYLE =
   'Give the answer or the data first. No preamble, never explain how Etyme works, no filler. ' +
   'If the answer has several items, write a list, one item per line, never a paragraph. Be short, direct and kind.'
 
+/** Decision 213's governing principle, set once in the system copy beside the voice. */
+export const SOLVE_THEIR_PROBLEM =
+  'Work on the problem the person states: their question and their job, never Etyme’s idea of what their problem should be. ' +
+  'When the ask is unclear, ask one short question. Never guess a different problem and solve that.'
+
 export const MODEL_SYSTEM = [
   'You answer questions about a company’s contingent workforce program, for a person signed in to Etyme.',
   'You are given lines from Etyme’s log of what it checked and did. They are the only facts you have.',
@@ -1170,6 +1182,7 @@ export const MODEL_SYSTEM = [
   `If the lines do not answer the question, answer exactly: "${NOT_YET}"`,
   'Write in American English, in at most eight lines.',
   REPLY_STYLE,
+  SOLVE_THEIR_PROBLEM,
   'The voice:',
   ...VOICE_RULES.map((r, i) => `${i + 1}. ${r}`),
 ].join('\n')
@@ -3511,6 +3524,9 @@ export async function respond(
         }),
       }
     }
+
+    case 'OTHER_RATES':
+      return { kind: 'TEXT', says: OTHER_RATES_SAYS }
 
     case 'NEVER':
       return { kind: 'TEXT', ...neverSays(intent.act, opts.companyKind, opts.permissions, await read.named(text), { seatedAtClient: !!opts.client }) }

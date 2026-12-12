@@ -108,7 +108,7 @@ describe('a password door, until the single sign-on keys exist', () => {
     // Lands in the steps with step 2 answered on the form; Sites is next (2026-10-28).
     as(OWNER)
     const e = await json(await entry(req('GET', '/api/onboarding')))
-    expect(e.body.data).toMatchObject({ action: 'ALREADY_IN', company: { slug: 'kestrel' }, setup: { shows: true, next: 'SITES' } })
+    expect(e.body.data).toMatchObject({ action: 'ALREADY_IN', company: { slug: 'kestrel' }, setup: { shows: false, next: 'SITES' } }) // decision 213: she lands on the work, not the steps
     expect(e.body.data.setup.record.COMPANY).toMatchObject({ outcome: 'DONE', byId: person.id })
   })
 

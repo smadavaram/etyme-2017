@@ -30,7 +30,7 @@ export function AskConversationList({ threads, query, openId, onOpen }: {
             aria-current={c.open ? 'page' : undefined}
             onClick={() => onOpen(c.id)}
             className={`block w-full truncate rounded-nav px-2.5 py-1.5 text-left text-[13px] transition-colors ${
-              c.open ? 'bg-etyme-sunk text-etyme-ink' : 'text-etyme-muted hover:bg-etyme-sunk'
+              c.open ? 'bg-etyme-sunk text-etyme-ink' : 'text-etyme-muted hover:bg-etyme-sunk hover:text-etyme-ink'
             }`}
           >
             {c.shownTitle}

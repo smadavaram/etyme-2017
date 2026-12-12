@@ -8,11 +8,11 @@ import { PLANS, type PlanCard } from './home-page-words'
  * are in the page, so a reader without script and every guard read the
  * same words; a tab only shows one and hides the others.
  */
-const SERIF = { fontFamily: 'var(--font-gelasio), Georgia, serif' } as const
+const SERIF = { fontFamily: 'var(--serif)' /* decision 213: the brand kit's one headline stack */ } as const
 
 function Card({ c }: { c: PlanCard }) {
   return (
-    <article data-plan={c.h} className={`relative grid content-start gap-3 rounded-[18px] bg-etyme-raised p-6 ${c.feat ? 'border-2 border-etyme-ink shadow-[0_8px_24px_rgba(31,30,29,.10)]' : 'border border-etyme-rule'}`}>
+    <article data-plan={c.h} className={`relative grid content-start gap-3 rounded-[18px] bg-etyme-raised p-6 border border-etyme-rule`}>{/* Decision 213 (item 6): one border on every card; nothing reads as recommended without words */}
       <h3 className="text-[17px] font-semibold">{c.h}</h3>
       <p className="-mt-2 text-[14px] text-etyme-muted">{c.who}</p>
       <p className="flex flex-wrap items-baseline gap-2">
@@ -20,6 +20,7 @@ function Card({ c }: { c: PlanCard }) {
         {c.unit && <span className="text-[14px] text-etyme-muted">{c.unit}</span>}
       </p>
       <p className="text-[14px] text-etyme-muted">{c.terms}</p>
+      {c.unit && <a href="/signup" data-plan-ask="" className="inline-flex min-h-11 w-fit items-center justify-center rounded-full border border-etyme-ink px-5 text-[15px] font-semibold text-etyme-ink hover:bg-etyme-sunk">Start free</a>}
       {c.link && <a href={c.link.href} className="inline-flex min-h-11 items-center font-semibold text-etyme-action-press underline underline-offset-4">{c.link.t}</a>}
       {c.items.length > 0 && (
         <ul className="mt-1 grid gap-2 border-t border-etyme-rule pt-4">
@@ -38,7 +39,7 @@ export function HomePlans() {
         {PLANS.tabs.map((t) => (
           <button key={t.key} type="button" role="tab" id={`plan-tab-${t.key}`} aria-controls={`plan-${t.key}`} aria-selected={on === t.key}
             onClick={() => setOn(t.key)}
-            className={`min-h-11 rounded-full px-4 text-[14.5px] font-semibold ${on === t.key ? 'bg-etyme-ink text-etyme-canvas' : 'text-etyme-muted hover:text-etyme-ink'}`}>
+            className={`min-h-11 rounded-full px-4 text-[14.5px] font-semibold ${on === t.key ? 'bg-etyme-ink text-etyme-canvas' : 'text-etyme-ink hover:bg-etyme-raised'}`}>
             {t.t}
           </button>
         ))}

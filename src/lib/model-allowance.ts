@@ -139,7 +139,7 @@ export const TALK_TO_US: Link = { text: 'Talk to us', href: '/contact' }
 
 /** Said where the numbers are not set and the company is not Tapin. */
 export const NOT_OPEN_YET =
-  'I can’t answer that one yet. Try a suggested question below.'
+  'Which job, person, timesheet or invoice is this about?'
 
 export type AllowanceVerdict =
   | { may: true; limited: boolean }

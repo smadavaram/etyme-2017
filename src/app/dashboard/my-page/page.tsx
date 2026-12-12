@@ -71,7 +71,7 @@ const primary = `${btn} bg-etyme-action text-white hover:opacity-90`
 const quiet = `${btn} border border-etyme-rule text-etyme-ink hover:bg-etyme-canvas`
 const field =
   'w-full px-3 py-2 rounded border border-etyme-rule bg-etyme-raised text-[14px] text-etyme-ink ' +
-  'placeholder:text-etyme-faint focus:outline-none focus:border-etyme-action'
+  'placeholder:text-etyme-muted focus:outline-none focus:border-etyme-action'
 
 export default function MyPagePage() {
   const [data, setData] = useState<MyPage | null>(null)

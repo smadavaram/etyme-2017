@@ -251,7 +251,7 @@ export default function ProgramTeamPage() {
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                 placeholder="Technology — over $80k"
                 className="mt-1 w-full rounded border border-etyme-rule bg-etyme-surface px-2 py-1.5 text-[13px]
-                           text-etyme-ink placeholder:text-etyme-faint focus:border-etyme-action focus:outline-none"
+                           text-etyme-ink placeholder:text-etyme-muted focus:border-etyme-action focus:outline-none"
               />
             </label>
             <label className="block">
@@ -276,7 +276,7 @@ export default function ProgramTeamPage() {
                   onChange={(e) => setDraft({ ...draft, threshold: e.target.value })}
                   placeholder="80000"
                   className="mt-1 w-full rounded border border-etyme-rule bg-etyme-surface px-2 py-1.5 text-[13px]
-                             tabular-nums text-etyme-ink placeholder:text-etyme-faint focus:border-etyme-action focus:outline-none"
+                             tabular-nums text-etyme-ink placeholder:text-etyme-muted focus:border-etyme-action focus:outline-none"
                 />
                 <p className="mt-1 text-[11px] text-etyme-muted">
                   Leave it blank and they are asked whenever a check routes

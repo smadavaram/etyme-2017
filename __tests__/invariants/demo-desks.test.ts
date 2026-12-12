@@ -46,14 +46,25 @@ describe('the demo door says which desks a firm actually has', () => {
     expect(desksOpen(['AP & Payroll'])).toContain('ap')
   })
 
-  it('a firm not in the world is told so, not told its desks are empty', () => {
+  // Decision 213: no API route or machine talk on a public page; staff hear the detail.
+  it('a demo company missing from the world reads "The demo is not available right now." and staff are told which one', () => {
     const r = deskRefusal({ asWorld: 'world-nowhere', company: null, desk: 'ap', heldRoles: [] })
-    expect(r.message).toBe("There is no world-nowhere in this deployment's world. POST /api/seed-world to build it first.")
+    expect(r.message).toBe('The demo is not available right now.')
+    expect(r.staff).toBe("There is no world-nowhere in this deployment's world. POST /api/seed-world to build it first.")
   })
 
-  it('a firm in the world with no seat at all is told to seed it', () => {
+  it('a demo company with no seat reads the same plain sentence, and staff are told to seed it', () => {
     const r = deskRefusal({ asWorld: 'world-empty', company: { name: 'Empty Co', kind: 'VENDOR' }, desk: 'ap', heldRoles: [] })
-    expect(r.message).toBe('Nobody is seated at Empty Co yet. POST /api/seed-world to build it first.')
+    expect(r.message).toBe('The demo is not available right now.')
+    expect(r.staff).toBe('Nobody is seated at Empty Co yet. POST /api/seed-world to build it first.')
+  })
+
+  it('the demo page links the plain sentence to Contact and never prints an API route', () => {
+    const read = (f: string) => readFileSync(f, 'utf8')
+    const picker = read('src/app/demo/desk-picker.tsx')
+    expect(picker).toContain('href="/contact"')
+    expect(picker).not.toContain('seeded once by whoever runs this deployment')
+    expect(read('src/app/api/demo/route.ts')).toContain('tellStaff(')
   })
 
   it('a desk key nobody has defined is read as no desk, not as a desk', () => {

@@ -196,7 +196,7 @@ export default function AnswerPage() {
                   placeholder="Paste the CV here"
                   className="w-full rounded border border-etyme-rule bg-etyme-raised p-3
                              font-mono text-[12px] leading-relaxed text-etyme-ink
-                             placeholder:text-etyme-faint"
+                             placeholder:text-etyme-muted"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:grid-cols-4">
                   <input value={name} onChange={(e) => setName(e.target.value)}

@@ -416,6 +416,7 @@ export function DataTable<T extends Record<string, any>>({
               <tr>
                 {selectable && (
                   <th style={{ width: 40 }}>
+                    <label className="inline-flex h-6 w-6 cursor-pointer items-center justify-center">
                     <input
                       type="checkbox"
                       checked={allPageSelected}
@@ -423,6 +424,7 @@ export function DataTable<T extends Record<string, any>>({
                       aria-label={allPageSelected ? 'Clear every row on this page' : 'Select every row on this page'}
                       className="h-4 w-4 rounded-box accent-etyme-action"
                     />
+                    </label>
                   </th>
                 )}
                 {columns.map((col) => {
@@ -444,7 +446,7 @@ export function DataTable<T extends Record<string, any>>({
                         <button
                           type="button"
                           onClick={() => handleSort(col.key)}
-                          className={`group inline-flex items-center gap-1 rounded-box hover:text-etyme-ink ${isSorted ? 'text-etyme-ink' : ''}`}
+                          className={`group inline-flex min-h-[24px] items-center gap-1 rounded-box py-1 hover:text-etyme-ink ${isSorted ? 'text-etyme-ink' : ''}`}
                         >
                           {col.label}
                           <SortMark dir={isSorted ? sort.dir : null} />

@@ -134,9 +134,11 @@ describe('No card\'s button reads Open', () => {
 })
 
 describe('The agent cell says whose count it is', () => {
-  it('the screen labels the agent cell "Agents on", not the seat\'s own agent', () => {
+  // Decision 213: "Off / Agents on" read as a contradiction; the tile is labeled "Agents" with the value "Off".
+  it('the screen labels the agent cell "Agents", not the seat\'s own agent', () => {
     const s = src('src/app/dashboard/conversations/one-card.tsx')
-    expect(s).toContain('Agents on')
+    expect(s).toContain('label="Agents"')
+    expect(s).not.toContain('Agents on')
     expect(s).not.toMatch(/>Agent<|label="Agent"/)
   })
 })
@@ -157,5 +159,14 @@ describe('The worker card shows a figure and the due day', () => {
       sent: [{ id: 's1', periodStart: '2026-11-15', periodEnd: '2026-11-21', hours: 32, stage: 'NOT_SENT', waitingOn: null, client: null }],
     } as unknown as WorkerFacts
     expect(workerCardsFrom(cardsFor(facts), facts)[0].figure).toBe('32 h')
+  })
+})
+
+import { moneyFigure } from '@/lib/notify/one-card/wording'
+describe('a card’s money figure reads like every other amount (decision 213)', () => {
+  it('a card amount carries thousands separators: "$7600.00" reads "$7,600.00"', () => {
+    expect(moneyFigure('Pay $7600.00 to Halvard')).toBe('$7,600.00')
+    expect(moneyFigure('Bill $1,250.50')).toBe('$1,250.50')
+    expect(moneyFigure('USD$12345')).toBe('USD$12,345')
   })
 })

@@ -92,7 +92,7 @@ export function SiteAiPanel({ canSet, empty, onApplied }: { canSet: boolean; emp
     <section className="mt-4 rounded-[12px] border border-etyme-rule bg-etyme-surface p-4" aria-label="Ask Etyme to change your site" data-site-ai>
       <div className="flex items-center justify-between gap-3">
         <h3 className="m-0 text-[15px] font-semibold text-etyme-ink">Ask Etyme to change your site</h3>
-        <span className="rounded-full bg-etyme-sunk px-2.5 py-0.5 text-[12px] text-etyme-muted" data-ai-edits={off ? 'off' : 'on'}>{off ? 'AI edits off' : 'Nothing saves without your yes'}</span>
+        <span className="rounded-full bg-etyme-sunk px-2.5 py-0.5 text-[12px] text-etyme-ink" data-ai-edits={off ? 'off' : 'on'}>{off ? 'AI edits off' : 'Nothing saves without your yes'}</span>
       </div>
       {edits && <p className="mt-2 text-[13px] text-etyme-muted" data-ai-edits-says>{edits.says}{edits.topUp && <> <a className="underline" href={edits.topUp} data-top-up>Buy credits</a></>}</p>}
       <form className="mt-3 flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); send(false) }}>

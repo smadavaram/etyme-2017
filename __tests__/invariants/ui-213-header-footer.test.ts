@@ -14,7 +14,7 @@ import { SiteHeader } from '@/lib/public-site/frame'
 import { FOOTER_LINKS } from '@/lib/public-site/skeleton-words'
 import { HOME_NAV, START_FREE } from '@/lib/public-site/home-page-words'
 import { PROOF_VIDEO, ProofVideo } from '@/lib/public-site/proof-video'
-import { PRICING_TERMS_LINK } from '@/lib/public-site/pricing-words'
+import { PRICING_REFUNDS_LINK } from '@/lib/public-site/pricing-words'
 
 const read = (f: string) => readFileSync(f, 'utf8')
 const hrefs = (html: string) => [...html.matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1])
@@ -28,7 +28,9 @@ describe('one public header on every public page (decision 213, header additions
   })
 
   it('the header carries the wordmark, the home sections, Pricing, About, Learn AI, Sign in and Start free', () => {
-    expect(hrefs(plain)).toEqual(['/', '/#desks', '/#ask', '/#price', '/pricing', '/about', '/learnai', '/login', '/signup'])
+    // The phone Menu repeats the same links (decision 213); the wide header is read without it.
+    const wide = plain.slice(0, plain.indexOf('<details')) + plain.slice(plain.indexOf('</details>'))
+    expect(hrefs(wide)).toEqual(['/', '/#desks', '/#ask', '/#price', '/pricing', '/about', '/learnai', '/login', '/signup'])
     expect(plain).toContain('>Start free<')
   })
 
@@ -56,22 +58,23 @@ describe('one public header on every public page (decision 213, header additions
 })
 
 describe('the footer is one flat list of real links (decision 213, item 5)', () => {
-  it('Clients leaves the footer, since it had no page of its own', () => {
-    expect(FOOTER_LINKS.map((l) => l.t)).not.toContain('Clients')
+  // Decision 213 item 5, "Clients gets a page or leaves": it now has a page, the clients door.
+  it('Clients stays in the footer only because it opens a page of its own, the clients door', () => {
+    expect(FOOTER_LINKS).toContainEqual({ t: 'Clients', href: '/for/clients' })
   })
 
   it('every footer link opens a page of its own, never the home page', () => {
     for (const l of FOOTER_LINKS) expect(l.href, l.t).not.toBe('/')
   })
 
-  it('the footer links Pricing and the fees and cancellation terms', () => {
+  it('the footer links Pricing and the refund and cancellation terms', () => {
     expect(FOOTER_LINKS).toContainEqual({ t: 'Pricing', href: '/pricing' })
-    expect(FOOTER_LINKS).toContainEqual(PRICING_TERMS_LINK)
-    expect(PRICING_TERMS_LINK.href).toBe('/terms#fees')
+    expect(FOOTER_LINKS).toContainEqual(PRICING_REFUNDS_LINK)
+    expect(PRICING_REFUNDS_LINK.href).toBe('/refunds')
   })
 
-  it('/pricing links the fees and cancellation terms', () => {
-    expect(read('src/lib/public-site/company.ts')).toContain('PRICING_TERMS_LINK')
+  it('/pricing links the refund and cancellation terms', () => {
+    expect(read('src/lib/public-site/pricing-cards.tsx')).toContain('PRICING_REFUNDS_LINK')
   })
 
   it('Terms section 9 says a Customer may cancel at any time and the account stays read-only, nothing deleted', () => {
@@ -108,5 +111,28 @@ describe('/login never paints an empty card (decision 213, item 3)', () => {
   it('the form is drawn while the session is still being read', () => {
     const src = read('src/app/(auth)/login/page.tsx')
     expect(src).not.toContain('{signedIn !== undefined && (')
+  })
+})
+
+describe('the Sign in link on /login (decision 213)', () => {
+  it('is marked as the current page on /login and nowhere else', () => {
+    const onLogin = renderToStaticMarkup(SiteHeader({ here: '/login' }))
+    expect(onLogin).toMatch(/<a href="\/login" class="[^"]*" aria-current="page"/)
+    expect(renderToStaticMarkup(createElement(SiteHeader))).not.toContain('aria-current')
+    expect(read('src/app/(auth)/login/page.tsx')).toContain('<DoorFrame here="/login">')
+  })
+})
+
+describe('one look on every public page (decision 213)', () => {
+  it('/demo uses the shared container width the header uses', () => {
+    expect(read('src/app/demo/page.tsx')).toContain('className={`${CONTAINER} pb-24 pt-8`}')
+  })
+  it('every public headline reads the brand kit’s one serif stack, never Gelasio first', () => {
+    for (const f of ['src/app/page.tsx', 'src/lib/public-site/grid.ts', 'src/lib/public-site/home-ask.tsx', 'src/lib/public-site/home-plans.tsx', 'src/lib/public-site/home-learnai.tsx']) {
+      expect(read(f), f).not.toContain("'var(--font-gelasio), Georgia, serif'")
+    }
+  })
+  it('the not-found page draws its buttons as pills, the public pages’ one shape', () => {
+    expect(read('src/app/not-found.tsx')).not.toMatch(/btn-primary|btn-secondary/)
   })
 })

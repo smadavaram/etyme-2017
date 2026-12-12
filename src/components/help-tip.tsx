@@ -27,7 +27,7 @@ export function HelpTip({ label, children }: { label: string; children: React.Re
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-5 w-5 items-center justify-center rounded-full border border-etyme-rule bg-etyme-raised text-[11px] font-semibold text-etyme-muted hover:text-etyme-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5228FF]"
+        className="flex h-6 w-6 items-center justify-center rounded-full border border-etyme-rule bg-etyme-raised text-[11px] font-semibold text-etyme-muted hover:text-etyme-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5228FF]"
       >
         ?
       </button>
