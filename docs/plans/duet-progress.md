@@ -36,6 +36,7 @@
 - `GET /api/shared/[token]` now returns the safe profile for a candidate share (only for the person the share is about), and leaves it out of the file list. Every open was already logged on her record.
 - `src/app/shared/[token]/page.tsx`: the page the link opens. It did not exist, so document-share links (`/shared/...`) opened a 404 before this; the same page now serves them too.
 - Not built: the Send button on the submission screen. The route is there.
+- Review fix (2026-12-12, Pax: "her yes is the whole basis for that link"): `GET /api/shared/[token]` now checks her yes at every open of a candidate link. Once it no longer stands (declined, released, run out, ended), the link closes for good (`revokedAt` set) and answers 410 as withdrawn, with nothing of hers shown and no open written. New integration test: "closes a sent link for good the moment her yes no longer stands" (fails without the fix). Ran: candidate-to-client 8 and a-shared-document-opens-and-is-recorded 4 integration pass; whole unit and rule suite 1282 files / 23436 tests pass.
 - Also fixed here, left red by packages 1 and 5: two rule checks. `lib/naics` had no owning domain, and `docs/security-posture.md` still counted the access-logging routes before packages 1, 2 and 5 (now 153 of 559).
 
 ## Package 3: what was built (decision 189, rules 2 and 6)

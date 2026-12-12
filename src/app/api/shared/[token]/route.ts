@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { recordAccess } from '@/lib/access-log'
 import { checkShare } from '@/lib/document-share'
-import { CANDIDATE_PROFILE, profileForClient, type ClientProfile } from '@/lib/candidate-to-client'
+import { clientOf } from '@/lib/holds'
+import { CANDIDATE_PROFILE, consentStands, profileForClient, type ClientProfile } from '@/lib/candidate-to-client'
 
 /**
  * GET /api/shared/:token
@@ -51,6 +52,53 @@ export async function GET(
     )
   }
 
+  // Duet package 2: a candidate sent to a client off Etyme. Her yes to
+  // being put forward at this client is the whole basis for the link
+  // (Pax, 2026-12-12), so it is checked again at every open. Once it no
+  // longer stands (she declined, the hold was released, it ran out), the
+  // link closes for good and reads as withdrawn; nothing of hers is shown.
+  // Only the six NDA-safe fields are read (lib/candidate-to-client).
+  const now = new Date()
+  const profileItem = share.items.find((i) => i.kind === CANDIDATE_PROFILE)
+  let profile: ClientProfile | null = null
+  if (profileItem) {
+    const sub = await prisma.submission.findUnique({
+      where: { id: profileItem.refId },
+      select: {
+        personId: true,
+        fromCompanyId: true,
+        requirement: { select: { companyId: true, endClientCompanyId: true } },
+        person: {
+          select: {
+            name: true,
+            consultant: { select: { headline: true, skills: true, experience: true, education: true, certifications: true } },
+          },
+        },
+      },
+    })
+    const rep = sub && sub.personId === share.subjectPersonId
+      ? await prisma.representation.findFirst({
+          where: { personId: sub.personId, companyId: sub.fromCompanyId, clientCompanyId: clientOf(sub.requirement) },
+          orderBy: { takenAt: 'desc' },
+          select: { consentedAt: true, endedAt: true, expiresAt: true, state: true },
+        })
+      : null
+    if (!sub || !consentStands(rep, now)) {
+      await prisma.documentShare.update({ where: { id: share.id }, data: { revokedAt: now } })
+      const closed = checkShare({ expiresAt: share.expiresAt, revokedAt: now }, now)
+      return NextResponse.json({ error: { code: closed.state, message: closed.message } }, { status: 410 })
+    }
+    const c = sub.person.consultant
+    profile = profileForClient({
+      name: sub.person.name,
+      headline: c?.headline ?? null,
+      skills: c?.skills ?? [],
+      experience: c?.experience ?? null,
+      education: c?.education ?? null,
+      certifications: c?.certifications ?? null,
+    })
+  }
+
   // Record the open before returning anything.
   await prisma.documentShareAccess.create({
     data: {
@@ -70,37 +118,6 @@ export async function GET(
       action: 'SHARED_DOCUMENTS_OPENED',
       reason: `Opened by ${share.recipientEmail} — ${share.purpose}`,
     })
-  }
-
-  // Duet package 2: a candidate sent to a client off Etyme. Her profile is
-  // read here, the six NDA-safe fields only (lib/candidate-to-client), and
-  // only for the person the share is about.
-  const profileItem = share.items.find((i) => i.kind === CANDIDATE_PROFILE)
-  let profile: ClientProfile | null = null
-  if (profileItem && share.subjectPersonId) {
-    const sub = await prisma.submission.findUnique({
-      where: { id: profileItem.refId },
-      select: {
-        personId: true,
-        person: {
-          select: {
-            name: true,
-            consultant: { select: { headline: true, skills: true, experience: true, education: true, certifications: true } },
-          },
-        },
-      },
-    })
-    if (sub && sub.personId === share.subjectPersonId) {
-      const c = sub.person.consultant
-      profile = profileForClient({
-        name: sub.person.name,
-        headline: c?.headline ?? null,
-        skills: c?.skills ?? [],
-        experience: c?.experience ?? null,
-        education: c?.education ?? null,
-        certifications: c?.certifications ?? null,
-      })
-    }
   }
 
   return NextResponse.json({

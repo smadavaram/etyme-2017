@@ -156,4 +156,29 @@ describe('a candidate emailed to a client off Etyme', () => {
     const gone = await sharedGet(req('GET', `/api/shared/${token}`), { params: Promise.resolve({ token: token! }) })
     expect(gone.status).toBe(410)
   })
+
+  it('closes a sent link for good the moment her yes no longer stands, and shows nothing of hers', async () => {
+    for (const [k, v] of Object.entries(ENV)) vi.stubEnv(k, v)
+    const res = await post(s.sender, { action: 'send', email: 'hiring@harrowgate.example' })
+    expect(res.status).toBe(200)
+    const token = /\/shared\/([A-Za-z0-9_-]+)/.exec(mail.sent[0].text)?.[1]
+    const open = () => sharedGet(req('GET', `/api/shared/${token}`), { params: Promise.resolve({ token: token! }) })
+    expect((await open()).status).toBe(200)
+
+    // She takes her yes back.
+    await prisma.representation.updateMany({
+      where: { personId: s.sub.personId, companyId: s.sub.fromCompanyId, clientCompanyId: s.clientKey, endedAt: null },
+      data: { state: 'DECLINED', endedAt: new Date(), endedReason: 'She said no.', endedBy: 'PERSON', holdKey: null },
+    })
+    const opens = await prisma.accessLog.count({ where: { subjectId: s.sub.personId, action: 'SHARED_DOCUMENTS_OPENED' } })
+    const closed = await open()
+    expect(closed.status).toBe(410)
+    const { body } = await json(closed)
+    expect(body.error.code).toBe('REVOKED')
+    expect(body.data).toBeUndefined()
+    const share = await prisma.documentShare.findUniqueOrThrow({ where: { token: token! }, select: { revokedAt: true } })
+    expect(share.revokedAt).not.toBeNull()
+    // Nothing was shown, so no open is written on her record.
+    expect(await prisma.accessLog.count({ where: { subjectId: s.sub.personId, action: 'SHARED_DOCUMENTS_OPENED' } })).toBe(opens)
+  })
 })
