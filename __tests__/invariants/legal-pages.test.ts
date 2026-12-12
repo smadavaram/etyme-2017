@@ -571,7 +571,8 @@ describe('What the three documents say is what the code does', () => {
     expect(accounts).toContain('createHmac')
     expect(read('src/lib/cron-auth.ts')).toContain('if (!secret) return')
     // And it offers no report it does not have.
-    expect(DPA).toMatch(/Etyme does not have a SOC 2 report, an ISO 27001 certificate, or an independent penetration test report/)
+    expect(DPA).toMatch(/Etyme does not have an independent security report, an ISO 27001 certificate, or an independent penetration test report/)
+    expect(DPA + PRIVACY, 'no SOC 2 copy anywhere (decision 155)').not.toMatch(/SOC 2/)
     // The company export is refused in words, as the DPA says.
     expect(read('src/lib/data-request.ts')).toContain('a company export is not built yet')
     expect(DPA).toMatch(/Etyme does not yet offer an automatic export of a Customer's data/)
@@ -588,10 +589,14 @@ describe('What the three documents say is what the code does', () => {
 })
 
 describe('Nothing on a legal page contradicts what Etyme says it is', () => {
-  it('no legal page states a price, because the price is not set', () => {
-    expect(ALL_WORDS).not.toMatch(/\$\s?\d/)
-    expect(ALL_WORDS).not.toMatch(/per (seat|user|month|year)/i)
-    expect(TERMS).toMatch(/The Services are free while they are being tested\. No price has been set/)
+  it('the terms state the locked tiers and the 60 free days, and no other price (decision 210)', () => {
+    expect(TERMS).toMatch(/free for 60 days/)
+    expect(TERMS).toMatch(/Tier 1, \$49 a month for 3 seats; Tier 2, \$99 a month for 10 seats; Tier 3, \$199 a month for 25 seats/)
+    expect(TERMS).toMatch(/Workers, clients and viewers are free/)
+    expect(TERMS).toMatch(/On day 61, an unpaid account becomes read-only/)
+    const prices = (ALL_WORDS.match(/\$\s?\d[\d,]*/g) ?? []).map((x) => x.replace(/\s/g, ''))
+    expect(new Set(prices)).toEqual(new Set(['$49', '$99', '$199']))
+    expect(TERMS).not.toMatch(/No price has been set/)
   })
 
   it('no legal page claims Etyme places anybody or decides whether a person may work', () => {

@@ -795,7 +795,7 @@ describe('Below the hero, the page says what the business is', () => {
   it('says the category straight above the founder’s headline, as its eyebrow in sentence case with no period, never as the headline', () => {
     // The founder's brief, 2026-10-09: the hero is "Know what every
     // contractor costs, across every supplier.", and the category
-    // ("Enterprise contingent workforce management", no size after it —
+    // ("Contingent workforce management", no size after it —
     // "keep the business open for all") moves into the supporting
     // message. From 2026-10-14 it was the line straight under the
     // question; since 2026-10-19 it sits on top, as the hero's eyebrow
@@ -818,8 +818,8 @@ describe('Below the hero, the page says what the business is', () => {
     expect(drawn).toContain("className = 'mb-2'")
     expect(drawn).toContain('text-[13px] font-medium text-etyme-muted')
     expect(drawn).not.toMatch(/uppercase|tracking-/)
-    expect(CATEGORY).toBe('Enterprise contingent workforce management')
-    expect(check({ hero: ['Enterprise contingent workforce management'], body: [] }).map((f) => f.rule)).not.toContain('category-first')
+    expect(CATEGORY).toBe('Contingent workforce management')
+    expect(check({ hero: ['Contingent workforce management'], body: [] }).map((f) => f.rule)).not.toContain('category-first')
   })
   it('carries no support line between the category and the question, because nothing in it could be checked by clicking', () => {
     // The founder's support line of 2026-10-10 ("Bring contractor records,
@@ -836,7 +836,7 @@ describe('Below the hero, the page says what the business is', () => {
   it('keeps the hero to the approved design of 2026-11-18: the category badge, the headline, the sub line, the offer, Start free and See your role, the line under them, and the three things Etyme replaces', () => {
     expect(live.hero).toEqual([HOME_BADGE, HOME_HEADLINE, HERO.sub])
     expect(copyOfHome().hero).toEqual(homeHeroLines())
-    expect(copyOfHome().hero.slice(0, 3)).toEqual(['Enterprise contingent workforce management.', 'Every contractor. Every supplier. One record.', HERO.sub])
+    expect(copyOfHome().hero.slice(0, 3)).toEqual(['Contingent workforce management.', 'Every contractor. Every supplier. One record.', HERO.sub])
     const top = PAGE.slice(PAGE.indexOf('id="top"'), PAGE.indexOf('id="desks"'))
     expect(top).toContain('{START_FREE.t}')
     expect(top).toContain('{HERO.seeRole}')
@@ -1330,7 +1330,7 @@ describe('The page shows the product before it describes it', () => {
     // limit to 50–500 consultants — keep the business open for all." So
     // the reader is told what kind of thing it is, and nothing about who
     // may buy it.
-    const category = 'Enterprise contingent workforce management'
+    const category = 'Contingent workforce management'
     expect(words[0]).toBe(HOME_BADGE)
     expect(HOME_BADGE.replace(/\.$/, '')).toBe(category)
     expect(sizesTheBuyer(all), sizesTheBuyer(all).join('; ')).toEqual([])
@@ -1561,9 +1561,11 @@ describe('The header reads as an enterprise product, not a job board', () => {
     // to a section of the page itself, drawn from 760 wide: a table of
     // contents, not a menu of feature names or roles.
     expect(PAGE).toContain('<SiteHeader button={START_FREE} links={HOME_NAV} />')
-    for (const l of HOME_NAV) expect(l.href, l.t).toMatch(/^#/)
+    // Decision 213 (second header refinement): the home sections open from any page, as /#….
+    for (const l of HOME_NAV) expect(l.href, l.t).toMatch(/^\/#/)
     // Sign in, and the Learn AI tab since Sharath's ruling of 2026-12-02 (record 152).
-    expect(Object.keys(HEADER)).toEqual(['signIn', 'learnAi'])
+    // Pricing and About since decision 213 (item 5).
+    expect(Object.keys(HEADER)).toEqual(['signIn', 'learnAi', 'pricing', 'about'])
     expect(FRAME_SRC).not.toContain('<details')
     expect(STEPS.map((s) => s.name)).toEqual(['Job', 'Submissions', 'Timesheets', 'Invoices'])
     expect(frameCopy().join(' ')).not.toMatch(/\b(?:Platform|Solutions|How It Works)\b/)
@@ -1727,9 +1729,10 @@ describe('The footer is where a company keeps its papers', () => {
     // The demo and About joined the row on 2026-10-19, when the header's
     // menu left and the footer took what it carried.
     expect(HOME_FOOTER_LINKS.map((l) => l.t)).toEqual([
-      'Clients', 'MSPs', 'Integrators', 'Suppliers', 'Workers', 'Demo', 'Documentation', 'About', 'Security', 'Privacy', 'Terms', 'DPA', 'Contact',
+      'MSPs', 'Integrators', 'Suppliers', 'Workers', 'Demo', 'Pricing', 'Documentation', 'About', 'Security', 'Privacy', 'Terms', 'Fees and cancellation', 'DPA', 'Contact',
     ])
-    expect(HOME_FOOTER_LINKS.find((l) => l.t === 'Clients')?.href).toBe('/')
+    // Decision 213 (item 5): Clients left the footer; no footer link opens the home page.
+    expect(HOME_FOOTER_LINKS.find((l) => l.t === 'Clients')).toBeUndefined()
     expect(HOME_FOOTER_LINKS.map((l) => l.href)).toEqual(expect.arrayContaining(['/terms', '/privacy', '/dpa', '/contact', '/docs', '/security']))
     // And each page draws its footer, and the footer draws the list,
     // rather than it sitting in a file as data nothing renders.
@@ -1741,7 +1744,7 @@ describe('The footer is where a company keeps its papers', () => {
     // page's row, never a footer of their own.
     expect(FOOTER_JSX).toContain('<HomeFooter links={FOOTER_LINKS} />')
     for (const { href } of HOME_FOOTER_LINKS) {
-      const candidates = ['', '(auth)', '(site)'].map((group) => join(process.cwd(), 'src/app', group, href.slice(1), 'page.tsx'))
+      const candidates = ['', '(auth)', '(site)'].map((group) => join(process.cwd(), 'src/app', group, href.split('#')[0].slice(1), 'page.tsx'))
       expect(candidates.some(existsSync), `no page for ${href}`).toBe(true)
     }
   })
@@ -2345,7 +2348,7 @@ describe('The site says what it does and shows it, and claims nothing a reader c
       expect(sizesTheBuyer(sized), sized).not.toEqual([])
     }
     for (const open of [
-      'Enterprise contingent workforce management.',
+      'Contingent workforce management.',
       'A company with a dozen suppliers and nobody to watch them.',
       'One person worked fourteen months through one supplier.',
     ]) {
@@ -2690,7 +2693,8 @@ describe('The header stays, and one scroll lands on one band', () => {
     // button it passes (2026-11-13).
     const own = header.replace(/\{button && \([\s\S]*?\n {10}\)\}/, '')
     expect((own.match(/<a\s/g) ?? []).length, 'the logo, the tab row and Sign in').toBe(3)
-    expect(header).toContain("[...(links ?? []), HEADER.learnAi]")
+    // Decision 213: the same full row on every page, the home sections, Pricing, About, Learn AI.
+    expect(header).toContain("[...links, HEADER.pricing, HEADER.about, HEADER.learnAi]")
     expect(header).toContain("'max-[759px]:hidden'")
   })
   it('a reader who stops within a third of a screen of the next band glides to it, and anywhere else nothing moves', () => {

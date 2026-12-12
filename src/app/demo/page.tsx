@@ -1,4 +1,5 @@
 import { SiteHeader, SiteFooter } from '@/lib/public-site/frame'
+import { ProofVideo } from '@/lib/public-site/proof-video'
 import { DemoChip } from '@/components/shell/demo-chip'
 import { ProgramDoors, DoorRows, OpenOnArrival, WorkerDoorList } from './desk-picker'
 import { workerDoorsNow } from './worker-doors'
@@ -67,6 +68,7 @@ export default async function DemoPage() {
       <SiteHeader />
 
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-8 sm:px-6">
+        <ProofVideo />
         <h1
           className="font-serif text-[32px] leading-[1.1] tracking-[-0.02em] sm:text-[40px]"
           style={{ textWrap: 'balance' }}

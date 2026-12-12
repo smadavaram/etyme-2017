@@ -81,6 +81,7 @@
     --color-action:  var(--violet-p);   /* text, links, chips, active nav */
     --color-action-fill: var(--violet); /* filled controls only */
     --color-attention: var(--orange-p);
+    --color-attention-text: #A04E1F; /* attention as small text, 5.5:1 on white (213) */
     /* Verified stays ours. The kit proposes #2F7D3E, which scores 4.46:1 on
        the verified chip's own wash where our sage scores 4.94:1 — the chip is
        the most-read small text in the product and the kit's green takes it
@@ -190,7 +191,7 @@
      danger 4.83:1, attention 3.62:1 (large-text grade, and the chip is set
      in 600 weight caps — it was 3.62 before the kit too and did not move). */
   .chip--action    { background: var(--violet-wash); color: var(--color-action);    border: 1px solid var(--violet-line); }
-  .chip--attention { background: var(--orange-wash); color: var(--color-attention); border: 1px solid var(--orange-line); }
+  .chip--attention { background: var(--orange-wash); color: var(--color-attention-text); border: 1px solid var(--orange-line); }
   .chip--verified  { background: var(--green-wash);  color: var(--color-verified);  border: 1px solid var(--green-line); }
   .chip--danger    { background: var(--danger-wash); color: var(--color-danger);    border: 1px solid var(--danger-line); }
   .chip--passive   { background: var(--canvas);      color: var(--color-muted);     border: 1px solid var(--color-rule); }
@@ -201,7 +202,7 @@
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--color-faint);
+    color: var(--color-muted);
   }
 
   /* Lbl — same concept, sometimes action-colored */
@@ -226,7 +227,7 @@
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--color-faint);
+    color: var(--color-muted);
   }
 
   /* Pill — inline tag. Distinguished from chip: no border, smaller, looser. */
@@ -254,7 +255,7 @@
     font-size: 10px;
     letter-spacing: 0.13em;
     text-transform: uppercase;
-    color: var(--color-faint);
+    color: var(--color-muted);
     font-weight: 600;
     padding: 9px 12px;
     border-bottom: 1px solid var(--color-rule);

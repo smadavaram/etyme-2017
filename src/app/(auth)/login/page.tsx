@@ -321,8 +321,8 @@ export default function LoginPage() {
       )}
       <h1 className={`${doorHeading} mb-1`}>{signedIn ? WELCOME_BACK : SIGN_IN_HEADING}</h1>
 
-      {/* Nothing but the heading until the session read answers, so no form flashes. */}
-      {signedIn !== undefined && (
+      {/* Decision 213 (item 3): the form is drawn at once, never an empty card while the session is read. */}
+      {(
         <>
           {!signedIn ? (
             <p className="text-sm text-etyme-muted mb-6">

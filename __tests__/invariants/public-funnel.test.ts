@@ -112,7 +112,8 @@ describe('One ladder, named once', () => {
     expect(header).not.toContain('{button.t}')
     expect(header).toContain('<EtymeLogo')
     expect(header).toContain('href={HEADER.signIn.href}')
-    expect(HEADER).toEqual({ signIn: { t: 'Sign in', href: '/login' }, learnAi: { t: 'Learn AI', href: '/learnai' } })
+    // Decision 213 (item 5): Pricing and About joined the header on every page.
+    expect(HEADER).toEqual({ signIn: { t: 'Sign in', href: '/login' }, learnAi: { t: 'Learn AI', href: '/learnai' }, pricing: { t: 'Pricing', href: '/pricing' }, about: { t: 'About', href: '/about' } })
     expect(header).not.toMatch(/<details|<summary|aria-label=\{HEADER\.menu\}|>Menu</)
     expect(header).not.toContain('CountedLink')
     expect(header).not.toContain('bg-etyme-action')

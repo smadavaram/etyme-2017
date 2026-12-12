@@ -228,7 +228,7 @@ Anyone who is signed in can use these rights from their own data page. You do no
 
 **Not yet in place:**
 
-- We do not have a SOC 2 report or an ISO 27001 certificate.
+- We do not have an independent security report or an ISO 27001 certificate.
 - No independent penetration test has been done.
 - We do not require two-step sign-in. If you sign in through your employer's Microsoft or Google account, your employer's settings apply.
 - We have not documented or tested a backup restore or disaster recovery plan.

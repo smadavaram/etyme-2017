@@ -83,12 +83,14 @@ export const ADDRESS = {
 
 /** Every href the header and the footer draw, for the test. */
 export function everyFrameLink(): string[] {
-  return [HEADER.learnAi.href, HEADER.signIn.href, ...FOOTER.flatMap((g) => g.links.map((l) => l.href))]
+  return [HEADER.pricing.href, HEADER.about.href, HEADER.learnAi.href, HEADER.signIn.href, ...FOOTER.flatMap((g) => g.links.map((l) => l.href))]
 }
 
 /** Every word the header and the footer show. */
 export function frameCopy(): string[] {
   return [
+    HEADER.pricing.t,
+    HEADER.about.t,
     HEADER.learnAi.t,
     HEADER.signIn.t,
     ...FOOTER.flatMap((g) => [g.heading, ...g.links.map((l) => l.label), g.note ?? '']),
@@ -114,4 +116,7 @@ export const HEADER = {
   signIn: { t: 'Sign in', href: '/login' },
   /** Sharath, 2026-12-02 ruling 2: one tab, Learn AI, on every public page, signed out and signed in. */
   learnAi: { t: 'Learn AI', href: '/learnai' },
+  /** Decision 213 (item 5): Pricing and About on every public header. */
+  pricing: { t: 'Pricing', href: '/pricing' },
+  about: { t: 'About', href: '/about' },
 } as const

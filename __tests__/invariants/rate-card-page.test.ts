@@ -42,7 +42,8 @@ describe('The rate card page (decision 210)', () => {
     expect(text()).toContain('Workers, clients and viewers: free')
     expect(text()).toContain('AI: prepaid bundles')
     expect(text()).toContain('Implementation: priced separately')
-    expect(text()).toContain('Covers seats and access only. AI and implementation are extra.')
+    // Decision 213 (item 2): the once-for-life line left; no lifetime deal exists (record 144).
+    expect(text()).not.toMatch(/once-for-life|lifetime/i)
   })
 
   it('every charge is a payment link and no card is kept', () => {

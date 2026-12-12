@@ -28,7 +28,9 @@ describe('The home page is one column on a phone and stacks every split', () => 
   })
 
   it('stays inside the screen: the page clips sideways overflow and fixes no width over the column', () => {
-    expect(PAGE).toContain('overflow-x-hidden')
+    // overflow-x: clip, not hidden (decision 213): hidden makes the page a scroll box and the sticky header scrolls away.
+    expect(PAGE).toContain('[overflow-x:clip]')
+    expect(PAGE).not.toContain('overflow-x-hidden')
     expect(code(PAGE + ASK)).not.toMatch(/(?<![\w-])w-\[\d{3,}px\]|(?<![\w-])min-w-\[\d{3,}px\]|width:\s*\d{3,}px/)
   })
 

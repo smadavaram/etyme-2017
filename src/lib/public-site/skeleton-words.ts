@@ -19,7 +19,7 @@ import { storyChromeCopy, type StoryKey } from './story'
  * documentation, security, About, Contact, the demo, the legal pages and
  * sign-in) do not draw it.
  */
-export const CATEGORY = 'Enterprise contingent workforce management'
+export const CATEGORY = 'Contingent workforce management'
 
 /**
  * The line under the home page's panel: who the reader is watching, and
@@ -71,17 +71,18 @@ export const DOORS: { t: string; href: string }[] = [
  * is missing clients which links to home page").
  */
 export const FOOTER_LINKS: { t: string; href: string }[] = [
-  { t: 'Clients', href: '/' },
   { t: 'MSPs', href: '/for/program-offices' },
   { t: 'Integrators', href: '/for/integrators' },
   { t: 'Suppliers', href: '/for/suppliers' },
   { t: 'Workers', href: '/for/contractors' },
   { t: 'Demo', href: '/demo' },
+  { t: 'Pricing', href: '/pricing' },
   { t: 'Documentation', href: '/docs' },
   { t: 'About', href: '/about' },
   { t: 'Security', href: '/security' },
   { t: 'Privacy', href: '/privacy' },
   { t: 'Terms', href: '/terms' },
+  { t: 'Fees and cancellation', href: '/terms#fees' },
   { t: 'DPA', href: '/dpa' },
   { t: 'Contact', href: '/contact' },
 ]

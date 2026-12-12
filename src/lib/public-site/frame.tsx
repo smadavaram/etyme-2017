@@ -1,6 +1,8 @@
 import { EtymeLogo } from '@/components/logo'
 import { Analytics } from '@vercel/analytics/react'
 import { HEADER, ADDRESS } from './nav'
+import { HOME_NAV, START_FREE } from './home-page-words'
+import { HeaderAccount } from './header-account'
 import { FOOTER_LINKS } from './skeleton-words'
 import { CloseBand } from './close-band'
 import { CONTAINER } from './grid'
@@ -50,7 +52,13 @@ const TAB = `${TAP} whitespace-nowrap px-2.5 text-sm font-medium text-etyme-mute
  * under it rather than behind it. A change to its padding or to `TAP`
  * changes the figure.
  */
-export function SiteHeader({ button, links }: { button?: { t: string; href: string }; links?: readonly { t: string; href: string }[] } = {}) {
+/**
+ * SUPERSEDED IN PART by decision 213 (2026-12-11, second header refinement):
+ * one header, the full nav, identical on every public page. A page that
+ * passes nothing draws the home page's header: the home sections (opened
+ * from any page as /#…), Pricing, About, Learn AI, Sign in and Start free.
+ */
+export function SiteHeader({ button = START_FREE, links = HOME_NAV }: { button?: { t: string; href: string }; links?: readonly { t: string; href: string }[] } = {}) {
   return (
     <header
       className="sticky top-0 z-40 border-b border-etyme-rule bg-etyme-canvas/95 backdrop-blur
@@ -61,12 +69,14 @@ export function SiteHeader({ button, links }: { button?: { t: string; href: stri
           <EtymeLogo size="md" />
         </a>
 
+        {/* Start free is drawn outlined here (decision 213): the header is on every page, and the
+            one filled button in a viewport belongs to the page itself. */}
         {/* The home page's four in-page links (2026-11-13), from 760 wide
             only, then Learn AI (Sharath, 2026-12-02 ruling 2), drawn as one
             more tab on every page at every width, phones included,
             signed out and signed in. */}
         <div data-header-links="" className="ml-auto flex items-center gap-x-1">
-          {[...(links ?? []), HEADER.learnAi].map((l) => (
+          {[...links, HEADER.pricing, HEADER.about, HEADER.learnAi].map((l) => (
             <a
               key={l.href}
               href={l.href}
@@ -78,7 +88,7 @@ export function SiteHeader({ button, links }: { button?: { t: string; href: stri
           ))}
         </div>
 
-        <div className="flex items-center">
+        <HeaderAccount focus={FOCUS}>
           <a
             href={HEADER.signIn.href}
             className={`${TAP} whitespace-nowrap px-3 text-sm font-medium text-etyme-muted transition-colors
@@ -90,13 +100,13 @@ export function SiteHeader({ button, links }: { button?: { t: string; href: stri
             <a
               href={button.href}
               data-header-button=""
-              className={`${TAP} ml-1 whitespace-nowrap bg-etyme-action px-4 text-sm font-semibold text-white shadow-sm
-                         transition-opacity hover:opacity-90 ${FOCUS}`}
+              className={`${TAP} ml-1 whitespace-nowrap border border-etyme-ink px-4 text-sm font-semibold text-etyme-ink
+                         transition-colors hover:bg-etyme-sunk ${FOCUS}`}
             >
               {button.t}
             </a>
           )}
-        </div>
+        </HeaderAccount>
       </nav>
     </header>
   )

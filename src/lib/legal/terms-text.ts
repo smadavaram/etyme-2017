@@ -119,7 +119,7 @@ Each automated action is logged with a plain-English reason and a note saying wh
 
 ## 9. Fees
 
-The Services are free while they are being tested. No price has been set. Any price, and the terms that go with it, will be given to you in writing before it applies to you.
+A Customer's account is free for 60 days. After that, the Customer pays one of three monthly plans: Tier 1, $49 a month for 3 seats; Tier 2, $99 a month for 10 seats; Tier 3, $199 a month for 25 seats. Workers, clients and viewers are free. On day 61, an unpaid account becomes read-only. Nothing is deleted. A Customer may cancel at any time.
 
 ## 10. Data
 

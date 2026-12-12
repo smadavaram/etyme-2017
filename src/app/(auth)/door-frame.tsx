@@ -41,7 +41,7 @@ export function DoorFrame({ children }: { children: React.ReactNode }) {
               </div>
               <div className="hidden lg:block mt-8 px-1">
                 <p className="text-sm text-etyme-muted leading-relaxed">
-                  Enterprise contingent workforce management. Every supplier&rsquo;s contractors on one record: jobs, timesheets, bills and time on site.
+                  Contingent workforce management. Every supplier&rsquo;s contractors on one record: jobs, timesheets, bills and time on site.
                 </p>
                 <ol className="mt-3 space-y-1.5 text-sm text-etyme-muted leading-relaxed">
                   {DOOR_STEPS.map((s, i) => (

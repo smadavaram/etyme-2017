@@ -453,7 +453,7 @@ describe('The map says what a public page may say', () => {
   it('reads as the category, names no real company, does not lead with AI and claims nobody is placed', () => {
     const words = copyOfCorvaneMap(MAP)
     // Read below the home page's own hero, where it sat until 2026-11-13.
-    const hero = ['Enterprise contingent workforce management', 'Know what every contractor costs, across every supplier.']
+    const hero = ['Contingent workforce management', 'Know what every contractor costs, across every supplier.']
     const v = verdict({ hero, body: words })
     expect(v.findings.filter((f) => f.severity === 'WRONG'), JSON.stringify(v.findings)).toEqual([])
     const rules = check({ hero, body: words }).map((f) => f.rule)
@@ -487,7 +487,9 @@ describe('The map says what a public page may say', () => {
     expect(drawn).not.toContain('data-map-stacked')
     expect(drawn).not.toMatch(/\bmd:hidden\b|\bhidden md:block\b/)
     // The page itself never scrolls sideways.
-    expect(read('src/app/page.tsx')).toContain('min-h-screen overflow-x-hidden')
+    // 213: clip, not hidden — hidden makes the wrapper the sticky container and the header scrolls away.
+    expect(read('src/app/page.tsx')).toContain('min-h-screen [overflow-x:clip]')
+    expect(read('src/app/page.tsx')).not.toContain('overflow-x-hidden')
     // The row's name stays pinned on the left while the table scrolls.
     expect(drawn).toContain("const STICKY = 'sticky left-0 z-10 bg-etyme-surface'")
   })

@@ -37,7 +37,7 @@ const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8')
  * a job request rather than a requisition, a bill rather than an invoice.
  */
 const CATEGORY_SENTENCE =
-  'Enterprise contingent workforce management. One record for every contractor and every supplier, from job request to paid bill.'
+  'Contingent workforce management. One record for every contractor and every supplier, from job request to paid bill.'
 
 /** The one literal `description:` in a metadata object, joined if concatenated. */
 function descriptionIn(source: string): string {

@@ -151,8 +151,8 @@ Full text → 03, 11, 36, 37, 59, 62, 63.
 - **The home page** is the owner-approved design of 2026-11-18 (→ 103),
   which replaced the 2026-11-12 brief. Its replacement is built from
   the prototypes in `prototypes/` and swaps in after the tester's
-  retest; the signed-in home is the decision queue (→ 108). The badge reads "Enterprise
-  contingent workforce management." Light only. "Free" appears only in
+  retest; the signed-in home is the decision queue (→ 108). The badge reads "Contingent
+  workforce management." (213 dropped "Enterprise") Light only. "Free" appears only in
   the hero offer, the price section and the Start free buttons. The
   standard footer. The Ask Etyme sample and its CFO view are Corvane
   Packaging, the demo company, labeled "Demo — not a customer", every
@@ -180,9 +180,8 @@ Full text → 03, 11, 36, 37, 59, 62, 63.
   reached by a plain address and from a search engine. Not built yet.
 - **Every other public page**: one headline, the compact panel playing
   the four steps with that party's own named person, at most three lines,
-  the sign-up band, one security line, and the one-row footer (Clients ·
-  MSPs · Integrators · Suppliers · Workers · Demo · Documentation · About
-  · Security · Privacy · Terms · DPA · Contact). Four doors: MSPs,
+  the sign-up band, one security line, and the one-row footer
+  (`FOOTER_LINKS`, → 213). Four doors: MSPs,
   Integrators, Suppliers (Prime, Sub-vendor, Bench tabs), Workers (Worker,
   Solopreneur tabs). No price on a door. Every public page fits one
   screen and a test caps its words; the legal pages show their whole

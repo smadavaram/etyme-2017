@@ -666,7 +666,7 @@ describe('a worker reads Ask Etyme about her own work, from her own pages, and E
     const r = await json(await askPost(req('POST', '/api/conversations/twin', { text: 'What am I owed?' })))
     expect(r.status).toBe(200)
     const a = r.body.data.answer
-    expect(a.says).toMatch(/^\$[\d,]+\.\d\d is owed to you, for [\d.]+ hours Tecwyn accepted and has not paid yet\. \.$/)
+    expect(a.says).toMatch(/^\$[\d,]+\.\d\d is owed to you, for [\d.]+ hours Tecwyn accepted and has not paid yet\.$/) // one period, never ". ." (decision 213, glued punctuation)
     expect(a.more.map((l: any) => l.says)).toContain('A week is owed to you once Tecwyn accepts it, not when the client signs it.')
     // Every week in the owed table is one Tecwyn accepted; none is waiting on a signature.
     const accepted = await prisma.timesheet.findMany({

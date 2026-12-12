@@ -15,19 +15,19 @@ import { LEARN_WORDS } from './learn-tiles'
 
 /** Decision 210 (§4): the page title drops "Enterprise". The badge keeps the category. */
 export const HOME_TITLE = 'Etyme | Contingent workforce management'
-export const HOME_BADGE = 'Enterprise contingent workforce management.'
+export const HOME_BADGE = 'Contingent workforce management.'
 
 export const HOME_NAV: readonly { t: string; href: string }[] = [
-  { t: 'Who it is for', href: '#desks' },
-  { t: 'Ask Etyme', href: '#ask' },
-  { t: 'Price', href: '#price' },
+  { t: 'Who it is for', href: '/#desks' },
+  { t: 'Ask Etyme', href: '/#ask' },
+  { t: 'Price', href: '/#price' },
 ]
 export const START_FREE = { t: 'Start free', href: '/signup' } as const
 
 export const HERO = {
   line1: 'Every contractor. Every supplier.',
   line2: 'One record.',
-  sub: 'Not clever automation. Intelligent control — one explainable record for every contingent worker, supplier, timesheet, and invoice, so every decision can be defended, not just done.',
+  sub: 'One record for every contractor, supplier, timesheet and invoice.',
   offer: 'Free for 60 days. No card, no contract.', // decision 213 (item 2): the one free story, word for word
   seeRole: 'See who it is for',
   micro: 'Set up with you, on your own contractors. Suppliers and contractors join at no cost.',
@@ -61,12 +61,12 @@ export const ASK = {
   tag: 'Demo — not a customer',
   cfoShow: 'See the CFO view',
   cfoNote: 'The CFO view is one view of the same record — the cards above run the work day to day. Demo figures — not a customer.',
-  doorsNote: 'Client tenants sign in only through their own identity provider — no password back door.',
+  doorsNote: 'Your people sign in with your company account.',
   /** Decision 213 (item 1): the section leads with status badges, not a paragraph. The last is `doorsNote`. */
   cues: [
     { icon: 'rows', t: 'Every answer shows its rows' },
     { icon: 'chat', t: 'Plain questions, no report to build' },
-    { icon: 'lock', t: 'Client tenants sign in only through their own identity provider — no password back door.' },
+    { icon: 'lock', t: 'Your people sign in with your company account.' },
   ],
   cta: 'See it with your numbers',
   ctaLine: 'Same questions, answered from your own record.',
@@ -165,7 +165,7 @@ export const PRICE = {
 
 export const START = {
   heading: 'Start with your own contractors.',
-  lead: 'Tell us the shape of your firm. We set up your tenant with you — your suppliers, your rates, your door — on your real contractors, not a demo.',
+  lead: 'Tell us the shape of your firm. We set up your account with you — your suppliers, your rates, your door — on your real contractors, not a demo.',
   points: [
     'No card, no contract to start',
     'We do the setup with you — suppliers invited at no cost to them',
