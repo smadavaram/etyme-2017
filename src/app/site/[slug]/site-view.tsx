@@ -484,6 +484,7 @@ export function Footer({ site }: { site: PublicSite }) {
         Everything counted on this page comes from work recorded on Etyme. It is not a
         recommendation from Etyme.
       </p>
+      <p className="mt-2 text-[12px]"><a href="https://etyme.com" data-powered-by="" className="text-etyme-action-press underline">Powered by Etyme</a></p>
       </div>
     </footer>
   )

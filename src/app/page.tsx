@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { SiteHeader } from '@/lib/public-site/frame'
+import { ProofVideo } from '@/lib/public-site/proof-video'
 import { SkeletonFooter } from '@/lib/public-site/skeleton'
 import { homeSample } from '@/lib/public-site/home-sample'
 import { HomeAsk, RoleLink } from '@/lib/public-site/home-ask'
@@ -78,7 +79,7 @@ const CUE_TONE: Record<string, string> = { verified: 'text-etyme-verified', atte
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen overflow-x-hidden [html:has(&)]:scroll-pt-[120px] bg-etyme-canvas text-[17px] leading-[1.6] text-etyme-ink">
+    <div className="min-h-screen [overflow-x:clip] [html:has(&)]:scroll-pt-[72px] bg-etyme-canvas text-[17px] leading-[1.6] text-etyme-ink">
       <SiteHeader button={START_FREE} links={HOME_NAV} />
 
       <main id="top">
@@ -125,10 +126,11 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* The in-page bar (decision 162): sticks under the header */}
-        <nav aria-label="On this page" className="sticky top-[68px] z-30 border-b border-etyme-rule bg-etyme-raised">
-          <div className={`${WRAP} flex gap-6 overflow-x-auto [scrollbar-width:none]`}>
-            {PAGE_BAR.map((l) => <a key={l.href} href={l.href} className="inline-flex min-h-12 items-center whitespace-nowrap text-[14.5px] font-medium text-etyme-muted hover:text-etyme-ink">{l.t}</a>)}
+        {/* The in-page links (decision 162), restyled by decision 213 as section navigation: a labeled row of chips in the page, not a second bar */}
+        <nav aria-label="On this page" data-section-nav="" className="bg-etyme-canvas">
+          <div className={`${WRAP} flex items-center gap-2 overflow-x-auto py-4 [scrollbar-width:none]`}>
+            <span className="mr-1 whitespace-nowrap font-mono text-[11px] uppercase tracking-wide text-etyme-muted">On this page</span>
+            {PAGE_BAR.map((l) => <a key={l.href} href={l.href} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-etyme-rule bg-etyme-surface px-3.5 text-[14px] font-medium text-etyme-ink hover:border-etyme-ink">{l.t}</a>)}
           </div>
         </nav>
 
@@ -187,14 +189,15 @@ export default function LandingPage() {
         {/* Proof: the demo company, labeled demo, its figures read from the seed; the guarantee; what Etyme does not do yet */}
         <PublicSection id="proof" tone="ink" eyebrow={GUARANTEE.kicker} heading={GUARANTEE.heading} lead={GUARANTEE.sub}
           links={[{ t: GUARANTEE.cta, href: START_FREE.href }]} note={GUARANTEE.ctaLine}>
+          <div className="mt-8"><ProofVideo /></div>
           <div aria-label={SAMPLE.company} className="mt-8">
             <span className="inline-block rounded-full border border-etyme-canvas/40 px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-wide">{GUARANTEE.demoTag}</span>
             <p className="mt-3 text-[16px] text-etyme-canvas/85">{SAMPLE.company}</p>
-            <dl className="mt-3 grid gap-4 sm:grid-cols-3">
+            <ul className="mt-3 grid gap-4 sm:grid-cols-3">
               {[SAMPLE.proof.contractors, SAMPLE.proof.suppliers, ...(SAMPLE.proof.spend ? [SAMPLE.proof.spend] : [])].map((f) => (
-                <div key={f} data-proof-figure=""><dt className="sr-only">{GUARANTEE.demoTag}</dt><dd className="text-[26px] font-semibold leading-[1.15]" style={GELASIO}>{f}</dd></div>
+                <li key={f} data-proof-figure="" className="text-[26px] font-semibold leading-[1.15]" style={GELASIO}>{f}</li>
               ))}
-            </dl>
+            </ul>
           </div>
           {/* Decision 213 (item 1): each guarantee under its status badge */}
           <ol className="mt-8 grid gap-[18px] min-[860px]:grid-cols-3">

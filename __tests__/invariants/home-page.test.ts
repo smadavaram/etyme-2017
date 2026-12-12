@@ -45,8 +45,8 @@ describe('The homepage keeps the owner’s seven non-negotiables', () => {
     expect(metadata.title).toEqual({ absolute: HOME_TITLE })
   })
 
-  it('the hero badge reads "Enterprise contingent workforce management." above the headline', () => {
-    expect(HOME_BADGE).toBe('Enterprise contingent workforce management.')
+  it('the hero badge reads "Contingent workforce management." above the headline', () => {
+    expect(HOME_BADGE).toBe('Contingent workforce management.')
     expect(TEXT.indexOf(HOME_BADGE)).toBeGreaterThanOrEqual(0)
     expect(TEXT.indexOf(HOME_BADGE)).toBeLessThan(TEXT.indexOf('Every contractor. Every supplier.'))
     expect(HTML).toMatch(/<h1[^>]*>Every contractor\. Every supplier\. <em[^>]*>One record\.<\/em><\/h1>/)
@@ -94,9 +94,9 @@ describe('The homepage keeps the owner’s seven non-negotiables', () => {
     expect(namedCompanies(TEXT)).toEqual([])
   })
 
-  it('the homepage ends in the standard site footer: the thirteen links and the © line', () => {
+  it('the homepage ends in the standard site footer: the fourteen links of decision 213 and the © line', () => {
     expect(FOOTER_LINKS.map((l) => l.t)).toEqual([
-      'Clients', 'MSPs', 'Integrators', 'Suppliers', 'Workers', 'Demo', 'Documentation', 'About', 'Security', 'Privacy', 'Terms', 'DPA', 'Contact',
+      'MSPs', 'Integrators', 'Suppliers', 'Workers', 'Demo', 'Pricing', 'Documentation', 'About', 'Security', 'Privacy', 'Terms', 'Fees and cancellation', 'DPA', 'Contact',
     ])
     const footer = HTML.slice(HTML.lastIndexOf('<footer'))
     for (const l of FOOTER_LINKS) expect(footer, l.t).toContain(`href="${l.href}"`)

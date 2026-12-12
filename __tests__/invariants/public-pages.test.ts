@@ -246,7 +246,7 @@ describe('Every product page and party door is the home page’s shape, opened a
     // did. Now the home page, the four step pages and every door and tab
     // draw one `CategoryLine`, from one constant, as the first line of the
     // hero: above "Step 1 of 4 · Job" on a step page, above the tabs on a door.
-    expect(CATEGORY).toBe('Enterprise contingent workforce management')
+    expect(CATEGORY).toBe('Contingent workforce management')
     expect(CATEGORY).not.toMatch(/vendor management system|\bAI\b|\.$/i)
     const SKELETON_SRC = read('src/lib/public-site/skeleton.tsx')
     const line = SKELETON_SRC.slice(SKELETON_SRC.indexOf('export function CategoryLine'), SKELETON_SRC.indexOf('export function LiveDemo'))
@@ -616,13 +616,14 @@ describe('One header and footer on every new page', () => {
     // the menu has very [little] value, it can be on the footer"). One
     // header, drawn by one component, on every page: the logo and Sign in,
     // and since Sharath's ruling of 2026-12-02 (record 152) the Learn AI tab.
-    expect(HEADER).toEqual({ signIn: { t: 'Sign in', href: '/login' }, learnAi: { t: 'Learn AI', href: '/learnai' } })
+    // Decision 213 (item 5): Pricing and About joined the header on every page.
+    expect(HEADER).toEqual({ signIn: { t: 'Sign in', href: '/login' }, learnAi: { t: 'Learn AI', href: '/learnai' }, pricing: { t: 'Pricing', href: '/pricing' }, about: { t: 'About', href: '/about' } })
     // No feature names, no roles, no second way in.
     expect(frameCopy().join(' ')).not.toMatch(/Platform|Solutions|How It Works|By team|Explore the Live Demo|Governance|The chain/)
     // The footer, one row on every page since 2026-10-15, carries what the
     // sheet carried that it did not already: the demo and About.
     expect(FOOTER.flatMap((g) => g.links.map((l) => l.label))).toEqual([
-      'Clients', 'MSPs', 'Integrators', 'Suppliers', 'Workers', 'Demo', 'Documentation', 'About', 'Security', 'Privacy', 'Terms', 'DPA', 'Contact',
+      'MSPs', 'Integrators', 'Suppliers', 'Workers', 'Demo', 'Pricing', 'Documentation', 'About', 'Security', 'Privacy', 'Terms', 'Fees and cancellation', 'DPA', 'Contact',
     ])
     for (const h of ['/demo', '/docs', '/about', '/contact']) expect(FOOTER.flatMap((g) => g.links.map((l) => l.href)), h).toContain(h)
     // The home page draws the same header, rather than a copy of it
@@ -646,6 +647,8 @@ describe('One header and footer on every new page', () => {
     // A link has one destination everywhere: the top of a page, never the
     // middle of one (2026-09-30).
     for (const h of everyFrameLink()) {
+      // The one section link decision 213 ruled into the footer: the fees and cancellation terms.
+      if (h === '/terms#fees') continue
       expect(h, h).not.toContain('#')
       // /learnai is the course door's own page (Learn AI tab, 2026-12-02), not a registered marketing page.
       expect(pageAt(h) !== null || ['/signup', '/demo', '/login', '/'].includes(h) || (h === '/learnai' && existsSync(join(ROOT, 'src/app/(site)/learnai/page.tsx'))), h).toBe(true)
@@ -837,14 +840,14 @@ describe('Four doors for the parties who are not the client, reached by link and
     expect(ON_SCREEN_DOOR).toBe('Every firm on this screen is a demo company, not a customer.')
   })
 
-  it('the footer’s Clients link opens the home page', () => {
+  it('the band’s Clients door opens the home page, and the footer carries no Clients link (decision 213, item 5)', () => {
     // Founder, 2026-10-15: "Footer is missing clients which links to home
     // page". The onboarding walk of 2026-10-27 found the band's Clients door
     // going to the sign-up form instead; both now open the home page, on
     // every page that draws them.
     const clients = (links: { t: string; href: string }[]) => links.filter((l) => l.t === 'Clients').map((l) => l.href)
-    expect(clients(SKELETON_FOOTER)).toEqual(['/'])
-    expect(SITE_FOOTER.flatMap((g) => g.links).filter((l) => l.label === 'Clients').map((l) => l.href)).toEqual(['/'])
+    expect(clients(SKELETON_FOOTER)).toEqual([])
+    expect(SITE_FOOTER.flatMap((g) => g.links).filter((l) => l.label === 'Clients').map((l) => l.href)).toEqual([])
     expect(clients(DOORS)).toEqual(['/'])
   })
 

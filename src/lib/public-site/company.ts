@@ -218,6 +218,7 @@ export const SECURITY: CompanyPage = {
   ],
 }
 
+// PRICING_TERMS_LINK (decision 213, item 5) is drawn under the tier cards in ./pricing-cards.
 export const PRICING: CompanyPage = {
   route: '/pricing',
   eyebrow: 'Price',

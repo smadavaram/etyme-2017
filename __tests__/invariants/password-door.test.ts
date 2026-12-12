@@ -136,7 +136,7 @@ describe('a password is stored as a slow hash and never returned or logged', () 
     expect(linkWithStaff('ana@firm.example')).toContain('kept with Etyme staff')
     const page = read('src/app/(auth)/signup/page.tsx')
     expect(page).toContain('noEmailHere={mailLeaves() ? null : NO_EMAIL_HERE}')
-    expect(NO_EMAIL_HERE).toContain('your confirmation link is kept with Etyme staff')
+    expect(NO_EMAIL_HERE).toContain('Etyme staff will pass your confirmation link to you.')
   })
 
   it('a colleague who sets her password from the invitation lands signed in', () => {

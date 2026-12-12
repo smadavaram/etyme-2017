@@ -128,7 +128,7 @@ export function DoorShell({ brand, skin, honesty, children }: { brand: Brand; sk
       <footer className="tfoot">
         <div className="in">
           <div className="fcols"><div><div className="fname"><DoorMark brand={brand} size="sm" />{brand.name}</div></div></div>
-          <div className="legal"><p>{honesty}</p></div>
+          <div className="legal"><p>{honesty}</p><p><a href="https://etyme.com" data-powered-by="">Powered by Etyme</a></p></div>
         </div>
       </footer>
     </div>

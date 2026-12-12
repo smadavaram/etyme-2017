@@ -25,6 +25,14 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      /**
+       * Text reads at AA (decision 213). As text, `faint` draws muted
+       * #6B6862 (5.0:1 on canvas) and `attention` draws #A04E1F (5.5:1 on
+       * white). Fills, borders and icons keep #9C9891 and #C0622E.
+       */
+      textColor: {
+        etyme: { faint: '#6B6862', attention: '#A04E1F' },
+      },
       colors: {
         etyme: {
           // Surfaces — one warm cream ground. No dark mode; the kit has none.

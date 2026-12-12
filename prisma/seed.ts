@@ -248,8 +248,8 @@ async function main() {
   // ── Founder / demo user ────────────────────────
   const founder = await prisma.person.create({
     data: {
-      name: 'Sharath Madavaram',
-      primaryEmail: 'smadavaram@gmail.com',
+      name: 'Sam Rivera',
+      primaryEmail: 'owner@tecwyn.example',
     },
   })
 

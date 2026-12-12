@@ -28,6 +28,9 @@ export const PRICING_OFFER = `Free for ${P.freeDays} days. No card, no contract.
 /** Decision 213 (item 6): the one ask, the same words as the home page's; every tier card carries it. */
 export const PRICING_ASK = { t: 'Start free', href: '/signup' } as const
 
+/** Decision 213 (item 5): the fees and cancellation terms, linked from /pricing and the footer. */
+export const PRICING_TERMS_LINK = { t: 'Fees and cancellation', href: '/terms#fees' } as const
+
 const pct = (bp: number) => `${bp / 100}%`
 
 /**
@@ -52,7 +55,6 @@ export const PRICING_BLOCKS: Block[] = [
     items: [
       { t: 'A payment link for every charge', d: 'No card is kept on file.' },
       { t: 'A receipt on your record', d: 'Every payment lands on your usage page.' },
-      { t: 'A once-for-life tier', d: 'Covers seats and access only. AI and implementation are extra.' },
     ],
   },
   {

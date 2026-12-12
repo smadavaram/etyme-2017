@@ -812,7 +812,7 @@ describe('The maps say what a door may say', () => {
   it('no map leads with AI, names a real company, claims anybody is placed by Etyme, states a price or says desk or program office', () => {
     for (const [href, m] of EVERY_MAP) {
       const words = copyOfDoorMap(m)
-      const hero = ['Enterprise contingent workforce management']
+      const hero = ['Contingent workforce management']
       const v = verdict({ hero, body: words })
       expect(v.findings.filter((f) => f.severity === 'WRONG'), `${href}: ${JSON.stringify(v.findings)}`).toEqual([])
       const rules = check({ hero, body: words }).map((f) => f.rule)

@@ -386,8 +386,10 @@ export function chainSays(p: Pick<WorkerPlacement, 'site' | 'through' | 'employe
   const how = p.tie === 'EMPLOYED' ? 'employed by' : p.tie === 'PAID' ? 'paid by' : 'placed through'
   const via = p.through.length ? ` through ${p.through.join(', then ')}` : ''
   // A placement that ended is still her chain, said in the past.
-  if (p.live === false) return `You worked at ${p.site}${via}${p.endDate ? ` until ${day(p.endDate)}` : ''}, ${how} ${p.employer}.`
-  return `You work at ${p.site}${via}, ${how} ${p.employer}.`
+  // A firm name that ends in a period ("Tecwyn Inc.") closes the sentence itself.
+  const end = p.employer.endsWith('.') ? '' : '.'
+  if (p.live === false) return `You worked at ${p.site}${via}${p.endDate ? ` until ${day(p.endDate)}` : ''}, ${how} ${p.employer}${end}`
+  return `You work at ${p.site}${via}, ${how} ${p.employer}${end}`
 }
 
 /** The chains the greeting names: every live one, else the last one she had. */

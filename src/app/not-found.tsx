@@ -19,7 +19,7 @@ export default function NotFound() {
       </div>
       <main className="flex-1 flex items-start justify-center px-6 py-16 sm:py-24">
         <div className="max-w-xl w-full">
-          <p className="eyebrow">Not found</p>
+          <p className="eyebrow !text-etyme-muted">Not found</p>
           <h1 className="font-serif headline-serif mt-3 text-[30px] leading-[1.12] sm:text-[38px]">
             There is no page at this address.
           </h1>

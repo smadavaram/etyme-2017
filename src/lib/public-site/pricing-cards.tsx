@@ -1,5 +1,5 @@
 import { SEAT_TIERS } from '@/lib/money/pricing-flow'
-import { dollars, PRICING_OFFER, PRICING_ASK } from './pricing-words'
+import { dollars, PRICING_OFFER, PRICING_ASK, PRICING_TERMS_LINK } from './pricing-words'
 import type { Block } from './company'
 import { SERIF } from './grid'
 
@@ -41,6 +41,7 @@ export function PricingTierCards({ block }: { block: Block }) {
         ))}
       </ul>
       <a href={PRICING_ASK.href} className="mt-8 inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-etyme-action px-6 py-3 text-[16px] font-semibold text-white hover:opacity-90">{PRICING_ASK.t}</a>
+      <p className="mt-4 text-[14px]"><a href={PRICING_TERMS_LINK.href} className="font-semibold text-etyme-action-press underline underline-offset-4">{PRICING_TERMS_LINK.t}</a></p>
     </div>
   )
 }

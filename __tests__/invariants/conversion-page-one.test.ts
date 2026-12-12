@@ -59,8 +59,8 @@ describe('The home page below the hero converts a firm owner, one job per sectio
     expect(HTML).not.toContain('aria-label="What Etyme replaces"')
   })
 
-  it('the hero is untouched: the locked line, offer and first-five-firms promise are as before', () => {
-    expect(HERO.offer).toBe('Free for the first five firms. No card, no contract — we set it up with you.')
+  it('the hero offer is the one free story of decision 213, word for word', () => {
+    expect(HERO.offer).toBe('Free for 60 days. No card, no contract.')
     expect(TEXT).toContain(HERO.offer)
   })
 
@@ -221,10 +221,10 @@ describe('Price, on the home page and /pricing (decision 210, §1, superseding 1
     expect(about).not.toMatch(/\bedition|Enterprise is free/i)
   })
 
-  it('"first five firms" appears only in the locked hero', () => {
+  it('"first five firms" appears nowhere: decision 213 replaced the hero pill with the 60 free days', () => {
     const below = homeBodyLines().join(' ') + ' ' + PRICING_TEXT
     expect(below).not.toMatch(/first five|founding/i)
-    expect(TEXT.match(/first five firms/gi) ?? []).toHaveLength(1)
+    expect(TEXT.match(/first five firms/gi) ?? []).toHaveLength(0)
   })
 })
 

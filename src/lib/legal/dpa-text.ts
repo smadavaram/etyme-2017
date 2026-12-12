@@ -119,7 +119,7 @@ Etyme does not yet offer an automatic export of a Customer's data. Some records 
 
 ### 4.8 Audits
 
-Etyme does not have a SOC 2 report, an ISO 27001 certificate, or an independent penetration test report.
+Etyme does not have an independent security report, an ISO 27001 certificate, or an independent penetration test report.
 
 On request, Etyme can show the Customer:
 
@@ -175,7 +175,7 @@ Notes:
 
 ### Not yet in place
 
-1. No SOC 2 report or ISO 27001 certificate.
+1. No independent security report or ISO 27001 certificate.
 2. No independent penetration test.
 3. Two-step sign-in is not required by Etyme. Where a Customer signs in with Microsoft or Google, its own settings apply. Email-link sign-in has no second step.
 4. No single sign-on enforcement or automatic user provisioning.

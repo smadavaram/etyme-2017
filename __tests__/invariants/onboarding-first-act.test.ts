@@ -248,10 +248,8 @@ describe('the setup checklist’s one line in the greeting', () => {
     if (greeted.kind !== 'NEEDS') throw new Error('expected a greeting')
     const said = (greeted.more ?? []).map((l) => l.says)
     expect(said.filter((s) => s.startsWith('Finish setting up:'))).toHaveLength(1)
-    // After what needs the reader, before the closing line and the boundary.
-    const at = said.indexOf(setup!.says)
-    expect(at).toBeLessThan(said.length - 2)
-    expect(said[said.length - 1]).toMatch(/^Your data stays in your company\./)
+    // Decision 213 (Ask Etyme's voice): no closing line and no boundary line follow it.
+    expect(said.some((s) => /^Your data stays in your company\./.test(s))).toBe(false)
   })
 
   it('a seat that cannot run setup never reads the line', async () => {
