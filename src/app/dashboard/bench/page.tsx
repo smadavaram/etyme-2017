@@ -31,6 +31,7 @@ import { FilterChips, Stat, FormMessage } from '@/components/ui'
 import { addToBenchBody, nudgeBody } from '@/lib/consultant-portfolio/forms'
 import { useFirmCurrency } from '@/app/dashboard/consultants/firm-currency'
 import type { Proof } from '@/lib/training/proof'
+import { BenchTraining } from '@/app/learn/_components/core/bench-training'
 
 /**
  * Bench — working surface for the company's consultant bench.
@@ -867,7 +868,7 @@ export default function BenchPage() {
                 : <p className="font-medium text-etyme-ink truncate">{row.name}</p>}
               {/* Never another firm's person's contact (`benchSubtitle`). */}
               <p className="text-[11px] text-etyme-faint truncate">{benchSubtitle(row, scope === 'company')}</p>
-              {scope === 'company' && row.proof && <a href="/dashboard/training" className="text-[11px] text-etyme-action-text underline">Training record</a>}
+              {scope === 'company' && <BenchTraining proof={row.proof ?? null} personId={row.personId} consent={row.consent} />}
             </div>
           </div>
         </div>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { readJson } from '@/lib/read-response'
 import { TokenPageFrame } from '@/lib/public-site/token-page-frame'
 import { CTA_PRIMARY, TYPE } from '@/lib/public-site/grid'
+import { OnboardingOffer } from '@/app/learn/_components/core/onboarding-offer'
 
 /**
  * The page a consultant lands on from a bench invitation.
@@ -248,6 +249,7 @@ export default function BenchInvitePage({ params }: { params: { token: string } 
         Sent by {ask.vendor}. No password and no account — this link only
         answers this one question.
       </p>
+      <OnboardingOffer token={token} />
     </TokenPageFrame>
   )
 }

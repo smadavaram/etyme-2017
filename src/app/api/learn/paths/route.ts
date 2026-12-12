@@ -10,7 +10,7 @@ import { readProgress } from '@/lib/training/learn-progress'
 import { ensureCourse } from '@/lib/training/learn-db'
 import { systemPath, trackFromSignals, type PathSignals } from '@/lib/training/paths/system'
 import { promptPath, type DraftFn } from '@/lib/training/paths/prompt'
-import { jobReadyPath, type MadePath } from '@/lib/training/paths/for-skills'
+import { jobGaps, jobReadyPath, type MadePath } from '@/lib/training/paths/for-skills'
 
 /**
  * POST /api/learn/paths
@@ -22,7 +22,7 @@ import { jobReadyPath, type MadePath } from '@/lib/training/paths/for-skills'
  * (PATCH /api/learn/paths/:id). Body: { personId, mode: SYSTEM | PROMPT,
  * prompt?, trackKey?, mentorPersonId?, requirementId? }. With a requirementId
  * the path is "get job-ready": made by rules from that job's listed skills
- * against the lessons that teach them, naming the job, and it waits for the
+ * against the lessons that teach them (only the skills she does not already list), naming the job, and it waits for the
  * mentor's yes like any other.
  */
 export async function POST(request: NextRequest) {
@@ -74,8 +74,11 @@ export async function POST(request: NextRequest) {
   const known = lessonsOf(track).map((l) => l.lesson.key)
   const rules = systemPath(track, signals)
   let made: MadePath | null = null
+  // Made from what she lacks: the job's skills she does not already list (piece 2, Pax 2026-12-12).
+  const gaps = job ? jobGaps(job.skills, profile?.skills ?? []) : []
+  if (job && gaps.length === 0) return NextResponse.json({ error: { code: 'NO_GAPS', message: `${person.name} already lists every skill this job asks for. No path was made.` } }, { status: 422 })
   if (job) {
-    made = jobReadyPath(track, { jobId: job.id, jobTitle: job.title, skills: job.skills, priorCompletions: signals.priorCompletions ?? [] })
+    made = jobReadyPath(track, { jobId: job.id, jobTitle: job.title, skills: gaps, priorCompletions: signals.priorCompletions ?? [] })
     if (!made) return NextResponse.json({ error: { code: 'NO_PATH', message: 'Nothing in the course teaches the skills listed on this job, or she has finished it all. No path was made.' } }, { status: 422 })
   }
 
@@ -110,7 +113,7 @@ export async function POST(request: NextRequest) {
       payload: { pathId: row.id, personId: person.id, trackKey, by }, reversible: false,
     },
   })
-  return NextResponse.json({ data: { id: row.id, state: 'PROPOSED', steps, madeBy: by, says: 'Proposed. It is not live until its mentor says yes.' } }, { status: 201 })
+  return NextResponse.json({ data: { id: row.id, state: 'PROPOSED', steps, madeBy: by, ...(job ? { gaps } : {}), says: 'Proposed. It is not live until its mentor says yes.' } }, { status: 201 })
 }
 
 /**

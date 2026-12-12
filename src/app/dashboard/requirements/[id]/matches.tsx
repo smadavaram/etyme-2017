@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { JobReady } from '@/app/learn/_components/core/job-ready'
 import { confidenceWords } from './confidence-words'
 import { readJson } from '@/lib/read-response'
 import { range } from '@/lib/money-display'
@@ -413,6 +414,9 @@ export function MatchList({
                         <p className="mt-3 text-[12px] text-etyme-muted">
                           {m.firm.id === viewer.companyId ? 'Your listing' : `${m.firm.name}'s listing`}: {range(m.rate.min, m.rate.max)}
                         </p>
+                      )}
+                      {m.reach === 'OWN' && m.consultant.personId && (
+                        <JobReady requirementId={requirementId} personId={m.consultant.personId} jobSkills={requirementSkills} herSkills={m.consultant.skills} />
                       )}
                       <p className="text-[10px] text-etyme-faint mt-3">
                         Computed {new Date(m.computedAt).toLocaleString('en-US')}

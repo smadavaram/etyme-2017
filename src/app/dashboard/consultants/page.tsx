@@ -2,8 +2,7 @@
 
 import { HelpTip } from '@/components/help-tip'
 import { formatDay, formatMonth } from '@/lib/format-date'
-import { readBench } from '@/lib/bench-filter'
-import type { Proof } from '@/lib/training/proof'
+import { CandidateTraining } from '@/app/learn/_components/core/candidate-training'
 import { educationEmptySays, type EducationShown } from '@/lib/consultant-portfolio/education'
 import { useEffect, useState, useCallback } from 'react'
 import { compact } from '@/lib/money-display'
@@ -880,8 +879,6 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
   const [submissions, setSubmissions] = useState<DrawerSubmission[]>([])
   const [rateProgression, setRateProgression] = useState<RateProgressionData | null>(null)
   const [loadingActivity, setLoadingActivity] = useState(true)
-  // The firm's own listing for her carries the Training proof, only while the plugin is on.
-  const [trainingProof, setTrainingProof] = useState<Proof | null>(null)
 
   // Escape closes the drawer, as it closes the Companies drawer and every
   // dialog (batch five walk, 2026-11-16).
@@ -891,18 +888,6 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  useEffect(() => {
-    let live = true
-    fetch('/api/bench?scope=company')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((body) => {
-        const mine = readBench(body)
-        const row = [...mine.rows, ...mine.asked].find((x) => x.consultantId === consultant.id)
-        if (live) setTrainingProof(row?.proof ?? null)
-      })
-      .catch(() => { /* supplementary */ })
-    return () => { live = false }
-  }, [consultant.id])
 
   useEffect(() => {
     async function fetchActivity() {
@@ -1084,7 +1069,8 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
             )}
           </div>
 
-          {trainingProof && <p className="text-sm"><a href="/dashboard/training" className="text-etyme-action-text underline">Training record</a></p>}
+          {/* Training on her record (Trainings integration, piece 1). Draws nothing while the plugin is off. */}
+          <CandidateTraining personId={consultant.personId} />
 
           {/* Education, from the résumé: what the person's own résumé says,
               each line with the line it came from. Read only here; the

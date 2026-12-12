@@ -10,7 +10,7 @@ import { assignmentDone, lessonsAssigned, mayAssignTo, type Standing } from './a
  */
 
 /** Where a person stands with the firm: a seat here, or a listing she granted here. */
-async function standingAt(companyId: string, personId: string): Promise<Standing | null> {
+export async function standingAt(companyId: string, personId: string): Promise<Standing | null> {
   const p = await prisma.person.findUnique({
     where: { id: personId },
     select: {

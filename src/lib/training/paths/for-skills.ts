@@ -65,3 +65,15 @@ export function teamPath(track: Track, o: { podId: string; podName: string; role
   if (steps.length === 0) return null
   return { steps, sourceKind: 'POD', sourceRefId: o.podId, sourceLabel: `Made from the team: ${o.podName}`, uncovered, why: `Made from what her role on the team needs against what she finished here; ${steps.length} lessons.${uncovered.length ? ` Nothing here teaches ${uncovered.join(', ')}.` : ''}` }
 }
+
+/**
+ * The job's skills she does not already list on her profile (Pax,
+ * 2026-12-12, piece 2: a "get job-ready" path is made from what a matched
+ * person lacks, not from every skill the job names). Compared ignoring
+ * case and spacing; the job's own wording is kept.
+ */
+export function jobGaps(jobSkills: string[], herSkills: string[]): string[] {
+  const has = new Set(herSkills.map(norm).filter(Boolean))
+  const seen = new Set<string>()
+  return jobSkills.filter((s) => { const n = norm(s); if (!n || has.has(n) || seen.has(n)) return false; seen.add(n); return true })
+}
