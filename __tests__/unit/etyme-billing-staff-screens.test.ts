@@ -1,0 +1,55 @@
+import { describe, it, expect } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { WHO_PAYS } from '@/components/settings/absorb-panel'
+import { absorbSavedSays } from '@/lib/money/absorb-setting'
+
+/**
+ * Duet package 3 (docs/plans/duet-brief-2026-12-12.md): the three walks that
+ * were red because no screen offered their forms now name only fields,
+ * buttons and sentences the screens draw. A walk that names a label the
+ * screen lacks would fail on Forge's machine, so the words are held here.
+ */
+const src = (f: string) => readFileSync(join(process.cwd(), f), 'utf8')
+const walks = ['walk-absorb', 'walk-confirm-payment', 'walk-refund'].map((n) => [n, src(`scripts/verify/${n}.mjs`)] as const)
+const panel = src('src/components/settings/absorb-panel.tsx')
+const queue = src('src/components/staff/etyme-payments-queue.tsx')
+
+describe('the three Etyme-billing walks press real screens', () => {
+  it('none of the three walks is a gap any more', () => {
+    for (const [n, w] of walks) expect(w, n).not.toContain('w.gap(')
+  })
+
+  it('the Owner’s panel sits on Plan & billing and draws every label walk-absorb fills', () => {
+    expect(src('src/app/dashboard/settings/billing/page.tsx')).toContain('<AbsorbPanel />')
+    for (const label of ['label="Client"', 'label="Who pays the fee"', 'label="Reason for the change"', '>Save who pays<']) expect(panel).toContain(label)
+    expect(walks[0][1]).toContain(`'${WHO_PAYS.US}'`)
+    expect(walks[0][1]).toContain(`'${WHO_PAYS.CLIENT}'`)
+  })
+
+  it('the sentences walk-absorb waits for are the ones the route says', () => {
+    expect(absorbSavedSays(true)).toMatch(/You pay this client’s fee/)
+    expect(absorbSavedSays(false)).toMatch(/The client pays its own fee/)
+  })
+
+  it('a seat the route refuses sees no panel, never a refusal on the billing page it may read', () => {
+    expect(panel).toMatch(/isRefusal\(e\)\) setHidden\(true\)/)
+    expect(panel).toContain('if (hidden) return null')
+  })
+
+  it('the staff queue is drawn on the Superadmin page, where the staff walks open it', () => {
+    expect(src('src/app/dashboard/superadmin/page.tsx')).toContain('<EtymePaymentsQueue embedded />')
+    expect(src('src/app/dashboard/invoices/etyme-payments/page.tsx')).toContain('<EtymePaymentsQueue />')
+  })
+
+  it('every button and field the staff walks press is the queue’s own words', () => {
+    expect(queue).toContain('aria-label={`Bank proof for ${x.number}`}')
+    expect(queue).toContain('label={`Confirm ${x.number} against the bank’s proof`}')
+    expect(queue).toContain('`${x.number} is paid.`')
+    expect(queue).toContain('aria-label={`Refund amount for ${x.number}`}')
+    expect(queue).toContain('aria-label={`Refund reason for ${x.number}`}')
+    expect(queue).toContain('label={`Ask for a refund of ${x.number}`}')
+    expect(queue).toContain("'Refund asked for. Another person approves it.'")
+    expect(queue).toContain('You asked')
+  })
+})
