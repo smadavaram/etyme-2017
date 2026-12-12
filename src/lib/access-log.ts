@@ -115,6 +115,11 @@ export type AccessAction =
   // reading reasons. It is a read of the hours and the rate of the people
   // on the bill, by somebody with no seat, and it gets a name of its own.
   | 'BILL_LINK_VIEW'            // a bill opened by its signed link, the reader being the payer's recorded contact, no seat; or the link refused
+  // A bill printed as a PDF by a seat at the firm that issued it or the
+  // firm that pays it (Duet package 1, 2026-12-12), or refused to anybody
+  // else. Its own name for the same reason as the link: "who took a copy
+  // of our bills" is a question about this read alone.
+  | 'BILL_PDF_VIEW'             // a bill printed as a PDF by the issuer or the payer; or the print refused
   // ── The shared sample seat the home page frames ────────────────────
   //
   // `lib/sample-seat` (etyme-architect, 2026-10-14): anybody, with no

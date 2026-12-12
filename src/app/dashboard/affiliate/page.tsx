@@ -8,7 +8,7 @@ import { AFFILIATE_TERMS } from '@/lib/money/affiliate-commission'
 /**
  * Your affiliate earnings (decision 169): the firms you referred, by name,
  * what each earned you, and your statements. Referral track (decision 176): 30% of the profit a firm makes Etyme
- * for its first 24 months, then 10%; paid out at $50 or more, after a
+ * for its first 24 months, then 15% while active; paid out at $50 or more, after a
  * person approves the payout. Never a firm's contractors, rates or margin.
  */
 type View = {

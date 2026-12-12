@@ -655,44 +655,75 @@ export async function openBillLink(token: string, now = new Date()): Promise<{ o
     return { ok: false, status: 503, code: 'NOT_RECORDED', says: 'The bill could not be opened just now, because the record of who opened it could not be written. Try again in a minute.' }
   }
 
-  // Where to pay is the row a payment would go to, and only once it is
-  // checked (payToOnBill, lib/money/pay-to): never a row the bill kept from
-  // before a bank change, and never the newest row while it is unchecked.
-  // This is the page a payer off Etyme pays from (2026-11-16).
+  return { ok: true, view: await pageViewOf(w, now) }
+}
+
+/**
+ * The bill's page as one read shapes it: the link page and the PDF print
+ * the same view (Duet package 1, 2026-12-12), so both say the same words.
+ *
+ * Where to pay is the row a payment would go to, and only once it is
+ * checked (payToOnBill, lib/money/pay-to): never a row the bill kept from
+ * before a bank change, and never the newest row while it is unchecked.
+ * This is the page a payer off Etyme pays from (2026-11-16).
+ */
+async function pageViewOf(w: Read, now: Date): Promise<BillPageView> {
   const payTo = await payToOnBill(w.supplier.id)
   const remit = payTo.row
     ? { legalName: payTo.row.legalName, paymentMethod: payTo.row.paymentMethod, bankName: payTo.row.bankName, accountLast4: payTo.row.accountLast4 }
     : null
+  return billPageView({
+    supplierName: w.supplier.name,
+    clientName: w.payer.name,
+    clientOnEtyme: w.payer.onEtyme,
+    invoiceId: w.bill.id,
+    number: w.bill.number,
+    status: w.bill.status,
+    total: Number(w.bill.total),
+    paid: Number(w.bill.paid),
+    currency: w.bill.currency,
+    periodStart: w.bill.periodStart,
+    periodEnd: w.bill.periodEnd,
+    dueAt: w.bill.dueAt,
+    lines: w.bill.invoiceLines.map((l) => ({
+      hours: Number(l.hours),
+      rateCents: l.rateCents,
+      amountCents: l.amountCents,
+      description: l.description,
+      personName: l.person?.name ?? null,
+      week: l.timesheet ? { start: l.timesheet.periodStart, end: l.timesheet.periodEnd } : null,
+      expense: Boolean(l.expenseId),
+      milestone: Boolean(l.milestoneId),
+    })),
+    weeks: w.weeks,
+    signedBy: w.facts.signedBy,
+    remit,
+    remitConfirming: !payTo.row && payTo.entered,
+  }, now)
+}
 
+/**
+ * A bill to print: its page view, who it is between, and the people on it
+ * (the subjects of the read). Null where the bill is gone or nothing can
+ * say who pays it. Reads only; who may print it, and the log of the read,
+ * are the route's (`/api/invoices/[id]/pdf`).
+ */
+export async function readBillToPrint(invoiceId: string, now = new Date()): Promise<{
+  view: BillPageView
+  number: string
+  status: string
+  supplier: { id: string; name: string }
+  payer: { id: string; name: string; onEtyme: boolean }
+  people: string[]
+} | null> {
+  const w = await readWhole(invoiceId)
+  if (!w) return null
   return {
-    ok: true,
-    view: billPageView({
-      supplierName: w.supplier.name,
-      clientName: w.payer.name,
-      clientOnEtyme: w.payer.onEtyme,
-      invoiceId: w.bill.id,
-      number: w.bill.number,
-      status: w.bill.status,
-      total: Number(w.bill.total),
-      paid: Number(w.bill.paid),
-      currency: w.bill.currency,
-      periodStart: w.bill.periodStart,
-      periodEnd: w.bill.periodEnd,
-      dueAt: w.bill.dueAt,
-      lines: w.bill.invoiceLines.map((l) => ({
-        hours: Number(l.hours),
-        rateCents: l.rateCents,
-        amountCents: l.amountCents,
-        description: l.description,
-        personName: l.person?.name ?? null,
-        week: l.timesheet ? { start: l.timesheet.periodStart, end: l.timesheet.periodEnd } : null,
-        expense: Boolean(l.expenseId),
-        milestone: Boolean(l.milestoneId),
-      })),
-      weeks: w.weeks,
-      signedBy: w.facts.signedBy,
-      remit,
-      remitConfirming: !payTo.row && payTo.entered,
-    }, now),
+    view: await pageViewOf(w, now),
+    number: w.bill.number,
+    status: w.bill.status,
+    supplier: w.supplier,
+    payer: { id: w.payer.id, name: w.payer.name, onEtyme: w.payer.onEtyme },
+    people: [...new Set(w.bill.invoiceLines.map((l) => l.personId).filter((p): p is string => Boolean(p)))],
   }
 }

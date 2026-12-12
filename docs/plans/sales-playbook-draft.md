@@ -41,17 +41,21 @@ Owner / program manager ──▶ Finance or AP clerk ──▶ IT buyer (securi
 | Tier 2 | $99 a month, 10 seats |
 | Tier 3 | $199 a month, 25 seats |
 | Trial | 60 days free |
-| Workers, viewers | Free |
+| Workers, clients, viewers | Free, and outside the seat count. The tiers bill the firm's own seats only (Pax, Dec 10) |
 | AI | Prepaid bundles, never metered |
-| Implementation | Priced separately. **No number yet. Never quote one.** |
+| Implementation | Say: "Implementation is priced after a short scoping call." **Never quote a number** (Pax) |
 
-Unsettled (see "For Pax"): whether a client's own seats are free, and the
-"first five firms" offer beside the 60 days.
+The one free story, for every firm, is "60 days free". There is no other
+free offer (Pax).
 
 ## 4. The demo path (Corvane, labeled "Demo — not a customer")
 
 Say "this is our demo company" before the first screen. Every figure comes
 from the seed, not from a customer.
+
+A demo runs only on what is green and deployed, and never promises what is
+not live (Pax, 2026-12-12). Before the sales gate, the only demo is one to
+one, to a person Sharath already knows, when Sharath chooses to give it.
 
 | Step | Where | What the buyer should see | Their question it answers |
 |---|---|---|---|
@@ -83,9 +87,9 @@ The two words in CLAUDE.md "Two words nobody uses" · the banned category
 name · tokens · prime or sub on a client page · any company size range · any
 superlative or promised speed · any customer count or logo.
 
-## For Pax
+## Pax's rulings (2026-12-12)
 
-1. Decision 210 left open: "clients are free" under "For the firm that hires" beside client seats billed by tier (decision 175). The price table above cannot be final until this is ruled.
-2. Decision 210 left open: "Free for the first five firms" beside "Free for 60 days". Which one does a salesperson say?
-3. Implementation has no price. Is "we price it after a short call" an acceptable answer on a call, or should the seller say nothing?
-4. The sales gate (Tapin and the second tenant: two weekly cycles and one invoice cycle clean) holds outreach. Does it also hold one-to-one demos to people Sharath already knows?
+1. Clients are free. Workers, clients and viewers are free and outside the seat count; the tiers ($49 up to 3 seats, $99 up to 10, $199 up to 25) bill the firm's own seats only. Any wording that bills client seats by tier is superseded.
+2. A salesperson says "60 days free", for every firm. "Free for the first five firms" is not an offer.
+3. The approved line is "Implementation is priced after a short scoping call." No number is quoted on a call: the pricing shape is not set, and a seller never invents one.
+4. The sales gate holds outreach: cold and campaign selling. It does not hold a one-to-one demo to a person Sharath already knows, when Sharath chooses to give it. Two limits stand: a demo runs only on what is green and deployed, and no demo promises what is not live.
