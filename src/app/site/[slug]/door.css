@@ -1,13 +1,14 @@
 /*
- * Decision 179: the door's three layers.
- *   [data-template]  structure only: grid and hero shape. No color here.
- *   [data-skin]      a look over any template: scale, spacing, surfaces, motion.
- *   --b-*            the firm's branding, set inline only under the Owner's yes.
+ * The Websites module's doors (decision 179, rebuilt 2026-12-12).
+ *   This file   base type, spacing and the TEMPLATE layer: structure only.
+ *               A [data-template=…] rule never carries a color; a test reads it.
+ *   door-skins.css   the SKIN layer: surfaces, scale, corners, depth.
+ *   --b-*            the firm's BRANDING, set inline only under the Owner's yes.
  * Unbranded, the door draws in neutral graphite. Etyme's own palette, cream
- * canvas and serif never appear here; a test reads this file.
+ * canvas and serif never appear on a firm's door.
  */
 .door{
-  --c-primary:var(--b-primary,#1d1d24); --c-accent:var(--b-accent,#4b5563);
+  --c-primary:var(--b-primary,#1d1d24); --c-on:var(--b-on-primary,#fff); --c-accent:var(--b-accent,#4b5563);
   --f-head:var(--b-head,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif);
   --f-body:var(--b-body,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif);
   --ink:color-mix(in srgb,var(--c-primary) 25%,#0b0b0f);
@@ -17,58 +18,98 @@
   --bg:#fff; --soft:color-mix(in srgb,var(--c-primary) 5%,#fafafb);
   --wash:color-mix(in srgb,var(--c-primary) 10%,#fff);
   --deep:color-mix(in srgb,var(--c-primary) 78%,#000);
-  /* Skin knobs, overridden per skin below. */
-  --h1:clamp(34px,5.4vw,60px); --h2:clamp(24px,3vw,32px); --gap:clamp(56px,8vw,96px);
+  /* Skin knobs: door-skins.css sets these per skin. */
+  --h1:clamp(34px,5.4vw,62px); --h2:clamp(24px,3vw,34px); --gap:clamp(56px,8vw,104px);
   --r:12px; --r-btn:999px; --hero-bg:var(--bg); --hero-ink:var(--ink); --hero-muted:var(--muted);
-  --card:var(--bg); --card-line:var(--line); --shadow:none;
+  --card:var(--bg); --card-ink:var(--ink); --card-muted:var(--muted); --card-line:var(--line); --shadow:none;
+  --btn-bg:var(--c-primary); --btn-ink:var(--c-on); --bar-bg:var(--bg); --bar-ink:var(--ink);
+  --tag-bg:#fff4d6; --tag-ink:#6b4a00;
   background:var(--bg); color:var(--text); font:400 16px/1.6 var(--f-body); min-height:100vh;
   -webkit-font-smoothing:antialiased;
 }
 .door *{box-sizing:border-box}
 .door a{color:inherit}
 .door h1,.door h2,.door h3{font-family:var(--f-head);color:var(--ink);letter-spacing:-.02em;margin:0}
-.door h2{font-size:var(--h2);line-height:1.15;font-weight:700}
+.door h2{font-size:var(--h2);line-height:1.12;font-weight:750}
 .door h3{font-size:17px;font-weight:650}
 .door p{margin:0}
+.door ul,.door ol{margin:0;padding:0;list-style:none}
 .door :focus-visible{outline:3px solid var(--c-accent);outline-offset:2px;border-radius:6px}
 .d-in{max-width:1160px;margin-inline:auto;padding-inline:16px}
 @media (min-width:640px){.d-in{padding-inline:24px}}
 .d-skip{position:absolute;left:-999px}.d-skip:focus{left:12px;top:12px;background:var(--bg);padding:8px 12px;z-index:5}
 
+/* DEMO: never mistaken for a real business. */
+.d-demo-band{margin:0;padding:8px 16px;text-align:center;font:650 13px/1.4 var(--f-body);background:var(--tag-bg);color:var(--tag-ink);letter-spacing:.01em}
+.d-demo-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;background:var(--tag-bg);color:var(--tag-ink);font:700 10px/1.6 var(--f-body);letter-spacing:.08em;font-style:normal;vertical-align:middle}
+
 /* Bar */
-.d-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1160px;margin-inline:auto;padding:14px 16px}
-.d-brand{display:flex;align-items:center;gap:10px;font:700 17px/1 var(--f-head);text-decoration:none;color:var(--ink)}
-.d-mark{width:36px;height:36px;border-radius:10px;display:inline-grid;place-items:center;background:var(--c-primary);color:#fff;font-weight:800;object-fit:contain}
+.d-bar{background:var(--bar-bg);color:var(--bar-ink)}
+.d-bar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1160px;margin-inline:auto;padding:14px 16px}
+@media (min-width:640px){.d-bar-in{padding-inline:24px}}
+.d-brand{display:flex;align-items:center;gap:10px;font:750 17px/1 var(--f-head);text-decoration:none;color:var(--bar-ink)}
+.d-mark{width:36px;height:36px;border-radius:10px;display:inline-grid;place-items:center;background:var(--c-primary);color:var(--c-on);font-weight:800;object-fit:contain}
 img.d-mark{background:transparent}
-.d-nav{display:none;gap:22px;font-size:14px;color:var(--muted)}
-.d-nav a{text-decoration:none}.d-nav a:hover{color:var(--ink)}
+.d-nav{display:none;gap:22px;font-size:14px;opacity:.8}
+.d-nav a{text-decoration:none}.d-nav a:hover{text-decoration:underline;text-underline-offset:4px}
 @media (min-width:760px){.d-nav{display:flex}}
 
-/* Hero */
-.d-s-hero{background:var(--hero-bg)}
-.d-s-hero .d-in{padding-block:clamp(48px,9vw,112px)}
-.d-hero-in{display:grid;gap:32px;align-items:center}
-.d-eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--hero-muted);font-weight:600}
-.d-problem{font-size:var(--h1);line-height:1.04;margin-top:14px!important;color:var(--hero-ink)!important;font-weight:800;max-width:18ch}
+/* Hero: the problem, the promise, one action. */
+.d-s-hero{background:var(--hero-bg);color:var(--hero-ink)}
+.d-s-hero .d-in{padding-block:clamp(44px,8vw,108px)}
+.d-hero-in{display:grid;gap:clamp(28px,4vw,48px);align-items:center}
+.d-eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--hero-muted);font-weight:650}
+.d-problem{font-size:var(--h1);line-height:1.03;margin-top:14px!important;color:var(--hero-ink)!important;font-weight:800;max-width:17ch;text-wrap:balance}
 .d-promise{font-size:clamp(17px,2vw,21px);color:var(--hero-muted);margin-top:18px!important;max-width:46ch}
-.d-acts{margin-top:28px}
-.d-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:var(--r-btn);background:var(--c-primary);color:#fff!important;font:650 16px/1 var(--f-body);text-decoration:none;transition:transform .15s}
-.d-btn:hover{transform:translateY(-1px)}
-.d-cover{width:100%;border-radius:var(--r);aspect-ratio:4/3;object-fit:cover}
+.d-acts{margin-top:30px}
+.d-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:var(--r-btn);background:var(--btn-bg);color:var(--btn-ink)!important;font:700 16px/1 var(--f-body);text-decoration:none;transition:transform .15s,box-shadow .15s}
+.d-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px color-mix(in srgb,var(--c-primary) 30%,transparent)}
+.d-cover{width:100%;border-radius:var(--r);aspect-ratio:16/7;object-fit:cover}
+.d-small,.d-none{font-size:13px;color:var(--hero-muted);margin-top:12px!important}
 
-/* Proof */
+/* The record card beside the problem. */
+.d-card{background:var(--card);color:var(--card-ink);border:1px solid var(--card-line);border-radius:var(--r);padding:clamp(20px,3vw,30px);box-shadow:var(--shadow)}
+.d-card-cover{width:calc(100% + 2*clamp(20px,3vw,30px));margin:calc(-1*clamp(20px,3vw,30px)) calc(-1*clamp(20px,3vw,30px)) 20px;aspect-ratio:16/7;object-fit:cover;border-radius:var(--r) var(--r) 0 0;display:block}
+.d-card-h{font:700 12px/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--card-muted)}
+.d-card-proof{display:grid;gap:2px;margin-top:14px!important}
+.d-card-proof li{display:flex;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--card-line)}
+.d-card-proof li:last-child{border-bottom:0}
+.d-card-proof b{font:800 clamp(26px,3vw,36px)/1 var(--f-head);color:var(--card-ink);min-width:3ch}
+.d-card-proof span{color:var(--card-muted);font-size:15px}
+
+/* Proof under the action (LAUNCH) and as a strip (the rest). */
+.d-proof-inline{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:34px!important}
+.d-proof-inline li{display:grid}
+.d-proof-inline b{font:800 clamp(24px,3vw,32px)/1.1 var(--f-head);color:var(--hero-ink)}
+.d-proof-inline span{font-size:13px;color:var(--hero-muted)}
 .d-s-evidence .d-in{padding-block:0}
-.d-proof ul,.door ul.d-proof{list-style:none;margin:0;padding:22px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px;border-block:1px solid var(--line)}
-.d-proof li b{display:block;font:800 clamp(24px,3vw,32px)/1.1 var(--f-head);color:var(--ink)}
+.d-proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px;padding:24px 0!important;border-bottom:1px solid var(--line)}
+.d-proof li b{display:block;font:800 clamp(26px,3vw,34px)/1.1 var(--f-head);color:var(--ink)}
 .d-proof li span{font-size:13px;color:var(--muted)}
+.d-source{font-size:13px;color:var(--muted);padding:14px 0;border-bottom:1px solid var(--line)}
+
+/* Job rows in the hero (JOB_BOARD). Each row is a link; only the button is filled. */
+.d-jobs{display:grid;gap:10px}
+.d-jobs a{display:grid;gap:2px;padding:16px 18px;border-radius:var(--r);background:var(--card);color:var(--card-ink);border:1px solid var(--card-line);text-decoration:none;box-shadow:var(--shadow);transition:transform .15s}
+.d-jobs a:hover{transform:translateX(3px)}
+.d-jobs b{font:700 17px/1.3 var(--f-head)}
+.d-jobs span{font-size:14px;color:var(--card-muted)}
+.d-more{display:inline-block;margin-top:12px;font-weight:650;font-size:15px;color:var(--hero-ink)}
+
+/* Skill tiles in the hero (BENCH): consented counts, never a person. */
+.d-skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.d-skills li{padding:16px;border-radius:var(--r);background:var(--card);color:var(--card-ink);border:1px solid var(--card-line);box-shadow:var(--shadow)}
+.d-skills b{display:block;font:800 30px/1 var(--f-head);color:var(--c-primary)}
+.d-skills span{display:block;margin-top:6px;font-size:14px;font-weight:600}
 
 /* Sections */
 .d-sec:not(.d-s-hero):not(.d-s-evidence) .d-in{padding-block:calc(var(--gap) / 2)}
-.d-lanes,.d-steps,.d-tags{list-style:none;padding:0;margin:22px 0 0}
+.d-lanes,.d-steps,.d-tags{margin-top:22px!important}
 .d-lanes{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.d-lanes li{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
-.d-lanes li p{color:var(--muted);font-size:14px;margin-top:6px}
-.d-steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.d-lanes li{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+.d-lanes li h3{color:var(--card-ink)}
+.d-lanes li p{color:var(--card-muted);font-size:14px;margin-top:6px}
+.d-steps{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .d-steps li{border-top:3px solid var(--c-primary);padding-top:14px}
 .d-steps p{color:var(--muted);font-size:15px;margin-top:4px}
 .d-n{font:800 14px/1 var(--f-head);color:var(--c-accent)}
@@ -77,48 +118,61 @@ img.d-mark{background:transparent}
 .d-foot{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
 .d-foot .d-in{padding-block:28px;display:grid;gap:6px}
 
+/* Body and side rail */
+.d-body{max-width:none}
+.d-rail{display:none}
+@media (min-width:1000px){
+  .d-has-rail{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;max-width:1160px;margin-inline:auto;padding-inline:24px}
+  .d-has-rail .d-in{padding-inline:0}
+  .d-rail{display:block;position:sticky;top:20px;align-self:start;margin-top:28px;background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+}
+.d-rail-link{display:block;margin-top:14px;font-weight:700;color:var(--c-primary)}
+
 /* The record's own content, drawn in the firm's colors. */
 .door .text-etyme-ink{color:var(--text)}
 .door .text-etyme-muted,.door .text-etyme-faint{color:var(--muted)}
 .door .border-etyme-rule{border-color:var(--line)}
 .door .bg-etyme-surface,.door .bg-etyme-canvas{background:var(--soft)}
-.door .bg-etyme-raised{background:var(--bg)}
+.door .bg-etyme-raised{background:var(--card)}
 .door .text-etyme-action-press{color:var(--c-primary)}
 .door .text-etyme-attention{color:var(--c-accent)}
 .door .text-etyme-verified{color:#15803d}
 .door .bg-etyme-verified-wash{background:#e8f6ee}
 .door .font-serif{font-family:var(--f-head)}
-.door button[type=submit]{background:var(--c-primary)!important;color:#fff!important;border-radius:var(--r-btn)!important;min-height:46px;padding-inline:22px;font-weight:650}
+.door button[type=submit]{background:var(--btn-bg)!important;color:var(--btn-ink)!important;border-radius:var(--r-btn)!important;min-height:46px;padding-inline:22px;font-weight:650}
 .door input,.door textarea,.door select{border-color:var(--line)!important;border-radius:10px!important}
 .door .empty-state{border-color:var(--line);background:var(--soft)}
 
-/* ---------- Templates: structure only ---------- */
+/* The client's signed-in book inside the portal door (book-view.tsx). */
+.door .sec{margin-bottom:28px}
+.door .sec .in{padding:0}
+.door .sec-h{font-size:calc(var(--h2) * .8);margin-bottom:14px}
+.door .card{background:var(--card);color:var(--card-ink);border:1px solid var(--card-line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.door .card.flush{padding:0;overflow:hidden}
+.door .row-h{display:flex;justify-content:space-between;gap:12px}
+.door .pad{padding:14px 18px}
+.door .meta{color:var(--card-muted);font-size:14px;margin-top:4px}
+.door .ctas{margin-top:14px}
+.door .btn-fill{background:var(--btn-bg);color:var(--btn-ink);border-radius:var(--r-btn);min-height:44px;padding-inline:20px;font-weight:650;border:0;cursor:pointer}
+.door .kind{font-size:12px;font-weight:650;padding:2px 8px;border-radius:999px;background:var(--soft)}
+
+/* ---------- Templates: structure only (no color on these lines) ---------- */
 @media (min-width:900px){
-  [data-template=ESTABLISHED] .d-hero-in:has(.d-cover){grid-template-columns:1.15fr .85fr}
-  [data-template=COMMUNITY] .d-hero-in{grid-template-columns:1fr}
-  [data-template=JOB_BOARD] .d-problem{max-width:24ch}
+  [data-template=ESTABLISHED] .d-hero-in{grid-template-columns:1.2fr .8fr}
+  [data-template=PORTAL] .d-hero-in{grid-template-columns:1.2fr .8fr}
+  [data-template=JOB_BOARD] .d-hero-in{grid-template-columns:1fr 1fr;align-items:start}
+  [data-template=BENCH] .d-hero-in{grid-template-columns:.9fr 1.1fr;align-items:start}
+  [data-template=JOB_BOARD] .d-problem{max-width:15ch}
 }
 [data-template=LAUNCH] .d-hero-in{justify-items:center;text-align:center}
 [data-template=LAUNCH] .d-problem,[data-template=LAUNCH] .d-promise{margin-inline:auto}
-[data-template=COMMUNITY] .d-cover{order:-1;aspect-ratio:3/1}
-[data-template=JOB_BOARD] .d-s-hero .d-in{padding-block:clamp(36px,6vw,72px)}
-
-/* ---------- Skins: a look over any template ---------- */
-/* BOLD: a deep hero in the firm's own color, big type, pill actions. */
-[data-skin=BOLD]{--h1:clamp(38px,6.4vw,76px);--hero-bg:var(--deep);--hero-ink:#fff;--hero-muted:color-mix(in srgb,#fff 78%,var(--deep));--r:16px}
-[data-skin=BOLD] .d-s-hero .d-btn{background:#fff;color:var(--deep)!important}
-[data-skin=BOLD] .d-bar{background:var(--deep);max-width:none;color:#fff}
-[data-skin=BOLD] .d-bar .d-brand,[data-skin=BOLD] .d-nav{color:#fff}
-[data-skin=BOLD] .d-bar .d-mark{background:#fff;color:var(--deep)}
-[data-skin=BOLD] .d-sec:nth-of-type(even):not(.d-s-hero):not(.d-s-evidence){background:var(--soft)}
-/* CLASSIC: white, thin rules, quiet type, square corners. */
-[data-skin=CLASSIC]{--h1:clamp(32px,4.6vw,54px);--r:6px;--r-btn:6px;--card-line:var(--line)}
-[data-skin=CLASSIC] .d-bar{border-bottom:1px solid var(--line);max-width:none}
-[data-skin=CLASSIC] .d-sec:not(.d-s-hero):not(.d-s-evidence){border-top:1px solid var(--line)}
-[data-skin=CLASSIC] .d-problem{font-weight:700}
-/* SOCIAL: a soft wash, round cards with lift, friendly spacing. */
-[data-skin=SOCIAL]{--bg:color-mix(in srgb,var(--c-primary) 4%,#f6f6f8);--card:#fff;--card-line:transparent;--r:20px;--shadow:0 1px 2px #0000000d,0 10px 30px #00000012;--hero-bg:linear-gradient(180deg,var(--wash),var(--bg))}
-[data-skin=SOCIAL] .d-sec:not(.d-s-hero):not(.d-s-evidence) .d-in{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);margin-block:14px;padding:clamp(20px,4vw,36px)}
-[data-skin=SOCIAL] .d-mark{border-radius:999px}
+[data-template=LAUNCH] .d-proof-inline{justify-content:center}
+[data-template=LAUNCH] .d-s-hero .d-in{padding-block:clamp(64px,12vw,148px)}
+[data-template=COMMUNITY] .d-s-hero .d-in{padding-block:clamp(36px,6vw,64px)}
+[data-template=COMMUNITY] .d-problem{max-width:22ch;font-size:calc(var(--h1) * .8)}
+[data-template=COMMUNITY] .d-cover{order:-1;aspect-ratio:4/1}
+[data-template=COMMUNITY] .d-s-feed .d-in{max-width:720px}
+[data-template=JOB_BOARD] .d-s-hero .d-in{padding-block:clamp(36px,6vw,80px)}
+[data-template=BENCH] .d-s-hero .d-in{padding-block:clamp(40px,7vw,96px)}
 
 @media (prefers-reduced-motion:reduce){.door *{transition:none!important;animation:none!important}}

@@ -7,12 +7,18 @@ import {
   SITE_LAYOUTS, SITE_LAYOUT_SAYS, SITE_TEMPLATE_NAMES, FONT_PAIRINGS, isOfferedLayout, checkBranding, checkPages, brandingChanged,
   contrastWarnings, approvalHolds, brandingFromRow, brandingColumns, SITE_BRANDING_SELECT, type Branding, type BrandingRow, type SitePage,
 } from '@/lib/site-settings'
+import { DOOR_SKINS, SKIN_NAMES, isDoorSkin } from '@/lib/public-site/door-skin'
 
 /**
  * The tenant's template, branding and pages (records 111, 79, 121).
  *
  * GET   /api/settings/site-branding   what is stored, and whether the Owner's yes still covers it
- * PATCH { template?, branding?, pages? }   the Owner saves any of the three.
+ * PATCH { template?, branding?, pages?, tagline?, skin?, runsOnEtyme? }   the Owner saves any of them.
+ *
+ * The skin is a look over the layout (decision 179): it is neither the layout
+ * nor the firm's branding, and saving it touches neither. `runsOnEtyme` is the
+ * firm's own opt-in to a "Runs on Etyme" link in its footer (decision 164); it
+ * is off unless the Owner turns it on, and never required.
  *
  * The template is a layout and never a look: saving it touches nothing else, and
  * saving branding never touches the template. A change to any stored branding value
@@ -24,11 +30,11 @@ import {
  */
 
 const SELECT = {
-  siteTemplate: true, ...SITE_BRANDING_SELECT, sitePages: true, siteTagline: true,
+  siteTemplate: true, siteSkin: true, siteRunsOnEtyme: true, ...SITE_BRANDING_SELECT, sitePages: true, siteTagline: true,
   siteBrandingApprovedAt: true, siteBrandingApprovedHash: true,
 } as const
 
-type Row = NonNullable<BrandingRow> & { siteTemplate: string; sitePages: unknown; siteTagline: string | null; siteBrandingApprovedAt: Date | null; siteBrandingApprovedHash: string | null }
+type Row = NonNullable<BrandingRow> & { siteTemplate: string; siteSkin: string | null; siteRunsOnEtyme: boolean; sitePages: unknown; siteTagline: string | null; siteBrandingApprovedAt: Date | null; siteBrandingApprovedHash: string | null }
 
 const brandingOf = (c: Row): Branding => brandingFromRow(c)
 
@@ -39,6 +45,10 @@ function screen(c: Row) {
     // Record 164: the six layouts on offer. A stored earlier template still reads, and is named, but is not offered again.
     templateName: SITE_TEMPLATE_NAMES[c.siteTemplate as keyof typeof SITE_TEMPLATE_NAMES] ?? c.siteTemplate,
     templates: SITE_LAYOUTS.map((k) => ({ key: k, name: SITE_TEMPLATE_NAMES[k], says: SITE_LAYOUT_SAYS[k] })),
+    // Decision 179: the looks on offer. Null means the layout's own default look.
+    skin: isDoorSkin(c.siteSkin) ? c.siteSkin : null,
+    skins: DOOR_SKINS.map((k) => ({ key: k, name: SKIN_NAMES[k].name, says: SKIN_NAMES[k].says })),
+    runsOnEtyme: c.siteRunsOnEtyme === true,
     tagline: c.siteTagline,
     branding,
     fontPairings: Object.entries(FONT_PAIRINGS).map(([key, name]) => ({ key, name })),
@@ -78,8 +88,8 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: { code: 'NOT_OFFERED', message: notOfferedSays() } }, { status: 403 })
   }
   const companyId = caller.company!.id
-  const body = await request.json().catch(() => null) as { template?: unknown; branding?: unknown; pages?: unknown; tagline?: unknown } | null
-  if (!body || (body.template === undefined && body.branding === undefined && body.pages === undefined && body.tagline === undefined)) {
+  const body = await request.json().catch(() => null) as { template?: unknown; branding?: unknown; pages?: unknown; tagline?: unknown; skin?: unknown; runsOnEtyme?: unknown } | null
+  if (!body || (body.template === undefined && body.branding === undefined && body.pages === undefined && body.tagline === undefined && body.skin === undefined && body.runsOnEtyme === undefined)) {
     return NextResponse.json({ error: { code: 'VALIDATION', message: 'Send a template, the branding or the pages to save.' } }, { status: 422 })
   }
   const before = await prisma.company.findUnique({ where: { id: companyId }, select: SELECT }) as Row | null
@@ -92,6 +102,19 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: { code: 'VALIDATION', message: `Pick a layout: ${SITE_LAYOUTS.map((k) => SITE_TEMPLATE_NAMES[k]).join(', ')}.` } }, { status: 422 })
     }
     data.siteTemplate = body.template
+  }
+  // A look, not branding: it never clears the Owner's yes on the branding.
+  if (body.skin !== undefined) {
+    if (body.skin !== null && !isDoorSkin(body.skin)) {
+      return NextResponse.json({ error: { code: 'VALIDATION', message: `Pick a look: ${DOOR_SKINS.map((k) => SKIN_NAMES[k].name).join(', ')}, or none for the layout's own.` } }, { status: 422 })
+    }
+    data.siteSkin = body.skin
+  }
+  if (body.runsOnEtyme !== undefined) {
+    if (typeof body.runsOnEtyme !== 'boolean') {
+      return NextResponse.json({ error: { code: 'VALIDATION', message: 'Say yes or no to showing "Runs on Etyme" in your footer.' } }, { status: 422 })
+    }
+    data.siteRunsOnEtyme = body.runsOnEtyme
   }
   if (body.branding !== undefined) {
     const b = checkBranding(body.branding)
@@ -118,7 +141,7 @@ export async function PATCH(request: NextRequest) {
     data.sitePages = p.value
   }
   const after = await prisma.company.update({ where: { id: companyId }, data, select: SELECT }) as Row
-  await emit({ type: 'site.settings_saved', companyId, subjectType: 'Company', subjectId: companyId, actorPersonId: by, payload: { template: body.template !== undefined, branding: body.branding !== undefined, pages: body.pages !== undefined, tagline: body.tagline !== undefined, approvalCleared } })
+  await emit({ type: 'site.settings_saved', companyId, subjectType: 'Company', subjectId: companyId, actorPersonId: by, payload: { template: body.template !== undefined, branding: body.branding !== undefined, pages: body.pages !== undefined, tagline: body.tagline !== undefined, skin: body.skin !== undefined, runsOnEtyme: body.runsOnEtyme !== undefined, approvalCleared } })
   if (approvalCleared) await emit({ type: 'site.branding_withdrawn', companyId, subjectType: 'Company', subjectId: companyId, actorPersonId: by, payload: { because: 'a stored branding value changed' } })
   return NextResponse.json({
     data: {

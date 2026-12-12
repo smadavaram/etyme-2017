@@ -3,6 +3,7 @@ import { appUrl } from '@/lib/app-url'
 import { sessionMicroSites } from '@/lib/plugin-registry'
 import { pluginSiteOfHost, pluginSitePath, subdomainsShareSession, legacyLearnRedirect, tenantLearnPath } from '@/lib/plugin-host'
 import { MAP_COOKIE, keyOpens } from '@/lib/map-gate'
+import { tenantDoorPath } from '@/lib/public-site/tenant-paths'
 import {
   EMBED_FRAME_HEADERS, SAMPLE_COOKIE, SAMPLE_COOKIE_VALUE, SAMPLE_COOKIE_PATHS, SAMPLE_COOKIE_SECONDS,
   isEmbedPath, isSampleCookie,
@@ -270,10 +271,18 @@ export async function middleware(request: NextRequest) {
   // cold start put the main site on a tenant's address. The door route reads
   // the record itself and answers with the firm's page, or "This site is not
   // set up yet" with a 404. A tenant subdomain never serves the home page.
-  if (path === '/' && (kind === 'SUBDOMAIN' || kind === 'CUSTOM')) {
-    const url = request.nextUrl.clone()
-    url.pathname = `/site/${encodeURIComponent(value)}`
-    return NextResponse.rewrite(url, { request: { headers } })
+  //
+  // Every other path on a firm's address stays on the firm's door too
+  // (Websites module, 2026-12-12): /portal is its own vendor portal, /p/x its
+  // own saved page, and an Etyme-only page (pricing, about, legal) is looked
+  // up among its own pages or answered "no page here", never Etyme's site.
+  if (kind === 'SUBDOMAIN' || kind === 'CUSTOM') {
+    const door = tenantDoorPath(value, path)
+    if (door) {
+      const url = request.nextUrl.clone()
+      url.pathname = door
+      return NextResponse.rewrite(url, { request: { headers } })
+    }
   }
 
   const res = NextResponse.next({ request: { headers } })

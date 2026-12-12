@@ -10,7 +10,7 @@ const d = (s: string) => new Date(s)
 
 describe('the template choice', () => {
   it('a template is an earlier stored layout or one of the four of decision 179, and nothing else', () => {
-    expect([...SITE_TEMPLATES]).toEqual(['ASK_FIRST', 'FEED', 'BOARD', 'STATIC', 'PROFILE_FEED', 'RANKED_FEED', 'TIMELINE_FEED', 'MARKETPLACE', 'JOB_BOARD', 'LAUNCH', 'ESTABLISHED', 'COMMUNITY'])
+    expect([...SITE_TEMPLATES]).toEqual(['ASK_FIRST', 'FEED', 'BOARD', 'STATIC', 'PROFILE_FEED', 'RANKED_FEED', 'TIMELINE_FEED', 'MARKETPLACE', 'JOB_BOARD', 'LAUNCH', 'ESTABLISHED', 'COMMUNITY', 'BENCH'])
     expect(isSiteTemplate('FEED')).toBe(true)
     expect(isSiteTemplate('GRID')).toBe(false)
   })

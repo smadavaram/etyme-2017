@@ -7,8 +7,9 @@ import { LookWarnings } from '@/lib/public-site/site-look-panel'
 import { SiteAiPanel } from './site-ai-panel'
 
 /**
- * Settings → the site's layout and branding (record 164). One picker for the
- * six layouts and one form for the visual identity, saved through
+ * Settings → the site's layout, look and branding (record 164, decision 179).
+ * One picker for the five layouts, one for the look over them, and one form
+ * for the visual identity: three separate layers, saved through
  * PATCH /api/settings/site-branding. The Owner saves; an Admin reads.
  * A saved change to the branding clears the Owner's yes, and the reply says
  * so; the yes itself is given under "Before the site goes public". Colors
@@ -20,6 +21,11 @@ type View = {
   template: string
   templateName: string
   templates: { key: string; name: string; says: string }[]
+  /** Decision 179: the look over the layout. Null is the layout's own default look. */
+  skin?: string | null
+  skins?: { key: string; name: string; says: string }[]
+  /** Decision 164: the firm's own opt-in to "Runs on Etyme" in its footer. Off unless turned on. */
+  runsOnEtyme?: boolean
   tagline: string | null
   branding: {
     logoRef: string | null; primaryColor: string | null; secondaryColor: string | null; fontPairing: string | null
@@ -81,6 +87,28 @@ export function SiteLayoutPanel({ onChanged }: { onChanged?: () => void }) {
           ))}
         </div>
       </fieldset>
+
+      {v.skins && v.skins.length > 0 && (
+        <fieldset>
+          <legend className="text-[14px] font-medium text-etyme-ink">Look · {v.skins.find((k) => k.key === v.skin)?.name ?? 'The layout\'s own'}</legend>
+          <p className="text-[12px] text-etyme-muted">A look changes surfaces and type size over any layout. Your colors and logo stay your own.</p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+            {[{ key: '', name: 'The layout\'s own', says: 'The look each layout starts with.' }, ...v.skins].map((k) => (
+              <label key={k.key || 'default'} className={`flex cursor-pointer gap-2 rounded-[8px] border p-3 ${(v.skin ?? '') === k.key ? 'border-etyme-ink bg-etyme-surface' : 'border-etyme-rule bg-etyme-raised'}`}>
+                <input type="radio" name="site-skin" value={k.key} checked={(v.skin ?? '') === k.key} disabled={!v.canSet || busy} onChange={() => save({ skin: k.key || null }, `Look set to ${k.name}.`)} />
+                <span><span className="block text-[14px] text-etyme-ink">{k.name}</span><span className="block text-[12px] text-etyme-muted">{k.says}</span></span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      {v.runsOnEtyme !== undefined && (
+        <label className="flex items-center gap-2 text-[14px] text-etyme-ink">
+          <input type="checkbox" checked={v.runsOnEtyme} disabled={!v.canSet || busy} onChange={(e) => save({ runsOnEtyme: e.target.checked }, e.target.checked ? 'Your footer now says "Runs on Etyme".' : 'Your footer no longer names Etyme.')} />
+          Show &ldquo;Runs on Etyme&rdquo; in your site&rsquo;s footer (off unless you turn it on)
+        </label>
+      )}
 
       <form
         className="space-y-3"

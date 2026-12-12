@@ -1122,6 +1122,8 @@ model Company {
   siteTemplate               SiteTemplate             @default(STATIC)
   /// Decision 179: the skin (a look over any template: type scale, spacing, surfaces). Null is the template's default skin.
   siteSkin                   String?
+  /// Decision 164 (Pax, 2026-12-12): the firm's own opt-in to one "Runs on Etyme" line in its door's footer. Off by default; never required.
+  siteRunsOnEtyme            Boolean                  @default(false)
   /// A reference to the logo: an https address or a stored file's id, as the Owner gave it. Null is the neutral default.
   siteLogoRef                String?
   /// Branding colors as #RRGGBB. Null is the neutral default.
@@ -12726,6 +12728,8 @@ enum SiteTemplate {
   LAUNCH
   ESTABLISHED
   COMMUNITY
+  /// The Websites module (Pax, 2026-12-12): the fifth layout, the consented bench's skills first. Appended only.
+  BENCH
 }
 
 enum ProposalState {

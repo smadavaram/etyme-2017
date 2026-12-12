@@ -8,16 +8,18 @@ import { createHash } from 'crypto'
  * Pure. The routes read and write; this file decides.
  */
 
-export const SITE_TEMPLATES = ['ASK_FIRST', 'FEED', 'BOARD', 'STATIC', 'PROFILE_FEED', 'RANKED_FEED', 'TIMELINE_FEED', 'MARKETPLACE', 'JOB_BOARD', 'LAUNCH', 'ESTABLISHED', 'COMMUNITY'] as const
+export const SITE_TEMPLATES = ['ASK_FIRST', 'FEED', 'BOARD', 'STATIC', 'PROFILE_FEED', 'RANKED_FEED', 'TIMELINE_FEED', 'MARKETPLACE', 'JOB_BOARD', 'LAUNCH', 'ESTABLISHED', 'COMMUNITY', 'BENCH'] as const
 export type SiteTemplateKey = (typeof SITE_TEMPLATES)[number]
 
 /**
- * Decision 179: the four templates a tenant is offered (structure only; the
- * skin and the firm's branding are separate layers). Every earlier value
+ * Decision 179, rebuilt 2026-12-12 (Websites module): the five layouts a
+ * tenant is offered (structure only; the skin and the firm's branding are
+ * separate layers). The vendor portal is the sixth door, a client's other
+ * door, and is not a layout. Every earlier value
  * still reads, mapped to its nearest new template (`templateFor` in
  * `lib/public-site/door`), and is not offered again.
  */
-export const SITE_LAYOUTS = ['ESTABLISHED', 'LAUNCH', 'COMMUNITY', 'JOB_BOARD'] as const satisfies readonly SiteTemplateKey[]
+export const SITE_LAYOUTS = ['ESTABLISHED', 'LAUNCH', 'JOB_BOARD', 'BENCH', 'COMMUNITY'] as const satisfies readonly SiteTemplateKey[]
 export const DEFAULT_SITE_TEMPLATE: SiteTemplateKey = 'STATIC'
 
 /** Plain names an Owner reads, never the machine key. A layout is named by its shape, never by another product. */
@@ -34,14 +36,16 @@ export const SITE_TEMPLATE_NAMES: Record<SiteTemplateKey, string> = {
   LAUNCH: 'Launch',
   ESTABLISHED: 'Established',
   COMMUNITY: 'Community',
+  BENCH: 'Bench',
 }
 
 /** One line under each layout's name in the picker. */
 export const SITE_LAYOUT_SAYS: Record<(typeof SITE_LAYOUTS)[number], string> = {
-  ESTABLISHED: 'Your firm first: what you do, your record, then your people.',
+  ESTABLISHED: 'The problem you solve beside your record, then what you staff.',
   LAUNCH: 'One bold promise and one action, for a firm starting out.',
-  COMMUNITY: 'Your updates and people first, for a firm that grows by referral.',
-  JOB_BOARD: 'Your open jobs first, then how to join.',
+  JOB_BOARD: 'Your first open jobs in the opening screen; the job is the action.',
+  BENCH: 'Your bench\'s skills first, counted, then how to ask for someone.',
+  COMMUNITY: 'Your updates first in a reading column, your record beside them.',
 }
 
 export function isOfferedLayout(v: unknown): v is (typeof SITE_LAYOUTS)[number] {

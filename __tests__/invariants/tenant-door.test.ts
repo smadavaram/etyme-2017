@@ -66,3 +66,22 @@ describe('a tenant address is its own door (decision 174)', () => {
     expect(sync.match(/provisionSites\(\)/g)?.length).toBeGreaterThanOrEqual(2)
   })
 })
+
+describe('every path on a firm’s address stays on its door (Websites module, 2026-12-12)', () => {
+  it('an Etyme page asked for on a firm’s address is looked up among the firm’s own pages, never served as Etyme’s', async () => {
+    const res = await middleware(at('sample-firm.etyme.com', '/pricing'))
+    expect(res.headers.get('x-middleware-rewrite')).toBe('https://sample-firm.etyme.com/site/sample-firm/p/pricing')
+    const own = await middleware(at('talent.firm.example', '/about'))
+    expect(own.headers.get('x-middleware-rewrite')).toBe('https://talent.firm.example/site/talent.firm.example/p/about')
+  })
+
+  it('/portal on a firm’s address is that firm’s own vendor portal, and another firm’s door is never served there', async () => {
+    expect((await middleware(at('sample-firm.etyme.com', '/portal'))).headers.get('x-middleware-rewrite')).toBe('https://sample-firm.etyme.com/portal/sample-firm')
+    expect((await middleware(at('sample-firm.etyme.com', '/site/other-firm'))).headers.get('x-middleware-rewrite')).toBe('https://sample-firm.etyme.com/site/sample-firm')
+  })
+
+  it('Etyme’s own address keeps its own pages', async () => {
+    const res = await middleware(at('etyme.com', '/pricing'))
+    expect(res.headers.get('x-middleware-rewrite')).toBeNull()
+  })
+})

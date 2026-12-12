@@ -476,15 +476,15 @@ export function Footer({ site }: { site: PublicSite }) {
     <footer className="border-t border-etyme-rule">
       <div data-grid-container="" className={`${CONTAINER} py-8`}>
       <p className="text-[13px] text-etyme-muted">
-        {site.name} has been on Etyme since {formatDayLong(site.liveSince)}.
+        {site.name} · on the record since {formatDayLong(site.liveSince)}.
       </p>
-      {/* Being here is not a recommendation from us. Implying otherwise
+      {/* Being here is not a recommendation from anyone. Implying otherwise
           would make every page on the platform worth less. */}
       <p className="text-[12px] text-etyme-faint mt-2 max-w-lg leading-relaxed">
-        Everything counted on this page comes from work recorded on Etyme. It is not a
-        recommendation from Etyme.
+        Every count on this page is read from work recorded here. Nothing on it is a recommendation.
       </p>
-      <p className="mt-2 text-[12px]"><a href="https://etyme.com" data-powered-by="" className="text-etyme-action-press underline">Powered by Etyme</a></p>
+      {/* Decision 164: "Runs on Etyme" only where the firm turned it on. Never required. */}
+      {site.runsOnEtyme === true && <p className="mt-2 text-[12px]"><a href="https://etyme.com" data-runs-on="" className="text-etyme-action-press underline">Runs on Etyme</a></p>}
       </div>
     </footer>
   )

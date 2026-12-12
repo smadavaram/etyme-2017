@@ -119,7 +119,7 @@ export function DoorSection({ id, title, tone, children }: { id: string; title: 
   )
 }
 
-/** The frame: the party's variables and fonts, the content, and the honesty line every door carries. */
+/** The frame: the party's variables and fonts, the content, and the honesty line every door carries. No Etyme line is required on a party's door (decision 164). */
 export function DoorShell({ brand, skin, honesty, children }: { brand: Brand; skin: string; honesty: string; children: ReactNode }) {
   return (
     <div className="tsite" style={varsOf(brand)} data-skin={skin} data-door={skin} data-agency-first>
@@ -128,7 +128,7 @@ export function DoorShell({ brand, skin, honesty, children }: { brand: Brand; sk
       <footer className="tfoot">
         <div className="in">
           <div className="fcols"><div><div className="fname"><DoorMark brand={brand} size="sm" />{brand.name}</div></div></div>
-          <div className="legal"><p>{honesty}</p><p><a href="https://etyme.com" data-powered-by="">Powered by Etyme</a></p></div>
+          <div className="legal"><p>{honesty}</p></div>
         </div>
       </footer>
     </div>

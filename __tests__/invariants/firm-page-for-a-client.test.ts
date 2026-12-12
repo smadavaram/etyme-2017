@@ -412,7 +412,7 @@ describe('the words on a firm’s public page (the second Tapin walk, 2026-10-31
     expect(longSentences(refusals, 25)).toEqual([])
     // The page's own sentences are read, not only its constants.
     expect(said).toContain('Rates are agreed with each supplier and are not published here.')
-    expect(said.join(' ')).toContain('It is not a recommendation from Etyme.')
+    expect(said.join(' ')).toContain('Nothing on it is a recommendation.')
     const text = said.join(' ')
     expect(wordsNobodyUses(text)).toEqual([])
     expect(britishSpellings(text)).toEqual([])

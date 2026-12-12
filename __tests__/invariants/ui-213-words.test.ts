@@ -29,11 +29,17 @@ describe('the trade words decision 213 asks for', () => {
   })
 })
 
-describe('every tenant door says it runs on Etyme (decision 213, item 5)', () => {
+describe('Etyme is never required on a tenant door; "Runs on Etyme" is the firm\'s own opt-in (decision 164, Pax 2026-12-12)', () => {
   for (const f of ['src/app/site/door-kit.tsx', 'src/app/site/[slug]/door-view.tsx', 'src/app/site/[slug]/site-view.tsx']) {
-    it(`the footer of ${f} carries one "Powered by Etyme" link to https://etyme.com`, () => {
+    it(`${f} draws no forced "Powered by Etyme" line`, () => {
       const src = readFileSync(f, 'utf8')
-      expect(src.match(/href="https:\/\/etyme\.com" data-powered-by=""[^>]*>Powered by Etyme</g)).toHaveLength(1)
+      expect(src).not.toMatch(/>Powered by Etyme</)
+    })
+  }
+  for (const f of ['src/app/site/[slug]/door-view.tsx', 'src/app/site/[slug]/site-view.tsx']) {
+    it(`${f} shows "Runs on Etyme" only behind the firm's own setting`, () => {
+      const src = readFileSync(f, 'utf8')
+      expect(src.match(/site\.runsOnEtyme === true && <p[^>]*><a href="https:\/\/etyme\.com" data-runs-on=""[^>]*>Runs on Etyme</g)).toHaveLength(1)
     })
   }
 })

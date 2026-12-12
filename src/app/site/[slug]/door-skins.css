@@ -1,0 +1,47 @@
+/*
+ * The door's SKIN layer (decision 179): a look over any template. Surfaces,
+ * scale, corners and depth, set only through the knobs door.css reads. A
+ * skin reads the firm's colors only through --c-primary / --c-on (the
+ * branding layer) and never sets structure. Etyme's own palette never
+ * appears here; a test reads this file.
+ */
+
+/* CLASSIC: white, thin rules, quiet type, square corners. */
+[data-skin=CLASSIC]{--h1:clamp(32px,4.8vw,56px);--r:6px;--r-btn:6px}
+[data-skin=CLASSIC] .d-bar{border-bottom:1px solid var(--line)}
+[data-skin=CLASSIC] .d-sec:not(.d-s-hero):not(.d-s-evidence){border-top:1px solid var(--line)}
+[data-skin=CLASSIC] .d-problem{font-weight:700}
+[data-skin=CLASSIC] .d-card{border-top:4px solid var(--c-primary)}
+
+/* BOLD: a deep hero in the firm's own color, big type, white actions. */
+[data-skin=BOLD]{
+  --h1:clamp(38px,6.6vw,80px);--r:16px;
+  --hero-bg:var(--deep);--hero-ink:#fff;--hero-muted:color-mix(in srgb,#fff 78%,var(--deep));
+  --bar-bg:var(--deep);--bar-ink:#fff;
+}
+[data-skin=BOLD] .d-s-hero{--btn-bg:#fff;--btn-ink:var(--deep);background-image:radial-gradient(60% 80% at 85% 0%,color-mix(in srgb,var(--c-primary) 70%,#fff 10%),transparent 70%)}
+[data-skin=BOLD] .d-bar .d-mark{background:#fff;color:var(--deep)}
+[data-skin=BOLD] .d-s-hero .d-card,[data-skin=BOLD] .d-s-hero .d-jobs a,[data-skin=BOLD] .d-s-hero .d-skills li{--card:color-mix(in srgb,#fff 10%,var(--deep));--card-ink:#fff;--card-muted:color-mix(in srgb,#fff 72%,var(--deep));--card-line:color-mix(in srgb,#fff 18%,var(--deep))}
+[data-skin=BOLD] .d-s-hero .d-skills b{color:#fff}
+[data-skin=BOLD] .d-col .d-sec:nth-of-type(even):not(.d-s-evidence){background:var(--soft)}
+
+/* SOCIAL (named "Soft" in Settings): a light wash, round cards that lift. */
+[data-skin=SOCIAL]{
+  --bg:color-mix(in srgb,var(--c-primary) 4%,#f6f6f8);--card:#fff;--card-line:transparent;--r:20px;
+  --shadow:0 1px 2px #0000000d,0 10px 30px #00000012;--hero-bg:linear-gradient(180deg,var(--wash),var(--bg));
+}
+[data-skin=SOCIAL] .d-col .d-sec:not(.d-s-evidence) > .d-in{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);margin-block:14px;padding:clamp(20px,4vw,36px)}
+[data-skin=SOCIAL] .d-mark{border-radius:999px}
+
+/* STUDIO: a dark page, the firm's color as the light. */
+[data-skin=STUDIO]{
+  --bg:#0e0e12;--text:#e9e9ee;--ink:#fff;--muted:#a3a3ad;--line:#26262e;--soft:#15151b;
+  --card:#17171e;--card-ink:#fff;--card-muted:#a3a3ad;--card-line:#2a2a33;
+  --hero-bg:radial-gradient(70% 90% at 15% 0%,color-mix(in srgb,var(--c-primary) 45%,transparent),transparent 70%),#0e0e12;
+  --hero-ink:#fff;--hero-muted:#b9b9c2;--bar-bg:#0e0e12;--bar-ink:#fff;
+  --tag-bg:#3a2e0a;--tag-ink:#ffd978;--r:14px;--h1:clamp(36px,6vw,74px);
+}
+[data-skin=STUDIO] .d-skills b{color:color-mix(in srgb,var(--c-primary) 55%,#fff)}
+[data-skin=STUDIO] .d-steps li{border-top-color:color-mix(in srgb,var(--c-primary) 60%,#fff)}
+[data-skin=STUDIO] .d-rail-link,[data-skin=STUDIO] .text-etyme-action-press{color:color-mix(in srgb,var(--c-primary) 55%,#fff)}
+[data-skin=STUDIO] input,[data-skin=STUDIO] textarea,[data-skin=STUDIO] select{background:#15151b;color:#fff}

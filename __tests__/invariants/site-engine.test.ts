@@ -174,11 +174,14 @@ describe('a tenant’s own branding', () => {
 })
 
 describe('what Etyme and the people on the page may show', () => {
-  it('a tenant’s page carries the tenant’s own branding and one "Powered by Etyme" footer link, nothing more (record 164, decision 213 item 5)', () => {
+  it('a tenant’s page carries the tenant’s own branding and no Etyme line unless the firm turned one on (decision 164, Pax 2026-12-12)', () => {
     const html = draw(record(lookOf('ASK_FIRST', approved()), { locations: [] }))
     expect(html).not.toContain('Runs on Etyme')
+    expect(html).not.toContain('Powered by Etyme')
     expect(html).not.toMatch(/Built with/)
-    expect(html.match(/Powered by Etyme/g) ?? []).toHaveLength(1)
+    const opted = draw(record(lookOf('ASK_FIRST', approved()), { locations: [], runsOnEtyme: true }))
+    expect(opted.match(/Runs on Etyme/g) ?? []).toHaveLength(1)
+    expect(opted).not.toContain('Powered by Etyme')
     // With no place to name, the small label over the firm's name is left out rather than printing Etyme there.
     expect(html).not.toMatch(/tracking-\[0\.12em\][^>]*>Etyme</)
   })

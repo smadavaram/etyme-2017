@@ -137,6 +137,10 @@ export interface PublicSite {
   pods?: PodCard[]
   /** Record 157, Amendment 3: the firm's specialization areas, in the order the board and the bench group under. Empty where the record proves none and the Owner named none. */
   areas: SpecializationArea[]
+  /** A synthetic demo firm (`Company.isDemo`). Its door is marked DEMO on every screen and every count, so nobody reads it as a real business. Optional so earlier readers read as not demo. */
+  demo?: boolean
+  /** The firm's own opt-in to one "Runs on Etyme" line in its door's footer (decision 164, Pax 2026-12-12). Off unless the Owner turned it on; never required. */
+  runsOnEtyme?: boolean
 }
 
 const READABLE: Record<string, string> = {
@@ -319,6 +323,7 @@ export async function publicSite(slug: string): Promise<PublicSite | null> {
       phone: true, accountsEmail: true,
       // The Owner's choice, same column `showsPeople` reads (decisions/92).
       showPeopleOnPage: true,
+      isDemo: true, siteRunsOnEtyme: true,
       siteTemplate: true, siteSkin: true, ...SITE_BRANDING_SELECT, sitePages: true, siteBrandingApprovedAt: true, siteBrandingApprovedHash: true,
       peopleInCharge: { select: { duty: true, name: true, personId: true } },
       locations: {
@@ -433,6 +438,8 @@ export async function publicSite(slug: string): Promise<PublicSite | null> {
     learnOpen: learnOpen(company),
     doorLearn,
     look: lookFor(company),
+    demo: company.isDemo === true,
+    runsOnEtyme: company.siteRunsOnEtyme === true,
   }
 
   // ── Talking to suppliers ────────────────────────────────────────────

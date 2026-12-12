@@ -1,72 +1,143 @@
 import type { CSSProperties, ReactNode } from 'react'
 import type { PublicSite } from '@/lib/public-site'
 import type { SectionKey } from '@/lib/public-site/site-look'
-import { doorModel, type DoorModel, type DoorSlot } from '@/lib/public-site/door'
+import { doorModel, portalModel, DEMO_BAND, DEMO_TAG, type DoorModel, type DoorSlot, type ProofFact } from '@/lib/public-site/door'
+import { doorBranding, type DoorBranding } from '@/lib/public-site/door-branding'
 import { formatDayLong } from '@/lib/format-date'
 import './door.css'
+import './door-skins.css'
 
 /**
- * Decision 179: the door. Three layers, each on its own attribute:
- * data-template (structure), data-skin (look), and the firm's branding as
- * CSS variables (--b-*), set only while the Owner's yes covers them. The
- * record sections arrive already drawn (`sectionsOf`); the door frames them
- * and never rewords a fact. One filled action per section (data-primary).
+ * The Websites module's doors (decision 179, rebuilt 2026-12-12). Three
+ * layers, each on its own attribute and never merged:
+ *
+ *   data-template  structure (`door-template.ts`, `door.css`)
+ *   data-skin      look (`door-skin.ts`, `door-skins.css`)
+ *   --b-*          the firm's branding, set only while the Owner's yes covers it
+ *
+ * Every door opens on the reader's problem (data-problem), then the promise,
+ * then ONE filled action (data-primary), then the record's proof. The record
+ * sections arrive already drawn (`sectionsOf`); the door frames them and
+ * never rewords a fact. A demo firm's door says DEMO in its bar and beside
+ * every count. Etyme's name appears only where the firm opted in to "Runs on
+ * Etyme" (decision 164); hosting is part of the platform and never a line here.
  */
 
 export type Nodes = Partial<Record<SectionKey, ReactNode>>
 
-/** The firm's branding, and only the firm's: colors and faces as variables. Empty where nothing is approved. */
-function brandingVars(site: PublicSite): CSSProperties {
-  const l = site.look
-  const v: Record<string, string> = {}
-  if (l.primary) v['--b-primary'] = l.primary
-  if (l.secondary) v['--b-accent'] = l.secondary
-  if (l.headFont) v['--b-head'] = l.headFont
-  if (l.bodyFont) v['--b-body'] = l.bodyFont
-  return v as CSSProperties
-}
-
-function Mark({ site, m }: { site: PublicSite; m: DoorModel }) {
-  if (site.look.logoUrl) {
+function Mark({ b }: { b: DoorBranding }) {
+  if (b.logoUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={site.look.logoUrl} alt={`${site.name} logo`} className="d-mark" />
+    return <img src={b.logoUrl} alt={`${b.name} logo`} className="d-mark" />
   }
-  return <span aria-hidden className="d-mark">{m.name.slice(0, 1).toUpperCase()}</span>
+  return <span aria-hidden className="d-mark">{b.name.slice(0, 1).toUpperCase()}</span>
 }
 
 function Primary({ act }: { act: { label: string; href: string } }) {
   return <a className="d-btn" data-primary href={act.href}>{act.label}</a>
 }
 
-function Hero({ site, m }: { site: PublicSite; m: DoorModel }) {
+function Figure({ f, demo }: { f: ProofFact; demo: boolean }) {
+  const isDate = f.label === 'on the record since'
+  return (
+    <li data-proof-figure={f.label}>
+      <b>{isDate ? formatDayLong(f.value) : f.value}</b>
+      <span>{f.label}</span>
+      {demo && !isDate && <em className="d-demo-tag" data-demo-tag>{DEMO_TAG}</em>}
+    </li>
+  )
+}
+
+function ProofList({ m, className }: { m: DoorModel; className: string }) {
+  return (
+    <ul className={className} data-proof>
+      {m.proof.map((f) => <Figure key={f.label} f={f} demo={m.demo} />)}
+    </ul>
+  )
+}
+
+/** The proof card beside the problem: the firm's record, read, not claimed. */
+function RecordCard({ m, b, title }: { m: DoorModel; b: DoorBranding; title: string }) {
+  return (
+    <aside className="d-card" aria-label={title}>
+      {b.coverUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="d-card-cover" src={b.coverUrl} alt="" />
+      )}
+      <p className="d-card-h">{title}</p>
+      <ProofList m={m} className="d-card-proof" />
+    </aside>
+  )
+}
+
+function JobRows({ m }: { m: DoorModel }) {
+  if (m.jobs.length === 0) return <p className="d-none" data-empty="jobs">No job is open today.</p>
+  const more = m.jobsTotal - m.jobs.length
+  return (
+    <div className="d-jobs-wrap">
+      <ul className="d-jobs" data-hero-jobs>
+        {m.jobs.map((j) => (
+          <li key={j.id} data-hero-job={j.id}>
+            <a href={j.href}>
+              <b>{j.title}</b>
+              {j.facts.length > 0 && <span>{j.facts.join(' · ')}</span>}
+              {m.demo && <em className="d-demo-tag" data-demo-tag>{DEMO_TAG}</em>}
+            </a>
+          </li>
+        ))}
+      </ul>
+      {more > 0 && <a className="d-more" href={m.jobs[0].href}>and {more} more open {more === 1 ? 'job' : 'jobs'}</a>}
+    </div>
+  )
+}
+
+function SkillTiles({ m }: { m: DoorModel }) {
+  if (m.skills.length === 0) return <p className="d-none" data-empty="skills">The bench lists its skills here once its consultants say yes to being shown.</p>
+  return (
+    <div className="d-skills-wrap">
+      <ul className="d-skills" data-hero-skills>
+        {m.skills.map((s) => (
+          <li key={s.skill} data-skill={s.skill}>
+            <b>{s.count}</b>
+            <span>{s.skill}</span>
+            {m.demo && <em className="d-demo-tag" data-demo-tag>{DEMO_TAG}</em>}
+          </li>
+        ))}
+      </ul>
+      <p className="d-small">Each count is consultants on the bench who said yes to being shown, by skill. No one is named.</p>
+    </div>
+  )
+}
+
+function Hero({ site, m, b }: { site: PublicSite; m: DoorModel; b: DoorBranding }) {
   const where = site.locations[0]
   return (
-    <div className="d-hero-in">
+    <div className="d-hero-in" data-hero={m.hero}>
       <div className="d-hero-text">
-        <p className="d-eyebrow">{[m.name, where].filter(Boolean).join(' · ')}</p>
+        <p className="d-eyebrow">{m.kind === 'PORTAL' ? `${b.name} · Supplier portal` : [b.name, where].filter(Boolean).join(' · ')}</p>
         <h1 className="d-problem" data-problem>{m.problem}</h1>
         <p className="d-promise">{m.promise}</p>
         <div className="d-acts"><Primary act={m.primary} /></div>
+        {m.hero === 'center' && <ProofList m={m} className="d-proof-inline" />}
       </div>
-      {site.look.coverUrl && (
+      {m.hero === 'split-record' && <RecordCard m={m} b={b} title="On the record" />}
+      {m.hero === 'portal' && <RecordCard m={m} b={b} title="Open to suppliers" />}
+      {m.hero === 'job-list' && <JobRows m={m} />}
+      {m.hero === 'skill-grid' && <SkillTiles m={m} />}
+      {(m.hero === 'center' || m.hero === 'compact') && b.coverUrl && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="d-cover" src={site.look.coverUrl} alt="" />
+        <img className="d-cover" src={b.coverUrl} alt="" />
       )}
     </div>
   )
 }
 
-function ProofStrip({ m }: { m: DoorModel }) {
-  return (
-    <ul className="d-proof" data-proof>
-      {m.proof.map((f) => (
-        <li key={f.label} data-proof-figure={f.label}>
-          <b>{f.label === 'on the record since' ? formatDayLong(f.value) : f.value}</b>
-          <span>{f.label}</span>
-        </li>
-      ))}
-    </ul>
-  )
+/** Right after the hero. Where the hero already carries the proof, this says where the counts come from. */
+function Evidence({ m }: { m: DoorModel }) {
+  if (m.proofInHero) {
+    return <p className="d-source" data-proof-source>Every count above is read from the record of work done here. Nothing is estimated.</p>
+  }
+  return <ProofList m={m} className="d-proof" />
 }
 
 function Lanes({ m }: { m: DoorModel }) {
@@ -120,48 +191,127 @@ function Reach({ site, m, nodes }: { site: PublicSite; m: DoorModel; nodes: Node
   )
 }
 
-export function DoorView({ site, nodes }: { site: PublicSite; nodes: Nodes }) {
-  const m = doorModel(site, Object.keys(nodes) as SectionKey[])
-  const draw = (s: DoorSlot): ReactNode => {
+/** A side rail on wide screens (COMMUNITY): the proof beside the reading column, and a plain link to the one action. */
+function Rail({ m }: { m: DoorModel }) {
+  return (
+    <aside className="d-rail" aria-label="On the record">
+      <p className="d-card-h">On the record</p>
+      <ProofList m={m} className="d-card-proof" />
+      <a className="d-rail-link" href={m.primary.href}>{m.primary.label}</a>
+    </aside>
+  )
+}
+
+export type DoorNav = { href: string; label: string }
+
+/**
+ * The frame every door shares: the bar, the DEMO band, the sections in the
+ * template's order, and the footer. Branding arrives only as variables; the
+ * template and the skin only as attributes. "Runs on Etyme" shows only where
+ * the firm turned it on in Settings (decision 164); it is never required.
+ */
+export function DoorFrame({
+  site, m, nav, draw, honesty,
+}: {
+  site: PublicSite; m: DoorModel; nav: DoorNav[]; draw: (s: DoorSlot) => ReactNode; honesty: string
+}) {
+  const b = doorBranding(site.look, site.name)
+  const section = (s: DoorSlot) => (
+    <section key={s} id={s} data-door-section={s} data-section={s} className={`d-sec d-s-${s}`}>
+      <div className="d-in">{s === 'hero' ? <Hero site={site} m={m} b={b} /> : draw(s)}</div>
+    </section>
+  )
+  const [first, ...rest] = m.slots
+  return (
+    <div
+      className="door"
+      data-kind={m.kind}
+      data-template={m.template ?? m.kind}
+      data-skin={m.skin}
+      data-branded={site.look.branded ? '' : undefined}
+      data-demo={m.demo ? '' : undefined}
+      style={b.vars as CSSProperties}
+    >
+      {b.fontHref && <link rel="stylesheet" href={b.fontHref} data-tenant-fonts />}
+      <a className="d-skip" href="#main">Skip to content</a>
+      {m.demo && <p className="d-demo-band" data-demo-band role="note">{DEMO_BAND}</p>}
+      <header className="d-bar">
+        <div className="d-bar-in">
+          <a className="d-brand" href="#main"><Mark b={b} /><span>{b.name}</span>{m.demo && <em className="d-demo-tag" data-demo-tag>{DEMO_TAG}</em>}</a>
+          <nav aria-label="Sections" className="d-nav">
+            {nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
+          </nav>
+        </div>
+      </header>
+      <main id="main">
+        {section(first)}
+        <div className={m.rail ? 'd-body d-has-rail' : 'd-body'}>
+          <div className="d-col">{rest.map(section)}</div>
+          {m.rail && <Rail m={m} />}
+        </div>
+      </main>
+      <footer className="d-foot">
+        <div className="d-in">
+          <p>{b.name} · on the record since {formatDayLong(site.liveSince)}.</p>
+          <p>{honesty}</p>
+          {site.runsOnEtyme === true && <p><a href="https://etyme.com" data-runs-on="">Runs on Etyme</a></p>}
+        </div>
+      </footer>
+    </div>
+  )
+}
+
+function drawCompany(site: PublicSite, m: DoorModel, nodes: Nodes) {
+  return (s: DoorSlot): ReactNode => {
     switch (s) {
-      case 'hero': return <Hero site={site} m={m} />
-      case 'evidence': return <ProofStrip m={m} />
+      case 'evidence': return <Evidence m={m} />
       case 'lanes': return <Lanes m={m} />
       case 'about': return <About site={site} m={m} />
       case 'process': return <Process m={m} />
       case 'reach': return <Reach site={site} m={m} nodes={nodes} />
-      default: return nodes[s]
+      default: return nodes[s as SectionKey]
     }
   }
+}
+
+/** The agency door, in whichever of the five layouts the firm chose. */
+export function DoorView({ site, nodes }: { site: PublicSite; nodes: Nodes }) {
+  const m = doorModel(site, Object.keys(nodes) as SectionKey[])
+  const nav: DoorNav[] = [
+    ...(m.slots.includes('lanes') ? [{ href: '#lanes', label: 'Services' }] : []),
+    ...(m.slots.includes('board') ? [{ href: '#board', label: 'Jobs' }] : []),
+    ...(m.slots.includes('comingFree') ? [{ href: '#comingFree', label: 'Bench' }] : []),
+    ...site.look.pages.map((p) => ({ href: `/site/${site.slug}/p/${p.slug}`, label: p.title })),
+    { href: '#about', label: 'About' },
+    { href: '#reach', label: 'Contact' },
+  ]
   return (
-    <div className="door" data-template={m.template} data-skin={m.skin} data-branded={site.look.branded ? '' : undefined} style={brandingVars(site)}>
-      {site.look.fontHref && <link rel="stylesheet" href={site.look.fontHref} data-tenant-fonts />}
-      <a className="d-skip" href="#main">Skip to content</a>
-      <header className="d-bar">
-        <a className="d-brand" href="#main"><Mark site={site} m={m} /><span>{m.name}</span></a>
-        <nav aria-label="Sections" className="d-nav">
-          {m.slots.includes('lanes') && <a href="#lanes">Services</a>}
-          {m.slots.includes('board') && <a href="#board">Jobs</a>}
-          {m.slots.includes('comingFree') && <a href="#comingFree">Bench</a>}
-          {site.look.pages.map((p) => <a key={p.slug} href={`/site/${site.slug}/p/${p.slug}`}>{p.title}</a>)}
-          <a href="#about">About</a>
-          <a href="#reach">Contact</a>
-        </nav>
-      </header>
-      <main id="main">
-        {m.slots.map((s) => (
-          <section key={s} id={s} data-door-section={s} data-section={s} className={`d-sec d-s-${s}`}>
-            <div className="d-in">{draw(s)}</div>
-          </section>
-        ))}
-      </main>
-      <footer className="d-foot">
-        <div className="d-in">
-          <p>{m.name} · on the record since {formatDayLong(site.liveSince)}.</p>
-          <p>Every count on this page is read from work recorded here. Nothing on it is a recommendation.</p>
-          <p><a href="https://etyme.com" data-powered-by="">Powered by Etyme</a></p>
-        </div>
-      </footer>
-    </div>
+    <DoorFrame
+      site={site} m={m} nav={nav} draw={drawCompany(site, m, nodes)}
+      honesty="Every count on this page is read from work recorded here. Nothing on it is a recommendation."
+    />
+  )
+}
+
+/**
+ * The sixth door: a client's supplier portal, under the same skin and
+ * branding layers. Its record parts (the signed-in book, the open jobs, the
+ * form to become a supplier) are drawn by the portal page and passed in.
+ */
+export function PortalDoorView({ site, parts }: { site: PublicSite; parts: { book: ReactNode; open: ReactNode; become: ReactNode } }) {
+  const m = portalModel(site, ['openPositions'])
+  const company = drawCompany(site, m, {})
+  const draw = (s: DoorSlot): ReactNode => {
+    if (s === 'openPositions') return <>{parts.book}<h2>Open to any supplier</h2>{parts.open}</>
+    if (s === 'reach') return <div id="become">{parts.become}</div>
+    if (s === 'reputation') return null
+    return company(s)
+  }
+  return (
+    <DoorFrame
+      site={site} m={m} draw={draw}
+      nav={[{ href: '#openPositions', label: 'Open jobs' }, { href: '#process', label: 'How it works' }, { href: '#become', label: 'Become a supplier' }]}
+      honesty="Counts on this page are read from work recorded here. Rates are agreed with each supplier and are not published."
+    />
   )
 }
