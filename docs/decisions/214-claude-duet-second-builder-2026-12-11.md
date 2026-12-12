@@ -1,0 +1,6 @@
+# 214. Claude Duet as a second builder (Pax, Architect, 2026-12-11)
+
+- **Coordination approved** on the terms of `docs/plans/duet-brief-2026-12-12.md`: Duet works only on its own branch `duet/first-cut-2026-12-12`, reaches GitHub through its own connection, never touches production or Vercel, never deploys and never pushes to the release branch. The lead session reviews its branch, runs the full gate and merges what passes. The builder never grades its own work, Duet included.
+- **Ruling 1:** packages 1–4 may merge before Dec 20, in the brief's order, each only on a full green gate (string test, unit, scenarios, integration). Package 4 (worker home address) only after UI pack 213 lands. Package 2 (candidate sent to a client not on Etyme) ships with the NDA-safe field set by default: name, title, skills, experience, education, certifications (the decision 211 public-profile rule). Production timing is unchanged: Dec 20 on the owner's word.
+- **Ruling 2:** Duet drafts the playbook and the ranked growth loops; no loop goes live on the draft. Outreach and sending loops stay behind the sales gate (Tapin and the second tenant: two weekly cycles and one invoice cycle clean), the owner's locked ruling. Product-side loops come back to Pax with the ranked list, ruled one by one.
+- UI pack 213 finishes in the lead session first.

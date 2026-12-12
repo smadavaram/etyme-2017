@@ -228,3 +228,4 @@ built, every release check, every walk and every deploy.
 | 211 | The candidate profile restored from the 2017 code, with onboarding, before the deploy — 2026-12-10 | 49 | [211-candidate-profile-from-2017-and-onboarding-before-deploy-2026-12-10.md](211-candidate-profile-from-2017-and-onboarding-before-deploy-2026-12-10.md) |
 | 212 | Search terms and NAICS codes on candidates and companies — 2026-12-11 | 49 | [212-search-terms-and-naics-on-candidates-and-companies-2026-12-11.md](212-search-terms-and-naics-on-candidates-and-companies-2026-12-11.md) |
 | 213 | UI fix pack and the 10/10 bar — 2026-12-11 | 42 | [213-ui-fix-pack-and-ten-out-of-ten-bar-2026-12-11.md](213-ui-fix-pack-and-ten-out-of-ten-bar-2026-12-11.md) |
+| 214 | Claude Duet as a second builder — 2026-12-11 | 40 | [214-claude-duet-second-builder-2026-12-11.md](214-claude-duet-second-builder-2026-12-11.md) |
