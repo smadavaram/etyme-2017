@@ -151,6 +151,8 @@ export interface PoolEntry {
     rateFloor: number | null
     availableFrom: Date | null
     confirmedAt: Date | null
+    /** Decision 212: the NAICS codes she confirmed for the nature of her work. */
+    naicsCodes?: string[]
   }
 }
 
@@ -580,7 +582,7 @@ export async function poolFor(
 
   const consultantSelect = {
     id: true, personId: true, headline: true, skills: true, location: true, workAuth: true,
-    rateFloor: true, availableFrom: true, confirmedAt: true,
+    rateFloor: true, availableFrom: true, confirmedAt: true, naicsCodes: true,
     person: { select: { name: true } },
   } as const
 
@@ -775,7 +777,7 @@ async function employeesFree(
           consultant: {
             select: {
               id: true, personId: true, headline: true, skills: true, location: true, workAuth: true,
-              rateFloor: true, availableFrom: true, confirmedAt: true,
+              rateFloor: true, availableFrom: true, confirmedAt: true, naicsCodes: true,
               person: { select: { name: true } },
             },
           },

@@ -1,3 +1,5 @@
+import { cleanIndustries, cleanNaics, cleanSearchTerms } from '@/lib/naics'
+
 /**
  * A firm's own view of a person on its bench listing (the Tapin walk,
  * 2026-10-29).
@@ -213,8 +215,18 @@ export function profileEditPlan(o: {
  * only those: a field not sent is left as it was. Cleaned the way
  * `firmViewOf` cleans an ask. Pure.
  */
-export function firmViewPatch(body: Record<string, unknown>): Partial<FirmView> {
-  const out: Partial<FirmView> = {}
+/**
+ * Search terms, NAICS codes and industries served the firm confirmed (decision
+ * 212), kept on its own listing apart from hers like the rest of its view.
+ */
+export interface FirmTerms {
+  firmSearchTerms: string[]
+  firmNaicsCodes: string[]
+  firmIndustriesServed: string[]
+}
+
+export function firmViewPatch(body: Record<string, unknown>): Partial<FirmView> & Partial<FirmTerms> {
+  const out: Partial<FirmView> & Partial<FirmTerms> = {}
   const v = firmViewOf({
     headline: typeof body.headline === 'string' ? body.headline : null,
     skills: Array.isArray(body.skills) ? (body.skills as string[]) : [],
@@ -225,6 +237,9 @@ export function firmViewPatch(body: Record<string, unknown>): Partial<FirmView> 
   if ('skills' in body) out.firmSkills = v.firmSkills
   if ('location' in body) out.firmLocation = v.firmLocation
   if ('notes' in body) out.firmNotes = v.firmNotes
+  if ('searchTerms' in body) out.firmSearchTerms = cleanSearchTerms(body.searchTerms)
+  if ('naicsCodes' in body) out.firmNaicsCodes = cleanNaics(body.naicsCodes)
+  if ('industriesServed' in body) out.firmIndustriesServed = cleanIndustries(body.industriesServed)
   return out
 }
 

@@ -1444,6 +1444,13 @@ model Company {
   payPeriods           PayPeriod[]             @relation("payPeriodOwner")
   payStubs             PayStub[]               @relation("payStubOwner")
 
+  /// Decision 212 (Duet package 5): the firm's search terms, its 2022 NAICS
+  /// codes for what the firm does (confirmed by a person, lib/naics) and the
+  /// industries it serves, apart from the code.
+  searchTerms      String[] @default([])
+  naicsCodes       String[] @default([])
+  industriesServed String[] @default([])
+
   @@index([listedById])
   @@index([siteBrandingApprovedById])
 }
@@ -2978,6 +2985,15 @@ model ConsultantProfile {
   listings      BenchListing[]
   matches       Match[]
 
+  // ── Decision 212 (Duet package 5, 2026-12-12): search terms, NAICS ──
+  /// Her own search terms: tools, domains, past job titles. Matching and search read them.
+  searchTerms      String[] @default([])
+  /// 2022 NAICS codes for the nature of the work she does (lib/naics), never
+  /// the client's industry. Written only after a person confirmed each code.
+  naicsCodes       String[] @default([])
+  /// Industries of the clients where she did the work (healthcare, banking), apart from the code.
+  industriesServed String[] @default([])
+
   @@index([ownCompanyId])
 }
 
@@ -3175,6 +3191,12 @@ model BenchListing {
   /// never the phone she supplied; after her yes it reads hers. Null: the
   /// firm typed none.
   firmPhone    String?
+
+  /// Decision 212: the firm's own search terms, NAICS codes and industries
+  /// for the person, kept apart from hers. Read by this firm only.
+  firmSearchTerms      String[] @default([])
+  firmNaicsCodes       String[] @default([])
+  firmIndustriesServed String[] @default([])
 
   @@unique([consultantId, companyId])
   @@index([companyId, revokedAt])
@@ -4065,6 +4087,12 @@ model Requirement {
   poolRole Boolean   @default(false)
   /// The applications that came in from the firm's public page for this job.
   pageAsks PageAsk[]
+
+  /// Decision 212 (Duet package 5): the industry experience the job asks
+  /// for, as 2022 NAICS codes for the nature of the work (lib/naics), and the
+  /// industries served it asks for, apart from the code.
+  naicsCodes       String[] @default([])
+  industriesServed String[] @default([])
 
   @@index([companyId, status])
   @@index([openToNetwork, status])

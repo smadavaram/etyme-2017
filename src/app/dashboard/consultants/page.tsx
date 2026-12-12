@@ -8,7 +8,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { compact } from '@/lib/money-display'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { READ_FIELDS, READ_FIELD_LABELS, READING_BADGE, type ReadField, type ReadProposal } from '@/lib/candidate-onboarding/resume-reading'
+import { READING_BADGE, cardLines, confirmedFrom, type ReadProposal } from '@/lib/candidate-onboarding/resume-reading'
 import { ListSurface, type Column } from '@/components/list-surface'
 import { hasPermission } from '@/lib/permissions'
 import { useSession } from '@/components/session-provider'
@@ -699,7 +699,7 @@ function RecordFacts({ consultant }: { consultant: Consultant }) {
 function ResumeReadingCard({ consultant }: { consultant: Consultant }) {
   const [busy, setBusy] = useState(false)
   const [reading, setReading] = useState<{ state: string; says: string; proposal: ReadProposal } | null>(null)
-  const [ticked, setTicked] = useState<Set<ReadField>>(new Set())
+  const [ticked, setTicked] = useState<Set<string>>(new Set())
   const [said, setSaid] = useState<{ text: string; ok: boolean } | null>(null)
 
   async function read() {
@@ -708,7 +708,8 @@ function ResumeReadingCard({ consultant }: { consultant: Consultant }) {
     try {
       const out = (await readJson(await fetch(`/api/consultants/${consultant.id}/resume-reading`, { method: 'POST' }))) as { data: { state: string; says: string; proposal: ReadProposal } }
       setReading(out.data)
-      setTicked(new Set(READ_FIELDS.filter((f) => out.data.proposal[f] != null)))
+      // Every line starts ticked except a NAICS code: a person ticks each code (decision 212).
+      setTicked(new Set(cardLines(out.data.proposal).filter((l) => l.field !== 'naicsCodes').map((l) => l.key)))
     } catch (err: any) {
       setSaid({ text: err.message, ok: false })
     } finally {
@@ -720,8 +721,7 @@ function ResumeReadingCard({ consultant }: { consultant: Consultant }) {
     if (!reading) return
     setBusy(true)
     try {
-      const confirmed: ReadProposal = {}
-      for (const f of ticked) (confirmed as any)[f] = reading.proposal[f]
+      const confirmed: ReadProposal = confirmedFrom(reading.proposal, ticked)
       const out = (await readJson(await fetch(`/api/consultants/${consultant.id}/resume-reading`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirmed }),
       }))) as { data: { message: string } }
@@ -734,7 +734,7 @@ function ResumeReadingCard({ consultant }: { consultant: Consultant }) {
     }
   }
 
-  const fields = reading ? READ_FIELDS.filter((f) => reading.proposal[f] != null) : []
+  const fields = reading ? cardLines(reading.proposal) : []
   return (
     <div className="mt-2" data-resume-reading>
       {!reading && (
@@ -749,16 +749,13 @@ function ResumeReadingCard({ consultant }: { consultant: Consultant }) {
             <span className={`chip ${reading.state === 'READ' ? 'chip--verified' : 'chip--attention'}`}>{READING_BADGE[reading.state] ?? 'Not read'}</span>
           </div>
           <p className="mt-1 text-[12px] text-etyme-muted">{reading.says}</p>
-          {fields.map((f) => {
-            const v = reading.proposal[f]
-            return (
-              <label key={f} className="mt-2 flex items-start gap-2 text-[13px]">
-                <input type="checkbox" aria-label={READ_FIELD_LABELS[f]} checked={ticked.has(f)}
-                  onChange={(e) => { const n = new Set(ticked); if (e.target.checked) n.add(f); else n.delete(f); setTicked(n) }} />
-                <span><span className="text-etyme-muted">{READ_FIELD_LABELS[f]}:</span> {Array.isArray(v) ? v.join(', ') : v}</span>
-              </label>
-            )
-          })}
+          {fields.map((l) => (
+            <label key={l.key} className="mt-2 flex items-start gap-2 text-[13px]">
+              <input type="checkbox" aria-label={`${l.label}: ${l.text}`} checked={ticked.has(l.key)}
+                onChange={(e) => { const n = new Set(ticked); if (e.target.checked) n.add(l.key); else n.delete(l.key); setTicked(n) }} />
+              <span><span className="text-etyme-muted">{l.label}:</span> {l.text}</span>
+            </label>
+          ))}
           <div className="mt-2 flex gap-3">
             {fields.length > 0 && (
               <button type="button" className="px-3 py-1 rounded text-[12px] font-medium bg-etyme-action text-white disabled:opacity-40" disabled={busy || ticked.size === 0} onClick={save}>

@@ -7,6 +7,7 @@ import { poolFor } from '@/lib/match-pool'
 import { modelOnFor } from '@/lib/model-boundary'
 import { callModel, type ModelDeps } from '@/lib/model-gateway/call'
 import { candidatesFor } from '@/lib/model-gateway/register'
+import { naicsInCommon } from '@/lib/naics'
 
 /**
  * Match Engine — the core differentiator.
@@ -64,6 +65,8 @@ export interface RequirementData {
   months: number | null
   startDate: Date | null
   companyId: string
+  /** Decision 212: what kind of work the job is, by NAICS code. Empty where the firm named none. */
+  naicsCodes?: string[]
   /** The raising firm; its currency is the rates', since a job request carries none. */
   company?: { kind: string; homeCurrency?: string } | null
 }
@@ -84,6 +87,8 @@ export interface CandidateData {
   listingRateMax: number | null
   /// When the person themselves last said any of this was still true.
   confirmedAt: Date | null
+  /** Decision 212: the NAICS codes she confirmed. */
+  naicsCodes?: string[]
 }
 
 /** One Match row as the run writes it. */
@@ -148,6 +153,7 @@ export async function runMatchEngine(
       months: true,
       startDate: true,
       companyId: true,
+      naicsCodes: true,
       payerCompanyId: true,
       endClientCompanyId: true,
       company: { select: { kind: true, homeCurrency: true } },
@@ -213,6 +219,7 @@ export async function runMatchEngine(
       listingRateMin: e.rateMin,
       listingRateMax: e.rateMax,
       confirmedAt: e.consultant.confirmedAt,
+      naicsCodes: e.consultant.naicsCodes ?? [],
     })
   }
 
@@ -691,6 +698,21 @@ export function scoreDeterministic(
     }
 
     factors.push({ label: 'Location', value: locationScore, weight: 0.15, detail: locationDetail })
+
+    // Decision 212: a job's NAICS code matches the people who hold it. Only
+    // where the job names codes, so a job without them scores as before.
+    const jobCodes = req.naicsCodes ?? []
+    if (jobCodes.length > 0) {
+      const held = c.naicsCodes ?? []
+      const shared = naicsInCommon(jobCodes, held)
+      factors.push(
+        shared.length > 0
+          ? { label: 'Nature of Work', value: 100, weight: 0.10, detail: `Holds NAICS ${shared.join(', ')}` }
+          : held.length > 0
+            ? { label: 'Nature of Work', value: 30, weight: 0.10, detail: 'Holds other NAICS codes' }
+            : { label: 'Nature of Work', value: 50, weight: 0.10, detail: 'No NAICS code on record' },
+      )
+    }
 
     // Availability
     let availScore = 40
