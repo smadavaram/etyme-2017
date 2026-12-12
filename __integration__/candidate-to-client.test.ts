@@ -136,8 +136,8 @@ describe('a candidate emailed to a client off Etyme', () => {
     const share = await prisma.documentShare.findUniqueOrThrow({ where: { token: token! }, select: { id: true, expiresAt: true, revokedAt: true } })
     expect(share.revokedAt).toBeNull()
     const days = (share.expiresAt.getTime() - Date.now()) / 86_400_000
-    expect(days).toBeGreaterThan(13)
-    expect(days).toBeLessThanOrEqual(14)
+    expect(days).toBeGreaterThan(6)
+    expect(days).toBeLessThanOrEqual(7)
     const row = await prisma.submission.findUniqueOrThrow({ where: { id: s.sub.id }, select: { forwardedVia: true, forwardedToEmail: true } })
     expect(row).toEqual({ forwardedVia: 'EMAIL', forwardedToEmail: 'hiring@harrowgate.example' })
 

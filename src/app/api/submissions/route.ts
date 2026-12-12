@@ -34,7 +34,7 @@ import { licenseAtSubmission } from './license'
 import { licenseAsksFor } from './license-asks'
 import { credentialDetail } from '@/lib/contract-clearance'
 import { actingDesk } from '@/lib/program-seat'
-import { sendOnActor, sendOnDoor, messageDoor } from './row-doors'
+import { sendOnActor, sendOnDoor, messageDoor, clientEmailDoor } from './row-doors'
 import { recordAccess, recordRefusal } from '@/lib/access-log'
 import { submissionReach, othersSubmissionsRefused, ownSubmissionsSays, clientSubmissionsRefused } from './own-only'
 import { notAtACompany } from '@/app/api/people/not-at-a-company'
@@ -1803,7 +1803,8 @@ export async function GET(request: NextRequest) {
         // it. Neither is sent to a supplier — see the mapping below.
         requirement: { select: { id: true, title: true, skills: true, companyId: true, interviewers: true, location: true, site: { select: { name: true } } } },
         fromCompany: { select: { id: true, name: true } },
-        toCompany: { select: { id: true, name: true } },
+        // claimedAt only decides "Email to client" (a client not on Etyme); it is never sent to the screen.
+        toCompany: { select: { id: true, name: true, claimedAt: true } },
         // The hop this row came up, so "how they came" is read off the
         // chain rather than off the stored kind (`submissionKindWord`).
         parentSubmission: { select: { fromCompany: { select: { name: true } } } },
@@ -1898,7 +1899,7 @@ export async function GET(request: NextRequest) {
           site: placeOf(s.requirement),
         },
         fromCompany: s.fromCompany,
-        toCompany: s.toCompany,
+        toCompany: { id: s.toCompany.id, name: s.toCompany.name },
         kind: s.kind,
         // Whether it came up from another firm's submission, and that
         // firm's name only to the firm that bought from it — a client never
@@ -1960,6 +1961,11 @@ export async function GET(request: NextRequest) {
         // answers the forward and conversations routes give on the press.
         sendOn: sendOnDoor(sendOnBy, s),
         message: messageDoor(messageBy, s),
+        // "Email to client" (duet package 2): the client-email route's own first checks.
+        clientEmail: clientEmailDoor(
+          { companyId: caller.company?.id ?? null, permissions: caller.permissions },
+          { fromCompanyId: s.fromCompanyId, toCompanyClaimed: s.toCompany.claimedAt !== null },
+        ),
       })),
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
       // The one job this list was opened on, where it was (`job-heading`).

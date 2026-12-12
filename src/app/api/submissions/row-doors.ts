@@ -25,6 +25,7 @@
  */
 import { maySendOn, whyNotSendOn, type Actor } from '@/lib/forwarding'
 import { mayMessageSupplier, type ProgramSide } from '@/lib/threads'
+import { hasPermission } from '@/lib/permissions'
 
 export interface DoorRow {
   id: string
@@ -80,4 +81,22 @@ export function messageDoor(
   if (s.kind === 'INTERNAL') return { open: false, says: null }
   if (caller.consultantSeat) return { open: false, says: 'Speaking for a company to another company is for its staff.' }
   return mayMessageSupplier(s, caller.companyId, caller.seat ?? null) ? { open: true, says: null } : { open: false, says: null }
+}
+
+/**
+ * Whether a row may offer "Email to client" (duet package 2, Pax
+ * 2026-12-12): the client-email route's own first checks, so the button
+ * is never drawn where the press is turned away for who is pressing. The
+ * firm that put her forward, a seat that puts people forward, a client
+ * not on Etyme. Her yes and whether mail can leave are the route's to
+ * say, in the dialog, because they change between the list and the press.
+ */
+export function clientEmailDoor(
+  caller: { companyId: string | null | undefined; permissions: readonly string[] },
+  s: { fromCompanyId: string; toCompanyClaimed: boolean },
+): Door {
+  if (!caller.companyId || s.fromCompanyId !== caller.companyId) return { open: false, says: null }
+  if (!hasPermission(caller.permissions, 'submissions.create')) return { open: false, says: null }
+  if (s.toCompanyClaimed) return { open: false, says: null }
+  return { open: true, says: null }
 }
