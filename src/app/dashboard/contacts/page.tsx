@@ -117,6 +117,7 @@ export default function ContactsPage() {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
+          aria-label="Search contacts"
           placeholder="Search names, companies, titles"
           className="ml-auto w-full rounded-lg border border-etyme-rule px-3 py-1.5 text-[13px] sm:w-64"
         />

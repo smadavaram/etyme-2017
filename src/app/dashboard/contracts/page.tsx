@@ -1179,10 +1179,10 @@ export default function ContractsPage() {
         <div>
           <span className="text-etyme-muted">{row.counterpartyName ?? '—'}</span>
           {row.viaName && (
-            <div className="text-[10px] text-etyme-faint">via {row.viaName}</div>
+            <div className="text-[11px] text-etyme-faint">via {row.viaName}</div>
           )}
           {row.workLocationLabel && (
-            <div className="text-[10px] text-etyme-faint">{row.workLocationLabel}</div>
+            <div className="text-[11px] text-etyme-faint">{row.workLocationLabel}</div>
           )}
         </div>
       ),
@@ -1227,7 +1227,7 @@ export default function ContractsPage() {
               {new Date(row.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
             </span>
             {isRolloff && (
-              <div className="text-[10px] text-etyme-attention">
+              <div className="text-[11px] text-etyme-attention">
                 {row.daysUntilEnd === 0 ? 'Today' : `${row.daysUntilEnd}d left`}
               </div>
             )}

@@ -50,7 +50,7 @@ export function ActivityBell({ owed, permissions }: { owed: number | null; permi
         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
       </svg>
       {badge && (
-        <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-pill bg-etyme-action text-white text-[10px] font-semibold leading-4 text-center tabular-nums">
+        <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-pill bg-etyme-action text-white text-[11px] font-semibold leading-4 text-center tabular-nums">
           {badge}
         </span>
       )}

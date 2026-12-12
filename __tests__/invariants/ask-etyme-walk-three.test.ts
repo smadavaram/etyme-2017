@@ -308,3 +308,38 @@ describe('a bill the reader may send is offered with Send, from money’s one ru
     expect(read).toContain('sendRefused: verdict.says')
   })
 })
+
+// Decision 213, round-4 audit item 5: the answer or the data first, from the seat's own record.
+describe('“Which timesheets are waiting?” is answered from the asker’s own record', () => {
+  const ROW = { timesheetId: 'ts-1', personId: 'p-1', person: 'Helena Marsh', periodStart: '2026-11-29', periodEnd: '2026-12-05', hours: 40, waitingDays: 3, href: '/dashboard/weeks/ts-1' }
+
+  it('a supplier is shown its weeks waiting for the client as a table, never told only that its client approves them', async () => {
+    const a = await respond('Which timesheets are waiting?', readers({
+      unsignedWeeks: vi.fn(async () => ({ ok: true as const, total: 1, company: 'Tecwyn Staffing', rows: [ROW], maySign: false, supplier: { forClient: 1, forYou: 0 } })),
+    }), { env: {}, companyKind: 'VENDOR', party: 'FIRM', permissions: ['timesheets.read'] })
+    expect(a.kind).toBe('WEEKS')
+    expect((a as { says: string }).says).toBe('Helena Marsh’s timesheet has waited longest, 3 days. 1 timesheet is waiting for the client to approve.')
+    expect((a as { rows: unknown[] }).rows).toHaveLength(1)
+  })
+
+  it('a supplier is told which weeks wait for its own acceptance beside those waiting for the client', async () => {
+    const a = await respond('Which timesheets are waiting?', readers({
+      unsignedWeeks: vi.fn(async () => ({ ok: true as const, total: 3, company: 'Tecwyn Staffing', rows: [ROW, { ...ROW, timesheetId: 'ts-2', waitingDays: 1 }, { ...ROW, timesheetId: 'ts-3', waitingDays: 0 }], maySign: true, supplier: { forClient: 1, forYou: 2 } })),
+    }), { env: {}, companyKind: 'VENDOR', party: 'FIRM', permissions: ['timesheets.read', 'timesheets.approve'] })
+    expect((a as { says: string }).says).toBe('Helena Marsh’s timesheet has waited longest, 3 days. 1 timesheet is waiting for the client to approve; 2 timesheets are waiting for you to accept.')
+  })
+
+  it('the supplier’s reader reads its own filed weeks and who has not signed them, and no longer refuses', () => {
+    const read = src('src/app/api/conversations/twin/read.ts')
+    const weeks = read.slice(read.indexOf('async unsignedWeeks()'), read.indexOf('async spendIn('))
+    expect(weeks).not.toContain('Your client approves those timesheets')
+    expect(weeks).toContain('firmWeeksWhere(company.id)')
+    expect(weeks).toContain('weekTurns(')
+  })
+
+  it('a worker asking “Which timesheets are waiting?” or about weeks not sent reads where each of her weeks stands', () => {
+    expect(readWorkerAsk('Which timesheets are waiting?')).toBe('SIGNED')
+    expect(readWorkerAsk('Which of my weeks are not sent?')).toBe('SIGNED')
+    expect(readWorkerAsk('Any pending timesheets?')).toBe('SIGNED')
+  })
+})

@@ -10,6 +10,7 @@ import { Lbl } from '@/components/ui/surface'
 import Link from 'next/link'
 import { EtymeLogo } from '@/components/logo'
 import { deskHome } from '@/components/desk-home'
+import { markDoorLanding } from '@/components/shell/view-switch'
 import { railFor, stepLabel, packSentence, currencyFor, asksPayroll, noPayrollLine, type SetupStep } from '@/lib/setup-steps'
 import { packFor, MEMBER_ROLE, type CompanyKind } from '@/lib/company-defaults'
 import { memberWelcome } from '@/lib/password-words'
@@ -46,7 +47,7 @@ function Rail({ at, done, kind }: { at: 'SIGN_IN' | SetupStep; done: (k: 'SIGN_I
           <li key={s.key}
             aria-current={on ? 'step' : undefined}
             className={`flex items-center gap-2 px-3 py-1 rounded-full text-[12.5px] ${on ? 'bg-etyme-ink text-etyme-canvas font-semibold' : isDone ? 'text-etyme-muted' : 'text-etyme-faint'}`}>
-            <span className={`w-[17px] h-[17px] rounded-full grid place-items-center text-[10px] font-bold ${
+            <span className={`w-[17px] h-[17px] rounded-full grid place-items-center text-[11px] font-bold ${
               isDone ? 'bg-etyme-verified text-white' : on ? 'bg-etyme-canvas text-etyme-ink' : 'border border-etyme-rule'}`}>
               {isDone ? '✓' : i + 1}
             </span>
@@ -73,6 +74,8 @@ const field = 'w-full mt-1 px-3 py-2 border border-etyme-rule rounded bg-etyme-r
 
 export default function StartPage() {
   const router = useRouter()
+  // The landing after this door is the door's (213 r4 item 7).
+  useEffect(() => { markDoorLanding() }, [])
   const [state, setState] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)

@@ -162,7 +162,7 @@ function Feed<T extends Record<string, any>>({
                       if (v == null || v === '' || v === '—') return null
                       return (
                         <div key={c.key} className="flex items-baseline gap-1.5">
-                          <dt className="text-[10px] uppercase tracking-[0.12em] text-etyme-faint">{c.label}</dt>
+                          <dt className="text-[11px] uppercase tracking-[0.12em] text-etyme-faint">{c.label}</dt>
                           <dd className="text-etyme-ink tabular-nums">{v}</dd>
                         </div>
                       )

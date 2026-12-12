@@ -313,7 +313,7 @@ function NavLink({ item, active, sheet, onDismiss }: { item: Pick<MenuLink, 'lab
       <NavIcon icon={item.icon} active={active} href={item.href} />
       <span className="truncate">{item.label}</span>
       {item.badge !== undefined && (
-        <span className="ml-auto text-[10px] font-semibold text-etyme-attention
+        <span className="ml-auto text-[11px] font-semibold text-etyme-attention
                          bg-etyme-attention-wash px-1.5 py-0.5 rounded-pill tabular-nums">
           {item.badge}
         </span>

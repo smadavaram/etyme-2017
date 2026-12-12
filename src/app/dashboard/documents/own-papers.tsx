@@ -53,7 +53,7 @@ export async function readOwnPapers(): Promise<OwnView | null> {
   }
 }
 
-const lbl = 'block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1'
+const lbl = 'block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1'
 const box = 'w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised'
 
 export function OwnPapers({ about, heading }: { about?: OwnPaperAbout; heading?: string }) {

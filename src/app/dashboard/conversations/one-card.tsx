@@ -85,7 +85,7 @@ export function OneCard({ onShown, compact = false }: { onShown?: (shown: boolea
       <section aria-label="Your next decision" data-one-card data-one-card-compact className="mx-auto mb-2 flex w-full max-w-[720px] flex-wrap items-center gap-2 rounded-[12px] border border-etyme-rule bg-etyme-raised px-3 py-2">
         {card ? (
           <>
-            <p className="min-w-0 flex-1 truncate text-[14px] text-etyme-ink" data-card-key={card.key}><b className="font-medium">{card.act}</b> · {card.name}{card.figure ? <span className="font-mono tabular-nums"> · {card.figure}</span> : null}</p>
+            <p className="min-w-0 flex-1 basis-full line-clamp-2 break-words text-[14px] sm:basis-0 text-etyme-ink" data-card-key={card.key}><b className="font-medium">{card.act}</b> · {card.name}{card.figure ? <span className="font-mono tabular-nums"> · {card.figure}</span> : null}</p>
             {card.yes ? (
               <button type="button" disabled={busy} onClick={() => void answer(card.yes!)} className="min-h-[36px] rounded-[8px] bg-etyme-action px-3 text-[14px] font-medium text-white hover:bg-etyme-action-hover disabled:opacity-60">{busy ? 'Recording…' : card.verb ?? 'Yes'}</button>
             ) : card.open ? (

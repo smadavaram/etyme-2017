@@ -111,7 +111,7 @@ export default function LandingPage() {
               <div className="grid gap-3 p-4">
                 {/* Decision 213 (item 4): a demo supplier's name is never cut; it wraps, and the figures keep their own width. */}
                 <table className="w-full overflow-hidden rounded-[10px] border border-etyme-rule text-[12.5px]">
-                  <thead className="bg-etyme-surface font-mono text-[10px] uppercase tracking-wide text-etyme-muted">
+                  <thead className="bg-etyme-surface font-mono text-[11px] uppercase tracking-wide text-etyme-muted">
                     <tr>{SAMPLE.questions[0].head.map((h, i) => <th key={h} className={`px-2.5 py-2 font-semibold ${i > 0 ? 'text-right' : 'text-left'}`}>{h}</th>)}</tr>
                   </thead>
                   <tbody className="tabular-nums">
@@ -121,7 +121,7 @@ export default function LandingPage() {
                   </tbody>
                 </table>
                 <p className="rounded-[10px] bg-etyme-sunk px-3 py-2 text-[13px] text-etyme-ink"><b className="font-semibold">{ASK.kicker}:</b> {SAMPLE.questions[2].question}</p>
-                <p className="text-right font-mono text-[10.5px] text-etyme-muted">{PREVIEW.tag}</p>
+                <p className="text-right font-mono text-[11px] text-etyme-muted">{PREVIEW.tag}</p>
               </div>
             </div>
           </div>

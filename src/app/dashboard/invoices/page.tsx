@@ -392,7 +392,7 @@ function GenerateInvoiceModal({
                 className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg
                            focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action"
               />
-              <p className="text-[10px] text-etyme-faint mt-1">Optional — bills only weeks inside these dates</p>
+              <p className="text-[11px] text-etyme-faint mt-1">Optional — bills only weeks inside these dates</p>
             </div>
             <div>
               <label className="block text-xs font-semibold text-etyme-muted mb-1">Period end</label>
@@ -403,7 +403,7 @@ function GenerateInvoiceModal({
                 className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg
                            focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action"
               />
-              <p className="text-[10px] text-etyme-faint mt-1">Optional — bills only weeks inside these dates</p>
+              <p className="text-[11px] text-etyme-faint mt-1">Optional — bills only weeks inside these dates</p>
             </div>
           </div>
 
@@ -941,7 +941,7 @@ export default function InvoicesPage() {
               {formatDay(row.dueAt, { year: false })}
             </span>
             {row.daysOverdue > 0 && row.status !== 'PAID' && (
-              <p className={`text-[10px] tabular-nums ${agingColor(row.aging)}`}>
+              <p className={`text-[11px] tabular-nums ${agingColor(row.aging)}`}>
                 {row.daysOverdue}d overdue
               </p>
             )}
@@ -1055,7 +1055,7 @@ export default function InvoicesPage() {
           <span className="tabular-nums font-medium">
             {row.outstandingMinor > 0 ? fmtMinor(row.outstandingMinor, row.currency) : 'Paid'}
           </span>
-          <p className="text-[10px] text-etyme-faint tabular-nums">of {fmtMinor(row.totalMinor, row.currency)}</p>
+          <p className="text-[11px] text-etyme-faint tabular-nums">of {fmtMinor(row.totalMinor, row.currency)}</p>
         </div>
       ),
       sortValue: (row) => row.outstandingMinor,
@@ -1069,7 +1069,7 @@ export default function InvoicesPage() {
           <span className="text-[12px] tabular-nums">
             {formatDay(row.dueAt, { year: false })}
           </span>
-          <p className="text-[10px] text-etyme-faint">{payableStatusWords(row.status)}</p>
+          <p className="text-[11px] text-etyme-faint">{payableStatusWords(row.status)}</p>
         </div>
       ),
       sortValue: (row) => new Date(row.dueAt).getTime(),

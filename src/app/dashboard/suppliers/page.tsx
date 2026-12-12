@@ -1116,10 +1116,13 @@ export default function SuppliersPage() {
                 )}
               </div>
             </div>
-            <p className="mt-2 text-[12px] text-etyme-muted">
-              {s.onSiteCount > 0 ? `${s.onSiteCount} ${s.onSiteCount === 1 ? 'person' : 'people'} on site now. ` : ''}
-              {s.pending ? `Recommended ${when(s.pending.recommendedAt)}. ` : s.lastEngagement ? `Last engagement ${when(s.lastEngagement)}. ` : `${NO_WORK_YET_SAYS} `}
-              {s.where}
+            {/* Status as chips, the sentence behind the "?" (decision 213, round 4 item 11). */}
+            <p className="mt-2 flex flex-wrap items-center gap-2 text-[12px]" data-supplier-status>
+              {s.onSiteCount > 0 && signed(s) && <span className="chip chip--verified">{s.onSiteCount} on site</span>}
+              <span className="chip chip--passive tabular-nums">
+                {s.pending ? `Recommended ${when(s.pending.recommendedAt)}` : s.lastEngagement ? `Last ${when(s.lastEngagement)}` : 'No work yet'}
+              </span>
+              <HelpTip label={`Where ${s.name} stands`}>{s.pending || s.lastEngagement ? s.where : `${NO_WORK_YET_SAYS} ${s.where}`}</HelpTip>
             </p>
             {/* The badge says it; the surface adds a count and one plain link, the sentence sits behind the "?" (decision 213). */}
             {!s.pending && !signed(s) && (

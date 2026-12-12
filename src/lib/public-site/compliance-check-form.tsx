@@ -13,7 +13,8 @@ const OUTLINE = 'inline-flex min-h-11 items-center justify-center rounded-full b
  * ease-out, and not at all under reduced motion.
  */
 export function ComplianceCheckForm() {
-  const opened = useRef(Date.now())
+  // Round-4 audit item 4: timed from the first focus on the email box, never page load.
+  const started = useRef<number | null>(null)
   const [email, setEmail] = useState('')
   const [yes, setYes] = useState(false)
   const [said, setSaid] = useState<{ ok: boolean; t: string } | null>(null)
@@ -28,13 +29,14 @@ export function ComplianceCheckForm() {
 
   async function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (!email.trim()) { setSaid({ ok: false, t: 'Type your email address.' }); return }
     setBusy(true)
     const hp = (e.currentTarget.elements.namedItem('company_website') as HTMLInputElement | null)?.value ?? ''
     try {
       const r = await fetch(COMPLIANCE_CHECK_ENDPOINT, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email, consent: yes, company_website: hp, filledInMs: Date.now() - opened.current }),
+        body: JSON.stringify({ email, consent: yes, company_website: hp, filledInMs: started.current === null ? undefined : Date.now() - started.current }),
       })
       const j = await r.json().catch(() => null)
       setSaid(r.ok ? { ok: true, t: j?.data?.says ?? '' } : { ok: false, t: j?.error?.message ?? 'That did not send. Nothing was saved. Try again.' })
@@ -49,10 +51,10 @@ export function ComplianceCheckForm() {
     return <p role="status" className={`mt-6 max-w-[720px] text-[16.5px] font-semibold opacity-0 motion-safe:transition-opacity motion-safe:duration-200 motion-safe:ease-out motion-reduce:opacity-100 ${shown ? 'opacity-100' : ''}`}>{said.t}</p>
   }
   return (
-    <form onSubmit={send} className="mt-6 grid max-w-[560px] gap-3" data-compliance-check="">
+    <form onSubmit={send} noValidate className="mt-6 grid max-w-[560px] gap-3" data-compliance-check="">
       <label className="grid gap-1 text-[15px] font-semibold">
         {CAPTURE.emailLabel}
-        <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
+        <input type="email" required onFocus={() => { if (started.current === null) started.current = Date.now() }} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
           className="min-h-11 rounded-xl border border-etyme-rule bg-etyme-raised px-4 text-[16px] font-normal" />
       </label>
       <input type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />

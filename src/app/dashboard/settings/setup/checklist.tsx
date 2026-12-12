@@ -84,7 +84,7 @@ export function SetupChecklist({ item: asked }: { item?: ItemKey | null }) {
 
   const list = (
     <div className="space-y-3">
-      <p className="text-[10px] uppercase tracking-[0.09em] text-etyme-muted">{eyebrow ?? 'Settings'} · Setup</p>
+      <p className="text-[11px] uppercase tracking-[0.09em] text-etyme-muted">{eyebrow ?? 'Settings'} · Setup</p>
       <h1 className="font-serif text-[26px] leading-tight tracking-[-0.02em] text-etyme-ink [text-wrap:balance]">
         {finished ? `${read.company.name} is set up` : `Finish setting up ${read.company.name}`}
       </h1>

@@ -515,7 +515,7 @@ function YourCV() {
 
       <label className="inline-block mt-4">
         <span
-          className={`px-3 py-1.5 rounded text-[13px] font-medium bg-etyme-action text-white cursor-pointer ${busy ? 'opacity-40' : ''}`}
+          className={`px-3 py-1.5 rounded text-[13px] font-medium border border-etyme-action text-etyme-action bg-transparent cursor-pointer ${busy ? 'opacity-40' : ''}`}
         >
           {busy ? 'Uploading…' : data.versions.length > 0 ? 'Upload a newer one' : 'Upload your CV'}
         </span>
@@ -1309,7 +1309,7 @@ export default function MyWorkPage() {
                     <div className="text-xs text-etyme-muted tabular-nums">{t.hours} hours</div>
                   </div>
                   <button onClick={() => submitTimesheet(t.id)} disabled={sending === t.id}
-                    className="px-4 py-2 bg-etyme-action text-white rounded text-sm font-medium hover:opacity-90 disabled:opacity-60 shrink-0">
+                    className="px-4 py-2 border border-etyme-action text-etyme-action bg-transparent rounded text-sm font-medium hover:bg-etyme-action/5 disabled:opacity-60 shrink-0">
                     {sending === t.id ? 'Sending…' : 'Send for approval'}
                   </button>
                 </div>
@@ -1426,7 +1426,7 @@ export default function MyWorkPage() {
               <div key={i} className="p-4">
                 <div className="text-etyme-ink">{m.title}</div>
                 <p className="text-sm text-etyme-muted mt-1">{m.body}</p>
-                {m.cityChange && <span className="chip chip--attention text-[10px] mt-2 inline-block">New city</span>}
+                {m.cityChange && <span className="chip chip--attention text-[11px] mt-2 inline-block">New city</span>}
               </div>
             ))}
           </div>

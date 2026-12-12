@@ -86,7 +86,7 @@ export function PartyPageView({ slug, params, facts = NO_FACTS, segment }: { slu
       band={p.band}
       bandSays={p.bandSays}
       story={p.story}
-      map={drawn ? { node: <CorvaneMapView map={drawn.map} seat={drawn.seat} hrefs={drawn.hrefs} doorsOpen inPage />, under: drawn.map.under } : undefined}
+      map={drawn ? { node: <CorvaneMapView map={drawn.map} seat={drawn.seat} hrefs={drawn.hrefs} doorsOpen inPage />, under: drawn.map.under, why: drawn.map.why } : undefined}
     />
   )
 }

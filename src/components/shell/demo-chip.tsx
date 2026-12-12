@@ -19,7 +19,7 @@ export function DemoChip({ className = '' }: { className?: string }) {
       title="A made-up company, seeded for the demo. Nothing here is real."
       className={
         'inline-flex shrink-0 items-center rounded border border-etyme-action-line ' +
-        'bg-etyme-action-wash px-1.5 py-px text-[9.5px] font-semibold uppercase leading-[14px] ' +
+        'bg-etyme-action-wash px-1.5 py-px text-[11px] font-semibold uppercase leading-[14px] ' +
         'tracking-[0.06em] text-etyme-action-press ' +
         className
       }

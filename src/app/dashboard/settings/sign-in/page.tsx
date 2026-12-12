@@ -252,7 +252,7 @@ export default function SignInSettings() {
               </Select>
             </Field>
             <Field label="Name on this page"><Input value={d.label} onChange={(e) => setD({ ...d, label: e.target.value })} /></Field>
-            <Field label={isSaml ? 'Entity id (issuer)' : 'Issuer'} error={fieldError.issuer} help="Exactly as your directory signs its tokens.">
+            <Field label={isSaml ? 'Entity id (issuer)' : 'Issuer'} error={fieldError.issuer} help="Exactly as your directory signs its sign-in assertions.">
               <Input value={d.issuer} onChange={(e) => setD({ ...d, issuer: e.target.value })} />
             </Field>
             <Field label="Discovery address" help="Leave empty to use the issuer's /.well-known/openid-configuration." error={fieldError.metadataUrl}>

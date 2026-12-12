@@ -114,8 +114,8 @@ function StepBody({ s, book, played, lit, today }: { s: StoryStep; book: string;
                 <p className="text-[12px] text-etyme-muted">{m.card.s}</p>
                 <div className="mt-2 flex gap-1.5">
                   <span
-                    className={`rounded-md px-3 py-1 text-[13px] font-semibold text-white transition-colors ${
-                      played.pressed ? 'bg-etyme-verified' : 'bg-etyme-action'
+                    className={`rounded-md px-3 py-1 text-[13px] font-semibold transition-colors ${
+                      played.pressed ? 'bg-etyme-verified text-white' : 'border border-etyme-ink bg-etyme-raised text-etyme-ink'
                     }`}
                   >
                     {played.pressed ? STORY_DONE : m.card.yes}

@@ -396,7 +396,7 @@ function AlumniAction({ person, onAskBack, acting, desk }: {
   // button the request would refuse.
   if (person.canReengage && desk && !desk.mayAsk) {
     return (
-      <div className="text-[10px] text-etyme-muted max-w-[220px] ml-auto leading-tight text-right">
+      <div className="text-[11px] text-etyme-muted max-w-[220px] ml-auto leading-tight text-right">
         {desk.says}
       </div>
     )
@@ -428,7 +428,7 @@ function AlumniAction({ person, onAskBack, acting, desk }: {
           Past the limit
         </div>
       )}
-      <div className="text-[10px] text-etyme-muted mt-0.5 max-w-[180px] ml-auto leading-tight">
+      <div className="text-[11px] text-etyme-muted mt-0.5 max-w-[180px] ml-auto leading-tight">
         {noButtonSays(person)}
       </div>
     </div>

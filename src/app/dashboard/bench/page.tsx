@@ -424,7 +424,7 @@ function AddBenchListingModal({ onClose, onCreated, listed, mayAdd, whoAdds }: {
             {selectedConsultant && (
               <div className="mt-1.5 flex items-center gap-2 px-3 py-2 bg-etyme-canvas rounded-lg">
                 <div className="w-6 h-6 rounded-full bg-etyme-action/10 text-etyme-action
-                                text-[9px] font-bold flex items-center justify-center flex-shrink-0">
+                                text-[11px] font-bold flex items-center justify-center flex-shrink-0">
                   {selectedConsultant.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
                 </div>
                 <div className="min-w-0">
@@ -459,7 +459,7 @@ function AddBenchListingModal({ onClose, onCreated, listed, mayAdd, whoAdds }: {
                                border-b border-etyme-rule/50 last:border-0 transition-colors"
                   >
                     <div className="w-6 h-6 rounded-full bg-etyme-action/10 text-etyme-action
-                                    text-[9px] font-bold flex items-center justify-center flex-shrink-0">
+                                    text-[11px] font-bold flex items-center justify-center flex-shrink-0">
                       {c.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
                     </div>
                     <div className="min-w-0">
@@ -858,7 +858,7 @@ export default function BenchPage() {
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-full bg-etyme-action/10 text-etyme-action
-                            text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+                            text-[11px] font-bold flex items-center justify-center flex-shrink-0">
               {row.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
             </div>
             <div className="min-w-0">
@@ -900,10 +900,10 @@ export default function BenchPage() {
       render: (row) => (
         <div className="flex flex-wrap gap-1 max-w-[240px]">
           {row.skills.slice(0, 3).map((s) => (
-            <span key={s} className="chip chip--passive text-[9px]">{s}</span>
+            <span key={s} className="chip chip--passive text-[11px]">{s}</span>
           ))}
           {row.skills.length > 3 && (
-            <span className="text-[10px] text-etyme-faint">+{row.skills.length - 3}</span>
+            <span className="text-[11px] text-etyme-faint">+{row.skills.length - 3}</span>
           )}
         </div>
       ),
@@ -965,16 +965,16 @@ export default function BenchPage() {
           // consented one — so the refusal arrived later, at the moment
           // of submitting, phrased as a surprise. A recruiter should
           // know before they build a shortlist around somebody.
-          <span className="chip chip--attention text-[9px]">
+          <span className="chip chip--attention text-[11px]">
             {row.consent === 'INVITED' ? 'Not answered yet' : 'Declined'}
           </span>
         ) : (
         <div>
-          <span className={`chip text-[9px] ${row.tier === 'RETAINED' ? 'chip--verified' : 'chip--action'}`}>
+          <span className={`chip text-[11px] ${row.tier === 'RETAINED' ? 'chip--verified' : 'chip--action'}`}>
             {TIER_WORD[row.tier]}
           </span>
           {/* How long they chose to stay, so the firm sees who is about to drop off. */}
-          {row.stay && <p className="text-[10px] text-etyme-muted mt-1">{row.stay}</p>}
+          {row.stay && <p className="text-[11px] text-etyme-muted mt-1">{row.stay}</p>}
         </div>
         )
       ),
@@ -986,7 +986,7 @@ export default function BenchPage() {
       render: (row) => {
         const { text, cls } = reachChip(row.reach)
         return (
-          <span className={`chip text-[9px] ${cls}`} title={row.reachSays ?? undefined}>
+          <span className={`chip text-[11px] ${cls}`} title={row.reachSays ?? undefined}>
             {text}
           </span>
         )
@@ -1382,7 +1382,7 @@ export default function BenchPage() {
                 setToast({ message: `Share ${count} consultant${count !== 1 ? 's' : ''} — coming soon`, type: 'success' })
                 setTimeout(() => setToast(null), 3000)
               }}
-              className="chip chip--action text-[10px] hover:opacity-80"
+              className="chip chip--action text-[11px] hover:opacity-80"
             >
               Share ({selected.size})
             </button>
@@ -1399,7 +1399,7 @@ export default function BenchPage() {
                   setTimeout(() => setToast(null), 6000)
                 }
               }}
-              className="chip chip--verified text-[10px] hover:opacity-80"
+              className="chip chip--verified text-[11px] hover:opacity-80"
             >
               Submit ({selected.size})
             </button>
@@ -1578,7 +1578,7 @@ function RosterSurface({
         const { text, cls } = standingChip(row)
         return (
           <div>
-            <span className={`chip text-[9px] ${cls}`}>{text}</span>
+            <span className={`chip text-[11px] ${cls}`}>{text}</span>
             <p className="text-[11px] text-etyme-muted mt-1">{row.says}</p>
           </div>
         )
@@ -1608,10 +1608,10 @@ function RosterSurface({
         ) : (
           <div className="flex gap-1 flex-wrap">
             {row.skills.slice(0, 3).map((s) => (
-              <span key={s} className="chip chip--passive text-[9px]">{s}</span>
+              <span key={s} className="chip chip--passive text-[11px]">{s}</span>
             ))}
             {row.skills.length > 3 && (
-              <span className="text-[10px] text-etyme-faint">+{row.skills.length - 3}</span>
+              <span className="text-[11px] text-etyme-faint">+{row.skills.length - 3}</span>
             )}
           </div>
         ),
@@ -1632,7 +1632,7 @@ function RosterSurface({
       label: 'Marketable',
       render: (row) =>
         row.mayMarket ? (
-          <span className="chip chip--verified text-[9px]">Listed</span>
+          <span className="chip chip--verified text-[11px]">Listed</span>
         ) : (
           <button
             onClick={(e) => { e.stopPropagation(); onNeedsListing(row.marketSays) }}
@@ -1729,7 +1729,7 @@ function BenchBurnPanel({ data }: { data: BurnData }) {
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <div>
-            <div className="stat-label text-[9px] mb-0.5">Bench Cost</div>
+            <div className="stat-label text-[11px] mb-0.5">Bench Cost</div>
             <h2 className="text-base font-serif font-medium text-etyme-ink">
               Bench Burn
             </h2>
@@ -1746,51 +1746,51 @@ function BenchBurnPanel({ data }: { data: BurnData }) {
         {data.totals.map((t) => (
           <div key={t.currency} className="mb-4">
             {data.totals.length > 1 && (
-              <div className="stat-label text-[9px] mb-1">
+              <div className="stat-label text-[11px] mb-1">
                 Paid in {t.currency} · {t.count} {t.count === 1 ? 'person' : 'people'}
               </div>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-2">
               <div>
-                <div className="stat-label text-[9px] mb-0.5">Daily Burn</div>
+                <div className="stat-label text-[11px] mb-0.5">Daily Burn</div>
                 <div className="text-2xl font-serif font-medium text-etyme-attention tabular-nums">
                   {compact(t.dailyCents, t.currency)}
                 </div>
-                <div className="text-[10px] text-etyme-faint">per working day</div>
+                <div className="text-[11px] text-etyme-faint">per working day</div>
               </div>
               <div>
-                <div className="stat-label text-[9px] mb-0.5">Weekly</div>
+                <div className="stat-label text-[11px] mb-0.5">Weekly</div>
                 <div className="text-xl font-serif font-medium text-etyme-ink tabular-nums">
                   {compact(t.weeklyCents, t.currency)}
                 </div>
-                <div className="text-[10px] text-etyme-faint">5-day week</div>
+                <div className="text-[11px] text-etyme-faint">5-day week</div>
               </div>
               <div>
-                <div className="stat-label text-[9px] mb-0.5">Monthly</div>
+                <div className="stat-label text-[11px] mb-0.5">Monthly</div>
                 <div className="text-xl font-serif font-medium text-etyme-ink tabular-nums">
                   {compact(t.monthlyCents, t.currency)}
                 </div>
-                <div className="text-[10px] text-etyme-faint">22 working days</div>
+                <div className="text-[11px] text-etyme-faint">22 working days</div>
               </div>
               <div>
-                <div className="stat-label text-[9px] mb-0.5">Total to Date</div>
+                <div className="stat-label text-[11px] mb-0.5">Total to Date</div>
                 <div className="text-xl font-serif font-medium text-etyme-attention tabular-nums">
                   {compact(t.toDateCents, t.currency)}
                 </div>
-                <div className="text-[10px] text-etyme-faint">since bench start</div>
+                <div className="text-[11px] text-etyme-faint">since bench start</div>
               </div>
             </div>
 
             {/* Tier breakdown, in this currency */}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-[12px]">
               <div className="flex items-center gap-1.5">
-                <span className="chip chip--verified text-[9px]">{TIER_WORD.RETAINED}</span>
+                <span className="chip chip--verified text-[11px]">{TIER_WORD.RETAINED}</span>
                 <span className="text-etyme-muted">
                   {t.retained.count} · {compact(t.retained.dailyCents, t.currency)}/day
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="chip chip--action text-[9px]">{TIER_WORD.MARKETING}</span>
+                <span className="chip chip--action text-[11px]">{TIER_WORD.MARKETING}</span>
                 <span className="text-etyme-muted">
                   {t.marketing.count} · {compact(t.marketing.dailyCents, t.currency)}/day
                 </span>
@@ -1800,7 +1800,7 @@ function BenchBurnPanel({ data }: { data: BurnData }) {
             {/* Visual burn bar: shares inside one currency only */}
             {t.dailyCents > 0 && (
               <div className="mt-3">
-                <div className="flex items-center gap-2 text-[10px] text-etyme-faint mb-1">
+                <div className="flex items-center gap-2 text-[11px] text-etyme-faint mb-1">
                   <span>Retained share of daily burn</span>
                 </div>
                 <div className="h-2 rounded-full bg-etyme-canvas overflow-hidden flex">
@@ -1832,13 +1832,13 @@ function BenchBurnPanel({ data }: { data: BurnData }) {
       {expanded && topBurners.length > 0 && (
         <div className="border-t border-etyme-rule">
           <div className="px-5 py-3">
-            <div className="stat-label text-[9px] mb-2">Highest Daily Cost</div>
+            <div className="stat-label text-[11px] mb-2">Highest Daily Cost</div>
             <div className="space-y-2">
               {topBurners.map((e, i) => (
                 <div key={e.personId} className="flex items-center gap-3 text-[12px]">
-                  <span className="w-4 text-etyme-faint font-mono text-[10px]">{i + 1}</span>
+                  <span className="w-4 text-etyme-faint font-mono text-[11px]">{i + 1}</span>
                   <div className="w-6 h-6 rounded-full bg-etyme-attention/10 text-etyme-attention
-                                  text-[9px] font-bold flex items-center justify-center flex-shrink-0">
+                                  text-[11px] font-bold flex items-center justify-center flex-shrink-0">
                     {e.personName.split(' ').map((n) => n[0]).join('').slice(0, 2)}
                   </div>
                   <div className="min-w-0 flex-1">

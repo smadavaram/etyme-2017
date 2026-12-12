@@ -7,6 +7,7 @@ import { FirmMark, useSeatBrands } from '@/components/shell/firm-mark'
 import { putOnHat } from '@/components/session-provider'
 import { roleWords } from '@/lib/access-grant'
 import { SUPERADMIN_HREF } from '@/components/shell/superadmin-line'
+import { markDoorLanding } from '@/components/shell/view-switch'
 
 /**
  * After sign-in: which company to open (decision 161).
@@ -27,6 +28,8 @@ export default function ChoosePage() {
   const [opening, setOpening] = useState(false)
 
   useEffect(() => { setFrom(tenantFromLink(new URLSearchParams(window.location.search).get('from'))) }, [])
+  // The landing after this door is the door's (213 r4 item 7).
+  useEffect(() => { markDoorLanding() }, [])
 
   const chooser = useMemo(() => (loaded ? chooserFor(seats, from, roleWords) : null), [loaded, seats, from])
 

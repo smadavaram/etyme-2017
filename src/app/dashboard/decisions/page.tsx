@@ -124,7 +124,7 @@ function urgencyClass(urgency: string): string {
 
 function urgencyChipClass(urgency: string): string {
   switch (urgency) {
-    case 'HIGH': return 'bg-etyme-danger/10 text-etyme-danger'
+    case 'HIGH': return 'bg-etyme-danger/10 text-[#8F2E2E]'
     case 'MEDIUM': return 'bg-etyme-attention/10 text-etyme-attention'
     case 'LOW': return 'bg-etyme-action/10 text-etyme-action'
     default: return 'chip--passive'
@@ -156,7 +156,6 @@ function timeAgo(dateStr: string): string {
 
 /** The twin's and the workflow's cards, unchanged, in their own section under the queue. */
 function NeedsAttention() {
-  const section = useFirstPageSection(QUEUE_EYEBROW_HREFS)
   const session = useSession()
   const [decisions, setDecisions] = useState<Decision[]>([])
   const [counts, setCounts] = useState<Record<string, number>>({})
@@ -390,7 +389,7 @@ function NeedsAttention() {
     <>
       {/* Head — decision surface */}
       <PageHead
-        eyebrow={section}
+        level={2}
         title="Needs attention"
         subtitle="Items that need your attention right now — approvals, reviews, and actions across all working surfaces."
         actions={
@@ -469,10 +468,10 @@ function NeedsAttention() {
                     <p className="text-[13px] font-medium text-etyme-ink truncate">
                       {d.title}
                     </p>
-                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-semibold ${urgencyChipClass(d.urgency)}`}>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-semibold ${urgencyChipClass(d.urgency)}`}>
                       {urgencyLabel(d.urgency)}
                     </span>
-                    <span className="chip chip--passive text-[9px]">{typeLabel(d.type)}</span>
+                    <span className="chip chip--passive text-[11px]">{typeLabel(d.type)}</span>
                   </div>
 
                   <p className="text-[12px] text-etyme-muted">{d.subtitle}</p>
@@ -556,7 +555,7 @@ function NeedsAttention() {
                       {amount(Math.round(d.amount * 100))}
                     </p>
                   )}
-                  <p className="text-[10px] text-etyme-faint tabular-nums mt-0.5">
+                  <p className="text-[11px] text-etyme-faint tabular-nums mt-0.5">
                     {d.dueDate ? `Due ${timeAgo(d.dueDate)}` : timeAgo(d.createdAt)}
                   </p>
                 </div>

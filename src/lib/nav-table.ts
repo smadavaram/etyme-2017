@@ -1430,8 +1430,10 @@ export function landsOnFirstTab(args: {
   path: string
   search: string
   pressedALink: boolean
+  /** The sign-in door marked this landing (213 r4 item 7): a new tab or a bookmark is never the door. */
+  fromDoor: boolean
 }): boolean {
-  return args.first === 'dashboard' && !args.pressedALink && args.path === ASK_ETYME_HREF && !args.search
+  return args.fromDoor && args.first === 'dashboard' && !args.pressedALink && args.path === ASK_ETYME_HREF && !args.search
 }
 
 /** Whether a path is one of this menu's pages, Ask Etyme and its conversations aside. */

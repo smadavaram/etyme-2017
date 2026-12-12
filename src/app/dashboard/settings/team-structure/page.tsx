@@ -363,7 +363,7 @@ export default function TeamStructurePage() {
           hint === 'after' ? (stacked ? 'shadow-[0_3px_0_0_var(--color-action)]' : 'shadow-[3px_0_0_0_var(--color-action)]') : '',
         ].join(' ')}
       >
-        <span className={`flex justify-between gap-1.5 text-[10px] font-semibold uppercase tracking-[0.07em] ${isRoot ? 'opacity-75' : 'text-etyme-muted'}`}>
+        <span className={`flex justify-between gap-1.5 text-[11px] font-semibold uppercase tracking-[0.07em] ${isRoot ? 'opacity-75' : 'text-etyme-muted'}`}>
           <span>{b ? b.kindWord : 'Company'}</span>
           <span className="flex items-center gap-1.5 whitespace-nowrap">
             {tag}
@@ -807,7 +807,7 @@ function ContextMenu(props: {
   }
   return (
     <div ref={ref} role="menu" onKeyDown={keys} style={place ? { left: place.left, top: place.top, maxHeight: place.maxHeight } : { left: menu.x, top: menu.y }} className="fixed !m-0 z-50 flex min-w-[220px] flex-col overflow-y-auto overscroll-contain rounded-lg border border-etyme-rule bg-etyme-raised p-1.5 shadow-float">
-      <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-etyme-muted">{head}</p>
+      <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-etyme-muted">{head}</p>
       {items}
     </div>
   )

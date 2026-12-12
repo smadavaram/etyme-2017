@@ -593,7 +593,7 @@ function ProgramToday() {
           >
             {t.label}
             {t.count !== undefined && (
-              <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums ${tab === t.key ? 'bg-etyme-ink text-white' : 'bg-etyme-canvas text-etyme-muted'}`}>
+              <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums ${tab === t.key ? 'bg-etyme-ink text-white' : 'bg-etyme-canvas text-etyme-muted'}`}>
                 {t.count}
               </span>
             )}
@@ -778,7 +778,7 @@ function Today({ data, queue, queueLoaded, queueSays, tenure, tenureSays, busy, 
             return (
               <div key={`${d.type}-${d.entityId}`} className={`p-4 ${d.flag || HELD.has(d.type) ? 'bg-etyme-attention/[0.04]' : ''}`}>
                 <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
-                  <span className="w-[72px] shrink-0 text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium pt-1">{KIND_WORD[d.type] ?? d.entityType.toLowerCase()}</span>
+                  <span className="w-[72px] shrink-0 text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium pt-1">{KIND_WORD[d.type] ?? d.entityType.toLowerCase()}</span>
                   <div className="flex-1 min-w-[220px]">
                     <p className="text-sm text-etyme-ink">{who}</p>
                     <p className={`text-xs mt-0.5 ${HELD.has(d.type) ? 'text-etyme-attention' : 'text-etyme-muted'}`}>{d.subtitle}</p>
@@ -851,7 +851,7 @@ function Today({ data, queue, queueLoaded, queueSays, tenure, tenureSays, busy, 
         {/* ── Done today ── */}
         {data.today.length > 0 && (
           <div className="mt-4">
-            <p className="text-[10px] uppercase tracking-[0.15em] text-etyme-faint font-medium mb-2">Done today</p>
+            <p className="text-[11px] uppercase tracking-[0.15em] text-etyme-faint font-medium mb-2">Done today</p>
             <div className="bg-etyme-surface border border-etyme-rule rounded-lg divide-y divide-etyme-rule">
               {data.today.slice(0, 6).map((t) => (
                 <div key={t.id} className="px-4 py-2.5 flex items-center gap-3 text-sm">
@@ -1040,7 +1040,7 @@ function Today({ data, queue, queueLoaded, queueSays, tenure, tenureSays, busy, 
                     <div className="flex items-baseline justify-between gap-2 mb-1">
                       <span className="text-sm text-etyme-ink">
                         {v.name}
-                        <span className={`ml-2 text-[10px] uppercase tracking-[0.1em] whitespace-nowrap ${v.standing === 'Preferred' ? 'text-etyme-verified' : v.standing === 'On probation' ? 'text-etyme-attention' : 'text-etyme-faint'}`}>{v.standing === 'Approved by agreement' ? 'Approved' : v.standing}</span>
+                        <span className={`ml-2 text-[11px] uppercase tracking-[0.1em] whitespace-nowrap ${v.standing === 'Preferred' ? 'text-etyme-verified' : v.standing === 'On probation' ? 'text-etyme-attention' : 'text-etyme-faint'}`}>{v.standing === 'Approved by agreement' ? 'Approved' : v.standing}</span>
                       </span>
                       <span className="text-xs tabular-nums text-etyme-muted">{plural(v.headcount, 'person', 'people')} · {compact(v.totalMonthlySpend)}/mo</span>
                     </div>
@@ -1147,7 +1147,7 @@ function ApprovalsTab({ items, onApprove }: { items: ProgramData['approvalQueue'
           >
             <div className="w-[80px] shrink-0 pt-0.5">
               <span className={`
-                text-[9px] font-semibold uppercase tracking-wider px-2 py-1 rounded border
+                text-[11px] font-semibold uppercase tracking-wider px-2 py-1 rounded border
                 ${item.kind === 'timesheet'
                   ? 'bg-etyme-action/5 text-etyme-action border-etyme-action/20'
                   : 'bg-etyme-attention/5 text-etyme-attention border-etyme-attention/20'
@@ -1441,7 +1441,7 @@ function VendorsTab({
                   <p className="text-lg font-semibold tabular-nums font-serif">
                     {compact(v.totalMonthlySpend)}
                   </p>
-                  <p className="text-[10px] text-etyme-muted">monthly spend</p>
+                  <p className="text-[11px] text-etyme-muted">monthly spend</p>
                 </div>
               </div>
 
@@ -1455,7 +1455,7 @@ function VendorsTab({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-etyme-muted mb-0.5">
+                  <p className="text-[11px] uppercase tracking-wider text-etyme-muted mb-0.5">
                     Avg rate
                   </p>
                   <p className="text-sm tabular-nums font-medium">
@@ -1463,13 +1463,13 @@ function VendorsTab({
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-etyme-muted mb-0.5">
+                  <p className="text-[11px] uppercase tracking-wider text-etyme-muted mb-0.5">
                     Headcount
                   </p>
                   <p className="text-sm tabular-nums font-medium">{v.headcount}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-etyme-muted mb-0.5">
+                  <p className="text-[11px] uppercase tracking-wider text-etyme-muted mb-0.5">
                     Share
                   </p>
                   <p className="text-sm tabular-nums font-medium">{pct}%</p>
@@ -1516,7 +1516,7 @@ function RolesTab({ roles }: { roles: ProgramData['openRoles'] }) {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <span className={`pill text-[10px] ${
+              <span className={`pill text-[11px] ${
                 r.status === 'OPEN' ? 'bg-emerald-50 text-etyme-verified' : 'bg-etyme-canvas text-etyme-muted'
               }`}>
                 {r.status}

@@ -186,7 +186,7 @@ function HubLabel({ node }: { node: MapNode }) {
 }
 
 function Lbl({ children }: { children: React.ReactNode }) {
-  return <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.12em] text-etyme-faint">{children}</p>
+  return <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-etyme-faint">{children}</p>
 }
 
 function StatusChip({ status }: { status: MapRow['status'] }) {

@@ -369,7 +369,7 @@ export function PanelField({ names, onChange }: {
 
   return (
     <div>
-      <label htmlFor="panel-name" className="block text-[10px] uppercase tracking-wider text-etyme-muted mb-1">
+      <label htmlFor="panel-name" className="block text-[11px] uppercase tracking-wider text-etyme-muted mb-1">
         Who is interviewing
       </label>
       <div className="flex gap-2">
@@ -770,7 +770,7 @@ export function EditRequisition({
   }
 
   const field = 'w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-white'
-  const label = 'block text-[10px] uppercase tracking-wider text-etyme-muted mb-1'
+  const label = 'block text-[11px] uppercase tracking-wider text-etyme-muted mb-1'
 
   return (
     <div

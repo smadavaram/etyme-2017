@@ -1423,7 +1423,8 @@ describe('The door is a client desk, in a company nobody can sue us over', () =>
     expect(SKELETON).toContain("{ t: 'Workers', href: '/for/contractors' }")
     const band = SKELETON.slice(SKELETON.indexOf('export function SignUpBand'))
     const doors = band.slice(band.indexOf('DOORS.map'), band.indexOf('</p>', band.indexOf('DOORS.map')))
-    expect(doors).toContain('className={TEXT_LINK}')
+    // Decision 213 (audit item 16): still a text link, now with a 24px tap target.
+    expect(doors).toContain('className={`${TEXT_LINK} inline-flex min-h-[24px] items-center`}')
     expect(doors).not.toContain('bg-etyme-action')
   })
 

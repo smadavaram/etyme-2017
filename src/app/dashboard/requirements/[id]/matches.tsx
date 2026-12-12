@@ -256,9 +256,9 @@ export function MatchList({
                       <span className="min-w-0">
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="text-[13px] font-medium text-etyme-ink">{title}</span>
-                          <span className={`chip text-[9px] ${conf.cls}`}>{conf.text}</span>
-                          {m.employee && <span className="chip chip--action text-[9px]">Your employee</span>}
-                          {suggestion && <span className="chip chip--attention text-[9px]">Not your supplier yet</span>}
+                          <span className={`chip text-[11px] ${conf.cls}`}>{conf.text}</span>
+                          {m.employee && <span className="chip chip--action text-[11px]">Your employee</span>}
+                          {suggestion && <span className="chip chip--attention text-[11px]">Not your supplier yet</span>}
                         </span>
                         <span className="block text-[11px] text-etyme-muted">
                           {m.reach === 'OWN' ? (m.standing ?? m.consultant.headline ?? m.consultant.skills.slice(0, 3).join(' · ')) : `Through ${m.firm.name}`}
@@ -269,7 +269,7 @@ export function MatchList({
                           {m.consultant.skills.slice(0, 6).map((s) => {
                             const hit = requirementSkills.some((rs) => rs.toLowerCase() === s.toLowerCase())
                             return (
-                              <span key={s} className={`chip text-[9px] ${hit ? 'chip--verified' : 'chip--passive'}`}>{s}</span>
+                              <span key={s} className={`chip text-[11px] ${hit ? 'chip--verified' : 'chip--passive'}`}>{s}</span>
                             )
                           })}
                         </span>
@@ -331,7 +331,7 @@ export function MatchList({
                         return (
                           <>
                             {asked && (
-                              <span className="chip chip--passive text-[10px]" title={asked.againFrom ? `You can ask again from ${new Date(asked.againFrom).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}` : undefined}>
+                              <span className="chip chip--passive text-[11px]" title={asked.againFrom ? `You can ask again from ${new Date(asked.againFrom).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}` : undefined}>
                                 {asked.says}
                               </span>
                             )}
@@ -350,7 +350,7 @@ export function MatchList({
                       })()}
                       {m.action.kind === 'ASK_TO_ADD' && (
                         m.asked ? (
-                          <span className="chip chip--passive text-[10px]">
+                          <span className="chip chip--passive text-[11px]">
                             Asked to add — {STAGE_WORD[m.asked.stage] ?? 'in onboarding'}
                           </span>
                         ) : viewer.mayAskToAdd ? (
@@ -414,7 +414,7 @@ export function MatchList({
                           {m.firm.id === viewer.companyId ? 'Your listing' : `${m.firm.name}'s listing`}: {range(m.rate.min, m.rate.max)}
                         </p>
                       )}
-                      <p className="text-[10px] text-etyme-faint mt-3">
+                      <p className="text-[11px] text-etyme-faint mt-3">
                         Computed {new Date(m.computedAt).toLocaleString('en-US')}
                       </p>
                     </div>

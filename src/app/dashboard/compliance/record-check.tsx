@@ -50,7 +50,7 @@ export interface RecordFor {
 }
 
 const field = 'w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised'
-const label = 'block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1'
+const label = 'block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1'
 const today = () => new Date().toISOString().slice(0, 10)
 
 async function postJson(url: string, body: unknown): Promise<any> {

@@ -28,7 +28,7 @@ export const PRICING_LEDE = 'What contingent workforce management costs: one pri
 export const PRICING_OFFER = `Free for ${P.freeDays} days. No card, no contract.`
 
 /** Decision 213 (item 6): the one ask, the same words as the home page's; every tier card carries it. */
-export const PRICING_ASK = { t: 'Start free', href: '/signup' } as const
+export const PRICING_ASK = { t: 'Start free', href: '/signup?type=client' } as const
 
 /** Decision 213 (item 5): the refund and cancellation terms, linked from /pricing and the footer. */
 export const PRICING_REFUNDS_LINK = { t: 'Refunds and cancellation', href: '/refunds' } as const

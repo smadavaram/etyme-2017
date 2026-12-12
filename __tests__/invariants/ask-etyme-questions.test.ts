@@ -134,7 +134,8 @@ function seat(desk: Desk): Seat {
       ...(/PR-2026-0442/.test(text) && desk !== 'SUPPLIER' ? { receipt: { number: 'PR-2026-0442', invoiceId: 'inv-442' } } : {}),
     }),
     unsignedWeeks: async () => (kind !== 'CLIENT'
-      ? { ok: false as const, says: 'Your client approves those timesheets; the ones you accept are on Timesheets.', links: [{ label: 'Open Timesheets', href: '/dashboard/timesheets' }] }
+      // 213 r4 item 5: a firm below the client reads its own filed weeks, never a pointer.
+      ? { ok: true as const, rows: WEEKS.slice(0, 1), total: 1, company, maySign: false, supplier: { forClient: 1, forYou: 0 } }
       : !has('timesheets.read') && !has('timesheets.approve')
         ? { ok: false as const, says: deskRefusal('reads the timesheets waiting for approval', 'timesheets.approve', kind) }
         : { ok: true as const, rows: WEEKS, total: WEEKS.length, company, maySign: has('timesheets.approve') }),
@@ -426,9 +427,9 @@ describe('the account manager at Pinnacle Resourcing', () => {
       'Nothing needs you today.')
   })
 
-  it('a supplier’s account manager asks “Which timesheets are waiting for approval?” and is refused in one sentence that names the door', async () => {
-    await check('SUPPLIER', 'Which timesheets are waiting for approval?', 'REFUSED',
-      'Your client approves those timesheets; the ones you accept are on Timesheets.')
+  it('a supplier’s account manager asks “Which timesheets are waiting for approval?” and reads its own weeks waiting for the client', async () => {
+    await check('SUPPLIER', 'Which timesheets are waiting for approval?', 'ANSWERED',
+      'Helena Marsh’s timesheet has waited longest, 2 days. 1 timesheet is waiting for the client to approve.')
   })
 
   it('a supplier’s account manager asks “Who is near the time limit?” and is refused in one sentence that names the door', async () => {

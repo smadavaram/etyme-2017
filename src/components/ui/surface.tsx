@@ -117,7 +117,9 @@ export function subtitleStaysALine(subtitle: ReactNode): boolean {
   return subtitle.trim().split(/\s+/).length <= 8
 }
 
-export function PageHead({ eyebrow, title, subtitle, actions }: {
+export function PageHead({ eyebrow, title, subtitle, actions, level = 1 }: {
+  /** 2 for a second head on a page that already has its one h1 (decision 213). */
+  level?: 1 | 2
   eyebrow?: string | null
   title: ReactNode
   subtitle?: ReactNode
@@ -128,7 +130,9 @@ export function PageHead({ eyebrow, title, subtitle, actions }: {
       <div className="min-w-0">
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <div className={`flex items-center gap-2 ${eyebrow ? 'mt-2' : ''}`}>
-          <h1 className="headline-serif text-[26px] leading-[1.15] text-etyme-ink sm:text-display">{title}</h1>
+          {level === 1
+            ? <h1 className="headline-serif text-[26px] leading-[1.15] text-etyme-ink sm:text-display">{title}</h1>
+            : <h2 className="headline-serif text-[26px] leading-[1.15] text-etyme-ink sm:text-display">{title}</h2>}
           {/* Decision 213: an explainer moves behind the "?", never above the table. */}
           {subtitle && !subtitleStaysALine(subtitle) && (
             <HelpTip label={`About ${typeof title === 'string' ? title : 'this page'}`}>{subtitle}</HelpTip>

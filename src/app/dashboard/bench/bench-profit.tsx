@@ -359,7 +359,7 @@ export function BenchProfit() {
 
       {data && (
         <section className="text-[12px] text-etyme-muted space-y-1">
-          <p className="stat-label text-[10px]">How these figures are worked out</p>
+          <p className="stat-label text-[11px]">How these figures are worked out</p>
           {data.basis.map((b) => <p key={b}>{b}</p>)}
         </section>
       )}

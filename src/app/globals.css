@@ -3,6 +3,12 @@
 @tailwind utilities;
 
 @layer base {
+  /* Tap targets (WCAG 2.2, 2.5.8; decision 213, audit item 16): every box and radio is at least 24px. */
+  input[type='checkbox'], input[type='radio'] {
+    min-width: 24px;
+    min-height: 24px;
+  }
+
   /* ------------------------------------------------------------------------
      Etyme brand kit — design tokens. Adopted 2026-09-26.
      Values from brand-kit/tokens.css on the production remote
@@ -179,7 +185,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
     padding: 2px 8px;
     border-radius: var(--r-chip);
@@ -197,9 +203,9 @@
   .chip--danger    { background: var(--danger-wash); color: var(--color-danger);    border: 1px solid var(--danger-line); }
   .chip--passive   { background: var(--canvas);      color: var(--color-muted);     border: 1px solid var(--color-rule); }
 
-  /* Eyebrow label — 10px uppercase letter-spaced */
+  /* Eyebrow label — 11px (floor, decision 213) uppercase letter-spaced */
   .eyebrow {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -208,7 +214,7 @@
 
   /* Lbl — same concept, sometimes action-colored */
   .lbl {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -224,7 +230,7 @@
   }
 
   .stat-label {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -253,7 +259,7 @@
     z-index: 1;
     background: var(--color-surface);
     text-align: left;
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.13em;
     text-transform: uppercase;
     color: var(--color-muted);

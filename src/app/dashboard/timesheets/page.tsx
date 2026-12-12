@@ -444,10 +444,10 @@ function CreateTimesheetModal({
                 const isOff = isOffDay(date, daysOff)
                 return (
                   <div key={date} className="text-center">
-                    <div className={`text-[10px] font-semibold mb-1 ${isOff ? 'text-etyme-faint' : 'text-etyme-muted'}`}>
+                    <div className={`text-[11px] font-semibold mb-1 ${isOff ? 'text-etyme-faint' : 'text-etyme-muted'}`}>
                       {head.dow}
                     </div>
-                    <div className={`text-[10px] tabular-nums mb-1.5 ${isOff ? 'text-etyme-faint' : 'text-etyme-muted'}`}>
+                    <div className={`text-[11px] tabular-nums mb-1.5 ${isOff ? 'text-etyme-faint' : 'text-etyme-muted'}`}>
                       {head.date}
                     </div>
                     <input
@@ -487,7 +487,7 @@ function CreateTimesheetModal({
                   <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
                     {weekDates.map((date) => (
                       <div key={date} className="text-center">
-                        <div className="text-[10px] text-etyme-faint mb-1">{dayHead(date).dow}</div>
+                        <div className="text-[11px] text-etyme-faint mb-1">{dayHead(date).dow}</div>
                         <input
                           type="number"
                           min="0"
@@ -989,7 +989,7 @@ export default function TimesheetsPage() {
           )}
           {/* Accepted fewer than were filed: the hours the money is on, and the hours filed under them. */}
           {row.accepted && (
-            <span className="block text-[10px] text-etyme-muted font-normal">
+            <span className="block text-[11px] text-etyme-muted font-normal">
               of {row.accepted.filed.toFixed(1)} filed
             </span>
           )}
@@ -1009,7 +1009,7 @@ export default function TimesheetsPage() {
         ) : (
           <span className="tabular-nums text-etyme-muted">
             {rateCell(row.rate)}<span className="text-etyme-faint">/hr</span>
-            {ratePerRow && <span className="block text-[10px] text-etyme-faint">{row.rate.label}</span>}
+            {ratePerRow && <span className="block text-[11px] text-etyme-faint">{row.rate.label}</span>}
           </span>
         ),
       sortValue: (row) => row.rate.cents ?? -1,
@@ -1036,7 +1036,7 @@ export default function TimesheetsPage() {
           <span className="tabular-nums font-medium">
             {valueCell(cents, row.rate.currency)}
             {waiting > 0 && (
-              <span className="block text-[10px] text-etyme-attention font-normal">
+              <span className="block text-[11px] text-etyme-attention font-normal">
                 + {waiting}h to decide
               </span>
             )}

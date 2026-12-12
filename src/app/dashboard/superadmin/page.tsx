@@ -376,7 +376,7 @@ function IdentityCheckPanel() {
           </Select>
         </Field>
         {said && <FormMessage tone={said.tone}>{said.text}</FormMessage>}
-        <SubmitButton pending={busy} pendingLabel="Recording…">Record the check</SubmitButton>
+        <SubmitButton tone="secondary" pending={busy} pendingLabel="Recording…">Record the check</SubmitButton>
       </form>
     </Panel>
   )

@@ -646,7 +646,7 @@ function DistributeModal({
                 ))}
               </div>
             )}
-            <p className="text-[10px] text-etyme-faint mt-1">
+            <p className="text-[11px] text-etyme-faint mt-1">
               {selectedVendors.size} of {offered.length} selected
             </p>
             {site && <p className="text-[11px] text-etyme-muted mt-1">{site.says}</p>}

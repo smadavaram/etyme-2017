@@ -1,7 +1,7 @@
 'use client'
 
 import { HelpTip } from '@/components/help-tip'
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import type { Route } from 'next'
@@ -522,6 +522,7 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
                 <button type="button" onClick={() => void showEarlier()} className="text-[12.5px] text-etyme-action-press underline-offset-2 hover:underline">Show earlier</button>
               </p>
             )}
+            <StripShown.Provider value={oneCard}>
             <ol className={`mx-auto flex max-w-[760px] flex-col gap-5${oneCard && history.length === 0 && turns.length === 1 && turns[0].from === 'etyme' ? ' hidden' : ''}`} aria-live="polite">
               {[...history, ...turns].map((t) => (
                 <li key={t.id}>
@@ -558,6 +559,7 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
                 </li>
               )}
             </ol>
+            </StripShown.Provider>
             <div ref={end} />
           </div>
 
@@ -730,7 +732,7 @@ function Reply({ answer, firstName, seat, cards, deciding, onDecide, onLater, re
           {/* Recommendation first, as a card; the fact under it. */}
           {answer.recommend && (
             <div className={`${hello ? 'mt-2' : ''} mb-2.5 rounded-[12px] border border-etyme-action-line bg-etyme-action-wash/60 px-3.5 py-2.5`}>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-etyme-action-press">Recommended</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-etyme-action-press">Recommended</p>
               <p className="mt-0.5 font-medium"><Rich line={answer.recommend} /></p>
             </div>
           )}
@@ -1056,6 +1058,9 @@ function PutForwardCard({ item, card, busy, onDecide, onLater }: {
  * route does — and Not now on every card. Not now changes nothing on the
  * record: the decision stays in the count until somebody acts on it.
  */
+/** Whether the one-card strip shows the next decision above the thread; its button is then the only filled one (213 r4 item 6). */
+const StripShown = createContext(false)
+
 function QueueCardView({ card, done, busy, onAct, onLater }: {
   card: QueueCard
   done?: { state: 'DONE' | 'LATER' | 'ERROR'; says: string }
@@ -1064,6 +1069,7 @@ function QueueCardView({ card, done, busy, onAct, onLater }: {
   onLater: (card: QueueCard) => void
 }) {
   const settled = done && done.state !== 'ERROR'
+  const primary = useContext(StripShown) ? 'btn-secondary' : 'btn-primary'
   return (
     <li className="rounded-[12px] border border-etyme-rule bg-etyme-raised px-3.5 py-3">
       <p className="font-medium">{card.title}</p>
@@ -1084,7 +1090,7 @@ function QueueCardView({ card, done, busy, onAct, onLater }: {
         <div className="mt-3 flex flex-wrap gap-2">
           {card.act ? (
             <>
-              <button type="button" className="btn-primary text-[13px]" disabled={busy} onClick={() => onAct(card)}>
+              <button type="button" className={`${primary} text-[13px]`} disabled={busy} onClick={() => onAct(card)}>
                 {busy ? 'Recording…' : card.act.label}
               </button>
               {/* An Owner ask's No: the same one route, declining it; the Owner who asked is told. */}
@@ -1099,7 +1105,7 @@ function QueueCardView({ card, done, busy, onAct, onLater }: {
             // where it is decided, and Not now sets it aside for now, as on
             // every card in the count (founder, 2026-10-19).
             <>
-              <Link href={card.href as Route} className="btn-primary text-[13px]">{card.open ?? 'Open'}</Link>
+              <Link href={card.href as Route} className={`${primary} text-[13px]`}>{card.open ?? 'Open'}</Link>
               <button type="button" className="btn-secondary text-[13px]" disabled={busy} onClick={() => onLater(card)}>Not now</button>
             </>
           )}
@@ -1261,7 +1267,7 @@ function ReplyTable({ head, children, caption }: { head: { label: string; n?: bo
         <thead className="bg-etyme-surface">
           <tr>
             {head.map((h) => (
-              <th key={h.label} scope="col" className={`border-b border-etyme-rule px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-etyme-muted ${h.n ? 'text-right' : ''}`}>{h.label}</th>
+              <th key={h.label} scope="col" className={`border-b border-etyme-rule px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-etyme-muted ${h.n ? 'text-right' : ''}`}>{h.label}</th>
             ))}
           </tr>
         </thead>
@@ -1386,7 +1392,7 @@ function WorkerReply({ answer, firstName, deciding, renewed, onRenew, acted, onL
       {(answer.where ?? []).map((w) => <p key={w} className="mt-0.5 text-[13px] text-etyme-muted">{w}</p>)}
       {answer.recommend && (
         <div className={`${hello ? 'mt-2' : ''} mb-2.5 rounded-[12px] border border-etyme-action-line bg-etyme-action-wash/60 px-3.5 py-2.5`}>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-etyme-action-press">Recommended</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-etyme-action-press">Recommended</p>
           <p className="mt-0.5 font-medium"><Rich line={answer.recommend} /></p>
         </div>
       )}
@@ -1452,6 +1458,7 @@ function WorkerCardView({ card, busy, done, onRenew, later, onLater }: {
   later?: boolean
   onLater?: () => void
 }) {
+  const primary = useContext(StripShown) ? 'btn-secondary' : 'btn-primary'
   if (later) {
     return (
       <li className="rounded-[12px] border border-etyme-rule bg-etyme-raised px-3.5 py-3">
@@ -1473,14 +1480,14 @@ function WorkerCardView({ card, busy, done, onRenew, later, onLater }: {
         <div className="mt-3 flex flex-wrap gap-2">
           {card.act === 'RENEW' ? (
             <>
-              <button type="button" className="btn-primary text-[13px]" disabled={busy} onClick={() => onRenew(card)}>
+              <button type="button" className={`${primary} text-[13px]`} disabled={busy} onClick={() => onRenew(card)}>
                 {busy ? 'Renewing…' : card.button}
               </button>
               <Link href={card.href as Route} className="btn-secondary text-[13px]">Open Who has you</Link>
             </>
           ) : (
             <>
-              <Link href={card.href as Route} className="btn-primary text-[13px]">{card.button}</Link>
+              <Link href={card.href as Route} className={`${primary} text-[13px]`}>{card.button}</Link>
               {onLater && <button type="button" className="btn-secondary text-[13px]" onClick={onLater}>Later</button>}
             </>
           )}

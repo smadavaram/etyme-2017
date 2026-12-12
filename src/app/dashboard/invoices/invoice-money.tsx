@@ -362,7 +362,7 @@ export function InvoiceMoney({
                       <span className="font-mono">{r.costCenterCode}</span>
                       <span className="truncate">{r.costCenterName}</span>
                       {r.glAccount && <span className="text-etyme-faint">GL {r.glAccount}</span>}
-                      {r.share !== '100%' && <span className="chip chip--passive text-[10px]">{r.share}</span>}
+                      {r.share !== '100%' && <span className="chip chip--passive text-[11px]">{r.share}</span>}
                     </>
                   ) : (
                     <span className="text-etyme-attention">Not coded — code it by hand</span>

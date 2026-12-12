@@ -111,7 +111,7 @@ export function SampleDesk() {
             <ol className="mt-3 grid grid-cols-7 gap-1 text-center">
               {week.days.map((d) => (
                 <li key={d.d} className={`rounded-md border border-etyme-rule py-1.5 ${d.h === 0 ? 'bg-etyme-canvas text-etyme-faint' : 'bg-etyme-surface text-etyme-ink'}`}>
-                  <span className="block text-[10.5px] uppercase tracking-[0.06em] text-etyme-muted">{d.d}</span>
+                  <span className="block text-[11px] uppercase tracking-[0.06em] text-etyme-muted">{d.d}</span>
                   <span className="block text-[14px] tabular-nums">{d.h}</span>
                 </li>
               ))}

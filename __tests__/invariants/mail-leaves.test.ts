@@ -51,20 +51,20 @@ describe('one function knows whether an email can leave this deployment', () => 
 
 describe('a company with no working Teams link is told where its notifications go, and never promised email that cannot leave', () => {
   it('with no Teams channel and email able to leave, notifications go by email', () => {
-    expect(teamsLinkStanding(null, true).says).toBe('No Teams channel is set up. Notifications for this company go by email.')
+    expect(teamsLinkStanding(null, true).says).toBe('No Teams channel is set up. Alerts for this company go by email.')
   })
 
   it('with no Teams channel and no email key, notifications show in Etyme only, and the settings page says so', () => {
     const s = teamsLinkStanding(null, false)
     expect(s.state).toBe('NONE')
-    expect(s.says).toBe(`No Teams channel is set up. Notifications for this company show in Etyme only. ${NO_MAIL_HERE}.`)
+    expect(s.says).toBe(`No Teams channel is set up. Alerts for this company show in Etyme only. ${NO_MAIL_HERE}.`)
     expect(s.says).not.toMatch(/go by email/)
   })
 
   it('a retired Teams link where no email can leave says notifications show in Etyme only until a new link is saved', () => {
     const s = teamsLinkStanding('https://contoso.webhook.office.com/webhookb2/abc', false)
     expect(s.state).toBe('NEEDS_NEW_LINK')
-    expect(s.says).toContain('Notifications for this company show in Etyme only until a new link is saved.')
+    expect(s.says).toContain('Alerts for this company show in Etyme only until a new link is saved.')
     expect(s.says).not.toMatch(/by email/)
   })
 

@@ -349,7 +349,7 @@ function Customers({ book }: { book: any }) {
       render: (r) => (
         <span
           className="tabular-nums"
-          style={{ color: r.overdueMinor > 0 ? 'var(--color-attention)' : undefined }}
+          style={{ color: r.overdueMinor > 0 ? 'var(--color-attention-text)' : undefined }}
         >
           {compact(r.overdueMinor, ccy)}
         </span>

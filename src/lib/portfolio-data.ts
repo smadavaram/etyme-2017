@@ -38,7 +38,9 @@ export function sectorOf(clientName: string | null, kind: string | null): string
   if (kind === 'MSP') return 'Managed program'
   if (kind === 'GSI') return 'Systems integrator'
   if (kind === 'VENDOR') return 'Staffing firm'
-  return 'Enterprise'
+  // A client's real industry is not recorded, and "Enterprise" read as a
+  // sector label (UI 213, round 4 audit item 13): say nothing instead.
+  return null
 }
 
 /**

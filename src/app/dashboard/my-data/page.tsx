@@ -258,7 +258,7 @@ export default function MyDataPage() {
 
               {r.keptBecause.length > 0 && (
                 <div className="mt-3">
-                  <p className="text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium">
+                  <p className="text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium">
                     What is kept, and why
                   </p>
                   <ul className="mt-1 space-y-1">

@@ -362,7 +362,7 @@ export default function AutomationPage() {
                   className="w-full flex items-center gap-3 px-4 py-3 text-left"
                 >
                   {/* Icon */}
-                  <span className="text-[13px] opacity-50 w-5 text-center shrink-0">
+                  <span className="text-[13px] text-etyme-muted w-5 text-center shrink-0">
                     {actionIcon(entry.action)}
                   </span>
 
@@ -417,12 +417,12 @@ export default function AutomationPage() {
                   </div>
 
                   {/* Time */}
-                  <span className="text-[10px] text-etyme-faint tabular-nums w-16 text-right shrink-0">
+                  <span className="text-[11px] text-etyme-faint tabular-nums w-16 text-right shrink-0">
                     {timeAgo(entry.at)}
                   </span>
 
                   {/* Expand indicator */}
-                  <span className={`text-[10px] text-etyme-faint transition-transform ${
+                  <span className={`text-[11px] text-etyme-faint transition-transform ${
                     isExpanded ? 'rotate-90' : ''
                   }`}>
                     ▸
