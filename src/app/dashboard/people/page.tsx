@@ -1,5 +1,6 @@
 'use client'
 
+import { rolesShort } from '@/lib/one-person'
 import { usePageSection } from '@/components/page-section'
 import { readJson } from '@/lib/read-response'
 import { DataTable, type Column } from '@/components/data-table'
@@ -480,7 +481,8 @@ export default function PeoplePage() {
               </p>
               <p className="text-[12px] text-etyme-faint">
                 {r.firms?.parts.length ? r.firms.says : r.vendorNames.join(' · ')}
-                {r.roles.length > 0 && ` — ${r.roles.join(', ')}`}
+                {/* The latest job and a count, never every job as one line (decision 213). */}
+                {r.roles.length > 0 && ` — ${rolesShort(r.roles)}`}
                 {r.lastEngagement && ` · last ${when(r.lastEngagement)}`}
               </p>
             </div>

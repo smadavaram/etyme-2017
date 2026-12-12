@@ -96,11 +96,11 @@ function StepBody({ s, book, played, lit, today }: { s: StoryStep; book: string;
           <div
             key={i}
             data-story-message=""
-            className={`max-w-[92%] rounded-xl px-3 py-2 text-[14px] leading-snug transition-[opacity,transform] duration-300 motion-reduce:transition-none ${
+            className={`max-w-[92%] rounded-xl px-3 py-2 text-[14px] leading-snug transition-transform duration-300 motion-reduce:transition-none ${
               m.who === 'me'
                 ? 'self-end rounded-br-sm bg-etyme-ink text-etyme-canvas'
                 : 'self-start rounded-bl-sm border border-etyme-rule bg-etyme-raised text-etyme-ink'
-            } ${i < played.shown ? 'opacity-100' : 'translate-y-1.5 opacity-0'}`}
+            } ${i < played.shown ? 'visible' : 'invisible translate-y-1.5'}`}
           >
             {m.text}
             {m.status && (

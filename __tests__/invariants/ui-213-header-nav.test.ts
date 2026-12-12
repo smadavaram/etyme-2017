@@ -13,7 +13,8 @@ import { SiteHeader } from '@/lib/public-site/frame'
 const read = (f: string) => readFileSync(f, 'utf8')
 const hrefs = (html: string) => [...html.matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1])
 const plain = renderToStaticMarkup(createElement(SiteHeader))
-const NAV = ['/#desks', '/#ask', '/#price', '/pricing', '/about', '/learnai']
+// r3 defect 10 (decision 213 item 5): Pricing once; Price stays in the home page's own strip.
+const NAV = ['/#desks', '/#ask', '/pricing', '/about', '/learnai']
 
 describe('the public header on a phone (decision 213)', () => {
   it('a phone reads a Menu button that holds the same links as the wide header', () => {

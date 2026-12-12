@@ -18,7 +18,7 @@ export const MAP_COOKIE = 'etyme-map-key'
 
 /** Said in the map's footer, and on the page that refuses. */
 export const MAP_WHO =
-  'Who may see this map: the Owner or Admin of a real company on Etyme, signed in, or somebody given this deployment\'s map key. Demo seats cannot open it.'
+  'Who may see this map: the Owner or Admin of a real company on Etyme, signed in, or somebody given the map key. Demo seats cannot open it.'
 
 export const MAP_REFUSED = 'The map is for the people who run a company on Etyme. Sign in as its Owner or Admin to see it.'
 

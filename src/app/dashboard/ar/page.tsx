@@ -161,28 +161,6 @@ export default function ArPage() {
         <EmptyState says={data.note} />
       )}
 
-      {/* ── To send: raised or drafted and never sent, so owed by nobody
-          yet. Never aged and never chased; listed apart (2026-11-02). ── */}
-      {!loading && !error && !denied && (data?.toSend?.length ?? 0) > 0 && (
-        <div className="panel">
-          <div className="flex items-center gap-2">
-            <Lbl>To send · {data.toSend.length}</Lbl>
-            <HelpTip label="About bills to send">Nobody owes a bill until it is sent, so these are not aged or chased. Send each from its page.</HelpTip>
-          </div>
-          <ul className="mt-2 divide-y divide-etyme-rule">
-            {data.toSend.map((t: { id: string; number: string; word: string; customerName: string; currency: string; totalMinor: number }) => (
-              <li key={t.id} className="flex items-baseline justify-between gap-3 py-1.5">
-                <span className="text-[13px] text-etyme-ink">
-                  <a href={`/dashboard/invoices/${t.id}`} className="text-etyme-action hover:underline">Bill {t.number}</a>
-                  <span className="text-etyme-muted"> · {t.customerName} · {t.word}</span>
-                </span>
-                <span className="text-[13px] tabular-nums text-etyme-ink shrink-0">{amount(t.totalMinor, t.currency)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       {/* ── Partial — what could not be counted: one badge, the list behind the "?" (213) ── */}
       {!loading && data?.gaps?.length > 0 && data.source !== 'NONE' && (
         <div className="flex items-center gap-2">
@@ -232,6 +210,30 @@ export default function ArPage() {
           {tab === 'collections' && <Collections />}
         </>
       )}
+
+      {/* Bills to send sit under the table, so the table starts on the first screen (decision 213). */}
+      {/* ── To send: raised or drafted and never sent, so owed by nobody
+          yet. Never aged and never chased; listed apart (2026-11-02). ── */}
+      {!loading && !error && !denied && (data?.toSend?.length ?? 0) > 0 && (
+        <div className="panel">
+          <div className="flex items-center gap-2">
+            <Lbl>To send · {data.toSend.length}</Lbl>
+            <HelpTip label="About bills to send">Nobody owes a bill until it is sent, so these are not aged or chased. Send each from its page.</HelpTip>
+          </div>
+          <ul className="mt-2 divide-y divide-etyme-rule">
+            {data.toSend.map((t: { id: string; number: string; word: string; customerName: string; currency: string; totalMinor: number }) => (
+              <li key={t.id} className="flex items-baseline justify-between gap-3 py-1.5">
+                <span className="text-[13px] text-etyme-ink">
+                  <a href={`/dashboard/invoices/${t.id}`} className="text-etyme-action hover:underline">Bill {t.number}</a>
+                  <span className="text-etyme-muted"> · {t.customerName} · {t.word}</span>
+                </span>
+                <span className="text-[13px] tabular-nums text-etyme-ink shrink-0">{amount(t.totalMinor, t.currency)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
     </div>
   )
 }
@@ -256,7 +258,7 @@ function StatRow({ book }: { book: any }) {
   const ninety = book.buckets.D90_PLUS.minor
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       <Stat label="Owed to us" value={compact(book.outstandingMinor, ccy)} />
       <Stat
         label="Past due"

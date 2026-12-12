@@ -263,7 +263,7 @@ function CurrencyPanel({ flow, figures, label, several, grain }: {
       title={several ? `${label}, in ${cur}` : label}
       subtitle={several ? 'Each currency is its own table. They are never added together.' : undefined}
     >
-      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {figures.map((f) => <Stat key={f} label={FIGURE_WORD[f]} value={figureOf(flow.totals.figures[f], cur)} />)}
         <Stat label={FIGURE_WORD.net} value={figureOf(flow.totals.net, cur)} tone={flow.totals.net != null && flow.totals.net < 0 ? 'attention' : 'default'} />
       </div>
@@ -401,7 +401,7 @@ function ForecastPanel({ flow, figures, several, grain, client }: {
       title={several ? `Next 90 days, in ${cur}` : 'Next 90 days'}
       subtitle={several ? 'Each currency is its own table. They are never added together.' : 'Expected, by the dates and rates already on the record.'}
     >
-      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {!client && <Stat label={FORECAST_WORD.in} value={figureOf(flow.totals.expectedIn, cur)} />}
         <Stat label={FORECAST_WORD.out} value={figureOf(flow.totals.expectedOut, cur)} />
         {!client && (

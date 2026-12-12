@@ -241,6 +241,7 @@ export default function MyPagePage() {
           <div className="flex items-center gap-2">
             <span className="text-[14px] text-etyme-muted">etyme.com/c/</span>
             <input
+              aria-label="Your address"
               className={field}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
@@ -293,6 +294,7 @@ export default function MyPagePage() {
         >
           <Lbl>Headline</Lbl>
           <input
+            aria-label="Headline"
             className={`${field} mt-1.5`}
             value={headline}
             onChange={(e) => setHeadline(e.target.value)}
@@ -302,6 +304,7 @@ export default function MyPagePage() {
           <div className="mt-4">
             <Lbl>A line or two</Lbl>
             <textarea
+              aria-label="A line or two"
               className={`${field} mt-1.5 h-24 resize-none`}
               value={intro}
               onChange={(e) => setIntro(e.target.value)}

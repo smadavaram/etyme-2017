@@ -62,9 +62,11 @@ describe('the bell and the one Activity surface (decision 213)', () => {
   it('placeholders use the muted token for contrast', () => {
     expect(read('src/app/globals.css')).toMatch(/\.input::placeholder\s*\{[^}]*var\(--muted\)/)
   })
-  it('the bell says its count to a screen reader', () => {
-    expect(bellLabel(3)).toBe('Activity, 3 things need you')
-    expect(bellLabel(0)).toBe('Activity, nothing needs you')
+  // 213 round 4: the bell opens the decision queue, so its label names decisions, not Activity (record 130).
+  it('the bell says its count of decisions to a screen reader, matching where it opens', () => {
+    expect(bellLabel(3)).toBe('Decisions, 3 need you')
+    expect(bellLabel(1)).toBe('Decisions, 1 needs you')
+    expect(bellLabel(0)).toBe('Decisions, nothing needs you')
   })
   it('the top bar draws the bell, and the account button shows at every width', () => {
     const h = read('src/components/shell/header.tsx')

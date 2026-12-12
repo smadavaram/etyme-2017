@@ -30,7 +30,7 @@ export interface Syllabus { title: string; version: string; tracks: SyllabusTrac
 /** The words around the numbers. No digit may appear here. */
 export const SYLLABUS_WORDS = {
   heading: 'The whole syllabus',
-  download: 'Download the syllabus',
+  download: 'Download the syllabus (text file)',
   /** The course's `goodAt` list is the first level's; the higher levels are said apart (item 23). */
   goodAt: OUTCOME_WORDS.firstLevel,
   project: 'Project',

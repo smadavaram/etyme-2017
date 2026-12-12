@@ -343,16 +343,17 @@ export default function AgreementsPage() {
             </p>
           ) : (
             <ul className="mt-4 space-y-2">
-              {queue.slice(0, 12).map((t, i) => (
+              {/* Three above the table, the rest on its rows, so the table starts on the first screen (decision 213). */}
+              {queue.slice(0, 3).map((t, i) => (
                 <QueueRow
                   key={`${t.agreementId}-${t.code}-${i}`}
                   task={t}
                   onOpen={() => setOpen(t.agreementId)}
                 />
               ))}
-              {queue.length > 12 && (
+              {queue.length > 3 && (
                 <li className="pt-1 text-[12px] text-etyme-faint">
-                  And {queue.length - 12} more, on the rows below.
+                  And {queue.length - 3} more, on the rows below.
                 </li>
               )}
             </ul>

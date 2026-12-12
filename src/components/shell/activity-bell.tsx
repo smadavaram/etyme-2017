@@ -19,10 +19,15 @@ export function bellHref(_permissions?: readonly string[] | null): string {
   return ASK_ETYME_HREF
 }
 
-/** What a screen reader hears on the bell. */
+/**
+ * What a screen reader hears on the bell. The lead's ruling (213 round 4,
+ * from record 130: "the number on Ask Etyme is the decisions this seat
+ * owes"): the bell opens Ask Etyme's decision queue, so it says that, not
+ * "Activity". The past-events log stays under Settings.
+ */
 export function bellLabel(n: number | null): string {
-  if (n == null || n <= 0) return 'Activity, nothing needs you'
-  return `Activity, ${n} ${n === 1 ? 'thing needs' : 'things need'} you`
+  if (n == null || n <= 0) return 'Decisions, nothing needs you'
+  return `Decisions, ${n} ${n === 1 ? 'needs' : 'need'} you`
 }
 
 /**
@@ -37,7 +42,7 @@ export function ActivityBell({ owed, permissions }: { owed: number | null; permi
       href={bellHref(permissions) as any}
       data-activity-bell=""
       aria-label={bellLabel(owed)}
-      title="Activity"
+      title="Decisions that need you"
       className="relative flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-nav text-etyme-muted hover:bg-etyme-sunk/70 hover:text-etyme-ink"
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

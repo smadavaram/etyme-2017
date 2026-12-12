@@ -1580,7 +1580,7 @@ export default function CompaniesPage() {
       <LinkAsks onAnswered={handleCreated} reread={asksRead} />
 
       {/* Stats row: companies once each, positions apart, then each position (record 147). */}
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-7">
         {/* Each tile filters the list as its chip does: one filter, two doors (walk, 2026-11-15). */}
         {companyTilesShown(tiles, counts).map((t) => t.key === null ? (
           <div key={t.label} className="rounded-panel"><Stat label={t.label} value={t.count} sub={t.sub} /></div>

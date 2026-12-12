@@ -77,12 +77,13 @@ export function Stat({ label, value, sub, tone = 'default', href }: {
   const body = (
     <>
       <div className="stat-label">{label}</div>
-      <div className={`mt-2 font-serif text-stat tabular-nums ${STAT_TONE[tone]}`}>{value ?? '—'}</div>
-      {sub && <div className="mt-1.5 text-[12px] leading-snug text-etyme-muted">{sub}</div>}
+      <div className={`mt-1 font-serif text-[24px] leading-tight tabular-nums sm:mt-2 sm:text-stat ${STAT_TONE[tone]}`}>{value ?? '—'}</div>
+      {/* At phone width a tile is the number and its label only, so the table starts on the first screen (decision 213). */}
+      {sub && <div className="mt-1.5 hidden text-[12px] leading-snug text-etyme-muted sm:block">{sub}</div>}
     </>
   )
   // h-full: every tile in a grid row is the same height (decision 213).
-  const box = 'block h-full rounded-panel border border-etyme-rule bg-etyme-surface px-4 py-4 sm:px-5'
+  const box = 'block h-full rounded-panel border border-etyme-rule bg-etyme-surface px-3 py-2.5 sm:px-5 sm:py-3'
   return href
     ? <a href={href} className={`${box} transition-shadow hover:shadow-lift`}>{body}</a>
     : <div className={box}>{body}</div>

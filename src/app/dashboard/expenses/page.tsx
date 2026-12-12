@@ -896,7 +896,7 @@ export default function ExpensesPage() {
       )}
 
       {/* Stats row — prototype Stat component pattern */}
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {/* No figure the route would not add up: one currency, every row read. */}
         <Stat label="Total expenses" value={totals ? formatUSD(totals.grand, totals.currency) : '—'} sub={totals ? `${stats.total} reports` : totalsSay ?? ''} />
         <Stat label="Billable" value={totals ? formatUSD(totals.billable, totals.currency) : '—'} sub={totals ? `${totals.billableCount} reports` : ''} />

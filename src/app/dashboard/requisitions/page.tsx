@@ -938,7 +938,7 @@ export default function RequisitionsPage() {
       {decision && <DecisionPanel decision={decision} onDismiss={() => setDecision(null)} />}
 
       {summary && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-8">
           <Stat label="Open" value={summary.open} />
           <Stat label="Cleared automatically" value={summary.autoCleared} tone="verified"
             sub="no human needed" />

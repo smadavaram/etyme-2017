@@ -4,6 +4,7 @@ import { useFirstPageSection } from '@/components/page-section'
 import { useEffect, useState, useCallback } from 'react'
 import { DecideOvertime, type PendingWeek } from '../timesheets/decide-overtime'
 import Link from 'next/link'
+import { KIT_ICONS, type KitIcon } from '@/components/ui/kit-icons'
 import { amount } from '@/lib/money-display'
 import { useSession } from '@/components/session-provider'
 import { hasPermission } from '@/lib/permissions'
@@ -64,26 +65,27 @@ interface Decision {
 
 // ── Helpers ──────────────────────────────────────────
 
-function typeIcon(type: string): string {
-  const map: Record<string, string> = {
-    TIMESHEET_APPROVAL: '▦',
-    REQUISITION_APPROVAL: '⊞',
-    EXPENSE_APPROVAL:   '◫',
-    EXPENSE_ACCEPTANCE: '◫',
-    ROLLOFF_ACTION:     '⚠',
-    SUBMISSION_REVIEW:  '◇',
-    CONTRACT_PAPERING:  '✎',
-    CONTRACT_START:     '▷',
-    INVOICE_OVERDUE:    '▧',
-    INVOICE_RECEIPT_TO_PAY: '▤',
-    INVOICE_RECEIPT_HELD: '▤',
-    RATE_CONFIRMATION:  '↕',
-    TWIN_QUESTION:      '✦',
-    START_HELD:         '■',
-    NO_AGREEMENT:       '§',
-    DECISION_ITEM:      '◆',
+function typeIcon(type: string): KitIcon {
+  // r3 defect 14: brand-kit icons in muted ink, never text glyphs.
+  const map: Record<string, KitIcon> = {
+    TIMESHEET_APPROVAL: 'timesheet',
+    REQUISITION_APPROVAL: 'requisition',
+    EXPENSE_APPROVAL:   'expense',
+    EXPENSE_ACCEPTANCE: 'expense',
+    ROLLOFF_ACTION:     'warn',
+    SUBMISSION_REVIEW:  'user',
+    CONTRACT_PAPERING:  'edit',
+    CONTRACT_START:     'contract',
+    INVOICE_OVERDUE:    'invoice',
+    INVOICE_RECEIPT_TO_PAY: 'payment',
+    INVOICE_RECEIPT_HELD: 'payment',
+    RATE_CONFIRMATION:  'swap',
+    TWIN_QUESTION:      'chat',
+    START_HELD:         'block',
+    NO_AGREEMENT:       'contract',
+    DECISION_ITEM:      'flag',
   }
-  return map[type] ?? '●'
+  return map[type] ?? 'info'
 }
 
 function typeLabel(type: string): string {
@@ -400,7 +402,7 @@ function NeedsAttention() {
 
       {/* Stats row — only once the read is back and answered. */}
       {readOnce && !error && (
-      <div className="grid grid-cols-1 gap-3 mb-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 mb-6 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Pending" value={decisions.length} sub="decisions" />
         <Stat label="Urgent" value={highCount} tone={highCount > 0 ? 'attention' : 'default'} sub="need immediate action" />
         <Stat label="Soon" value={medCount} sub="this week" />
@@ -457,9 +459,9 @@ function NeedsAttention() {
             >
               <div className="flex items-start gap-3">
                 {/* Icon */}
-                <span className="text-[14px] mt-0.5 opacity-50 w-5 text-center shrink-0">
-                  {typeIcon(d.type)}
-                </span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={1.6}
+                  strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0 text-etyme-muted"
+                  dangerouslySetInnerHTML={{ __html: KIT_ICONS[typeIcon(d.type)] }} />
 
                 {/* Content */}
                 <div className="flex-1 min-w-0">

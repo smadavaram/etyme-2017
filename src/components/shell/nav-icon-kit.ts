@@ -21,6 +21,9 @@ const BY_ADDRESS: [RegExp, KitIcon][] = [
   [/\/dashboard\/payroll/, 'payment'],
   [/\/dashboard\/(reports|profitability)/, 'report'],
   [/\/dashboard\/(documents|paperwork|compliance)|\/paperwork/, 'compliance'],
+  // The worker's own links (r3 defect 15): kit icons, never text glyphs.
+  [/\/dashboard\/my-benches/, 'network'],
+  [/\/dashboard\/my-data/, 'database'],
   [/\/dashboard\/settings|\/dashboard\/automation/, 'settings'],
   [/\/dashboard\/staff|\/dashboard\/admin/, 'shield'],
 ]

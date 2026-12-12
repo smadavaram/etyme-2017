@@ -75,7 +75,7 @@
 .tsite .nav.over .brand{color:#fff}
 .tsite .brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tsite .menu{display:flex;gap:22px;font-size:14.5px;margin-left:auto}
-.tsite .menu a{text-decoration:none;opacity:.75}
+.tsite .menu a{text-decoration:none;opacity:.75;display:inline-flex;align-items:center;min-height:24px}
 .tsite .menu a:hover{opacity:1}
 .tsite .nav .btn{margin-left:8px}
 @media (max-width:860px){.tsite .menu{display:none}.tsite .nav .btn{margin-left:auto}}

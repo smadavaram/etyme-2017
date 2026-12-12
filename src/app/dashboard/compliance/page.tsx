@@ -3,6 +3,7 @@
 import { IconAction } from '@/components/ui/icon-action'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { HelpTip } from '@/components/help-tip'
 import { ListSurface, type Column } from '@/components/list-surface'
 import { askTheBooks, booksSays, type BooksReading } from '@/lib/document-request'
 import { complianceSubtitle, complianceView, owedSentence, sayCheckType, sayEnforcement, sayRule, sayRuleParameters, twoPopulations } from './says'
@@ -610,9 +611,7 @@ export default function CompliancePage() {
                 ? 'One document is still owed on the lines this firm is paid on'
                 : `${owes.length} documents are still owed on the lines this firm is paid on`}
             </h2>
-            <p className="text-[12px] text-etyme-muted mt-0.5">
-              Read from the same set the activation refusal uses, so this list and what stops a start always match.
-            </p>
+            <HelpTip label="About documents owed">Read from the same set the activation refusal uses, so this list and what stops a start always match.</HelpTip>
           </div>
           <div className="divide-y divide-etyme-rule">
             {owes.map(o => (
@@ -645,6 +644,52 @@ export default function CompliancePage() {
         </div>
       )}
 
+      {/* Tabs */}
+      <div className="flex flex-wrap gap-1.5 mb-6">
+        {([
+          { key: 'policies' as const, label: 'Policies' },
+          { key: 'evaluations' as const, label: `Evaluations (${evalSummary.total})` },
+          { key: 'verifications' as const, label: `Verifications (${health.totalChecks})` },
+          { key: 'classification' as const, label: `Classification (${calls?.calls.length ?? 0})` },
+          { key: 'visas' as const, label: 'Visas' },
+        ]).map(t => (
+          <button
+            key={t.key}
+            onClick={() => setTab(t.key)}
+            className={`filter-tab ${tab === t.key ? 'filter-tab--active' : 'filter-tab--inactive'}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab content */}
+      {tab === 'policies' && <PoliciesTab policies={data?.policies ?? []} loading={loading} error={error} />}
+      {tab === 'evaluations' && (
+        <ListSurface
+          columns={EVAL_COLUMNS}
+          data={data?.recentEvaluations ?? []}
+          rowKey={(row) => row.id}
+          loading={loading}
+          error={error}
+          searchPlaceholder="Search evaluations…"
+          searchFilter={(row, q) =>
+            sayRule(row.ruleType).toLowerCase().includes(q) ||
+            row.outcome.toLowerCase().includes(q) ||
+            (row.reason?.toLowerCase().includes(q) ?? false)
+          }
+          emptyMessage="No evaluations in the last 90 days."
+          exportName={`evaluations-${data?.client.name ?? 'export'}`}
+        />
+      )}
+      {tab === 'verifications' && <VerificationsTab data={data} loading={loading} error={error} onChanged={() => setReadAt(n => n + 1)} />}
+      {tab === 'visas' && <VisasTab />}
+      {tab === 'classification' && (
+        <ClassificationTab calls={calls} stale={needsReview} error={callsError} />
+      )}
+
+      {/* The check totals sit under the table, so the table starts on the first screen (decision 213). */}
+      <div className="mt-6">
       {/* Health stats */}
       <p className="lbl mb-2">Checks recorded on people and firms</p>
       <div className="flex gap-3 mb-6 flex-wrap">
@@ -715,49 +760,7 @@ export default function CompliancePage() {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex flex-wrap gap-1.5 mb-6">
-        {([
-          { key: 'policies' as const, label: 'Policies' },
-          { key: 'evaluations' as const, label: `Evaluations (${evalSummary.total})` },
-          { key: 'verifications' as const, label: `Verifications (${health.totalChecks})` },
-          { key: 'classification' as const, label: `Classification (${calls?.calls.length ?? 0})` },
-          { key: 'visas' as const, label: 'Visas' },
-        ]).map(t => (
-          <button
-            key={t.key}
-            onClick={() => setTab(t.key)}
-            className={`filter-tab ${tab === t.key ? 'filter-tab--active' : 'filter-tab--inactive'}`}
-          >
-            {t.label}
-          </button>
-        ))}
       </div>
-
-      {/* Tab content */}
-      {tab === 'policies' && <PoliciesTab policies={data?.policies ?? []} loading={loading} error={error} />}
-      {tab === 'evaluations' && (
-        <ListSurface
-          columns={EVAL_COLUMNS}
-          data={data?.recentEvaluations ?? []}
-          rowKey={(row) => row.id}
-          loading={loading}
-          error={error}
-          searchPlaceholder="Search evaluations…"
-          searchFilter={(row, q) =>
-            sayRule(row.ruleType).toLowerCase().includes(q) ||
-            row.outcome.toLowerCase().includes(q) ||
-            (row.reason?.toLowerCase().includes(q) ?? false)
-          }
-          emptyMessage="No evaluations in the last 90 days."
-          exportName={`evaluations-${data?.client.name ?? 'export'}`}
-        />
-      )}
-      {tab === 'verifications' && <VerificationsTab data={data} loading={loading} error={error} onChanged={() => setReadAt(n => n + 1)} />}
-      {tab === 'visas' && <VisasTab />}
-      {tab === 'classification' && (
-        <ClassificationTab calls={calls} stale={needsReview} error={callsError} />
-      )}
     </>
   )
 }

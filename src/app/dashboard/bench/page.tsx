@@ -1273,7 +1273,7 @@ export default function BenchPage() {
 
       {/* Stats row */}
       {scope !== 'payroll' && !loading && (entries.length > 0 || askedPeople.length > 0) && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 gap-3 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 mb-6">
           {onBenchCount != null
             ? <Stat label="On the bench" value={onBenchCount} />
             : <Stat label="Total" value={stats.total} />}
@@ -1666,7 +1666,7 @@ function RosterSurface({
       {summary && !loading && (
         <div className="panel mb-6">
           <p className="text-body-sm text-etyme-ink">{summary.says}</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
             <Stat label="On your payroll" value={summary.total} />
             <Stat label="On a project" value={summary.onProject} tone="verified" />
             <Stat label="Free to allocate" value={summary.betweenProjects} tone="attention" />

@@ -956,7 +956,7 @@ export default function PayrollPage() {
       <PayStubs />
 
       {/* Stats row — prototype Stat component pattern */}
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Gross payroll" value={stats.grossSays} sub={`${stats.totalHours.toFixed(0)} hours`} />
         <Stat
           label="W-2 employees"
@@ -1163,9 +1163,7 @@ function BenchReserves() {
 
       {pots.length === 0 && (
         <div className="panel mt-4">
-          <p className="text-[13px] text-etyme-muted">
-            Nothing is held back for anybody. A reserve fills only under the policy that funds the bench from each share.
-          </p>
+          <p className="flex items-center gap-2 text-[13px] text-etyme-muted">Nothing held back. <HelpTip label="About reserves">Nothing is held back for anybody. A reserve fills only under the policy that funds the bench from each share.</HelpTip></p>
         </div>
       )}
 

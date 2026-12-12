@@ -1585,7 +1585,7 @@ export default function SubmissionsPage() {
       {/* Stats row — prototype Stat component pattern. Drawn once the
           first read is back, never as zeros before it. */}
       {readOnce && !error && (
-      <div className="grid grid-cols-1 gap-3 mb-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 mb-6 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Total" value={stats.total} sub="submissions" />
         <Stat label="Pending" value={stats.submitted} sub="awaiting review" tone={stats.submitted > 0 ? 'attention' : 'default'} />
         <Stat label="In process" value={stats.shortlisted + stats.interview} sub="shortlisted + interview" />

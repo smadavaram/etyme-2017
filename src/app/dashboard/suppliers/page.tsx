@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import Link from 'next/link'
 import type { Route } from 'next'
 import { readJson } from '@/lib/read-response'
@@ -1120,11 +1121,19 @@ export default function SuppliersPage() {
               {s.pending ? `Recommended ${when(s.pending.recommendedAt)}. ` : s.lastEngagement ? `Last engagement ${when(s.lastEngagement)}. ` : `${NO_WORK_YET_SAYS} `}
               {s.where}
             </p>
+            {/* The badge says it; the surface adds a count and one plain link, the sentence sits behind the "?" (decision 213). */}
             {!s.pending && !signed(s) && (
-              <p className="mt-1 text-[12px] text-etyme-attention">{noAgreement(s)}</p>
+              <p className="mt-1 flex flex-wrap items-center gap-2 text-[12px]" data-no-agreement>
+                {s.onSiteCount > 0 && <span className="chip chip--attention">{s.onSiteCount} on site</span>}
+                <a href="/dashboard/program/agreements" className="text-etyme-action hover:underline">Get agreement signed</a>
+                <HelpTip label={`About ${s.name}’s agreement`}>{noAgreement(s)}</HelpTip>
+              </p>
             )}
             {!s.pending && owesSays(s) && (
-              <p className="mt-1 text-[12px] text-etyme-attention">{owesSays(s)}</p>
+              <p className="mt-1 flex flex-wrap items-center gap-2 text-[12px]">
+                <span className="chip chip--attention">{s.owes.length} {s.owes.length === 1 ? 'document' : 'documents'} owed</span>
+                <HelpTip label={`What ${s.name} owes`}>{owesSays(s)}</HelpTip>
+              </p>
             )}
             {/* Said out loud rather than left off the screen. A document a
                 client invented and files by hand has no record here that
@@ -1151,6 +1160,7 @@ export default function SuppliersPage() {
           </summary>
           <div className="mt-3 space-y-3">
         <textarea
+          aria-label="Suppliers to import, one per line"
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={7}

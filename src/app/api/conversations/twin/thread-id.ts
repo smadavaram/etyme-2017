@@ -67,3 +67,6 @@ export function conversationList(
 export function conversationHref(base: string, id: string | null): string {
   return id ? `${base}?${THREAD_PARAM}=${encodeURIComponent(id)}` : base
 }
+
+/** Said where a caller holds no company seat, by the route and by the screen before it calls (r3 defect 13). */
+export const NO_COMPANY_SAYS = 'Ask Etyme answers about a company’s program. Switch to your company first.'

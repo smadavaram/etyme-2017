@@ -105,7 +105,7 @@ export default function TwinRulesPage() {
 
       {rules && (
         <>
-          <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-2">
             <Stat label="Warns before the time limit" value={rules.tenureWarnAtDays.join(' · ')} sub="days, widest first" />
             <Stat label="Hours tolerance" value={`${rules.hoursTolerancePct}%`} sub="billed against accepted hours, before a person is asked" />
           </div>

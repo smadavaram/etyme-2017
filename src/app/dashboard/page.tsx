@@ -544,7 +544,7 @@ function Figure({ label, values, lines, note = null, empty = null, denied = null
             ))}
           </div>
           {after}
-          {note && <p className="text-[11px] text-etyme-faint mt-2">{note}</p>}
+          {note && <div className="mt-2"><HelpTip label={`How ${label.toLowerCase()} is counted`}>{note}</HelpTip></div>}
         </>
       )}
     </div>

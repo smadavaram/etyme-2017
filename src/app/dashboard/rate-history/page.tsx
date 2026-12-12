@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import { readJson } from '@/lib/read-response'
 import { useSession } from '@/components/session-provider'
 import { usePageSection } from '@/components/page-section'
@@ -346,16 +347,12 @@ export default function RateHistoryPage() {
       {pending.length > 0 && (
         <div className="border border-etyme-attention/30 bg-etyme-attention/5 rounded-lg mb-6">
           <div className="p-4 border-b border-etyme-rule">
-            <Lbl>Waiting on procurement</Lbl>
+            <div className="flex items-center gap-2"><Lbl>Waiting on procurement · {pending.length}</Lbl><HelpTip label="About proposed rates">A proposed rate does not bill. Until one of these is approved, invoices at the new rate keep failing the price check.</HelpTip></div>
             {decided && <p className="text-sm text-etyme-verified mt-1" role="status">{decided}</p>}
-            <p className="text-sm text-etyme-muted mt-1">
-              A proposed rate does not bill. Until one of these is approved, invoices
-              at the new rate keep failing the price check.
-            </p>
           </div>
           <div className="divide-y divide-etyme-rule">
-            {pending.map(r => (
-              <div key={r.id} className="p-4 flex items-center gap-4">
+            {pending.map((r, i) => (
+              <div key={r.id} className="px-4 py-2 flex items-center gap-4" data-rate-proposal>
                 <div className="flex-1 min-w-0">
                   <p className="text-etyme-ink">
                     {r.personName} — {r.previousRate ? formatRate(r.previousRate) : '—'}
@@ -370,7 +367,8 @@ export default function RateHistoryPage() {
                 {deciding?.id !== r.id && (
                   <div className="flex gap-2 shrink-0">
                     <button onClick={() => setDeciding({ id: r.id, action: 'approve' })}
-                      className="px-3 py-1.5 bg-etyme-action text-white rounded text-xs font-medium hover:opacity-90">
+                      className={i === 0 ? 'px-3 py-1.5 bg-etyme-action text-white rounded text-xs font-medium hover:opacity-90' : 'px-3 py-1.5 border border-etyme-rule text-etyme-action-press rounded text-xs font-medium hover:text-etyme-ink'}>
+                      {/* One filled action for the page; every other row's Approve is plain (decision 213). */}
                       Approve
                     </button>
                     <button onClick={() => setDeciding({ id: r.id, action: 'reject' })}
@@ -399,7 +397,7 @@ export default function RateHistoryPage() {
       )}
 
       {/* Stats row */}
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Total changes" value={stats.total} sub="rate adjustments" />
         <Stat
           label="Avg change"

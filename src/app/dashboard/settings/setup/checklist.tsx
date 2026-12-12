@@ -151,7 +151,7 @@ export function SetupChecklist({ item: asked }: { item?: ItemKey | null }) {
 
 function Mark({ state, on }: { state: 'DONE' | 'SKIPPED' | 'TODO'; on: boolean }) {
   if (state === 'DONE') {
-    return <span aria-label="Done" className="mt-0.5 grid h-[18px] w-[18px] place-items-center rounded-full bg-etyme-verified/15 text-[11px] font-bold text-etyme-verified">✓</span>
+    return <span aria-label="Done" className="mt-0.5 grid h-[18px] w-[18px] place-items-center rounded-full bg-etyme-verified text-[11px] font-bold text-white">✓</span>
   }
   if (state === 'SKIPPED') {
     return <span aria-label="Skipped" className="mt-0.5 grid h-[18px] w-[18px] place-items-center rounded-full border-[1.5px] border-dashed border-etyme-attention text-[11px] font-bold text-etyme-attention">–</span>

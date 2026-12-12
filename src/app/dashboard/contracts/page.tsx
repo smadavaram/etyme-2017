@@ -1382,7 +1382,7 @@ export default function ContractsPage() {
 
       {ownEmpty ? null : (<>
       {/* Stats row */}
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat label="Active" value={activeCount} sub="contracts" />
         <Stat
           label="Rolloffs"

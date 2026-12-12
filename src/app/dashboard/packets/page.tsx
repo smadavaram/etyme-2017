@@ -302,7 +302,7 @@ export default function PacketsPage() {
         </Panel>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-8">
         <Stat label="Waiting on you" value={counts.awaitingReview} tone={counts.awaitingReview > 0 ? 'attention' : 'default'} sub="documents to look at" />
         <Stat label="Still open" value={counts.open} sub="waiting on them" />
         <Stat label="Link expired" value={counts.stale} tone={counts.stale > 0 ? 'attention' : 'default'} sub="they cannot reply" />

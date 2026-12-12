@@ -241,7 +241,7 @@ export function signUpGuesses(email: string, companyName: string): SignUpGuesses
 
 /** Said on the sign-up page, above the form, where no email can leave this deployment. */
 export const NO_EMAIL_HERE =
-  'We cannot send email right now. Etyme staff will pass your confirmation link to you.'
+  'Email is not set up yet. Etyme staff will pass your confirmation link to you.'
 
 /** The answer after signing up where no email could be sent. */
 export function linkWithStaff(email: string): string {

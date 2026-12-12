@@ -269,7 +269,7 @@ export default function AutomationPage() {
       {/* Stats row */}
       {/* The undo tile and filter only while the log undoes some act
           (logUndoesAnything): otherwise they could only read 0 and show nothing. */}
-      <div className={`mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 ${undoes ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
+      <div className={`mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 ${undoes ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
         <Stat label="Total actions" value={total} sub="recorded" />
         <Stat label="On its own" value={unpromptedCount} sub="nobody asked" />
         {undoes && <Stat label="Reversible" value={reversibleCount} sub="can be undone" />}

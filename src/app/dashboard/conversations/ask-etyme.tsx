@@ -21,7 +21,7 @@ import {
   type Party, type QueueCard, type ListTable, answerHoldsCard, withLeadOf,
 } from '@/app/api/conversations/twin/ask'
 import { askOf } from './ask-href'
-import { THREAD_PARAM } from '@/app/api/conversations/twin/thread-id'
+import { THREAD_PARAM, NO_COMPANY_SAYS } from '@/app/api/conversations/twin/thread-id'
 import { WORKER_QUESTIONS, type WorkerAnswer, type WorkerCard as WorkerCardFact } from '@/app/api/conversations/twin/worker'
 
 /**
@@ -171,6 +171,8 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
   const live = useRef(true)
   async function load(aside?: string) {
     setPending(true)
+    // r3 defect 13: a staff caller with no company seat is told so here, with no call the route refuses.
+    if (session.superadmin && !session.company && !session.isWorker) { setRefused(NO_COMPANY_SAYS); setPending(false); return }
     try {
       const res = await fetch(named(THREAD))
       const body = await res.json().catch(() => null)
@@ -509,8 +511,8 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
       ) : (
         <>
           {/* The one-card block sits directly under the header, outside the scrolling transcript: score bar, card and the Queue row are the first screen (record 130). */}
-          {/* Once the person has asked, the card yields: at most 40% of the height, so the thread keeps the rest (decision 213). */}
-          <div className={`${cardBlockHeight(turns.some((t) => t.from === 'you'))} shrink-0 overflow-y-auto px-3 pt-3 empty:hidden sm:px-6 sm:pt-6`}><OneCard onShown={setOneCard} /></div>
+          {/* Once the person has asked, the card folds to one strip with its buttons, so the thread keeps the screen (decision 213). */}
+          <div className={`${cardBlockHeight(turns.some((t) => t.from === 'you'))} shrink-0 px-3 pt-3 empty:hidden sm:px-6 sm:pt-6`}><OneCard onShown={setOneCard} compact={turns.some((t) => t.from === 'you')} /></div>
           <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-3 sm:px-6 sm:pt-6">
             {notKept && (
               <p role="note" className="mx-auto mb-5 max-w-[760px] text-center text-[12.5px] leading-snug text-etyme-muted">{notKept}</p>
@@ -1489,7 +1491,7 @@ function WorkerCardView({ card, busy, done, onRenew, later, onLater }: {
   )
 }
 
-/** The one-card block's height cap: the first screen before a question, 40% once the person has asked (decision 213). */
+/** The one-card block: the first screen before a question (scrolls, never cut); once the person has asked it is one strip, never capped or clipped (decision 213). */
 export function cardBlockHeight(asked: boolean): string {
-  return asked ? 'max-h-[40%]' : 'max-h-[calc(100%-9rem)]'
+  return asked ? 'max-h-none' : 'max-h-[calc(100%-9rem)] overflow-y-auto'
 }

@@ -329,7 +329,7 @@ export function BenchProfit() {
         <section>
           <h2 className="headline-serif text-[20px] text-etyme-ink mb-1">Utilization</h2>
           <p className="text-[13px] text-etyme-ink mb-3">{data.utilization.says}</p>
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
             <Stat label="Billing" value={data.utilization.billingPct == null ? '—' : `${data.utilization.billingPct}%`} tone="verified" />
             <Stat label="On the bench" value={data.utilization.benchPct == null ? '—' : `${data.utilization.benchPct}%`} tone="attention" />
             <Stat label="Starting soon" value={String(data.utilization.startingSoon)} />

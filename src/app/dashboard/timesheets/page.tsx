@@ -18,7 +18,6 @@ import type { WeekAct } from '@/lib/notify/week-words'
 import { statusWords } from './status-words'
 import { listTotals, totalsRowOf, rateColumnLabel, approvedValueSays, paidValueSays } from './totals'
 import { RATE_WITHHELD_CELL } from '@/app/api/timesheets/own-weeks'
-import { HelpTip } from '@/components/help-tip'
 import { TIMESHEETS_NOT_AT_A_COMPANY } from '@/app/api/people/not-at-a-company'
 import { DEFAULT_DAYS_OFF, daysOffFromAnswer, isOffDay, expectedHours } from './days-off'
 import { BillThisWeek } from '@/app/dashboard/invoices/bill-this-week'
@@ -1186,15 +1185,12 @@ export default function TimesheetsPage() {
       <PageHead
         eyebrow={framing.eyebrow}
         title={framing.title}
-        subtitle={head.says}
+        subtitle={[head.says, filing && !filing.may && filing.says ? filing.says : null].filter(Boolean).join(' ')}
         actions={<>
           {filing?.may && framing.create && (
             <button onClick={() => setShowCreate(true)} className="btn-primary">
               + {framing.create}
             </button>
-          )}
-          {filing && !filing.may && filing.says && (
-            <HelpTip label="Who files hours">{filing.says}</HelpTip>
           )}
         </>}
       />
@@ -1202,7 +1198,7 @@ export default function TimesheetsPage() {
       {/* Stats row — prototype Stat component pattern. Drawn once the
           reader and the first read are both known, never as zeros. */}
       {company?.kind && readOnce && !error && (
-      <div className="grid grid-cols-1 gap-3 mb-6 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 mb-6 sm:grid-cols-2 lg:grid-cols-5">
         <Stat label="Hours listed" value={totals.hours.toFixed(0)} sub={totals.hoursSays} />
         {/* A tile that counts weeks is a button: pressed, the list shows
             exactly those weeks, and pressed again, every week (./tiles). */}

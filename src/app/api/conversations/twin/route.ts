@@ -6,7 +6,7 @@ import { respond, whereAnswer, menuOf, placeOf, today, greetingModelState, bound
 import { mapSeatOf, mapView, mapNeeds, mapOwed, mapChips, mapAnswer, mapHelp, siteLine, heldSitesFor, REGION_BOUNDARY, type MapSeat } from './regions'
 import { fromPrismaDecimal } from '@/lib/money'
 import { readThread, appendTurn, markCard, clearThread, listThreads, startThread, type SavedThread, type SavedTurn, type CardState } from '@/lib/ask-etyme-thread'
-import { threadIdOf, THREAD_PARAM, NOT_YOUR_CONVERSATION } from './thread-id'
+import { threadIdOf, THREAD_PARAM, NOT_YOUR_CONVERSATION, NO_COMPANY_SAYS } from './thread-id'
 import { prisma } from '@/lib/db'
 import { modelSwitchFor, MODEL_SWITCH_HREF } from '@/lib/model-boundary'
 import { companyAllowanceFor } from '@/lib/model-allowance'
@@ -435,7 +435,7 @@ async function earnsCommissionHere(caller: Caller): Promise<boolean> {
   }
 }
 
-const NO_COMPANY = 'Ask Etyme answers about a company’s program. Switch to your company first.'
+const NO_COMPANY = NO_COMPANY_SAYS
 
 /** The reader's own role by name, as a refusal must never name it back to them: the seat's where seated. */
 async function roleOf(caller: Caller): Promise<string | null> {

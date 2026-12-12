@@ -193,7 +193,7 @@ export default function MilestonesPage() {
 
       {data && orders.length > 0 && (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-4">
             <Stat
               label="Ready to bill"
               value={acrossCurrencies(data, 'billableCents')}

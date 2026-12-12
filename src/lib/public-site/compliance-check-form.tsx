@@ -57,7 +57,7 @@ export function ComplianceCheckForm() {
       </label>
       <input type="text" name="company_website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <label className="flex items-start gap-3 text-[15px]">
-        <input type="checkbox" checked={yes} onChange={(e) => setYes(e.target.checked)} className="mt-1 h-5 w-5 flex-none" />
+        <input type="checkbox" checked={yes} onChange={(e) => setYes(e.target.checked)} className="mt-1 h-6 w-6 flex-none" />
         <span>{CAPTURE.consent}</span>
       </label>
       <div><button type="submit" disabled={busy} className={OUTLINE}>{CAPTURE.send}</button></div>

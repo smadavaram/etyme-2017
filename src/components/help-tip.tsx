@@ -5,12 +5,26 @@
  * deleted. A button a keyboard reaches; the text opens in a small popover,
  * closed by Escape, a second press or a click elsewhere.
  */
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+
+/** Where the open note sits: inside the viewport with a 16px gutter, flipped left when the "?" is near the right edge (decision 213). */
+export function notePlacement(buttonLeft: number, viewport: number, gutter = 16, want = 256): { left: number; width: number } {
+  const width = Math.min(want, viewport - gutter * 2)
+  const left = Math.max(gutter, Math.min(buttonLeft, viewport - gutter - width))
+  return { left, width }
+}
 
 export function HelpTip({ label, children }: { label: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const id = useId()
   const box = useRef<HTMLSpanElement>(null)
+  const [place, setPlace] = useState<{ left: number; width: number } | null>(null)
+  useLayoutEffect(() => {
+    if (!open || !box.current) return
+    const r = box.current.getBoundingClientRect()
+    const p = notePlacement(r.left, window.innerWidth)
+    setPlace({ left: p.left - r.left, width: p.width })
+  }, [open])
   useEffect(() => {
     if (!open) return
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
@@ -32,7 +46,7 @@ export function HelpTip({ label, children }: { label: string; children: React.Re
         ?
       </button>
       {open && (
-        <span id={id} role="note" className="absolute left-0 top-7 z-20 w-64 rounded-[10px] border border-etyme-rule bg-etyme-raised p-3 text-[12px] leading-snug text-etyme-ink shadow-md">
+        <span id={id} role="note" style={place ? { left: place.left, width: place.width } : undefined} className="absolute left-0 top-7 z-20 w-64 max-w-[calc(100vw-32px)] rounded-[10px] border border-etyme-rule bg-etyme-raised p-3 text-[12px] leading-snug text-etyme-ink shadow-md">
           {children}
         </span>
       )}

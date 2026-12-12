@@ -465,7 +465,7 @@ export default function InvitationsPage() {
       />
 
       {summary && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-8">
           <Stat
             label="Awaiting your answer"
             value={summary.awaitingResponse}

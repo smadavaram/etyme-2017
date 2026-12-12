@@ -878,10 +878,7 @@ function FileYourWeek({ filing, asked, onSent }: { filing: Filing[]; asked?: str
 
   return (
     <section className="mb-8">
-      <h2 className="font-serif text-lg text-etyme-ink mb-1">File your hours</h2>
-      <p className="text-xs text-etyme-muted mb-3">
-        Only you can file your hours. {current.signs ?? `After you send, they go for approval. Then ${current.payer} pays them.`}
-      </p>
+      <h2 className="mb-3 flex items-center gap-2 font-serif text-lg text-etyme-ink">File your hours <HelpTip label="About filing hours">Only you can file your hours. {current.signs ?? `After you send, they go for approval. Then ${current.payer} pays them.`}</HelpTip></h2>
       <div className="bg-etyme-surface border border-etyme-rule rounded-lg p-4 space-y-4">
         <div className="flex flex-wrap gap-3">
           {filing.length > 1 && (

@@ -9,9 +9,10 @@ import { cardBlockHeight } from '@/app/dashboard/conversations/ask-etyme'
 const read = (p: string) => readFileSync(p, 'utf8')
 
 describe('Ask Etyme gives the thread the screen once somebody asks (decision 213)', () => {
-  it('before a question the card may fill the first screen; after one it is capped at 40% of the height', () => {
-    expect(cardBlockHeight(false)).toBe('max-h-[calc(100%-9rem)]')
-    expect(cardBlockHeight(true)).toBe('max-h-[40%]')
+  it('before a question the card may fill the first screen; after one it folds to one strip and is never clipped', () => {
+    expect(cardBlockHeight(false)).toBe('max-h-[calc(100%-9rem)] overflow-y-auto')
+    // 213 r4: the card is never clipped; once asked it folds to one strip.
+    expect(cardBlockHeight(true)).toBe('max-h-none')
   })
   it('the send button is outlined, so the card keeps the one filled action', () => {
     expect(read('src/app/dashboard/conversations/ask-etyme.tsx')).not.toContain('bg-etyme-action text-white hover:bg-etyme-action-hover')
@@ -19,9 +20,10 @@ describe('Ask Etyme gives the thread the screen once somebody asks (decision 213
 })
 
 describe('explainer text sits behind the "?" and the surface shows data (decision 213)', () => {
+  // Round 4 (r3 defect 15, decision 213: one "?" per heading): who files hours joins the heading's own "?".
   it('Timesheets says who files hours behind the "?", never as a paragraph beside the heading', () => {
     const t = read('src/app/dashboard/timesheets/page.tsx')
-    expect(t).toContain('<HelpTip label="Who files hours">{filing.says}</HelpTip>')
+    expect(t).toContain('filing && !filing.may && filing.says ? filing.says : null')
     expect(t).not.toContain('<p className="text-[12px] text-etyme-muted max-w-xs">{filing.says}</p>')
   })
   it('Receivables and Payables show the gaps as one badge, with the list behind the "?"', () => {

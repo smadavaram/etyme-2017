@@ -541,7 +541,7 @@ export default function BlacklistPage() {
 
       {/* Stats row */}
       {!loading && entries.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-5 gap-3 mb-6">
           <Stat label="Total Entries" value={stats.total} />
           <Stat label="Active" value={stats.active} tone="attention" />
           <Stat label="Expired" value={stats.expired} />

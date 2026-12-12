@@ -648,7 +648,7 @@ export default function RequirementsPage() {
 
       {/* Stats row — drawn once the first read is back, never as zeros. */}
       {readOnce && !error && (
-      <div className="grid grid-cols-1 gap-3 mb-6 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 mb-6 sm:grid-cols-3">
         <Stat label={statusWord('OPEN')} value={openCount} sub="open to suppliers" />
         <Stat label="Matches" value={totalMatches} sub="across all job requests" tone={totalMatches > 0 ? 'verified' : 'default'} />
         <Stat label={ARCHIVED_WORD} value={archivedCount} sub="filled or closed" />

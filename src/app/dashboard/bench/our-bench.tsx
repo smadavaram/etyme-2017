@@ -225,7 +225,7 @@ export function OurBench({ firmName, drawsSignIn = false }: {
       </div>
 
       {data && (
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <Stat label="Rolling off" value={data.summary.rollingOff} />
           <Stat label="Staying until a date" value={data.summary.kept} />
           <Stat label="Between projects" value={data.summary.between} />
