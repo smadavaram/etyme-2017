@@ -701,6 +701,8 @@ export function scoreDeterministic(
 
     // Decision 212: a job's NAICS code matches the people who hold it. Only
     // where the job names codes, so a job without them scores as before.
+    // Here only: the model score never reads the codes, so the signal counts
+    // once (Pax, 2026-12-12).
     const jobCodes = req.naicsCodes ?? []
     if (jobCodes.length > 0) {
       const held = c.naicsCodes ?? []
