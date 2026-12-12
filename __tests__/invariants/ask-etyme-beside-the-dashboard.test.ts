@@ -58,7 +58,7 @@ describe('signed weeks not billed: the chat reads the Today figure, so it never 
     const onDraft = { ...helena, draft: 'INV-D41' }
     expect(unbilledSays([onDraft], NOW)).toBe(
       'Send draft bill INV-D41 to Computer Systems Inc for Helena Marsh’s week of Sep 20–26 first; it was signed 14 days ago. ' +
-      'One signed week is on no sent bill yet. It is on a draft bill nobody has sent. Checked just now.')
+      'One signed week is on no sent bill yet. It is on a draft bill nobody has sent.')
   })
 
   it('the table says what each week bills, as Today prices it, and which draft holds it', () => {
@@ -149,7 +149,7 @@ function colleen(over: Partial<WorkerFacts> = {}): WorkerFacts {
 
 describe('a worker’s first screen names what needs her, and every answer is her own record’s', () => {
   it('the headline names the things that need her, never only their count', () => {
-    expect(workerToday(colleen()).says).toBe('Two things need you: your week of Oct 18–24 and your professional license. Checked just now.')
+    expect(workerToday(colleen()).says).toBe('Two things need you: your week of Oct 18–24 and your professional license.')
   })
 
   it('“File my week” opens Your work at that week', async () => {
@@ -182,13 +182,13 @@ describe('a worker’s first screen names what needs her, and every answer is he
       ] as WorkerFacts['sent'],
     })
     const a = await respondWorker('When was I last paid?', { facts: async () => paid })
-    expect(a.says).toBe('You were last paid on Oct 17, for your week of Oct 4–10, by Byrne Critical Care LLC. Checked just now.')
+    expect(a.says).toBe('You were last paid on Oct 17, for your week of Oct 4–10, by Byrne Critical Care LLC.')
   })
 
   it('“Is there a job for me?” says which firm put her forward and for what, and never offers a job Etyme found', async () => {
     const f = colleen({ putForward: [{ role: 'ICU nurse, nights', by: 'Halcyon Talent', says: 'With Harlow Health for review.', live: true }] })
     const a = await respondWorker('Is there a job for me?', { facts: async () => f })
-    expect(a.says).toBe('Halcyon Talent put you forward for ICU nurse, nights. It is still open. Checked just now.')
+    expect(a.says).toBe('Halcyon Talent put you forward for ICU nurse, nights. It is still open.')
     expect(a.more.map((m) => m.says)).toContain('The firms that hold your consent are the ones who put you forward.')
   })
 
@@ -247,13 +247,13 @@ describe('plain trade questions are read by rules, never sent to the model', () 
       { person: 'Ana Ruiz', job: 'HCM integration lead', from: 'Brightmoor Staffing', status: 'SUBMITTED', sentOn: '2026-10-20', href: '/x' },
       { person: 'Ben Ode', job: 'HCM integration lead', from: 'Veritan Talent', status: 'SHORTLISTED', sentOn: '2026-10-21', href: '/x' },
     ]
-    expect(appliedSays('HCM integration lead', rows, 2)).toBe('Two candidates applied for the HCM integration lead job: Ana Ruiz and Ben Ode. Checked just now.')
-    expect(appliedSays('HCM integration lead', [], 0)).toBe('Nobody has applied for the HCM integration lead job yet. Checked just now.')
+    expect(appliedSays('HCM integration lead', rows, 2)).toBe('Two candidates applied for the HCM integration lead job: Ana Ruiz and Ben Ode.')
+    expect(appliedSays('HCM integration lead', [], 0)).toBe('Nobody has applied for the HCM integration lead job yet.')
   })
 
   it('what may be paid is the queue’s own Pay rows, and a seat that does not pay is told who does', async () => {
     const q = { total: 1, items: [{ type: 'INVOICE_RECEIPT_TO_PAY', title: 'Pay — Veritan Talent', subtitle: 'Invoice VT-12 · $4,800.00', entityId: 'inv-1', dueDate: '2026-10-30' }] }
-    expect(payableSays(q.items)).toBe('Pay Veritan Talent’s invoice receipt first; it passes the check. One invoice receipt is ready to pay. Checked just now.')
+    expect(payableSays(q.items)).toBe('Pay Veritan Talent’s invoice receipt first; it passes the check. One invoice receipt is ready to pay.')
     const hm = await respond('Which invoice receipts can I pay?', readers(), { env: NO_KEY, now: NOW, companyKind: 'CLIENT', permissions: ['requirements.write'], needs: async () => q })
     expect(hm.kind).toBe('TEXT')
     expect(hm.says).toMatch(/pays invoice receipts; ask them\.$/)
@@ -261,7 +261,7 @@ describe('plain trade questions are read by rules, never sent to the model', () 
 
   it('which weeks to accept is the queue’s own Accept rows', () => {
     const rows = [{ type: 'TIMESHEET_APPROVAL', title: 'Accept timesheet — Helena Marsh', whose: 'Helena Marsh', entityId: 'ts-1' }]
-    expect(acceptSays(rows)).toBe('Accept Helena Marsh’s timesheet first. One timesheet waits for you to accept it. Checked just now.')
+    expect(acceptSays(rows)).toBe('Accept Helena Marsh’s timesheet first. One timesheet waits for you to accept it.')
   })
 
   it('who is missing an I-9 is who cannot start without one, said with the day', () => {
@@ -270,7 +270,7 @@ describe('plain trade questions are read by rules, never sent to the model', () 
       { personId: 'p2', name: 'Felix Brenner', startsOn: '2026-11-02', missing: ['Background check'], href: '/y' },
     ])
     expect(rows.map((r) => r.name)).toEqual(['Ingrid Sørensen'])
-    expect(i9Says(rows)).toBe('Ingrid Sørensen cannot start on Oct 28 without an I-9. One start is held for one. Checked just now.')
+    expect(i9Says(rows)).toBe('Ingrid Sørensen cannot start on Oct 28 without an I-9. One start is held for one.')
   })
 
   it('whose papers run out this month counts from today to the month’s end only', () => {
@@ -280,7 +280,7 @@ describe('plain trade questions are read by rules, never sent to the model', () 
       { whose: 'Linnea Qadri', paper: 'Visa', runsOutOn: '2026-11-03', href: '/c' },
     ], NOW)
     expect(rows.map((r) => r.whose)).toEqual(['Helena Marsh'])
-    expect(expiringSays(rows)).toBe('Renew Helena Marsh’s Professional license first; it runs out on Oct 25. One paper runs out this month. Checked just now.')
+    expect(expiringSays(rows)).toBe('Renew Helena Marsh’s Professional license first; it runs out on Oct 25. One paper runs out this month.')
   })
 })
 

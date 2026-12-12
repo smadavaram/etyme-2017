@@ -120,7 +120,7 @@ describe('a person invited with no role is told on her first screen who gives he
     await prisma.context.update({ where: { id: seat[ANA] }, data: { roleId: engineer.id } })
     as(ANA)
     const answer = await greeting()
-    expect(answer.says).toBe('Nothing needs you today. Checked just now.')
+    expect(answer.says).toBe('Nothing needs you today.')
     expect(answer.more).toEqual([])
     expect(everythingSaid(answer)).not.toContain(LEAD)
   })

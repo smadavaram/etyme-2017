@@ -298,7 +298,7 @@ describe('the twin’s conversation answers from the ledger by rules before any 
     expect(limit).toMatchObject({ kind: 'TIME_LIMIT', rows: [{ personId: 'p-tobias', daysToLimit: 60, limitOn: '2026-12-11' }] })
     expect(limit.says).toContain('Tobias Lindqvist reaches the 18-month time limit in 60 days, on Dec 11, 2026.')
     expect(weeks).toMatchObject({ kind: 'WEEKS', rows: [{ person: 'Helena Marsh', hours: 44 }] })
-    expect(weeks.says).toBe('Approve Helena Marsh’s timesheet first; it has waited 2 days. One timesheet is waiting for approval at Northbend Athletic. Checked just now.')
+    expect(weeks.says).toBe('Approve Helena Marsh’s timesheet first; it has waited 2 days. One timesheet is waiting for approval at Northbend Athletic.')
     expect(spend.kind).toBe('SPEND')
     if (spend.kind !== 'SPEND') return
     // This month, read by the calendar; never two currencies added.
@@ -373,13 +373,13 @@ describe('the twin’s conversation answers from the ledger by rules before any 
     expect(header).not.toMatch(/\btwin\b(?!’s ledger)/i)
     expect(header).toContain('aria-label="Close Ask Etyme"')
     expect(SUGGESTED_QUESTIONS).toEqual(['What needs me today?', 'Who is near the time limit?', 'What did we spend by supplier this month?', 'Which timesheets are waiting?'])
-    expect(FOOTER_LINE).toBe('Etyme answers from the record and its rules. It asks before any outside message or money moves, and every act is in the ledger.')
-    expect(chat).toContain('{worker ? WORKER_FOOTER : FOOTER_LINE}')
+    // Decision 213: no explainer line under the box; the "?" beside the heading carries it.
+    expect(chat).not.toContain('FOOTER_LINE}')
     expect(chat).toContain('placeholder={worker ? placeholderFor(\'WORKER\') : placeholderFor(party)}')
     // The boundary is said on the first screen, and says the truth about the model.
     expect(boundarySays('OFF')).toBe('Your data stays in your company. Every read is logged. Nothing leaves to a model; your company has not turned it on.')
     expect(boundarySays('ON')).toBe('Your data stays in your company. Every read is logged. Free-text questions go to the model your company turned on, masked; every prompt is logged under Settings.')
-    expect(boundarySays('NO_KEY')).toBe('Your data stays in your company. Every read is logged. Nothing leaves to a model; it is not set up on this deployment.')
+    expect(boundarySays('NO_KEY')).toBe('Your data stays in your company. Every read is logged. No model is set up, so the rules answer.')
     // The twin's page links to it rather than drawing a second chat.
     expect(readFileSync(join(root, 'components/twin-conversation.tsx'), 'utf8')).toContain("href={'/dashboard/conversations/etyme' as Route}")
   })
@@ -394,12 +394,13 @@ describe('the twin’s conversation answers from the ledger by rules before any 
     expect(chat).not.toContain('boundarySays')
   })
 
-  it('the greeting closes on the boundary, once, as its last line, saying what is true about the model for this company', async () => {
+  it('the greeting opens with no closing line and no boundary line: the "?" carries them (decision 213)', async () => {
     for (const state of ['OFF', 'ON', 'NO_KEY'] as const) {
       const hello = await today(readers(), { now: NOW, greeting: true, model: state })
       const said = hello.kind === 'NEEDS' ? (hello.more ?? []).map((l) => l.says) : []
-      expect(said.slice(-2)).toEqual([GREETING_CLOSE, boundarySays(state)])
-      expect(said.filter((l) => l === boundarySays(state))).toHaveLength(1)
+      // Decision 213: the thread opens with no preamble; the "?" carries the boundary.
+      expect(said).not.toContain(GREETING_CLOSE)
+      expect(said.filter((l) => l === boundarySays(state))).toHaveLength(0)
     }
     // A question to the chat, not the greeting, never repeats it.
     const asked = await today(readers(), { now: NOW, model: 'OFF' })
@@ -448,7 +449,7 @@ describe('the twin’s conversation answers from the ledger by rules before any 
     if (hello.kind !== 'NEEDS') return
     // Recommendation first, the fact second, and when it looked.
     expect(hello.recommend).toEqual({ says: 'Approve PR-2026-0441 from Pinnacle Resourcing; it matches the approved hours and the contract rate.', links: [{ text: 'PR-2026-0441 from Pinnacle Resourcing', href: '/dashboard/invoices/inv-441' }] })
-    expect(hello.says).toBe('Etyme is asking you one thing; approve it below, or reject it with a reason. Checked just now.')
+    expect(hello.says).toBe('Etyme is asking you one thing; approve it below, or reject it with a reason.')
     const says = (a: typeof hello) => (a.kind === 'NEEDS' ? (a.more ?? []).map((l) => l.says) : [])
     expect(says(hello)).toEqual([
       'Your AP clerk has two invoice receipts to approve: PR-2026-0441 and IN-XSWQQZ-20260901. They are not yours to approve.',
@@ -457,7 +458,6 @@ describe('the twin’s conversation answers from the ledger by rules before any 
       // A count that opens a sentence is spelled out (the Owner walk, 2026-11-12).
       'Twelve contractors are on site today, through four suppliers.',
       'Suppliers billed £1,000 and $11,342.50 so far in October.',
-      GREETING_CLOSE,
     ])
     // Each receipt, the person and each figure link from inside the sentence.
     expect(hello.more!.map((l) => l.links ?? [])).toEqual([
@@ -465,7 +465,6 @@ describe('the twin’s conversation answers from the ledger by rules before any 
       [{ text: 'Tobias Lindqvist', href: '/dashboard/people/p-tobias' }],
       [{ text: 'Twelve contractors', href: '/dashboard/contracts' }],
       [{ text: '£1,000', href: '/dashboard/invoices' }, { text: '$11,342.50', href: '/dashboard/invoices' }],
-      [],
     ])
     // No second row repeating the links the sentences already carry.
     expect(hello.links).toBeUndefined()
@@ -475,10 +474,10 @@ describe('the twin’s conversation answers from the ledger by rules before any 
       says: 'PR-2026-0442 bills 41.5 hours against 40 approved. Ask Pinnacle Resourcing to correct it, or record an exception with a reason on its page.',
       links: [{ text: 'PR-2026-0442', href: '/dashboard/invoices/inv-442' }],
     })
-    // At most six lines before the closing sentence, however much is waiting.
+    // At most six lines , and no closing sentence (decision 213), however much is waiting.
     const busy = await today(readers({ othersWaiting: async () => Array.from({ length: 9 }, (_, i) => ({ ...OTHERS[0], title: `R-${i}`, desks: [`Desk ${i}`] })) }), { now: NOW, greeting: true, picture: { onSite: 12, suppliers: 4 } })
     // The recommendation and the headline are two of the six.
-    expect(busy.kind === 'NEEDS' && busy.more!.length).toBe(4 + 1)
+    expect(busy.kind === 'NEEDS' && busy.more!.length).toBe(4)
     // The program manager, on whose authority Etyme asks, reads whom Etyme asked, by name and role, and never "on your authority".
     expect(othersSay(OTHERS.map((o) => ({ ...o, own: true, people: ['Renata Kowal'] }))).map((l) => l.says)).toEqual([
       'Renata Kowal, AP clerk, has two invoice receipts to approve: PR-2026-0441 and IN-XSWQQZ-20260901. Etyme asked Renata; they are not yours to approve.',
@@ -490,7 +489,8 @@ describe('the twin’s conversation answers from the ledger by rules before any 
 
     // A desk that reads neither what the rules found nor the invoice book is greeted without those lines, not refused.
     const quiet = await today(readers({ waiting: async () => [], othersWaiting: async () => [], limits: async () => ({ ok: false, says: 'no' }), spendIn: async () => ({ ok: false, says: 'no' }) }), { now: NOW, greeting: true })
-    expect(quiet).toMatchObject({ kind: 'NEEDS', says: 'Nothing needs you today, and nothing Etyme asked is waiting on anybody. Checked just now.', more: [{ says: GREETING_CLOSE }] })
+    expect(quiet).toMatchObject({ kind: 'NEEDS', says: 'Nothing needs you today.' })
+    expect(quiet.kind === 'NEEDS' && (quiet.more ?? []).map((l) => l.says)).not.toContain(GREETING_CLOSE)
   })
 
   it('an act on the never floor asked in the chat is refused in a sentence that names who does it, and never reaches the model', async () => {
@@ -697,7 +697,7 @@ describe('Ask Etyme carries the number, and the notices the notifications page u
     const hello = await today(readers(), { now: NOW, greeting: true, needs: async () => 5 })
     expect(hello.kind === 'NEEDS' && hello.says).toBe(
       'Five things need you; open the list to see them, most urgent first. ' +
-      'One of them is a question from Etyme; approve it below, or reject it with a reason. Checked just now.')
+      'One of them is a question from Etyme; approve it below, or reject it with a reason.')
     // A queue that could not have counted them (fewer than Etyme asks) says them as also.
     const short = await today(readers({ waiting: async () => [WAITING[0], { ...WAITING[0], n: 2, approvalId: 'appr-2' }] }), { now: NOW, greeting: true, needs: async () => 1 })
     expect(short.kind === 'NEEDS' && short.says).toMatch(/Etyme is also asking you two things;/)
@@ -705,7 +705,7 @@ describe('Ask Etyme carries the number, and the notices the notifications page u
     expect(two.kind === 'NEEDS' && two.says).toMatch(/Four things need you; .* Two of them are questions from Etyme; approve each below/)
     expect(hello.kind === 'NEEDS' && hello.saysLinks).toEqual([{ text: 'open the list', href: DECISIONS_HREF }])
     const one = await today(readers({ waiting: async () => [] }), { now: NOW, greeting: true, needs: async () => 1 })
-    expect(one.kind === 'NEEDS' && one.says).toBe('One thing needs you; open the list to see it. Checked just now.')
+    expect(one.kind === 'NEEDS' && one.says).toBe('One thing needs you; open the list to see it.')
     expect(voiceBreaks(hello.says)).toEqual([])
   })
 
@@ -729,13 +729,13 @@ describe('Ask Etyme carries the number, and the notices the notifications page u
   it('a seat the decisions queue owes nothing, and Etyme asks nothing, reads that nothing needs it; a queue that could not be read leaves the headline to the twin’s own questions', async () => {
     const quiet = { waiting: async () => [], othersWaiting: async () => [], limits: async () => ({ ok: false as const, says: 'no' }) }
     const none = await today(readers(quiet), { now: NOW, greeting: true, needs: async () => 0 })
-    expect(none.kind === 'NEEDS' && none.says).toBe('Nothing needs you today, and nothing Etyme asked is waiting on anybody. Checked just now.')
+    expect(none.kind === 'NEEDS' && none.says).toBe('Nothing needs you today.')
     expect(none.kind === 'NEEDS' && none.saysLinks).toBeUndefined()
     // Owing the queue something is never "nothing", whatever the twin asked.
     const owes = await today(readers(quiet), { now: NOW, greeting: true, needs: async () => 3 })
     expect(owes.kind === 'NEEDS' && owes.says).toMatch(/^Three things need you;/)
     const unread = await today(readers(), { now: NOW, greeting: true, needs: async () => { throw new Error('down') } })
-    expect(unread.kind === 'NEEDS' && unread.says).toBe('Etyme is asking you one thing; approve it below, or reject it with a reason. Checked just now.')
+    expect(unread.kind === 'NEEDS' && unread.says).toBe('Etyme is asking you one thing; approve it below, or reject it with a reason.')
   })
 
   it('asking “What needs me today?” reads the same decisions count as the greeting', async () => {
@@ -750,7 +750,7 @@ describe('Ask Etyme carries the number, and the notices the notifications page u
     const said = lines(hello)
     const at = said.indexOf(SINCE_HEADING)
     expect(at).toBeGreaterThan(0)
-    expect(said.slice(at)).toEqual([SINCE_HEADING, 'Helena Marsh filed her week.', 'Priya joined Northbend Athletic.', GREETING_CLOSE])
+    expect(said.slice(at)).toEqual([SINCE_HEADING, 'Helena Marsh filed her week.', 'Priya joined Northbend Athletic.'])
     expect(hello.more!.slice(at + 1, at + 3).map((l) => l.links)).toEqual([
       [{ text: 'Helena Marsh filed her week', href: '/dashboard/timesheets' }],
       [{ text: 'Priya joined Northbend Athletic', href: '/dashboard/settings/users' }],
@@ -921,7 +921,7 @@ describe('Ask Etyme at a supplier: the bill it drafted, and a bill the customer 
     const hello = await today(readers({ waiting: async () => items, othersWaiting: async () => [], limits: async () => ({ ok: false as const, says: 'no' }) }), { now: NOW, greeting: true, needs: async () => 1 })
     if (hello.kind !== 'NEEDS') throw new Error('not a greeting')
     expect(hello.recommend?.says).toBe('Send bill INV-0042 to Northbend Athletic; it is built from weeks Northbend Athletic signed.')
-    expect(hello.says).toBe('One thing needs you. It is the bill Etyme drafted; send it below, or say not now. Checked just now.')
+    expect(hello.says).toBe('One thing needs you. It is the bill Etyme drafted; send it below, or say not now.')
     // Every one of them is a card below, so no list is offered.
     expect(hello.saysLinks).toEqual([])
     expect(hello.items[0].bill?.invoiceNumber).toBe('INV-0042')
@@ -1067,7 +1067,7 @@ describe('Ask Etyme at a supplier: the bill it drafted, and a bill the customer 
     if (hello.kind !== 'NEEDS') throw new Error('not a greeting')
     expect(hello.held).toEqual(held)
     expect(hello.recommend?.says).toBe('Open bill INV-0042 and answer Northbend Athletic; they put it on hold.')
-    expect(hello.says).toBe('Northbend Athletic put one of your bills on hold. Checked just now.')
+    expect(hello.says).toBe('Northbend Athletic put one of your bills on hold.')
     expect((hello.more ?? []).map((l) => l.says)).not.toContain(SINCE_HEADING)
   })
 })
@@ -1231,7 +1231,7 @@ describe('Ask Etyme for a worker: her own work, from her own pages, by rules', (
     expect(a.where).toEqual(['You work at Northbend Athletic through Computer Systems Inc, employed by Tecwyn.'])
     // What needs her: the week that ended and is not filed, first.
     expect(a.recommend?.says).toBe('File your week of Oct 11–17 for Northbend Athletic.')
-    expect(a.says).toBe('One thing needs you: your week of Oct 11–17. Checked just now.')
+    expect(a.says).toBe('One thing needs you: your week of Oct 11–17.')
     expect(a.cards.map((c) => [c.title, c.says, c.button, c.href])).toEqual([
       ['Your week of Oct 11–17 isn’t filed yet.', '40 hours are expected; file it when you are ready. It is due Oct 19.', 'File my week', '/dashboard/my-work?week=2026-10-11'],
     ])
@@ -1244,7 +1244,8 @@ describe('Ask Etyme for a worker: her own work, from her own pages, by rules', (
       '$3,600.00 is owed to you, for 40 hours Tecwyn accepted and has not paid yet.',
       'A week is owed to you once Tecwyn accepts it, not when the client signs it.',
     ])
-    expect((a.tail ?? []).map((l) => l.says)).toEqual([WORKER_CLOSE, WORKER_BOUNDARY])
+    // Decision 213: the greeting ends on her act and her count, never on how Etyme works.
+    expect((a.tail ?? []).map((l) => l.says)).toEqual([])
     // No rate of any rung: not hers ($90 an hour, said only when she asks), and never a firm's.
     const said = everything(a)
     expect(said).not.toMatch(/\$90|\$118|\$145|an hour|per hour|bill rate/)
@@ -1258,7 +1259,7 @@ describe('Ask Etyme for a worker: her own work, from her own pages, by rules', (
   it('a week still running is not put to her as unfiled, and the hours expected are said only for a whole week from the job’s own hours', () => {
     const now = helena({ toFile: [{ periodStart: '2026-10-18', periodEnd: '2026-10-19', site: 'Northbend Athletic', ended: false, wholeWeek: false, expectedHours: null, dueOn: null }] })
     expect(cardsFor(now)).toEqual([])
-    expect(workerToday(now).says).toBe('Nothing needs you today. Checked just now.')
+    expect(workerToday(now).says).toBe('Nothing needs you today.')
     // A week the placement covers only in part: no figure is invented for it.
     const part = helena({ toFile: [{ periodStart: '2026-10-14', periodEnd: '2026-10-17', site: 'Northbend Athletic', ended: true, wholeWeek: false, expectedHours: null, dueOn: null }] })
     expect(cardsFor(part)[0].says).toBe('File it when you are ready.')
@@ -1288,7 +1289,7 @@ describe('Ask Etyme for a worker: her own work, from her own pages, by rules', (
 
   it('a worker asks what she is owed and reads the employer’s acceptance, never the client’s signature, as the moment it became owed', async () => {
     const a = await respondWorker('What am I owed?', { facts: async () => helena() })
-    expect(a.says).toBe('$3,600.00 is owed to you, for 40 hours Tecwyn accepted and has not paid yet. Checked just now.')
+    expect(a.says).toBe('$3,600.00 is owed to you, for 40 hours Tecwyn accepted and has not paid yet.')
     expect(a.more.map((l) => l.says)).toEqual([
       'The next pay day for it is Nov 9.',
       'One week you sent, 40 hours, is not owed yet. It waits for Computer Systems Inc.',
@@ -1303,7 +1304,7 @@ describe('Ask Etyme for a worker: her own work, from her own pages, by rules', (
     const signedOnly = await respondWorker('When do I get paid?', {
       facts: async () => helena({ sent: helena().sent.filter((w) => w.stage === 'WAITING_FOR_EMPLOYER') }),
     })
-    expect(signedOnly.says).toBe('Nothing is owed to you right now. Checked just now.')
+    expect(signedOnly.says).toBe('Nothing is owed to you right now.')
     // A part already paid is not owed again: the amount is for the unpaid hours.
     const part = owedSays({ ...helena(), sent: [{ ...helena().sent[1], stillOwedMinor: 144000, owedHours: 16 }] })
     expect(part.says).toBe('$1,440.00 is owed to you, for 16 hours Tecwyn accepted and has not paid yet.')
@@ -1340,7 +1341,7 @@ describe('Ask Etyme for a worker: her own work, from her own pages, by rules', (
       ['PAPER', 'Non-disclosure agreement for Northbend Athletic', 'Sign', '/dashboard/my-work/paperwork'],
     ])
     expect(a.recommend?.says).toBe('Answer Cavanaugh Glassworks’ interview request for ERP finance lead.')
-    expect(a.says).toBe('Three things need you: Cavanaugh Glassworks’ interview request, your stay on Tecwyn’s bench and your non-disclosure agreement. Checked just now.')
+    expect(a.says).toBe('Three things need you: Cavanaugh Glassworks’ interview request, your stay on Tecwyn’s bench and your non-disclosure agreement.')
     // A paper that stops her work stays with the week, first.
     const stops = workerToday(helena({ toFile: [], papers: [{ ...f.papers[0], stopsWork: true }] }))
     expect(stops.cards.map((c) => c.act)).toEqual(['PAPER'])
@@ -1383,7 +1384,7 @@ describe('Ask Etyme for a worker: her own work, from her own pages, by rules', (
     expect(isWorkerSeat({ contextType: 'EMPLOYEE', permissions: [], isService: true })).toBe(false)
   })
 
-  it('a worker’s chips are her five questions, the box and the line under it are about her work, and her greeting closes on what Etyme never does for her', () => {
+  it('a worker’s chips are her five questions, the box and the line under it are about her work, and her greeting never closes on how Etyme works', () => {
     expect(WORKER_QUESTIONS).toEqual(['What needs me today?', 'Is my week signed?', 'What am I owed?', 'What papers are due?', 'Who has my consent?'])
     const chat = readFileSync(join(process.cwd(), 'src', 'app/dashboard/conversations/ask-etyme.tsx'), 'utf8')
     expect(chat).toContain("{(worker || party === 'WORKER' ? WORKER_QUESTIONS : chips ?? questionsFor(party)).map((q) => (")
@@ -1408,7 +1409,7 @@ describe('Ask Etyme for a worker: her own work, from her own pages, by rules', (
       }],
     })
     expect(cardsFor(three)).toHaveLength(3)
-    expect(workerToday(three, { greeting: true }).says).toBe('Three things need you: your returned week of Sep 13–19, your unsent week of Sep 6–12 and one more. Checked just now.')
+    expect(workerToday(three, { greeting: true }).says).toBe('Three things need you: your returned week of Sep 13–19, your unsent week of Sep 6–12 and one more.')
 
     noticeCalls.length = 0
     const needs = vi.fn(async () => 9)
@@ -1470,7 +1471,7 @@ describe('every first screen names a person and the step in front of them (found
     expect(queue.total).toBe(2)
     const hello = await today(readers(quiet), { now: NOW, greeting: true, needs: async () => queue })
     if (hello.kind !== 'NEEDS') throw new Error('not a greeting')
-    expect(hello.says).toBe('Two things need you: Ingrid Sørensen’s start, and Tellisford Solutions’ missing agreement. Open the list. Checked just now.')
+    expect(hello.says).toBe('Two things need you: Ingrid Sørensen’s start, and Tellisford Solutions’ missing agreement. Open the list.')
     expect(hello.saysLinks).toEqual([{ text: OPEN_THE_LIST, href: DECISIONS_HREF }])
     expect(voiceBreaks(hello.says)).toEqual([])
     // Never a count with no names, where the queue gave its rows.
@@ -1488,7 +1489,7 @@ describe('every first screen names a person and the step in front of them (found
     if (hello.kind !== 'NEEDS') throw new Error('not a greeting')
     expect(hello.says).toBe(
       'Two things need you: Ingrid Sørensen cannot start on Oct 22 without an I-9; ' +
-      'Tellisford Solutions has two people on site with no agreement on file. Open the list. Checked just now.')
+      'Tellisford Solutions has two people on site with no agreement on file. Open the list.')
     expect(voiceBreaks(hello.says)).toEqual([])
   })
 
@@ -1700,7 +1701,7 @@ describe('every first screen names a person and the step in front of them (found
       billing: async () => ({ people: 3, monthlyMinor: 5968000, currency: 'USD' }),
     }), { now: NOW, greeting: true, party: 'FIRM' })
     expect(firm.kind === 'NEEDS' && firm.more!.map((l) => l.says)[0]).toBe('Three people are billing: $59,680 a month at current rates. Sub-vendors billed you $13,920 so far in October.')
-    expect(firm.kind === 'NEEDS' && firm.more!.map((l) => l.says)).toContain(closeFor('FIRM'))
+    expect(firm.kind === 'NEEDS' && firm.more!.map((l) => l.says)).not.toContain(closeFor('FIRM'))
   })
 
   it('a supplier asks who rolls off, who is on the bench, which weeks are signed and not billed and which bills are unpaid, and each is answered from the record in a sentence over a table', async () => {
@@ -1718,22 +1719,22 @@ describe('every first screen names a person and the step in front of them (found
       for (const s of sentencesOf(a.says)) expect(voiceBreaks(s), s).toEqual([])
       return a.says
     }
-    expect(await said('Who rolls off in the next 30 days?')).toBe('Plan Felix Brenner’s next job now; Felix Brenner rolls off at Northbend Athletic on Nov 6, 2026. One person rolls off in the next 30 days. Checked just now.')
-    expect(await said('Who is on the bench?')).toBe('One person is on your bench: Karthik Menon. Checked just now.')
-    expect(await said('Which weeks are signed and not billed?')).toBe('Bill Computer Systems Inc for Helena Marsh’s week of Sep 20–26 first; it was signed 14 days ago. One signed week is on no sent bill yet. Checked just now.')
-    expect(await said('Which bills are unpaid?')).toBe('Chase bill IN-1 first; Corveldt Aerospace is 4 days past the due date. One bill is unpaid: $95,000.00 in all. Checked just now.')
+    expect(await said('Who rolls off in the next 30 days?')).toBe('One person rolls off in the next 30 days. First: Felix Brenner, on Nov 6, 2026.')
+    expect(await said('Who is on the bench?')).toBe('One person is on your bench: Karthik Menon.')
+    expect(await said('Which weeks are signed and not billed?')).toBe('Bill Computer Systems Inc for Helena Marsh’s week of Sep 20–26 first; it was signed 14 days ago. One signed week is on no sent bill yet.')
+    expect(await said('Which bills are unpaid?')).toBe('One bill is past due; the oldest is IN-1, 4 days late. One bill is unpaid: $95,000.00 in all.')
     // With nothing on the record, each says so.
-    expect(rolloffSays([])).toBe('Nobody on your contracts rolls off in the next 30 days. Checked just now.')
-    expect(benchSays([])).toBe('Nobody is on your bench today. Checked just now.')
-    expect(unbilledSays([], NOW)).toBe('Every signed week is on a bill. Checked just now.')
-    expect(unpaidSays([], NOW)).toBe('Every bill you sent is paid. Checked just now.')
+    expect(rolloffSays([])).toBe('Nobody on your contracts rolls off in the next 30 days.')
+    expect(benchSays([])).toBe('Nobody is on your bench today.')
+    expect(unbilledSays([], NOW)).toBe('Every signed week is on a bill.')
+    expect(unpaidSays([], NOW)).toBe('Every bill you sent is paid.')
     // A seat with no such read is not answered by a guess: the question goes to the rest of the rules.
     expect((await respond('Who is on the bench?', readers(), { env: NO_KEY, now: NOW })).says).toBe(NO_MODEL)
   })
 
   it('a one-person firm asks when her contract ends and reads it from her own placement', async () => {
     const a = await respondWorker('When does my contract end?', { facts: async () => helena() })
-    expect(a.says).toBe('Your contract at Northbend Athletic ends on Mar 28, 2027. Checked just now.')
+    expect(a.says).toBe('Your contract at Northbend Athletic ends on Mar 28, 2027.')
     // The route sends her week, her papers and her contract to her own pages, and what she billed and her firm's setup to the firm's book.
     const route = readFileSync(join(process.cwd(), 'src/app/api/conversations/twin/route.ts'), 'utf8')
     expect(route).toContain("const solo = who.party === 'SOLO' && !['UNPAID', 'SETUP', 'WHERE', 'GO'].includes(asked.kind)")

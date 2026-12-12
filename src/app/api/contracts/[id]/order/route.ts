@@ -12,6 +12,7 @@ import { ORDER_HEADER_SELECT, SELL_LINE_TERMS_SELECT } from '@/lib/money/order-t
 import { orderSlotFor, ownSideTerms, lineCopyOfTerms, planBadges, type ContractForOrder } from '@/lib/money/contract-order'
 import { visibleToReader } from '@/lib/money/team-lines'
 import { POST as raiseOrder } from '@/app/api/purchase-orders/route'
+import { orderLineage } from '@/lib/money/contract-order-lineage'
 import { ONE_TIME, chargeFrom, chargeState, type ChargeVerdict } from '@/lib/money/one-time-charge'
 
 /**
@@ -119,11 +120,49 @@ async function open(request: NextRequest, id: string, writing: boolean): Promise
   return { caller, desk, side, line }
 }
 
+/**
+ * Every order this contract has run on (decision 213): the one it points
+ * at, and any other its own bills (sell) or invoice receipts (buy) were
+ * drawn on. Read only; the current order leads, the rest read closed.
+ */
+async function lineageOf(id: string, side: 'sell' | 'buy', currentId: string | null) {
+  const ids = new Set<string>(currentId ? [currentId] : [])
+  if (side === 'sell') {
+    const lines = await prisma.invoiceLine.findMany({
+      where: { sellContractId: id, invoice: { workOrderId: { not: null } } },
+      select: { invoice: { select: { workOrderId: true } } },
+    })
+    for (const l of lines) if (l.invoice.workOrderId) ids.add(l.invoice.workOrderId)
+  } else {
+    const bills = await prisma.vendorBill.findMany({
+      where: { buyContractId: id, workOrderId: { not: null } },
+      select: { workOrderId: true },
+    })
+    for (const b of bills) if (b.workOrderId) ids.add(b.workOrderId)
+  }
+  if (ids.size === 0) return []
+  const orders = await prisma.workOrder.findMany({
+    where: { id: { in: [...ids] } },
+    select: { id: true, number: true, sellerNumber: true, status: true, startDate: true },
+  })
+  return orderLineage({
+    side,
+    currentId,
+    orders: orders.map((w) => ({
+      id: w.id,
+      number: side === 'sell' && w.sellerNumber ? w.sellerNumber : w.number,
+      status: w.status,
+      startDate: w.startDate.toISOString().slice(0, 10),
+    })),
+  })
+}
+
 export async function GET(request: NextRequest, { params }: Ctx) {
   const { id } = await params
   const o = await open(request, id, false)
   if ('refusal' in o) return o.refusal
   const { desk, side, line } = o
+  const lineage = await lineageOf(id, side, line.workOrder?.id ?? null)
 
   if (line.workOrder) {
     const terms = ownSideTerms(side, { ...line.row, workOrder: line.workOrder })
@@ -144,6 +183,7 @@ export async function GET(request: NextRequest, { params }: Ctx) {
     return NextResponse.json({
       data: {
         on: { id: line.workOrder.id, number: ref, short: side === 'sell' ? 'SO' : 'PO', status: line.workOrder.status },
+        lineage,
         plan: oneTime ? ['One time', ...planBadges(terms).slice(1)] : planBadges(terms),
         add: null,
         charges: charges.map((c) => ({ id: c.id, description: c.description, amountMinor: c.amountCents, currency: c.currency, chargeOn: c.chargeOn.toISOString().slice(0, 10), state: chargeState(c) })),
@@ -155,7 +195,7 @@ export async function GET(request: NextRequest, { params }: Ctx) {
 
   const slot = orderSlotFor(line.contract)
   if (!slot.offered) {
-    return NextResponse.json({ data: { on: null, plan: [], add: null, says: slot.says } })
+    return NextResponse.json({ data: { on: null, plan: [], add: null, says: slot.says, lineage } })
   }
   // The open orders this line may go on: the same rule the pin holds.
   const choices = await prisma.workOrder.findMany({
@@ -169,6 +209,7 @@ export async function GET(request: NextRequest, { params }: Ctx) {
     data: {
       on: null,
       plan: [],
+      lineage,
       add: canAdd
         ? {
             label: slot.addLabel,

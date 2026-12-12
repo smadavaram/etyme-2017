@@ -30,11 +30,11 @@ describe('The number a greeting leads with', () => {
     expect(countSaid('Ten things need you: Ilya Iwu’s start, and 8 more. Open the list.')).toBe(10)
     expect(countSaid('One thing needs you: Rosa Delgado’s expense.')).toBe(1)
     expect(countSaid('12 things need you; open the list to see them.')).toBe(12)
-    expect(countSaid('Nothing needs you today, and nothing Etyme asked is waiting on anybody.')).toBe(0)
+    expect(countSaid('Nothing needs you today.')).toBe(0)
   })
 
   it('a greeting that leads with no count is never given one, so a mismatch with the mark is never invented', () => {
-    expect(countSaid('Northbend Athletic put one of your bills on hold. Checked just now.')).toBeNull()
+    expect(countSaid('Northbend Athletic put one of your bills on hold.')).toBeNull()
     expect(countSaid('Etyme is asking you one thing; approve it below.')).toBeNull()
     expect(countSaid(undefined)).toBeNull()
   })

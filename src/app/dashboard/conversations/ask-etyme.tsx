@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
@@ -12,7 +13,7 @@ import { statusMeans } from '@/lib/read-response'
 import { formatDay, formatRange } from '@/lib/format-date'
 import { deskOf } from '@/components/shell/sidebar-props'
 import {
-  FOOTER_LINE, decisionRequest, entryHref, hrs, money, partOfDay, seatSays, partyOf, questionsFor, placeholderFor,
+  decisionRequest, entryHref, hrs, money, partOfDay, seatSays, partyOf, questionsFor, placeholderFor,
   billCardTitle, billRows, billSentSays, billKeptSays, heldBillTitle, heldBillSays, NOT_NOW_REASON,
   payQuestion, payYesSays, paidSays, NEEDS_BANK_REFERENCE, PAY_METHODS, type PayAnswer, type RateAnswer,
   putForwardQuestion, putForwardScoreSays, putForwardWhyRows, putForwardBandSays, putForwardPress, putForwardDoneSays,
@@ -21,7 +22,7 @@ import {
 } from '@/app/api/conversations/twin/ask'
 import { askOf } from './ask-href'
 import { THREAD_PARAM } from '@/app/api/conversations/twin/thread-id'
-import { WORKER_QUESTIONS, WORKER_FOOTER, type WorkerAnswer, type WorkerCard as WorkerCardFact } from '@/app/api/conversations/twin/worker'
+import { WORKER_QUESTIONS, type WorkerAnswer, type WorkerCard as WorkerCardFact } from '@/app/api/conversations/twin/worker'
 
 /**
  * Ask Etyme — a chat inside Conversations, the way a person expects a
@@ -466,8 +467,10 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
           title and close. The boundary is the greeting's last line. */}
       <header className="hidden items-center gap-2 border-b border-etyme-rule bg-etyme-surface px-3 py-2.5 sm:px-4 md:flex">
         <div className="min-w-0 flex-1 text-left">
-          <h1 className="font-serif text-[20px] leading-tight tracking-[-0.02em] text-etyme-ink">Ask Etyme</h1>
-          <p className="truncate text-[12px] text-etyme-muted">{SUBTITLE}</p>
+          <div className="flex items-center gap-2">
+            <h1 className="font-serif text-[20px] leading-tight tracking-[-0.02em] text-etyme-ink">Ask Etyme</h1>
+            <HelpTip label="About Ask Etyme">{SUBTITLE}</HelpTip>
+          </div>
         </div>
         <Link
           href={'/dashboard/conversations' as Route}
@@ -495,6 +498,7 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
             </svg>
             Your conversations
           </button>
+          <span className="ml-auto"><HelpTip label="About Ask Etyme">{SUBTITLE}</HelpTip></span>
         </div>
       )}
 
@@ -591,7 +595,7 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
                 </button>
               </form>
               <div className="mt-2 flex items-start gap-3">
-                <p className="min-w-0 flex-1 text-left text-[12px] leading-snug text-etyme-faint sm:text-center">{worker ? WORKER_FOOTER : FOOTER_LINE}</p>
+                <span className="min-w-0 flex-1" />
                 {/* Clear sits with the box on every width: the phone header carries the logo and the flip only. */}
                 {(history.length > 0 || turns.length > 1) && (
                   <button

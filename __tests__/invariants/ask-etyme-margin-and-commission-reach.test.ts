@@ -107,7 +107,7 @@ describe('commission in Ask Etyme', () => {
     const a = await asAt('What did I earn in commission this period?', readers({ commissions }))
     expect(commissions).toHaveBeenCalledTimes(1)
     if (a.kind !== 'LIST') throw new Error(JSON.stringify(a))
-    expect(a.says).toBe('For Nov 1 – Nov 30 you have earned $1,240.00 in commission: a recruiting commission on Rajesh Iyer at Northbend Athletic, $640.00; a sales commission on Omar Haddad at Northbend Athletic, $600.00. Checked just now.')
+    expect(a.says).toBe('For Nov 1 – Nov 30 you have earned $1,240.00 in commission: a recruiting commission on Rajesh Iyer at Northbend Athletic, $640.00; a sales commission on Omar Haddad at Northbend Athletic, $600.00.')
   })
 
   it('a commission money cannot stand behind is said as not worked out, with money’s reason, and is never added into the total', () => {
@@ -122,7 +122,7 @@ describe('commission in Ask Etyme', () => {
   })
 
   it('a seat with no commission rows is told so plainly, with no figure', () => {
-    expect(commissionAnswer(read({ rows: [] }), { whose: 'OWN' }).says).toBe('You have no commission on the record for Nov 1 – Nov 30. Checked just now.')
+    expect(commissionAnswer(read({ rows: [] }), { whose: 'OWN' }).says).toBe('You have no commission on the record for Nov 1 – Nov 30.')
   })
 
   it('asking for another person’s commissions from a seat that reads only its own is refused, naming who may read them', async () => {
@@ -134,7 +134,7 @@ describe('commission in Ask Etyme', () => {
   it('a seat that reads the firm’s commissions is answered for the person it names, and only that person', () => {
     const rows = [line({}), line({ earnedById: 'p-ruth', earnedBy: 'Ruth Ellis', kind: 'SALES', person: 'Omar Haddad', amountMinor: 52000 })]
     const a = commissionAnswer(read({ reach: 'FIRM', rows }), { whose: 'OTHERS', name: 'Ruth' })
-    expect(a.says).toBe('For Nov 1 – Nov 30 Ruth Ellis earned $520.00 in commission: a sales commission on Omar Haddad at Northbend Athletic, $520.00. Checked just now.')
+    expect(a.says).toBe('For Nov 1 – Nov 30 Ruth Ellis earned $520.00 in commission: a sales commission on Omar Haddad at Northbend Athletic, $520.00.')
     expect(a.rows.map((r) => r.earnedBy)).toEqual(['Ruth Ellis'])
   })
 

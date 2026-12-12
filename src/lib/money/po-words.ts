@@ -51,18 +51,21 @@ export interface OrdersWords {
   empty: string
 }
 
-const LINES = 'Each line is one person, at one rate, at one site.'
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
-export function ordersWords(stance: OrdersStance): OrdersWords {
+/**
+ * One line under the heading: what and how many (decision 213, the
+ * clarity pass). The "Two kinds on one list" paragraph is gone; the
+ * contract page is where an order is read under its parent contract.
+ */
+export function ordersWords(stance: OrdersStance, count = 0): OrdersWords {
   const po = orderNoun('BUYER').noun
   const so = orderNoun('SELLER').noun
   switch (stance) {
     case 'BUYER':
       return {
         title: 'What you have authorized',
-        subtitle:
-          'One document, a header and its lines. The header is the ceiling — what a supplier may ' +
-          'invoice you in total, and an invoice that quotes an exhausted one will not match. ' + LINES,
+        subtitle: plural(count, po, `${po}s`),
         empty:
           `No ${po}s. If your accounts-payable policy requires one, every supplier invoice will ` +
           'fail its check until there is something to quote.',
@@ -70,9 +73,7 @@ export function ordersWords(stance: OrdersStance): OrdersWords {
     case 'SELLER':
       return {
         title: 'What your customers have agreed',
-        subtitle:
-          `Your ${so}s. One document, a header and its lines. The header is the ceiling — what your ` +
-          'customer agreed you may bill in total, and a bill past it will not match on their side. ' + LINES,
+        subtitle: plural(count, so, `${so}s`),
         empty:
           `No ${so}s yet. One appears when a customer sends you its order, or when a placement you ` +
           'record names one.',
@@ -80,21 +81,15 @@ export function ordersWords(stance: OrdersStance): OrdersWords {
     case 'SOLO':
       return {
         title: 'What your customers have agreed',
-        subtitle:
-          `Your own ${so}s — the orders your customers sent you for your work. The header is the ` +
-          'ceiling: what your customer agreed you may bill in total, and a bill past it will not ' +
-          'match on their side. Each line is you, at one rate, at one site.',
+        subtitle: plural(count, so, `${so}s`) + ' for your work',
         empty:
           `No ${so}s yet. One appears when a customer sends you its order for your work, or when ` +
           'you record a contract that names one.',
       }
     case 'BOTH':
       return {
-        title: 'Your orders',
-        subtitle:
-          `Two kinds on one list. A ${so} is what your customer agreed you may bill; a ${po} is ` +
-          'what you have authorized a supplier to invoice you. Each is one document, a header and ' +
-          'its lines: the header is the ceiling, and ' + LINES.charAt(0).toLowerCase() + LINES.slice(1),
+        title: 'All orders',
+        subtitle: plural(count, 'order', 'orders') + ' across your contracts',
         empty:
           `No orders yet. A ${so} appears when a customer sends you its order; a ${po} when you ` +
           'raise one to a supplier.',

@@ -569,9 +569,9 @@ export function mapI9(data: RegionsData): Answer {
   const where = scopeOf(data)
   const starts = heldOf(data, 'start')
   const one = starts.filter((s) => s.person && /\bI-9\b/.test(s.says))
-  if (starts.length === 0) return { kind: 'TEXT', says: `Nobody about to start at ${where} is held for an I-9. Checked just now.`, links: [openLink(data)] }
+  if (starts.length === 0) return { kind: 'TEXT', says: `Nobody about to start at ${where} is held for an I-9.`, links: [openLink(data)] }
   if (one.length === starts.length) {
-    return { kind: 'TEXT', says: `${one.map(startSentence).join(' ')} Checked just now.`, links: [openLink(data)] }
+    return { kind: 'TEXT', says: `${one.map(startSentence).join(' ')}`, links: [openLink(data)] }
   }
   const several = starts.find((s) => !s.person)
   return {

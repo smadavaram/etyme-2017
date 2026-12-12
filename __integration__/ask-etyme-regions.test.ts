@@ -223,7 +223,7 @@ describe('Marcus Hollins asks about Dayton', () => {
   it('who is missing an I-9 at his plant is answered from the start on hold his By region page shows, never refused', async () => {
     const r = await asked(MARCUS, 'Who is missing an I-9?')
     expect(r.status, JSON.stringify(r.body)).toBe(200)
-    expect(r.body.data.answer.says).toBe(`${onHold.name} cannot start without an I-9. Get it on file, then start. Checked just now.`)
+    expect(r.body.data.answer.says).toBe(`${onHold.name} cannot start without an I-9. Get it on file, then start.`)
   })
 
   it('which sites have weeks waiting: Dayton’s contractors and weeks as the seed holds them, and no other site', async () => {

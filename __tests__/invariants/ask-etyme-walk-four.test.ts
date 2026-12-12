@@ -21,7 +21,7 @@ const TOBIAS: LimitEntry = { personId: 'p-tobias', personName: 'Tobias Lindqvist
 describe('a contractor whose limit has gone is past it, never near it (walk four, item 1)', () => {
   it('Kestrel asking “Who is near the time limit?” reads Anders Lund as past the time limit', () => {
     expect(limitsSay(nearLimit([ANDERS], NOW), day)).toBe(
-      'Decide today what happens to Anders Lund; the time limit has passed. One contractor is past the time limit, counted across every supplier. Anders Lund reached the 18-month time limit on 2026-05-25. Checked just now.')
+      'Decide today what happens to Anders Lund; the time limit has passed. One contractor is past the time limit, counted across every supplier. Anders Lund reached the 18-month time limit on 2026-05-25.')
   })
 
   it('one past and one near are counted apart', () => {

@@ -151,13 +151,13 @@ describe('the pinned questions are answered from the record', () => {
     expect(a.kind).toBe('LIST')
     expect(a.says).toContain('One start is on hold: Ingrid SÃ¸rensen cannot start on Nov 10 without an I-9.')
     expect(a.says).toContain('PR-2026-0442 bills 41.5 hours against 40 approved. Ask Pinnacle Resourcing to correct it, or record an exception with a reason on its page.')
-    expect(a.says).toMatch(/Checked just now\.$/)
+    expect(a.says).toMatch(/\.$/)
   })
 
   it('nothing on hold is said as nothing, in one sentence', async () => {
     const a = await respond('What is on hold, and why?', readers({ told: async () => ({ told: [], stale: [] }) }),
       { env: {}, now: NOW, companyKind: 'CLIENT', party: 'CLIENT', permissions: AP_CLERK.permissions, needs: async () => ({ total: 0, items: [] }) })
-    expect(a.says).toBe('Nothing is on hold. Checked just now.')
+    expect(a.says).toBe('Nothing is on hold.')
   })
 })
 
@@ -178,7 +178,7 @@ describe('what the firm made, by client, office or consultant, is Profitabilityâ
       { env: {}, now: NOW, companyKind: 'VENDOR', party: 'FIRM', permissions: ['*'] })
     expect(marginCut).toHaveBeenCalledWith('client', 'quarter')
     expect(a.kind).toBe('LIST')
-    expect(a.says).toBe('Northbend Athletic made you the most in October to December 2026: $9,400.00 on $41,000.00 billed, 22.9%. Your firm: $10,900.00 on $51,000.00 billed, 21.4%. Before admin cost and commission. Checked just now.')
+    expect(a.says).toBe('Northbend Athletic made you the most in October to December 2026: $9,400.00 on $41,000.00 billed, 22.9%. Your firm: $10,900.00 on $51,000.00 billed, 21.4%. Before admin cost and commission.')
   })
 
   it('a margin by office this month asks for the office cut and the month', async () => {

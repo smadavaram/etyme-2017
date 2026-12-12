@@ -219,9 +219,8 @@ describe('One ladder, named once', () => {
     const ask = CLOSE.indexOf('{ask.t}')
     expect(see).toBeGreaterThan(-1)
     expect(see).toBeLessThan(ask)
-    // One filled button in the close: the demo, since the audit left.
-    expect((CLOSE.match(/bg-etyme-action/g) ?? []).length).toBe(1)
-    expect(CLOSE.slice(CLOSE.indexOf('bg-etyme-action'))).toMatch(/^[^}]*\}?[\s\S]{0,400}\{`\$\{SEE_IT\.t\} →`\}/)
+    // Decision 213 (item 1): no filled button in the close; the violet fill is the primary buy button's alone.
+    expect(CLOSE).not.toMatch(/bg-etyme-action\b(?!\/)/)
   })
 
   it('the census page is deleted with its form: no file draws the census address, and no public page registers it', () => {

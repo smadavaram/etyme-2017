@@ -221,7 +221,7 @@ describe('a seat with no role asked to take over (the Owner walk, 2026-11-12)', 
   it('a Member asked to take over reads the ask first with Yes and No', () => {
     const a = workerToday(MEMBER, { greeting: true, owners: owners() })
     expect(a.recommend?.says).toMatch(/^Camille Ostrander asks you to become an Owner of Northbend Athletic\./)
-    expect(a.says).toBe('One thing needs you: the Owner ask below. Checked just now.')
+    expect(a.says).toBe('One thing needs you: the Owner ask below.')
     const card = a.queue![0]
     expect(card.act).toMatchObject({ label: 'Yes', url: '/api/settings/owners/ask-pass', body: { decision: 'yes' } })
     expect(card.no).toMatchObject({ label: 'No', url: '/api/settings/owners/ask-pass', body: { decision: 'no' } })

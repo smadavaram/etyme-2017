@@ -805,7 +805,7 @@ async function onThePlant(caller: Caller, map: MapSeat | null, answer: Answer, q
   if (!data) return answer
   const line = siteLine(data, await queue())
   const { saysLinks: _dropped, ...rest } = answer
-  return { ...rest, says: `${line.says} Checked just now.` }
+  return { ...rest, says: `${line.says}` }
 }
 
 /**
@@ -956,7 +956,7 @@ async function nothingOfTheFirmGreeting(caller: Caller, request: NextRequest) {
     const answer: Answer = {
       kind: 'NEEDS', greeting: true, items: [],
       ...(lead ? { recommend: lead } : {}),
-      says: lead ? `${ownerAsksHeadline(owners.items.length)} Checked just now.` : nothingOfTheFirm(caller.company!.name, since.length > 0, noRole),
+      says: lead ? `${ownerAsksHeadline(owners.items.length)}` : nothingOfTheFirm(caller.company!.name, since.length > 0, noRole),
       ...(cards.length ? { queue: cards } : {}),
       ...(since.length ? { more: since } : {}),
     }

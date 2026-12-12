@@ -311,3 +311,29 @@ export async function offRecord(
   if (trade || namesSomebody(text, names)) return null
   return ONLY_THE_RECORD
 }
+
+/** One short question for an ask too vague to answer (decision 213: an unclear ask gets one short question). */
+export const CLARIFY_FIX = 'Fix what: a timesheet, a bill or a contract?'
+/** One short question for any other vague ask. */
+export const CLARIFY_WHAT = 'Which one: a job, a timesheet, a bill or a contract?'
+/** A how-to ask: the guide, never an explanation of how Etyme works. */
+export const HOW_TO_SAYS = 'The guide has the steps.'
+
+export type ShortAsk =
+  | { kind: 'GREETING' }
+  | { kind: 'CLARIFY'; says: string }
+  | { kind: 'HOW_TO'; says: string; href: string }
+
+/**
+ * A greeting, an unclear ask or a how-to ask, read before the scope rules
+ * so none of them draws the scope sentence (owner, 2026-12-11, decision
+ * 213: "short crisp and direct yet kind"). Null for everything else.
+ */
+export function shortAsk(raw: string): ShortAsk | null {
+  const t = lowerOf(raw).replace(/[.!?]+$/, '').trim()
+  if (/^(hi|hello|hey|hiya|good (morning|afternoon|evening)|thanks|thank you)( there| etyme)?$/.test(t)) return { kind: 'GREETING' }
+  if (/^(please )?(fix|sort|handle) (it|this|that)( please)?$/.test(t)) return { kind: 'CLARIFY', says: CLARIFY_FIX }
+  if (/^(please )?(do|change|update|check) (it|this|that)( please)?$/.test(t)) return { kind: 'CLARIFY', says: CLARIFY_WHAT }
+  if (/^how (does|do|is) .+ (work|done|run)( here| in etyme)?$/.test(t)) return { kind: 'HOW_TO', says: HOW_TO_SAYS, href: '/docs' }
+  return null
+}

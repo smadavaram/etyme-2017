@@ -163,7 +163,7 @@ describe('Ask Etyme at a firm that sells people: the three acts, said', () => {
     const hello = await today(readers({ waiting: async () => items }), { now: NOW, greeting: true, needs: async () => 1, party: 'FIRM' })
     if (hello.kind !== 'NEEDS') throw new Error('not a greeting')
     expect(hello.recommend?.says).toBe('Put Felix Brenner forward for Java Developer at Northbend Athletic: enter your rate and say yes, or not now.')
-    expect(hello.says).toBe('One thing needs you. It is a person from your bench to put forward; enter your rate and say yes below, or not now. Checked just now.')
+    expect(hello.says).toBe('One thing needs you. It is a person from your bench to put forward; enter your rate and say yes below, or not now.')
     for (const line of [hello.recommend!.says, hello.says, putForwardQuestion(f), putForwardBandSays(f)]) {
       expect(line).not.toMatch(/\bdesk\b|program office|twin/i)
     }

@@ -21,6 +21,8 @@ interface Read {
   says?: string
   charges?: { id: string; description: string; amountMinor: number; currency: string; chargeOn: string; state: string }[]
   mayCharge?: boolean
+  /** Every order this contract has run on, the current one first (decision 213). */
+  lineage?: { id: string; number: string; short: string; startDate: string; state: 'Current' | 'Closed'; replacedBy: string | null }[]
 }
 
 
@@ -98,6 +100,21 @@ export function OrderPanel({ contractId, side }: { contractId: string; side: 'se
             </li>
           ))}
         </ul>
+      )}
+      {read.lineage && read.lineage.length > 0 && (
+        <div data-testid="order-lineage">
+          <p className="stat-label">{side === 'sell' ? 'Sales orders' : 'Purchase orders'} on this contract · {read.lineage.length}</p>
+          <ul className="mt-1 space-y-1">
+            {read.lineage.map((o) => (
+              <li key={o.id} className="flex items-center gap-2 flex-wrap text-[12px]">
+                <span className="font-mono">{o.short} {o.number}</span>
+                <span className="text-etyme-faint tabular-nums">from {o.startDate}</span>
+                <span className={o.state === 'Current' ? 'chip chip--verified' : 'chip'}>{o.state}</span>
+                {o.replacedBy && <span className="text-etyme-muted">replaced by {o.short} {o.replacedBy}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {!read.on && !read.add && read.says && <p className="text-[12px] text-etyme-faint">{read.says}</p>}
       {charging && read.on && (

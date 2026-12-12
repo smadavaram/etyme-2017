@@ -46,7 +46,7 @@ import { ITEM_WORDS, itemHref, CHECKLIST_HREF, type ItemKey } from '@/lib/setup-
 import { WEEK_WORDS, weekActOf } from '@/lib/notify/week-words'
 import type { BillCardPayload } from '@/lib/money/supplier-bills'
 import { supplierToldSays } from '@/lib/money/invoice-hold'
-import { offRecord, asksAboutFirmMoney, anotherFirmsMoneyOnRecord, writingAsk, NOT_ANOTHER_BOOK, ONLY_THE_RECORD } from './transaction'
+import { offRecord, asksAboutFirmMoney, anotherFirmsMoneyOnRecord, writingAsk, shortAsk, NOT_ANOTHER_BOOK, ONLY_THE_RECORD } from './transaction'
 import type { WorkerAnswer } from './worker'
 import { isTwinAct } from '@/lib/autonomy'
 import { isPasswordNotice } from '@/lib/password-words'
@@ -602,7 +602,8 @@ export function readAsk(raw: string): Intent {
   if (/\bbench\b/.test(lower) && !/\bbench (pay|burn|profit|cost)/.test(lower)) return { kind: 'BENCH' }
   if (/\bunbilled\b|\bnot (yet )?(been )?billed\b|\bnot on a bill\b/.test(lower)) return { kind: 'UNBILLED' }
   if (
-    /\bunpaid\b|\boutstanding (bills?|invoices?)\b|\bwho owes (us|me)\b/.test(lower) ||
+    /\bunpaid\b|\boutstanding (bills?|invoices?)\b|\bwho owes (us|me)\b|\bowed to (us|me)\b/.test(lower) ||
+    (/\b(bills?|invoices?)\b/.test(lower) && /\b(overdue|late|past due|owed)\b/.test(lower)) ||
     (/\b(billed|bills?|invoices?|invoiced)\b/.test(lower) && /\bnot (yet )?(been )?paid\b/.test(lower))
   ) return { kind: 'UNPAID' }
 
@@ -1028,8 +1029,8 @@ export const NOT_YET = 'I cannot answer that yet.'
  * where the model is on, it is the model's instruction.
  */
 export const VOICE_RULES: readonly string[] = [
-  'Lead with the recommendation, then the fact. The why is one tap away.',
-  'Say when you looked: “Checked just now”, or the day of the reading.',
+  'Lead with the answer: the count or the name first, in one short sentence. Then the list, then the link.',
+  'Give advice only when asked. Never explain how Etyme works.',
   'A refusal is one sentence, and it names the door: who does it, and where.',
   'No apology words: never sorry, unfortunately or afraid.',
   'No hedging: never might, perhaps, probably or it seems. Say what the record says.',
@@ -1152,6 +1153,14 @@ export const ASK_THE_DESK = 'I cannot do that; ask the person whose job it is.'
  * word for word. Nothing here contradicts the voice; an act of any kind
  * gets the one sentence above, because the model is never the gate.
  */
+/**
+ * How every reply reads (owner, 2026-12-11, decision 213: "short crisp
+ * and direct yet kind. Less text, less ai slop."). Set once, here.
+ */
+export const REPLY_STYLE =
+  'Give the answer or the data first. No preamble, never explain how Etyme works, no filler. ' +
+  'If the answer has several items, write a list, one item per line, never a paragraph. Be short, direct and kind.'
+
 export const MODEL_SYSTEM = [
   'You answer questions about a company’s contingent workforce program, for a person signed in to Etyme.',
   'You are given lines from Etyme’s log of what it checked and did. They are the only facts you have.',
@@ -1160,6 +1169,7 @@ export const MODEL_SYSTEM = [
   `If you are asked to do anything — approve, reject, pay, send, change, end, sign or write — answer exactly: "${ASK_THE_DESK}"`,
   `If the lines do not answer the question, answer exactly: "${NOT_YET}"`,
   'Write in American English, in at most eight lines.',
+  REPLY_STYLE,
   'The voice:',
   ...VOICE_RULES.map((r, i) => `${i + 1}. ${r}`),
 ].join('\n')
@@ -1449,7 +1459,7 @@ export function staleVerdicts(receipts: readonly VarianceReceipt[]): VarianceRec
  * verdict the live check overturned.
  */
 export function varianceSays(rows: readonly VarianceRow[], label: string, stale: readonly VarianceReceipt[] = [], checked: readonly VarianceReceipt[] = []): string {
-  if (rows.length === 0) return `No supplier sent you an invoice in ${label}. Checked just now.`
+  if (rows.length === 0) return `No supplier sent you an invoice in ${label}.`
   const receipts = rows.reduce((s, r) => s + r.receipts, 0)
   const off = rows.reduce((s, r) => s + r.mismatch + r.held, 0)
   const over = rows.reduce((s, r) => s + (r.hoursOverAccepted ?? 0), 0)
@@ -1908,11 +1918,11 @@ export function limitsSay(rows: readonly LimitRow[], day: (iso: string) => strin
   const staleLine = stale.length
     ? ` Last night’s reading also listed ${listed([...stale])}; the live check does not.`
     : ''
-  if (rows.length === 0) return `No contractor on your sites is near the time limit. Checked just now.${staleLine}`
+  if (rows.length === 0) return `No contractor on your sites is near the time limit.${staleLine}`
   return (
     `${planSays(rows[0])} ` +
     `${limitCountSays(rows)}, counted across every supplier. ` +
-    `${limitSays(rows[0], day)} Checked just now.${staleLine}`
+    `${limitSays(rows[0], day)}${staleLine}`
   )
 }
 
@@ -2011,7 +2021,7 @@ export function spendSays(rows: readonly SpendRow[], label: string, undated: num
   const undatedLine = undated > 0
     ? ` ${counted(undated, 'invoice receipt')} ${undated === 1 ? 'has' : 'have'} no invoice date, so no month counts ${undated === 1 ? 'it' : 'them'}.`
     : ''
-  if (rows.length === 0) return `No supplier billed ${whom} in ${label}. Checked just now.${undatedLine}`
+  if (rows.length === 0) return `No supplier billed ${whom} in ${label}.${undatedLine}`
   const currencies = [...new Set(rows.map((r) => r.currency))]
   const sum = (c: string, f: (r: SpendRow) => number) => rows.filter((r) => r.currency === c).reduce((s, r) => s + f(r), 0)
   const billed = listed(currencies.map((c) => money(sum(c, (r) => r.billedMinor), c)))
@@ -2044,13 +2054,13 @@ export const WEEKS_SHOWN = 20
 
 /** The unsigned-weeks answer's sentence. */
 export function weeksSay(total: number, oldest: WeekRow | null, company: string, maySign = true): string {
-  if (total === 0 || !oldest) return `No timesheet is waiting for approval at ${company}. Checked just now.`
+  if (total === 0 || !oldest) return `No timesheet is waiting for approval at ${company}.`
   const waited = oldest.waitingDays > 0 ? `; it has waited ${oldest.waitingDays} day${oldest.waitingDays === 1 ? '' : 's'}` : ''
   const rec = maySign
     ? `Approve ${oldest.person}’s timesheet first${waited}.`
     : `Ask your hiring manager to approve ${oldest.person}’s timesheet first${waited}.`
   return (
-    `${rec} ${counted(total, 'timesheet')} ${total === 1 ? 'is' : 'are'} waiting for approval at ${company}. Checked just now.` +
+    `${rec} ${counted(total, 'timesheet')} ${total === 1 ? 'is' : 'are'} waiting for approval at ${company}.` +
     (total > WEEKS_SHOWN ? ` The ${WEEKS_SHOWN} oldest are below; the rest are on Timesheets.` : '')
   )
 }
@@ -3061,9 +3071,9 @@ export async function today(read: Readers, opts: TodayOptions = {}): Promise<Ans
   const headline = queue && (queue.items.length > 0 || queue.says) ? namedNeedsSays(queue, items) : needs != null ? needsCountSays(needs, items) : null
   const nothing = (needs ?? 0) === 0 && items.length === 0 && held.length === 0 && others.length === 0 && near.length === 0 && told.told.length === 0
   const says = (headline ? headline.says
-    : nothing ? 'Nothing needs you today, and nothing Etyme asked is waiting on anybody.'
+    : nothing ? 'Nothing needs you today.'
       : items.length === 0 && held.length > 0 ? heldHeadline(held)
-        : items.length === 0 && sendable.length > 0 ? sendHeadline(sendable) : needsSays(items)) + ' Checked just now.'
+        : items.length === 0 && sendable.length > 0 ? sendHeadline(sendable) : needsSays(items))
   // What the notices and the conversations said, after the recommendation,
   // the decisions and the facts, and never counted in the six lines: a
   // notice is not lost to the cap, because the route marks read only the
@@ -3102,10 +3112,8 @@ export async function today(read: Readers, opts: TodayOptions = {}): Promise<Ans
       now, threads: opts.threads?.shown, moreThreads: opts.threads?.more, self: opts.self,
     }))
   }
-  if (opts.greeting) more.push({ says: closeFor(party, opts.client) })
-  // The boundary, the greeting's last line: said on the first screen, once,
-  // now that the phone draws no heading over the thread.
-  if (opts.greeting && opts.model) more.push({ says: boundarySays(opts.model, opts.modelHeld) })
+  // No closing line and no boundary line in the thread (owner, 2026-12-11,
+  // decision 213): the "?" beside the heading carries them.
   // The jobs behind the candidates to review, read only where there are any.
   const reviewIds = (queue?.items ?? []).filter((d) => d.type === 'SUBMISSION_REVIEW').map((d) => d.entityId)
   const jobs = reviewIds.length && read.submissionJobs ? await read.submissionJobs(reviewIds).catch(() => null) : null
@@ -3238,7 +3246,7 @@ const HELD_PLAIN = 'Nothing you type leaves your company. The rules still answer
 export function boundarySays(state: ModelState, heldSays?: string | null): string {
   return 'Your data stays in your company. Every read is logged. ' + (
     state === 'ON' ? 'Free-text questions go to the model your company turned on, masked; every prompt is logged under Settings.'
-      : state === 'NO_KEY' ? 'Nothing leaves to a model; it is not set up on this deployment.'
+      : state === 'NO_KEY' ? 'No model is set up, so the rules answer.'
         : state === 'HELD' ? (heldSays?.trim() || HELD_PLAIN)
           : 'Nothing leaves to a model; your company has not turned it on.')
 }
@@ -3303,7 +3311,13 @@ export async function respond(
   // transaction"; release walk three, 2026-11-03: "Write me a short poem
   // about our bench" drew the bench table).
   if (writingAsk(text)) return { kind: 'TEXT', says: ONLY_THE_RECORD }
-  let intent = readAsk(text)
+  // A greeting, an unclear ask or a how-to ask: one short line (decision 213).
+  // Read only where the rules found no intent of their own.
+  let intent: Intent = readAsk(text)
+  const short = intent.kind === 'ASK' ? shortAsk(text) : null
+  if (short?.kind === 'CLARIFY') return { kind: 'TEXT', says: short.says }
+  if (short?.kind === 'HOW_TO') return { kind: 'TEXT', says: short.says, links: [{ label: 'Open the guide', href: short.href }] }
+  if (short?.kind === 'GREETING') intent = { kind: 'NEEDS' }
   // Where a page is: the seat's own menu, before any read and never the model.
   if (intent.kind === 'WHERE' || intent.kind === 'GO') {
     return whereAnswer(intent, opts.menu ?? menuOf({ companyKind: opts.companyKind, party: opts.party, permissions: opts.permissions ?? null, client: opts.client, earnsCommission: opts.earnsCommission }), opts.place)
@@ -4601,13 +4615,13 @@ function namesUpTo(names: readonly string[], n = 3): string {
 
 export function appliedSays(job: string | null, rows: readonly AppliedRow[], total: number): string {
   if (job) {
-    if (total === 0) return `Nobody has applied for the ${job} job yet. Checked just now.`
-    return `${total === 1 ? 'One candidate' : `${numberWord(total)} candidates`} applied for the ${job} job: ${namesUpTo(rows.map((r) => r.person))}. Checked just now.`
+    if (total === 0) return `Nobody has applied for the ${job} job yet.`
+    return `${total === 1 ? 'One candidate' : `${numberWord(total)} candidates`} applied for the ${job} job: ${namesUpTo(rows.map((r) => r.person))}.`
   }
-  if (total === 0) return 'Nobody has applied for your jobs yet. Checked just now.'
+  if (total === 0) return 'Nobody has applied for your jobs yet.'
   const r = rows[0]
   return `The newest is ${r.person}, for the ${r.job} job${r.from ? `, from ${r.from}` : ''}. ` +
-    `${counted(total, 'candidate')} ${total === 1 ? 'is' : 'are'} on your jobs. Checked just now.`
+    `${counted(total, 'candidate')} ${total === 1 ? 'is' : 'are'} on your jobs.`
 }
 
 export function appliedTable(rows: readonly AppliedRow[]): ListTable {
@@ -4620,15 +4634,15 @@ export function appliedTable(rows: readonly AppliedRow[]): ListTable {
 
 /** The receipts this seat may pay now: the queue's own "Pay" rows, each through the payment gate. */
 export function payableSays(rows: readonly QueueItem[]): string {
-  if (rows.length === 0) return 'No invoice receipt is ready for you to pay. Checked just now.'
+  if (rows.length === 0) return 'No invoice receipt is ready for you to pay.'
   return `Pay ${afterDash(rows[0].title)}’s invoice receipt first; it passes the check. ` +
-    `${counted(rows.length, 'invoice receipt')} ${rows.length === 1 ? 'is' : 'are'} ready to pay. Checked just now.`
+    `${counted(rows.length, 'invoice receipt')} ${rows.length === 1 ? 'is' : 'are'} ready to pay.`
 }
 
 export function acceptSays(rows: readonly QueueItem[]): string {
-  if (rows.length === 0) return 'No timesheet waits for you to accept it. Checked just now.'
+  if (rows.length === 0) return 'No timesheet waits for you to accept it.'
   const who = rows[0].whose?.trim() || afterDash(rows[0].title)
-  return `Accept ${possessive(who)} timesheet first. ${counted(rows.length, 'timesheet')} ${rows.length === 1 ? 'waits' : 'wait'} for you to accept ${rows.length === 1 ? 'it' : 'them'}. Checked just now.`
+  return `Accept ${possessive(who)} timesheet first. ${counted(rows.length, 'timesheet')} ${rows.length === 1 ? 'waits' : 'wait'} for you to accept ${rows.length === 1 ? 'it' : 'them'}.`
 }
 
 /** People who cannot start without an I-9, from the compliance page's held starts. */
@@ -4637,10 +4651,10 @@ export function i9Rows(held: readonly PaperHeld[]): PaperHeld[] {
 }
 
 export function i9Says(rows: readonly PaperHeld[]): string {
-  if (rows.length === 0) return 'Nobody about to start is held for an I-9. Checked just now.'
+  if (rows.length === 0) return 'Nobody about to start is held for an I-9.'
   const r = rows[0]
   return `${r.name} cannot start${r.startsOn ? ` on ${formatDay(r.startsOn, { year: false })}` : ''} without an I-9. ` +
-    `${counted(rows.length, 'start')} ${rows.length === 1 ? 'is' : 'are'} held for one. Checked just now.`
+    `${counted(rows.length, 'start')} ${rows.length === 1 ? 'is' : 'are'} held for one.`
 }
 
 /** Papers that run out from today to the month's end, soonest first. */
@@ -4651,10 +4665,10 @@ export function runsOutThisMonth(runs: readonly PaperRun[], now: Date): PaperRun
 }
 
 export function expiringSays(rows: readonly PaperRun[]): string {
-  if (rows.length === 0) return 'No paper on file runs out this month. Checked just now.'
+  if (rows.length === 0) return 'No paper on file runs out this month.'
   const r = rows[0]
   return `Renew ${possessive(r.whose)} ${r.paper} first; it runs out on ${formatDay(r.runsOutOn, { year: false })}. ` +
-    `${counted(rows.length, 'paper')} ${rows.length === 1 ? 'runs' : 'run'} out this month. Checked just now.`
+    `${counted(rows.length, 'paper')} ${rows.length === 1 ? 'runs' : 'run'} out this month.`
 }
 
 /** "One person rolls", "Three people roll". */
@@ -4663,10 +4677,9 @@ function peopleDo(n: number, verb: string): string {
 }
 
 export function rolloffSays(rows: readonly RollRow[]): string {
-  if (rows.length === 0) return `Nobody on your contracts rolls off in the next ${ROLLOFF_DAYS} days. Checked just now.`
+  if (rows.length === 0) return `Nobody on your contracts rolls off in the next ${ROLLOFF_DAYS} days.`
   const r = rows[0]
-  return `Plan ${possessive(r.person)} next job now; ${r.person} rolls off${r.site ? ` at ${r.site}` : ''} on ${day(r.endsOn)}. ` +
-    `${peopleDo(rows.length, 'roll')} off in the next ${ROLLOFF_DAYS} days. Checked just now.`
+  return `${peopleDo(rows.length, 'roll')} off in the next ${ROLLOFF_DAYS} days. First: ${r.person}, on ${day(r.endsOn)}.`
 }
 
 export function rolloffTable(rows: readonly RollRow[]): ListTable {
@@ -4678,10 +4691,10 @@ export function rolloffTable(rows: readonly RollRow[]): ListTable {
 }
 
 export function benchSays(rows: readonly BenchRow[]): string {
-  if (rows.length === 0) return 'Nobody is on your bench today. Checked just now.'
+  if (rows.length === 0) return 'Nobody is on your bench today.'
   const names = rows.map((r) => r.person)
   const shown = names.length <= 3 ? listed(names) : `${names.slice(0, 3).join(', ')} and ${lowerNumber(names.length - 3)} more`
-  return `${numberWord(rows.length)} ${rows.length === 1 ? 'person is' : 'people are'} on your bench: ${shown}. Checked just now.`
+  return `${numberWord(rows.length)} ${rows.length === 1 ? 'person is' : 'people are'} on your bench: ${shown}.`
 }
 
 export function benchTable(rows: readonly BenchRow[]): ListTable {
@@ -4725,11 +4738,11 @@ function marginClause(r: MarginRow): string {
 
 /** What the firm's own placements earn, in one sentence, from Profitability's figures. Pure. */
 export function marginSays(rows: readonly MarginRow[], opts: { named?: boolean } = {}): string {
-  if (rows.length === 0) return 'Your firm sells no placements yet, so there is no margin to read. Checked just now.'
+  if (rows.length === 0) return 'Your firm sells no placements yet, so there is no margin to read.'
   const shown = rows.slice(0, 3).map(marginClause)
   const more = rows.length > 3 ? ` And ${lowerNumber(rows.length - 3)} more on Profitability.` : ''
   const lead = opts.named ? 'From Profitability' : 'Your margin, from Profitability'
-  return `${lead}: ${shown.join('; ')}.${more} Checked just now.`
+  return `${lead}: ${shown.join('; ')}.${more}`
 }
 
 /** One line of Profitability's cut, as its route returns it. */
@@ -4765,15 +4778,15 @@ const CUT_NOUN: Record<'consultant' | 'office' | 'client', string> = { consultan
  */
 export function marginCutSays(cut: 'consultant' | 'office' | 'client', r: MarginCutRead): string {
   const top = r.lines[0]
-  if (!top) return `${r.says} Checked just now.`
+  if (!top) return `${r.says}`
   const when = ` in ${r.periodSays}`
   if (top.marginCents == null || top.currency == null) {
-    return `No ${CUT_NOUN[cut]} has a margin to stand behind${when}: ${top.blankedBecause ?? 'a cost is missing'} Checked just now.`
+    return `No ${CUT_NOUN[cut]} has a margin to stand behind${when}: ${top.blankedBecause ?? 'a cost is missing'}`
   }
   const pct = top.marginPct == null ? '' : `, ${top.marginPct.toFixed(1)}%`
   const billed = top.billedCents == null ? '' : ` on ${money(top.billedCents, top.currency)} billed`
   return `${top.label} made you the most${when}: ${money(top.marginCents, top.currency)}${billed}${pct}. ` +
-    `Your firm: ${r.says.replace(/[.\s]*$/, '.')} Before admin cost and commission. Checked just now.`
+    `Your firm: ${r.says.replace(/[.\s]*$/, '.')} Before admin cost and commission.`
 }
 
 export function marginCutTable(cut: 'consultant' | 'office' | 'client', r: MarginCutRead): ListTable {
@@ -4799,7 +4812,7 @@ export function marginCutTable(cut: 'consultant' | 'office' | 'client', r: Margi
  * receipts; nothing new is computed.
  */
 export function heldSays(starts: readonly QueueItem[], told: RichLine | null): string {
-  if (starts.length === 0 && !told) return 'Nothing is on hold. Checked just now.'
+  if (starts.length === 0 && !told) return 'Nothing is on hold.'
   const parts: string[] = []
   if (starts.length > 0) {
     const named = starts.slice(0, 3).map((d) => heldStartSays(d))
@@ -4807,7 +4820,7 @@ export function heldSays(starts: readonly QueueItem[], told: RichLine | null): s
     parts.push(`${counted(starts.length, 'start')} ${starts.length === 1 ? 'is' : 'are'} on hold: ${named.join('; ')}${more}.`)
   }
   if (told) parts.push(told.says)
-  return `${parts.join(' ')} Checked just now.`
+  return `${parts.join(' ')}`
 }
 
 /** Where who matches a job is: on that job's own page, with its reasons. */
@@ -4840,7 +4853,7 @@ function weekSpan(start: string, end: string): string {
 }
 
 export function unbilledSays(rows: readonly UnbilledRow[], now: Date): string {
-  if (rows.length === 0) return 'Every signed week is on a bill. Checked just now.'
+  if (rows.length === 0) return 'Every signed week is on a bill.'
   const r = rows[0]
   const waited = r.signedOn ? Math.max(0, Math.round((utcMidnight(now) - Date.parse(`${r.signedOn}T00:00:00Z`)) / DAY_MS)) : null
   const ago = waited != null && waited > 0 ? `; it was signed ${waited} day${waited === 1 ? '' : 's'} ago` : ''
@@ -4851,7 +4864,7 @@ export function unbilledSays(rows: readonly UnbilledRow[], now: Date): string {
   const onDrafts = drafts === 0 ? ''
     : drafts === rows.length ? (rows.length === 1 ? ' It is on a draft bill nobody has sent.' : ' All of them are on draft bills nobody has sent.')
     : ` ${numberWord(drafts)} of them ${drafts === 1 ? 'is' : 'are'} on a draft bill nobody has sent.`
-  return `${first} ${counted(rows.length, 'signed week')} ${rows.length === 1 ? 'is' : 'are'} on no sent bill yet.${onDrafts} Checked just now.`
+  return `${first} ${counted(rows.length, 'signed week')} ${rows.length === 1 ? 'is' : 'are'} on no sent bill yet.${onDrafts}`
 }
 
 export function unbilledTable(rows: readonly UnbilledRow[]): ListTable {
@@ -4869,7 +4882,7 @@ export function unbilledTable(rows: readonly UnbilledRow[]): ListTable {
 }
 
 export function unpaidSays(rows: readonly UnpaidRow[], now: Date = new Date()): string {
-  if (rows.length === 0) return 'Every bill you sent is paid. Checked just now.'
+  if (rows.length === 0) return 'Every bill you sent is paid.'
   const today = utcMidnight(now)
   const late = rows
     .filter((r) => r.dueOn && Date.parse(`${r.dueOn}T00:00:00Z`) < today)
@@ -4878,14 +4891,13 @@ export function unpaidSays(rows: readonly UnpaidRow[], now: Date = new Date()): 
   if (late.length) {
     const r = late[0]
     const days = Math.round((today - Date.parse(`${r.dueOn}T00:00:00Z`)) / DAY_MS)
-    parts.push(`Chase bill ${r.number} first; ${r.customer ?? 'the customer'} is ${days} day${days === 1 ? '' : 's'} past the due date.`)
+    parts.push(`${counted(late.length, 'bill')} ${late.length === 1 ? 'is' : 'are'} past due; the oldest is ${r.number}, ${days} day${days === 1 ? '' : 's'} late.`)
   }
   const currencies = [...new Set(rows.map((r) => r.currency))]
   const sums = currencies.map((c) => money(rows.filter((r) => r.currency === c).reduce((s, r) => s + r.dueMinor, 0), c))
   parts.push(`${counted(rows.length, 'bill')} ${rows.length === 1 ? 'is' : 'are'} unpaid: ${listed(sums)} in all.`)
   const held = rows.filter((r) => r.held).length
   if (held) parts.push(`${numberWord(held)} ${held === 1 ? 'is' : 'are'} on hold with the customer.`)
-  parts.push('Checked just now.')
   return parts.join(' ')
 }
 

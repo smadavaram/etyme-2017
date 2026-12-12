@@ -132,11 +132,8 @@ describe('the greeting and the switch say the same thing for a held company', ()
     expect(state).toBe('HELD')
     const hello = await today(readers(), { now: NOW, greeting: true, model: state, modelHeld: held })
     const said = hello.kind === 'NEEDS' ? (hello.more ?? []).map((l) => l.says) : []
-    const line = said[said.length - 1]
-    expect(line).toBe(boundarySays('HELD', AT_THE_LINE))
-    expect(line).toContain(AT_THE_LINE)
-    expect(line).not.toContain('has not turned it on')
-    expect(line).not.toMatch(/go to the model/)
+    // Decision 213: the thread carries no boundary line; the "?" does.
+    expect(said).not.toContain(boundarySays('HELD', AT_THE_LINE))
     // The free-text reply says the same sentence.
     const a = await respond(FREE_TEXT, readers({ modelOn: () => modelOnFor('co'), allowance: () => allowanceOf('co', 'p1') }), { env: KEY })
     expect(a.says).toBe(AT_THE_LINE)

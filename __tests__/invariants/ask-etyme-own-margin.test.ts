@@ -38,7 +38,7 @@ describe('a firm reads its own margin', () => {
     const a = await asFirm('Compare our margin on Rajesh with Omar', readers({ margins }))
     expect(margins).toHaveBeenCalledTimes(1)
     if (a.kind !== 'LIST') throw new Error(`expected a list, got ${JSON.stringify(a)}`)
-    expect(a.says).toBe('From Profitability: Rajesh Iyer at Northbend Athletic: $39.00 an hour agreed (30%), $759.20 made on $5,200.00 billed (14.6%); Omar Haddad at Northbend Athletic: $36.00 an hour agreed (27.3%), $3,883.68 made on $34,452.00 billed (11.3%). Checked just now.')
+    expect(a.says).toBe('From Profitability: Rajesh Iyer at Northbend Athletic: $39.00 an hour agreed (30%), $759.20 made on $5,200.00 billed (14.6%); Omar Haddad at Northbend Athletic: $36.00 an hour agreed (27.3%), $3,883.68 made on $34,452.00 billed (11.3%).')
     expect(a.table?.rows.map((r) => r.cells[0])).toEqual(['Rajesh Iyer', 'Omar Haddad'])
     expect(a.links).toEqual([{ label: 'Open Profitability', href: '/dashboard/profitability' }])
     expect(a.says).not.toContain('never shows a firm')
@@ -66,6 +66,6 @@ describe('a firm reads its own margin', () => {
   it('a margin question that names nobody reads the whole book, three by name and the rest counted', () => {
     expect(marginRowsNamed('What is our margin?', BOOK)).toEqual([])
     const four = [...BOOK, row({ personId: 'x', person: 'Lena Brook' })]
-    expect(marginSays(four)).toMatch(/^Your margin, from Profitability: Rajesh Iyer .*Dmitri Eriksen .*\. And one more on Profitability\. Checked just now\.$/)
+    expect(marginSays(four)).toMatch(/^Your margin, from Profitability: Rajesh Iyer .*Dmitri Eriksen .*\. And one more on Profitability\.$/)
   })
 })

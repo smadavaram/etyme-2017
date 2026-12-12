@@ -169,13 +169,13 @@ describe('The homepage says what the approved design says', () => {
     expect(TEXT).not.toMatch(/\b(?:we(?:'ll| will)|will be) (?:email|send|reply)|\bemailed\b|\bnotified by email\b/i)
   })
 
-  it('Ask Etyme is one section: the question, the answer, then one line on sign-in, with one call at its foot', () => {
+  it('Ask Etyme is one section: status badges (sign-in among them, decision 213), the question and the answer, with one call at its foot', () => {
     const sections = HTML.match(/<section\b[\s\S]*?<\/section>/g) ?? []
     const ask = sections.find((x) => x.includes('id="ask"')) ?? ''
     expect(ask).not.toBe('')
     expect(HTML).not.toContain('id="doors"')
     const t = text(ask)
-    const order = [ASK.heading, ASK.title, ASK.doorsNote, ASK.cta]
+    const order = [ASK.heading, ASK.doorsNote, ASK.title, ASK.cta]
     const at = order.map((w) => t.indexOf(w))
     expect(at.every((i) => i >= 0), order.join(' | ')).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)

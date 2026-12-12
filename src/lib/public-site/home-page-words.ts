@@ -28,7 +28,7 @@ export const HERO = {
   line1: 'Every contractor. Every supplier.',
   line2: 'One record.',
   sub: 'Not clever automation. Intelligent control — one explainable record for every contingent worker, supplier, timesheet, and invoice, so every decision can be defended, not just done.',
-  offer: 'Free for the first five firms. No card, no contract — we set it up with you.',
+  offer: 'Free for 60 days. No card, no contract.', // decision 213 (item 2): the one free story, word for word
   seeRole: 'See who it is for',
   micro: 'Set up with you, on your own contractors. Suppliers and contractors join at no cost.',
 } as const
@@ -62,6 +62,12 @@ export const ASK = {
   cfoShow: 'See the CFO view',
   cfoNote: 'The CFO view is one view of the same record — the cards above run the work day to day. Demo figures — not a customer.',
   doorsNote: 'Client tenants sign in only through their own identity provider — no password back door.',
+  /** Decision 213 (item 1): the section leads with status badges, not a paragraph. The last is `doorsNote`. */
+  cues: [
+    { icon: 'rows', t: 'Every answer shows its rows' },
+    { icon: 'chat', t: 'Plain questions, no report to build' },
+    { icon: 'lock', t: 'Client tenants sign in only through their own identity provider — no password back door.' },
+  ],
   cta: 'See it with your numbers',
   ctaLine: 'Same questions, answered from your own record.',
 } as const
@@ -98,6 +104,12 @@ export const GUARANTEE = {
     'The order, the signed week and the invoice must agree before anyone pays.',
     'A mismatch is flagged to the supplier with the reason, on the record — an invoice that disagrees is held and flagged, never silently paid.',
     'Nobody starts without papers — documents are asked for, sent and checked before day one.',
+  ],
+  /** Decision 213 (item 1): each guarantee under a status badge, in the order of `items`. */
+  cues: [
+    { badge: 'Matched', tone: 'verified', icon: 'check' },
+    { badge: 'Held', tone: 'attention', icon: 'pause' },
+    { badge: 'Blocked', tone: 'danger', icon: 'stop' },
   ],
   cta: 'Get started',
   ctaLine: 'Put your next invoice through all three checks.',
@@ -195,7 +207,7 @@ export interface PlanCard { h: string; who: string; price: string; unit?: string
 
 const tierCards = (featured: string): PlanCard[] => SEAT_TIERS.map((t) => ({
   h: t.name, who: `Up to ${t.maxSeats} team seats.`, price: dollarsOf(t.priceCents), unit: 'a month',
-  terms: `Free for ${PRICING.freeDays} days. Monthly, or once for life.`, feat: t.key === featured, items: [],
+  terms: `Free for ${PRICING.freeDays} days. No card, no contract.`, feat: t.key === featured, items: [],
 }))
 
 export const PLANS = {

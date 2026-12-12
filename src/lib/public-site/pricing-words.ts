@@ -20,7 +20,13 @@ export function dollars(cents: number): string {
   return rest === 0 ? head : `${head}.${String(rest).padStart(2, '0')}`
 }
 
-export const PRICING_LEDE = 'What Enterprise contingent workforce management costs: one price for your team, by seats. Workers never pay.'
+export const PRICING_LEDE = 'What contingent workforce management costs: one price for your team, by seats. Workers never pay.'
+
+/** Decision 213 (item 2): the one free story, word for word, on every page that states it. */
+export const PRICING_OFFER = `Free for ${P.freeDays} days. No card, no contract.`
+
+/** Decision 213 (item 6): the one ask, the same words as the home page's; every tier card carries it. */
+export const PRICING_ASK = { t: 'Start free', href: '/signup' } as const
 
 const pct = (bp: number) => `${bp / 100}%`
 
@@ -34,7 +40,7 @@ export const PRICING_BLOCKS: Block[] = [
     title: 'What you pay',
     items: [
       ...SEAT_TIERS.map((t) => ({ t: `${t.name}: ${dollars(t.priceCents)} a month`, d: `Up to ${t.maxSeats} team seats.` })),
-      { t: `Free for ${P.freeDays} days`, d: 'Then monthly, or once for life.' },
+      { t: `Free for ${P.freeDays} days`, d: 'No card, no contract.' },
       { t: 'Workers, clients and viewers: free', d: 'They are never seats.' },
       { t: 'AI: prepaid bundles', d: 'Bought in the app. Never in the tier price.' },
       { t: 'Implementation: priced separately', d: 'Ask us before you start.' },

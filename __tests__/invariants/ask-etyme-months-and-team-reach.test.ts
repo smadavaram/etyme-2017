@@ -27,18 +27,18 @@ describe('a worker asking how long she has been at a client is answered, never �
 
   it('her months are said in whole months against the client’s limit, with the day it falls on her contracts as booked', () => {
     expect(monthsSays([{ ...HELENA_AT_NORTHBEND, months: 16, limitOn: '2027-01-08' }]))
-      .toBe('You are sixteen months into Northbend Athletic’s eighteen-month time limit. You reach it on Jan 8, 2027, on your contracts as booked. Checked just now.')
+      .toBe('You are sixteen months into Northbend Athletic’s eighteen-month time limit. You reach it on Jan 8, 2027, on your contracts as booked.')
   })
 
   it('where her contracts end before the limit, she is told so rather than given a day that is not on the record', () => {
     expect(monthsSays([HELENA_AT_NORTHBEND]))
-      .toBe('You are six months into Northbend Athletic’s eighteen-month time limit. Your contracts as booked end before you reach it. Checked just now.')
+      .toBe('You are six months into Northbend Athletic’s eighteen-month time limit. Your contracts as booked end before you reach it.')
   })
 
   it('past the limit she is told she has reached it, and with no limit set she is told no client sets one', () => {
     expect(monthsSays([{ ...HELENA_AT_NORTHBEND, months: 19, past: true, limitOn: '2026-10-01' }]))
-      .toBe('You have reached Northbend Athletic’s eighteen-month time limit. Checked just now.')
-    expect(monthsSays([])).toBe('No client you are on site with sets a time limit. Checked just now.')
+      .toBe('You have reached Northbend Athletic’s eighteen-month time limit.')
+    expect(monthsSays([])).toBe('No client you are on site with sets a time limit.')
   })
 
   it('the answer reads the facts her greeting reads, and says so where they could not be read', async () => {

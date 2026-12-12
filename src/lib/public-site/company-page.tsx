@@ -3,6 +3,7 @@ import { SiteFrame } from './frame'
 import { COMPANY_PAGES, type CompanyPage } from './company'
 import { PublicSection } from './public-section'
 import { BLOCK_GAP, TYPE, SERIF } from './grid'
+import { PricingTierCards } from './pricing-cards'
 
 /**
  * About, Contact and the security position share one shape: a title, a
@@ -51,7 +52,7 @@ export function CompanyPageView({ p }: { p: CompanyPage }) {
                 ))}
               </div>
             )}
-            {b.items && (
+            {p.route === '/pricing' && b.id === 'tiers' ? <PricingTierCards block={b} /> : b.items && (
               <ul className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 {b.items.map((i) => (
                   <li key={i.t}>

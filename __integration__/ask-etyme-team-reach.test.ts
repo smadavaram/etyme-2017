@@ -74,7 +74,7 @@ describe('a seat that reads submissions for one team is answered for that team, 
 
   it('“Who applied for the Dayton line lead job?” is answered for that job, and says the reach', async () => {
     const a = await ask(RORY, 'Who applied for the Dayton line lead job?')
-    expect(a.says).toBe(`One candidate applied for the Dayton line lead job: Ada Quill. Checked just now. ${DAYTON_REACH}`)
+    expect(a.says).toBe(`One candidate applied for the Dayton line lead job: Ada Quill. ${DAYTON_REACH}`)
   })
 
   it('“Who applied for the Belfast furnace engineer job?”, another team’s, is refused naming the reach, as the submissions route refuses it, and nobody is named', async () => {

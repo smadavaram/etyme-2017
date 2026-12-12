@@ -199,24 +199,24 @@ function listed(rows: readonly CommissionLine[], page: string | null): string {
 export function ownCommissionSays(read: Pick<CommissionRead, 'from' | 'to' | 'periodWords' | 'selfId' | 'rows'>, page: string | null = null): string {
   const mine = read.rows.filter((r) => r.earnedById === read.selfId)
   const when = periodSays(read.from, read.to, read.periodWords)
-  if (mine.length === 0) return `You have no commission on the record for ${when}. Checked just now.`
+  if (mine.length === 0) return `You have no commission on the record for ${when}.`
   const total = totalsSay(mine)
   const lead = total ? `For ${when} you have earned ${total} in commission` : `For ${when} no commission of yours can be worked out yet`
-  return `${lead}: ${listed(mine, page)}. Checked just now.`
+  return `${lead}: ${listed(mine, page)}.`
 }
 
 /** Other people's commissions for the period, read at the firm's reach. Pure. */
 export function firmCommissionSays(rows: readonly CommissionLine[], opts: { from: string; to: string; periodWords?: string | null; name: string | null; page?: string | null }): string {
   const when = periodSays(opts.from, opts.to, opts.periodWords)
-  if (opts.name && rows.length === 0) return `${opts.name} has no commission on the record for ${when}. Checked just now.`
-  if (rows.length === 0) return `Nobody at your firm has a commission on the record for ${when}. Checked just now.`
+  if (opts.name && rows.length === 0) return `${opts.name} has no commission on the record for ${when}.`
+  if (rows.length === 0) return `Nobody at your firm has a commission on the record for ${when}.`
   const people = [...new Set(rows.map((r) => r.earnedBy))]
   const one = people.length === 1
   const who = one ? people[0] : `${people.length} people`
   const total = totalsSay(rows)
   const lead = total ? `For ${when} ${who} earned ${total} in commission` : `For ${when} no commission of ${who} can be worked out yet`
   const shown = rows.slice(0, 3).map((r) => (one ? clause(r) : `${r.earnedBy}, ${clause(r)}`))
-  return `${lead}: ${shown.join('; ')}${moreSays(rows.length - shown.length, opts.page ?? null)}. Checked just now.`
+  return `${lead}: ${shown.join('; ')}${moreSays(rows.length - shown.length, opts.page ?? null)}.`
 }
 
 export type CommissionAnswer = { says: string; links: Link[]; rows: CommissionLine[] }

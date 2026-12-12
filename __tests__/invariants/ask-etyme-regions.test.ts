@@ -271,8 +271,8 @@ describe('the answers are By region’s own read', () => {
       reader: { reach: 'SITE', label: 'Dayton, Ohio' },
       greeting: { total: 1, says: '', items: [], held: [{ kind: 'start', count: 1, plant: 'Dayton', plants: ['Dayton'], person: 'Maria Lee', supplier: null, says: 'Maria Lee’s start at Dayton waits on an I-9 (proof of right to work)' }] },
     })
-    expect((mapI9(d) as { says: string }).says).toBe('Maria Lee cannot start without an I-9. Get it on file, then start. Checked just now.')
-    expect((mapI9(latam()) as { says: string }).says).toBe('Nobody about to start at Latin America is held for an I-9. Checked just now.')
+    expect((mapI9(d) as { says: string }).says).toBe('Maria Lee cannot start without an I-9. Get it on file, then start.')
+    expect((mapI9(latam()) as { says: string }).says).toBe('Nobody about to start at Latin America is held for an I-9.')
     expect(readMapAsk('Who is missing an I-9?')).toBe('I9')
     expect(answeredByMap('SITE', 'I9', 'Who is missing an I-9?')).toBe(true)
     expect(answeredByMap('PROGRAM', 'I9', 'Who is missing an I-9?')).toBe(false)

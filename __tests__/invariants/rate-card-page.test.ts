@@ -69,7 +69,8 @@ describe('The rate card page (decision 210)', () => {
 
   it('the rate card names the category first, names no company and makes no neutrality or unverifiable claim', () => {
     const c = copyOfCompanyPage(PRICING)
-    expect(c.hero.join(' ')).toContain('Enterprise contingent workforce management')
+    expect(c.hero.join(' ')).toContain('contingent workforce management') // decision 213 (item 4): no "Enterprise" in the pricing intro
+    expect(c.hero.join(' ')).not.toContain('Enterprise')
     expect(namedCompanies(text())).toEqual([])
     const bad = check(c).filter((f) => ['neutrality', 'category-first', 'module-not-category', 'claims-no-stake'].includes(f.rule))
     expect(bad).toEqual([])

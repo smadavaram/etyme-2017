@@ -45,14 +45,11 @@ export function CloseBand({ id }: { id?: string } = {}) {
           <div className={CARD}>
             <p className={LINE}>{CLOSE_BAND.cards.see}</p>
             <div className="mt-2.5 md:mt-3">
-              {/* The filled button again since 2026-10-14, when the audit
-                  that held it left every page. */}
+              {/* Outlined since decision 213 (item 1): the violet fill is the primary buy button's alone. */}
               <CountedLink
                 href={SEE_IT.href}
                 event="demo_cta_clicked"
-                className="inline-block rounded-lg bg-etyme-action px-4 py-2.5 text-sm font-semibold text-white shadow-sm
-                           transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2
-                           focus-visible:ring-etyme-action/40 focus-visible:ring-offset-2"
+className={QUIET_BUTTON}
               >
                 {`${SEE_IT.t} →`}
               </CountedLink>

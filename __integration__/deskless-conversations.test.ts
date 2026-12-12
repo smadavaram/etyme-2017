@@ -641,7 +641,7 @@ describe('a worker reads Ask Etyme about her own work, from her own pages, and E
     expect(a.papers.cards.map((c: any) => c.button)).toEqual(['Upload', 'Upload'])
     // Her own months at Northbend against its limit, whole months, never rounded up.
     expect(tail[0]).toMatch(/^You are (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen) months? into Northbend Athletic’s eighteen-month time limit\.$/)
-    expect(tail).toContain(WORKER_CLOSE)
+    expect(tail).not.toContain(WORKER_CLOSE)
     // Every firm by name; no rate of any rung, hers included, in the greeting.
     const said = JSON.stringify(a)
     expect(said).not.toMatch(/\$145\.00|\$118\.00|\$90\.00 an hour/)
@@ -666,7 +666,7 @@ describe('a worker reads Ask Etyme about her own work, from her own pages, and E
     const r = await json(await askPost(req('POST', '/api/conversations/twin', { text: 'What am I owed?' })))
     expect(r.status).toBe(200)
     const a = r.body.data.answer
-    expect(a.says).toMatch(/^\$[\d,]+\.\d\d is owed to you, for [\d.]+ hours Tecwyn accepted and has not paid yet\. Checked just now\.$/)
+    expect(a.says).toMatch(/^\$[\d,]+\.\d\d is owed to you, for [\d.]+ hours Tecwyn accepted and has not paid yet\. \.$/)
     expect(a.more.map((l: any) => l.says)).toContain('A week is owed to you once Tecwyn accepts it, not when the client signs it.')
     // Every week in the owed table is one Tecwyn accepted; none is waiting on a signature.
     const accepted = await prisma.timesheet.findMany({
@@ -715,14 +715,14 @@ describe('a worker reads Ask Etyme about her own work, from her own pages, and E
     const r = await json(await askGet(req('GET', '/api/conversations/twin')))
     expect(r.status).toBe(200)
     expect(r.body.data.answer.kind).toBe('WORKER')
-    expect(r.body.data.answer.says).toBe('Nothing needs you today. Checked just now.')
+    expect(r.body.data.answer.says).toBe('Nothing needs you today.')
     // Her page is off by default: she is told so, and offered to turn it on (onboarding walk, 2026-10-27).
     expect(r.body.data.answer.recommend.says).toBe('Your page is off. Turn on Your page so firms can find you, and put a paper on file.')
     expect(r.body.data.answer.more.map((l: any) => l.says)).not.toContain('Nobody has placed you yet. Firms find you through Your page.')
     expect(r.body.data.thread).toMatchObject({ saved: true, notKeptBecause: null, turns: [] })
     const asked = await json(await askPost(req('POST', '/api/conversations/twin', { text: 'What am I owed?' })))
     expect(asked.body.data).toMatchObject({ kept: true, notKeptBecause: null })
-    expect(asked.body.data.answer.says).toBe('Nothing is owed to you right now. Checked just now.')
+    expect(asked.body.data.answer.says).toBe('Nothing is owed to you right now.')
     // The reload: her question and the answer come back under the greeting.
     const back = await json(await askGet(req('GET', '/api/conversations/twin')))
     expect(back.body.data.thread.turns.map((t: any) => [t.speaker, t.text])).toEqual([

@@ -194,30 +194,28 @@ describe('the orders page speaks from the end of the order the reader stands at'
   it('a client reads its purchase orders: what a supplier may invoice you', () => {
     const w = ordersWords(ordersStance({ kind: 'CLIENT', sides: [] }))
     expect(w.title).toBe('What you have authorized')
-    expect(w.subtitle).toContain('what a supplier may invoice you in total')
+    expect(w.subtitle).toBe('0 purchase orders')
     expect(w.empty).toMatch(/^No purchase orders\./)
   })
 
   it('a supplier with only received orders reads its sales orders: what your customer agreed you may bill', () => {
     const w = ordersWords(ordersStance({ kind: 'VENDOR', sides: ['SELLER', 'SELLER'] }))
-    expect(w.subtitle).toMatch(/^Your sales orders\./)
-    expect(w.subtitle).toContain('what your customer agreed you may bill in total')
+    expect(w.subtitle).toBe('0 sales orders')
     expect(`${w.title} ${w.subtitle} ${w.empty}`).not.toMatch(/supplier|authorized|purchase order/)
   })
 
   it('a one-person firm reads her own sales orders, with no supplier anywhere in the words', () => {
     for (const sides of [[], ['SELLER']] as const) {
       const w = ordersWords(ordersStance({ kind: 'CONSULTANT_CORP', sides }))
-      expect(w.subtitle).toMatch(/^Your own sales orders/)
-      expect(w.subtitle).toContain('Each line is you')
+      expect(w.subtitle).toMatch(/sales orders? for your work$/)
       expect(`${w.title} ${w.subtitle} ${w.empty}`).not.toMatch(/supplier|authorized|accounts-payable|purchase order/)
     }
   })
 
   it('a prime that buys from a sub-vendor and sells to the client reads both kinds on one list', () => {
     const w = ordersWords(ordersStance({ kind: 'VENDOR', sides: ['BUYER', 'SELLER'] }))
-    expect(w.subtitle).toContain('A sales order is what your customer agreed you may bill')
-    expect(w.subtitle).toContain('a purchase order is what you have authorized a supplier to invoice you')
+    expect(w.title).toBe('All orders')
+    expect(w.subtitle).toBe('0 orders across your contracts')
   })
 
   it('a supplier with no orders yet is not spoken to as a buyer alone', () => {

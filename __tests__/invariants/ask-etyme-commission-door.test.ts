@@ -61,7 +61,7 @@ const menuHrefs = (permissions: string[], earnsCommission: boolean) =>
 describe('a commission answer opens the page the reader’s menu offers', () => {
   it('an account manager asking what she earned in commission is linked to her own commissions page', async () => {
     const a = await ask('What did I earn in commission last month?', ACCOUNT_MANAGER, read(), true)
-    expect(a.kind === 'TEXT' && a.says).toBe('You have no commission on the record for last month (Oct 1 – Oct 31). Checked just now.')
+    expect(a.kind === 'TEXT' && a.says).toBe('You have no commission on the record for last month (Oct 1 – Oct 31).')
     expect(linksOf(a)).toEqual([{ label: 'Open Your commissions', href: '/dashboard/my-work/commissions' }])
   })
 

@@ -130,7 +130,7 @@ describe('a seated MSP reads its client’s program, not its own book (walk thre
       env: {}, now: NOW, companyKind: 'CLIENT', ownKind: 'MSP', party: 'MSP', permissions: ['invoices.read'],
       ownCompany: 'Aptiva Workforce', client: 'Cavanaugh Glassworks',
     })
-    expect((a as { says: string }).says).toBe('No supplier billed Cavanaugh Glassworks in Oct 2026. Checked just now.')
+    expect((a as { says: string }).says).toBe('No supplier billed Cavanaugh Glassworks in Oct 2026.')
   })
 })
 
@@ -151,7 +151,7 @@ describe('nobody is told to ask themselves (walk three, item 5)', () => {
       env: {}, companyKind: 'CLIENT', ownKind: 'MSP', party: 'MSP', permissions: ['timesheets.read'], role: 'Owner', client: 'Cavanaugh Glassworks',
     })
     expect(a.kind).toBe('WEEKS')
-    expect((a as { says: string }).says).toBe('No timesheet is waiting for approval at Cavanaugh Glassworks. Checked just now.')
+    expect((a as { says: string }).says).toBe('No timesheet is waiting for approval at Cavanaugh Glassworks.')
   })
 })
 
@@ -276,7 +276,7 @@ describe('a one-person firm is spoken to as herself (walk three, item 11)', () =
       facts: async () => COLLEEN,
       firmPaid: async () => ({ on: '2026-10-09', amountMinor: 993600, currency: 'USD', from: 'Halcyon Talent', bill: 'IN-DVYLFL-20260901' }),
     })
-    expect(paid.says).toBe('Halcyon Talent last paid Byrne Critical Care LLC $9,936.00 on Oct 9, on bill IN-DVYLFL-20260901. Checked just now.')
+    expect(paid.says).toBe('Halcyon Talent last paid Byrne Critical Care LLC $9,936.00 on Oct 9, on bill IN-DVYLFL-20260901.')
     const none = await respondWorker('When was I last paid?', { facts: async () => COLLEEN, firmPaid: async () => null })
     expect(none.says).toBe('No payment to Byrne Critical Care LLC is on Etyme yet. Ask “What have I billed and not been paid?” to see what is due.')
     expect(none.says).not.toMatch(/employer/)
@@ -289,7 +289,7 @@ describe('a bill the reader may send is offered with Send, from money’s one ru
     const a = await today(readers({ othersWaiting: vi.fn(async () => [bill]) }), { now: NOW, needs: async () => ({ total: 0, items: [] }), party: 'FIRM' })
     if (a.kind !== 'NEEDS') throw new Error(a.kind)
     expect(a.recommend?.says).toBe('Send bill IN_9PQV02_001; it is built from signed weeks.')
-    expect(a.says).toBe('Bill IN_9PQV02_001 is drafted; send it below, or say not now. Checked just now.')
+    expect(a.says).toBe('Bill IN_9PQV02_001 is drafted; send it below, or say not now.')
     expect(a.queue).toEqual(sendCards([bill]))
     expect(a.queue![0].act).toEqual({ label: 'Send bill', url: '/api/invoices/inv-9/submit', body: {}, done: 'Sent, and recorded under your name.' })
     expect(JSON.stringify(a)).not.toMatch(/not yours to send/)

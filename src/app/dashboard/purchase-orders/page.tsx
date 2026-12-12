@@ -120,6 +120,7 @@ export default function PurchaseOrdersPage() {
   // The section of the reader's own menu, read off the identity the
   // sidebar is drawn from; null while unknown, and then nothing is drawn.
   const eyebrow = usePageSection('/dashboard/purchase-orders')
+  const [kindFilter, setKindFilter] = useState<OrderFilter>('ALL')
   const [pos, setPos] = useState<PO[] | null>(null)
   const [canRaise, setCanRaise] = useState(false)
   const [needsAttention, setNeedsAttention] = useState(0)
@@ -256,7 +257,11 @@ export default function PurchaseOrdersPage() {
   }
 
   // The reader's end of the orders, in the same words the rows use (#9).
-  const words = ordersWords(ordersStance({ kind: company.kind, sides: pos.map((p) => p.side), inASeat: !!reading?.inASeat }))
+  const words = ordersWords(ordersStance({ kind: company.kind, sides: pos.map((p) => p.side), inASeat: !!reading?.inASeat }), pos.length)
+  // A filter, never the structure (decision 213): the orders are read
+  // under their contracts; this list is for billing and payment runs.
+  const kinds = new Set(pos.map((p) => p.short))
+  const shown = pos.filter((p) => orderShown(p, kindFilter))
 
   const isClient = company.kind === 'CLIENT'
   // The desk that records an agreement is the desk that may amend one.
@@ -299,8 +304,8 @@ export default function PurchaseOrdersPage() {
     })
   }
 
-  const attention = pos.filter((p) => p.overdrawn || p.expired || p.consumedPercent >= 90)
-  const rest = pos.filter((p) => !attention.includes(p))
+  const attention = shown.filter((p) => p.overdrawn || p.expired || p.consumedPercent >= 90)
+  const rest = shown.filter((p) => !attention.includes(p))
 
   return (
     <>
@@ -416,7 +421,22 @@ export default function PurchaseOrdersPage() {
           exportName="purchase-orders"
           defaultPageSize={50}
           searchPlaceholder="Search by number or firm…"
-          searchFilter={(po, q) => `${po.number} ${po.counterparty.name}`.toLowerCase().includes(q)}
+          searchFilter={(po, q) => `${po.number} ${po.counterparty.name} ${po.lines.map((l) => l.personName).join(' ')}`.toLowerCase().includes(q)}
+          filters={
+            <div className="flex gap-1.5 flex-wrap" role="group" aria-label="Which orders">
+              {ORDER_FILTERS.filter(([k]) => k === 'ALL' || k === 'CLOSED' || kinds.has(k)).map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={kindFilter === k}
+                  onClick={() => setKindFilter(k)}
+                  className={`chip ${kindFilter === k ? 'chip--verified' : ''}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          }
           card={(po) => {
             const line = canRaise ? lineSideOn(po) : null
             return <Row po={{ ...po, writesLines: line != null }} onAddLine={line ? () => addLine(po, line) : null} />
@@ -458,6 +478,36 @@ function OrderRef({
   )
 }
 
+type OrderFilter = 'ALL' | 'SO' | 'PO' | 'CLOSED'
+const ORDER_FILTERS: [OrderFilter, string][] = [['ALL', 'All'], ['SO', 'Sales orders'], ['PO', 'Purchase orders'], ['CLOSED', 'Closed']]
+const ENDED = new Set(['CLOSED', 'CANCELLED'])
+
+function orderShown(po: PO, f: OrderFilter): boolean {
+  if (f === 'ALL') return true
+  if (f === 'CLOSED') return ENDED.has(po.status)
+  return po.short === f
+}
+
+/** The contracts an order sits under: each line is one contract, opened on its own page. */
+function ParentContracts({ po }: { po: PO }) {
+  if (po.lines.length === 0) return <span className="text-etyme-faint">No contract yet</span>
+  return (
+    <span className="text-etyme-muted">
+      {po.lines.map((l, i) => (
+        <span key={l.id}>
+          {i > 0 && ', '}
+          <a
+            className="text-etyme-action underline"
+            href={`/dashboard/contracts?side=${l.side === 'SELL' ? 'sell' : 'buy'}&open=${l.id}`}
+          >
+            {l.personName}
+          </a>
+        </span>
+      ))}
+    </span>
+  )
+}
+
 const PO_COLUMNS: Column<PO>[] = [
   // A client reads its own purchase orders; a supplier reads the same
   // rows as its sales orders. One list, and each row says which it is —
@@ -468,6 +518,7 @@ const PO_COLUMNS: Column<PO>[] = [
     </span>
   ), sortValue: (po) => po.reference },
   { key: 'counterparty', label: 'With', render: (po) => <span className="text-etyme-muted">{po.direction === 'issued' ? 'to' : 'from'} {po.counterparty.name}</span>, sortValue: (po) => po.counterparty.name },
+  { key: 'contract', label: 'Contract', render: (po) => <ParentContracts po={po} />, sortValue: (po) => po.lines[0]?.personName ?? '' },
   { key: 'amount', label: 'Ceiling', align: 'right', render: (po) => <span className="tabular-nums">{money(po.amount, po.currency)}</span> },
   { key: 'invoiced', label: 'Invoiced', align: 'right', render: (po) => (
     <span className="tabular-nums">
@@ -481,7 +532,7 @@ const PO_COLUMNS: Column<PO>[] = [
   { key: 'lines', label: 'Lines', align: 'right', render: (po) => (
     <span className="tabular-nums text-etyme-muted">{po.lines.length}</span>
   ), sortValue: (po) => po.lines.length, hideOnMobile: true },
-  { key: 'canInvoice', label: 'Standing', render: (po) => <Chip tone={po.overdrawn || po.expired ? 'attention' : 'verified'}>{po.overdrawn ? 'Overdrawn' : po.expired ? 'Expired' : 'Open'}</Chip>, sortValue: (po) => (po.canInvoice ? 1 : 0) },
+  { key: 'canInvoice', label: 'Standing', render: (po) => ENDED.has(po.status) ? <Chip>Closed</Chip> : <Chip tone={po.overdrawn || po.expired ? 'attention' : 'verified'}>{po.overdrawn ? 'Overdrawn' : po.expired ? 'Expired' : 'Open'}</Chip>, sortValue: (po) => (po.canInvoice ? 1 : 0) },
 ]
 
 /** Minor units per hour, as a person reads a rate, in the currency's own decimals. */
@@ -568,6 +619,8 @@ function Row({ po, onAddLine }: { po: PO; onAddLine: (() => void) | null }) {
           {money(po.remaining, po.currency)} <span className="text-etyme-faint">left of {money(po.amount, po.currency)}</span>
         </span>
       </div>
+
+      <p className="text-[12px] mb-2"><span className="text-etyme-faint">Contract </span><ParentContracts po={po} />{ENDED.has(po.status) && <span className="ml-2 chip">Closed</span>}</p>
 
       <Consumed po={po} />
 

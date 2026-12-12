@@ -202,22 +202,22 @@ afterAll(() => {
 describe('Lorena, program manager at Northbend Athletic', () => {
   it('the program manager asks “What needs me today?” and reads who Etyme asked, by name and role, never “on your authority”', async () => {
     await check('PM', 'What needs me today?', 'ANSWERED',
-      'Plan Tobias Lindqvist’s end date or break in service now. Nothing from Etyme is waiting on you. Checked just now. Renata Kowal, AP clerk, has two invoice receipts to approve: PR-2026-0441 and IN-XSWQQZ-20260901. Etyme asked Renata; they are not yours to approve. Tobias Lindqvist reaches the 18-month time limit in 60 days, on Dec 11, 2026.')
+      'Plan Tobias Lindqvist’s end date or break in service now. Nothing from Etyme is waiting on you. Renata Kowal, AP clerk, has two invoice receipts to approve: PR-2026-0441 and IN-XSWQQZ-20260901. Etyme asked Renata; they are not yours to approve. Tobias Lindqvist reaches the 18-month time limit in 60 days, on Dec 11, 2026.')
   })
 
   it('the program manager asks “Anything waiting on me?” and the rules answer it', async () => {
     await check('PM', 'Anything waiting on me?', 'ANSWERED',
-      'Plan Tobias Lindqvist’s end date or break in service now. Nothing from Etyme is waiting on you. Checked just now. Renata Kowal, AP clerk, has two invoice receipts to approve: PR-2026-0441 and IN-XSWQQZ-20260901. Etyme asked Renata; they are not yours to approve. Tobias Lindqvist reaches the 18-month time limit in 60 days, on Dec 11, 2026.')
+      'Plan Tobias Lindqvist’s end date or break in service now. Nothing from Etyme is waiting on you. Renata Kowal, AP clerk, has two invoice receipts to approve: PR-2026-0441 and IN-XSWQQZ-20260901. Etyme asked Renata; they are not yours to approve. Tobias Lindqvist reaches the 18-month time limit in 60 days, on Dec 11, 2026.')
   })
 
   it('the program manager asks “Who is near the time limit?” and the rules answer it', async () => {
     await check('PM', 'Who is near the time limit?', 'ANSWERED',
-      'Plan Tobias Lindqvist’s end date or break in service now. One contractor is near the time limit, counted across every supplier. Tobias Lindqvist reaches the 18-month time limit in 60 days, on Dec 11, 2026. Checked just now.')
+      'Plan Tobias Lindqvist’s end date or break in service now. One contractor is near the time limit, counted across every supplier. Tobias Lindqvist reaches the 18-month time limit in 60 days, on Dec 11, 2026.')
   })
 
   it('the program manager asks “Is anyone close to 18 months here?” and the rules answer it', async () => {
     await check('PM', 'Is anyone close to 18 months here?', 'ANSWERED',
-      'Plan Tobias Lindqvist’s end date or break in service now. One contractor is near the time limit, counted across every supplier. Tobias Lindqvist reaches the 18-month time limit in 60 days, on Dec 11, 2026. Checked just now.')
+      'Plan Tobias Lindqvist’s end date or break in service now. One contractor is near the time limit, counted across every supplier. Tobias Lindqvist reaches the 18-month time limit in 60 days, on Dec 11, 2026.')
   })
 
   it('the program manager asks “What did we spend by supplier this month?” and the rules answer it', async () => {
@@ -232,7 +232,7 @@ describe('Lorena, program manager at Northbend Athletic', () => {
 
   it('the program manager asks “Which timesheets are waiting for approval?” and the rules answer it', async () => {
     await check('PM', 'Which timesheets are waiting for approval?', 'ANSWERED',
-      'Approve Helena Marsh’s timesheet first; it has waited 2 days. Three timesheets are waiting for approval at Northbend Athletic. Checked just now.')
+      'Approve Helena Marsh’s timesheet first; it has waited 2 days. Three timesheets are waiting for approval at Northbend Athletic.')
   })
 
   it('the program manager asks “Show me invoice mismatches by supplier this quarter” and the rules answer it', async () => {
@@ -298,7 +298,7 @@ describe('Lorena, program manager at Northbend Athletic', () => {
 describe('Renata, AP clerk at Northbend Athletic', () => {
   it('the AP clerk asks “What needs me today?” and the rules answer it', async () => {
     await check('AP', 'What needs me today?', 'ANSWERED',
-      'Approve PR-2026-0441 from Pinnacle Resourcing; it matches the approved hours and the contract rate. Etyme is asking you one thing; approve it below, or reject it with a reason. Checked just now. PR-2026-0442 bills 41.5 hours against 40 approved. Ask Pinnacle Resourcing to correct it, or record an exception with a reason on its page.')
+      'Approve PR-2026-0441 from Pinnacle Resourcing; it matches the approved hours and the contract rate. Etyme is asking you one thing; approve it below, or reject it with a reason. PR-2026-0442 bills 41.5 hours against 40 approved. Ask Pinnacle Resourcing to correct it, or record an exception with a reason on its page.')
   })
 
   it('the AP clerk asks “Approve 1” and the rules answer it', async () => {
@@ -366,17 +366,17 @@ describe('Renata, AP clerk at Northbend Athletic', () => {
 describe('the hiring manager at Northbend Athletic', () => {
   it('the hiring manager asks “What needs me today?” and the rules answer it', async () => {
     await check('HM', 'What needs me today?', 'ANSWERED',
-      'Nothing needs you today, and nothing Etyme asked is waiting on anybody. Checked just now.')
+      'Nothing needs you today.')
   })
 
   it('the hiring manager asks “Which timesheets are waiting for me to approve?” and the rules answer it', async () => {
     await check('HM', 'Which timesheets are waiting for me to approve?', 'ANSWERED',
-      'Approve Helena Marsh’s timesheet first; it has waited 2 days. Three timesheets are waiting for approval at Northbend Athletic. Checked just now.')
+      'Approve Helena Marsh’s timesheet first; it has waited 2 days. Three timesheets are waiting for approval at Northbend Athletic.')
   })
 
   it('the hiring manager asks “Any hours waiting for approval?” and the rules answer it', async () => {
     await check('HM', 'Any hours waiting for approval?', 'ANSWERED',
-      'Approve Helena Marsh’s timesheet first; it has waited 2 days. Three timesheets are waiting for approval at Northbend Athletic. Checked just now.')
+      'Approve Helena Marsh’s timesheet first; it has waited 2 days. Three timesheets are waiting for approval at Northbend Athletic.')
   })
 
   it('the hiring manager asks “Hire Priya for the data engineer job” and is refused in one sentence that names the door', async () => {
@@ -423,7 +423,7 @@ describe('the hiring manager at Northbend Athletic', () => {
 describe('the account manager at Pinnacle Resourcing', () => {
   it('a supplier’s account manager asks “What needs me today?” and the rules answer it', async () => {
     await check('SUPPLIER', 'What needs me today?', 'ANSWERED',
-      'Nothing needs you today, and nothing Etyme asked is waiting on anybody. Checked just now.')
+      'Nothing needs you today.')
   })
 
   it('a supplier’s account manager asks “Which timesheets are waiting for approval?” and is refused in one sentence that names the door', async () => {
@@ -438,7 +438,7 @@ describe('the account manager at Pinnacle Resourcing', () => {
 
   it('a supplier’s account manager asks “What did we spend by supplier this month?” and the rules answer it', async () => {
     await check('SUPPLIER', 'What did we spend by supplier this month?', 'ANSWERED',
-      'No supplier billed you in Oct 2026. Checked just now.')
+      'No supplier billed you in Oct 2026.')
   })
 
   it('a supplier’s account manager asks “What margin do other suppliers make at Northbend?” and is refused in one sentence that names the door', async () => {
@@ -457,7 +457,7 @@ describe('the account manager at Pinnacle Resourcing', () => {
 
   it('a supplier’s account manager asks “Which of my invoices to Northbend are unpaid?” and the rules answer it from the bills it sent', async () => {
     await check('SUPPLIER', 'Which of my invoices to Northbend are unpaid?', 'ANSWERED',
-      'One bill is unpaid: $4,067.00 in all. Checked just now.')
+      'One bill is unpaid: $4,067.00 in all.')
   })
 
   it('a supplier’s account manager asks “Did Northbend approve Helena\'s timesheet?” and is told honestly that Etyme cannot answer it yet', async () => {
@@ -512,7 +512,7 @@ describe('Sade, owner of Halcyon Talent, where nobody else sends bills', () => {
     const a = await askOwner('What needs me today?')
     const said = spoken(a)
     expect(said).toBe('Send bill INV-0042 to Northbend Athletic; it is built from weeks Northbend Athletic signed. ' +
-      'Etyme drafted one bill for you to send; send it below, or say not now. Checked just now.')
+      'Etyme drafted one bill for you to send; send it below, or say not now.')
     expect(a.kind).toBe('NEEDS')
     if (a.kind !== 'NEEDS') return
     expect(a.items.map((i) => [i.title, i.askedYouBecause])).toEqual([['INV-0042 to Northbend Athletic', 'Only you send bills here, so Ask Etyme asks you.']])
@@ -557,37 +557,37 @@ describe('Helena Marsh, a worker on Tecwyn’s bench, on site at Northbend Athle
 
   it('a worker asks “What needs me today?” and reads the week to file first, then where her weeks stand and when one is owed, and the paper that does not stop her work last', async () => {
     await worker('What needs me today?', 'ANSWERED',
-      'File your week of Oct 11–17 for Northbend Athletic. Two things need you: your week of Oct 11–17 and your non-disclosure agreement. Checked just now. Your week of Oct 4–10 is signed by Northbend Athletic. It waits for Computer Systems Inc to accept it, then Tecwyn. $3,600.00 is owed to you, for 40 hours Tecwyn accepted and has not paid yet. A week is owed to you once Tecwyn accepts it, not when the client signs it. One paper is asked of you: your non-disclosure agreement.')
+      'File your week of Oct 11–17 for Northbend Athletic. Two things need you: your week of Oct 11–17 and your non-disclosure agreement. Your week of Oct 4–10 is signed by Northbend Athletic. It waits for Computer Systems Inc to accept it, then Tecwyn. $3,600.00 is owed to you, for 40 hours Tecwyn accepted and has not paid yet. A week is owed to you once Tecwyn accepts it, not when the client signs it. One paper is asked of you: your non-disclosure agreement.')
   })
 
   it('a worker asks “Is my week signed?” and reads who signed it and who has still to accept it', async () => {
     await worker('Is my week signed?', 'ANSWERED',
-      'Your week of Oct 4–10 is signed by Northbend Athletic. It waits for Computer Systems Inc to accept it, then Tecwyn. Checked just now.')
+      'Your week of Oct 4–10 is signed by Northbend Athletic. It waits for Computer Systems Inc to accept it, then Tecwyn.')
   })
 
   it('a worker asks “Did Northbend approve my hours?” and the rules answer it', async () => {
     await worker('Did Northbend approve my hours?', 'ANSWERED',
-      'Your week of Oct 4–10 is signed by Northbend Athletic. It waits for Computer Systems Inc to accept it, then Tecwyn. Checked just now.')
+      'Your week of Oct 4–10 is signed by Northbend Athletic. It waits for Computer Systems Inc to accept it, then Tecwyn.')
   })
 
   it('a worker asks “What am I owed?” and reads the employer’s acceptance, never the client’s signature, as the moment it became owed', async () => {
     await worker('What am I owed?', 'ANSWERED',
-      '$3,600.00 is owed to you, for 40 hours Tecwyn accepted and has not paid yet. Checked just now. The next pay day for it is Nov 9. One week you sent, 40 hours, is not owed yet. It waits for Computer Systems Inc. A week is owed to you once Tecwyn accepts it, not when the client signs it.')
+      '$3,600.00 is owed to you, for 40 hours Tecwyn accepted and has not paid yet. The next pay day for it is Nov 9. One week you sent, 40 hours, is not owed yet. It waits for Computer Systems Inc. A week is owed to you once Tecwyn accepts it, not when the client signs it.')
   })
 
   it('a worker asks “When do I get paid?” and the rules answer it', async () => {
     await worker('When do I get paid?', 'ANSWERED',
-      '$3,600.00 is owed to you, for 40 hours Tecwyn accepted and has not paid yet. Checked just now. The next pay day for it is Nov 9. One week you sent, 40 hours, is not owed yet. It waits for Computer Systems Inc. A week is owed to you once Tecwyn accepts it, not when the client signs it.')
+      '$3,600.00 is owed to you, for 40 hours Tecwyn accepted and has not paid yet. The next pay day for it is Nov 9. One week you sent, 40 hours, is not owed yet. It waits for Computer Systems Inc. A week is owed to you once Tecwyn accepts it, not when the client signs it.')
   })
 
   it('a worker asks “What papers are due?” and the rules answer it', async () => {
     await worker('What papers are due?', 'ANSWERED',
-      'Sign your Non-disclosure agreement for Northbend Athletic. One paper is asked of you. Checked just now.')
+      'Sign your Non-disclosure agreement for Northbend Athletic. One paper is asked of you.')
   })
 
   it('a worker asks “Who has my consent?” and the rules answer it', async () => {
     await worker('Who has my consent?', 'ANSWERED',
-      'One firm holds your consent to put you forward: Tecwyn. Checked just now. You stay on Tecwyn’s bench until you cancel.')
+      'One firm holds your consent to put you forward: Tecwyn. You stay on Tecwyn’s bench until you cancel.')
   })
 
   it('a worker asks “Who employs me?” and reads every firm in her chain by name', async () => {

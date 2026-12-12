@@ -41,7 +41,7 @@ export function HomeAsk({ sample, startOn = 'pay' }: { sample: HomeSample; start
             data-q={x.key}
             aria-pressed={x.key === q.key}
             onClick={() => setKey(x.key)}
-            className={`min-h-11 rounded-full border px-4 py-2 text-left text-[14.5px] font-semibold ${x.key === q.key ? 'border-etyme-action bg-etyme-action/10 text-etyme-action-press' : 'border-etyme-rule bg-etyme-canvas text-etyme-ink hover:border-etyme-action'}`}
+            className={`min-h-11 rounded-full border px-4 py-2 text-left text-[14.5px] font-semibold ${x.key === q.key ? 'border-etyme-ink bg-etyme-ink text-etyme-canvas' : 'border-etyme-rule bg-etyme-canvas text-etyme-ink hover:border-etyme-action'}`}
           >
             {x.question}
           </button>
@@ -49,7 +49,7 @@ export function HomeAsk({ sample, startOn = 'pay' }: { sample: HomeSample; start
       </div>
 
       <div id="answer" aria-live="polite" className="px-5 pb-6 pt-4">
-        <p className="mb-1.5 text-[26px] leading-tight sm:text-[30px]" style={GELASIO}>{q.lead} <span className="text-etyme-action-press">{q.rest}</span></p>
+        <p className="mb-1.5 text-[26px] leading-tight sm:text-[30px]" style={GELASIO}>{q.lead} <span className="text-etyme-muted">{q.rest}</span></p>
         <p className="mb-4 max-w-[640px] text-[15.5px] text-etyme-muted">{q.note}</p>
         <div role="table" aria-label="Record behind the answer" className="overflow-hidden rounded-xl border border-etyme-rule">
           <div role="row" className={`${grid} bg-etyme-surface text-[12.5px] font-bold uppercase tracking-[0.06em] text-etyme-muted`}>
@@ -63,7 +63,7 @@ export function HomeAsk({ sample, startOn = 'pay' }: { sample: HomeSample; start
             </div>
           ))}
           {q.total && (
-            <div role="row" className={`${grid} border-t border-etyme-rule bg-etyme-action/10 font-bold`}>
+            <div role="row" className={`${grid} border-t border-etyme-rule bg-etyme-sunk font-bold`}>
               <span>{q.total[0]}</span><span className="hidden sm:block">{q.total[1]}</span><span className="text-right tabular-nums">{q.total[2]}</span>
             </div>
           )}

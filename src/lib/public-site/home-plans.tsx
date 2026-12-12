@@ -12,7 +12,7 @@ const SERIF = { fontFamily: 'var(--font-gelasio), Georgia, serif' } as const
 
 function Card({ c }: { c: PlanCard }) {
   return (
-    <article data-plan={c.h} className={`relative grid content-start gap-3 rounded-[18px] bg-etyme-raised p-6 ${c.feat ? 'border-2 border-etyme-action-press shadow-[0_8px_24px_rgba(31,30,29,.10)]' : 'border border-etyme-rule'}`}>
+    <article data-plan={c.h} className={`relative grid content-start gap-3 rounded-[18px] bg-etyme-raised p-6 ${c.feat ? 'border-2 border-etyme-ink shadow-[0_8px_24px_rgba(31,30,29,.10)]' : 'border border-etyme-rule'}`}>
       <h3 className="text-[17px] font-semibold">{c.h}</h3>
       <p className="-mt-2 text-[14px] text-etyme-muted">{c.who}</p>
       <p className="flex flex-wrap items-baseline gap-2">
