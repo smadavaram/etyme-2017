@@ -6,7 +6,7 @@ import { readJson } from '@/lib/read-response'
 import { centsWords } from '@/lib/money/pricing-flow'
 import { formatDay } from '@/lib/format-date'
 
-type Head = { id: string; number: string; firm: string; totalCents: number; currency: string }
+type Head = { id: string; number: string; firm: string; totalCents: number; currency: string; kind: string }
 type Reported = Head & { reportReference: string | null; reportedAt: string | null; reportedByPersonId: string | null }
 type Paid = Head & { paidAt: string | null; confirmedByPersonId: string | null }
 type Refund = { id: string; status: 'REQUESTED' | 'APPROVED' | 'REFUSED'; amountCents: number; reason: string; at: string; requestedByPersonId: string; approvedByPersonId: string | null; invoice: Head | null }
@@ -20,7 +20,8 @@ const WORD = { REQUESTED: 'Waiting', APPROVED: 'Approved', REFUSED: 'Refused' } 
 /**
  * Etyme staff: payments firms reported on Etyme's invoices, confirmed
  * against the bank's proof or refused, and refunds asked for by one person
- * and decided by another (decision 189 rule 6). Approval waits on a ruling.
+ * and decided by another (decision 189 rule 6). An approval is a credit note
+ * against the original invoice; a month invoice's approval waits on a ruling.
  * Nothing here moves money. Drawn on its own page and on the Superadmin
  * page, where the staff walks open it (`embedded` drops the page heading).
  */
@@ -61,7 +62,9 @@ export function EtymePaymentsQueue({ embedded = false }: { embedded?: boolean })
           : r.invoice == null ? <Chip tone="danger">Invoice missing</Chip>
           : r.requestedByPersonId === q.me ? <Chip tone="passive">You asked</Chip>
           : <>
-            <Chip tone="passive" title="How a refunded Etyme invoice is corrected on the books is not ruled yet, so no refund is approved.">Approval waits on a ruling</Chip>
+            {r.invoice.kind === 'SERVICE'
+              ? <IconAction icon="check" label="Approve refund" onClick={() => void act({ act: 'APPROVE_REFUND', refundId: r.id }, `Refund approved. A credit note against ${r.invoice!.number} is issued.`)} />
+              : <Chip tone="passive" title="A month invoice’s refund also moves the partner’s share and the paid-through month, which is not ruled yet.">Approval waits on a ruling</Chip>}
             <IconAction icon="close" tone="danger" label="Refuse refund" onClick={() => void act({ act: 'REFUSE_REFUND', refundId: r.id }, 'Refund refused.')} />
           </>}
       </td>

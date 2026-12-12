@@ -99,32 +99,44 @@ export async function issueEtymeInvoice(
 
 /** A correction to an issued invoice: a credit note that references it, posted as negative revenue in the current month. */
 export async function issueCreditNote(i: { invoiceId: string; amountCents: number; reason: string; byPersonId: string; sourceKey?: string; now?: Date }, db: Db = defaultDb) {
+  const r = await db.$transaction((tx) => writeCreditNote(i, tx as unknown as Db))
+  if (r.ok && !r.already) emitCreditNote(r.creditNote, r.invoice, i.byPersonId)
+  return r.ok ? { ok: true as const, creditNote: r.creditNote, already: r.already } : r
+}
+
+/**
+ * The credit note and its ledger line, written on the database handed in, so
+ * a caller that must write something else in the same entry (an approved
+ * refund) passes its own transaction. The caller tells the event afterwards
+ * with `emitCreditNote`, once the entry has landed. Once per source key.
+ */
+export async function writeCreditNote(i: { invoiceId: string; amountCents: number; reason: string; byPersonId: string; sourceKey?: string; now?: Date }, db: Db) {
   const now = i.now ?? new Date()
   // A refund passes its own id. A staff correction with no key is keyed on what it says, so a retried click issues it once.
   const sourceKey = (i.sourceKey ?? '').trim() || `staff:${i.invoiceId}:${i.amountCents}:${(i.reason ?? '').trim()}`
-  const found = await db.etymeCreditNote.findUnique({ where: { sourceKey } })
-  if (found) return { ok: true as const, creditNote: found, already: true }
   const head = await db.etymeInvoice.findUnique({ where: { id: i.invoiceId } })
-  const inv = head && { ...head, lines: await linesOf(head.id, db), creditNotes: await db.etymeCreditNote.findMany({ where: { invoiceId: head.id } }) }
-  if (!inv) return { ok: false as const, says: 'There is no such invoice.' }
-  const before = inv.creditNotes.reduce((n, c) => n + c.amountCents, 0)
-  const ok = creditNoteOk({ invoiceTotalCents: inv.totalCents, creditedBeforeCents: before, amountCents: i.amountCents, reason: i.reason })
+  if (!head) return { ok: false as const, says: 'There is no such invoice.' }
+  const found = await db.etymeCreditNote.findUnique({ where: { sourceKey } })
+  if (found) return { ok: true as const, creditNote: found, invoice: head, already: true }
+  const lines = await linesOf(head.id, db)
+  const before = (await db.etymeCreditNote.findMany({ where: { invoiceId: head.id } })).reduce((n, c) => n + c.amountCents, 0)
+  const ok = creditNoteOk({ invoiceTotalCents: head.totalCents, creditedBeforeCents: before, amountCents: i.amountCents, reason: i.reason })
   if (!ok.ok) return ok
   const month = monthKey(now)
   const gate = mayPost({ month, lockedMonths: await lockedMonths(db) })
   if (!gate.ok) return gate
-  const firstRevenue = inv.lines.map((l) => LEDGER_OF[l.kind]).find((t) => t?.kind === 'REVENUE')
-  // The note and its ledger line are written together, or neither is.
-  const note = await db.$transaction(async (tx) => {
-    const n = await tx.etymeCreditNote.create({ data: { number: await nextNumber('CN', now, tx as Db), invoiceId: inv.id, reason: i.reason.trim(), amountCents: i.amountCents, byPersonId: i.byPersonId, issuedAt: now, sourceKey } })
-    const posted = await postLedger({ month, kind: 'REVENUE', line: firstRevenue?.line ?? 'Services', amountCents: -i.amountCents, sourceKey: `cn:${n.id}`, tenantCompanyId: inv.tenantCompanyId, note: `${n.number} corrects ${inv.number}: ${n.reason}`, byPersonId: i.byPersonId }, tx as Db)
-    if (!posted.ok) throw new Error(posted.says)
-    return n
-  })
-  // A note the cycle writes names no person ('system:…'): told as automation, or the event names nobody on the record and is lost.
-  const byAPerson = !i.byPersonId.startsWith('system:')
-  void emit({ type: 'billing.credit_note_issued', companyId: inv.tenantCompanyId, subjectType: 'EtymeCreditNote', subjectId: note.id, actorPersonId: byAPerson ? i.byPersonId : null, actorKind: byAPerson ? 'PERSON' : 'AUTOMATION', payload: { number: note.number, invoice: inv.number, amountCents: i.amountCents } })
-  return { ok: true as const, creditNote: note, already: false }
+  const firstRevenue = lines.map((l) => LEDGER_OF[l.kind]).find((t) => t?.kind === 'REVENUE')
+  const n = await db.etymeCreditNote.create({ data: { number: await nextNumber('CN', now, db), invoiceId: head.id, reason: i.reason.trim(), amountCents: i.amountCents, byPersonId: i.byPersonId, issuedAt: now, sourceKey } })
+  const posted = await postLedger({ month, kind: 'REVENUE', line: firstRevenue?.line ?? 'Services', amountCents: -i.amountCents, sourceKey: `cn:${n.id}`, tenantCompanyId: head.tenantCompanyId, note: `${n.number} corrects ${head.number}: ${n.reason}`, byPersonId: i.byPersonId }, db)
+  // Thrown, so the caller's transaction drops the note with it: the note and its ledger line are written together, or neither is.
+  if (!posted.ok) throw new Error(posted.says)
+  return { ok: true as const, creditNote: n, invoice: head, already: false }
+}
+
+/** Tells the event for a credit note that has landed. A note the cycle writes names no person ('system:…'): told as automation, or the event names nobody on the record and is lost. */
+export function emitCreditNote(note: { id: string; number: string; amountCents: number }, inv: { tenantCompanyId: string; number: string }, byPersonId: string) {
+  const byAPerson = !byPersonId.startsWith('system:')
+  void emit({ type: 'billing.credit_note_issued', companyId: inv.tenantCompanyId, subjectType: 'EtymeCreditNote', subjectId: note.id, actorPersonId: byAPerson ? byPersonId : null, actorKind: byAPerson ? 'PERSON' : 'AUTOMATION', payload: { number: note.number, invoice: inv.number, amountCents: note.amountCents } })
 }
 
 /**
