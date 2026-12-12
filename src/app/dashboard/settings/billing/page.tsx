@@ -6,6 +6,7 @@ import { Chip, ErrorState, IconAction, LoadingState, PageHead, RefusedState } fr
 import { readJson, isRefusal } from '@/lib/read-response'
 import { PlanPanel } from '@/components/settings/plan-panel'
 import { BillingPanel } from '@/components/settings/billing-panel'
+import { AbsorbPanel } from '@/components/settings/absorb-panel'
 import { centsWords, type BillingView } from '@/lib/money/pricing-flow'
 import { formatDay } from '@/lib/format-date'
 import type { FirmStatement, StatementBadge } from '@/lib/money/etyme-statement'
@@ -123,6 +124,7 @@ export default function PlanAndBillingPage() {
             <div className="border-t border-etyme-rule px-4 py-2 text-[12px] text-etyme-muted">{d.taxNote} · {d.refundRule}</div>
           </div>
           <BillingPanel b={d.billing} part="billing" onChange={() => setTick((t) => t + 1)} />
+          <AbsorbPanel />
         </>
       )}
     </div>

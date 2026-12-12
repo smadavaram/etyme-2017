@@ -69,7 +69,7 @@ async function seat(key, companyName, roleName, fallbackLocal, personEmail = nul
 }
 
 // SETUP: one seat per role.
-await seat('OWNER', 'Tecwyn Inc.', 'Owner', 'walk.owner')
+const ownerId = await seat('OWNER', 'Tecwyn Inc.', 'Owner', 'walk.owner')
 await seat('AR', 'Tecwyn Inc.', 'Accounts Receivable', 'walk.ar')
 await seat('PAYROLL', 'Tecwyn Inc.', 'AP & Payroll', 'walk.payroll')
 await seat('CONTRACT_MANAGER', 'Tecwyn Inc.', 'Contract Manager', 'walk.contracts')
@@ -98,11 +98,12 @@ await seat('WORKER', 'Tecwyn Inc.', 'Owner', null, openWeek.person.primaryEmail)
 
 // Staff: Etyme's own address, staff by ETYME_STAFF_EMAILS on the local app only.
 const staffEmail = 'walk.staff@etyme.localhost'
+let staffId = null
 {
   const password = process.env.WALK_STAFF_PASSWORD
   if (!password) throw new Error('WALK_STAFF_PASSWORD was not handed to the world script')
   // SETUP: Etyme's own staff address, staff only on the local app.
-  await prisma.person.upsert({ where: { primaryEmail: staffEmail }, update: { passwordHash: await argon2.hash(password, { type: argon2.argon2id }), emailVerifiedAt: new Date() }, create: { name: 'Walk Staff', primaryEmail: staffEmail, emailVerifiedAt: new Date(), passwordHash: await argon2.hash(password, { type: argon2.argon2id }) } })
+  staffId = (await prisma.person.upsert({ where: { primaryEmail: staffEmail }, update: { passwordHash: await argon2.hash(password, { type: argon2.argon2id }), emailVerifiedAt: new Date() }, create: { name: 'Walk Staff', primaryEmail: staffEmail, emailVerifiedAt: new Date(), passwordHash: await argon2.hash(password, { type: argon2.argon2id }) }, select: { id: true } })).id
   emails.WALK_STAFF_EMAIL = staffEmail
 }
 
@@ -153,6 +154,19 @@ const payable = checkedSuppliers.length
   : null
 const runDueBy = payable ? iso(payable.dueAt) : day(30)
 
+// Etyme's own invoices to the supplier, for the staff walks (decision 189 rule 6). Each run makes its own
+// two, so a second run never finds the first run's already decided. Service invoices, so no paid-through month moves.
+// One the supplier's Owner reported paid (staff confirm it against the bank's proof), and one already paid (staff ask
+// for a refund of part of it; another person decides that).
+const etymeInvoice = (suffix, extra) => ({ number: `ETY-WALK-${run}-${suffix}`, tenantCompanyId: tecwyn.id, kind: 'SERVICE', subtotalCents: 50000, totalCents: 50000, dueAt: new Date(today.getTime() + 15 * DAY), sourceKey: `walk:${run}:${suffix}`, ...extra })
+// SETUP: an Etyme invoice the supplier's Owner reported paid, waiting for staff.
+const reportedInv = await prisma.etymeInvoice.create({ data: etymeInvoice('R', { status: 'REPORTED', reportedByPersonId: ownerId, reportedAt: new Date(), reportReference: `WIRE-${run}` }), select: { id: true, number: true } })
+// SETUP: the Owner's report, kept as history beside the invoice.
+await prisma.etymeInvoicePaymentReport.create({ data: { invoiceId: reportedInv.id, reportedByPersonId: ownerId, reference: `WIRE-${run}` } })
+// SETUP: an Etyme invoice already paid, which staff may refund in part. Staff confirmed it earlier, so a second
+// person is named for the refund's maker-checker.
+const paidInv = await prisma.etymeInvoice.create({ data: etymeInvoice('P', { status: 'PAID', paidAt: new Date(today.getTime() - 5 * DAY), payReference: `BANK-${run}`, proofReference: `BANK-${run}`, confirmedByPersonId: staffId, confirmedAt: new Date(today.getTime() - 5 * DAY) }), select: { id: true, number: true } })
+
 // The statement month: the last whole month, so it is closed.
 const lastMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 1, 1))
 
@@ -185,6 +199,15 @@ const records = {
   WALK_FILE: certificate,
   WALK_FROM: day(-1),
   WALK_TO: day(364),
+  WALK_ABSORB_CLIENT_NAME: talvern.name,
+  WALK_ABSORB_REASON: 'We agreed in the contract to carry this client’s fee for the first year.',
+  WALK_REPORTED_INVOICE_ID: reportedInv.id,
+  WALK_REPORTED_INVOICE_NO: reportedInv.number,
+  WALK_BANK_PROOF: `Bank statement line BANK-${run}-R`,
+  WALK_PAID_INVOICE_ID: paidInv.id,
+  WALK_PAID_INVOICE_NO: paidInv.number,
+  WALK_REFUND_AMOUNT: '25.00',
+  WALK_REFUND_REASON: 'Billed for a seat the firm removed before the month began.',
 }
 await prisma.$disconnect()
 process.stdout.write(JSON.stringify({ emails, records, staffEmail }) + '\n')

@@ -70,7 +70,8 @@ describe('the void form on a bill, field by field', () => {
 })
 
 describe('the Payments to Etyme screen, field by field', () => {
-  const page = src('src/app/dashboard/invoices/etyme-payments/page.tsx')
+  // The queue moved into a shared component (package 3) so the Superadmin page draws it too.
+  const page = src('src/components/staff/etyme-payments-queue.tsx')
   const route = src('src/app/api/billing/staff-payments/route.ts')
 
   it('the bank proof is offered on each reported payment and sent as bankProof, the name the route reads', () => {

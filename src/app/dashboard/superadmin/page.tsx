@@ -12,6 +12,7 @@ import { SubscriptionsPanel } from './subscriptions-panel'
 import { UsagePanel } from './usage-panel'
 import { BillingSwitchesPanel } from './billing-panel'
 import { BooksPanel } from './books-panel'
+import { EtymePaymentsQueue } from '@/components/staff/etyme-payments-queue'
 
 /**
  * The Superadmin screen (founder, 2026-11-11: "I should be able to
@@ -198,6 +199,8 @@ export default function SuperadminPage() {
       <UsagePanel />
       <BillingSwitchesPanel />
       <BooksPanel />
+
+      <EtymePaymentsQueue embedded />
 
       <PluginListPanel />
 
