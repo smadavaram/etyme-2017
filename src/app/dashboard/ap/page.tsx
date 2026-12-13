@@ -395,8 +395,12 @@ function SupplierInvoices({ owed, note, link }: { owed: any; note: string; link:
   return (
     <section className="space-y-4">
       <div className="panel">
-        <p className="text-[13px] text-etyme-ink">{owed?.says}</p>
-        <p className="mt-2 text-[13px] text-etyme-muted">{note}</p>
+        {/* The note on why no days-to-pay figure shows sits behind the "?",
+            not as a paragraph above the table (decision 213). */}
+        <div className="flex items-start gap-2">
+          <p className="text-[13px] text-etyme-ink">{owed?.says}</p>
+          {note && <HelpTip label="About this list">{note}</HelpTip>}
+        </div>
         {link && (
           <a href={link.href} className="mt-3 inline-block text-[13px] text-etyme-action">
             {link.says} →

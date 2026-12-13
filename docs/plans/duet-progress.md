@@ -202,6 +202,7 @@ Not covered: no screen button yet for Take back / Send again; the route exists. 
 | Menu says Training, decision 181 says Trainings | c0cd243 | Menu label, refusal heading and could-not-open line say Trainings; route unchanged; CLAUDE.md Supplier row updated | sidebar-nav, refusal-names-the-page, fields-named, plugin-switch, deskless-one-door |
 | Jammed login button at 390 | not changed | No browser on this seat and Pax's report is not in the repo, so I could not reproduce it. By the code at 390: logo 79px, Menu, Sign in and the outlined Start free fit with about 35px to spare, with no wrap set. Needs a seat with a browser | — |
 | Candidate public link | 827411f | Card and bench already drew it on this branch (if Pax saw it missing, production may predate 7aa8beb/a4c5cd9). The Candidates list's Public chip now opens her page | `candidate-public-link-opens.test.ts` (3); `public-profile-reachable` now 13 (bench row before, with and after her yes) |
+| Notices above the table (clarity pass) | this batch | Candidates: "N people are on your payroll, not here" was a panel above the table; now an "On your payroll" tile in the stats row that opens the bench. Payables: the note on why no days-to-pay figure shows sits behind the "?" beside the owed line | `ui-213-r5-explainers-behind-tip.test.ts` (13) |
 
 Rule set after the last: 1174 files, 21179 tests green; unit 2611 green but the known guide test; integration over the public pages 104 green.
 
@@ -209,7 +210,8 @@ Rule set after the last: 1174 files, 21179 tests green; unit 2611 green but the 
 
 1. No old/new screenshot pairs: this seat has no browser (the Playwright download stays refused, and the cloud browser cannot open a local build). Every fix above is held by a test that reads the code; the pairs for decision 219 need a seat with a browser.
 2. Left to the lead's decision-219 work (ce48ea8): door pages' hero ask and free line, the lead form timing refusal, the homepage sample table.
-3. Still open from the list: tables below the fold, 108 prose paragraphs.
+3. Tables below the fold and prose paragraphs: the explainers and notices that sat between a main screen's heading and its table are moved (b8d8022, a448758, this batch). Checked by reading the code on Candidates, Companies, Jobs, Submissions, Contracts, Timesheets, Expenses, Receivables, Payables and Bench; whether each table now starts above the fold needs a browser (parked).
+4. Completion item 26 (decision 208), checked by reading, nothing built: a sent bill is the customer's open item and a payment row clears it without editing the bill (walk: `a-client-fourteen-days-late-pauses-new-work`); dunning 3/7/14 is built; a supplier receipt books its ledger entry at receipt (`ap/bills` via `bookEvent`); the payment run proposes, needs a second approver and writes a payment row per receipt (`recordKeyedPayment`), and the receipt's own Pay goes through the same write. No door marks a bill paid without a payment row. The screen walk needs a browser.
 
 ## Parked (needs a browser)
 
