@@ -512,6 +512,9 @@ export const DOMAINS: Domain[] = [
       // The rate a placement's card shows today, and the line saying when it
       // last changed. A sentence over money's own reader (lib/contract-rate).
       'lib/placement-rate',
+      // One contract's cycles by type and by state, for the placement's own
+      // "What is due" station. It arranges rows the placement route read.
+      'lib/placement-timeline',
       // Saving a small form so a refusal is shown in the route's words and
       // the form can be saved again. Shared by every screen with one.
       'lib/form-save',

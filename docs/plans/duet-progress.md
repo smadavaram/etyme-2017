@@ -135,3 +135,20 @@ Branch `duet/candidate-job-pieces-2026-12-13`. Legacy parity B8, B9, B10 and B15
 3. **The certification paper form** asks for an expiry day but not an issue day, so a typed certificate and its paper are matched by issuer alone. Two certificates from one issuer share one badge.
 4. **Edited outside my own files:** `lib/page-asks.ts` (architect's) gained the six Apply columns on its writer and reader, and `app/dashboard/page-asks/page.tsx` prints them.
 
+
+## Candidate and job pieces, piece 2: one contract's timeline (Pax, 2026-12-13)
+
+Legacy parity B11 (completion list row 30). Branch `duet/candidate-job-pieces-2026-12-13`.
+
+- The placement page's "What is due" station now lists every cycle under its type (Hours, Pay, Bill) with a badge for where it stands: Overdue, To do or Done. A row of filter chips with counts reads one state at a time. A done row says the day it was done. A type shows six rows until the reader asks for all.
+- The line under the title counts what is overdue before it names the next thing.
+- New pure rules in `src/lib/placement-timeline.ts`; the placement route calls them in place of its inline code. The answer keeps `hours`, `pay`, `bill` and `next` and adds `state`, `doneOn` and `counts`.
+- Who sees pay is unchanged and still decided in the route: pay rows go only to the supplier who may see pay. A reader sent no pay rows sees no Pay heading.
+- It stays a station on the placement page, not a screen of its own, as the page's recorded decision says.
+- Checks: `__tests__/unit/placement-timeline-parity-b11.test.ts` (38), `__integration__/placement-timeline-states-parity-b11.test.ts` (6), and the existing `__integration__/placement-timeline.test.ts` still passes untouched.
+
+## For Pax (piece 2)
+
+1. Overlap: I edited `src/app/api/placements/[id]/route.ts` and `src/app/dashboard/placements/[id]/page.tsx`, which the contracts builder may also be editing. My edit is one block in each (the timeline) plus one import, so a merge should be mechanical.
+2. Not built: completing a cycle from this list. The list reads; the screens that do the work (hours, payroll, billing) still complete their own cycles.
+3. A cycle of an old kind that is none of the three types is in no list and no count, as before, but can still be named as the next thing.

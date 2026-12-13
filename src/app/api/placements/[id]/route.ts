@@ -8,7 +8,7 @@ import { isDeskless } from '@/lib/nav-table'
 import { noDeskYet } from '@/lib/no-desk'
 import { descend } from '@/lib/work-chain'
 import { ladderFor } from '@/lib/work-chain-read'
-import { categoryOf, labelOf } from '@/lib/cycle-kinds'
+import { placementTimeline } from '@/lib/placement-timeline'
 import { ADVERSE_STEPS, canonicalEdition, contractClearance, lineExtras, startWords } from '@/lib/contract-clearance'
 import { standingOf, coverLabel, supplierCoverGate } from '@/lib/document-stages'
 import { endClientFilter } from '@/lib/resolve-end-client'
@@ -856,15 +856,11 @@ export async function GET(
   // the engine's kind names. Buy-side cycles are our cost and follow the
   // same rule as the pay rate: a viewer who may not see what we pay may
   // not see when we pay it either.
-  type Due = { kind: string; label: string; dueOn: string; done: boolean; overdue: boolean }
-  const toDue = (c: { kind: string; dueOn: Date; completedAt: Date | null }): Due => ({
-    kind: c.kind,
-    label: labelOf(c.kind, side),
-    dueOn: c.dueOn.toISOString(),
-    done: c.completedAt !== null,
-    overdue: c.completedAt === null && c.dueOn < now,
-  })
-  const sellDue = placement.sellCycles.map(toDue)
+  //
+  // The arranging — which type, which state, what is next — is
+  // lib/placement-timeline's. Which rows this reader may have is decided
+  // here and stays here.
+  const sellDue = placement.sellCycles
   // Both rules, not one. seePay is a permission — a client owner holds
   // `*` and passes it — and isSupplier is a position. Buy cycles are the
   // supplier's own cost; a client with every permission in the world is
@@ -872,15 +868,8 @@ export async function GET(
   // business seeing. `ourBuy` is now null off the sell side as well, so
   // this reads belt and braces; both are kept because the position is
   // the rule and the query is the enforcement.
-  const buyDue = isSupplier && seePay && ourBuy ? (ourBuy.buyCycles ?? []).map(toDue) : []
-  const allDue = [...sellDue, ...buyDue].sort((a, b) => a.dueOn.localeCompare(b.dueOn))
-  const timeline = {
-    hours: allDue.filter((d) => categoryOf(d.kind) === 'HOURS'),
-    pay: allDue.filter((d) => categoryOf(d.kind) === 'PAY'),
-    bill: allDue.filter((d) => categoryOf(d.kind) === 'BILL'),
-    // The next thing anybody has to do on this placement.
-    next: allDue.find((d) => !d.done) ?? null,
-  }
+  const buyDue = isSupplier && seePay && ourBuy ? (ourBuy.buyCycles ?? []) : []
+  const timeline = placementTimeline([...sellDue, ...buyDue], side, now)
 
   // ── The checklist ───────────────────────────────────────────────────
   //
