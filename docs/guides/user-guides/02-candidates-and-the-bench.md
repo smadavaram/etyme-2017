@@ -80,6 +80,8 @@ Bringing in many résumés at once is not yet available. Upload one résumé at 
 3. To keep your own page, press **Make your own page**. If you have one, press **Sign in to your page**.
 4. Later, **Who has you** lists every firm you said yes to.
 
+If the firm has Trainings on, the link page also offers its onboarding course, free, while you decide.
+
 ## What stops you
 
 | What the screen says | What to do |
