@@ -8,6 +8,8 @@ import { useSession } from '@/components/session-provider'
 
 import { useEffect, useState, useCallback } from 'react'
 import { compact as money } from '@/lib/money-display'
+import { DECLINE_COPY, DECLINE_MESSAGE_MAX, declineRoomLeft, declinedLine, readDeclineMessage } from '@/lib/invitation-decline'
+import { dayOfMomentFor, readerZone } from '@/lib/when'
 import { Lbl, Stat, Chip, PageHead, FilterChips, RefusedState, LoadingState, ErrorState, EmptyState, Field, Input, Select, Textarea, Check, SubmitButton, FormMessage } from '@/components/ui'
 
 /**
@@ -48,6 +50,8 @@ interface Invitation {
   otherInviteeCount: number
   submittedCount: number
   createdAt: string
+  /** What this firm said when it declined, and when; null unless declined. */
+  declined?: { message: string | null; at: string } | null
 }
 
 interface Summary {
@@ -239,16 +243,23 @@ function InvitationCard({ inv, onRespond, onSent }: {
   const open = inv.status === 'SENT'
   const accepted = inv.status === 'ACCEPTED'
 
+  // The message as the route will read it: refused here, in the same
+  // sentence, before anything is sent (lib/invitation-decline).
+  const said = readDeclineMessage(reason)
+  const roomLeft = declineRoomLeft(reason)
+
   async function act(action: 'accept' | 'decline') {
+    if (action === 'decline' && !said.ok) { setError(said.error); return }
     setBusy(true)
     setError(null)
     try {
       await onRespond(inv.id, action, action === 'decline' ? reason : undefined)
+      setDeclining(false)
     } catch (e: any) {
+      // The box stays open on a refusal, so what she typed is still there.
       setError(e.message ?? 'Could not send your answer')
     } finally {
       setBusy(false)
-      setDeclining(false)
     }
   }
 
@@ -322,6 +333,15 @@ function InvitationCard({ inv, onRespond, onSent }: {
         </p>
       )}
 
+      {/* What this firm said when it declined, shown back to it as the
+          client reads it (parity B13). */}
+      {inv.status === 'DECLINED' && inv.declined && (
+        <p className="mt-4 text-sm text-etyme-ink break-words" data-decline-message>
+          <span className="text-etyme-muted">{declinedLine('SUPPLIER', dayOfMomentFor(new Date(inv.declined.at), readerZone()))}</span>{' '}
+          {inv.declined.message ? <>“{inv.declined.message}”</> : <span className="text-etyme-muted">{DECLINE_COPY.none}</span>}
+        </p>
+      )}
+
       {/* Once they are working it, the CV box. A supplier who has just
           been listed by a client has no bench yet, and the whole point of
           the invitation was that they did not need one. */}
@@ -353,19 +373,25 @@ function InvitationCard({ inv, onRespond, onSent }: {
       {open && declining && (
         <div className="mt-5">
           <Field
-            label="Why are you declining?"
-            help="The client sees this. Telling them you have nobody at this rate is more useful to them — and to you next time — than silence."
+            label={DECLINE_COPY.label}
+            help={DECLINE_COPY.help}
+            error={said.ok ? undefined : said.error}
           >
-            <Input
+            <Textarea
               autoFocus
+              name="reason"
+              rows={3}
               value={reason}
               onChange={e => setReason(e.target.value)}
               placeholder="No available purchasing analysts at this rate"
             />
           </Field>
+          <div className={`text-xs tabular-nums mt-1 ${roomLeft < 0 ? 'text-etyme-danger' : 'text-etyme-muted'}`} data-decline-room aria-live="polite">
+            {roomLeft >= 0 ? `${roomLeft} of ${DECLINE_MESSAGE_MAX} characters left` : `${-roomLeft} over the ${DECLINE_MESSAGE_MAX} allowed`}
+          </div>
           <div className="mt-3 flex items-center gap-3">
-            <SubmitButton type="button" onClick={() => act('decline')} pending={busy} pendingLabel="Sending…">
-              Send decline
+            <SubmitButton type="button" onClick={() => act('decline')} pending={busy} pendingLabel="Sending…" disabled={!said.ok} whyDisabled={said.ok ? null : said.error}>
+              {DECLINE_COPY.send}
             </SubmitButton>
             <button
               onClick={() => { setDeclining(false); setReason('') }}

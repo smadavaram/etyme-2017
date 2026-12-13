@@ -292,7 +292,7 @@ export const DOMAINS: Domain[] = [
       // reads it — commercial papering is L2.2.1 and belongs here.
       'lib/agreement-term',
       'lib/budget-ledger', 'lib/overtime', 'lib/time-off', 'app/api/program/budget', 'app/dashboard/program/budget',
-      'lib/invitation-visibility', 'lib/outcomes', 'lib/review',
+      'lib/invitation-visibility', 'lib/invitation-decline', 'lib/outcomes', 'lib/review',
       'lib/resolve-client-company', 'lib/resolve-end-client',
       'lib/timesheet-authority', 'lib/timesheet-reversal', 'lib/work-ledger',
       'lib/auto-approval', 'lib/buyer-reputation', 'lib/one-person',

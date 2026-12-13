@@ -20,6 +20,8 @@ import { refusedBy } from '@/app/dashboard/program/own-refusal'
 import { JobMatches } from '../../requirements/[id]/matches'
 import { AwardDialog } from '../../submissions/award-dialog'
 import { FormMessage } from '@/components/ui/form'
+import { DECLINE_COPY, declinedLine } from '@/lib/invitation-decline'
+import { dayOfMomentFor, readerZone } from '@/lib/when'
 import { jobFacts, day, checkedSays, withoutRepeat, filledSays, stillOpen, nobodyToSendTo, centsTyped } from '../facts'
 import { submissionStatusWord } from '../../submissions/words'
 import { Lbl, Chip, RefusedState, LoadingState, ErrorState, EmptyState } from '@/components/ui'
@@ -50,6 +52,8 @@ interface Invitation {
   expiresAt: string
   message: string | null
   submittedCount: number
+  /** What the supplier said when it declined, and when; null unless declined. */
+  declined?: { message: string | null; at: string } | null
 }
 interface FitFactor { label: string; value: number; weight: number; detail: string }
 interface Fit {
@@ -790,6 +794,13 @@ export default function RequisitionDetail() {
                   <div className="text-xs text-etyme-muted tabular-nums">
                     {money(i.band.payMin)}–{money(i.band.payMax)}/hr · closes {day(i.expiresAt)}
                   </div>
+                  {/* What the supplier said when it declined (parity B13). */}
+                  {i.status === 'DECLINED' && i.declined && (
+                    <div className="text-sm text-etyme-ink mt-1 break-words" data-decline-message>
+                      <span className="text-etyme-muted">{declinedLine('CLIENT', dayOfMomentFor(new Date(i.declined.at), readerZone()))}</span>{' '}
+                      {i.declined.message ? <>“{i.declined.message}”</> : <span className="text-etyme-muted">{DECLINE_COPY.none}</span>}
+                    </div>
+                  )}
                 </div>
                 <div className="text-xs text-etyme-muted tabular-nums w-20 text-right">
                   {i.submittedCount} put forward

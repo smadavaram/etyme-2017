@@ -29,6 +29,7 @@ import { ownPriceMedian } from '@/lib/chain-top'
 import { lineTheReaderPays } from './placed-line'
 import { notifyBulk, type NotifyParams } from '@/lib/notify'
 import { actingDesk } from '@/lib/program-seat'
+import { declinesForJob } from '@/app/api/invitations/decline-read'
 
 /**
  * GET /api/requisitions/:id
@@ -126,6 +127,11 @@ export async function GET(
   const mayHire = hasPermission(caller.permissions, 'requirements.write')
 
   const now = new Date()
+  // What each supplier said when it declined (parity B13). Read only where
+  // somebody did decline, and only for this job of this company.
+  const declines = req.invitations.some(i => i.status === 'DECLINED')
+    ? await declinesForJob(req.companyId, req.id)
+    : new Map()
   /** How many a firm has put forward on this job. */
   const putForward = (companyId: string) => submissions.filter(sub => sub.fromCompanyId === companyId).length
 
@@ -283,6 +289,8 @@ export async function GET(
       invitations: req.invitations.map(i => ({
         id: i.id,
         vendor: i.toCompany,
+        // What the supplier said when it declined, and when (parity B13).
+        declined: i.status === 'DECLINED' ? (declines.get(i.id) ?? null) : null,
         // The client's own numbers, shown back to the client that set them.
         band: { payMin: i.payMin, payMax: i.payMax },
         status: i.expiresAt < now && i.status === 'SENT' ? 'EXPIRED' : i.status,

@@ -6,6 +6,7 @@ import { projectInvitationForVendor } from '@/lib/invitation-visibility'
 import { holdsNoDesk } from '@/app/api/submissions/own-only'
 import { noDeskYet } from '@/lib/no-desk'
 import { notAtACompany } from '@/app/api/people/not-at-a-company'
+import { declinesBySupplier } from './decline-read'
 
 /**
  * GET /api/invitations
@@ -122,12 +123,19 @@ export async function GET(request: NextRequest) {
     )
   )
 
+  // What this firm said when it declined, shown back on its own card
+  // (legacy parity B13). Only lines this firm wrote are read: the query is
+  // narrowed by its id, so another supplier's words never load.
+  const declinedRows = invitations.filter(i => i.status === 'DECLINED')
+  const declines = await declinesBySupplier(caller.company.id, declinedRows.map(i => i.requirement.companyId))
+  const shown = data.map(d => ({ ...d, declined: d.status === 'DECLINED' ? (declines.get(d.id) ?? null) : null }))
+
   const live = data.filter(d => d.status === 'SENT' || d.status === 'ACCEPTED')
 
   return NextResponse.json({
     data: {
       company: { id: caller.company.id, name: caller.company.name },
-      invitations: data,
+      invitations: shown,
       summary: {
         total: data.length,
         awaitingResponse: data.filter(d => d.status === 'SENT').length,

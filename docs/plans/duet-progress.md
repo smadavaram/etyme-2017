@@ -172,3 +172,23 @@ Legacy parity B12 (completion list row 31). Branch `duet/candidate-job-pieces-20
 3. The place is sent as the firm typed it, with no country, because the job record holds free text. Search engines accept it but may rank it lower than a structured address.
 4. The feed is JSON Feed, not RSS or Atom. The completion list says "feed route" and names no format.
 5. I added one line to `__tests__/invariants/every-route-has-a-door.test.ts` (the public route's reason) and changed the two route counts in `docs/security-posture.md`, as those rules require for a new route.
+
+## Candidate and job pieces, piece 4: decline a job invitation with a short message (Pax, 2026-12-13)
+
+Legacy parity B13 (completion list row 32). Branch `duet/candidate-job-pieces-2026-12-13`.
+
+- A supplier's decline box already took a reason, and its help text said "The client sees this". The client did not: the words went out in one notice and were kept nowhere either side could read again. Now they are kept and read back.
+- The message is one paragraph of up to 500 characters. A longer one is refused in a sentence and never cut. The box has a counter and its send button says why it is off.
+- The client reads it on the job page, on that supplier's row: the day it declined and its words, or that it sent none. The supplier reads its own words back on its own card.
+- Kept on the `INVITATION_DECLINED` line of the client's activity log (`payload.message`). No schema change. Both decline routes (`respond` and `decline`) write the same line. Older lines are read from their reason.
+- Each reader is narrowed in the query: the client by its own job, the supplier by its own id. A second supplier on the same job is shown nothing of it.
+- New pure rules in `src/lib/invitation-decline.ts`; readers in `src/app/api/invitations/decline-read.ts`.
+- Checks: `__tests__/unit/decline-invitation-message-parity-b13.test.ts` (42), `__integration__/decline-invitation-message-parity-b13.test.ts` (17).
+
+## For Pax (piece 4)
+
+1. I read "decline an invitation" as the completion list words it: a supplier firm declining a job invitation. A candidate declining a bench ask or an interview still sends no note (`answerBody('DECLINE')` in `lib/consultant-portfolio/forms.ts`). Say if that one is wanted too.
+2. These files belong to the demand domain, not to me: the two invitation routes, the inbox route, the job route and both screens. My edits are small blocks in each.
+3. The `decline` route now writes an activity-log line where it wrote none. No screen calls that route today; the screen uses `respond`.
+4. `respond` still lets a firm that already accepted change its answer to a decline, and `decline` does not. I left both as they were.
+5. A decline message cannot be edited or taken back once sent.

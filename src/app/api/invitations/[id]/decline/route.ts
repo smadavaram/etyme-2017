@@ -3,6 +3,7 @@ import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { staffOnly } from '@/lib/seat'
 import { notifyBulk } from '@/lib/notify'
+import { declinePayload, declineReason } from '@/lib/invitation-decline'
 
 /**
  * POST /api/invitations/:id/decline   { reason? }
@@ -63,6 +64,20 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   await prisma.requirementInvitation.update({ where: { id }, data: { status: 'DECLINED' } })
+
+  // The same line the other answer door writes, so the client's job page
+  // and the supplier's card read the message back whichever door was used
+  // (legacy parity B13, lib/invitation-decline).
+  await prisma.automationLog.create({
+    data: {
+      companyId: invitation.requirement.companyId,
+      action: 'INVITATION_DECLINED',
+      summary: `${invitation.toCompany.name} declined ${invitation.requirement.title}`,
+      reason: declineReason(reason),
+      payload: { ...declinePayload(id, invitation.requirement.id, caller.company!.id, reason) },
+      reversible: false,
+    },
+  })
 
   // Whoever is hiring hears it, in the supplier's words when there are any.
   //
