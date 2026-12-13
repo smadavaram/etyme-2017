@@ -115,3 +115,13 @@ Gaps the walk found and fixed: a confirmed grade did not finish an adopted cours
 ## For Pax (public profile)
 
 1. Whether the courses list, her location and her availability should come back on the public page. They are not on your six-field list, so they are off.
+
+## The candidate loop, piece 1: onboarding papers land on her record (Pax, 2026-12-13)
+
+Decision 215, release 2, "Document upload in onboarding fixed".
+
+- **Found:** a paper she filed on her own page during onboarding (license, certification, degree, education evaluation) stayed on her own page only. It went to a firm only when a contract line asked for it, and a candidate being onboarded has no line, so the firm that asked her to onboard never saw it. Her résumé, I-9 Section 1 and background consent already landed.
+- **Fixed:** the paper now also goes to each firm whose onboarding she accepted and that still holds her bench yes (`firmsOnboardingHer`), as a paper about her that arrived and nobody examined: on that firm's Paperwork, its examiners told, and its open request for it answered. The same file twice is one paper. Once she takes back her bench yes, nothing new goes.
+- **On her card at the firm:** after her yes, each paper shows beside the I-9 and consent chips, as a link to the firm's existing paperwork door (`/api/documents/:id/file`), which already allows only the paperwork seat and logs every read.
+- **Checks:** `__integration__/onboarding-papers-land.test.ts` (5, red without the fix), `__tests__/unit/onboarding-papers.test.ts` (13).
+- **Not done:** no screen walk (no test browser here). Papers she filed before accepting stay with her; she files them again after her yes.
