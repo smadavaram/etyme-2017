@@ -749,7 +749,7 @@ function Today({ data, queue, queueLoaded, queueSays, tenure, tenureSays, busy, 
           <h2 className="font-serif text-lg text-etyme-ink">Yours today</h2>
           {/* The decisions page is the reader's own firm's queue, so a seat
               in another company's program is not sent there from here. */}
-          {queue.length > 0 && !data.seated && <Link href={{ pathname: '/dashboard/decisions' }} className="text-xs text-etyme-action hover:underline">All decisions</Link>}
+          {queue.length > 0 && !data.seated && <Link href={{ pathname: '/dashboard/decisions' }} className="inline-flex min-h-[24px] items-center text-xs text-etyme-action hover:underline">All decisions</Link>}
         </div>
         <div className="bg-etyme-surface border border-etyme-rule rounded-lg divide-y divide-etyme-rule">
           {!queueLoaded && <LoadingState compact says="Reading…" />}
@@ -1058,7 +1058,7 @@ function Today({ data, queue, queueLoaded, queueSays, tenure, tenureSays, busy, 
                   </div>
                 )
               })}
-              <Link href={{ pathname: '/dashboard/suppliers' }} className="block pt-1 text-xs text-etyme-action hover:underline">Every supplier, and their standing</Link>
+              <Link href={{ pathname: '/dashboard/suppliers' }} className="flex min-h-[24px] items-center pt-1 text-xs text-etyme-action hover:underline">Every supplier, and their standing</Link>
             </div>
           </section>
 

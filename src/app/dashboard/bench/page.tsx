@@ -872,11 +872,11 @@ export default function BenchPage() {
                 : <p className="font-medium text-etyme-ink truncate">{row.name}</p>}
               {/* Never another firm's person's contact (`benchSubtitle`). */}
               <p className="text-[11px] text-etyme-faint truncate">{benchSubtitle(row, scope === 'company')}</p>
-              {row.publicPage && <a href={row.publicPage} target="_blank" rel="noopener noreferrer" className="mr-2 text-[11px] text-etyme-action-press underline">Public page</a>}
+              {row.publicPage && <a href={row.publicPage} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[24px] items-center mr-2 text-[11px] text-etyme-action-press underline">Public page</a>}
               {scope === 'company' && trainingOn && (
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5" data-bench-training>
                   {(row.proof?.completions ?? []).map((c) => <span key={`${c.title}${c.from}`} className="chip chip--verified text-[11px]" title={`Finished ${c.finished ?? ''} at ${c.from}`}>{c.title}</span>)}
-                  {(row.proof || row.consent === 'GRANTED') && <a href={`/dashboard/training?person=${row.personId}`} className="text-[11px] text-etyme-action-text underline">{row.proof ? 'Training record' : 'Put on a path'}</a>}
+                  {(row.proof || row.consent === 'GRANTED') && <a href={`/dashboard/training?person=${row.personId}`} className="inline-flex min-h-[24px] items-center text-[11px] text-etyme-action-text underline">{row.proof ? 'Training record' : 'Put on a path'}</a>}
                 </span>
               )}
             </div>

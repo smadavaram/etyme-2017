@@ -9,6 +9,15 @@
     min-height: 24px;
   }
 
+  /* Every button is at least 24px each way (WCAG 2.2, 2.5.8; decision 213, round-5
+     defect: 26 tap targets under 24px). Set once here so a small text or icon
+     button on any screen cannot fall under it. Links that stand alone as actions
+     carry min-h-[24px] themselves; a link inside a sentence is exempt. */
+  button {
+    min-width: 24px;
+    min-height: 24px;
+  }
+
   /* ------------------------------------------------------------------------
      Etyme brand kit — design tokens. Adopted 2026-09-26.
      Values from brand-kit/tokens.css on the production remote

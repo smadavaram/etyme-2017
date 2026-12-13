@@ -275,7 +275,7 @@ export default function MyDataPage() {
 
               <div className="mt-3 flex gap-3">
                 {r.downloadUrl && (
-                  <a href={r.downloadUrl} className="text-xs text-etyme-action hover:underline">
+                  <a href={r.downloadUrl} className="inline-flex min-h-[24px] items-center text-xs text-etyme-action hover:underline">
                     Download the file
                   </a>
                 )}

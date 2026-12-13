@@ -343,7 +343,7 @@ export function InvoiceMoney({
         <div>
           <div className="flex items-baseline justify-between mb-2">
             <p className="eyebrow">Cost coding</p>
-            <a href={`/api/invoices/${invoice.id}/coding?format=csv`} className="text-[11px] text-etyme-action hover:underline">
+            <a href={`/api/invoices/${invoice.id}/coding?format=csv`} className="inline-flex min-h-[24px] items-center text-[11px] text-etyme-action hover:underline">
               Export CSV
             </a>
           </div>

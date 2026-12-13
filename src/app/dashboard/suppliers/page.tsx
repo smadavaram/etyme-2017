@@ -721,7 +721,7 @@ export default function SuppliersPage() {
                     {r.contactEmail && r.mayAct && (
                       <button onClick={() => act(r.id, { action: 'resend' })} disabled={busy} className="rounded border border-etyme-rule px-2 py-0.5 text-[11px] hover:border-etyme-action">Send the link again</button>
                     )}
-                    {r.link && <a href={r.link} target="_blank" rel="noreferrer" className="text-[11px] text-etyme-action hover:underline">Open their page</a>}
+                    {r.link && <a href={r.link} target="_blank" rel="noreferrer" className="inline-flex min-h-[24px] items-center text-[11px] text-etyme-action hover:underline">Open their page</a>}
                   </div>
                   {r.application && (
                     <div className="grid grid-cols-1 gap-2 rounded-lg border border-etyme-rule bg-etyme-surface px-3 py-2 text-[12.5px] sm:grid-cols-2">
@@ -932,7 +932,7 @@ export default function SuppliersPage() {
               {r.stage === 'LEAD' && (
                 <div className="flex flex-wrap items-center gap-3 text-[12px] text-etyme-muted">
                   <span>{linkSays(r, (iso) => when(iso))}</span>
-                  {r.link && <a href={r.link} target="_blank" rel="noreferrer" className="text-[11px] text-etyme-action hover:underline">Open their page</a>}
+                  {r.link && <a href={r.link} target="_blank" rel="noreferrer" className="inline-flex min-h-[24px] items-center text-[11px] text-etyme-action hover:underline">Open their page</a>}
                 </div>
               )}
 
