@@ -146,9 +146,11 @@ export const NON_SOLICIT_LIMIT_STATES: Record<string, string> = {
 /**
  * The two-letter state the work is in, from the job's site if it names
  * one, else from the end of its free-text place ("Fresno, CA",
- * "Fresno, California"). Null when it cannot tell. Pure.
+ * "Fresno, California"). For a remote job, or one with no state on either,
+ * the candidate's home state from her profile (product call, 2026-12-13).
+ * Null when none of them tells. Pure.
  */
-export function workStateCode(siteState: string | null | undefined, location: string | null | undefined): string | null {
+export function workStateCode(siteState: string | null | undefined, location: string | null | undefined, homeLocation?: string | null): string | null {
   const read = (raw: string | null | undefined): string | null => {
     if (!raw || !raw.trim()) return null
     const t = raw.trim()
@@ -157,11 +159,12 @@ export function workStateCode(siteState: string | null | undefined, location: st
     const spelled = Object.entries(US_STATES).find(([, n]) => n.toLowerCase() === t.toLowerCase())
     return spelled ? spelled[0] : null
   }
-  const fromSite = read(siteState)
-  if (fromSite) return fromSite
-  if (!location) return null
-  const tail = location.split(',').map((x) => x.trim()).filter(Boolean)
-  return tail.length > 1 ? read(tail[tail.length - 1]) : null
+  const fromPlace = (place: string | null | undefined): string | null => {
+    if (!place) return null
+    const tail = place.split(',').map((x) => x.trim()).filter(Boolean)
+    return tail.length > 1 ? read(tail[tail.length - 1]) : null
+  }
+  return read(siteState) ?? fromPlace(location) ?? fromPlace(homeLocation)
 }
 
 /** The suggestion for one state, or null where none is due. Pure. */

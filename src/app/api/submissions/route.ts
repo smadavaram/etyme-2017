@@ -1851,7 +1851,9 @@ export async function GET(request: NextRequest) {
     prisma.submission.findMany({
       where,
       include: {
-        person: { select: { id: true, name: true } },
+        // Her home place only decides the non-solicit suggestion for a
+        // remote job; it is never sent to the screen.
+        person: { select: { id: true, name: true, consultant: { select: { location: true } } } },
         // companyId and the panel come back so the client's own side of
         // this list can open an interview form with the room already in
         // it. Neither is sent to a supplier — see the mapping below.
@@ -1936,7 +1938,7 @@ export async function GET(request: NextRequest) {
   // To the firm that sent her: a suggestion where the work's state may not
   // enforce the non-solicit (Sharath, 2026-12-13). Never a block.
   const stateCodeOf = (s: (typeof submissions)[number]) =>
-    s.fromCompanyId === deskId && s.nonSolicitRequired ? workStateCode(s.requirement.site?.state, s.requirement.location) : null
+    s.fromCompanyId === deskId && s.nonSolicitRequired ? workStateCode(s.requirement.site?.state, s.requirement.location, s.person.consultant?.location) : null
   const suggested = submissions.map(stateCodeOf).filter((c): c is string => !!c && !!nonSolicitStateSuggestion(c))
   if (suggested.length && deskId) await logStateSuggestionShown(prisma, deskId, suggested, 'submissions list')
 
@@ -1949,7 +1951,7 @@ export async function GET(request: NextRequest) {
         // until it accepts the non-solicit (decision 215, release 2).
         person: s.toCompanyId === deskId && nonSolicitOpen(s)
           ? { id: s.person.id, name: nameBeforeAccept(s, s.person.name, s.fromCompany.name) }
-          : s.person,
+          : { id: s.person.id, name: s.person.name },
         nonSolicit: s.toCompanyId === deskId && s.nonSolicitRequired
           ? { open: nonSolicitOpen(s), terms: nonSolicitTerms(s.fromCompany.name, s.nonSolicitMonths) }
           : null,

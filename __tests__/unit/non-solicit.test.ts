@@ -48,6 +48,11 @@ describe('the non-solicit on a hop across business layers (decision 215)', () =>
     expect(workStateCode(null, 'Tulsa, OK')).toBe('OK')
     expect(workStateCode(null, 'Beaverton, OR')).toBe('OR')
     expect(workStateCode(null, 'Remote')).toBeNull()
+    // A remote job reads the candidate's home state; the job's own state wins when it has one.
+    expect(workStateCode(null, 'Remote', 'Oakland, CA')).toBe('CA')
+    expect(workStateCode(null, null, 'Fargo, North Dakota')).toBe('ND')
+    expect(workStateCode(null, 'Beaverton, OR', 'Oakland, CA')).toBe('OR')
+    expect(workStateCode(null, 'Remote', 'Oakland')).toBeNull()
     expect(nonSolicitStateSuggestion('OR')).toBeNull()
     expect(nonSolicitStateSuggestion(null)).toBeNull()
     const ca = nonSolicitStateSuggestion('CA', 2)!

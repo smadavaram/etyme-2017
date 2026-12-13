@@ -222,4 +222,34 @@ describe('the non-solicit on a hop across business layers', () => {
     const seen = (theirs.body.data.submissions as any[]).find((x) => x.id === s.id)
     if (seen) expect(seen.nonSolicitSuggestion).toBeNull()
   })
+
+  it('for a remote job, the candidate\'s home state decides the suggestion; with no state anywhere, nothing shows', async () => {
+    const cc = await prisma.costCenter.findFirstOrThrow({ where: { companyId: co['world-northbend'], code: { startsWith: 'APPS-' } } })
+    as(NORTHBEND.hiring)
+    const r = await json(await raiseRequisition(req('POST', '/api/requisitions', {
+      title: 'Remote supply analyst', skills: ['Supply planning'],
+      location: 'Remote', billMin: 3200, billMax: 4000, months: 6, headcount: 2, hoursPerWeek: 40,
+      costCenterId: cc.id, neededBy: day(7).toISOString(),
+    })))
+    expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
+    const job = r.body.data.requisition.id
+    as(NORTHBEND.programme)
+    await distribute(req('POST', `/api/requisitions/${job}/distribute`, { vendors: [{ companyId: co['world-pinnacle'], payMin: 3200, payMax: 3900 }] }), p(job))
+    const home = await newCandidate('Bay Homestate', 'bay.home@seed.etyme.invalid')
+    await prisma.consultantProfile.update({ where: { id: home.profileId }, data: { location: 'Oakland, CA' } })
+    const nowhere = await newCandidate('Fen Noplace', 'fen.noplace@seed.etyme.invalid')
+    await prisma.consultantProfile.update({ where: { id: nowhere.profileId }, data: { location: 'Remote' } })
+    as(PINNACLE)
+    for (const c of [home, nowhere]) {
+      await herYes({ personIds: c.personId, fromCompanyId: co['world-pinnacle'], requirementId: job })
+      const made = await json(await submitCandidates(req('POST', '/api/submissions', { requirementId: job, personIds: [c.personId], rate: 3800, fromCompanyId: co['world-pinnacle'] })))
+      expect(made.body.data.results[0].status, JSON.stringify(made.body.data.results[0])).toBe('created')
+    }
+    const list = await json(await listSubmissions(req('GET', `/api/submissions?direction=sent&limit=200&requirementId=${job}`)))
+    const rows = list.body.data.submissions as any[]
+    const byName = (n: string) => rows.find((x) => x.person.name === n)
+    expect(byName('Bay Homestate').nonSolicitSuggestion).toContain('for work in California')
+    expect(byName('Fen Noplace').nonSolicitSuggestion).toBeNull()
+    expect(JSON.stringify(byName('Bay Homestate').person)).not.toContain('Oakland')
+  })
 })

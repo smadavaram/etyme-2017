@@ -69,12 +69,12 @@ export const GET = reportingErrors('Non-solicit length read', async function get
   // enforce them: a suggestion per state, never a block (Sharath, 2026-12-13).
   const sent = await prisma.submission.findMany({
     where: { fromCompanyId: companyId, nonSolicitRequired: true },
-    select: { requirement: { select: { location: true, site: { select: { state: true } } } } },
+    select: { requirement: { select: { location: true, site: { select: { state: true } } } }, person: { select: { consultant: { select: { location: true } } } } },
     take: 2000,
   })
   const counts = new Map<string, number>()
   for (const x of sent) {
-    const code = workStateCode(x.requirement.site?.state, x.requirement.location)
+    const code = workStateCode(x.requirement.site?.state, x.requirement.location, x.person.consultant?.location)
     if (code && nonSolicitStateSuggestion(code)) counts.set(code, (counts.get(code) ?? 0) + 1)
   }
   const stateSuggestions = Array.from(counts, ([state, n]) => ({ state, submissions: n, says: nonSolicitStateSuggestion(state, n)! }))
