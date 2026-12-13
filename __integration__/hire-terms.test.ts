@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, herYes, herYesOnward } from './harness'
 import { day } from '@/lib/seed-days'
 
 import { POST as raiseRequisition } from '@/app/api/requisitions/route'
@@ -92,6 +92,7 @@ describe('hire terms: Marisol Quintero at Brightmoor, the audit’s own case', (
     })
     expect(sent.body?.error, JSON.stringify(sent.body)).toBeUndefined()
     as(BRIGHTMOOR)
+    await herYes({ personIds: [it_.marisol], fromCompanyId: co['world-brightmoor'], requirementId: it_.requisition })
     const r = await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.requisition, personIds: [it_.marisol], rate: 14_000, fromCompanyId: co['world-brightmoor'],
     })))
@@ -297,6 +298,7 @@ describe('the award cascade across four tiers: client, prime, sub, bench, person
 
   it('Pinnacle submits Ana to Tecwyn at $115, Tecwyn passes her to Computer Systems at $130, and Computer Systems to Northbend at $150', async () => {
     as(BENCH)
+    await herYes({ personIds: [it_.ana], fromCompanyId: co['world-pinnacle'], requirementId: it_.subRole })
     const r = await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.subRole, personIds: [it_.ana], rate: 11_500, fromCompanyId: co['world-pinnacle'],
     })))
@@ -304,6 +306,7 @@ describe('the award cascade across four tiers: client, prime, sub, bench, person
     it_.benchSub = (await prisma.submission.findFirstOrThrow({ where: { requirementId: it_.subRole, personId: it_.ana } })).id
 
     as(SUB)
+    await herYesOnward({ submissionId: it_.benchSub, fromCompanyId: co['world-tecwyn'], toCompanyId: co['world-computer-systems'] })
     const up1 = await call(forward, 'POST', `/api/submissions/${it_.benchSub}/forward`, it_.benchSub, {
       via: 'ONWARD', toCompanyId: co['world-computer-systems'], rate: 13_000,
     })
@@ -311,6 +314,7 @@ describe('the award cascade across four tiers: client, prime, sub, bench, person
     it_.subSub = up1.body.data.childSubmissionId
 
     as(PRIME)
+    await herYesOnward({ submissionId: it_.subSub, fromCompanyId: co['world-computer-systems'], toCompanyId: co['world-northbend'] })
     const up2 = await call(forward, 'POST', `/api/submissions/${it_.subSub}/forward`, it_.subSub, {
       via: 'ONWARD', toCompanyId: co['world-northbend'], rate: 15_000,
     })

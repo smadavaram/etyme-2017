@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, herYes } from './harness'
 import { day } from '@/lib/seed-days'
 import { buildProposal, EMPTY_FORM } from '@/lib/interview-proposal'
 
@@ -84,6 +84,7 @@ describe('the interview page, from an offer to a placement', () => {
     expect(sent.body?.error, JSON.stringify(sent.body)).toBeUndefined()
 
     as(PINNACLE)
+    await herYes({ personIds: [it_.worker], fromCompanyId: co['world-pinnacle'], requirementId: it_.requisition })
     const put = await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.requisition, personIds: [it_.worker], rate: 3700, fromCompanyId: co['world-pinnacle'],
     })))

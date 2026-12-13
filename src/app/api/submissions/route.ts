@@ -13,6 +13,7 @@ import { notify, notifyBulk, type NotifyParams } from '@/lib/notify'
 import { clientOf, maySubmit, askFor, takeHold } from '@/lib/holds'
 import { missingNote } from '@/lib/resumes'
 import { tellThem } from '@/lib/representation'
+import { hopGate, hopUsed } from '@/lib/hop-approval'
 import { consentText, mayMessage } from '@/lib/texts'
 import { mayMarket, type State } from '@/lib/bench-consent'
 import { send as sendMessage } from '@/lib/messages'
@@ -379,6 +380,10 @@ export async function POST(request: NextRequest) {
     select: { name: true },
   })
   const vendorName = fromCompany?.name ?? 'An agency'
+  // The one named next firm her yes is asked for (decision 215, release 2).
+  const nextFirmName = toCompanyId === requirement.companyId
+    ? requirement.company.name
+    : (await prisma.company.findUnique({ where: { id: toCompanyId }, select: { name: true } }))?.name ?? clientName
   // The band this vendor was given, if any. Read once for the whole batch.
   //
   // Addendum E lists rate band under WARN, not BLOCK: "WARN, capture a
@@ -1066,6 +1071,39 @@ export async function POST(request: NextRequest) {
         }
       }
 
+      // 3e. Her yes to this hop (decision 215, release 2): one named next
+      // firm, one job, not run out. Somebody off a bench, or a supplier's
+      // person a prime adopts, goes only on it; without it she is asked
+      // and nothing is sent. Her own employer staffing her is not a hop
+      // she approves: the employment is that consent. `lib/hop-approval`.
+      const hopIds: string[] = []
+      if (!employedByUs) {
+        const hops = adopted
+          ? [
+              { from: adopted.supplierId, fromName: adopted.supplierName, to: fromCompanyId, toName: vendorName },
+              { from: fromCompanyId, fromName: vendorName, to: toCompanyId, toName: nextFirmName },
+            ]
+          : [{ from: fromCompanyId, fromName: vendorName, to: toCompanyId, toName: nextFirmName }]
+        let stopped: { code: string; message: string } | null = null
+        for (const h of hops) {
+          const gate = await hopGate({
+            personId, fromCompanyId: h.from, toCompanyId: h.to, requirementId,
+            askedById: submitter?.id ?? null,
+            names: { person: person.name, fromFirm: h.fromName, nextFirm: h.toName, job: requirement.title },
+          })
+          if (gate.ok) hopIds.push(gate.id)
+          else if (!stopped) stopped = gate
+        }
+        if (stopped) {
+          item.status = 'error'
+          item.code = stopped.code
+          item.error = stopped.message
+          await refused(stopped.message)
+          results.push(item)
+          continue
+        }
+      }
+
       // 4. Compute SubmissionKind from ownership (never accepted from client)
       //
       // This used to read `fromCompanyId === toCompanyId` for INTERNAL,
@@ -1189,6 +1227,9 @@ export async function POST(request: NextRequest) {
           },
         })
       })
+
+      // Her yes is written with the hop it let through.
+      await hopUsed(hopIds, submission.id)
 
       // Putting somebody forward is the answer to the invitation. The
       // single-candidate route said so; this one did not, and the client's

@@ -21,10 +21,11 @@ datasource db {
 // ─────────────────────────────────────────────
 
 model Person {
-  id           String   @id @default(cuid())
+  hopApprovals HopApproval[] @relation("hopApprovals")
+  id           String        @id @default(cuid())
   name         String
-  primaryEmail String   @unique
-  createdAt    DateTime @default(now())
+  primaryEmail String        @unique
+  createdAt    DateTime      @default(now())
 
   credentials              Credential[]
   linkedSignInAddresses    LinkedSignInAddress[]
@@ -724,6 +725,8 @@ enum Edition {
 }
 
 model Company {
+  hopApprovalsFrom        HopApproval[]            @relation("hopApprovalsFrom")
+  hopApprovalsTo          HopApproval[]            @relation("hopApprovalsTo")
   /// Jobs whose source partner is this company (decision 211, ruling 4).
   requirementsSourced     Requirement[]            @relation("requirementSourcePartner")
   onboardingAsks          OnboardingAsk[]
@@ -3758,13 +3761,14 @@ model EarlyPaymentDiscount {
 }
 
 model Requirement {
-  id        String           @id @default(cuid())
-  companyId String // whoever owns the demand
-  company   Company          @relation(fields: [companyId], references: [id])
-  msaId     String?
-  msa       MasterAgreement? @relation(fields: [msaId], references: [id])
-  title     String
-  skills    String[]
+  hopApprovals HopApproval[]    @relation("hopApprovals")
+  id           String           @id @default(cuid())
+  companyId    String // whoever owns the demand
+  company      Company          @relation(fields: [companyId], references: [id])
+  msaId        String?
+  msa          MasterAgreement? @relation(fields: [msaId], references: [id])
+  title        String
+  skills       String[]
 
   /// The role as a human would describe it, in their own words.
   ///
@@ -4275,6 +4279,7 @@ model Match {
 
 // One record, two views. Sent for the origin, received for the destination.
 model Submission {
+  hopApprovals  HopApproval[]            @relation("hopApprovals")
   confirmations SubmissionConfirmation[]
   offers        Offer[]
   id            String                   @id @default(cuid())
@@ -4561,6 +4566,45 @@ model Lead {
   @@index([openingId])
   @@index([likeOpeningId])
   @@index([postedByCompanyId])
+}
+
+/// Her yes to one upward hop (decision 215, release 2): one named next
+/// firm, one job, until a day. A submission or a forward of somebody off
+/// a bench goes only on an APPROVED row that has not run out; the firm
+/// sending can ask (ASKED), and only she answers. Nothing passes silently:
+/// the hop it let through is written on the row.
+model HopApproval {
+  id            String      @id @default(cuid())
+  personId      String
+  person        Person      @relation("hopApprovals", fields: [personId], references: [id], onDelete: Cascade)
+  /// The firm sending her on.
+  fromCompanyId String
+  fromCompany   Company     @relation("hopApprovalsFrom", fields: [fromCompanyId], references: [id], onDelete: Cascade)
+  /// The one named next firm, where it is on Etyme.
+  toCompanyId   String?
+  toCompany     Company?    @relation("hopApprovalsTo", fields: [toCompanyId], references: [id], onDelete: Cascade)
+  /// The next firm's address, where it is not on Etyme (a forward by email).
+  toEmail       String?
+  /// The one job: the role she is being put forward for.
+  requirementId String
+  requirement   Requirement @relation("hopApprovals", fields: [requirementId], references: [id], onDelete: Cascade)
+  /// ASKED · APPROVED · DECLINED
+  state         String      @default("ASKED")
+  askedAt       DateTime    @default(now())
+  askedById     String?
+  decidedAt     DateTime?
+  /// Her yes lasts until here; after it, the firm asks again.
+  expiresAt     DateTime?
+  /// The hop her yes let through, once it went.
+  submissionId  String?
+  submission    Submission? @relation("hopApprovals", fields: [submissionId], references: [id], onDelete: SetNull)
+  usedAt        DateTime?
+
+  @@index([personId, state])
+  @@index([fromCompanyId, state])
+  @@index([requirementId])
+  @@index([submissionId])
+  @@index([toCompanyId])
 }
 
 /// One vendor representing one person at one client.

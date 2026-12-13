@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, herYes } from './harness'
 import { verifiedExperience } from './start-rule-fixture'
 import { day } from '@/lib/seed-days'
 
@@ -160,6 +160,7 @@ describe('the ledger: one placement, every table, every station', () => {
 
   it('Pinnacle submits: its invitation is ACCEPTED and the submission is SUBMITTED', async () => {
     as(PINNACLE)
+    await herYes({ personIds: [it_.worker], fromCompanyId: co['world-pinnacle'], requirementId: it_.requisition })
     const r = await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.requisition, personIds: [it_.worker], rate: 3800, fromCompanyId: co['world-pinnacle'],
     })))

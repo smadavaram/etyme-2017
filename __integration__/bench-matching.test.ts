@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, herYes, herYesAdopted } from './harness'
 import { GET as readMatches, POST as runMatches } from '@/app/api/requirements/[id]/matches/route'
 import { POST as askForThem } from '@/app/api/requirements/[id]/matches/ask/route'
 import { GET as addFirmChoices, POST as addFirm } from '@/app/api/requirements/[id]/matches/add-firm/route'
@@ -219,6 +219,7 @@ describe('a supplier the job was sent to matches its own pool', () => {
     // its own rate, buying them from Tecwyn at what Tecwyn asked.
     const person = await prisma.person.findFirstOrThrow({ where: { name: s.tecwynPerson } })
     as(CS)
+    await herYesAdopted({ personId: person.id, primeId: s.csRow.action.fromCompanyId, requirementId: s.job })
     const r = await json(await submit(req('POST', '/api/submissions', {
       requirementId: s.job, personIds: [person.id], rate: 13_000,
       fromCompanyId: s.csRow.action.fromCompanyId, offeredBy: s.csRow.action.offeredBy, payRate: s.csRow.action.payRate,
@@ -238,6 +239,7 @@ describe('a supplier the job was sent to matches its own pool', () => {
     expect(own.action).toMatchObject({ kind: 'SUBMIT', as: 'OWN_BENCH', rate: 12_900 })
     const tamsin = await prisma.person.findUniqueOrThrow({ where: { primaryEmail: TAMSIN } })
     as(PINNACLE)
+    await herYes({ personIds: [tamsin.id], fromCompanyId: own.action.fromCompanyId, requirementId: s.job })
     const p = await json(await submit(req('POST', '/api/submissions', {
       requirementId: s.job, personIds: [tamsin.id], rate: own.action.rate, fromCompanyId: own.action.fromCompanyId,
     })))
@@ -264,6 +266,7 @@ describe('a supplier the job was sent to matches its own pool', () => {
     expect(m.standing).toContain('between projects')
     expect(m.action).toMatchObject({ kind: 'SUBMIT', as: 'INTERNAL' })
     as(TELLISFORD)
+    await herYes({ personIds: [karthik.id], fromCompanyId: m.action.fromCompanyId, requirementId: avionics.id })
     const r = await json(await submit(req('POST', '/api/submissions', {
       requirementId: avionics.id, personIds: [karthik.id], rate: m.action.rate ?? 14_100, fromCompanyId: m.action.fromCompanyId,
     })))
@@ -444,6 +447,7 @@ describe('a person chooses how long they stay on a bench', () => {
     const person = await prisma.person.findUniqueOrThrow({ where: { primaryEmail: `jonas.whitaker${SEED}` } })
     const brightmoor = await prisma.company.findFirstOrThrow({ where: { slug: 'world-brightmoor' } })
     as(BRIGHTMOOR)
+    await herYes({ personIds: [person.id], fromCompanyId: brightmoor.id, requirementId: s.job })
     const r = await json(await submit(req('POST', '/api/submissions', {
       requirementId: s.job, personIds: [person.id], rate: 12_500, fromCompanyId: brightmoor.id,
     })))

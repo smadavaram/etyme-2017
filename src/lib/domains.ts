@@ -90,7 +90,7 @@ export const DOMAINS: Domain[] = [
       'app/shared', 'lib/candidate-to-client',
       'lib/document-stages', 'lib/contract-clearance', 'lib/packets', 'lib/packet-derivation', 'lib/attestation',
       'lib/worker-classification', 'lib/holds', 'lib/representation',
-      'lib/work-authorisation', 'lib/visa-worksite', 'lib/sourcing-exit', 'lib/sourcing-approach', 'lib/candidate-fixture', 'lib/profile-readiness', 'lib/rate-negotiation', 'lib/rate-move-door', 'lib/bench-consent', 'lib/bench-invite', 'lib/signed-link',
+      'lib/work-authorisation', 'lib/visa-worksite', 'lib/sourcing-exit', 'lib/sourcing-approach', 'lib/candidate-fixture', 'lib/profile-readiness', 'lib/rate-negotiation', 'lib/rate-move-door', 'lib/bench-consent', 'lib/bench-invite', 'lib/signed-link', 'lib/hop-approval',
       'lib/governance', 'lib/governance-authorship', 'lib/governance-horizon', 'lib/tenure-days',
       // A supplier's standing with a client, and what a rule makes of it.
       'lib/supplier-tier',
@@ -237,7 +237,7 @@ export const DOMAINS: Domain[] = [
       'lib/threads', 'lib/thread-notices',
       'lib/reply-link', 'lib/answers',
       'app/reply', 'app/api/reply',
-      'app/bench-invite', 'app/api/bench-invite',
+      'app/bench-invite', 'app/api/bench-invite', 'app/hop-approval', 'app/api/hop-approval', 'app/api/me/hop-approvals',
       'lib/reaching-out', 'lib/senders', 'lib/forwarding', 'lib/interviews', 'lib/interview-notices',
       // The candidate's own answer to a round: how it is said and who hears.
       // Longest prefix wins, so this beats supply's app/api/me.

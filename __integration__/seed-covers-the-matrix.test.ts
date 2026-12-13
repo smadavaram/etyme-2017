@@ -65,6 +65,7 @@ const RUNTIME: Record<string, string> = {
   lifetimeGrant: 'Written when a firm\'s Owner redeems an AppSumo code (AppSumo redemption, Pax 2026-12-13); a seeded row would claim a lifetime plan nobody bought.',
   contractOrderLink: 'Written when a contract moves to a new order on a rate or terms change (contracts and orders, Pax 2026-12-13); a seeded row would claim a change nobody made.',
   onboardingAsk: 'Written when a firm asks for a candidate\'s onboarding from her record, and her Accept (decision 211 addition 2); a seeded row would claim an ask nobody made.',
+  hopApproval: 'Written when a firm sends a candidate on and she is asked to approve that one hop, and by her answer (decision 215 release 2); a seeded row would claim a yes she never gave.',
   postingPeriodEvent: 'Written when Finance or the Owner closes or reopens a month (decision 205 item 4); a seeded row would claim a close nobody made.',
   expenseType: 'Written when a company adds its own expense type (decision 205); with no row the default types apply.',
   billingCharge: 'Written when a seat month, a credit purchase or a settlement is charged (decision 169); a seeded row would claim a charge nobody owed.',
