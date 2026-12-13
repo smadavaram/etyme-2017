@@ -58,6 +58,13 @@ describe('words on the sunk ground and status cues (decision 213, contrast and v
     }
     expect(bad).toEqual([])
   })
+  it('no mark is drawn in the border color: the crumb slash and the idle sort arrows read at 1.3:1 in it (UI defect R5, 2026-12-13)', () => {
+    expect(ratio('#E3DFD5', '#FFFFFF')).toBeLessThan(3)
+    expect(ratio(text.faint, '#FFFFFF')).toBeGreaterThanOrEqual(4.5)
+    const bad = screens.filter(({ s }) => /(^|[\s"'`])text-etyme-rule\b/.test(s)).map(({ f }) => f)
+    expect(bad).toEqual([])
+    expect(readFileSync('src/components/shell/header.tsx', 'utf8')).toContain('<span aria-hidden="true" className="text-etyme-faint">/</span>')
+  })
   it('no status word is drawn in a faded copy of its color (attention, verified, muted or faint at an opacity)', () => {
     const bad = screens.filter(({ s }) => /(^|[\s"'`])text-etyme-(attention|verified|muted|faint)\/\d+/.test(s)).map(({ f }) => f)
     expect(bad).toEqual([])
