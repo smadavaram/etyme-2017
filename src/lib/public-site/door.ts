@@ -12,6 +12,7 @@
  */
 import type { PublicSite } from '../public-site'
 import type { SectionKey } from './site-look'
+import { feedRows } from './board'
 
 export const DOOR_TEMPLATES = ['ESTABLISHED', 'LAUNCH', 'COMMUNITY', 'JOB_BOARD'] as const
 export type DoorTemplate = (typeof DOOR_TEMPLATES)[number]
@@ -114,8 +115,9 @@ export function proofOf(site: PublicSite): ProofFact[] {
   if (site.comingFree.length > 0) out.push({ value: String(site.comingFree.length), label: 'on the bench' })
   if (site.board.length > 0) out.push({ value: String(site.board.length), label: site.board.length === 1 ? 'open job' : 'open jobs' })
   if (site.openPositions.length > 0) out.push({ value: String(site.openPositions.length), label: 'open to suppliers' })
-  if (site.feed.length > 0) out.push({ value: String(site.feed.length), label: site.feed.length === 1 ? 'update' : 'updates' })
-  out.push({ value: site.liveSince, label: 'on the record since' })
+  const updates = feedRows(site.feed)
+  if (updates > 0) out.push({ value: String(updates), label: updates === 1 ? 'update' : 'updates' })
+  out.push({ value: site.recordSince ?? site.liveSince, label: 'on the record since' })
   return out
 }
 

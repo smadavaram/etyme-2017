@@ -62,27 +62,27 @@ export function BooksPanel() {
       </div>
       {err ? <ErrorState says={err} /> : !b ? <LoadingState /> : (
         <div className="space-y-3" data-books>
-          <table className="w-full text-[14px] tabular-nums"><tbody>
+          <div className="overflow-scroll-x"><table className="w-full text-[14px] tabular-nums"><tbody>
             {group('Revenue', b.report.revenue)}
             {group('Costs', b.report.costs)}
             {group('Liabilities', b.report.liabilities)}
             <tr className="border-t border-etyme-rule"><td className="px-4 py-2 font-medium">Net</td><td /><td className="whitespace-nowrap px-4 py-2 text-right font-medium">{money(b.report.netCents)}</td></tr>
-          </tbody></table>
-          <table className="w-full text-[14px] tabular-nums" data-reconciliation>
+          </tbody></table></div>
+          <div className="overflow-scroll-x"><table className="w-full text-[14px] tabular-nums" data-reconciliation>
             <thead><tr className="text-left text-[12px] text-etyme-muted"><th className="px-4 py-1 font-medium">AI provider · {b.reconciliation.length}</th><th className="px-4 py-1 text-right font-medium">Metered</th><th className="px-4 py-1 text-right font-medium">Invoice</th><th className="px-4 py-1 font-medium">Variance</th></tr></thead>
             <tbody>{b.reconciliation.map((r) => (
               <tr key={r.provider} className="border-t border-etyme-rule"><td className="px-4 py-2">{r.provider}</td><td className="px-4 py-2 text-right">{usd(r.gatewayMicros)}</td>
                 <td className="px-4 py-2 text-right">{r.invoiceMicros == null ? '—' : usd(r.invoiceMicros)}</td>
                 <td className="px-4 py-2">{r.varianceBp == null ? <Chip tone="passive">No invoice</Chip> : <Chip tone={r.flagged ? 'danger' : 'verified'}>{(r.varianceBp / 100).toFixed(2)}%</Chip>}</td></tr>
             ))}</tbody>
-          </table>
-          <table className="w-full text-[14px] tabular-nums" data-ai-margin>
+          </table></div>
+          <div className="overflow-scroll-x"><table className="w-full text-[14px] tabular-nums" data-ai-margin>
             <thead><tr className="text-left text-[12px] text-etyme-muted"><th className="px-4 py-1 font-medium">AI margin by kind · {b.margin.length}</th><th className="px-4 py-1 text-right font-medium">Actions</th><th className="px-4 py-1 text-right font-medium">Cost</th><th className="px-4 py-1 font-medium">Cost share of list</th></tr></thead>
             <tbody>{b.margin.map((r) => (
               <tr key={r.actionClass} className="border-t border-etyme-rule"><td className="px-4 py-2">{r.actionClass}</td><td className="px-4 py-2 text-right">{r.completedActions}</td><td className="px-4 py-2 text-right">{usd(r.costMicros)}</td>
                 <td className="px-4 py-2">{r.costShareBp == null ? '—' : <Chip tone={r.flagged ? 'danger' : 'verified'}>{(r.costShareBp / 100).toFixed(1)}%</Chip>}</td></tr>
             ))}</tbody>
-          </table>
+          </table></div>
         </div>
       )}
     </Panel>

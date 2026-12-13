@@ -54,7 +54,7 @@ export function CourseSearch({ mode, tenant }: { mode: 'learner' | 'firm'; tenan
       </form>
       {err && <p role="status" className="mt-2 text-sm text-etyme-danger">{err}</p>}
       {found && found.length > 0 && (
-        <table className="mt-3 w-full text-sm">
+        <div className="overflow-scroll-x"><table className="mt-3 w-full text-sm">
           <tbody>
             {found.map((f) => {
               const ours = f.scope === 'OWN' && f.firmSlug === tenant
@@ -73,7 +73,7 @@ export function CourseSearch({ mode, tenant }: { mode: 'learner' | 'firm'; tenan
               )
             })}
           </tbody>
-        </table>
+        </table></div>
       )}
       {found && found.length === 0 && <p className="mt-2 text-sm text-etyme-muted">No training matches.</p>}
     </section>

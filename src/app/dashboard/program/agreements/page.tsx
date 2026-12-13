@@ -596,7 +596,7 @@ function Detail({
       {agreement.contracts.length > 0 && (
         <div className="mt-6 border-t border-etyme-rule pt-6">
           <p className="eyebrow mb-2">People under it</p>
-          <table className="w-full text-sm">
+          <div className="overflow-scroll-x"><table className="w-full text-sm">
             <thead>
               <tr className="text-left text-[12px] uppercase tracking-wider text-etyme-muted">
                 <th className="pb-2">Person</th>
@@ -637,7 +637,7 @@ function Detail({
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
           <p className="mt-2 text-[12px] text-etyme-faint">
             A table on purpose: it is read against the agreement above it. Every list that stands alone also offers a feed.
           </p>

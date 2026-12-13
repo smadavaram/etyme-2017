@@ -40,7 +40,7 @@ export function PartyLedgerTab({ kind, id }: { kind: 'person' | 'company'; id: s
       {SECTIONS.map((s) => (
         <Panel key={s.key} title={s.title}>
           {data[s.key].length === 0 ? <p className="text-[13px] text-etyme-muted py-2">{s.empty}</p> : (
-            <table className="w-full text-[13px]">
+            <div className="overflow-scroll-x"><table className="w-full text-[13px]">
               <tbody>
                 {data[s.key].map((l, i) => (
                   <tr key={`${l.source.type}-${l.source.id}-${i}`} className="border-t border-etyme-rule">
@@ -55,7 +55,7 @@ export function PartyLedgerTab({ kind, id }: { kind: 'person' | 'company'; id: s
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
         </Panel>
       ))}

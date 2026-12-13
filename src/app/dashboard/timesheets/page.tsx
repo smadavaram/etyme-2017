@@ -1624,7 +1624,7 @@ function WeekPanel({ row, onClose, onSign, onFewer }: { row: Timesheet; onClose:
         {days.length === 0 ? (
           <p className="text-sm text-etyme-muted">No days are recorded on this week, only its total of {row.totalHours} hours.</p>
         ) : (
-          <table className="w-full text-sm tabular-nums">
+          <div className="overflow-scroll-x"><table className="w-full text-sm tabular-nums">
             <tbody>
               {days.map(([date, hours]) => {
                 const head = dayHead(date)
@@ -1648,7 +1648,7 @@ function WeekPanel({ row, onClose, onSign, onFewer }: { row: Timesheet; onClose:
                 </td>
               </tr>
             </tbody>
-          </table>
+          </table></div>
         )}
 
         {(row.overtime?.pendingHours ?? 0) > 0 && (

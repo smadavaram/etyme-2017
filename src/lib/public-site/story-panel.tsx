@@ -136,7 +136,7 @@ function StepBody({ s, book, played, lit, today }: { s: StoryStep; book: string;
           <span>{s.table.title}</span>
           <span className="hidden sm:inline">{book}</span>
         </p>
-        <table className="w-full border-collapse text-[12.5px] tabular-nums sm:text-[13px]">
+        <div className="overflow-scroll-x"><table className="w-full border-collapse text-[12.5px] tabular-nums sm:text-[13px]">
           <thead>
             <tr>
               {s.table.head.map((h) => (
@@ -171,7 +171,7 @@ function StepBody({ s, book, played, lit, today }: { s: StoryStep; book: string;
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </div>
     </div>
   )

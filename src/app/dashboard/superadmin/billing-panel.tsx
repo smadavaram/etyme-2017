@@ -52,9 +52,9 @@ export function BillingSwitchesPanel() {
           {says && <p role="status" className="text-[13px]">{says}</p>}
           <div className="text-[13px] font-medium">Waiting · {v.waiting.length}</div>
           {v.waiting.length > 0 && (
-            <table className="w-full text-[13px] tabular-nums"><tbody>{v.waiting.map((w) => (
+            <div className="overflow-scroll-x"><table className="w-full text-[13px] tabular-nums"><tbody>{v.waiting.map((w) => (
               <tr key={w.id} className="border-t border-etyme-rule"><td className="py-1">{w.firm}</td><td className="py-1">{w.kind}</td><td className="py-1 text-right">{centsWords(w.amountCents, w.currency)}</td></tr>
-            ))}</tbody></table>
+            ))}</tbody></table></div>
           )}
         </div>
       )}
