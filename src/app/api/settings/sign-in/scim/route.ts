@@ -24,10 +24,10 @@ export async function POST(request: NextRequest) {
     await tx.scimToken.create({ data: { companyId: company.id, tokenHash: t.tokenHash, last4: t.last4, createdById: by, label: 'Settings, Sign-in' } })
     await recordIdentityEvent({
       event: 'SSO_CONFIGURED', companyId: company.id, actorPersonId: by, subject: { companyId: company.id }, policy, surface: 'WEB',
-      says: `${caller.person.name} issued a SCIM token ending ${t.last4} for ${company.name}; any earlier token stopped working.`,
+      says: `${caller.person.name} made a directory key ending ${t.last4} for ${company.name}; any earlier key stopped working.`,
     }, tx)
   })
-  return NextResponse.json({ data: { token: t.token, last4: t.last4, base: fixedAppUrl() ? `${fixedAppUrl()}/scim/v2` : null, says: 'Copy this token now. It is shown once and never again.' } }, { headers: { 'Cache-Control': 'no-store' } })
+  return NextResponse.json({ data: { token: t.token, last4: t.last4, base: fixedAppUrl() ? `${fixedAppUrl()}/scim/v2` : null, says: 'Copy this key now. It is shown once and never again. Your directory may call it the API token.' } }, { headers: { 'Cache-Control': 'no-store' } })
 }
 
 export async function DELETE(request: NextRequest) {
@@ -42,5 +42,5 @@ export async function DELETE(request: NextRequest) {
     }
     return r.count
   })
-  return NextResponse.json({ data: { says: n ? 'The SCIM token is revoked.' : 'There was no SCIM token to revoke.' } })
+  return NextResponse.json({ data: { says: n ? 'The directory key is revoked.' : 'There was no directory key to revoke.' } })
 }
