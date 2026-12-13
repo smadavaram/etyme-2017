@@ -154,7 +154,7 @@ describe('the 25-seat limit on a lifetime plan', () => {
     const r = await json(await grant(req('POST', '/api/access', { contextId: it_.ben, roleId: it_.roles['Recruiter'], days: null, reason: 'Takes the Harlow roles' })))
     expect(r.status).toBe(422)
     expect(r.body.error.code).toBe('LIFETIME_SEATS_FULL')
-    expect(r.body.error.message).toBe('Your lifetime plan covers up to 25 team seats, and all 25 are in use. To add more, your firm moves to a monthly subscription. Ask Etyme to set it up.')
+    expect(r.body.error.message).toBe('Your lifetime plan covers up to 25 team seats, and all 25 are in use. To add more, your firm moves to a monthly subscription, where each team seat past 25 is $8 a month. Ask Etyme to set it up.')
     expect((await prisma.context.findUniqueOrThrow({ where: { id: it_.ben }, select: { role: { select: { name: true } } } })).role?.name).toBe('Member')
     expect(await readSeatCount(it_.firm, new Date(), { db: prisma })).toBe(25)
     expect(await prisma.accessLog.count({ where: { action: 'DESK_CHANGE', allowed: false, reason: { contains: 'monthly subscription' } } })).toBeGreaterThan(0)

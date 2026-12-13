@@ -62,6 +62,8 @@ interface POLine {
 interface PO {
   id: string
   number: string
+  /** This firm's contracts moved off this order on a rate or terms change (decision 213). */
+  pastContracts?: { id: string; side: 'SELL' | 'BUY'; personName: string; nowOn: string | null }[]
   /** What this reader calls it: "purchase order" or "sales order". */
   noun: string
   /** PO · SO. One row, read from whichever end you stand at. */
@@ -492,7 +494,8 @@ function orderShown(po: PO, f: OrderFilter): boolean {
 
 /** The contracts an order sits under: each line is one contract, opened on its own page. */
 function ParentContracts({ po }: { po: PO }) {
-  if (po.lines.length === 0) return <span className="text-etyme-faint">No contract yet</span>
+  const past = po.pastContracts ?? []
+  if (po.lines.length === 0 && past.length === 0) return <span className="text-etyme-faint">No contract yet</span>
   return (
     <span className="text-etyme-muted">
       {po.lines.map((l, i) => (
@@ -504,6 +507,19 @@ function ParentContracts({ po }: { po: PO }) {
           >
             {l.personName}
           </a>
+        </span>
+      ))}
+      {/* A contract moved to a new order on a rate or terms change still names this one as its old order. */}
+      {past.map((l, i) => (
+        <span key={`past-${l.id}`}>
+          {(po.lines.length > 0 || i > 0) && ', '}
+          <a
+            className="text-etyme-action underline"
+            href={`/dashboard/contracts?side=${l.side === 'SELL' ? 'sell' : 'buy'}&open=${l.id}`}
+          >
+            {l.personName}
+          </a>
+          <span className="text-etyme-faint"> (now on {l.nowOn ?? 'another order'})</span>
         </span>
       ))}
     </span>

@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db'
 import { emit } from '@/lib/events'
 import { plainDate } from '@/lib/consultant-portfolio'
 import {
-  checkUpload, labelFor, mayUpload, visibleTo, lastOne, MAX_BYTES,
+  checkUpload, labelFor, mayUpload, visibleTo, lastOne, nextCurrent, MAX_BYTES,
 } from '@/lib/resumes'
 import { readEducation } from '@/lib/cv-reader'
 import { recordResumeEducation } from '@/lib/consultant-portfolio/education-write'
@@ -303,32 +303,40 @@ export async function DELETE(request: NextRequest) {
     },
   })
 
-  const wasLast = lastOne(
-    all.map((r) => ({
-      id: r.id,
-      label: r.label,
-      fileName: r.fileName,
-      sizeBytes: r.sizeBytes,
-      isCurrent: r.currentKey !== null,
-      createdAt: r.createdAt,
-      deletedAt: r.deletedAt,
-      sentTo: r.submissions.map((s) => s.toCompanyId),
-    })),
-    resume.id
-  )
+  const versions = all.map((r) => ({
+    id: r.id,
+    label: r.label,
+    fileName: r.fileName,
+    sizeBytes: r.sizeBytes,
+    isCurrent: r.currentKey !== null,
+    createdAt: r.createdAt,
+    deletedAt: r.deletedAt,
+    sentTo: r.submissions.map((s) => s.toCompanyId),
+  }))
+  const wasLast = lastOne(versions, resume.id)
+  // Deleting the current one hands "current" to the newest left, so the
+  // next submission carries a CV (lib/resumes nextCurrent).
+  const promoted = nextCurrent(versions, resume.id)
 
   // Hidden, not erased. Whoever it was sent to can still open it, because
   // it is in their inbox whatever this row says.
-  await prisma.resume.update({
-    where: { id: resume.id },
-    data: { deletedAt: new Date(), currentKey: null },
+  await prisma.$transaction(async (tx) => {
+    await tx.resume.update({
+      where: { id: resume.id },
+      data: { deletedAt: new Date(), currentKey: null },
+    })
+    if (promoted) {
+      await tx.resume.update({ where: { id: promoted }, data: { currentKey: resume.personId } })
+    }
   })
+  const promotedLabel = promoted ? all.find((r) => r.id === promoted)?.label ?? null : null
 
   return NextResponse.json({
     data: {
       message: wasLast
         ? `"${resume.label}" is gone from your list. You now have no CV on file — anybody submitting you will be told so.`
-        : `"${resume.label}" is gone from your list. Anybody it was already sent to still has their copy.`,
+        : `"${resume.label}" is gone from your list. Anybody it was already sent to still has their copy.${promotedLabel ? ` "${promotedLabel}" is now your current CV.` : ''}`,
+      currentId: promoted,
     },
   })
 }

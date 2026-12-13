@@ -13,6 +13,8 @@ import { orderSlotFor, ownSideTerms, lineCopyOfTerms, planBadges, type ContractF
 import { visibleToReader } from '@/lib/money/team-lines'
 import { POST as raiseOrder } from '@/app/api/purchase-orders/route'
 import { orderLineage } from '@/lib/money/contract-order-lineage'
+import { readReplaceAsk, lastDayBefore, oldOrderCloses } from '@/lib/money/order-replace'
+import { POST as rateChange } from '@/app/api/rate-history/route'
 import { ONE_TIME, chargeFrom, chargeState, type ChargeVerdict } from '@/lib/money/one-time-charge'
 
 /**
@@ -127,6 +129,13 @@ async function open(request: NextRequest, id: string, writing: boolean): Promise
  */
 async function lineageOf(id: string, side: 'sell' | 'buy', currentId: string | null) {
   const ids = new Set<string>(currentId ? [currentId] : [])
+  // The contract's own record of the orders it was moved between (a rate
+  // or terms change), so a replaced order it never billed on still shows.
+  const links = await prisma.contractOrderLink.findMany({
+    where: { contractType: side === 'sell' ? 'SELL' : 'BUY', contractId: id },
+    select: { workOrderId: true, fromDate: true, toDate: true, changeKind: true },
+  })
+  for (const l of links) ids.add(l.workOrderId)
   if (side === 'sell') {
     const lines = await prisma.invoiceLine.findMany({
       where: { sellContractId: id, invoice: { workOrderId: { not: null } } },
@@ -154,6 +163,12 @@ async function lineageOf(id: string, side: 'sell' | 'buy', currentId: string | n
       status: w.status,
       startDate: w.startDate.toISOString().slice(0, 10),
     })),
+    links: links.map((l) => ({
+      workOrderId: l.workOrderId,
+      fromDate: l.fromDate.toISOString().slice(0, 10),
+      toDate: l.toDate?.toISOString().slice(0, 10) ?? null,
+      endedBy: l.changeKind,
+    })),
   })
 }
 
@@ -172,6 +187,16 @@ export async function GET(request: NextRequest, { params }: Ctx) {
     // What a charge bills is money: read by the seat that reads bills or
     // adds the charge, the permission the orders list asks for, and never
     // by a seat that sees no money (review of C1, 2026-12-10).
+    const mayReplace = line.workOrder.status !== 'CANCELLED' && hasPermission(desk.permissions, RAISES_AN_ORDER)
+    const replaceSlot = mayReplace ? orderSlotFor({ ...line.contract, workOrderId: null }) : null
+    const replaceChoices = replaceSlot?.offered
+      ? (await prisma.workOrder.findMany({
+          where: { issuedById: replaceSlot.issuedById, issuedToId: replaceSlot.issuedToId, status: { in: ['OPEN', 'DRAFT'] }, id: { not: line.workOrder.id } },
+          select: { id: true, number: true, sellerNumber: true },
+          orderBy: { createdAt: 'desc' },
+          take: 20,
+        })).map((c) => ({ id: c.id, number: side === 'sell' && c.sellerNumber ? c.sellerNumber : c.number }))
+      : []
     const readsCharges = hasPermission(desk.permissions, 'invoices.read') || hasPermission(desk.permissions, RAISES_AN_ORDER)
     const charges = side === 'sell' && readsCharges
       ? await prisma.orderCharge.findMany({
@@ -187,6 +212,10 @@ export async function GET(request: NextRequest, { params }: Ctx) {
         plan: oneTime ? ['One time', ...planBadges(terms).slice(1)] : planBadges(terms),
         add: null,
         charges: charges.map((c) => ({ id: c.id, description: c.description, amountMinor: c.amountCents, currency: c.currency, chargeOn: c.chargeOn.toISOString().slice(0, 10), state: chargeState(c) })),
+        // A rate or terms change moves the contract to a new order (decision 213):
+        // one raised here, or one the other firm already raised, picked.
+        mayReplace,
+        replaceChoices,
         // A one-time charge is added by the seat that adds a sales order, on a sell line only.
         mayCharge: side === 'sell' && line.workOrder.status !== 'CLOSED' && line.workOrder.status !== 'CANCELLED' && hasPermission(desk.permissions, RAISES_AN_ORDER),
       },
@@ -257,6 +286,8 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     return NextResponse.json({ data: { message: `One-time charge added to SO ${ref}. It bills once, on the next bill from ${v.chargeOn.toISOString().slice(0, 10)}.` } }, { status: 201 })
   }
 
+  if (body.replace === true) return replaceOrder(request, id, body, o)
+
   const slot = orderSlotFor(line.contract)
   if (!slot.offered) {
     return NextResponse.json({ error: { code: 'NO_ORDER_HERE', message: slot.says } }, { status: 422 })
@@ -297,38 +328,11 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     }
     orderId = mine.id
   } else {
-    // A new order goes through the one order door, with every rule it holds:
-    // a buyer on Etyme raises its own, terms that differ need a reason, a
-    // number is never used twice. This line alone joins it, below.
-    const url = new URL('/api/purchase-orders', request.nextUrl)
-    const books = request.nextUrl.searchParams.get('books')
-    if (books) url.searchParams.set('books', books)
-    const forward = new NextRequest(url, {
-      method: 'POST',
-      headers: request.headers,
-      body: JSON.stringify({
-        number: body.number,
-        // Our own sales order number is ours to write on a sell line only;
-        // on a purchase order we raise, the seller's number is the supplier's.
-        sellerNumber: side === 'sell' ? body.sellerNumber : undefined,
-        amount: body.amount,
-        // Raised in the line's own currency, so the order's ceiling applies to its bills.
-        currency: line.currency ?? undefined,
-        startDate: body.startDate,
-        endDate: body.endDate,
-        billFrequency: body.billFrequency,
-        paymentTerms: body.paymentTerms,
-        termsDifferReason: body.termsDifferReason,
-        issuedById: slot.issuedById,
-        issuedToId: slot.issuedToId,
-        attachExistingContracts: false,
-      }),
-    })
-    const res = await raiseOrder(forward)
-    if (!res) return NextResponse.json({ error: { code: 'NOT_SAVED', message: 'The order was not saved. Try again.' } }, { status: 500 })
-    if (res.status !== 201) return res
-    const made = await res.json()
-    orderId = made.data.order.id
+    // A new order goes through the one order door, with every rule it holds.
+    // This line alone joins it, below.
+    const made = await raiseThroughDoor(request, body, side, slot, line.currency)
+    if ('res' in made) return made.res
+    orderId = made.id
     raised = true
   }
 
@@ -401,4 +405,201 @@ export async function POST(request: NextRequest, { params }: Ctx) {
         : `${who} is now paid on ${short} ${ref}: ${plan.join(', ')}.`,
     },
   }, { status: raised ? 201 : 200 })
+}
+
+type Opened = Exclude<Awaited<ReturnType<typeof open>>, { refusal: NextResponse }>
+type Slot = Extract<ReturnType<typeof orderSlotFor>, { offered: true }>
+
+/**
+ * A new order through the one order door (`POST /api/purchase-orders`),
+ * with every rule it holds: a buyer on Etyme raises its own, terms that
+ * differ need a reason, a number is never used twice.
+ */
+async function raiseThroughDoor(
+  request: NextRequest,
+  body: Record<string, unknown>,
+  side: 'sell' | 'buy',
+  slot: Slot,
+  currency: string | null,
+): Promise<{ id: string } | { res: NextResponse }> {
+  const url = new URL('/api/purchase-orders', request.nextUrl)
+  const books = request.nextUrl.searchParams.get('books')
+  if (books) url.searchParams.set('books', books)
+  const forward = new NextRequest(url, {
+    method: 'POST',
+    headers: request.headers,
+    body: JSON.stringify({
+      number: body.number,
+      // Our own sales order number is ours to write on a sell line only;
+      // on a purchase order we raise, the seller's number is the supplier's.
+      sellerNumber: side === 'sell' ? body.sellerNumber : undefined,
+      amount: body.amount,
+      // Raised in the line's own currency, so the order's ceiling applies to its bills.
+      currency: currency ?? undefined,
+      startDate: body.startDate,
+      endDate: body.endDate,
+      billFrequency: body.billFrequency,
+      paymentTerms: body.paymentTerms,
+      termsDifferReason: body.termsDifferReason,
+      issuedById: slot.issuedById,
+      issuedToId: slot.issuedToId,
+      attachExistingContracts: false,
+    }),
+  })
+  const res = await raiseOrder(forward)
+  if (!res) return { res: NextResponse.json({ error: { code: 'NOT_SAVED', message: 'The order was not saved. Try again.' } }, { status: 500 }) }
+  if (res.status !== 201) return { res: res as NextResponse }
+  const made = await res.json()
+  return { id: made.data.order.id as string }
+}
+
+/**
+ * A rate or terms change: the contract moves to a new order under the
+ * same contract, and the old one reads Closed on it (decision 213, item 3).
+ *
+ * The rate itself goes through the rate door, with its approval; the old
+ * order closes only if no other contract is still on it (decision 47).
+ */
+async function replaceOrder(request: NextRequest, id: string, body: Record<string, unknown>, o: Opened) {
+  const { caller, desk, side, line } = o
+  const short = side === 'sell' ? 'SO' : 'PO'
+  const old = line.workOrder
+  if (!old) {
+    return NextResponse.json({ error: { code: 'NO_ORDER_YET', message: `This line is not on a ${short} yet. Add one first.` } }, { status: 422 })
+  }
+  const oldRef = side === 'sell' && old.sellerNumber ? old.sellerNumber : old.number
+  if (old.status === 'CANCELLED') {
+    return NextResponse.json({ error: { code: 'ORDER_CLOSED', message: `${short} ${oldRef} was cancelled. Add a new order instead.` } }, { status: 422 })
+  }
+  // Who issues the new order: the same two firms, asked as if the line had none yet.
+  const slot = orderSlotFor({ ...line.contract, workOrderId: null })
+  if (!slot.offered) {
+    return NextResponse.json({ error: { code: 'NO_ORDER_HERE', message: slot.says } }, { status: 422 })
+  }
+  const ask = readReplaceAsk(body, { short, number: oldRef, startDate: old.startDate })
+  if (!ask.ok) return NextResponse.json({ error: { code: 'VALIDATION', message: ask.says, field: ask.field } }, { status: 422 })
+  if (ask.rateCents !== null && side === 'sell' && line.rateCents === ask.rateCents) {
+    return NextResponse.json({ error: { code: 'VALIDATION', message: 'That is the rate this line has now. A rate change needs a new rate.', field: 'rate' } }, { status: 422 })
+  }
+
+  // The new order: one the other firm already raised, picked; or one raised
+  // here through the one door, starting the day the change does.
+  let newId: string
+  if (body.workOrderId) {
+    const picked = await prisma.workOrder.findFirst({
+      where: { id: String(body.workOrderId), issuedById: slot.issuedById, issuedToId: slot.issuedToId },
+      select: { id: true, currency: true },
+    })
+    if (!picked || picked.id === old.id) {
+      await recordRefusal([{ companyId: desk.companyId }], {
+        actorPersonId: caller.isService ? undefined : caller.person.id,
+        actorCompanyId: desk.companyId,
+        action: 'CONTRACT_VIEW',
+        reason: `Refused moving ${side} contract ${id} to order ${String(body.workOrderId)}: ${picked ? 'the order it is already on' : "not an order between this line's two firms"}`,
+      })
+      return NextResponse.json({ error: { code: 'NOT_FOUND', message: picked ? `The line is already on ${short} ${oldRef}. Pick the new order.` : `That order is not on file between ${desk.companyName} and ${line.contract.counterpartyName ?? 'this line’s other firm'}.`, field: 'workOrderId' } }, { status: picked ? 422 : 404 })
+    }
+    if (line.currency && picked.currency !== line.currency) {
+      return NextResponse.json({ error: { code: 'NOT_THIS_ORDER', message: `That order is in ${picked.currency} and this line is in ${line.currency}. Pick an order in ${line.currency}.`, field: 'workOrderId' } }, { status: 422 })
+    }
+    newId = picked.id
+  } else {
+    const made = await raiseThroughDoor(request, { ...body, startDate: ask.from.toISOString().slice(0, 10) }, side, slot, line.currency)
+    if ('res' in made) return made.res
+    newId = made.id
+  }
+  const order = await prisma.workOrder.findUnique({
+    where: { id: newId },
+    select: { ...ORDER_HEADER_SELECT, issuedById: true, issuedToId: true, status: true, sellerNumber: true, issuedBy: { select: { name: true } }, issuedTo: { select: { name: true } } },
+  })
+  if (!order) return NextResponse.json({ error: { code: 'NOT_SAVED', message: 'The order was not saved. Try again.' } }, { status: 500 })
+  const ref = side === 'sell' && order.sellerNumber ? order.sellerNumber : order.number
+  const leftOver = (why: string) => body.workOrderId
+    ? `This line is still on ${short} ${oldRef}: ${why}`
+    : `${short} ${ref} was saved, but this line is still on ${short} ${oldRef}: ${why}`
+  const pinOrder = { id: order.id, number: order.number, issuedById: order.issuedById, issuedToId: order.issuedToId, status: order.status, issuedByName: order.issuedBy.name }
+  const verdict = side === 'sell'
+    ? mayPinToOrder(pinOrder, { sellerId: desk.companyId, sellerName: desk.companyName, buyerId: slot.issuedById, buyerName: line.contract.counterpartyName ?? 'the customer' })
+    : mayPinBuyLine(pinOrder, { buyerId: desk.companyId, buyerName: desk.companyName, supplierId: slot.issuedToId, supplierName: line.contract.counterpartyName ?? 'the supplier', issuedToName: order.issuedTo.name })
+  if (!verdict.ok) return NextResponse.json({ error: { code: 'NOT_THIS_ORDER', message: leftOver(verdict.says), field: verdict.field } }, { status: 422 })
+  if (side === 'buy') {
+    const employs = orderOnEmploymentLineRefusal({ contractType: String(line.contract.contractType), vendorCompanyId: line.contract.vendorCompanyId ?? null, workOrderId: order.id, personName: line.contract.personName })
+    if (employs) return NextResponse.json({ error: { code: 'NO_ORDER_HERE', message: leftOver(employs) } }, { status: 422 })
+  }
+
+  // A rate change is an amendment: it goes through the rate door, with
+  // every rule and approval the door holds, before the contract moves.
+  let rateSays: string | null = null
+  if (ask.rateCents !== null) {
+    const url = new URL('/api/rate-history', request.nextUrl)
+    const books = request.nextUrl.searchParams.get('books')
+    if (books) url.searchParams.set('books', books)
+    const res = await rateChange(new NextRequest(url, {
+      method: 'POST',
+      headers: request.headers,
+      body: JSON.stringify({ contractType: side === 'sell' ? 'SELL' : 'BUY', contractId: id, rate: ask.rateCents, fromDate: ask.from.toISOString().slice(0, 10), reason: ask.reason }),
+    }))
+    if (!res || res.status >= 300) {
+      const said = res ? await res.json().catch(() => null) : null
+      const why = said?.error?.message ?? 'The rate change was not saved.'
+      return NextResponse.json({ error: { code: said?.error?.code ?? 'RATE_NOT_SAVED', message: leftOver(why), field: 'rate' } }, { status: res?.status && res.status >= 400 ? res.status : 422 })
+    }
+    const rated = await res.json().catch(() => null)
+    rateSays = rated?.data?.approvalState === 'PROPOSED' ? ' The new rate waits for approval.' : ''
+  }
+
+  const terms = ownSideTerms(side, { ...line.row, workOrder: order })
+  const copy = lineCopyOfTerms(side, terms)
+  const type = side === 'sell' ? 'SELL' : 'BUY'
+  const who = line.contract.personName ?? 'This line'
+  const lastDay = lastDayBefore(ask.from)
+  const moved = await prisma.$transaction(async (tx) => {
+    // Only from the order it is on now: a second press finds it moved.
+    const m = side === 'sell'
+      ? await tx.sellContract.updateMany({ where: { id, workOrderId: old.id }, data: { workOrderId: order.id, ...copy } })
+      : await tx.buyContract.updateMany({ where: { id, workOrderId: old.id }, data: { workOrderId: order.id, ...copy } })
+    if (m.count !== 1) return null
+    await tx.contractOrderLink.upsert({
+      where: { contractType_contractId_workOrderId: { contractType: type, contractId: id, workOrderId: old.id } },
+      create: { contractType: type, contractId: id, workOrderId: old.id, fromDate: old.startDate, toDate: lastDay, changeKind: ask.change, endedReason: ask.reason, createdById: caller.person.id },
+      update: { toDate: lastDay, changeKind: ask.change, endedReason: ask.reason },
+    })
+    await tx.contractOrderLink.upsert({
+      where: { contractType_contractId_workOrderId: { contractType: type, contractId: id, workOrderId: order.id } },
+      create: { contractType: type, contractId: id, workOrderId: order.id, fromDate: ask.from, createdById: caller.person.id },
+      update: { fromDate: ask.from, toDate: null, changeKind: null, endedReason: null },
+    })
+    const othersStillOn = (await tx.sellContract.count({ where: { workOrderId: old.id } })) + (await tx.buyContract.count({ where: { workOrderId: old.id } }))
+    const closes = oldOrderCloses({ othersStillOn, status: old.status })
+    if (closes) {
+      await tx.workOrder.updateMany({ where: { id: old.id, status: { in: ['OPEN', 'DRAFT'] } }, data: { status: 'CLOSED' } })
+    }
+    await tx.automationLog.create({
+      data: {
+        companyId: desk.companyId,
+        action: 'PURCHASE_ORDER_CHANGED',
+        summary: `${caller.person.name} moved ${who}'s ${side} line from ${short} ${oldRef} to ${short} ${ref} (${ask.change === 'RATE' ? 'rate' : 'terms'} change)`,
+        reason: [
+          moneyTrailFor(desk.seat, `${short} ${oldRef} replaced by ${short} ${ref}`),
+          ask.reason,
+          closes ? `${short} ${oldRef} is closed: no other contract was on it.` : `${short} ${oldRef} stays open for the other contracts on it.`,
+        ].join(' '),
+        payload: { contractId: id, side, fromWorkOrderId: old.id, toWorkOrderId: order.id, change: ask.change, startDate: ask.from.toISOString().slice(0, 10), oldClosed: closes, rateCents: ask.rateCents, terms: copy },
+        reversible: false,
+      },
+    })
+    return { closes }
+  })
+  if (!moved) {
+    return NextResponse.json({ error: { code: 'ALREADY_MOVED', message: leftOver(`${who}'s line was moved a moment ago. Reload to see where.`) } }, { status: 409 })
+  }
+  const plan = order.billFrequency === ONE_TIME ? ['One time', ...planBadges(terms).slice(1)] : planBadges(terms)
+  return NextResponse.json({
+    data: {
+      on: { id: order.id, number: ref, short },
+      plan,
+      replaced: { id: old.id, number: oldRef, closed: moved.closes },
+      message: `${who} is now on ${short} ${ref} from ${ask.from.toISOString().slice(0, 10)}. ${short} ${oldRef} reads Closed on this contract.${rateSays ?? ''}`,
+    },
+  }, { status: 201 })
 }
