@@ -13,6 +13,7 @@
  */
 
 import { maskedName } from '@/lib/masked-profile'
+import { US_STATES } from '@/lib/packets'
 
 /** Whether a hop carries the non-solicit. Pure. */
 export function nonSolicitApplies(h: { fromCompanyId: string; toCompanyId: string; receiverHoldsHer: boolean }): boolean {
@@ -126,4 +127,70 @@ export async function nonSolicitOnCreate(db: Db, h: { fromCompanyId: string; toC
   const sender = (await db.company.findUnique({ where: { id: h.fromCompanyId }, select: { nonSolicitMonths: true } })) as { nonSolicitMonths: number | null } | null
   // null on the firm is no end date, copied as null; a firm not found keeps the default.
   return { nonSolicitRequired: true, nonSolicitMonths: sender ? sender.nonSolicitMonths : NON_SOLICIT_DEFAULT_MONTHS }
+}
+
+/**
+ * States where a court may not enforce the no-hire part at all, at any
+ * length (Sharath, 2026-12-13: "Let ai suggest to employers and they can
+ * fix when they want"). Etyme never blocks or changes the firm's setting
+ * here. It suggests, to the firm that sent the candidate, that it look at
+ * the terms for work in that state, and logs once that it did. Not a
+ * lawyer's list: California voids restraints on trade (Business and
+ * Professions Code 16600, applied to no-hire clauses between businesses);
+ * North Dakota and Oklahoma have similar statutes.
+ */
+export const NON_SOLICIT_LIMIT_STATES: Record<string, string> = {
+  CA: 'California', ND: 'North Dakota', OK: 'Oklahoma',
+}
+
+/**
+ * The two-letter state the work is in, from the job's site if it names
+ * one, else from the end of its free-text place ("Fresno, CA",
+ * "Fresno, California"). Null when it cannot tell. Pure.
+ */
+export function workStateCode(siteState: string | null | undefined, location: string | null | undefined): string | null {
+  const read = (raw: string | null | undefined): string | null => {
+    if (!raw || !raw.trim()) return null
+    const t = raw.trim()
+    const code = t.toUpperCase()
+    if (US_STATES[code]) return code
+    const spelled = Object.entries(US_STATES).find(([, n]) => n.toLowerCase() === t.toLowerCase())
+    return spelled ? spelled[0] : null
+  }
+  const fromSite = read(siteState)
+  if (fromSite) return fromSite
+  if (!location) return null
+  const tail = location.split(',').map((x) => x.trim()).filter(Boolean)
+  return tail.length > 1 ? read(tail[tail.length - 1]) : null
+}
+
+/** The suggestion for one state, or null where none is due. Pure. */
+export function nonSolicitStateSuggestion(code: string | null, count = 1): string | null {
+  const name = code ? NON_SOLICIT_LIMIT_STATES[code] : undefined
+  if (!name) return null
+  const what = count === 1 ? 'A submission of yours with a non-solicit is' : `${count} submissions of yours with a non-solicit are`
+  return (
+    `Suggestion: ${what} for work in ${name}, where a court may not enforce a promise not to hire, at any length. ` +
+    `You may want to check the terms for work there with your lawyer. Nothing changes unless you change it.`
+  )
+}
+
+type LogDb = { automationLog: { findFirst(args: unknown): Promise<unknown>; create(args: unknown): Promise<unknown> } }
+
+/** Log, once per firm and state, that the suggestion was shown. */
+export async function logStateSuggestionShown(db: LogDb, companyId: string, codes: string[], where: string): Promise<void> {
+  for (const code of Array.from(new Set(codes))) {
+    const name = NON_SOLICIT_LIMIT_STATES[code]
+    if (!name) continue
+    const summary = `Suggested checking the non-solicit for work in ${name}`
+    const seen = await db.automationLog.findFirst({ where: { companyId, action: 'NON_SOLICIT_STATE_SUGGESTED', summary }, select: { id: true } })
+    if (seen) continue
+    await db.automationLog.create({
+      data: {
+        companyId, action: 'NON_SOLICIT_STATE_SUGGESTED', summary,
+        reason: 'A court in this state may not enforce a no-hire promise; Etyme suggests, the firm decides (Sharath, 2026-12-13).',
+        payload: { state: code, shownOn: where }, reversible: false,
+      },
+    })
+  }
 }

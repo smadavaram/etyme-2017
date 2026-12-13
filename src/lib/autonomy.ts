@@ -177,6 +177,11 @@ const UNPROMPTED: Record<string, { rung: Rung; basis: Basis; says: string }> = {
     basis: 'RULE',
     says: 'Every night it marks a held certification lapsed the day after its expiry date, so it is never claimed past it. The Owner records it as held again with a new certificate.',
   },
+  NON_SOLICIT_STATE_SUGGESTED: {
+    rung: 'L1',
+    basis: 'RULE',
+    says: 'A firm’s non-solicit covers work in a state where a court may not enforce a promise not to hire, so it suggested the firm check its terms there. It changed nothing; the firm decides whether and when to act.',
+  },
   PROACTIVE_MATCH: {
     rung: 'L1',
     basis: 'RECORDED',

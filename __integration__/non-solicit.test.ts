@@ -184,4 +184,42 @@ describe('the non-solicit on a hop across business layers', () => {
     const one = await json(await oneSubmission(req('GET', `/api/submissions/${s.id}`), p(s.id)))
     expect(one.body.data.nonSolicit.terms).toContain('for 30 months from the day it was sent')
   })
+
+  it('where the work is in a state that may not enforce it, the sending firm gets a suggestion, logged once, and nothing changes', async () => {
+    const cc = await prisma.costCenter.findFirstOrThrow({ where: { companyId: co['world-northbend'], code: { startsWith: 'APPS-' } } })
+    as(NORTHBEND.hiring)
+    const r = await json(await raiseRequisition(req('POST', '/api/requisitions', {
+      title: 'Demand planner', skills: ['Supply planning'],
+      location: 'Fresno, CA', billMin: 3200, billMax: 4000, months: 6, headcount: 1, hoursPerWeek: 40,
+      costCenterId: cc.id, neededBy: day(7).toISOString(),
+    })))
+    expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
+    const caJob = r.body.data.requisition.id
+    as(NORTHBEND.programme)
+    await distribute(req('POST', `/api/requisitions/${caJob}/distribute`, { vendors: [{ companyId: co['world-pinnacle'], payMin: 3200, payMax: 3900 }] }), p(caJob))
+    const oak = await newCandidate('Oak Statewise', 'oak.state@seed.etyme.invalid')
+    as(PINNACLE)
+    await herYes({ personIds: oak.personId, fromCompanyId: co['world-pinnacle'], requirementId: caJob })
+    const made = await json(await submitCandidates(req('POST', '/api/submissions', { requirementId: caJob, personIds: [oak.personId], rate: 3800, fromCompanyId: co['world-pinnacle'] })))
+    expect(made.body.data.results[0].status, JSON.stringify(made.body.data.results[0])).toBe('created')
+    const s = await prisma.submission.findFirstOrThrow({ where: { requirementId: caJob, personId: oak.personId } })
+    expect(s.nonSolicitRequired).toBe(true)
+
+    const months = (await prisma.company.findUniqueOrThrow({ where: { id: co['world-pinnacle'] } })).nonSolicitMonths
+    const list = await json(await listSubmissions(req('GET', '/api/submissions?direction=sent&limit=200')))
+    const row = (list.body.data.submissions as any[]).find((x) => x.id === s.id)
+    expect(row.nonSolicitSuggestion).toContain('for work in California')
+    const other = (list.body.data.submissions as any[]).find((x) => x.id === it_.sub)
+    expect(other.nonSolicitSuggestion).toBeNull()
+    const settings = await json(await readLength(req('GET', '/api/settings/non-solicit')))
+    expect(settings.body.data.stateSuggestions.map((x: any) => x.state)).toEqual(['CA'])
+    expect(settings.body.data.months).toBe(months)
+    const logs = await prisma.automationLog.count({ where: { companyId: co['world-pinnacle'], action: 'NON_SOLICIT_STATE_SUGGESTED' } })
+    expect(logs).toBe(1)
+    // The receiving firm sees no suggestion; it is the sender's to act on.
+    as(it_.receiverEmail)
+    const theirs = await json(await listSubmissions(req('GET', '/api/submissions?direction=received&limit=200')))
+    const seen = (theirs.body.data.submissions as any[]).find((x) => x.id === s.id)
+    if (seen) expect(seen.nonSolicitSuggestion).toBeNull()
+  })
 })

@@ -164,6 +164,8 @@ Built, on the owner's trigger. A submission carries the non-solicit (`Submission
 
 How long it lasts (Sharath, 2026-12-13: "Let firms decide with default to 12 months"): each firm sets it on its settings page (`Company.nonSolicitMonths`, /api/settings/non-solicit), 12 months by default, any whole number of months with no upper limit, or no end date (null; Sharath: "Remove the cap"). Past 24 months, or with no end date, the firm gets a note, for information only, that some states limit how long they enforce a non-solicit; the setting saves as set, and nothing nudges a firm to shorten it (Sharath: Etyme protects recruiters and their firms for as long as they want). The length is copied onto each submission when it is sent, so terms already sent or accepted never change.
 
+Where the work is in a state that may not enforce a no-hire promise (California, North Dakota, Oklahoma for now), the firm that sent her gets a suggestion on its submissions list and its settings page to check the terms there; nothing is blocked or changed, and the first showing per firm and state is in the automation log (Sharath, 2026-12-13: "Let ai suggest to employers and they can fix when they want").
+
 Checks: `__tests__/unit/non-solicit.test.ts`, `__integration__/non-solicit.test.ts`; three older walks now accept first (`acceptNonSolicits` in the harness).
 
 Not covered: the interviews list still names her to the receiving firm (a round comes after a shortlist, so the firm has normally accepted by then); placing her is not blocked before the accept, since the award pays through the firm that sent her. "Pod submissions" are read as hops where the firm already holds her; the Pods plugin is parked and sends no submissions.

@@ -65,6 +65,7 @@ interface Submission {
   person: { id: string; name: string }
   /** The non-solicit on a hop across layers, to the firm it went to (decision 215). */
   nonSolicit?: { open: boolean; terms: string } | null
+  nonSolicitSuggestion?: string | null
   /** The panel is the client's own; a supplier's copy of this row has null. */
   requirement: { id: string; title: string; skills: string[]; interviewers?: string[] | null; site?: string | null }
   fromCompany: { id: string; name: string }
@@ -1233,6 +1234,9 @@ export default function SubmissionsPage() {
           </Link>
           {row.nonSolicit?.open ? (
             <NonSolicitAccept submissionId={row.id} terms={row.nonSolicit.terms} onAccepted={fetchSubmissions} />
+          ) : null}
+          {row.nonSolicitSuggestion ? (
+            <p className="text-[12px] text-etyme-muted max-w-[260px]">{row.nonSolicitSuggestion}</p>
           ) : null}
         </div>
       ),

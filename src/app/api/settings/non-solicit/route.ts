@@ -5,7 +5,7 @@ import { prisma } from '@/lib/db'
 import { reportingErrors } from '@/lib/alerts'
 import {
   NON_SOLICIT_DEFAULT_MONTHS, NON_SOLICIT_MIN_MONTHS, NON_SOLICIT_WARN_PAST_MONTHS,
-  nonSolicitWarning, readNonSolicitMonths,
+  nonSolicitWarning, readNonSolicitMonths, workStateCode, nonSolicitStateSuggestion, logStateSuggestionShown,
 } from '@/lib/non-solicit'
 
 /**
@@ -63,8 +63,23 @@ function view(months: number | null) {
 export const GET = reportingErrors('Non-solicit length read', async function get(request: NextRequest) {
   const { caller, error } = await guard(request, false)
   if (error) return error
-  const firm = await prisma.company.findUniqueOrThrow({ where: { id: caller!.company!.id }, select: { nonSolicitMonths: true } })
-  return NextResponse.json({ data: view(firm.nonSolicitMonths) })
+  const companyId = caller!.company!.id
+  const firm = await prisma.company.findUniqueOrThrow({ where: { id: companyId }, select: { nonSolicitMonths: true } })
+  // Where the firm's own non-solicits are for work in a state that may not
+  // enforce them: a suggestion per state, never a block (Sharath, 2026-12-13).
+  const sent = await prisma.submission.findMany({
+    where: { fromCompanyId: companyId, nonSolicitRequired: true },
+    select: { requirement: { select: { location: true, site: { select: { state: true } } } } },
+    take: 2000,
+  })
+  const counts = new Map<string, number>()
+  for (const x of sent) {
+    const code = workStateCode(x.requirement.site?.state, x.requirement.location)
+    if (code && nonSolicitStateSuggestion(code)) counts.set(code, (counts.get(code) ?? 0) + 1)
+  }
+  const stateSuggestions = Array.from(counts, ([state, n]) => ({ state, submissions: n, says: nonSolicitStateSuggestion(state, n)! }))
+  if (stateSuggestions.length) await logStateSuggestionShown(prisma, companyId, stateSuggestions.map((x) => x.state), 'settings')
+  return NextResponse.json({ data: { ...view(firm.nonSolicitMonths), stateSuggestions } })
 })
 
 export const PATCH = reportingErrors('Non-solicit length set', async function patch(request: NextRequest) {

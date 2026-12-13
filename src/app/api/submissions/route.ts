@@ -3,7 +3,7 @@ import { reachFor, submissionsWhere, jobInReach, outsideReachSays } from '@/app/
 import { mayNameJob, jobNamed } from './job-heading'
 import { NextRequest, NextResponse } from 'next/server'
 import { resumeLinkUntilFrom } from '@/lib/resume-link'
-import { nonSolicitOnCreate, nonSolicitOpen, nameBeforeAccept, nonSolicitTerms } from '@/lib/non-solicit'
+import { nonSolicitOnCreate, nonSolicitOpen, nameBeforeAccept, nonSolicitTerms, workStateCode, nonSolicitStateSuggestion, logStateSuggestionShown } from '@/lib/non-solicit'
 import { placeOf } from '@/lib/job-site'
 import { whyNotOpen, listedStatus, offerForRow, OFFER_OUT_STATES } from './words'
 import { reportError } from '@/lib/alerts'
@@ -1855,7 +1855,7 @@ export async function GET(request: NextRequest) {
         // companyId and the panel come back so the client's own side of
         // this list can open an interview form with the room already in
         // it. Neither is sent to a supplier — see the mapping below.
-        requirement: { select: { id: true, title: true, skills: true, companyId: true, interviewers: true, location: true, site: { select: { name: true } } } },
+        requirement: { select: { id: true, title: true, skills: true, companyId: true, interviewers: true, location: true, site: { select: { name: true, state: true } } } },
         fromCompany: { select: { id: true, name: true } },
         // claimedAt only decides "Email to client" (a client not on Etyme); it is never sent to the screen.
         toCompany: { select: { id: true, name: true, claimedAt: true } },
@@ -1933,10 +1933,18 @@ export async function GET(request: NextRequest) {
     job = { id: filterRequirementId, named }
   }
 
+  // To the firm that sent her: a suggestion where the work's state may not
+  // enforce the non-solicit (Sharath, 2026-12-13). Never a block.
+  const stateCodeOf = (s: (typeof submissions)[number]) =>
+    s.fromCompanyId === deskId && s.nonSolicitRequired ? workStateCode(s.requirement.site?.state, s.requirement.location) : null
+  const suggested = submissions.map(stateCodeOf).filter((c): c is string => !!c && !!nonSolicitStateSuggestion(c))
+  if (suggested.length && deskId) await logStateSuggestionShown(prisma, deskId, suggested, 'submissions list')
+
   return NextResponse.json({
     data: {
       submissions: submissions.map((s) => ({
         id: s.id,
+        nonSolicitSuggestion: nonSolicitStateSuggestion(stateCodeOf(s)),
         // The firm she was sent up to across a layer reads her masked
         // until it accepts the non-solicit (decision 215, release 2).
         person: s.toCompanyId === deskId && nonSolicitOpen(s)

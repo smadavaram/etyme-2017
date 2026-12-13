@@ -14,7 +14,7 @@ import { ONLY_OWNER_OR_ADMIN } from './settings-says'
 // information only, that some states limit how long they enforce one.
 // The rules are lib/non-solicit, through /api/settings/non-solicit.
 
-interface Answers { months: number | null; minMonths: number; warning: string | null }
+interface Answers { months: number | null; minMonths: number; warning: string | null; stateSuggestions?: { state: string; says: string }[] }
 
 export function NonSolicitPanel({ canEdit }: { canEdit: boolean }) {
   const [saved, setSaved] = useState<Answers | null>(null)
@@ -80,6 +80,7 @@ export function NonSolicitPanel({ canEdit }: { canEdit: boolean }) {
         )}
       </div>
       {warnNow && <p className="mt-2 text-[13px] text-etyme-muted">{warnNow}</p>}
+      {(saved.stateSuggestions ?? []).map((x) => <p key={x.state} className="mt-2 text-[13px] text-etyme-muted">{x.says}</p>)}
       {!canEdit && <p className="mt-2 text-[13px] text-etyme-muted">{ONLY_OWNER_OR_ADMIN}</p>}
       {err && <FormMessage tone="error">{err}</FormMessage>}
       {note && <FormMessage tone="ok">{note}</FormMessage>}
