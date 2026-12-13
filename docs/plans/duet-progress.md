@@ -171,3 +171,28 @@ Decision 215, release 2, "Her profile stays masked until her yes."
 3. The rate record still reopens if somebody counters after an accept; both doors now refuse that counter, so it can't be written.
 4. The past-25 seats message names only the $8 per extra seat a month, because whether a lifetime firm also pays $199 is still open.
 5. One guide test fails on the lead branch: docs/guides/etyme-statement-and-fees.md changed in 499fcc4 but the published guide text was not refreshed.
+
+## Round-5 screen defects, one at a time (Pax queue item 4, 2026-12-13)
+
+| Defect | Commit | What changed | Checks |
+|---|---|---|---|
+| On-site counts disagree | 5630904 | People register counts people on live sell lines with no submission; one person with no offers reads Placed | `__integration__/on-site-count-agrees.test.ts` (6) |
+| '/' hint contrast | e31c7d8 | Crumb slash and idle sort marks use the 5.4:1 faint ink; `text-etyme-rule` never used for text | `ui-213-contrast.test.ts` |
+| Ask Etyme queue drawn twice | 5cf3e82 | With the strip showing, the reply says the items are on the card above | `ui-213-r5-queue-once.test.ts` |
+| "token" on sign-in settings | cf8e603 | Panel says "directory key" | `sign-in-settings-says.test.ts` |
+| Two dead anchors | d71a58d | Hero and empty states point only at sections the page draws | `ui-213-r5-anchors-land.test.ts` (every template × audience) |
+| Portal 401 and empty "Your book" | a7812f5 | Signed out: no fetch, one line and a sign-in link | `ui-213-signin-tenant.test.ts` |
+| Extra filled buttons | 816067e | Row and repeated-card actions are outlined; one fill per screen | `ui-213-r5-one-filled-button.test.ts` |
+| 26 tap targets under 24px | 087737a | Every button min 24×24 in the shared styles; 12 standalone small links min-h 24px | `ui-213-r5-labels.test.ts` |
+| Placeholder-only inputs, missing h1 | 043778f | 97 fields named (aria-label from the words beside them); Training, Proposals, Project teams head their refusal | `ui-213-r5-fields-named.test.ts` (parser over every screen) |
+| 10–11px labels | 485e0d9 | Every text-[11px]/[11.5px] is 12px; eyebrow, lbl, stat-label, pill, th 12px; Tailwind small sizes 12px | `small-text-floor.test.ts` (floor now 12px) |
+| Phone tables cut | 973d378 | 20 tables on 14 screens sit in the shared sideways-scroll box | `ui-213-r5-phone-tables.test.ts` (parser over every table) |
+| Tenant door dates, repeat rows | ec7755a | "On the record since" is the earlier of the page going live and the first placement; neighbouring identical rows fold into "6 placements started" with the span | `ui-213-r5-tenant-door-dates.test.ts` (8) |
+
+Rule set after the last: 1174 files, 21179 tests green; unit 2611 green but the known guide test; integration over the public pages 104 green.
+
+## For Pax (round-5 defects)
+
+1. No old/new screenshot pairs: this seat has no browser (the Playwright download stays refused, and the cloud browser cannot open a local build). Every fix above is held by a test that reads the code; the pairs for decision 219 need a seat with a browser.
+2. Left to the lead's decision-219 work (ce48ea8): door pages' hero ask and free line, the lead form timing refusal, the homepage sample table.
+3. Still open from the list: tables below the fold, 108 prose paragraphs.
