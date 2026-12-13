@@ -70,7 +70,7 @@ Gaps the walk found and fixed: a confirmed grade did not finish an adopted cours
 
 ## For Pax (package 6)
 
-1. **Paid courses (conflict).** You asked for the price to show and to be recorded on a paid enrolment. Records 133 and 181 forbid any amount on the learning site and its routes until the owner opens pricing (about Feb 2027), and the rule tests enforce it. So a paid course shows "Paid", side by side with "Free"; joining one records the intent (`PAID_COURSE_INTENT`, charged false) with no amount and no money. Showing the price needs your ruling to change those records.
+1. **Paid courses (ruled by Pax, 2026-12-12: keep "Paid" with no price until course charging opens, about Feb 2027; no screen implies a charge; joining still records the intent; built that way).** You asked for the price to show and to be recorded on a paid enrolment. Records 133 and 181 forbid any amount on the learning site and its routes until the owner opens pricing (about Feb 2027), and the rule tests enforce it. So a paid course shows "Paid", side by side with "Free"; joining one records the intent (`PAID_COURSE_INTENT`, charged false) with no amount and no money. Showing the price needs your ruling to change those records.
 2. **Record 134.** The core never draws a plugin, so the profile, bench card and job match link through the Training door to a learning-site page that draws the training section and its buttons.
 3. **Decision queue.** Per 181, completions are notifications to the assigner and mentor, not decision-queue cards.
 4. **Named firms.** Search takes the firms the searcher names. A course published to named firms only needs a Course field: queued in STATE.md, not applied.
