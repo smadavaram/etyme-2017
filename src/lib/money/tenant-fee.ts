@@ -458,6 +458,15 @@ export function paymentStep(from: PaymentStatus | null, a: PaymentAct, reportedB
   return a.reason?.trim() ? { ok: true, to: 'REFUSED' } : { ok: false, says: 'Say why the report is refused.' }
 }
 
+/**
+ * Decision 218: an Etyme invoice is never confirmed paid by anyone who holds
+ * a live seat (any role, not ended) at the invoiced firm. `liveSeats` is how
+ * many such seats the confirmer holds there. Pure.
+ */
+export function outsideConfirmer(i: { firmName: string; liveSeats: number }): { ok: true } | { ok: false; says: string } {
+  return i.liveSeats > 0 ? { ok: false, says: `You hold a seat at ${i.firmName}, so someone outside it confirms its payment.` } : { ok: true }
+}
+
 /** Who recorded a payment: a person, or the rail's own match (no person). */
 export type RecordedBy = { kind: 'PERSON'; personId: string } | { kind: 'RAIL' } | null
 
