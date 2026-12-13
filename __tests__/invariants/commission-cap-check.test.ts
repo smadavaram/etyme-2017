@@ -8,10 +8,11 @@ import { commissionFor } from '@/lib/commission'
  * however many periods run, and no period posts a negative amount to make
  * up for one before.
  *
- * The cap VALUE is not set here: it is a money figure for the owner
- * (firm default "Cap per placement", or a cap on the row). Until one is
- * set, a firm's default leaves commission uncapped, which the last test
- * pins so the day a figure lands it is a deliberate change.
+ * The cap VALUE is not Etyme's to set: the owner ruled (2026-12-13) that
+ * each firm sets its own commission terms in its settings (Payroll →
+ * Commissions defaults: per hour, or a share such as 4% or 8%, and an
+ * optional cap). Etyme sets no platform-wide figure; a firm that sets no
+ * cap is uncapped.
  */
 
 const sunday = (n: number) => new Date(Date.UTC(2026, 9, 4 + 7 * n))
@@ -76,12 +77,21 @@ describe('rule 3: the total posted under a commission never passes its cap', () 
     }
   })
 
-  it('OPEN FOR THE OWNER: with no cap set, a firm default leaves commission uncapped', () => {
+  it('each firm sets its own terms and cap; with none set, a firm default leaves commission uncapped (owner, 2026-12-13)', () => {
     const defaults = defaultsFrom({ SALES: { basis: 'SHARE_OF_MARGIN', rateBps: 1000 } })
     expect(defaults.SALES?.capCents).toBeNull()
     const row = ok(checkCommission({ ...draft(null), fromDate: '2026-10-01' }))
     const a = accrueCommission(row, [week(0, 1_000_000_000)], 0)
     expect(a.capped).toBeFalsy()
     expect(a.amountCents).toBe(100_000_000)
+  })
+
+  it('a firm can set its own default as a share, such as 4% or 8% of the bill, or an amount per hour', () => {
+    for (const rateBps of [400, 800]) {
+      const d = defaultsFrom({ SALES: { basis: 'SHARE_OF_BILLED', rateBps } })
+      expect(d.SALES?.rateBps).toBe(rateBps)
+    }
+    const h = defaultsFrom({ RECRUITING: { basis: 'PER_HOUR', amountCents: 200, capCents: 400_000 } })
+    expect(h.RECRUITING).toMatchObject({ amountCents: 200, capCents: 400_000 })
   })
 })

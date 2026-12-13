@@ -144,7 +144,7 @@ Decision 215, release 2, "Document upload in onboarding fixed".
 
 ## For Pax (packages 8 and 9)
 
-1. Cap value: no figure is set. The firm default "Cap per placement" is empty, which means uncapped; the check pins that so setting a figure is a deliberate change.
+1. Cap value: ruled by the owner (2026-12-13): each firm sets its own commission terms and cap in its settings (Payroll → Commissions defaults: per hour, or a share such as 4% or 8%, and an optional cap). Etyme sets no platform figure; no cap set means uncapped.
 2. Rule 1 wording: built as "the newest CV becomes current when the current one is deleted". If you meant a check on deleting a submission, say so.
 3. The rate record still reopens if somebody counters after an accept; both doors now refuse that counter, so it can't be written.
 4. The past-25 seats message names only the $8 per extra seat a month, because whether a lifetime firm also pays $199 is still open.
