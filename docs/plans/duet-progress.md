@@ -201,6 +201,7 @@ Not covered: no screen button yet for Take back / Send again; the route exists. 
 | Jobs count changes with the tab | 61384ee | Route returns counts over every job the reader may see; Published, Archived and Matches tiles read them; footer says "Showing 20 of N" where the tab holds more | `__integration__/jobs-count-every-tab.test.ts` (3); 14 jobs integration files (310) and 19 unit files (439) still pass |
 | Menu says Training, decision 181 says Trainings | c0cd243 | Menu label, refusal heading and could-not-open line say Trainings; route unchanged; CLAUDE.md Supplier row updated | sidebar-nav, refusal-names-the-page, fields-named, plugin-switch, deskless-one-door |
 | Jammed login button at 390 | not changed | No browser on this seat and Pax's report is not in the repo, so I could not reproduce it. By the code at 390: logo 79px, Menu, Sign in and the outlined Start free fit with about 35px to spare, with no wrap set. Needs a seat with a browser | — |
+| Candidate public link | 827411f | Card and bench already drew it on this branch (if Pax saw it missing, production may predate 7aa8beb/a4c5cd9). The Candidates list's Public chip now opens her page | `candidate-public-link-opens.test.ts` (3); `public-profile-reachable` now 13 (bench row before, with and after her yes) |
 
 Rule set after the last: 1174 files, 21179 tests green; unit 2611 green but the known guide test; integration over the public pages 104 green.
 
@@ -209,3 +210,11 @@ Rule set after the last: 1174 files, 21179 tests green; unit 2611 green but the 
 1. No old/new screenshot pairs: this seat has no browser (the Playwright download stays refused, and the cloud browser cannot open a local build). Every fix above is held by a test that reads the code; the pairs for decision 219 need a seat with a browser.
 2. Left to the lead's decision-219 work (ce48ea8): door pages' hero ask and free line, the lead form timing refusal, the homepage sample table.
 3. Still open from the list: tables below the fold, 108 prose paragraphs.
+
+## Parked (needs a browser)
+
+Per the owner's usage cuts (2026-12-13): not attempted on this seat.
+
+- Old/new screenshot pairs at 1440 and 390 (decision 219 gate) for every screen change above.
+- Jammed login button at 390.
+- LearnAI look (track and lesson pages): a visual pass that needs to be seen.
