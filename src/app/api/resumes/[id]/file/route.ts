@@ -3,14 +3,15 @@ import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { logAccess, recordRefusal } from '@/lib/access-log'
 import { mayRead } from '@/lib/resumes'
+import { resumeLinkLive, resumeLinkClosedSays } from '@/lib/resume-link'
 
 /**
  * GET /api/resumes/:id/file — the document itself.
  *
- * Three people may open it: the person; an agency currently representing
- * them; and any company it was actually sent to with a submission. That
- * last one is why a version exists — a client keeps the copy they were
- * given, and deleting it here does not reach into their inbox.
+ * Three people may open it: the person; an agency she said yes to or
+ * that employs her; and a company it was sent to with a submission, only
+ * while that send's private link is live (`lib/resume-link`, decision 215:
+ * it expires in seven days and can be taken back). It is never mailed.
  *
  * Every read is logged, like any other read of somebody's file.
  */
@@ -31,7 +32,9 @@ export async function GET(
       person: {
         select: {
           consultant: {
-            select: { listings: { where: { revokedAt: null }, select: { companyId: true } } },
+            // Only a bench she said yes to: an ask she has not answered,
+            // or a listing a partner shared, reads no file (decision 215).
+            select: { listings: { where: { revokedAt: null, state: 'GRANTED' }, select: { companyId: true } } },
           },
           // The firm that employs them, which needs no listing to hold
           // their CV — an employer does not put its own W2 on a bench.
@@ -41,7 +44,12 @@ export async function GET(
           },
         },
       },
-      submissions: { select: { toCompanyId: true } },
+      submissions: {
+        select: {
+          toCompanyId: true, submittedAt: true, resumeLinkUntil: true, resumeLinkRevokedAt: true,
+          fromCompany: { select: { name: true } },
+        },
+      },
     },
   })
 
@@ -49,15 +57,24 @@ export async function GET(
     return NextResponse.json({ error: { code: 'NOT_FOUND', message: 'No such CV.' } }, { status: 404 })
   }
 
-  const allowed = mayRead(
+  // A firm it was sent to opens it only while that send's link is live
+  // (`lib/resume-link`): seven days, until taken back.
+  const now = new Date()
+  const live = resume.submissions.filter((s) => resumeLinkLive(s, now))
+  const read = mayRead(
     { personId: caller.person.id, companyId: caller.company?.id },
     {
       personId: resume.personId,
       listedTo: resume.person.consultant?.listings.map((l) => l.companyId) ?? [],
       employedBy: resume.person.contexts.flatMap((c) => (c.companyId ? [c.companyId] : [])),
     },
-    resume.submissions.map((s) => s.toCompanyId)
+    live.map((s) => s.toCompanyId)
   )
+  const closed = !read.ok && caller.company?.id
+    ? resume.submissions.filter((s) => s.toCompanyId === caller.company!.id).sort((a, b) => b.submittedAt.getTime() - a.submittedAt.getTime())[0]
+    : undefined
+  const allowed = closed ? { ok: false as const, reason: resumeLinkClosedSays(closed, closed.fromCompany.name) } : read
+  const viaLink = read.ok && !!caller.company?.id && live.some((s) => s.toCompanyId === caller.company!.id) && read.reason.includes('sent to them')
 
   // A read is recorded without holding the file back for it; a refusal
   // is awaited before the 403 leaves, so a frozen function cannot drop
@@ -77,6 +94,21 @@ export async function GET(
   }
 
   if (resume.storage === 'URL' && resume.url) {
+    // The firm it was sent to never gets the stored address: that would
+    // outlive the link. It reads the bytes through this door.
+    if (viaLink) {
+      const r = await fetch(resume.url).catch(() => null)
+      if (!r || !r.ok || !r.body) {
+        return NextResponse.json({ error: { code: 'NO_FILE', message: 'The file could not be read. Ask the firm that sent it.' } }, { status: 502 })
+      }
+      return new NextResponse(r.body, {
+        headers: {
+          'Content-Type': resume.contentType,
+          'Content-Disposition': `inline; filename="${resume.fileName.replace(/"/g, '')}"`,
+          'Cache-Control': 'private, no-store',
+        },
+      })
+    }
     return NextResponse.redirect(resume.url)
   }
 

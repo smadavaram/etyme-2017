@@ -2,6 +2,7 @@ import { lineFor as lineForReader } from './line-for'
 import { reachFor, submissionsWhere, jobInReach, outsideReachSays } from '@/app/api/requisitions/grant-reach'
 import { mayNameJob, jobNamed } from './job-heading'
 import { NextRequest, NextResponse } from 'next/server'
+import { resumeLinkUntilFrom } from '@/lib/resume-link'
 import { placeOf } from '@/lib/job-site'
 import { whyNotOpen, listedStatus, offerForRow, OFFER_OUT_STATES } from './words'
 import { reportError } from '@/lib/alerts'
@@ -1199,6 +1200,7 @@ export async function POST(request: NextRequest) {
                   rate: adopted.payRate,
                   status: 'SUBMITTED',
                   resumeId: cv?.id ?? null,
+                  resumeLinkUntil: cv ? resumeLinkUntilFrom(new Date()) : null,
                 },
                 select: { id: true },
               })
@@ -1218,6 +1220,8 @@ export async function POST(request: NextRequest) {
             rate,
             status: 'SUBMITTED',
             resumeId: cv?.id ?? null,
+            // The résumé goes as a private link for seven days (decision 215).
+            resumeLinkUntil: cv ? resumeLinkUntilFrom(new Date()) : null,
             parentSubmissionId,
             // The seat that put the person forward (2026-11-08): the
             // recruiter a recruiting commission is earned by at the award.

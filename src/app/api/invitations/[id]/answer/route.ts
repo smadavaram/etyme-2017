@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { resumeLinkUntilFrom } from '@/lib/resume-link'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { staffOnly } from '@/lib/seat'
@@ -304,6 +305,7 @@ export async function POST(
       kind: 'BENCH',
       rate,
       resumeId: resume.id,
+      resumeLinkUntil: resumeLinkUntilFrom(now),
       status: 'SUBMITTED',
       submittedAt: now,
       checkState: 'DRAFT',
