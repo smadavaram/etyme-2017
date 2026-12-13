@@ -10,6 +10,7 @@
 | 4 Worker home address | Taken by Forge into its own run (Pax, 2026-12-13); not built on this branch | — | — | — |
 | 5 Search terms and NAICS | **Built, ready for the lead session's review.** Schema change applied locally only, row in STATE.md's schema queue, push held | 25 unit (search-terms-and-naics) + 18 (link-and-reading-211, its exact field list updated to six) + 7 integration pass; 19 route, schema and matcher rule files (316) pass | Not run: no test browser here; Forge runs them | None from a browser |
 | 6 Trainings integration and the learner loop | **Built, ready for the lead session's review.** No schema change applied; one row queued in STATE.md | 13 unit (training profile, search and job gaps) + 271 integration (28 training files) pass; whole unit suite 23,583 pass | The learner loop walk (`__integration__/learner-loop.test.ts`) runs twice on fresh data through the real routes: 20 of 20 | None from a browser |
+| 7 AppSumo redemption | **Built, ready for the lead session's review.** Owner redeems on Plan & billing; staff load codes; 25-seat cap on the role and invite doors. Schema change applied locally only, row in STATE.md's schema queue, push held | 9 unit + 16 integration (appsumo-redemption) pass; 30 integration files touching billing, seats, access and partners (321) pass; whole unit and rule suite 1313 files / 23725 tests pass; type check clean | Not run: no test browser on this machine | Lifetime panel on Plan & billing |
 
 ## Package 1: what was built
 
@@ -85,3 +86,20 @@ Gaps the walk found and fixed: a confirmed grade did not finish an adopted cours
 7. **Defaults taken where the record was silent.** Job-ready paths stay proposed until the mentor's yes; consent to show a completion is her own "show" on the credential plus a GRANTED listing (the other choice is a per-profile field, which needs schema); the onboarding offer is a link on her invite page, not an email; proof is shown finished tracks plus this firm's unexpired certificates; adoption assigns only to people whose listing is GRANTED.
 8. **No route publishes a LearnAI track course** to another firm; the walk seeds the creator's public course directly.
 9. **No test browser** here: the walk goes through the real routes, not the screens.
+
+## Package 7: AppSumo redemption (Pax, 2026-12-13)
+
+- **Redeem.** `POST /api/settings/billing/lifetime` { code, partnerCode? }: the firm's Owner enters a code once and the firm gets the matching lifetime tier, Tier 1, 2 or 3, for 3, 10 or 25 team seats (the same three structures as $49, $99, $199 a month). One transaction under the code's row lock: a code redeems exactly once, two firms racing for one code get one winner, and a firm with a plan can't stack a second code (the second code stays good). Invalid, used, already-lifetime, unknown-partner, not-the-Owner and read-only each get a kind sentence; refusals are logged first, and ten refused tries in an hour pause redeeming for that firm. `GET` returns the plan and seats in use.
+- **Codes.** `POST /api/billing/appsumo-codes` (Etyme staff only) loads a batch { batch, tierKey, codes[], netCents?, partnerCode? }. A code already loaded is kept as it was and counted.
+- **Seat cap.** A new team seat on a lifetime firm is refused past the plan's limit, at both doors that give a desk: changing a role (`POST /api/access`) and inviting (`inviteOne`). The sentence: "Your lifetime plan covers up to 25 team seats, and all 25 are in use. To add more, your firm moves to a monthly subscription. Ask Etyme to set it up." No subscription billing was built. A seat already counted can still change role; workers, clients and Viewers never count.
+- **Partner.** When the batch names a partner, or the buyer types one, the grant carries the partner and the net Etyme received, and the firm is attributed through the one writer (`writeActivation`) with source APPSUMO and the partner rates. A house code writes no attribution. The payout itself is not touched.
+- **Billing.** A lifetime firm owes no seat month (the reason is the purchase, never free days), the client cycle skips the tier refusal for it, and the seats card on Plan & billing says "Lifetime plan · up to N team seats" in place of the free-days line. No "60 days free" words anywhere in this flow; a unit check reads the screen, route and words for it.
+- **Records.** New tables `AppSumoCode` and `LifetimeGrant`, kept through a demo rebuild like the affiliate ledger. Applied locally only; production push held for release day (STATE.md schema queue).
+- **Also fixed on the way:** four screens that came in with the lead-branch merge set 10px text, which the small-text floor refuses; raised to 11px. Security-posture route count updated (156 of 565).
+
+## For Pax (package 7)
+
+- **Past 25 on the lifetime plan.** The monthly tiers also stop at 25 seats, so "moves to a monthly subscription" points at a price that doesn't exist yet. I wrote "Ask Etyme to set it up". Is that the wording you want?
+- **Tier 1 and Tier 2 limits.** I cap each lifetime tier at its own size (3, 10, 25), so a Tier 1 firm's 4th seat gets the same message. Should a smaller tier instead be able to grow to 25 on the lifetime plan?
+- **Where the partner comes from.** The batch AppSumo exports can name the partner, or the buyer can type a partner code on the redeem screen; the batch wins when both are given. Is that right, and should partner sales come as their own batches?
+

@@ -1381,7 +1381,7 @@ export default function SubmissionsPage() {
                 e.stopPropagation()
                 setClientEmail(row)
               }}
-              className="text-[10px] font-medium text-etyme-action hover:text-etyme-action/80
+              className="text-[11px] font-medium text-etyme-action hover:text-etyme-action/80
                          border border-etyme-action/30 rounded px-2 py-0.5 hover:bg-etyme-action/5
                          transition-colors whitespace-nowrap"
             >

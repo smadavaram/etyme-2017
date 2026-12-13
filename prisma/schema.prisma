@@ -13282,7 +13282,7 @@ model AffiliateAttribution {
   tenantCompanyId     String       @unique
   /// Null: the tenant belongs to the house.
   affiliateId         String?
-  /// CODE, LINK, STAFF or HOUSE.
+  /// CODE, LINK, STAFF, APPSUMO (a lifetime code sold through a partner) or HOUSE.
   source              String
   activatedAt         DateTime
   recordedByPersonId  String
@@ -13987,4 +13987,51 @@ model PayStub {
   @@index([companyId])
   @@index([personId])
   @@index([buyContractId])
+}
+
+/// An AppSumo licence code (Pax, 2026-12-13). Etyme staff load AppSumo's code list in batches; one firm redeems a code once. The redemption fields are written once, under the code's lock, and never cleared.
+model AppSumoCode {
+  id                  String    @id @default(cuid())
+  /// The code as AppSumo issued it, kept in capitals so a buyer's typing in either case finds it.
+  code                String    @unique
+  /// TIER_1, TIER_2 or TIER_3: the key of the seat tier the code buys for life (lib/money/pricing-flow SEAT_TIERS).
+  tierKey             String
+  /// The list it came in, as staff named it when loading.
+  batch               String
+  /// What Etyme receives for this code, in cents, where known when loaded. A partner earns on this net; the payout is settled elsewhere.
+  netCents            Int?
+  /// The partner who sold this code, where one did.
+  affiliateId         String?
+  loadedByPersonId    String
+  loadedAt            DateTime  @default(now())
+  redeemedAt          DateTime?
+  /// One code per firm: AppSumo codes do not stack.
+  redeemedByCompanyId String?   @unique
+  redeemedByPersonId  String?
+
+  @@index([batch])
+  @@index([affiliateId])
+}
+
+/// A firm's lifetime plan: its seat tier for life, bought once (decision 210: seats and access only, never AI or implementation). Written once at redemption and never edited.
+model LifetimeGrant {
+  id                String   @id @default(cuid())
+  tenantCompanyId   String   @unique
+  /// TIER_1, TIER_2 or TIER_3.
+  tierKey           String
+  /// The tier's seat limit when granted, kept so a later change to the tiers never moves a buyer's limit.
+  maxSeats          Int
+  /// APPSUMO: the only way a lifetime plan is bought today.
+  source            String
+  appSumoCodeId     String   @unique
+  /// The partner the sale came through, where one did, as carried on the code or typed by the buyer.
+  affiliateId       String?
+  /// What Etyme receives for the sale, in cents, copied from the code. Partners earn on the net Etyme receives.
+  netCents          Int?
+  /// Why the partner is or is not on the firm's attribution, in a sentence, where that needs saying.
+  partnerNote       String?
+  grantedByPersonId String
+  grantedAt         DateTime @default(now())
+
+  @@index([affiliateId])
 }

@@ -154,6 +154,8 @@ export const DELETE_ORDER = [
   'FlowOriginChange', 'AiCapSetting', 'AiCapLift',
   // Etyme's own books (decision 177): its invoices to firms, credit notes, reminders, the platform ledger and the close, kept the same way.
   'EtymeInvoiceLine', 'EtymeCreditNote', 'DunningReminder', 'EtymeInvoice', 'PlatformLedgerEntry', 'MonthClose', 'ProviderInvoice',
+  // AppSumo lifetime codes and the plans they bought (Pax, 2026-12-13): money records, kept the same way.
+  'AppSumoCode', 'LifetimeGrant',
   // Layer 9 (record 87): a line's message names the run, the receipt, its
   // line and the payer; the payer's coding settings name the payer.
   'BillFeedMessage', 'CompanyCoding',
@@ -237,7 +239,7 @@ export const DELETE_ORDER = [
  * stops here. A demo row that points at one of them is not a thread to
  * the real world: deleting the demo row takes nothing real away.
  */
-export const KEPT = ['JobRun', 'Incident', 'MarketingLead', 'SecurityEvent', 'Affiliate', 'AffiliateAttribution', 'AffiliateAttributionCorrection', 'SubscriptionReceipt', 'SubscriptionReceiptReversal', 'AffiliateCommissionEntry', 'AffiliateStatement', 'AffiliatePayoutBatch', 'AffiliatePayoutItem', 'AffiliateAttestation', 'CreatorMeterEvent', 'BillingCharge', 'CreditLedgerEntry', 'ChargeTypeSwitch', 'PaymentWebhookEvent', 'ClientFeeAbsorbChange', 'PaymentRefund', 'EtymeInvoicePaymentReport', 'FlowOriginChange', 'AiCapSetting', 'AiCapLift', 'EtymeInvoiceLine', 'EtymeCreditNote', 'DunningReminder', 'EtymeInvoice', 'PlatformLedgerEntry', 'MonthClose', 'ProviderInvoice'] as const
+export const KEPT = ['JobRun', 'Incident', 'MarketingLead', 'SecurityEvent', 'Affiliate', 'AffiliateAttribution', 'AffiliateAttributionCorrection', 'SubscriptionReceipt', 'SubscriptionReceiptReversal', 'AffiliateCommissionEntry', 'AffiliateStatement', 'AffiliatePayoutBatch', 'AffiliatePayoutItem', 'AffiliateAttestation', 'CreatorMeterEvent', 'BillingCharge', 'CreditLedgerEntry', 'ChargeTypeSwitch', 'PaymentWebhookEvent', 'ClientFeeAbsorbChange', 'PaymentRefund', 'EtymeInvoicePaymentReport', 'FlowOriginChange', 'AiCapSetting', 'AiCapLift', 'EtymeInvoiceLine', 'EtymeCreditNote', 'DunningReminder', 'EtymeInvoice', 'PlatformLedgerEntry', 'MonthClose', 'ProviderInvoice', 'AppSumoCode', 'LifetimeGrant'] as const
 
 /**
  * Parents with no owner of their own, deleted once the demo world was
@@ -337,6 +339,14 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'PlatformLedgerEntry.byPersonId': { as: 'RECORD' },
   'MonthClose.lockedByPersonId': { as: 'RECORD' },
   'ProviderInvoice.enteredByPersonId': { as: 'RECORD' },
+  'AppSumoCode.affiliateId': { as: 'RECORD' },
+  'AppSumoCode.loadedByPersonId': { as: 'RECORD' },
+  'AppSumoCode.redeemedByCompanyId': { as: 'RECORD' },
+  'AppSumoCode.redeemedByPersonId': { as: 'RECORD' },
+  'LifetimeGrant.tenantCompanyId': { as: 'RECORD' },
+  'LifetimeGrant.appSumoCodeId': { as: 'RECORD' },
+  'LifetimeGrant.affiliateId': { as: 'RECORD' },
+  'LifetimeGrant.grantedByPersonId': { as: 'RECORD' },
   // The settled pricing (decision 189): money history, kept whatever it names.
   'Payment.recordedByPersonId': { as: 'RECORD' },
   // Settlement (2026-12-08): who confirmed it, kept as history.

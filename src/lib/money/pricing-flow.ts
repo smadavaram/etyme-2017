@@ -117,18 +117,20 @@ export function freeUntil(startedAt: Date): Date {
 }
 
 /**
- * One month of the tier. Nothing is owed for a month that starts inside the
- * 60 free days, for a firm with no team seats, or for a lifetime buyer, whose
- * purchase covers seats and access (decision 210). Otherwise the tier's price
- * for the seat count, never a per-seat sum.
+ * One month of the tier. Nothing is owed by a lifetime buyer, whose purchase
+ * covers seats and access (decision 210; an AppSumo code, Pax 2026-12-13),
+ * for a month that starts inside the 60 free days, or for a firm with no
+ * team seats. Otherwise the tier's price for the seat count, never a
+ * per-seat sum.
  */
 export function seatMonthCharge(i: { startedAt: Date; monthStart: Date; seats: number; shape?: PaymentShape }):
   { owed: false; why: string } | { owed: true; amountCents: number; seats: number; tier: SeatTier } {
+  // First: a lifetime buyer's seats and access are bought, so the free days (a direct-sale term) are never their reason.
+  if (i.shape === 'LIFETIME') return { owed: false, why: 'Seats and access are covered by the lifetime purchase.' }
   const t = tierForSeats(i.seats)
   if (!t.ok) return { owed: false, why: t.says }
   if (i.monthStart.getTime() < freeUntil(i.startedAt).getTime()) return { owed: false, why: 'Inside the 60 free days.' }
   if (i.seats === 0) return { owed: false, why: 'No team seats this month.' }
-  if (i.shape === 'LIFETIME') return { owed: false, why: 'Seats and access are covered by the lifetime purchase.' }
   return { owed: true, amountCents: t.tier.priceCents, seats: i.seats, tier: t.tier }
 }
 
@@ -354,5 +356,7 @@ export interface BillingView {
   /** Flow fees charged, by side and rate (3/1 on owned flow, 2/2 on originated). */
   flowByRate: { kind: string; rateBp: number; cents: number; count: number }[]
   seatsToday: number
+  /** A lifetime plan bought on AppSumo, or null: its seats are bought, so no free days are shown for it. */
+  lifetime?: { tierKey: string; maxSeats: number } | null
   caps: { trial: boolean; day: string; tz: string; tenantDay: CapBar; people: { personId: string; name: string; day: CapBar; week: CapBar; liftedToday: boolean }[] }
 }

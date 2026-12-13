@@ -62,7 +62,7 @@ export function CourseSearch({ mode, tenant }: { mode: 'learner' | 'firm'; tenan
               return (
                 <tr key={f.id} className="border-t border-etyme-rule" data-found={f.scope}>
                   <td className="py-1.5 pr-2">{f.title}<span className="text-etyme-muted"> · {f.firm}</span></td>
-                  <td className="py-1.5 pr-2"><span className={`chip ${f.free ? 'chip--verified' : 'chip--attention'} text-[10px]`}>{f.free ? 'Free' : 'Paid'}</span></td>
+                  <td className="py-1.5 pr-2"><span className={`chip ${f.free ? 'chip--verified' : 'chip--attention'} text-[11px]`}>{f.free ? 'Free' : 'Paid'}</span></td>
                   <td className="py-1.5 pr-2 text-etyme-muted">{SCOPE_WORD[f.scope]}</td>
                   <td className="py-1.5 text-right">
                     {button === 'Continue' && f.startPath ? <a href={f.startPath} className="text-etyme-action-text underline">Continue</a>
