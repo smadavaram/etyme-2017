@@ -11,6 +11,8 @@
 | 5 Search terms and NAICS | **Built, ready for the lead session's review.** Schema change applied locally only, row in STATE.md's schema queue, push held | 25 unit (search-terms-and-naics) + 18 (link-and-reading-211, its exact field list updated to six) + 7 integration pass; 19 route, schema and matcher rule files (316) pass | Not run: no test browser here; Forge runs them | None from a browser |
 | 6 Trainings integration and the learner loop | **Built, ready for the lead session's review.** No schema change applied; one row queued in STATE.md | 13 unit (training profile, search and job gaps) + 271 integration (28 training files) pass; whole unit suite 23,583 pass | The learner loop walk (`__integration__/learner-loop.test.ts`) runs twice on fresh data through the real routes: 20 of 20 | None from a browser |
 | 7 AppSumo redemption | **Built, ready for the lead session's review.** Owner redeems on Plan & billing; staff load codes; 25-seat cap on the role and invite doors. Schema change applied locally only, row in STATE.md's schema queue, push held | 9 unit + 16 integration (appsumo-redemption) pass; 30 integration files touching billing, seats, access and partners (321) pass; whole unit and rule suite 1313 files / 23725 tests pass; type check clean | Not run: no test browser on this machine | Lifetime panel on Plan & billing |
+| 8 Contracts and their orders | **Built, ready for the lead session's review.** A rate or terms change moves the line to a new order under the same contract; the old order shows closed and "replaced by"; the orders list names each order's contracts, past ones as "(now on X)"; All orders stays the flat filter. Schema change (ContractOrderLink) applied locally only, row in STATE.md's schema queue, push held | 8 unit (order-replace) + 10 (lineage) + 9 integration (contract-order-replace); contract-order, review-c2 and one-time-charge files pass | Not run: no test browser on this machine | Order panel: "Rate or terms changed: new order" |
+| 9 Three-rule check | **Rules 1 and 2 built; rule 3's check built, its cap value open for the owner.** | 5 unit (resume-next-current) + 14 (commission-cap-check) + 6 integration (three-rule-check); 25 integration files near the change (381) pass; whole unit and rule suite passes except one guide test that came with the lead branch | n/a | CV delete message names the new current CV |
 
 ## Package 1: what was built
 
@@ -103,3 +105,25 @@ Gaps the walk found and fixed: a confirmed grade did not finish an adopted cours
 - **Tier 1 and Tier 2 limits.** I cap each lifetime tier at its own size (3, 10, 25), so a Tier 1 firm's 4th seat gets the same message. Should a smaller tier instead be able to grow to 25 on the lifetime plan?
 - **Where the partner comes from.** The batch AppSumo exports can name the partner, or the buyer can type a partner code on the redeem screen; the batch wins when both are given. Is that right, and should partner sales come as their own batches?
 
+
+## Package 8: contracts and their orders (Pax, 2026-12-13)
+
+- A sell line's order panel lists its sales orders, a buy line's its purchase orders, oldest first, each with its dates; every order on the orders list names the contract it serves (decision 213 had the panel and the column; this adds the move).
+- "Rate or terms changed: new order" on a line's panel: say what changed (rate or terms), why, and when the new order starts; raise a new order or pick an open one between the same two firms. The line moves to it in one step; the old order ends the day before and shows "replaced by X · rate change".
+- A rate change also goes through the rate door, with its approval, from the new order's start date.
+- The old order closes only when no other contract is still on it (decision 47: one order can serve many contracts). Otherwise it stays open and the move is still recorded.
+- All orders stays the flat cross-contract list for billing runs.
+
+## Package 9: the three-rule check (Pax, 2026-12-13)
+
+- Rule 1, CV current: deleting the current CV makes the newest one left current, and the message says which. Deleting the last one still says the person now has no CV on file.
+- Rule 2, no rate change after the candidate accepts: the candidate's own door already refused it; the thread's message door did not, so a rate offer posted on the thread reopened an agreed rate. Both doors now ask the same question and refuse with 409.
+- Rule 3, commission cap: the cap was already applied on both commission runs. The new check runs many periods with several caps and proves the total never passes the cap, never goes negative, and never claws back when a cap is lowered.
+
+## For Pax (packages 8 and 9)
+
+1. Cap value: no figure is set. The firm default "Cap per placement" is empty, which means uncapped; the check pins that so setting a figure is a deliberate change.
+2. Rule 1 wording: built as "the newest CV becomes current when the current one is deleted". If you meant a check on deleting a submission, say so.
+3. The rate record still reopens if somebody counters after an accept; both doors now refuse that counter, so it can't be written.
+4. The past-25 seats message names only the $8 per extra seat a month, because whether a lifetime firm also pays $199 is still open.
+5. One guide test fails on the lead branch: docs/guides/etyme-statement-and-fees.md changed in 499fcc4 but the published guide text was not refreshed.
