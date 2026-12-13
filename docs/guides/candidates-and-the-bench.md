@@ -18,8 +18,6 @@ Owner, Admin, Recruiter, Resource Manager and HR. Any other seat is refused with
 
 Nobody is put forward until the person says yes.
 
-[Screenshot: Add consultant, 1440 and 390]
-
 ## Invite several candidates at once
 
 1. Open **Network › Candidates**.
@@ -48,8 +46,6 @@ On the same tab, **Resend** sends the invitation again.
 | Partner bench | People partner firms share with you |
 | Invited · waiting | People you asked who have not answered |
 | Bench performance | How your bench is doing |
-
-[Screenshot: Bench, 1440 and 390]
 
 ## Put someone on the bench
 

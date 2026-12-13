@@ -5,7 +5,7 @@ For a firm's first user, a supplier invited by a client, and a worker.
 ## Sign up your firm
 
 1. Open the Etyme sign-up page. It reads **Create your Etyme account**.
-2. Press **Google** or **Microsoft**, or type your email and press **Continue**.
+2. Press the button for your work account's provider, or type your email and press **Continue**.
 3. Under **A few details**, fill in **Your name**.
 4. Under **This account is for**, pick **My company**.
 5. Fill in **Company name**. Check your Etyme address, or press **Change**.
@@ -17,8 +17,6 @@ For a firm's first user, a supplier invited by a client, and a worker.
 Use your work email. A personal address is refused.
 
 If Etyme cannot send email that day, the page says so. Etyme staff then pass your link to you.
-
-[Screenshot: sign-up page, 1440 and 390]
 
 ## You start as Admin, not Owner
 
@@ -34,12 +32,10 @@ Until you are Owner, these wait: buying AI credits, turning on plugins, paying, 
 1. Setup shows its steps in a row: **Sign in · Your company · Sites · How you work · Your people · Your team**.
 2. Fill in each step, then press **Continue**.
 3. Press **Skip for now** to come back to a step later.
-4. On **Your people**, press **Import a file** to bring in a list. See guide 2.
+4. On **Your people**, press **Import a file** to bring in a list. The candidates and bench guide has the steps.
 5. Press **Finish**. Your home page opens.
 
 A one-person firm sees **Your company** and **How you work** only.
-
-[Screenshot: Setup steps, 1440 and 390]
 
 ## Invite a teammate
 
@@ -52,8 +48,6 @@ A one-person firm sees **Your company** and **How you work** only.
 To invite up to 20 people at once, use **Invite several at once**.
 
 Only an Owner or an Admin invites. Only an Owner invites another Owner. You cannot hand out a power your own role lacks.
-
-[Screenshot: Invite a teammate, 1440 and 390]
 
 ## When the invitation email cannot be sent
 
@@ -77,7 +71,7 @@ Someone who signs up on your company's domain joins with no role. An Owner or Ad
 A client adds you in one of two ways: it recommends you and approves you, or it adds you from its own list. Either way, you get an email with a link.
 
 1. Open the link. It names your company and the client.
-2. Press **Set a password**, or **Microsoft** or **Google**.
+2. Press **Set a password**, or the button for your work account's provider.
 3. Use the email address the invitation was sent to. Any other address is refused.
 4. Press **Take** and your company's name.
 5. You hold the Owner seat. Setup opens.

@@ -29,7 +29,7 @@ A country or worker rule that regulatory has not confirmed warns and never stops
 
 The I-9 deadlines are the same in every choice once work starts. Etyme sends a reminder before each paperwork deadline. A reminder never moves the deadline.
 
-Something she typed herself reads **Claimed, not verified** and does not open the start. A result HR has not decided on reads **Result received, waiting on HR**.
+Something the person typed themselves reads **Claimed, not verified** and does not open the start. A result HR has not decided on reads **Result received, waiting on HR**.
 
 ## 1. From award to a draft contract
 
@@ -85,7 +85,7 @@ A business day for Section 2 is Monday to Friday. US federal holidays do not cou
 |---|---|---|
 | Record the I-9 sections | Section 1 completed on; Section 2 completed on (optional) | Section 1 opens the start. Section 2 is due 3 business days after the start date. |
 | HR decides on the background check | Go ahead, or Do not go ahead | Go ahead opens the background-check step. Do not go ahead stops the start. |
-| Record verified experience | Years verified; years she claims (optional) | Verified years at or above the minimum open the start. Claimed years open nothing. |
+| Record verified experience | Years verified; years the person claims (optional) | Verified years at or above the minimum open the start. Claimed years open nothing. |
 
 - Nobody records what their own start waits on. Somebody else who records the I-9 does it.
 - Section 1 on file opens the start. Inside the 3 business days, Section 2 is not asked. A Section 2 date alone is not the examined I-9: record the document shown under **Contracts › Paperwork**.

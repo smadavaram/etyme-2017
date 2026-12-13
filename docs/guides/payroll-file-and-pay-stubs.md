@@ -80,7 +80,7 @@ Workers: a stub shows hours and gross pay only. Tax and net pay come from the pa
 1. On a stub row, press **When is final pay due**.
 2. If known, press **She resigned** or **She was let go**.
 
-It shows her last day and the pay day of its period.
+It shows the person's last day and the pay day of its period.
 
 The state deadline is **Not live yet**. No state rule is confirmed with a source, so the screen gives no deadline. It asks you to check the date with HR before the last day. With no state on the site, it says the state is not recorded.
 
@@ -120,7 +120,7 @@ Etyme's bank file: release posts Dr 2410 (Dr 2100 for a supplier) / Cr 1210 Bank
 | "This list shows accepted hours whether or not they were paid. Download the pay file from the Payroll page instead." | Use **Download pay file** on the Payroll page. |
 | "The payroll file is everybody's wages, so only the people who run payroll may download it — AP & Payroll, Finance, the owner and the admin." | Ask a seat that runs payroll. |
 | "No pay period starting [date] is written." | Pick a period from the list. |
-| "[Name] has no last day recorded on this pay line, so final pay has no date yet." | Record her last day on the contract. |
+| "[Name] has no last day recorded on this pay line, so final pay has no date yet." | Record the person's last day on the contract. |
 | "Say whether she resigned (VOLUNTARY) or was let go (INVOLUNTARY)." | Press **She resigned** or **She was let go**. |
 | "There is no back pay proposed on a line your company pays." | Nothing is owed on that change. |
 | "The back pay for [period] is [amount], not [amount]. Pay what the books say, or record a correction for the difference with its own reason." | Pay the amount shown. |

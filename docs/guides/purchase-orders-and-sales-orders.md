@@ -24,7 +24,7 @@ One document, a header and its lines.
 
 ## A W2 line has no order
 
-A buy line that employs the person (W2 or 1099) takes no purchase order. Payroll, or her own invoice, pays it. The screen says: "[Name] is paid by payroll or on their own invoice on this line, so it takes no purchase order."
+A buy line that employs the person (W2 or 1099) takes no purchase order. Payroll, or their own invoice, pays it. The screen says: "[Name] is paid by payroll or on their own invoice on this line, so it takes no purchase order."
 
 ## Raise a purchase order
 

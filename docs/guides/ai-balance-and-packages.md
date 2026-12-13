@@ -10,8 +10,6 @@ For a firm's Owner, and Finance who read billing.
 
 At zero or below, a chip reads **Empty: agents on Etyme's AI are stopped**.
 
-[Screenshot: Plan & billing, credits, 1440 and 390]
-
 ## What spends credits today
 
 | Action | Credits |

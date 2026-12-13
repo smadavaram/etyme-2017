@@ -15,7 +15,7 @@ For Etyme staff: prove the first pay period on a local copy before Tapin's real 
 - It runs on a local database only. Staging and production are refused.
 - It rebuilds an invented firm, **tapin-shaped-dry-run**, with four W-2 people. It never reads Tapin's real settings.
 - It writes that invented firm to the local database. Only the payroll step itself must write nothing.
-- A dry run on staging is not yet available.
+- The dry run belongs on the local copy, where the data is. Staging is the pre-deploy test site, once it is up.
 
 ## Before you start
 

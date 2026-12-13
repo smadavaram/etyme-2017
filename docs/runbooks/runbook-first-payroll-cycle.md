@@ -6,7 +6,7 @@ For the person who runs payroll: it takes the first pay period (Dec 27, 2026 to 
 
 ### 1. Do a dry run first
 
-1. A dry run on staging: **Not live yet.** The dry run today runs on a local database only.
+1. The dry run runs on a local copy, where the data is. It never runs on staging or production. Staging is the pre-deploy test site.
 2. On a local copy, run `npx vite-node --config vitest.config.ts scripts/simulate/stages/money/dec27-dry-run.ts`.
 3. It works out the period with the real payroll run, in a mode that writes nothing.
 4. Read the table it prints: Person, Hours, Overtime, Gross, Held.

@@ -100,7 +100,7 @@ Settings and the Payroll page read this period through one reader, so they alway
 
 | Act | Permission | Held by default |
 |---|---|---|
-| Read the pay schedule | Any seat at the company | Everyone, so a worker can see when she is paid |
+| Read the pay schedule | Any seat at the company | Everyone, so a worker can see when they are paid |
 | Change the pay schedule or holidays | `settings.manage` | Owner and Admin |
 | Read written pay periods | `payroll.read` | Seats granted it |
 | Write pay periods ahead | `payroll.run` | Seats granted it |

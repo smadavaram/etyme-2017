@@ -140,6 +140,22 @@ Etyme charges the supplier a flow fee on a payment settled through Etyme. It is 
 
 Example: a $4,400.00 bill paid after your free days carries an $88.00 fee.
 
+## The Etyme fee when Etyme is the MSP (client)
+
+Etyme charges the client a fee under the same rule. It applies only when all four conditions above hold, Etyme as the client's MSP included.
+
+| Case | Fee |
+|---|---|
+| Inside the client's 60 free days | $0.00 |
+| After the 60 free days | 1% of what each contractor billed in the cycle |
+| Cap per contractor a cycle, bill rate $60.00 an hour or more | $99.00 |
+| Cap per contractor a cycle, bill rate $30.00 to $59.99 | $49.00 |
+| Cap per contractor a cycle, bill rate under $30.00 | $25.00 |
+| Minimum a cycle, once any contractor is active | $199.00 |
+| Another MSP, or no MSP | No fee and no minimum. Only the seat price applies. |
+
+A supplier can pay this fee for its client. The client then pays nothing. See **Pay a client's fee for them**, below.
+
 ## Read Etyme's bill to you
 
 1. Open **Settings › Plan & billing**.

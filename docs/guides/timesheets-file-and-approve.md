@@ -9,12 +9,26 @@ For workers, hiring managers, and a supplier's AP and payroll team: how a week o
 - The client signs first. Then each firm below accepts the week in its own turn.
 - A firm bills only the hours the firm above it accepted.
 
+## Before you can file (worker)
+
+You can file only on an active contract. A new contract starts as a draft.
+
+If **Your work** shows no **File your hours** section, the contract is not active yet. Ask the firm that employs you to activate it.
+
 ## File your hours (worker)
 
-1. Open **Your work** and choose the contract.
-2. Under **File your hours**, enter the **Hours per day**. Check the **Total**.
-3. Press **Save the week**. The week shows **Submitted**.
-4. If the week comes back with a reason, change the hours and press **File it again**. The new hours replace the old ones on the same week.
+1. Open **Your work**.
+2. Find **File your hours**.
+3. If you have more than one placement, pick the **Placement**.
+4. Pick the **Week**.
+5. Enter the hours for each day. Check the total.
+6. Press **Send for approval**. This saves and sends the week in one step.
+
+**Hours to send** lists each week you saved but did not send. Press **Send for approval** on the week.
+
+If a week comes back, it shows under **Sent back to you** with the reason. Change the hours and press **Send again**. The new hours replace the old ones on the same week.
+
+Workers file from **Your work** only. The worker's menu has no Timesheets link.
 
 You cannot file days in the future or days outside your placement. You cannot file a day another week already covers.
 
@@ -26,10 +40,13 @@ You cannot file days in the future or days outside your placement. You cannot fi
 
 1. Open **HR › Timesheets**.
 2. Find the week.
-3. Press **Approve** to sign it. The row shows **Approved**.
+3. Press **Approve timesheet**. The row shows **Approved**.
+4. To approve less, press **Approve fewer hours…**. Enter the hours as a number and say why.
+5. To send it back, press **Reject**. In **Reject timesheet**, say why, then press **Reject**. The week returns to the worker.
 
-A week over the contract's overtime line asks a question first. Read **Before you approve**, choose how the extra hours are paid under **How much more**, then press **Approve the week**.
-4. To send it back, press **Reject**, then **Reject timesheet** and say why. The week returns to the worker.
+A week the check flagged shows **Approve anyway…** in place of **Approve timesheet**.
+
+A week over the contract's overtime line shows **Overtime to decide**. Read **Before you approve**, choose how the extra hours are paid under **How much more**, then press **Approve the week**.
 
 ### Approve by emailed link
 
@@ -50,8 +67,9 @@ A week over the contract's overtime line asks a question first. Read **Before yo
 ## Accept a week (each firm below the client)
 
 1. Open **HR › Timesheets**. A week shows a button only when it is your turn.
-2. Press **Accept** to accept every hour filed.
-3. To accept less, choose **Accept fewer hours…**. Enter the hours as a number and say why. Press **Accept**.
+2. Press **Accept timesheet** to accept every hour filed.
+3. To accept less, press **Accept fewer hours…**. Enter the hours as a number and say why.
+4. Press **Accept** and the number of hours.
 
 You can accept fewer hours than were filed, never more. To add hours, send the week back so the worker files it again.
 
@@ -102,6 +120,6 @@ Any seat of the company can read these settings. A change applies from the next 
 
 ## Day boxes are named in full (2026-12-09, decision 205)
 
-Each hours box on the worker's week is labeled with the full day name and the
+Each hours box on **HR › Timesheets** is labeled with the full day name and the
 date, for example "Hours on Monday Nov 30". A screen reader, and the saved walk
 `scripts/verify/walk-timesheet.mjs`, find each box by its day name.

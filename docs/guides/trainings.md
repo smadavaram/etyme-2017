@@ -12,8 +12,6 @@ Only a verified Owner switches it. Turning it off hides it and deletes nothing.
 
 Train to bench is offered to supplier firms, integrators and MSPs. A client does not see it.
 
-[Screenshot: Settings › Plugins, 1440 and 390]
-
 ## Assign training to a person
 
 1. Open **Network › Training**. Your firm's training page opens.
@@ -26,8 +24,6 @@ Train to bench is offered to supplier firms, integrators and MSPs. A client does
 No email is sent. Tell the person yourself.
 
 You can assign your own people, and consultants who listed with your firm.
-
-[Screenshot: Assign training, 1440 and 390]
 
 ## Assign from a person's training record
 

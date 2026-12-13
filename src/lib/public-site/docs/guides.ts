@@ -6,21 +6,23 @@
  * `./guides-text` so they ship with the build. The runbooks in
  * `docs/runbooks` are for Etyme's own staff and are never published here.
  *
- * The home groups them by the four steps (Job · Submissions · Timesheets ·
- * Invoices), then Payroll, Papers and Your Etyme bill. A group with no
+ * The home groups them under Getting started, then the four steps (Job ·
+ * Submissions · Timesheets · Invoices), then Payroll, Papers, Your Etyme
+ * bill and Trainings. A group with no
  * guide is not drawn: an empty heading is a promise with nothing behind it.
  */
 
 import { GUIDE_TEXT } from './guides-text'
 
 /**
- * The four steps, then Payroll, Papers and Your Etyme bill. The fourth
+ * Getting started, the four steps, then Payroll, Papers, Your Etyme bill
+ * and Trainings. The fourth
  * step reads "Bills and invoice receipts" here: a heading on its own may
  * not say "invoice" for anything but what a supplier sends.
  */
-export type GuideGroup = 'Job' | 'Submissions' | 'Timesheets' | 'Bills and invoice receipts' | 'Payroll' | 'Papers' | 'Your Etyme bill'
+export type GuideGroup = 'Getting started' | 'Job' | 'Submissions' | 'Timesheets' | 'Bills and invoice receipts' | 'Payroll' | 'Papers' | 'Your Etyme bill' | 'Trainings'
 
-export const GUIDE_GROUPS: GuideGroup[] = ['Job', 'Submissions', 'Timesheets', 'Bills and invoice receipts', 'Payroll', 'Papers', 'Your Etyme bill']
+export const GUIDE_GROUPS: GuideGroup[] = ['Getting started', 'Job', 'Submissions', 'Timesheets', 'Bills and invoice receipts', 'Payroll', 'Papers', 'Your Etyme bill', 'Trainings']
 
 export interface Guide {
   slug: string
@@ -31,6 +33,8 @@ export interface Guide {
 
 /** Every published guide, in reading order. */
 export const GUIDES: Guide[] = [
+  { slug: 'get-started-and-invite-your-team', group: 'Getting started', label: 'Sign up and invite your team' },
+  { slug: 'candidates-and-the-bench', group: 'Getting started', label: 'Candidates and the bench' },
   { slug: 'money-chain-overview', group: 'Job', label: 'How money moves' },
   { slug: 'purchase-orders-and-sales-orders', group: 'Job', label: 'Orders on a contract' },
   { slug: 'timesheets-file-and-approve', group: 'Timesheets', label: 'File and approve a timesheet' },
@@ -49,6 +53,8 @@ export const GUIDES: Guide[] = [
   { slug: 'w2-1099-c2c', group: 'Payroll', label: 'W-2, 1099 and corp-to-corp' },
   { slug: 'papers-to-start', group: 'Papers', label: 'Papers needed to start' },
   { slug: 'etyme-statement-and-fees', group: 'Your Etyme bill', label: 'Statement and fees' },
+  { slug: 'ai-balance-and-packages', group: 'Your Etyme bill', label: 'AI balance and packages' },
+  { slug: 'trainings', group: 'Trainings', label: 'Trainings' },
 ]
 
 /**

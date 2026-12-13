@@ -77,6 +77,5 @@ Every build with a `DATABASE_URL` applies additive schema changes, whether or no
 | Item | Today |
 |---|---|
 | A staging database and a staging run | Not live. The staging steps exist but have not run. |
-| A dry run on staging | Not available. The dry run refuses any database but a local one. |
 | A script to redeploy the previous build | Not available. |
 | Feature switches held until release day | None found in the code. |

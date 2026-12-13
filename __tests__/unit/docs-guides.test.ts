@@ -82,8 +82,8 @@ describe('the guides on the public documentation site', () => {
     }
   })
 
-  it('the guides page groups the guides by the four steps, then Payroll, Papers and Your Etyme bill', () => {
-    expect(GUIDES_HOME.groups.map((g) => g.heading)).toEqual(['Job', 'Timesheets', 'Bills and invoice receipts', 'Payroll', 'Papers', 'Your Etyme bill'])
+  it('the guides page groups the guides under Getting started, the four steps, then Payroll, Papers, Your Etyme bill and Trainings', () => {
+    expect(GUIDES_HOME.groups.map((g) => g.heading)).toEqual(['Getting started', 'Job', 'Timesheets', 'Bills and invoice receipts', 'Payroll', 'Papers', 'Your Etyme bill', 'Trainings'])
   })
 
   it('no guide uses a banned word or names a real company', () => {
