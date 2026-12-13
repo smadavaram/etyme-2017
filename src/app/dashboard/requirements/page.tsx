@@ -480,7 +480,7 @@ export default function RequirementsPage() {
         <div>
           <p className="font-medium text-etyme-ink">{row.title}</p>
           {row.location && (
-            <p className="text-[11px] text-etyme-faint truncate max-w-[200px]">{row.location}</p>
+            <p className="text-[12px] text-etyme-faint truncate max-w-[200px]">{row.location}</p>
           )}
         </div>
       ),
@@ -541,7 +541,7 @@ export default function RequirementsPage() {
         return (
           <div className="flex flex-col gap-0.5 items-start">
             <span className={`chip ${cls}`}>{word}</span>
-            {why && <span className="text-etyme-faint text-[11px] leading-tight">{why}</span>}
+            {why && <span className="text-etyme-faint text-[12px] leading-tight">{why}</span>}
           </div>
         )
       },
@@ -553,19 +553,19 @@ export default function RequirementsPage() {
       render: (row) => (
         <div className="flex items-center gap-1.5">
           {row.marginClass && (
-            <span className={`chip text-[11px] ${row.marginClass === 'EXPERTISE' ? 'chip--verified' : 'chip--attention'}`}>
+            <span className={`chip text-[12px] ${row.marginClass === 'EXPERTISE' ? 'chip--verified' : 'chip--attention'}`}>
               {row.marginClass === 'EXPERTISE' ? 'Expertise' : 'Arbitrage'}
             </span>
           )}
           {row.rateVisible && (
-            <span className="text-etyme-verified text-[11px]" title="Rate visible to vendors">
+            <span className="text-etyme-verified text-[12px]" title="Rate visible to vendors">
               <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
                 <path d="M8 3C4.5 3 1.5 6 0 8c1.5 2 4.5 5 8 5s6.5-3 8-5c-1.5-2-4.5-5-8-5zm0 8a3 3 0 110-6 3 3 0 010 6z"/>
               </svg>
             </span>
           )}
           {!row.marginClass && !row.rateVisible && (
-            <span className="text-etyme-faint text-[11px]">—</span>
+            <span className="text-etyme-faint text-[12px]">—</span>
           )}
         </div>
       ),

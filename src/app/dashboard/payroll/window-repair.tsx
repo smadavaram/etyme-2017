@@ -43,7 +43,7 @@ export function WindowRepair({
 
   return (
     <span className="mt-1 block">
-      <button type="button" className="btn-secondary !px-2 !py-1 !text-[11.5px]" disabled={saving} onClick={repair}>
+      <button type="button" className="btn-secondary !px-2 !py-1 !text-[12px]" disabled={saving} onClick={repair}>
         {saving ? 'Repairing…' : REPAIR_BUTTON}
       </button>
       {refused && <span className="mt-1 block text-etyme-danger">{refused}</span>}

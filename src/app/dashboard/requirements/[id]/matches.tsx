@@ -264,11 +264,11 @@ export function MatchList({
                       <span className="min-w-0">
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="text-[13px] font-medium text-etyme-ink">{title}</span>
-                          <span className={`chip text-[11px] ${conf.cls}`}>{conf.text}</span>
-                          {m.employee && <span className="chip chip--action text-[11px]">Your employee</span>}
-                          {suggestion && <span className="chip chip--attention text-[11px]">Not your supplier yet</span>}
+                          <span className={`chip text-[12px] ${conf.cls}`}>{conf.text}</span>
+                          {m.employee && <span className="chip chip--action text-[12px]">Your employee</span>}
+                          {suggestion && <span className="chip chip--attention text-[12px]">Not your supplier yet</span>}
                         </span>
-                        <span className="block text-[11px] text-etyme-muted">
+                        <span className="block text-[12px] text-etyme-muted">
                           {m.reach === 'OWN' ? (m.standing ?? m.consultant.headline ?? m.consultant.skills.slice(0, 3).join(' · ')) : `Through ${m.firm.name}`}
                           {' · '}{formatAvail(m.consultant.availability)}
                           {m.consultant.location ? ` · ${m.consultant.location}` : ''}
@@ -277,7 +277,7 @@ export function MatchList({
                           {m.consultant.skills.slice(0, 6).map((s) => {
                             const hit = requirementSkills.some((rs) => rs.toLowerCase() === s.toLowerCase())
                             return (
-                              <span key={s} className={`chip text-[11px] ${hit ? 'chip--verified' : 'chip--passive'}`}>{s}</span>
+                              <span key={s} className={`chip text-[12px] ${hit ? 'chip--verified' : 'chip--passive'}`}>{s}</span>
                             )
                           })}
                         </span>
@@ -339,7 +339,7 @@ export function MatchList({
                         return (
                           <>
                             {asked && (
-                              <span className="chip chip--passive text-[11px]" title={asked.againFrom ? `You can ask again from ${new Date(asked.againFrom).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}` : undefined}>
+                              <span className="chip chip--passive text-[12px]" title={asked.againFrom ? `You can ask again from ${new Date(asked.againFrom).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}` : undefined}>
                                 {asked.says}
                               </span>
                             )}
@@ -358,7 +358,7 @@ export function MatchList({
                       })()}
                       {m.action.kind === 'ASK_TO_ADD' && (
                         m.asked ? (
-                          <span className="chip chip--passive text-[11px]">
+                          <span className="chip chip--passive text-[12px]">
                             Asked to add — {STAGE_WORD[m.asked.stage] ?? 'in onboarding'}
                           </span>
                         ) : viewer.mayAskToAdd ? (
@@ -370,7 +370,7 @@ export function MatchList({
                             Ask to add this firm
                           </button>
                         ) : (
-                          <span className="text-[11px] text-etyme-muted max-w-[28ch]">
+                          <span className="text-[12px] text-etyme-muted max-w-[28ch]">
                             Adding a supplier is for the hiring manager or the program manager.
                           </span>
                         )
@@ -378,7 +378,7 @@ export function MatchList({
                     </div>
                   </div>
 
-                  <p className="mt-2 text-[11px] text-etyme-muted">{m.action.says}</p>
+                  <p className="mt-2 text-[12px] text-etyme-muted">{m.action.says}</p>
                   {flash?.id === m.id && (
                     <p className={`mt-1 text-[12px] ${flash.bad ? 'text-etyme-danger' : 'text-etyme-verified'}`} role="status">
                       {flash.text}
@@ -391,7 +391,7 @@ export function MatchList({
                       <div className="space-y-2 mb-4">
                         {m.factors.map((f, i) => (
                           <div key={i} className="flex items-center gap-3">
-                            <div className="w-[120px] text-[11px] text-etyme-muted truncate">{f.label}</div>
+                            <div className="w-[120px] text-[12px] text-etyme-muted truncate">{f.label}</div>
                             <div className="flex-1 h-[6px] bg-etyme-rule/50 rounded-full overflow-hidden">
                               <div
                                 className={`h-full rounded-full ${
@@ -400,8 +400,8 @@ export function MatchList({
                                 style={{ width: `${f.value}%` }}
                               />
                             </div>
-                            <div className="w-8 text-right text-[11px] font-medium text-etyme-ink tabular-nums">{f.value}</div>
-                            {f.detail && <div className="hidden md:block w-[220px] text-[11px] text-etyme-faint truncate">{f.detail}</div>}
+                            <div className="w-8 text-right text-[12px] font-medium text-etyme-ink tabular-nums">{f.value}</div>
+                            {f.detail && <div className="hidden md:block w-[220px] text-[12px] text-etyme-faint truncate">{f.detail}</div>}
                           </div>
                         ))}
                       </div>
@@ -425,7 +425,7 @@ export function MatchList({
                       {trainingOn && m.reach === 'OWN' && m.consultant.personId && lacks(requirementSkills, m.consultant.skills) && (
                         <p className="mt-3 text-[12px]"><a href={`/dashboard/training?person=${m.consultant.personId}&job=${requirementId}`} className="text-etyme-action-text underline">Get job-ready</a></p>
                       )}
-                      <p className="text-[11px] text-etyme-faint mt-3">
+                      <p className="text-[12px] text-etyme-faint mt-3">
                         Computed {new Date(m.computedAt).toLocaleString('en-US')}
                       </p>
                     </div>
@@ -629,7 +629,7 @@ export function AddFirmDialog({
                 />
               </label>
 
-              <p className="text-[11px] text-etyme-faint">
+              <p className="text-[12px] text-etyme-faint">
                 The request walks supplier onboarding: lead, Procurement, HR, Finance. Name and rate stay with {match.firm.name} until approved.
               </p>
               {error && <p className="text-[12px] text-etyme-danger" role="alert">{error}</p>}

@@ -171,7 +171,7 @@ export function DownloadReceiptLines({ runId, disabled, onOpenReceipts }: { runI
         )}
         {savedSays && <span role="status" className="text-[13px] text-etyme-ink">{savedSays}</span>}
       </div>
-      <p className="text-[11px] text-etyme-faint">One row for each invoice line, in your own cost centers. No bank details.</p>
+      <p className="text-[12px] text-etyme-faint">One row for each invoice line, in your own cost centers. No bank details.</p>
       {chosen.length === 0 && <p className="text-[13px] text-etyme-attention">Choose at least one column to download.</p>}
       {open && (
         <div className="space-y-2">
@@ -299,8 +299,8 @@ export function ConfirmRunPaid({ runId, onDone }: { runId: string; onDone?: (sum
           onChange={(e) => void pick(e.target.files?.[0] ?? null)}
         />
       </label>
-      {fileName && <p className="text-[11px] text-etyme-faint">{fileName}</p>}
-      <p className="text-[11px] text-etyme-faint">Or one reference for the whole run:</p>
+      {fileName && <p className="text-[12px] text-etyme-faint">{fileName}</p>}
+      <p className="text-[12px] text-etyme-faint">Or one reference for the whole run:</p>
       <div className="flex flex-wrap items-end gap-3">
         <label className="text-[13px] text-etyme-ink">
           Your payment reference
@@ -577,7 +577,7 @@ export function AnswerFromYourSystem({ runId, onDone }: { runId: string; onDone?
           {open ? 'Hide column choices' : 'My columns are named differently'}
         </button>
       </div>
-      {!csv.trim() && <p className="text-[11px] text-etyme-faint">Paste or upload the answer to record it.</p>}
+      {!csv.trim() && <p className="text-[12px] text-etyme-faint">Paste or upload the answer to record it.</p>}
       {open && (
         <div className="grid gap-2 sm:grid-cols-2">
           {(Object.keys(ANSWER_FIELD_LABELS) as AnswerField[]).map((f) => (
@@ -593,7 +593,7 @@ export function AnswerFromYourSystem({ runId, onDone }: { runId: string; onDone?
           ))}
         </div>
       )}
-      <p className="text-[11px] text-etyme-faint">Or one line for a small system: the invoice, the day it was paid and your reference.</p>
+      <p className="text-[12px] text-etyme-faint">Or one line for a small system: the invoice, the day it was paid and your reference.</p>
       <div className="flex flex-wrap items-end gap-3">
         <label className="text-[13px] text-etyme-ink">
           Supplier’s invoice number

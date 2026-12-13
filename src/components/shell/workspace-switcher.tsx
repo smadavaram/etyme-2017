@@ -77,7 +77,7 @@ export function WorkspaceSwitcher({ pending, demo, companyName, personName, comp
           {demo && companyName && <DemoChip />}
           <span className="text-[12px] font-medium text-etyme-ink truncate">{name}</span>
         </span>
-        <span className="block text-[11px] text-etyme-muted truncate">{companyLabel}</span>
+        <span className="block text-[12px] text-etyme-muted truncate">{companyLabel}</span>
       </span>
     </>
   )

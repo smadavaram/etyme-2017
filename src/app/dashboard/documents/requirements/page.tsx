@@ -206,7 +206,7 @@ function Inner() {
           {r.typeDefined === false && (
             // A real thing to know about a type: nothing watches an
             // undefined one for expiry, because nothing knows it has one.
-            <span className="block text-[11px] text-etyme-muted">
+            <span className="block text-[12px] text-etyme-muted">
               Nobody has defined this type, so nothing watches it for expiry
             </span>
           )}

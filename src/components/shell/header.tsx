@@ -651,7 +651,7 @@ export function Header({ title }: HeaderProps) {
         </p>
       ) : (
         <div className="py-1">
-          <div className="px-3 py-1.5 text-[11px] uppercase tracking-wider text-etyme-faint font-medium">
+          <div className="px-3 py-1.5 text-[12px] uppercase tracking-wider text-etyme-faint font-medium">
             Pages
           </div>
           {searchResults.map((r) => (
@@ -670,7 +670,7 @@ export function Header({ title }: HeaderProps) {
           ))}
         </div>
       )}
-      <div className="border-t border-etyme-rule px-3 py-2 text-[11px] text-etyme-faint">
+      <div className="border-t border-etyme-rule px-3 py-2 text-[12px] text-etyme-faint">
         ↵ to navigate · esc to close
       </div>
     </div>
@@ -742,7 +742,7 @@ export function Header({ title }: HeaderProps) {
             {searchIcon}
           </span>
           <kbd aria-hidden="true" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2
-                         rounded-box border border-etyme-rule bg-etyme-raised px-1 text-[11px] leading-[16px] text-etyme-faint">
+                         rounded-box border border-etyme-rule bg-etyme-raised px-1 text-[12px] leading-[16px] text-etyme-faint">
             ⌘K
           </kbd>
 
@@ -785,7 +785,7 @@ export function Header({ title }: HeaderProps) {
               {plusMenu.map((section, si) => (
                 <div key={section.label}>
                   {si > 0 && <div className="border-t border-etyme-rule" />}
-                  <div className="px-3 py-1.5 mt-1 text-[11px] uppercase tracking-wider text-etyme-faint font-medium">
+                  <div className="px-3 py-1.5 mt-1 text-[12px] uppercase tracking-wider text-etyme-faint font-medium">
                     {section.label}
                   </div>
                   {section.items.map((item) => (
@@ -802,7 +802,7 @@ export function Header({ title }: HeaderProps) {
                           {item.label}
                         </span>
                       </div>
-                      <p className="text-[11px] text-etyme-faint ml-6 mt-0.5">
+                      <p className="text-[12px] text-etyme-faint ml-6 mt-0.5">
                         {item.description}
                       </p>
                     </button>
@@ -830,7 +830,7 @@ export function Header({ title }: HeaderProps) {
             aria-expanded={accountOpen}
             aria-label="Account"
             className="w-9 h-9 sm:w-8 sm:h-8 shrink-0 rounded-full bg-etyme-action-wash text-etyme-action-press
-                       border border-etyme-action-line text-[11px] font-semibold flex items-center justify-center
+                       border border-etyme-action-line text-[12px] font-semibold flex items-center justify-center
                        hover:bg-etyme-action-line/60 transition-colors"
             title={person?.name ? `${person.name}${company ? ` · ${company.name}` : ''}` : undefined}
           >

@@ -77,7 +77,7 @@ describe('every caption and glyph reads at 4.5 to 1 (r3 defect 14)', () => {
     expect(p).not.toContain("'translate-y-1.5 opacity-0'")
   })
   it('the setup checklist tick is white on the verified green', () => {
-    expect(read('src/app/dashboard/settings/setup/checklist.tsx')).toContain('bg-etyme-verified text-[11px] font-bold text-white')
+    expect(read('src/app/dashboard/settings/setup/checklist.tsx')).toContain('bg-etyme-verified text-[12px] font-bold text-white')
   })
   it('decision rows draw brand-kit icons, never text glyphs', () => {
     const p = read('src/app/dashboard/decisions/page.tsx')

@@ -256,7 +256,7 @@ export function YourPapers({ standalone = false, onRows }: {
           : [{ firm: null, says: g.blurb, rows: group }]
         return (
           <div key={g.key} className="mb-5">
-            <div className="text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">{g.title}</div>
+            <div className="text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">{g.title}</div>
             {parts.map((part) => (
             <Fragment key={part.firm ?? ''}>
             <p className="text-xs text-etyme-muted mb-2">{part.says}</p>

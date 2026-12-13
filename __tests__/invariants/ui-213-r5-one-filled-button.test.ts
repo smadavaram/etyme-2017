@@ -17,9 +17,9 @@ const read = (f: string) => readFileSync(f, 'utf8')
 describe('one filled button on a screen', () => {
   it('an invoice row draws its Pay and its Send outlined', () => {
     const s = read('src/app/dashboard/invoices/page.tsx')
-    expect(s).toContain('className="btn-secondary text-[11px] px-3 py-1">\n            Pay')
-    expect(s).toContain('className="btn-secondary px-3 py-1 text-[11px] disabled:opacity-50">')
-    expect(s).not.toContain('className="btn-primary text-[11px] px-3 py-1"')
+    expect(s).toContain('className="btn-secondary text-[12px] px-3 py-1">\n            Pay')
+    expect(s).toContain('className="btn-secondary px-3 py-1 text-[12px] disabled:opacity-50">')
+    expect(s).not.toContain('className="btn-primary text-[12px] px-3 py-1"')
   })
   it('a list of asks, matches or assignments fills only its first card', () => {
     for (const f of ['src/app/dashboard/companies/page.tsx', 'src/app/dashboard/identity/page.tsx', 'src/app/dashboard/onboarding/page.tsx']) {

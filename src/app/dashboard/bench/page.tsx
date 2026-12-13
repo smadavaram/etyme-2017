@@ -417,19 +417,19 @@ function AddBenchListingModal({ onClose, onCreated, listed, mayAdd, whoAdds }: {
               autoComplete="off"
             />
             {searching && (
-              <div className="absolute right-3 top-[30px] text-[11px] text-etyme-faint animate-pulse">
+              <div className="absolute right-3 top-[30px] text-[12px] text-etyme-faint animate-pulse">
                 Searching…
               </div>
             )}
             {selectedConsultant && (
               <div className="mt-1.5 flex items-center gap-2 px-3 py-2 bg-etyme-canvas rounded-lg">
                 <div className="w-6 h-6 rounded-full bg-etyme-action/10 text-etyme-action
-                                text-[11px] font-bold flex items-center justify-center flex-shrink-0">
+                                text-[12px] font-bold flex items-center justify-center flex-shrink-0">
                   {selectedConsultant.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-etyme-ink truncate">{selectedConsultant.name}</p>
-                  <p className="text-[11px] text-etyme-faint truncate">
+                  <p className="text-[12px] text-etyme-faint truncate">
                     {listed.has(selectedConsultant.id)
                       ? alreadyAskedSays(listed.get(selectedConsultant.id)?.consent ?? null, 'CHOSEN')
                       : selectedConsultant.headline ?? selectedConsultant.email}
@@ -459,12 +459,12 @@ function AddBenchListingModal({ onClose, onCreated, listed, mayAdd, whoAdds }: {
                                border-b border-etyme-rule/50 last:border-0 transition-colors"
                   >
                     <div className="w-6 h-6 rounded-full bg-etyme-action/10 text-etyme-action
-                                    text-[11px] font-bold flex items-center justify-center flex-shrink-0">
+                                    text-[12px] font-bold flex items-center justify-center flex-shrink-0">
                       {c.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
                     </div>
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-etyme-ink truncate">{c.name}</p>
-                      <p className="text-[11px] text-etyme-faint truncate">
+                      <p className="text-[12px] text-etyme-faint truncate">
                         {listed.has(c.id) ? alreadyAskedSays(listed.get(c.id)?.consent ?? null, 'ROW') : c.headline ?? c.email}
                       </p>
                     </div>
@@ -860,7 +860,7 @@ export default function BenchPage() {
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-full bg-etyme-action/10 text-etyme-action
-                            text-[11px] font-bold flex items-center justify-center flex-shrink-0">
+                            text-[12px] font-bold flex items-center justify-center flex-shrink-0">
               {row.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
             </div>
             <div className="min-w-0">
@@ -871,12 +871,12 @@ export default function BenchPage() {
                 ? <Link href={candidateRecordHref(row.consultantId)} className="block font-medium text-etyme-action hover:underline truncate">{row.name}</Link>
                 : <p className="font-medium text-etyme-ink truncate">{row.name}</p>}
               {/* Never another firm's person's contact (`benchSubtitle`). */}
-              <p className="text-[11px] text-etyme-faint truncate">{benchSubtitle(row, scope === 'company')}</p>
-              {row.publicPage && <a href={row.publicPage} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[24px] items-center mr-2 text-[11px] text-etyme-action-press underline">Public page</a>}
+              <p className="text-[12px] text-etyme-faint truncate">{benchSubtitle(row, scope === 'company')}</p>
+              {row.publicPage && <a href={row.publicPage} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[24px] items-center mr-2 text-[12px] text-etyme-action-press underline">Public page</a>}
               {scope === 'company' && trainingOn && (
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5" data-bench-training>
-                  {(row.proof?.completions ?? []).map((c) => <span key={`${c.title}${c.from}`} className="chip chip--verified text-[11px]" title={`Finished ${c.finished ?? ''} at ${c.from}`}>{c.title}</span>)}
-                  {(row.proof || row.consent === 'GRANTED') && <a href={`/dashboard/training?person=${row.personId}`} className="inline-flex min-h-[24px] items-center text-[11px] text-etyme-action-text underline">{row.proof ? 'Training record' : 'Put on a path'}</a>}
+                  {(row.proof?.completions ?? []).map((c) => <span key={`${c.title}${c.from}`} className="chip chip--verified text-[12px]" title={`Finished ${c.finished ?? ''} at ${c.from}`}>{c.title}</span>)}
+                  {(row.proof || row.consent === 'GRANTED') && <a href={`/dashboard/training?person=${row.personId}`} className="inline-flex min-h-[24px] items-center text-[12px] text-etyme-action-text underline">{row.proof ? 'Training record' : 'Put on a path'}</a>}
                 </span>
               )}
             </div>
@@ -907,10 +907,10 @@ export default function BenchPage() {
       render: (row) => (
         <div className="flex flex-wrap gap-1 max-w-[240px]">
           {row.skills.slice(0, 3).map((s) => (
-            <span key={s} className="chip chip--passive text-[11px]">{s}</span>
+            <span key={s} className="chip chip--passive text-[12px]">{s}</span>
           ))}
           {row.skills.length > 3 && (
-            <span className="text-[11px] text-etyme-faint">+{row.skills.length - 3}</span>
+            <span className="text-[12px] text-etyme-faint">+{row.skills.length - 3}</span>
           )}
         </div>
       ),
@@ -972,16 +972,16 @@ export default function BenchPage() {
           // consented one — so the refusal arrived later, at the moment
           // of submitting, phrased as a surprise. A recruiter should
           // know before they build a shortlist around somebody.
-          <span className="chip chip--attention text-[11px]">
+          <span className="chip chip--attention text-[12px]">
             {row.consent === 'INVITED' ? 'Not answered yet' : 'Declined'}
           </span>
         ) : (
         <div>
-          <span className={`chip text-[11px] ${row.tier === 'RETAINED' ? 'chip--verified' : 'chip--action'}`}>
+          <span className={`chip text-[12px] ${row.tier === 'RETAINED' ? 'chip--verified' : 'chip--action'}`}>
             {TIER_WORD[row.tier]}
           </span>
           {/* How long they chose to stay, so the firm sees who is about to drop off. */}
-          {row.stay && <p className="text-[11px] text-etyme-muted mt-1">{row.stay}</p>}
+          {row.stay && <p className="text-[12px] text-etyme-muted mt-1">{row.stay}</p>}
         </div>
         )
       ),
@@ -993,7 +993,7 @@ export default function BenchPage() {
       render: (row) => {
         const { text, cls } = reachChip(row.reach)
         return (
-          <span className={`chip text-[11px] ${cls}`} title={row.reachSays ?? undefined}>
+          <span className={`chip text-[12px] ${cls}`} title={row.reachSays ?? undefined}>
             {text}
           </span>
         )
@@ -1033,20 +1033,20 @@ export default function BenchPage() {
             render: (row: BenchEntry) =>
               !writesBench ? null : row.consent === 'INVITED' && !offersSend(row) ? (
                 // A sample person: nobody to send it to (batch five walk).
-                <span className="text-[11px] text-etyme-muted">{sampleRowSays(row.name)}</span>
+                <span className="text-[12px] text-etyme-muted">{sampleRowSays(row.name)}</span>
               ) : row.consent === 'INVITED' ? (
                 // Not answered: send it again, or copy the link to send yourself.
                 <span className="flex gap-2 whitespace-nowrap">
                   <button onClick={(e) => { e.stopPropagation(); nudge(row.id, false) }} disabled={busyRow === row.id}
-                    className="text-[11px] text-etyme-action hover:underline disabled:opacity-40">Resend</button>
+                    className="text-[12px] text-etyme-action hover:underline disabled:opacity-40">Resend</button>
                   <button onClick={(e) => { e.stopPropagation(); nudge(row.id, true) }} disabled={busyRow === row.id}
-                    className="text-[11px] text-etyme-action hover:underline disabled:opacity-40">Copy link</button>
+                    className="text-[12px] text-etyme-action hover:underline disabled:opacity-40">Copy link</button>
                 </span>
               ) : row.consent === 'DECLINED' || row.reach === 'NOBODY' ? null : (
                 <button
                   onClick={(e) => { e.stopPropagation(); changeTier(row) }}
                   disabled={busyRow === row.id}
-                  className="text-[11px] text-etyme-action hover:underline disabled:opacity-40 whitespace-nowrap"
+                  className="text-[12px] text-etyme-action hover:underline disabled:opacity-40 whitespace-nowrap"
                 >
                   {row.tier === 'RETAINED' ? 'Show to your network' : 'Keep to yourself'}
                 </button>
@@ -1061,12 +1061,12 @@ export default function BenchPage() {
               render: (row: BenchEntry) => row.oursSays ? (
                 // Already the reader's: asking would go round the partner
                 // or ask twice (`alreadyOursSays`).
-                <span className="text-[11px] text-etyme-muted whitespace-nowrap">{row.oursSays}</span>
+                <span className="text-[12px] text-etyme-muted whitespace-nowrap">{row.oursSays}</span>
               ) : !writesBench ? null : (
                 <button
                   onClick={(e) => { e.stopPropagation(); askToRepresent(row) }}
                   disabled={busyRow === row.id}
-                  className="text-[11px] text-etyme-action hover:underline disabled:opacity-40 whitespace-nowrap"
+                  className="text-[12px] text-etyme-action hover:underline disabled:opacity-40 whitespace-nowrap"
                 >
                   Ask to represent
                 </button>
@@ -1308,7 +1308,7 @@ export default function BenchPage() {
 
       {scope === 'company' && invitedOpen && askedPeople.length > 0 && (
         <section className="mb-6 bg-etyme-surface border border-etyme-rule rounded-lg divide-y divide-etyme-rule">
-          <p className="px-4 py-2 text-[11px] uppercase tracking-wide text-etyme-muted">{ASKED_HEADING}</p>
+          <p className="px-4 py-2 text-[12px] uppercase tracking-wide text-etyme-muted">{ASKED_HEADING}</p>
           {askedPeople.map((a) => (
             <div key={a.listingId} className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
               <span className="text-[13px] text-etyme-ink">
@@ -1389,7 +1389,7 @@ export default function BenchPage() {
                 setToast({ message: `Share ${count} consultant${count !== 1 ? 's' : ''} — coming soon`, type: 'success' })
                 setTimeout(() => setToast(null), 3000)
               }}
-              className="chip chip--action text-[11px] hover:opacity-80"
+              className="chip chip--action text-[12px] hover:opacity-80"
             >
               Share ({selected.size})
             </button>
@@ -1406,7 +1406,7 @@ export default function BenchPage() {
                   setTimeout(() => setToast(null), 6000)
                 }
               }}
-              className="chip chip--verified text-[11px] hover:opacity-80"
+              className="chip chip--verified text-[12px] hover:opacity-80"
             >
               Submit ({selected.size})
             </button>
@@ -1441,7 +1441,7 @@ export default function BenchPage() {
             {(tierFilter !== 'all' || availFilter !== 'all') && (
               <button
                 onClick={() => { setTierFilter('all'); setAvailFilter('all') }}
-                className="text-[11px] text-etyme-action hover:underline"
+                className="text-[12px] text-etyme-action hover:underline"
               >
                 Clear filters
               </button>
@@ -1466,7 +1466,7 @@ export default function BenchPage() {
 
       {scope === 'company' && ended.length > 0 && (
         <section className="mb-6 bg-etyme-surface border border-etyme-rule rounded-lg divide-y divide-etyme-rule">
-          <p className="px-4 py-2 text-[11px] uppercase tracking-wide text-etyme-muted">Stay ended</p>
+          <p className="px-4 py-2 text-[12px] uppercase tracking-wide text-etyme-muted">Stay ended</p>
           {ended.map((e) => (
             <div key={e.listingId} className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
               <span className="text-[13px] text-etyme-ink"><span className="font-medium">{e.name}</span> · {e.says}</span>
@@ -1573,7 +1573,7 @@ function RosterSurface({
       render: (row) => (
         <div>
           <p className="text-[13px] font-medium text-etyme-ink">{row.name}</p>
-          <p className="text-[11px] text-etyme-muted">{row.seat ?? 'No seat named'}</p>
+          <p className="text-[12px] text-etyme-muted">{row.seat ?? 'No seat named'}</p>
         </div>
       ),
       sortValue: (row) => row.name,
@@ -1585,8 +1585,8 @@ function RosterSurface({
         const { text, cls } = standingChip(row)
         return (
           <div>
-            <span className={`chip text-[11px] ${cls}`}>{text}</span>
-            <p className="text-[11px] text-etyme-muted mt-1">{row.says}</p>
+            <span className={`chip text-[12px] ${cls}`}>{text}</span>
+            <p className="text-[12px] text-etyme-muted mt-1">{row.says}</p>
           </div>
         )
       },
@@ -1611,14 +1611,14 @@ function RosterSurface({
           // Reported, never filled in. A firm that cannot describe its own
           // engineer has a record problem, and hiding it is how the
           // Training page came to report nought skilled people.
-          <span className="text-[11px] text-etyme-faint">None on record</span>
+          <span className="text-[12px] text-etyme-faint">None on record</span>
         ) : (
           <div className="flex gap-1 flex-wrap">
             {row.skills.slice(0, 3).map((s) => (
-              <span key={s} className="chip chip--passive text-[11px]">{s}</span>
+              <span key={s} className="chip chip--passive text-[12px]">{s}</span>
             ))}
             {row.skills.length > 3 && (
-              <span className="text-[11px] text-etyme-faint">+{row.skills.length - 3}</span>
+              <span className="text-[12px] text-etyme-faint">+{row.skills.length - 3}</span>
             )}
           </div>
         ),
@@ -1629,7 +1629,7 @@ function RosterSurface({
       key: 'practice',
       label: 'Practice',
       render: (row) => (
-        <span className="text-[11px] text-etyme-muted">{row.practice ?? '—'}</span>
+        <span className="text-[12px] text-etyme-muted">{row.practice ?? '—'}</span>
       ),
       sortValue: (row) => row.practice ?? '',
       hideOnMobile: true,
@@ -1639,11 +1639,11 @@ function RosterSurface({
       label: 'Marketable',
       render: (row) =>
         row.mayMarket ? (
-          <span className="chip chip--verified text-[11px]">Listed</span>
+          <span className="chip chip--verified text-[12px]">Listed</span>
         ) : (
           <button
             onClick={(e) => { e.stopPropagation(); onNeedsListing(row.marketSays) }}
-            className="text-[11px] text-etyme-muted hover:text-etyme-ink underline decoration-dotted"
+            className="text-[12px] text-etyme-muted hover:text-etyme-ink underline decoration-dotted"
           >
             No listing
           </button>
@@ -1736,14 +1736,14 @@ function BenchBurnPanel({ data }: { data: BurnData }) {
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <div>
-            <div className="stat-label text-[11px] mb-0.5">Bench Cost</div>
+            <div className="stat-label text-[12px] mb-0.5">Bench Cost</div>
             <h2 className="text-base font-serif font-medium text-etyme-ink">
               Bench Burn
             </h2>
           </div>
           <button
             onClick={() => setExpanded(!expanded)}
-            className="text-[11px] text-etyme-action hover:underline"
+            className="text-[12px] text-etyme-action hover:underline"
           >
             {expanded ? 'Hide details' : 'Show details'}
           </button>
@@ -1753,51 +1753,51 @@ function BenchBurnPanel({ data }: { data: BurnData }) {
         {data.totals.map((t) => (
           <div key={t.currency} className="mb-4">
             {data.totals.length > 1 && (
-              <div className="stat-label text-[11px] mb-1">
+              <div className="stat-label text-[12px] mb-1">
                 Paid in {t.currency} · {t.count} {t.count === 1 ? 'person' : 'people'}
               </div>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-2">
               <div>
-                <div className="stat-label text-[11px] mb-0.5">Daily Burn</div>
+                <div className="stat-label text-[12px] mb-0.5">Daily Burn</div>
                 <div className="text-2xl font-serif font-medium text-etyme-attention tabular-nums">
                   {compact(t.dailyCents, t.currency)}
                 </div>
-                <div className="text-[11px] text-etyme-faint">per working day</div>
+                <div className="text-[12px] text-etyme-faint">per working day</div>
               </div>
               <div>
-                <div className="stat-label text-[11px] mb-0.5">Weekly</div>
+                <div className="stat-label text-[12px] mb-0.5">Weekly</div>
                 <div className="text-xl font-serif font-medium text-etyme-ink tabular-nums">
                   {compact(t.weeklyCents, t.currency)}
                 </div>
-                <div className="text-[11px] text-etyme-faint">5-day week</div>
+                <div className="text-[12px] text-etyme-faint">5-day week</div>
               </div>
               <div>
-                <div className="stat-label text-[11px] mb-0.5">Monthly</div>
+                <div className="stat-label text-[12px] mb-0.5">Monthly</div>
                 <div className="text-xl font-serif font-medium text-etyme-ink tabular-nums">
                   {compact(t.monthlyCents, t.currency)}
                 </div>
-                <div className="text-[11px] text-etyme-faint">22 working days</div>
+                <div className="text-[12px] text-etyme-faint">22 working days</div>
               </div>
               <div>
-                <div className="stat-label text-[11px] mb-0.5">Total to Date</div>
+                <div className="stat-label text-[12px] mb-0.5">Total to Date</div>
                 <div className="text-xl font-serif font-medium text-etyme-attention tabular-nums">
                   {compact(t.toDateCents, t.currency)}
                 </div>
-                <div className="text-[11px] text-etyme-faint">since bench start</div>
+                <div className="text-[12px] text-etyme-faint">since bench start</div>
               </div>
             </div>
 
             {/* Tier breakdown, in this currency */}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-[12px]">
               <div className="flex items-center gap-1.5">
-                <span className="chip chip--verified text-[11px]">{TIER_WORD.RETAINED}</span>
+                <span className="chip chip--verified text-[12px]">{TIER_WORD.RETAINED}</span>
                 <span className="text-etyme-muted">
                   {t.retained.count} · {compact(t.retained.dailyCents, t.currency)}/day
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="chip chip--action text-[11px]">{TIER_WORD.MARKETING}</span>
+                <span className="chip chip--action text-[12px]">{TIER_WORD.MARKETING}</span>
                 <span className="text-etyme-muted">
                   {t.marketing.count} · {compact(t.marketing.dailyCents, t.currency)}/day
                 </span>
@@ -1807,7 +1807,7 @@ function BenchBurnPanel({ data }: { data: BurnData }) {
             {/* Visual burn bar: shares inside one currency only */}
             {t.dailyCents > 0 && (
               <div className="mt-3">
-                <div className="flex items-center gap-2 text-[11px] text-etyme-faint mb-1">
+                <div className="flex items-center gap-2 text-[12px] text-etyme-faint mb-1">
                   <span>Retained share of daily burn</span>
                 </div>
                 <div className="h-2 rounded-full bg-etyme-canvas overflow-hidden flex">
@@ -1839,13 +1839,13 @@ function BenchBurnPanel({ data }: { data: BurnData }) {
       {expanded && topBurners.length > 0 && (
         <div className="border-t border-etyme-rule">
           <div className="px-5 py-3">
-            <div className="stat-label text-[11px] mb-2">Highest Daily Cost</div>
+            <div className="stat-label text-[12px] mb-2">Highest Daily Cost</div>
             <div className="space-y-2">
               {topBurners.map((e, i) => (
                 <div key={e.personId} className="flex items-center gap-3 text-[12px]">
-                  <span className="w-4 text-etyme-faint font-mono text-[11px]">{i + 1}</span>
+                  <span className="w-4 text-etyme-faint font-mono text-[12px]">{i + 1}</span>
                   <div className="w-6 h-6 rounded-full bg-etyme-attention/10 text-etyme-attention
-                                  text-[11px] font-bold flex items-center justify-center flex-shrink-0">
+                                  text-[12px] font-bold flex items-center justify-center flex-shrink-0">
                     {e.personName.split(' ').map((n) => n[0]).join('').slice(0, 2)}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -1861,10 +1861,10 @@ function BenchBurnPanel({ data }: { data: BurnData }) {
                     <span className="text-etyme-attention font-medium">
                       {amount(e.dailyCents, e.currency)}/day
                     </span>
-                    <span className="text-etyme-faint text-[11px] hidden md:inline">
+                    <span className="text-etyme-faint text-[12px] hidden md:inline">
                       {e.daysOnBench}d on bench
                     </span>
-                    <span className="text-etyme-attention text-[11px] hidden lg:inline">
+                    <span className="text-etyme-attention text-[12px] hidden lg:inline">
                       {compact(e.toDateCents, e.currency)} burned
                     </span>
                   </div>

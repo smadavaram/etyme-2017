@@ -120,14 +120,14 @@ export default function LooseEndsPage() {
           <p className="mt-1 text-[13px] text-etyme-muted">{e.fix}</p>
 
           <div className="mt-3 flex flex-wrap items-center gap-4 border-t border-etyme-rule pt-3">
-            <span className="text-[11px] text-etyme-faint">
+            <span className="text-[12px] text-etyme-faint">
               Loose for {e.ageDays} day{e.ageDays === 1 ? '' : 's'}
             </span>
             {e.subject.client && (
-              <span className="text-[11px] text-etyme-faint">{e.subject.client}</span>
+              <span className="text-[12px] text-etyme-faint">{e.subject.client}</span>
             )}
             {e.subject.amountCents > 0 && (
-              <span className="text-[11px] tabular-nums text-etyme-faint">
+              <span className="text-[12px] tabular-nums text-etyme-faint">
                 {money(e.subject.amountCents, e.subject.currency)}
               </span>
             )}

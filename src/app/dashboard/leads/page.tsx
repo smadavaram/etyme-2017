@@ -257,7 +257,7 @@ function Seat({ seat, onWrittenUp }: { seat: Opening; onWrittenUp: (note: string
                 </span>
                 <span className="text-etyme-faint"> · {l.source.toLowerCase()} · {when(l.seenAt)}</span>
                 {l.matchBecause.length > 0 && (
-                  <p className="mt-0.5 text-[11px] text-etyme-muted">
+                  <p className="mt-0.5 text-[12px] text-etyme-muted">
                     Same seat because {l.matchBecause.join(', ')}.
                   </p>
                 )}

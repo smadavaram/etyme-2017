@@ -377,7 +377,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
                 />
                 <span>
                   <span className="text-sm font-medium text-etyme-ink">Client-billable</span>
-                  <span className="block text-[11px] text-etyme-faint">(appears on bills)</span>
+                  <span className="block text-[12px] text-etyme-faint">(appears on bills)</span>
                 </span>
               </label>
             </div>
@@ -702,7 +702,7 @@ export default function ExpensesPage() {
       render: (row) => (
         <div>
           <p className="font-medium text-etyme-ink">{row.person.name}</p>
-          <p className="text-[11px] text-etyme-faint line-clamp-2 max-w-[260px]">{row.description}</p>
+          <p className="text-[12px] text-etyme-faint line-clamp-2 max-w-[260px]">{row.description}</p>
         </div>
       ),
       sortValue: (row) => row.person.name,
@@ -717,7 +717,7 @@ export default function ExpensesPage() {
         <span className="text-etyme-ink">
           {row.client.name}
           {!isClient && (
-            <span className="block text-[11px] text-etyme-faint">{row.client.role === 'CLIENT' ? 'your client' : 'your supplier'}</span>
+            <span className="block text-[12px] text-etyme-faint">{row.client.role === 'CLIENT' ? 'your client' : 'your supplier'}</span>
           )}
         </span>
       ) : <span className="text-etyme-faint">—</span>,

@@ -139,11 +139,11 @@ export function OurBench({ firmName, drawsSignIn = false }: {
 
   const actions = (r: Row) => (
     <div className="flex flex-wrap gap-1.5">
-      {r.may.ask && <button className="chip chip--action text-[11px]" onClick={() => setAct({ kind: 'ASK', row: r })}>Ask about {r.name.split(' ')[0]}</button>}
-      {r.may.reserve && <button className="chip chip--verified text-[11px]" onClick={() => setAct({ kind: 'RESERVE', row: r })}>Reserve</button>}
-      {r.may.confirm && <button className="chip chip--attention text-[11px]" onClick={() => confirmDay(r)}>Confirm last day</button>}
-      {r.may.place && <button className="chip chip--verified text-[11px]" onClick={() => setAct({ kind: 'PLACE', row: r })}>Place</button>}
-      {r.may.endHold && <button className="chip chip--passive text-[11px]" onClick={() => endHold(r)}>Release hold</button>}
+      {r.may.ask && <button className="chip chip--action text-[12px]" onClick={() => setAct({ kind: 'ASK', row: r })}>Ask about {r.name.split(' ')[0]}</button>}
+      {r.may.reserve && <button className="chip chip--verified text-[12px]" onClick={() => setAct({ kind: 'RESERVE', row: r })}>Reserve</button>}
+      {r.may.confirm && <button className="chip chip--attention text-[12px]" onClick={() => confirmDay(r)}>Confirm last day</button>}
+      {r.may.place && <button className="chip chip--verified text-[12px]" onClick={() => setAct({ kind: 'PLACE', row: r })}>Place</button>}
+      {r.may.endHold && <button className="chip chip--passive text-[12px]" onClick={() => endHold(r)}>Release hold</button>}
     </div>
   )
 
@@ -153,7 +153,7 @@ export function OurBench({ firmName, drawsSignIn = false }: {
       render: (r) => (
         <div>
           <p className="text-[13px] font-medium text-etyme-ink">{r.name}</p>
-          <p className="text-[11px] text-etyme-muted">{r.skillsSay}</p>
+          <p className="text-[12px] text-etyme-muted">{r.skillsSay}</p>
           {drawsSignIn && <SignInLink personId={r.personId} className="mt-1" />}
         </div>
       ),
@@ -163,7 +163,7 @@ export function OurBench({ firmName, drawsSignIn = false }: {
       key: 'freeOn', label: 'Free',
       render: (r) => (
         <div>
-          <span className={`chip ${STATUS[r.status].cls} text-[11px]`}>{STATUS[r.status].text}</span>
+          <span className={`chip ${STATUS[r.status].cls} text-[12px]`}>{STATUS[r.status].text}</span>
           <p className="text-[12px] text-etyme-ink mt-1 tabular-nums">{r.freeOnSays}</p>
         </div>
       ),
@@ -209,7 +209,7 @@ export function OurBench({ firmName, drawsSignIn = false }: {
     {
       key: 'act', label: '', sortable: false,
       render: (t) => (
-        <button className="chip chip--attention text-[11px]" onClick={() => setAct({ kind: 'FLAG', team: t })}>
+        <button className="chip chip--attention text-[12px]" onClick={() => setAct({ kind: 'FLAG', team: t })}>
           {t.release ? 'Move the day' : 'Flag roll-off'}
         </button>
       ),
@@ -265,7 +265,7 @@ export function OurBench({ firmName, drawsSignIn = false }: {
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-3">
               <p className="text-[14px] font-medium text-etyme-ink">{r.name}</p>
-              <span className={`chip ${STATUS[r.status].cls} text-[11px]`}>{STATUS[r.status].text}</span>
+              <span className={`chip ${STATUS[r.status].cls} text-[12px]`}>{STATUS[r.status].text}</span>
             </div>
             <p className="text-[12px] text-etyme-muted">{r.skillsSay}</p>
             <p className="text-[13px] text-etyme-ink">{r.freeOnSays}</p>
@@ -449,9 +449,9 @@ function ActPanel({ act, data, onClose, onDone }: {
           }}
         >
           <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[13px]">
-            <div><dt className="text-[11px] uppercase tracking-wide text-etyme-muted">Position</dt><dd className="text-etyme-ink">{act.row.hold!.forTitle}</dd></div>
-            <div><dt className="text-[11px] uppercase tracking-wide text-etyme-muted">Comes off</dt><dd className="text-etyme-ink">{act.row.project ?? 'Between projects'}{act.row.releaser ? `, confirmed by ${act.row.releaser.name}` : ''}</dd></div>
-            <div><dt className="text-[11px] uppercase tracking-wide text-etyme-muted">Earliest start</dt><dd className="text-etyme-ink tabular-nums">{day(act.row.freeOn)}</dd></div>
+            <div><dt className="text-[12px] uppercase tracking-wide text-etyme-muted">Position</dt><dd className="text-etyme-ink">{act.row.hold!.forTitle}</dd></div>
+            <div><dt className="text-[12px] uppercase tracking-wide text-etyme-muted">Comes off</dt><dd className="text-etyme-ink">{act.row.project ?? 'Between projects'}{act.row.releaser ? `, confirmed by ${act.row.releaser.name}` : ''}</dd></div>
+            <div><dt className="text-[12px] uppercase tracking-wide text-etyme-muted">Earliest start</dt><dd className="text-etyme-ink tabular-nums">{day(act.row.freeOn)}</dd></div>
           </dl>
           <label className="block text-[12px] text-etyme-muted max-w-xs">Start on (earliest if empty)
             <input type="date" value={startsOn} min={act.row.freeOn} onChange={(e) => setStartsOn(e.target.value)} className="mt-1 w-full border border-etyme-rule rounded px-2 py-1.5 text-sm text-etyme-ink" />

@@ -468,10 +468,10 @@ function NeedsAttention() {
                     <p className="text-[13px] font-medium text-etyme-ink truncate">
                       {d.title}
                     </p>
-                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-semibold ${urgencyChipClass(d.urgency)}`}>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[12px] font-semibold ${urgencyChipClass(d.urgency)}`}>
                       {urgencyLabel(d.urgency)}
                     </span>
-                    <span className="chip chip--passive text-[11px]">{typeLabel(d.type)}</span>
+                    <span className="chip chip--passive text-[12px]">{typeLabel(d.type)}</span>
                   </div>
 
                   <p className="text-[12px] text-etyme-muted">{d.subtitle}</p>
@@ -486,7 +486,7 @@ function NeedsAttention() {
                     <button
                       onClick={(e) => handleApproveTimesheet(d.entityId, e, d.title)}
                       disabled={acting === d.entityId}
-                      className="px-3 py-1.5 text-[11px] font-medium rounded-md
+                      className="px-3 py-1.5 text-[12px] font-medium rounded-md
                                  bg-etyme-verified text-white hover:bg-etyme-verified/90
                                  transition-colors disabled:opacity-50"
                     >
@@ -497,7 +497,7 @@ function NeedsAttention() {
                     <button
                       onClick={(e) => handleApproveExpense(d.entityId, e)}
                       disabled={acting === d.entityId}
-                      className="px-3 py-1.5 text-[11px] font-medium rounded-md
+                      className="px-3 py-1.5 text-[12px] font-medium rounded-md
                                  bg-etyme-verified text-white hover:bg-etyme-verified/90
                                  transition-colors disabled:opacity-50"
                     >
@@ -509,7 +509,7 @@ function NeedsAttention() {
                       <button
                         onClick={(e) => handleAcceptExpense(d.entityId, e)}
                         disabled={acting === d.entityId}
-                        className="px-3 py-1.5 text-[11px] font-medium rounded-md
+                        className="px-3 py-1.5 text-[12px] font-medium rounded-md
                                    bg-etyme-verified text-white hover:bg-etyme-verified/90
                                    transition-colors disabled:opacity-50"
                       >
@@ -518,7 +518,7 @@ function NeedsAttention() {
                       <button
                         onClick={(e) => handleSendBackExpense(d.entityId, d.title, e)}
                         disabled={acting === d.entityId}
-                        className="px-3 py-1.5 text-[11px] font-medium rounded-md border border-etyme-rule
+                        className="px-3 py-1.5 text-[12px] font-medium rounded-md border border-etyme-rule
                                    text-etyme-ink hover:bg-etyme-canvas transition-colors disabled:opacity-50"
                       >
                         Send back
@@ -530,7 +530,7 @@ function NeedsAttention() {
                       <button
                         onClick={(e) => answerOwnerAsk(d, 'yes', e)}
                         disabled={acting === d.entityId}
-                        className="px-3 py-1.5 text-[11px] font-medium rounded-md
+                        className="px-3 py-1.5 text-[12px] font-medium rounded-md
                                    bg-etyme-verified text-white hover:bg-etyme-verified/90
                                    transition-colors disabled:opacity-50"
                       >
@@ -539,7 +539,7 @@ function NeedsAttention() {
                       <button
                         onClick={(e) => answerOwnerAsk(d, 'no', e)}
                         disabled={acting === d.entityId}
-                        className="px-3 py-1.5 text-[11px] font-medium rounded-md border border-etyme-rule
+                        className="px-3 py-1.5 text-[12px] font-medium rounded-md border border-etyme-rule
                                    text-etyme-ink hover:bg-etyme-canvas transition-colors disabled:opacity-50"
                       >
                         No
@@ -555,7 +555,7 @@ function NeedsAttention() {
                       {amount(Math.round(d.amount * 100))}
                     </p>
                   )}
-                  <p className="text-[11px] text-etyme-faint tabular-nums mt-0.5">
+                  <p className="text-[12px] text-etyme-faint tabular-nums mt-0.5">
                     {d.dueDate ? `Due ${timeAgo(d.dueDate)}` : timeAgo(d.createdAt)}
                   </p>
                 </div>

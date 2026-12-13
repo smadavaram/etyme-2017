@@ -83,7 +83,7 @@ const COLUMNS: Column<AlumniPerson>[] = [
     render: (row) => (
       <div>
         <div className="font-medium text-etyme-ink">{row.name}</div>
-        {row.skill && <div className="text-[11px] text-etyme-muted mt-0.5">{row.skill}</div>}
+        {row.skill && <div className="text-[12px] text-etyme-muted mt-0.5">{row.skill}</div>}
         {/* Two suppliers means two firms this client pays, both billing
             for one person — not two rungs of one chain, where the client
             pays one firm and the prime pays the rest. Keyed off the
@@ -135,7 +135,7 @@ const COLUMNS: Column<AlumniPerson>[] = [
       row.totalHours == null ? (
         <span title={NO_WEEKS_SAYS}>
           <span className="text-etyme-muted">—</span>{' '}
-          <span className="text-[11px] text-etyme-faint">{NO_WEEKS_SAYS}</span>
+          <span className="text-[12px] text-etyme-faint">{NO_WEEKS_SAYS}</span>
         </span>
       ) : (
         <span>{row.totalHours.toLocaleString()}</span>
@@ -161,7 +161,7 @@ const COLUMNS: Column<AlumniPerson>[] = [
       return (
         <div>
           <span className={`chip ${config.chipClass}`}>{config.label}</span>
-          <div className="text-[11px] text-etyme-muted mt-1 max-w-[200px]">{row.detail}</div>
+          <div className="text-[12px] text-etyme-muted mt-1 max-w-[200px]">{row.detail}</div>
         </div>
       )
     },
@@ -396,7 +396,7 @@ function AlumniAction({ person, onAskBack, acting, desk }: {
   // button the request would refuse.
   if (person.canReengage && desk && !desk.mayAsk) {
     return (
-      <div className="text-[11px] text-etyme-muted max-w-[220px] ml-auto leading-tight text-right">
+      <div className="text-[12px] text-etyme-muted max-w-[220px] ml-auto leading-tight text-right">
         {desk.says}
       </div>
     )
@@ -419,16 +419,16 @@ function AlumniAction({ person, onAskBack, acting, desk }: {
   return (
     <div className="text-right">
       {person.eligibleDate && (
-        <div className="text-[11px] text-etyme-attention font-semibold whitespace-nowrap">
+        <div className="text-[12px] text-etyme-attention font-semibold whitespace-nowrap">
           Eligible {formatDay(person.eligibleDate)}
         </div>
       )}
       {!person.eligibleDate && person.ledgerStatus === 'BREAK_REQUIRED' && (
-        <div className="text-[11px] text-etyme-attention font-semibold whitespace-nowrap">
+        <div className="text-[12px] text-etyme-attention font-semibold whitespace-nowrap">
           Past the limit
         </div>
       )}
-      <div className="text-[11px] text-etyme-muted mt-0.5 max-w-[180px] ml-auto leading-tight">
+      <div className="text-[12px] text-etyme-muted mt-0.5 max-w-[180px] ml-auto leading-tight">
         {noButtonSays(person)}
       </div>
     </div>

@@ -303,7 +303,7 @@ export default function PilePage() {
               </ul>
 
               {r.heldBackFor.length > 1 && openRow !== r.submissionId && (
-                <p className="mt-1 text-[11px] text-etyme-faint">
+                <p className="mt-1 text-[12px] text-etyme-faint">
                   and {r.heldBackFor.length - 1} more — click to read
                 </p>
               )}

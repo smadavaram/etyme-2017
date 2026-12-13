@@ -68,7 +68,7 @@ describe('tap targets, round 5', () => {
   })
   it('no standalone small link is left without the 24px hit area', () => {
     const { globSync } = require('glob') as typeof import('glob')
-    const tiny = /<(?:a|Link)\b[^>]*?className="(?![^"]*(?:min-h-|btn-|py-[1-9]|\bp-[1-9]))[^"]*text-(?:\[1[01]px\]|xs)\b[^"]*"/g
+    const tiny = /<(?:a|Link)\b[^>]*?className="(?![^"]*(?:min-h-|btn-|py-[1-9]|\bp-[1-9]))[^"]*text-(?:\[1[012]px\]|xs)\b[^"]*"/g
     const bad: string[] = []
     for (const f of globSync('src/app/dashboard/**/*.tsx')) {
       for (const m of read(f).matchAll(tiny)) bad.push(`${f}: ${m[0].slice(0, 80)}`)

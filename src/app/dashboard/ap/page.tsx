@@ -244,7 +244,7 @@ export default function ApPage() {
               {c.currency} · {compact(c.payableMinor, c.currency)}
             </button>
           ))}
-          <span className="text-[11px] text-etyme-faint">
+          <span className="text-[12px] text-etyme-faint">
             Never added together — one book per currency.
           </span>
         </div>
@@ -415,7 +415,7 @@ function SupplierInvoices({ owed, note, link }: { owed: any; note: string; link:
             />
           ))}
           {owed.books.length > 1 && (
-            <span className="text-[11px] text-etyme-faint">
+            <span className="text-[12px] text-etyme-faint">
               Never added together — one book per currency.
             </span>
           )}
@@ -560,16 +560,16 @@ function Chains({ data }: { data: any; book: any }) {
           {c.float.gaps?.length > 0 && (
             <ul className="space-y-1 border-t border-etyme-rule pt-3">
               {c.float.gaps.map((g: string, i: number) => (
-                <li key={i} className="text-[11px] text-etyme-muted">— {g}</li>
+                <li key={i} className="text-[12px] text-etyme-muted">— {g}</li>
               ))}
             </ul>
           )}
 
           <div className="border-t border-etyme-rule pt-3 space-y-1">
             {c.pairingInferred && (
-              <p className="text-[11px] text-etyme-attention">{c.pairingSays}</p>
+              <p className="text-[12px] text-etyme-attention">{c.pairingSays}</p>
             )}
-            <p className="text-[11px] text-etyme-faint">{c.beyond.says}</p>
+            <p className="text-[12px] text-etyme-faint">{c.beyond.says}</p>
           </div>
         </article>
       ))}
@@ -839,14 +839,14 @@ function Exceptions({ books, onOpen }: { books: Books; onOpen: (id: string) => v
             {e.checks
               .filter((c: any) => c.outcome !== 'PASS')
               .map((c: any) => (
-                <li key={c.code} className="text-[11px] text-etyme-muted">
+                <li key={c.code} className="text-[12px] text-etyme-muted">
                   <span className="text-etyme-ink">{title(c)}</span> — {c.reason}
                 </li>
               ))}
           </ul>
 
           <div className="mt-2 flex flex-wrap items-baseline justify-between gap-3">
-            <p className="text-[11px] text-etyme-faint tabular-nums">
+            <p className="text-[12px] text-etyme-faint tabular-nums">
               arrived {e.ageDays}d ago
               {e.poAfter && ` · ${compact(e.poAfter.remainingCents, e.currency)} left on the PO after it`}
             </p>
@@ -1001,7 +1001,7 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
         >
           {busy ? 'Working…' : 'Assemble a draft run'}
         </button>
-        <span className="text-[11px] text-etyme-faint">
+        <span className="text-[12px] text-etyme-faint">
           It releases nothing. Somebody other than you has to approve it.
         </span>
       </div>
@@ -1058,7 +1058,7 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[11px] text-etyme-faint">
+          <p className="mt-2 text-[12px] text-etyme-faint">
             An invoice receipt that silently misses a run is a supplier who calls. &ldquo;Not picked up&rdquo; is no answer.
           </p>
         </div>
@@ -1070,7 +1070,7 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
           {advice.map((a: any) => (
             <pre
               key={a.vendorCompanyId}
-              className="mt-3 overflow-x-auto whitespace-pre-wrap border-t border-etyme-rule pt-3 text-[11px] text-etyme-muted"
+              className="mt-3 overflow-x-auto whitespace-pre-wrap border-t border-etyme-rule pt-3 text-[12px] text-etyme-muted"
               style={{ fontFamily: 'IBM Plex Mono, monospace' }}
             >
               {a.text}
@@ -1103,7 +1103,7 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
                   {r.status.toLowerCase()}
                 </span>
               </div>
-              <div className="mt-2 flex flex-wrap gap-4 text-[11px] text-etyme-faint">
+              <div className="mt-2 flex flex-wrap gap-4 text-[12px] text-etyme-faint">
                 {r.status !== 'PAID' && (
                   <span className="tabular-nums">scheduled for {formatDay(r.scheduledFor)}</span>
                 )}
@@ -1127,7 +1127,7 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
                   {r.advice.map((a: any) => (
                     <pre
                       key={a.vendorCompanyId}
-                      className="mt-2 overflow-x-auto whitespace-pre-wrap border-t border-etyme-rule pt-2 text-[11px] text-etyme-muted"
+                      className="mt-2 overflow-x-auto whitespace-pre-wrap border-t border-etyme-rule pt-2 text-[12px] text-etyme-muted"
                       style={{ fontFamily: 'IBM Plex Mono, monospace' }}
                     >
                       {a.text}

@@ -244,7 +244,7 @@ export default function ChecksPage() {
             <Chip tone={item.verdict === 'PASS' ? 'verified' : 'attention'}>
               {item.code.replace(/_/g, ' ').toLowerCase()}
             </Chip>
-            <span className="text-[11px] text-etyme-faint">
+            <span className="text-[12px] text-etyme-faint">
               {at + 1} of {q!.sample.length}
             </span>
           </div>

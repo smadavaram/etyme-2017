@@ -306,7 +306,7 @@ export default function ProgramOrgPage() {
                   <td className="px-4 py-3">
                     <span className="font-medium text-etyme-ink">{m.managerName}</span>
                     {m.flags.map((f) => (
-                      <span key={f} className="block text-[11px] text-etyme-attention mt-0.5">⚑ {f}</span>
+                      <span key={f} className="block text-[12px] text-etyme-attention mt-0.5">⚑ {f}</span>
                     ))}
                   </td>
                   <td className="px-4 py-3 text-etyme-muted whitespace-nowrap">{m.orgUnit ?? '—'}</td>
@@ -358,7 +358,7 @@ export default function ProgramOrgPage() {
       </section>
 
       {/* Basis — CLAUDE.md: a bare number is a bug */}
-      <p className="text-[11px] text-etyme-faint italic">{data.basis}</p>
+      <p className="text-[12px] text-etyme-faint italic">{data.basis}</p>
     </>
   )
 }

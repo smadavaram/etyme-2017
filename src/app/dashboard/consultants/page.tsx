@@ -1193,10 +1193,10 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
                       </span>
                     </div>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="chip chip--verified text-[11px]">
+                      <span className="chip chip--verified text-[12px]">
                         {contractStateLabel(c.state)}
                       </span>
-                      <span className="text-[11px] tabular-nums text-etyme-faint">
+                      <span className="text-[12px] tabular-nums text-etyme-faint">
                         {formatMonth(c.startDate)}
                         {c.endDate && ` – ${formatMonth(c.endDate)}`}
                       </span>
@@ -1235,7 +1235,7 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
                 <p className="eyebrow mb-2">
                   Rate progression
                   {rateProgression.summary.rateGrowth != null && (
-                    <span className={`ml-2 text-[11px] font-medium ${
+                    <span className={`ml-2 text-[12px] font-medium ${
                       rateProgression.summary.rateGrowth > 0 ? 'text-etyme-verified' :
                       rateProgression.summary.rateGrowth < 0 ? 'text-etyme-attention' :
                       'text-etyme-muted'
@@ -1252,18 +1252,18 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
                   {rateProgression.summary.firstRate != null && (
                     <div>
-                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">First</p>
+                      <p className="text-[12px] uppercase tracking-wider text-etyme-faint">First</p>
                       <p className="text-sm font-serif tabular-nums">{compact(rateProgression.summary.firstRate)}/hr</p>
                     </div>
                   )}
                   {rateProgression.summary.currentRate != null && (
                     <div>
-                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Current</p>
+                      <p className="text-[12px] uppercase tracking-wider text-etyme-faint">Current</p>
                       <p className="text-sm font-serif tabular-nums font-medium">{compact(rateProgression.summary.currentRate)}/hr</p>
                     </div>
                   )}
                   <div>
-                    <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Placements</p>
+                    <p className="text-[12px] uppercase tracking-wider text-etyme-faint">Placements</p>
                     <p className="text-sm font-serif tabular-nums">{rateProgression.summary.totalPlacements}</p>
                   </div>
                 </div>
@@ -1278,7 +1278,7 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
                         p.state === 'IN_PROGRESS' ? 'chip--verified' :
                         p.state === 'ENDED' ? 'chip--passive' :
                         'chip--attention'
-                      } text-[11px]`}>
+                      } text-[12px]`}>
                         {p.state === 'IN_PROGRESS' ? 'Active' : p.state === 'ENDED' ? 'Ended' : p.state}
                       </span>
                       {p.payRate != null && (
@@ -1318,16 +1318,16 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
                           <span className="text-sm font-medium text-etyme-ink truncate mr-2">
                             {s.requirementTitle}
                           </span>
-                          <span className={`chip ${chip.cls} text-[11px] shrink-0`}>
+                          <span className={`chip ${chip.cls} text-[12px] shrink-0`}>
                             {chip.label}
                           </span>
                         </div>
                         <div className="flex items-center gap-2 mt-1">
-                          <span className="text-[11px] text-etyme-muted">
+                          <span className="text-[12px] text-etyme-muted">
                             {s.clientName}
                           </span>
                           {s.rate != null && s.rate > 0 && (
-                            <span className="text-[11px] tabular-nums text-etyme-faint">
+                            <span className="text-[12px] tabular-nums text-etyme-faint">
                               {compact(s.rate)}/hr
                             </span>
                           )}
@@ -1596,7 +1596,7 @@ export default function ConsultantsPage() {
       render: (row) => (
         <div>
           <p className="font-medium text-etyme-ink">{row.name}</p>
-          <p className="text-[11px] text-etyme-faint">{row.email}</p>
+          <p className="text-[12px] text-etyme-faint">{row.email}</p>
         </div>
       ),
       sortValue: (row) => row.name,
@@ -1653,7 +1653,7 @@ export default function ConsultantsPage() {
             <span className="text-etyme-faint">—</span>
           )
         ) : (
-          <span className="text-etyme-faint text-[11px]">Read by payroll and finance</span>
+          <span className="text-etyme-faint text-[12px]">Read by payroll and finance</span>
         )
       ),
       sortValue: (row) => row.payRateCents ?? 0,
@@ -1736,11 +1736,11 @@ export default function ConsultantsPage() {
         // A sample person asked and not answered: nothing to send, said in
         // the words Bench's row uses (`sampleRowSays`).
         if (!listingId && mayAdd && row.standing === 'ASKED' && !offersSend(row)) {
-          return <span className="text-[11px] text-etyme-muted">{sampleRowSays(row.name)}</span>
+          return <span className="text-[12px] text-etyme-muted">{sampleRowSays(row.name)}</span>
         }
         return listingId ? (
           <button onClick={(e) => { e.stopPropagation(); void resend(row, listingId) }} disabled={resending === listingId}
-            className="text-[11px] text-etyme-action hover:underline disabled:opacity-40 whitespace-nowrap">
+            className="text-[12px] text-etyme-action hover:underline disabled:opacity-40 whitespace-nowrap">
             {resending === listingId ? 'Sending…' : 'Resend'}
           </button>
         ) : null
@@ -1862,21 +1862,21 @@ export default function ConsultantsPage() {
         <div className="panel flex-1 min-w-[140px]">
           <p className="stat-label">Total</p>
           <p className="stat-value text-etyme-ink">{recordCount}</p>
-          <p className="text-[11px] text-etyme-faint mt-0.5">consultant records</p>
+          <p className="text-[12px] text-etyme-faint mt-0.5">consultant records</p>
         </div>
         {/* The bench as Today and Ask Etyme count it: one list, read by the route. */}
         {bench && (
           <div className="panel flex-1 min-w-[140px]">
             <p className="stat-label">On the bench</p>
             <p className={`stat-value ${bench.count > 0 ? 'text-etyme-verified' : 'text-etyme-ink'}`}>{bench.count}</p>
-            <p className="text-[11px] text-etyme-faint mt-0.5">said yes or employed here, and not on a project today</p>
+            <p className="text-[12px] text-etyme-faint mt-0.5">said yes or employed here, and not on a project today</p>
           </div>
         )}
         {bench && (
           <div className="panel flex-1 min-w-[140px]">
             <p className="stat-label">Invited, waiting</p>
             <p className={`stat-value ${bench.invited > 0 ? 'text-etyme-attention' : 'text-etyme-ink'}`}>{bench.invited}</p>
-            <p className="text-[11px] text-etyme-faint mt-0.5">not on your bench until they say yes</p>
+            <p className="text-[12px] text-etyme-faint mt-0.5">not on your bench until they say yes</p>
           </div>
         )}
       </div>

@@ -169,7 +169,7 @@ export default function AnswerPage() {
             </div>
 
             {r.skills.length > 0 && (
-              <p className="mt-2 font-mono text-[11px] text-etyme-muted">
+              <p className="mt-2 font-mono text-[12px] text-etyme-muted">
                 {r.skills.join(' · ')}
               </p>
             )}
@@ -219,7 +219,7 @@ export default function AnswerPage() {
                     <option value="TN">TN</option>
                   </select>
                 </div>
-                <p className="text-[11px] text-etyme-faint">
+                <p className="text-[12px] text-etyme-faint">
                   The permit is never read from a CV — say what they hold.
                 </p>
 

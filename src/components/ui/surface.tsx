@@ -15,7 +15,7 @@ import { HelpTip } from '@/components/help-tip'
  * is either; a `Stat` is the decision surface's number.
  */
 
-/** 10px, uppercase, letter-spaced — the prototype's `Lbl`. */
+/** 12px (the floor), uppercase, letter-spaced — the prototype's `Lbl`. */
 export function Lbl({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <div className={`eyebrow ${className}`}>{children}</div>
 }

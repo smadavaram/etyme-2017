@@ -736,7 +736,7 @@ function Reply({ answer, firstName, seat, cards, deciding, onDecide, onLater, re
           {/* Recommendation first, as a card; the fact under it. */}
           {answer.recommend && (
             <div className={`${hello ? 'mt-2' : ''} mb-2.5 rounded-[12px] border border-etyme-action-line bg-etyme-action-wash/60 px-3.5 py-2.5`}>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-etyme-action-press">Recommended</p>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-etyme-action-press">Recommended</p>
               <p className="mt-0.5 font-medium"><Rich line={answer.recommend} /></p>
             </div>
           )}
@@ -1279,7 +1279,7 @@ function ReplyTable({ head, children, caption }: { head: { label: string; n?: bo
         <thead className="bg-etyme-surface">
           <tr>
             {head.map((h) => (
-              <th key={h.label} scope="col" className={`border-b border-etyme-rule px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-etyme-muted ${h.n ? 'text-right' : ''}`}>{h.label}</th>
+              <th key={h.label} scope="col" className={`border-b border-etyme-rule px-3 py-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-etyme-muted ${h.n ? 'text-right' : ''}`}>{h.label}</th>
             ))}
           </tr>
         </thead>
@@ -1404,7 +1404,7 @@ function WorkerReply({ answer, firstName, deciding, renewed, onRenew, acted, onL
       {(answer.where ?? []).map((w) => <p key={w} className="mt-0.5 text-[13px] text-etyme-muted">{w}</p>)}
       {answer.recommend && (
         <div className={`${hello ? 'mt-2' : ''} mb-2.5 rounded-[12px] border border-etyme-action-line bg-etyme-action-wash/60 px-3.5 py-2.5`}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-etyme-action-press">Recommended</p>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-etyme-action-press">Recommended</p>
           <p className="mt-0.5 font-medium"><Rich line={answer.recommend} /></p>
         </div>
       )}

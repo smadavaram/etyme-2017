@@ -1429,7 +1429,7 @@ export default function MyWorkPage() {
               <div key={i} className="p-4">
                 <div className="text-etyme-ink">{m.title}</div>
                 <p className="text-sm text-etyme-muted mt-1">{m.body}</p>
-                {m.cityChange && <span className="chip chip--attention text-[11px] mt-2 inline-block">New city</span>}
+                {m.cityChange && <span className="chip chip--attention text-[12px] mt-2 inline-block">New city</span>}
               </div>
             ))}
           </div>

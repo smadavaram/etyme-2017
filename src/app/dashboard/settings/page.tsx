@@ -752,7 +752,7 @@ function RolesTab({ data, send, busy }: { data: Settings; send: SendFn; busy: bo
             {open === r.id && r.canDo.count > 0 && (
               <div className="mt-2 flex flex-wrap gap-1">
                 {r.canDo.list.slice().sort().map((p) => (
-                  <span key={p} className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-etyme-canvas text-etyme-muted">
+                  <span key={p} className="text-[12px] font-mono px-1.5 py-0.5 rounded bg-etyme-canvas text-etyme-muted">
                     {p}
                   </span>
                 ))}
@@ -818,7 +818,7 @@ function HolidaysTab({ data, send, busy }: { data: Settings; send: SendFn; busy:
                   <button
                     onClick={() => send(`/api/settings/holidays?id=${h.id}`, 'DELETE')}
                     disabled={busy}
-                    className="text-[11px] text-etyme-attention"
+                    className="text-[12px] text-etyme-attention"
                   >
                     ×
                   </button>
@@ -1033,7 +1033,7 @@ function CyclesTab({ data, send, busy }: { data: Settings; send: SendFn; busy: b
             {pack.cycles.map((c) => (
               <div key={c.kind} className="py-1.5 flex items-baseline justify-between gap-3 border-b border-etyme-rule/60">
                 <span className="text-[13px] text-etyme-ink">{c.label}</span>
-                <span className="text-[11px] text-etyme-muted shrink-0">{c.frequency.toLowerCase()}</span>
+                <span className="text-[12px] text-etyme-muted shrink-0">{c.frequency.toLowerCase()}</span>
               </div>
             ))}
           </div>
@@ -1254,7 +1254,7 @@ function ApprovalsTab({ send, busy, openTab }: { send: SendFn; busy: boolean; op
                       </p>
                       {h.reason && <p className="text-[12px] text-etyme-muted">{h.reason}</p>}
                       {h.notes.map((n, i) => (
-                        <p key={i} className="text-[11px] text-etyme-attention">{n}</p>
+                        <p key={i} className="text-[12px] text-etyme-attention">{n}</p>
                       ))}
                     </div>
                   ))}
@@ -1408,7 +1408,7 @@ function AddressTab({ send, busy }: { send: SendFn; busy: boolean }) {
                 <div className="flex items-baseline justify-between gap-3">
                   <div>
                     <span className="text-[14px] font-mono text-etyme-ink">{d.domain}</span>
-                    {d.isPrimary && <span className="ml-2 text-[11px] text-etyme-verified">serving</span>}
+                    {d.isPrimary && <span className="ml-2 text-[12px] text-etyme-verified">serving</span>}
                   </div>
                   <span className={`text-[12px] shrink-0 ${
                     d.state === 'VERIFIED' ? 'text-etyme-verified' : 'text-etyme-attention'

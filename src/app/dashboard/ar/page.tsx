@@ -184,7 +184,7 @@ export default function ArPage() {
               {c.currency} · {compact(c.outstandingMinor, c.currency)}
             </button>
           ))}
-          <span className="text-[11px] text-etyme-faint">
+          <span className="text-[12px] text-etyme-faint">
             Never added together — one book per currency.
           </span>
         </div>
@@ -300,7 +300,7 @@ function AgeingBar({ book }: { book: any }) {
       </div>
       <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
         {order.map((b) => (
-          <span key={b} className="flex items-baseline gap-1.5 text-[11px] text-etyme-muted">
+          <span key={b} className="flex items-baseline gap-1.5 text-[12px] text-etyme-muted">
             <span
               className="inline-block h-2 w-2 rounded-full"
               style={{ background: BUCKET_COLOUR[b] }}
@@ -328,7 +328,7 @@ function Customers({ book }: { book: any }) {
       render: (r) => (
         <div>
           <span className="font-medium text-etyme-ink">{r.customerName}</span>
-          <p className="mt-0.5 max-w-[46ch] text-[11px] text-etyme-faint">{r.says}</p>
+          <p className="mt-0.5 max-w-[46ch] text-[12px] text-etyme-faint">{r.says}</p>
         </div>
       ),
     },
@@ -394,9 +394,9 @@ function Customers({ book }: { book: any }) {
         <div>
           <span className="tabular-nums">{compact(r.exposure.minor, ccy)}</span>
           {!r.exposure.complete && (
-            <span className="ml-1 text-[11px] text-etyme-faint">at least</span>
+            <span className="ml-1 text-[12px] text-etyme-faint">at least</span>
           )}
-          <p className="mt-0.5 text-[11px] text-etyme-faint">
+          <p className="mt-0.5 text-[12px] text-etyme-faint">
             {r.running} running · {compact(r.exposure.parts[2]?.minor ?? 0, ccy)} committed
           </p>
         </div>
@@ -413,12 +413,12 @@ function Customers({ book }: { book: any }) {
             <span className="text-[13px] text-etyme-ink">
               {STEP_WORD[r.lastChased.step] ?? r.lastChased.step}
             </span>
-            <p className="mt-0.5 text-[11px] tabular-nums text-etyme-faint">
+            <p className="mt-0.5 text-[12px] tabular-nums text-etyme-faint">
               {new Date(r.lastChased.sentAt).toISOString().slice(0, 10)}
             </p>
           </div>
         ) : (
-          <span className="text-[11px] text-etyme-faint">never</span>
+          <span className="text-[12px] text-etyme-faint">never</span>
         ),
     },
     {
@@ -432,13 +432,13 @@ function Customers({ book }: { book: any }) {
           <div>
             <span className={`chip ${c.chip}`}>{c.word}</span>
             {r.credit.limitMinor != null && (
-              <p className="mt-0.5 text-[11px] tabular-nums text-etyme-faint">
+              <p className="mt-0.5 text-[12px] tabular-nums text-etyme-faint">
                 {compact(r.credit.limitMinor, ccy)}
                 {r.credit.usedBps != null && ` · ${Math.round(r.credit.usedBps / 100)}% used`}
               </p>
             )}
             {r.credit.stale && (
-              <p className="mt-0.5 text-[11px] text-etyme-attention">out of date</p>
+              <p className="mt-0.5 text-[12px] text-etyme-attention">out of date</p>
             )}
           </div>
         )
@@ -479,7 +479,7 @@ function Invoices({ book }: { book: any }) {
         <div>
           <span className="font-medium text-etyme-ink">{r.number}</span>
           {r.billedVia && (
-            <p className="mt-0.5 text-[11px] text-etyme-faint">billed via {r.billedVia}</p>
+            <p className="mt-0.5 text-[12px] text-etyme-faint">billed via {r.billedVia}</p>
           )}
         </div>
       ),
@@ -628,7 +628,7 @@ function CreditNotes() {
         {data.byReason?.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 border-t border-etyme-rule pt-3">
             {data.byReason.map((r: any) => (
-              <span key={r.code} className="text-[11px] text-etyme-muted">
+              <span key={r.code} className="text-[12px] text-etyme-muted">
                 <span
                   className={`chip ${r.aboutHowWeBill ? 'chip--attention' : 'chip--passive'}`}
                 >
@@ -639,7 +639,7 @@ function CreditNotes() {
             ))}
           </div>
         )}
-        <p className="mt-2 text-[11px] text-etyme-faint">
+        <p className="mt-2 text-[12px] text-etyme-faint">
           The clay ones are about how we bill, not about a client, often a contract change process that is not working.
         </p>
       </div>
@@ -660,7 +660,7 @@ function CreditNotes() {
             </div>
           </div>
           <p className="mt-2 text-[13px] text-etyme-ink">{c.says}</p>
-          <p className="mt-2 text-[11px] text-etyme-faint tabular-nums">{c.ageDays}d ago</p>
+          <p className="mt-2 text-[12px] text-etyme-faint tabular-nums">{c.ageDays}d ago</p>
         </article>
       ))}
     </div>
@@ -698,7 +698,7 @@ function Disputes({ book }: { book: any }) {
             </span>
           </div>
           <p className="mt-2 text-[13px] text-etyme-ink">{d.says}</p>
-          <div className="mt-3 flex flex-wrap gap-4 border-t border-etyme-rule pt-3 text-[11px] text-etyme-faint">
+          <div className="mt-3 flex flex-wrap gap-4 border-t border-etyme-rule pt-3 text-[12px] text-etyme-faint">
             <span className="tabular-nums">
               billed {amount(d.totalMinor, book.currency)}
             </span>
@@ -790,7 +790,7 @@ function OrphanReceipts({ book }: { book: any }) {
       {said && (
         <div className="panel" style={{ borderColor: 'var(--color-verified)' }}>
           <p className="text-[13px] text-etyme-ink">{said}</p>
-          <p className="mt-1 text-[11px] text-etyme-faint">Reload to see the queue without it.</p>
+          <p className="mt-1 text-[12px] text-etyme-faint">Reload to see the queue without it.</p>
         </div>
       )}
       {failed && (
@@ -809,14 +809,14 @@ function OrphanReceipts({ book }: { book: any }) {
               {compact(r.amountMinor, book.currency)}
             </span>
           </div>
-          <div className="mt-2 flex flex-wrap gap-4 text-[11px] text-etyme-faint">
+          <div className="mt-2 flex flex-wrap gap-4 text-[12px] text-etyme-faint">
             <span className="tabular-nums">
               landed {new Date(r.receivedAt).toISOString().slice(0, 10)}
             </span>
             {r.reference && <span>ref {r.reference}</span>}
             {desk.mayPay && (
             <button
-              className="ml-auto text-[11px] underline"
+              className="ml-auto text-[12px] underline"
               style={{ color: 'var(--color-action)' }}
               onClick={() => setOpenId(openId === r.id ? null : r.id)}
             >
@@ -837,7 +837,7 @@ function OrphanReceipts({ book }: { book: any }) {
               <button className="btn-primary" disabled={busy} onClick={() => place(r.id)}>
                 {busy ? 'Placing…' : 'Place against this bill'}
               </button>
-              <span className="text-[11px] text-etyme-faint">
+              <span className="text-[12px] text-etyme-faint">
                 A receipt bigger than the balance is refused rather than absorbed — the
                 excess would exist nowhere.
               </span>
@@ -886,7 +886,7 @@ function Unapplied({ book }: { book: any }) {
               </div>
               <p className="mt-2 text-[13px] text-etyme-ink">{u.says}</p>
               {u.lastPaymentAt && (
-                <p className="mt-2 text-[11px] text-etyme-faint">
+                <p className="mt-2 text-[12px] text-etyme-faint">
                   last receipt {new Date(u.lastPaymentAt).toISOString().slice(0, 10)}
                 </p>
               )}
@@ -969,7 +969,7 @@ function Reminders({ book }: { book: any }) {
           <button className="btn-primary" disabled={sending} onClick={() => raise()}>
             {sending ? 'Recording…' : `Send all ${send.length}`}
           </button>
-          <span className="text-[11px] text-etyme-faint">
+          <span className="text-[12px] text-etyme-faint">
             Each letter is recorded, so the same rung will not go out again while an
             bill it named is still open.
           </span>
@@ -979,7 +979,7 @@ function Reminders({ book }: { book: any }) {
       {result && (
         <div className="panel" style={{ borderColor: 'var(--color-verified)' }}>
           <p className="text-[13px] text-etyme-ink">{result}</p>
-          <p className="mt-1 text-[11px] text-etyme-faint">
+          <p className="mt-1 text-[12px] text-etyme-faint">
             Reload to see the ladder with these suppressed.
           </p>
         </div>
@@ -1020,7 +1020,7 @@ function Reminders({ book }: { book: any }) {
           <p className="mt-2 text-[13px] text-etyme-ink">{a.says}</p>
           <p className="mt-1 text-[13px] text-etyme-muted">{a.why}</p>
 
-          <div className="mt-3 flex flex-wrap items-center gap-4 border-t border-etyme-rule pt-3 text-[11px] text-etyme-faint">
+          <div className="mt-3 flex flex-wrap items-center gap-4 border-t border-etyme-rule pt-3 text-[12px] text-etyme-faint">
             <span>{a.subject}</span>
             <span className="tabular-nums">
               {a.invoiceNumbers.slice(0, 6).join(', ')}
@@ -1029,7 +1029,7 @@ function Reminders({ book }: { book: any }) {
             <span className="tabular-nums">oldest {a.maxDaysOverdue}d</span>
             {a.automated && (
               <button
-                className="ml-auto text-[11px] underline"
+                className="ml-auto text-[12px] underline"
                 style={{ color: 'var(--color-action)' }}
                 disabled={sending}
                 onClick={() => raise(a.customerId)}
@@ -1193,7 +1193,7 @@ function Collections() {
             <p className="mt-2 text-[15px] text-etyme-ink">{c.verdict.action}</p>
             <p className="mt-1 max-w-[74ch] text-[13px] text-etyme-muted">{c.verdict.says}</p>
 
-            <div className="mt-3 flex flex-wrap gap-4 border-t border-etyme-rule pt-3 text-[11px] text-etyme-faint">
+            <div className="mt-3 flex flex-wrap gap-4 border-t border-etyme-rule pt-3 text-[12px] text-etyme-faint">
               <span className="tabular-nums">oldest {c.oldestDaysOverdue}d</span>
               <span className="tabular-nums">
                 {compact(c.exposureMinor, c.currency)} at stake in all
@@ -1206,7 +1206,7 @@ function Collections() {
               <span>{c.ownerName ? `owned by ${c.ownerName}` : 'no owner'}</span>
             </div>
 
-            <p className="mt-2 text-[11px] text-etyme-faint">{c.factorable.says}</p>
+            <p className="mt-2 text-[12px] text-etyme-faint">{c.factorable.says}</p>
 
             <div className="mt-3 flex flex-wrap items-center gap-3">
               {!c.ownerName && (
