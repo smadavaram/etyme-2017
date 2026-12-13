@@ -42,6 +42,8 @@ export interface BoardJob {
   location: string | null
   /** "Contract, remote": the kind of work, in the trade's words. */
   type: string
+  /** True where the record says the work is remote. The job feed says so to search engines (parity B12). */
+  remote: boolean
   /** Named only by `clientNamedOn`. Never on a pool role. */
   client: string | null
   /** The day of the Owner's yes, never the day the job was typed. Null where no yes is on the record. */
@@ -90,6 +92,7 @@ export function boardJobs(rows: BoardJobRow[]): BoardJob[] {
       skills: r.skills,
       location: r.location,
       type: typeOf(r.workMode),
+      remote: r.workMode === 'REMOTE',
       client: clientNamedOn(r),
       postedOn: r.publishedAt ? r.publishedAt.toISOString().slice(0, 10) : null,
     }))

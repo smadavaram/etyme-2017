@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation'
 import { publicSite, describeSite, titleOf } from '@/lib/public-site'
 import { SiteView } from './site-view'
+import { JobPostingData } from './job-posting-data'
+import { appUrl } from '@/lib/app-url'
+import { JOB_FEED_TYPE, feedTitle, jobFeedUrl } from '@/lib/public-site/job-posting'
 
 /**
  * A company's public page.
@@ -31,12 +34,22 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // Read from the record and never empty: a firm with nothing coming
   // free and nothing open still reads as "<name> <does>.".
   // The favicon the Owner approved (record 164), else the default.
-  return { title: titleOf(site), description: describeSite(site), ...(site.look.faviconUrl ? { icons: { icon: site.look.faviconUrl } } : {}) }
+  // Parity B12: a firm with a job board says where its job feed is, so a
+  // reader that follows feeds finds it from the page.
+  const feed = site.board.length > 0
+    ? { alternates: { types: { [JOB_FEED_TYPE]: [{ url: jobFeedUrl(appUrl(), site.slug), title: feedTitle(site.name) }] } } }
+    : {}
+  return { title: titleOf(site), description: describeSite(site), ...(site.look.faviconUrl ? { icons: { icon: site.look.faviconUrl } } : {}), ...feed }
 }
 
 export default async function CompanySite({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const site = await publicSite(slug)
   if (!site) notFound()
-  return <SiteView site={site} />
+  return (
+    <>
+      <JobPostingData site={site} />
+      <SiteView site={site} />
+    </>
+  )
 }

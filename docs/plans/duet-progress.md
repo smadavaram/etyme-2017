@@ -152,3 +152,23 @@ Legacy parity B11 (completion list row 30). Branch `duet/candidate-job-pieces-20
 1. Overlap: I edited `src/app/api/placements/[id]/route.ts` and `src/app/dashboard/placements/[id]/page.tsx`, which the contracts builder may also be editing. My edit is one block in each (the timeline) plus one import, so a merge should be mechanical.
 2. Not built: completing a cycle from this list. The list reads; the screens that do the work (hours, payroll, billing) still complete their own cycles.
 3. A cycle of an old kind that is none of the three types is in no list and no count, as before, but can still be named as the next thing.
+
+## Candidate and job pieces, piece 3: a firm's job feed and its job-posting data (Pax, 2026-12-13)
+
+Legacy parity B12 (completion list row 31). Branch `duet/candidate-job-pieces-2026-12-13`.
+
+- A firm's public jobs now read as a feed at `/api/site/<slug>/jobs`: JSON Feed 1.1, no sign-in, the same jobs in the same order as the firm's public page. It reads through `publicSite`, so the public flag, the open status and the firm's page being live decide it and nothing else does.
+- The firm's page now carries one `application/ld+json` JobPosting block for each real opening the Owner said yes to, and a link to the feed in its head where it has jobs. Each block's address points at that job's card on the page (`#job-<id>`).
+- A pool role gets no JobPosting block, since it is not a named opening. A flagged job with no dated yes on the record gets none either, since the block needs a posted date and the page never makes one up. Both are still in the feed and on the page.
+- Neither the feed nor the blocks carry a rate, a person or the client. The hiring organization is always the firm.
+- A feed read that throws is written down for staff before the 500 leaves, through the same wrapper other routes use.
+- New pure rules in `src/lib/public-site/job-posting.ts`; route `src/app/api/site/[slug]/jobs/route.ts`; page part `src/app/site/[slug]/job-posting-data.tsx`. `BoardJob` gained `remote`.
+- Checks: `__tests__/unit/job-feed-and-posting-parity-b12.test.ts` (36), `__integration__/tenant-job-feed-and-posting-parity-b12.test.ts` (18).
+
+## For Pax (piece 3)
+
+1. The client is never named in the feed or the JobPosting data, even for a job whose page card may name it. A feed is copied onward by machines, so I kept the narrower reading. Say if the feed should follow the page.
+2. A job's address in the feed and the data is the firm's platform address (`https://<slug>.<platform host>`). A firm's own custom domain is not used yet.
+3. The place is sent as the firm typed it, with no country, because the job record holds free text. Search engines accept it but may rank it lower than a structured address.
+4. The feed is JSON Feed, not RSS or Atom. The completion list says "feed route" and names no format.
+5. I added one line to `__tests__/invariants/every-route-has-a-door.test.ts` (the public route's reason) and changed the two route counts in `docs/security-posture.md`, as those rules require for a new route.
