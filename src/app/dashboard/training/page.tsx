@@ -26,7 +26,7 @@ export default function TrainingDoor() {
       const body = await r.json().catch(() => ({}))
       if (r.ok && typeof body?.data?.learnPath === 'string') { window.location.replace(`${body.data.learnPath}/manage${forward(window.location.search)}`); return }
       setRefused(body?.error?.message ?? 'This page is not part of your seat.')
-    }).catch(() => setRefused('Training could not be opened. Try again.'))
+    }).catch(() => setRefused('Trainings could not be opened. Try again.'))
   }, [])
-  return refused ? <><PageHead title="Training" /><RefusedState says={refused} /></> : <LoadingState says="Opening…" />
+  return refused ? <><PageHead title="Trainings" /><RefusedState says={refused} /></> : <LoadingState says="Opening…" />
 }

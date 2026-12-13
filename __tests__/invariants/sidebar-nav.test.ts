@@ -1013,10 +1013,10 @@ describe('a menu offers only what this seat can actually open', () => {
   it('a worker\u2019s seat is not shown a link its route refuses: Training is drawn from the bench and the open jobs, and his seat reads neither', () => {
     const karthik = ['assignments.read', 'timesheets.read']
     const labels = itemsOf(getNavForKind('GSI', false, { worker: true, permissions: karthik })).map((i) => i.label)
-    expect(labels).not.toContain('Training')
+    expect(labels).not.toContain('Trainings')
     // A desk that reads the bench still has it.
     const resourcing = rolesFor('GSI').find((r) => (r.permissions as readonly string[]).includes('consultants.read') && !(r.permissions as readonly string[]).includes('*'))!
-    expect(itemsOf(getNavForKind('GSI', false, { permissions: resourcing.permissions, plugins: ['TRAIN_TO_BENCH'] })).map((i) => i.label)).toContain('Training')
+    expect(itemsOf(getNavForKind('GSI', false, { permissions: resourcing.permissions, plugins: ['TRAIN_TO_BENCH'] })).map((i) => i.label)).toContain('Trainings')
   })
 
   it('a worker\u2019s seat is not shown Paperwork, whose one action asks somebody on the books and his seat reads nobody there', () => {
@@ -1576,7 +1576,7 @@ describe('master data sits under Network: the people a firm keeps and the firms 
   it('Network draws both groups in one tab row, each group’s name and then its pages, so Bench or Contacts is one click from the link', () => {
     const vendor = groupsAt('VENDOR')
     expect(vendor.groups!.map((g) => [g.name, g.tabs.map((t) => t.label)])).toEqual([
-      ['Candidates', ['Candidates', 'Bench', 'Bench check-ins', 'Training']],
+      ['Candidates', ['Candidates', 'Bench', 'Bench check-ins', 'Trainings']],
       ['Companies', ['Companies', 'Suppliers', 'Customers', 'Contacts', 'Outreach']],
     ])
     // The group's name is the link to its own register; the rest follow it.
