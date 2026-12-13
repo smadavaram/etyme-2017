@@ -376,6 +376,9 @@ export default function RequirementsPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [requirements, setRequirements] = useState<Requirement[]>([])
+  // How many rows this tab holds in all, where the list fetched fewer.
+  const [listed, setListed] = useState<number | null>(null)
+  const [counts, setCounts] = useState<{ total: number; open: number; archived: number; matches: number } | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   // Whether the first read has come back. Until it has, the counts would
@@ -441,6 +444,8 @@ export default function RequirementsPage() {
         matches: r.counts?.matches ?? r.matches ?? 0,
       }))
       setRequirements(reqs)
+      setCounts(body.data?.counts ?? null)
+      setListed(body.data?.pagination?.total ?? null)
       setAtDesk(body.data?.desk?.seated ? body.data.desk : null)
     } catch (err: any) {
       setError(err.message)
@@ -456,11 +461,14 @@ export default function RequirementsPage() {
   }, [fetchRequirements])
 
   // ── Stats ──────────────────────────────────────────
-  const openCount = requirements.filter((r) => stageOf(r) === 'OPEN').length
-  const totalMatches = requirements.reduce((sum, r) => sum + r.matches, 0)
+  // Counted by the route over every job this reader may see, so the tiles
+  // hold on every tab. Counting the fetched rows read one tab of at most
+  // twenty, and Published and Archived changed with the tab (Pax, 2026-12-13).
+  const openCount = counts?.open ?? 0
+  const totalMatches = counts?.matches ?? 0
   // Settled requests, in the request's own word. A filled seat is a
   // placement and is counted in Submissions, not here.
-  const archivedCount = requirements.filter((r) => stageOf(r) === 'ARCHIVED').length
+  const archivedCount = counts?.archived ?? 0
 
   // ── Filtered ───────────────────────────────────────
   // By stage, so a request put away while still open sits under
@@ -683,7 +691,10 @@ export default function RequirementsPage() {
       {/* Footer count */}
       {!loading && filtered.length > 0 && (
         <p className="text-xs text-etyme-faint mt-3 tabular-nums">
-          {filtered.length} job request{filtered.length !== 1 ? 's' : ''}
+          {/* Where the tab holds more than the list fetched, say so, never a short count as the whole. */}
+          {listed != null && listed > filtered.length
+            ? `Showing ${filtered.length} of ${listed} job requests`
+            : `${filtered.length} job request${filtered.length !== 1 ? 's' : ''}`}
           {statusFilter !== 'ALL' && ` · ${filterWordLower(statusFilter)}`}
         </p>
       )}
