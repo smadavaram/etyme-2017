@@ -15,6 +15,7 @@
  */
 
 import { freeWeekInOneMonth as pickFreeWeek } from './seed-weeks'
+import { paidAgainstFinalTotal } from './seed-paid'
 import { dataSealKeySet, lastFourOf, taxIdToWrite } from '../src/lib/sensitive'
 
 /** A seeded tax ID, sealed where the deployment has the data key, else its last four only (record 99). */
@@ -2024,8 +2025,9 @@ async function main() {
 
   // Headers now have to agree with their own lines, which is what
   // HEADER_TOTAL exists to check — and it cannot check anything against a
-  // total somebody typed.
-  for (const inv of invoiceRecords) {
+  // total somebody typed. Paid and status follow the final total
+  // (decision 216), or a bill reads paid above what it asks for.
+  for (const [k, inv] of invoiceRecords.entries()) {
     const lines = await prisma.invoiceLine.findMany({
       where: { invoiceId: inv.id },
       select: { amountCents: true },
@@ -2033,9 +2035,10 @@ async function main() {
     if (lines.length === 0) continue
 
     const totalCents = lines.reduce((sum, l) => sum + l.amountCents, 0)
-    await prisma.invoice.update({
+    const settled = paidAgainstFinalTotal({ status: inv.status, typedPaid: Number(inv.paid), finalTotal: totalCents / 100 })
+    invoiceRecords[k] = await prisma.invoice.update({
       where: { id: inv.id },
-      data: { total: totalCents / 100 },
+      data: { total: totalCents / 100, paid: settled.paid, status: settled.status as any },
     })
   }
 
@@ -2135,11 +2138,13 @@ async function main() {
   }
 
   // ── Payments ──────────────────────────────────
+  // Each row is the bill's final paid figure, never a typed amount
+  // (decision 216): paidAgainstFinalTotal above set it.
   // Payment for fully paid Talvern invoice
   await prisma.payment.create({
     data: {
       invoiceId: invoiceRecords[0].id,
-      amount: 9600,
+      amount: Number(invoiceRecords[0].paid),
       method: 'ACH',
       reference: 'TRM-PAY-2026-001',
     },
@@ -2149,7 +2154,7 @@ async function main() {
   await prisma.payment.create({
     data: {
       invoiceId: invoiceRecords[1].id,
-      amount: 5000,
+      amount: Number(invoiceRecords[1].paid),
       method: 'Wire',
       reference: 'TRM-PAY-2026-002',
     },
@@ -2159,7 +2164,7 @@ async function main() {
   await prisma.payment.create({
     data: {
       invoiceId: invoiceRecords[3].id,
-      amount: 16200,
+      amount: Number(invoiceRecords[3].paid),
       method: 'ACH',
       reference: 'NKE-PAY-2026-001',
     },

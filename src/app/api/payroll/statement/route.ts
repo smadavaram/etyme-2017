@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
   const now = new Date()
   const s = firm ? await readOwnStatement(companyId, now) : null
   if (!firm || !s) return refuse(404, 'There is no such firm.', companyId)
-  return new NextResponse(statementDocument({ firmName: firm.name, statement: s, now, bank: null }), {
+  return new NextResponse(statementDocument({ firmName: firm.name, statement: s, now }), {
     status: 200, headers: { ...NO_STORE, 'Content-Type': 'text/html; charset=utf-8' },
   })
 }

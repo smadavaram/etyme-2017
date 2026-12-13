@@ -74,8 +74,14 @@ describe('the activity log speaks the trade’s words (decision 213)', () => {
 
 describe('Plan & billing prints no internal note (decision 213)', () => {
   it('a rule still waiting on the Owner is held off the customer screen', () => {
-    expect(refundRuleShown(REFUND_RULE)).toBeNull()
+    expect(refundRuleShown('Credits are refunded. (Owner to confirm.)')).toBeNull()
     expect(refundRuleShown('Credits never expire.')).toBe('Credits never expire.')
+  })
+})
+
+describe('the confirmed credits refund term shows on Plan & billing (decision 216)', () => {
+  it('the credits refund term is shown to the customer now that the Owner confirmed it', () => {
+    expect(refundRuleShown(REFUND_RULE)).toBe('Credits never expire and are not refunded, except where the law requires it.')
   })
 })
 
