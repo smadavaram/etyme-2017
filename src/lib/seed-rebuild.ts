@@ -601,6 +601,8 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'Interview.requestedById': { as: 'RECORD' },
   // Decision 215: the seat that asked her to approve a hop: history, kept.
   'HopApproval.askedById': { as: 'RECORD' },
+  // Who took a résumé link back: her or someone at the firm that sent her (decision 215).
+  'Submission.resumeLinkRevokedById': { as: 'RECORD' },
   'Interview.noShowBy': { as: 'RECORD' },
   'Interview.decidedById': { as: 'RECORD' },
   'OrderCharge.createdById': { as: 'RECORD' },

@@ -150,6 +150,14 @@ Decision 215, release 2, "Her profile stays masked until her yes."
 - **Checks:** `__tests__/unit/masked-profile.test.ts` (8); new walks in `bench-reach` (3) and `bench-matching` (1). Six older walk files now find her by id or match, not by name, and assert the masked row; two source checks updated to the masked writes. No assertion loosened.
 - **Not covered:** the scorer's own sentences on `POST .../matches` (a rerun) are returned to a buyer as written; the screen reads GET. A prime that holds her id still reads her name in one submission refusal (a missing pay rate). No screen walk.
 
+## The candidate loop, piece 4: a résumé leaves only as a private link (Pax, 2026-12-13)
+
+Built. The firm a submission went to opens her résumé at `/api/resumes/:id/file`, signed in, for seven days from the send (`Submission.resumeLinkUntil`, `lib/resume-link`). After that, or once taken back, it is refused with a sentence naming the firm to ask. She, or the firm that sent her, takes it back at `POST /api/submissions/:id/resume-link` (REVOKE); only the firm that sent her sends it again for seven more days (RENEW), and not after she took it back herself. Every open, refusal and move is on her record (RESUME_READ, RESUME_LINK_MOVED). A firm it was sent to never gets a stored file address: the bytes come through the door. A bench ask she has not answered no longer reads her résumé (it did: any listing, in any state). No mail attaches a résumé (checked: none did).
+
+Checks: `__tests__/unit/resume-link.test.ts`, `__integration__/resume-private-link.test.ts` (7). 37 integration files that create submissions pass.
+
+Not covered: no screen button yet for Take back / Send again; the route exists. A send from before the rule closes seven days after it was made, so an old submission's client loses the file once this deploys.
+
 ## Package 8: contracts and their orders (Pax, 2026-12-13)
 
 - A sell line's order panel lists its sales orders, a buy line's its purchase orders, oldest first, each with its dates; every order on the orders list names the contract it serves (decision 213 had the panel and the column; this adds the move).

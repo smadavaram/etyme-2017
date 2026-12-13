@@ -4311,8 +4311,16 @@ model Submission {
   /// The version, not the person's current one. A client acted on the
   /// document they were sent, and a consultant who rewrites their CV next
   /// month does not retroactively change what a client read.
-  resumeId String?
-  resume   Resume? @relation(fields: [resumeId], references: [id])
+  resumeId              String?
+  resume                Resume?   @relation(fields: [resumeId], references: [id])
+  /// The résumé leaves only as a private link (decision 215, release 2):
+  /// the firm it was sent to opens it, signed in, until this moment.
+  /// Null on a send before the rule: seven days from the send.
+  resumeLinkUntil       DateTime?
+  /// Taken back: the firm it was sent to opens nothing from then.
+  resumeLinkRevokedAt   DateTime?
+  /// Who took it back: her, or someone at the firm that sent her.
+  resumeLinkRevokedById String?
 
   // ── How it ended, and why ──────────────────────────────────────────
   //
