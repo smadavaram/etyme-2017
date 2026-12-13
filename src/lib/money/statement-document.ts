@@ -4,8 +4,8 @@
  * database, no clock of its own, no email, and no money moved: the tenant
  * pays outside Etyme and a person records the payment when it arrives.
  *
- * Etyme's bank details are printed only where a setting holds them. None
- * does today, so the document says "Ask us for our bank details".
+ * How to pay reads as /pricing and Plan & billing do: a payment link for
+ * every charge (decision 216). No bank details are printed.
  * AI usage is drawn from prepaid credits, so the statement says so, never $0.00.
  */
 import { ADDRESS } from '@/lib/public-site/nav'
@@ -13,11 +13,7 @@ import { amount } from '@/lib/money-display'
 import { PRICING, SEAT_TIERS } from './pricing-flow'
 import type { Statement } from './tenant-statement'
 
-/** Etyme's own bank, as a setting would hold it. Absent today. */
-export interface EtymeBank { bankName: string; accountName: string; routing: string; account: string }
-
-export const HOW_TO_PAY_SAYS = 'Pay by bank transfer. We record your payment when it arrives.'
-export const ASK_FOR_BANK_SAYS = 'Ask us for our bank details.'
+export const HOW_TO_PAY_SAYS = 'A payment link for every charge. No card is kept on file. We record your payment when it arrives.'
 
 /** The calendar month holding `now`, in UTC: the period the statement covers. */
 export function statementPeriod(now: Date): { start: Date; end: Date; label: string } {
@@ -42,12 +38,9 @@ export function pricesSay(s: Statement): Array<[label: string, says: string]> {
   ]
 }
 
-export function statementDocument(i: { firmName: string; statement: Statement; now: Date; bank?: EtymeBank | null }): string {
+export function statementDocument(i: { firmName: string; statement: Statement; now: Date }): string {
   const s = i.statement
   const p = statementPeriod(i.now)
-  const bank = i.bank
-    ? `<p>${esc(i.bank.bankName)}, ${esc(i.bank.accountName)}. Routing ${esc(i.bank.routing)}, account ${esc(i.bank.account)}.</p>`
-    : `<p>${esc(ASK_FOR_BANK_SAYS)} Write to ${esc(ADDRESS.email)} or call ${esc(ADDRESS.phone)}.</p>`
   const row = (k: string, v: string) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Statement for ${esc(i.firmName)}</title>
@@ -73,7 +66,7 @@ ${row('Amount due this month', amountDueSays(s))}
 </table>
 <h2>How to pay</h2>
 <p>${esc(HOW_TO_PAY_SAYS)} Etyme never takes money inside the product.</p>
-${bank}
+<p>No link yet? Write to ${esc(ADDRESS.email)} or call ${esc(ADDRESS.phone)}.</p>
 </body></html>
 `
 }

@@ -27,7 +27,9 @@ export const SERVICE_RATES = { CLIENT_HOURLY_CENTS: 20000, PARTNER_HOURLY_CENTS:
 export const DUNNING_STEPS = [3, 7] as const
 export const VARIANCE_FLAG_BP = 200
 export const REFUND_RULE =
-  'Credits never expire and are not refunded, except where the law requires it. (Owner to confirm.)'
+  'Credits never expire and are not refunded, except where the law requires it.'
+/** The rule a customer reads: held (null) while it still waits on the Owner (decision 213; needs Sharath). */
+export const refundRuleShown = (rule: string = REFUND_RULE): string | null => (rule.includes('(Owner to confirm.)') ? null : rule)
 
 // ── Proration ───────────────────────────────────────────────────────────
 

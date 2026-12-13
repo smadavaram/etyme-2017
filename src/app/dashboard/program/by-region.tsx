@@ -273,7 +273,7 @@ function FlowStats({ f }: { f: Figures }) {
   const spend = spendCell(f)
   // Three to a row on a desktop, so a full dollar figure never meets its card's edge.
   return (
-    <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <Stat label="Contractors on site" value={f.contractors} sub={`${plural(f.plants, 'site')}, ${plural(f.hiringManagers, 'hiring manager')}`} />
       <Stat label="Open jobs" value={f.openJobs} />
       <Stat label="Weeks to sign" value={f.weeksToSign} tone={f.weeksToSign > 0 ? 'attention' : 'default'} />

@@ -295,8 +295,8 @@ export default function WeekPage() {
                 </label>
               )}
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <input value={form.approverName} onChange={(e) => setForm({ ...form, approverName: e.target.value })} placeholder={`Approver at ${w.clientName}`} className="rounded border border-etyme-rule px-3 py-2 text-[13px]" />
-                <input value={form.approverEmail} onChange={(e) => setForm({ ...form, approverEmail: e.target.value })} placeholder="Their email address" className="rounded border border-etyme-rule px-3 py-2 text-[13px]" />
+                <input value={form.approverName} onChange={(e) => setForm({ ...form, approverName: e.target.value })} aria-label="Approver's name" placeholder={`Approver at ${w.clientName}`} className="rounded border border-etyme-rule px-3 py-2 text-[13px]" />
+                <input value={form.approverEmail} onChange={(e) => setForm({ ...form, approverEmail: e.target.value })} aria-label="Approver's email" placeholder="Their email address" className="rounded border border-etyme-rule px-3 py-2 text-[13px]" />
               </div>
               {mode === 'EVIDENCE' && (
                 <div className="space-y-2">
@@ -312,7 +312,7 @@ export default function WeekPage() {
                     </label>
                   </div>
                   <input type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-[13px]" />
-                  <textarea value={form.pastedText} onChange={(e) => setForm({ ...form, pastedText: e.target.value })} rows={3} placeholder="Or paste the approval email here" className="w-full rounded border border-etyme-rule px-3 py-2 text-[13px]" />
+                  <textarea value={form.pastedText} onChange={(e) => setForm({ ...form, pastedText: e.target.value })} rows={3} aria-label="The approval email" placeholder="Or paste the approval email here" className="w-full rounded border border-etyme-rule px-3 py-2 text-[13px]" />
                   {asks && (
                     <label className="block space-y-1 text-[13px]">
                       <span className="lbl">{asks.reasonLabel}</span>

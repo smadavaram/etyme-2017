@@ -125,8 +125,8 @@ export function AskEtymePanel() {
     { key: 'maskedPrompt', label: 'What was sent (masked)' },
     { key: 'maskedAnswer', label: 'What came back (masked)', hideOnMobile: true },
     { key: 'model', label: 'Model', render: (r) => `${r.provider} · ${r.model}`, exportValue: (r) => `${r.provider} ${r.model}`, hideOnMobile: true },
-    { key: 'tokensIn', label: 'Tokens in', align: 'right', hideOnMobile: true },
-    { key: 'tokensOut', label: 'Tokens out', align: 'right', hideOnMobile: true },
+    { key: 'tokensIn', label: 'Size in', align: 'right', hideOnMobile: true },
+    { key: 'tokensOut', label: 'Size out', align: 'right', hideOnMobile: true },
   ]
 
   return (

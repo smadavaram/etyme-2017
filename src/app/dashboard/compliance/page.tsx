@@ -3,6 +3,7 @@
 import { IconAction } from '@/components/ui/icon-action'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { HelpTip } from '@/components/help-tip'
 import { ListSurface, type Column } from '@/components/list-surface'
 import { askTheBooks, booksSays, type BooksReading } from '@/lib/document-request'
 import { complianceSubtitle, complianceView, owedSentence, sayCheckType, sayEnforcement, sayRule, sayRuleParameters, twoPopulations } from './says'
@@ -335,7 +336,7 @@ const EVAL_COLUMNS: Column<Evaluation>[] = [
           {row.outcome === 'PASS' ? 'Passed' : row.outcome === 'WARN' ? 'Warned' : row.outcome === 'BLOCK' ? 'Blocked' : row.outcome}
         </span>
         {row.overriddenBy && (
-          <div className="text-[10px] text-etyme-action mt-0.5">
+          <div className="text-[11px] text-etyme-action mt-0.5">
             Overridden{row.overrideNote ? `: ${row.overrideNote}` : ''}
           </div>
         )}
@@ -497,11 +498,11 @@ export default function CompliancePage() {
       {startsHeld.length > 0 && (
         <div className="mb-6 border border-etyme-rule rounded-[6px] overflow-hidden">
           <div className="px-4 py-3 border-b border-etyme-rule bg-etyme-surface">
-            <h3 className="text-sm font-semibold text-etyme-ink">
+            <h2 className="text-sm font-semibold text-etyme-ink">
               {startsHeld.length === 1
                 ? 'One start is held up by paperwork'
                 : `${startsHeld.length} starts are held up by paperwork`}
-            </h3>
+            </h2>
             <p className="text-[12px] text-etyme-muted mt-0.5">
               The same check the start button runs. Right to work and lapsed cover stop a start; the rest warns with a reason.
             </p>
@@ -547,11 +548,11 @@ export default function CompliancePage() {
       {(data?.noAgreement?.length ?? 0) > 0 && (
         <div className="mb-6 border border-etyme-rule rounded-[6px] overflow-hidden">
           <div className="px-4 py-3 border-b border-etyme-rule bg-etyme-surface">
-            <h3 className="text-sm font-semibold text-etyme-ink">
+            <h2 className="text-sm font-semibold text-etyme-ink">
               {data!.noAgreement!.length === 1
                 ? 'One supplier has people on site with no agreement on file'
                 : `${data!.noAgreement!.length} suppliers have people on site with no agreement on file`}
-            </h3>
+            </h2>
           </div>
           <div className="divide-y divide-etyme-rule">
             {data!.noAgreement!.map(v => (
@@ -572,11 +573,11 @@ export default function CompliancePage() {
       {lapsed.length > 0 && (
         <div className="mb-6 border border-etyme-rule rounded-[6px] overflow-hidden">
           <div className="px-4 py-3 border-b border-etyme-rule bg-etyme-surface">
-            <h3 className="text-sm font-semibold text-etyme-ink">
+            <h2 className="text-sm font-semibold text-etyme-ink">
               {lapsed.length === 1
                 ? 'One supplier cannot submit anybody today'
                 : `${lapsed.length} suppliers cannot submit anybody today`}
-            </h3>
+            </h2>
             <p className="text-[12px] text-etyme-muted mt-0.5">
               Lapsed cover, and a firm the state no longer says may trade, are among the few things
               that block rather than warn.
@@ -605,14 +606,12 @@ export default function CompliancePage() {
       {owes.length > 0 && (
         <div className="panel mb-6 p-0 overflow-hidden">
           <div className="px-4 py-3 border-b border-etyme-rule">
-            <h3 className="text-sm font-semibold text-etyme-ink">
+            <h2 className="text-sm font-semibold text-etyme-ink">
               {owes.length === 1
                 ? 'One document is still owed on the lines this firm is paid on'
                 : `${owes.length} documents are still owed on the lines this firm is paid on`}
-            </h3>
-            <p className="text-[12px] text-etyme-muted mt-0.5">
-              Read from the same set the activation refusal uses, so this list and what stops a start always match.
-            </p>
+            </h2>
+            <HelpTip label="About documents owed">Read from the same set the activation refusal uses, so this list and what stops a start always match.</HelpTip>
           </div>
           <div className="divide-y divide-etyme-rule">
             {owes.map(o => (
@@ -644,76 +643,6 @@ export default function CompliancePage() {
           </div>
         </div>
       )}
-
-      {/* Health stats */}
-      <p className="lbl mb-2">Checks recorded on people and firms</p>
-      <div className="flex gap-3 mb-6 flex-wrap">
-        <div className="panel flex-1 min-w-[100px]">
-          <p className="stat-label">Clear rate</p>
-          {/* A percentage of an empty set is not good news — it is the
-              absence of news. This page read 100% over zero checks for a
-              firm that owed its customer an agreement. */}
-          {health.clearPercentage === null ? (
-            <>
-              <p className="stat-value text-etyme-muted">—</p>
-              <p className="text-[10px] text-etyme-faint mt-0.5">Nothing on file yet</p>
-            </>
-          ) : (
-            <>
-              <p className={`stat-value ${
-                health.clearPercentage >= 90 ? 'text-etyme-verified' :
-                health.clearPercentage >= 70 ? 'text-etyme-attention' : 'text-etyme-danger'
-              }`}>
-                {health.clearPercentage}%
-              </p>
-              {/* Of the checks, and of nothing else. A rate that does not
-                  say what it is a rate of is read as a rate of
-                  everything. */}
-              <p className="text-[10px] text-etyme-faint mt-0.5">
-                of {health.totalChecks} check{health.totalChecks === 1 ? '' : 's'}, not of what the lines require
-              </p>
-            </>
-          )}
-        </div>
-        <div className="panel flex-1 min-w-[100px]">
-          <p className="stat-label">Total checks</p>
-          <p className="stat-value text-etyme-ink">{health.totalChecks}</p>
-        </div>
-        <div className="panel flex-1 min-w-[100px]">
-          <p className="stat-label">Clear</p>
-          <p className="stat-value text-etyme-verified">{health.clear}</p>
-        </div>
-        <div className="panel flex-1 min-w-[100px]">
-          <p className="stat-label">Pending</p>
-          <p className={`stat-value ${health.pending > 0 ? 'text-etyme-attention' : 'text-etyme-ink'}`}>
-            {health.pending}
-          </p>
-        </div>
-        <div className="panel flex-1 min-w-[100px]">
-          <p className="stat-label">Flagged</p>
-          <p className={`stat-value ${health.flagged > 0 ? 'text-etyme-danger' : 'text-etyme-ink'}`}>
-            {health.flagged}
-          </p>
-          {/* What the flag is made of. A certificate running out in nineteen
-              days is flagged here, not counted clear. */}
-          {health.flagged > 0 && (
-            <p className="text-[10px] text-etyme-faint mt-0.5">
-              {[
-                health.expiring ? `${health.expiring} running out` : null,
-                health.lapsed ? `${health.lapsed} run out` : null,
-                health.failed ? `${health.failed} not clear` : null,
-              ].filter(Boolean).join(' · ')}
-            </p>
-          )}
-        </div>
-        <div className="panel flex-1 min-w-[100px]">
-          <p className="stat-label">Evaluations</p>
-          <p className="stat-value text-etyme-ink">{evalSummary.total}</p>
-          <p className="text-[10px] text-etyme-faint mt-0.5">
-            {evalSummary.pass} passed · {evalSummary.warn} warned · {evalSummary.block} blocked
-          </p>
-        </div>
-      </div>
 
       {/* Tabs */}
       <div className="flex flex-wrap gap-1.5 mb-6">
@@ -758,6 +687,80 @@ export default function CompliancePage() {
       {tab === 'classification' && (
         <ClassificationTab calls={calls} stale={needsReview} error={callsError} />
       )}
+
+      {/* The check totals sit under the table, so the table starts on the first screen (decision 213). */}
+      <div className="mt-6">
+      {/* Health stats */}
+      <p className="lbl mb-2">Checks recorded on people and firms</p>
+      <div className="flex gap-3 mb-6 flex-wrap">
+        <div className="panel flex-1 min-w-[100px]">
+          <p className="stat-label">Clear rate</p>
+          {/* A percentage of an empty set is not good news — it is the
+              absence of news. This page read 100% over zero checks for a
+              firm that owed its customer an agreement. */}
+          {health.clearPercentage === null ? (
+            <>
+              <p className="stat-value text-etyme-muted">—</p>
+              <p className="text-[11px] text-etyme-faint mt-0.5">Nothing on file yet</p>
+            </>
+          ) : (
+            <>
+              <p className={`stat-value ${
+                health.clearPercentage >= 90 ? 'text-etyme-verified' :
+                health.clearPercentage >= 70 ? 'text-etyme-attention' : 'text-etyme-danger'
+              }`}>
+                {health.clearPercentage}%
+              </p>
+              {/* Of the checks, and of nothing else. A rate that does not
+                  say what it is a rate of is read as a rate of
+                  everything. */}
+              <p className="text-[11px] text-etyme-faint mt-0.5">
+                of {health.totalChecks} check{health.totalChecks === 1 ? '' : 's'}, not of what the lines require
+              </p>
+            </>
+          )}
+        </div>
+        <div className="panel flex-1 min-w-[100px]">
+          <p className="stat-label">Total checks</p>
+          <p className="stat-value text-etyme-ink">{health.totalChecks}</p>
+        </div>
+        <div className="panel flex-1 min-w-[100px]">
+          <p className="stat-label">Clear</p>
+          <p className="stat-value text-etyme-verified">{health.clear}</p>
+        </div>
+        <div className="panel flex-1 min-w-[100px]">
+          <p className="stat-label">Pending</p>
+          <p className={`stat-value ${health.pending > 0 ? 'text-etyme-attention' : 'text-etyme-ink'}`}>
+            {health.pending}
+          </p>
+        </div>
+        <div className="panel flex-1 min-w-[100px]">
+          <p className="stat-label">Flagged</p>
+          <p className={`stat-value ${health.flagged > 0 ? 'text-etyme-danger' : 'text-etyme-ink'}`}>
+            {health.flagged}
+          </p>
+          {/* What the flag is made of. A certificate running out in nineteen
+              days is flagged here, not counted clear. */}
+          {health.flagged > 0 && (
+            <p className="text-[11px] text-etyme-faint mt-0.5">
+              {[
+                health.expiring ? `${health.expiring} running out` : null,
+                health.lapsed ? `${health.lapsed} run out` : null,
+                health.failed ? `${health.failed} not clear` : null,
+              ].filter(Boolean).join(' · ')}
+            </p>
+          )}
+        </div>
+        <div className="panel flex-1 min-w-[100px]">
+          <p className="stat-label">Evaluations</p>
+          <p className="stat-value text-etyme-ink">{evalSummary.total}</p>
+          <p className="text-[11px] text-etyme-faint mt-0.5">
+            {evalSummary.pass} passed · {evalSummary.warn} warned · {evalSummary.block} blocked
+          </p>
+        </div>
+      </div>
+
+      </div>
     </>
   )
 }
@@ -808,9 +811,9 @@ function ClassificationTab({
       {stale.length > 0 && (
         <div className="border border-etyme-rule rounded-[6px] overflow-hidden">
           <div className="px-4 py-3 border-b border-etyme-rule bg-etyme-surface">
-            <h3 className="text-sm font-semibold text-etyme-ink">
+            <h2 className="text-sm font-semibold text-etyme-ink">
               {stale.length === 1 ? 'One call needs looking at again' : `${stale.length} calls need looking at again`}
-            </h3>
+            </h2>
             <p className="text-[12px] text-etyme-muted mt-0.5">
               {calls.review.overdue} overdue · {calls.review.noReviewDate} with no review date ·{' '}
               {calls.review.dueSoon} due soon
@@ -860,12 +863,12 @@ function ClassificationTab({
                   <td>
                     <span className="text-etyme-muted">{c.testLabel ?? '—'}</span>
                     {c.departed && (
-                      <div className="text-[10px] text-etyme-attention mt-0.5">
+                      <div className="text-[11px] text-etyme-attention mt-0.5">
                         Departs from the test, with a written reason
                       </div>
                     )}
                     {c.testConcluded === 'UNCLEAR' && (
-                      <div className="text-[10px] text-etyme-faint mt-0.5">
+                      <div className="text-[11px] text-etyme-faint mt-0.5">
                         Test unclear{c.unknownCount ? ` · ${c.unknownCount} unanswered` : ''}
                       </div>
                     )}
@@ -882,7 +885,7 @@ function ClassificationTab({
                       })}
                     </span>
                     {c.decidedByName && (
-                      <div className="text-[10px] text-etyme-faint">{c.decidedByName}</div>
+                      <div className="text-[11px] text-etyme-faint">{c.decidedByName}</div>
                     )}
                   </td>
                   <td style={{ textAlign: 'right' }} className="tabular-nums whitespace-nowrap">
@@ -943,7 +946,7 @@ function PoliciesTab({
       {policies.map(policy => (
         <div key={policy.id} className="bg-etyme-surface border border-etyme-rule rounded-[6px] overflow-hidden">
           <div className="px-4 py-3 border-b border-etyme-rule">
-            <h3 className="text-sm font-semibold text-etyme-ink">{policy.name}</h3>
+            <h2 className="text-sm font-semibold text-etyme-ink">{policy.name}</h2>
             {policy.description && (
               <p className="text-[12px] text-etyme-muted mt-0.5">{policy.description}</p>
             )}
@@ -1052,7 +1055,7 @@ function VerificationsTab({
       {/* Person verifications */}
       {persons.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-etyme-ink mb-3">Contractor verifications</h3>
+          <h2 className="text-sm font-semibold text-etyme-ink mb-3">Contractor verifications</h2>
           <div className="bg-etyme-surface border border-etyme-rule rounded-[6px] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="data-table w-full text-[13px]">
@@ -1182,7 +1185,7 @@ function VerificationsTab({
       {/* Company verifications */}
       {companies.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-etyme-ink mb-3">Vendor verifications</h3>
+          <h2 className="text-sm font-semibold text-etyme-ink mb-3">Supplier verifications</h2>
           <div className="bg-etyme-surface border border-etyme-rule rounded-[6px] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="data-table w-full text-[13px]">
@@ -1370,7 +1373,7 @@ function VisasTab() {
 
       <form onSubmit={file} className="mb-6 bg-etyme-surface border border-etyme-rule rounded-lg p-4 flex flex-wrap gap-3 items-end">
         <label className="flex-1 min-w-[200px]">
-          <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">File a petition for</span>
+          <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">File a petition for</span>
           <select value={form.personId} onChange={(e) => setForm({ ...form, personId: e.target.value })} required
             disabled={books.people.length === 0}
             className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised disabled:opacity-50">
@@ -1385,7 +1388,7 @@ function VisasTab() {
         {/* D-007 row 25: she is asked onto the bench and never chosen; a petition waits on her yes. */}
         <AddForPapers picker="PETITION" permissions={permissions ?? []} onSays={setSaid} />
         <label>
-          <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Visa</span>
+          <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Visa</span>
           <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised">
             {['H1B', 'L1', 'TN', 'GC', 'SKILLED_WORKER'].map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}
             {/* A student's CPT page is a status record, not a petition, and
@@ -1396,7 +1399,7 @@ function VisasTab() {
         </label>
         {form.type === CPT_RECORD && CPT_PAGE_FIELDS.map((f) => (
           <label key={f.name} className={f.type === 'text' ? 'flex-1 min-w-[200px]' : ''}>
-            <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">{f.label}</span>
+            <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">{f.label}</span>
             <input type={f.type} value={form[f.name] ?? ''} onChange={(e) => setForm({ ...form, [f.name]: e.target.value })} required
               aria-describedby={`cpt-${f.name}-hint`}
               className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
@@ -1404,7 +1407,7 @@ function VisasTab() {
           </label>
         ))}
         <label>
-          <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Country</span>
+          <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Country</span>
           <input value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} className="w-20 border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
         </label>
         <button type="submit" disabled={!form.personId} className="px-4 py-2 bg-etyme-action text-white rounded text-sm font-medium hover:opacity-90 disabled:opacity-50">{form.type === CPT_RECORD ? 'Record it' : 'File it'}</button>
@@ -1435,12 +1438,12 @@ function VisasTab() {
             <h2 className="font-serif text-lg text-etyme-ink">{ask.word}</h2>
             {ask.move === 'APPROVED' && (
               <label className="block">
-                <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Runs out on</span>
+                <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Runs out on</span>
                 <input type="date" value={ask.expiresAt} onChange={(e) => setAsk({ ...ask, expiresAt: e.target.value })} required className="border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
               </label>
             )}
             <label className="block">
-              <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Notes</span>
+              <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Notes</span>
               <input value={ask.notes} onChange={(e) => setAsk({ ...ask, notes: e.target.value })} className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" placeholder="Receipt number, attorney, anything worth keeping" />
             </label>
             <div className="flex justify-end gap-3">

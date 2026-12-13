@@ -205,7 +205,7 @@ export function looksScripted(s: SubmissionShape): { scripted: boolean; says: st
       scripted: true,
       says:
         'That arrived faster than anybody types an address, so nothing was saved. ' +
-        'Try it again at human speed.',
+        'Please try once more.',
     }
   }
 

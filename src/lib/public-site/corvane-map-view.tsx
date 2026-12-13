@@ -119,7 +119,7 @@ export function CorvaneMapView({ map, seat, hrefs, doorsOpen, inPage = false }: 
           <dl className="mt-3 grid grid-cols-1 gap-px border-t border-etyme-rule bg-etyme-rule min-[340px]:grid-cols-2 lg:grid-cols-5">
             {v.stats.map((s) => (
               <div key={s.label} className="bg-etyme-surface px-3.5 py-2.5 min-[340px]:last:odd:col-span-2 lg:last:odd:col-span-1">
-                <dt className="text-[10px] uppercase tracking-[0.06em] text-etyme-muted">{s.label}</dt>
+                <dt className="text-[11px] uppercase tracking-[0.06em] text-etyme-muted">{s.label}</dt>
                 <dd className={`font-serif text-[22px] leading-tight tracking-[-0.02em] tabular-nums ${s.att ? 'text-etyme-attention' : 'text-etyme-ink'}`}>{s.value}</dd>
                 {s.sub && <dd className="text-[11px] text-etyme-muted">{s.sub}</dd>}
               </div>
@@ -131,7 +131,7 @@ export function CorvaneMapView({ map, seat, hrefs, doorsOpen, inPage = false }: 
               <thead>
                 <tr>
                   {v.columns.map((c) => (
-                    <th key={c.t} scope="col" className={`${c === v.columns[0] ? STICKY : ''} whitespace-nowrap border-b border-etyme-rule px-3 py-2 text-[10px] font-medium uppercase tracking-[0.06em] text-etyme-muted ${c.right ? 'text-right' : 'text-left'}`}>
+                    <th key={c.t} scope="col" className={`${c === v.columns[0] ? STICKY : ''} whitespace-nowrap border-b border-etyme-rule px-3 py-2 text-[11px] font-medium uppercase tracking-[0.06em] text-etyme-muted ${c.right ? 'text-right' : 'text-left'}`}>
                       {c.t}
                     </th>
                   ))}

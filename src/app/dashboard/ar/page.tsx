@@ -1,6 +1,6 @@
 'use client'
 
-import { HelpTip } from '@/components/help-tip'
+import { HelpTip, gapBadge } from '@/components/help-tip'
 import { readJson } from '@/lib/read-response'
 import { AGE_BANDS, segmentStyle } from '@/lib/chart-colors'
 
@@ -161,39 +161,13 @@ export default function ArPage() {
         <EmptyState says={data.note} />
       )}
 
-      {/* ── To send: raised or drafted and never sent, so owed by nobody
-          yet. Never aged and never chased; listed apart (2026-11-02). ── */}
-      {!loading && !error && !denied && (data?.toSend?.length ?? 0) > 0 && (
-        <div className="panel">
-          <div className="flex items-center gap-2">
-            <Lbl>To send · {data.toSend.length}</Lbl>
-            <HelpTip label="About bills to send">Nobody owes a bill until it is sent, so these are not aged or chased. Send each from its page.</HelpTip>
-          </div>
-          <ul className="mt-2 divide-y divide-etyme-rule">
-            {data.toSend.map((t: { id: string; number: string; word: string; customerName: string; currency: string; totalMinor: number }) => (
-              <li key={t.id} className="flex items-baseline justify-between gap-3 py-1.5">
-                <span className="text-[13px] text-etyme-ink">
-                  <a href={`/dashboard/invoices/${t.id}`} className="text-etyme-action hover:underline">Bill {t.number}</a>
-                  <span className="text-etyme-muted"> · {t.customerName} · {t.word}</span>
-                </span>
-                <span className="text-[13px] tabular-nums text-etyme-ink shrink-0">{amount(t.totalMinor, t.currency)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* ── Partial — what could not be counted ────────────────────── */}
+      {/* ── Partial — what could not be counted: one badge, the list behind the "?" (213) ── */}
       {!loading && data?.gaps?.length > 0 && data.source !== 'NONE' && (
-        <div className="panel" style={{ borderColor: 'var(--color-attention)' }}>
-          <Lbl>What this screen cannot yet see</Lbl>
-          <ul className="mt-2 space-y-1">
-            {data.gaps.map((g: string, i: number) => (
-              <li key={i} className="text-[13px] text-etyme-muted">
-                — {g}
-              </li>
-            ))}
-          </ul>
+        <div className="flex items-center gap-2">
+          <span className="chip chip--attention">{gapBadge(data.gaps.length)}</span>
+          <HelpTip label="What this screen cannot yet see">
+            {data.gaps.map((g: string, i: number) => <span key={i} className="block">— {g}</span>)}
+          </HelpTip>
         </div>
       )}
 
@@ -236,6 +210,30 @@ export default function ArPage() {
           {tab === 'collections' && <Collections />}
         </>
       )}
+
+      {/* Bills to send sit under the table, so the table starts on the first screen (decision 213). */}
+      {/* ── To send: raised or drafted and never sent, so owed by nobody
+          yet. Never aged and never chased; listed apart (2026-11-02). ── */}
+      {!loading && !error && !denied && (data?.toSend?.length ?? 0) > 0 && (
+        <div className="panel">
+          <div className="flex items-center gap-2">
+            <Lbl>To send · {data.toSend.length}</Lbl>
+            <HelpTip label="About bills to send">Nobody owes a bill until it is sent, so these are not aged or chased. Send each from its page.</HelpTip>
+          </div>
+          <ul className="mt-2 divide-y divide-etyme-rule">
+            {data.toSend.map((t: { id: string; number: string; word: string; customerName: string; currency: string; totalMinor: number }) => (
+              <li key={t.id} className="flex items-baseline justify-between gap-3 py-1.5">
+                <span className="text-[13px] text-etyme-ink">
+                  <a href={`/dashboard/invoices/${t.id}`} className="text-etyme-action hover:underline">Bill {t.number}</a>
+                  <span className="text-etyme-muted"> · {t.customerName} · {t.word}</span>
+                </span>
+                <span className="text-[13px] tabular-nums text-etyme-ink shrink-0">{amount(t.totalMinor, t.currency)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
     </div>
   )
 }
@@ -260,7 +258,7 @@ function StatRow({ book }: { book: any }) {
   const ninety = book.buckets.D90_PLUS.minor
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       <Stat label="Owed to us" value={compact(book.outstandingMinor, ccy)} />
       <Stat
         label="Past due"
@@ -273,7 +271,7 @@ function StatRow({ book }: { book: any }) {
         tone={ninety > 0 ? 'attention' : 'default'}
         sub={`${book.buckets.D90_PLUS.count} bill${book.buckets.D90_PLUS.count === 1 ? '' : 's'}`}
       />
-      <Stat label="Days to get paid" value={book.dso.days == null ? null : book.dso.days} sub={book.dso.says} />
+      <Stat label="Days to get paid" value={book.dso.days == null ? null : book.dso.days} sub={book.dso.days == null ? book.dso.says : <HelpTip label="How days to get paid is counted">{book.dso.says}</HelpTip>} />
       {book.unappliedMinor > 0 && (
         <Stat label="Cash we cannot place" value={compact(book.unappliedMinor, ccy)} tone="attention" />
       )}
@@ -351,7 +349,7 @@ function Customers({ book }: { book: any }) {
       render: (r) => (
         <span
           className="tabular-nums"
-          style={{ color: r.overdueMinor > 0 ? 'var(--color-attention)' : undefined }}
+          style={{ color: r.overdueMinor > 0 ? 'var(--color-attention-text)' : undefined }}
         >
           {compact(r.overdueMinor, ccy)}
         </span>
@@ -1267,3 +1265,4 @@ function Collections() {
     </div>
   )
 }
+

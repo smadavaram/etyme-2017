@@ -151,7 +151,7 @@ describe('The four steps are the one spine of the site', () => {
       ['How Etyme works', '/docs'], ['Job', '/requisitions'], ['Submissions', '/submissions'], ['Timesheets', '/timesheets'],
     ])
     expect(MODULES.map((m) => [m.next.t, m.next.href])).toEqual([
-      ['Submissions', '/submissions'], ['Timesheets', '/timesheets'], ['Invoices', '/invoices'], ['Sign up', '/signup'],
+      ['Submissions', '/submissions'], ['Timesheets', '/timesheets'], ['Invoices', '/invoices'], ['Sign up', '/signup?type=client'],
     ])
     expect(DOCS_HOME.title).toBe(MODULES[0].prev.t)
   })

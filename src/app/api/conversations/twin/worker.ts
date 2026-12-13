@@ -927,6 +927,8 @@ export function readWorkerAsk(raw: string): WorkerIntent {
   if (/\b(my (pay )?rate|my hourly|hourly rate|what am i paid (an|per) hour|my pay rate)\b/.test(t)) return 'MY_RATE'
   if (/\b(owed|owe me|get paid|pay ?day|paycheck|pay check|when (do|will) i (be )?paid|when am i (being )?paid|how much (do|will|have) i|been paid|my pay\b)/.test(t)) return 'OWED'
   if (/\b(sign(ed)?|approved?|accept(ed)?|sign(ed)? off)\b/.test(t) && /\b(week|weeks|hours|timesheets?)\b/.test(t)) return 'SIGNED'
+  // "Which timesheets are waiting?", "weeks not sent": where each of her weeks stands (213 r4 item 5).
+  if (/\b(waiting|pending|unsigned|not sent|outstanding)\b/.test(t) && /\b(week|weeks|hours|timesheets?)\b/.test(t)) return 'SIGNED'
   // "What is on hold?": where each of her weeks stands (decision 213).
   if (/\b(on hold|held( up)?)\b/.test(t)) return 'SIGNED'
   if (/\b(papers?|paperwork|documents?|docs|upload|forms?|i-9|license|certificates?)\b/.test(t)) return 'PAPERS'

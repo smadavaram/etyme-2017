@@ -82,11 +82,11 @@ function ItemRow({ item }: { item: HorizonItem }) {
         <p className="text-sm text-etyme-muted mt-1">{item.action}</p>
       )}
       <div className="flex items-center gap-2 mt-1.5">
-        <span className="text-[10px] uppercase tracking-[0.1em] text-etyme-faint">
+        <span className="text-[11px] uppercase tracking-[0.1em] text-etyme-faint">
           {item.owner === 'HIRING_MANAGER' ? 'hiring manager' : item.owner.toLowerCase()}
         </span>
         {blocking && (
-          <span className="text-[10px] uppercase tracking-[0.1em] text-etyme-attention">
+          <span className="text-[11px] uppercase tracking-[0.1em] text-etyme-attention">
             blocks when it lands
           </span>
         )}
@@ -158,7 +158,7 @@ export default function GovernancePage() {
       />
 
       {s && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-8">
           <Stat label="Already past" value={s.alreadyBreached}
             tone={s.alreadyBreached > 0 ? 'attention' : 'verified'}
             sub={s.alreadyBreached === 0 ? 'nothing overdue' : 'blocking now'} />

@@ -17,6 +17,7 @@ import { maySendAdd, addedAndTicked } from './send-add'
 import { RefusedState, LoadingState, ErrorState, Chip, Lbl, FormMessage, Field, Input, Textarea, SubmitButton, EmptyState } from '@/components/ui'
 import { DetailHead } from '@/components/ui/detail-head'
 import { centsTyped } from '../../requisitions/facts'
+import { formatDay } from '@/lib/format-date'
 
 /**
  * Requirement detail — the core revenue workflow.
@@ -370,7 +371,7 @@ export default function RequirementDetailPage() {
           <DetailField label="Rate" value={formatRate(requirement.billMin, requirement.billMax)} />
           <DetailField label="Duration" value={requirement.months ? `${requirement.months} months` : '—'} />
           {requirement.startDate && (
-            <DetailField label="Start" value={new Date(requirement.startDate).toLocaleDateString()} />
+            <DetailField label="Start" value={formatDay(requirement.startDate)} />
           )}
           {/* How it came in is the raiser's to know. A firm the job was
               sent to read "Typed in here" about a job it was sent. */}
@@ -645,7 +646,7 @@ function DistributeModal({
                 ))}
               </div>
             )}
-            <p className="text-[10px] text-etyme-faint mt-1">
+            <p className="text-[11px] text-etyme-faint mt-1">
               {selectedVendors.size} of {offered.length} selected
             </p>
             {site && <p className="text-[11px] text-etyme-muted mt-1">{site.says}</p>}

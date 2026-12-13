@@ -145,7 +145,7 @@ export function bandWords(band?: BandKind, says?: BandWords): BandWords {
 }
 
 /** The client's sign-up, the band's filled button unless a door names its own. */
-export const CLIENT_SIGN_UP = { t: 'Sign up', href: '/signup' }
+export const CLIENT_SIGN_UP = { t: 'Sign up', href: '/signup?type=client' }
 
 /** The one security line. */
 export const SECURITY = {

@@ -130,8 +130,8 @@ export function checkTeamsLink(raw: unknown): TeamsLinkCheck {
  */
 export function withoutTeams(mail: boolean, until = ''): string {
   return mail
-    ? `Notifications for this company go by email${until}.`
-    : `Notifications for this company show in Etyme only${until}. ${NO_MAIL_HERE}.`
+    ? `Alerts for this company go by email${until}.`
+    : `Alerts for this company show in Etyme only${until}. ${NO_MAIL_HERE}.`
 }
 
 export type TeamsLinkStanding =

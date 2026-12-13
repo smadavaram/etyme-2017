@@ -1227,25 +1227,25 @@ function CompanyDrawer({ company, onClose, onChanged, onAsked }: { company: Comp
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {trustSignals.medianTenureMonths != null && (
                     <div className="bg-etyme-canvas rounded-lg px-3 py-2.5">
-                      <p className="text-[10px] uppercase tracking-wider text-etyme-faint">Median tenure</p>
+                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Median tenure</p>
                       <p className="text-lg font-serif tabular-nums">{trustSignals.medianTenureMonths}<span className="text-sm text-etyme-muted ml-0.5">mo</span></p>
                     </div>
                   )}
                   {trustSignals.benchPayHonouredRate != null && (
                     <div className="bg-etyme-canvas rounded-lg px-3 py-2.5">
-                      <p className="text-[10px] uppercase tracking-wider text-etyme-faint">Bench pay</p>
+                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Bench pay</p>
                       <p className="text-lg font-serif tabular-nums">{trustSignals.benchPayHonouredRate}<span className="text-sm text-etyme-muted ml-0.5">%</span></p>
                     </div>
                   )}
                   {trustSignals.medianReplacementDays != null && (
                     <div className="bg-etyme-canvas rounded-lg px-3 py-2.5">
-                      <p className="text-[10px] uppercase tracking-wider text-etyme-faint">Re-placement</p>
+                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Re-placement</p>
                       <p className="text-lg font-serif tabular-nums">{trustSignals.medianReplacementDays}<span className="text-sm text-etyme-muted ml-0.5">days</span></p>
                     </div>
                   )}
                   {trustSignals.avgRateGrowthPercent != null && (
                     <div className="bg-etyme-canvas rounded-lg px-3 py-2.5">
-                      <p className="text-[10px] uppercase tracking-wider text-etyme-faint">Rate growth</p>
+                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Rate growth</p>
                       <p className={`text-lg font-serif tabular-nums ${
                         trustSignals.avgRateGrowthPercent > 0 ? 'text-etyme-verified' :
                         trustSignals.avgRateGrowthPercent < 0 ? 'text-etyme-attention' :
@@ -1258,18 +1258,18 @@ function CompanyDrawer({ company, onClose, onChanged, onAsked }: { company: Comp
                   )}
                   {trustSignals.activeBenchSize != null && (
                     <div className="bg-etyme-canvas rounded-lg px-3 py-2.5">
-                      <p className="text-[10px] uppercase tracking-wider text-etyme-faint">Bench size</p>
+                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Bench size</p>
                       <p className="text-lg font-serif tabular-nums">{trustSignals.activeBenchSize}</p>
                     </div>
                   )}
                   {trustSignals.disclosureRate != null && (
                     <div className="bg-etyme-canvas rounded-lg px-3 py-2.5">
-                      <p className="text-[10px] uppercase tracking-wider text-etyme-faint">Disclosure</p>
+                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Disclosure</p>
                       <p className="text-lg font-serif tabular-nums">{trustSignals.disclosureRate}<span className="text-sm text-etyme-muted ml-0.5">%</span></p>
                     </div>
                   )}
                 </div>
-                <p className="text-[10px] text-etyme-faint mt-2 italic">
+                <p className="text-[11px] text-etyme-faint mt-2 italic">
                   Addendum D §D.3.3: Trust signals replace disclosure as the measure of vendor quality.
                 </p>
               </div>
@@ -1580,7 +1580,7 @@ export default function CompaniesPage() {
       <LinkAsks onAnswered={handleCreated} reread={asksRead} />
 
       {/* Stats row: companies once each, positions apart, then each position (record 147). */}
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-7">
         {/* Each tile filters the list as its chip does: one filter, two doors (walk, 2026-11-15). */}
         {companyTilesShown(tiles, counts).map((t) => t.key === null ? (
           <div key={t.label} className="rounded-panel"><Stat label={t.label} value={t.count} sub={t.sub} /></div>

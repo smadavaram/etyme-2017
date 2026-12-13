@@ -827,6 +827,12 @@ describe('The maps say what a door may say', () => {
     }
   })
 
+  it('the line under each door map is under 25 words, with the arithmetic behind the "?" (decision 213, audit item 20)', () => {
+    for (const [href, m] of EVERY_MAP) {
+      expect(m.under.split(/\s+/).filter(Boolean).length, href).toBeLessThan(25)
+    }
+  })
+
   it('each map says its company is a demo and not a customer, in the line under it', () => {
     for (const [href, m] of EVERY_MAP) {
       expect(m.under, href).toMatch(/\bdemo (?:company|companies|integrator|supplier)\b/)

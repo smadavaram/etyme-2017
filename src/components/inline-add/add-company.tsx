@@ -353,7 +353,7 @@ export function AddCompanyModal({ onClose, onCreated, onOpenExisting, choices = 
                 />
               </div>
               {form.slug ? (
-                <p className="text-[10px] text-etyme-faint mt-1">{form.slug}.etyme.com</p>
+                <p className="text-[11px] text-etyme-faint mt-1">{form.slug}.etyme.com</p>
               ) : (
                 <p className="text-[11px] text-etyme-faint mt-1">The first part of the address their Etyme page opens at, before .etyme.com.</p>
               )}

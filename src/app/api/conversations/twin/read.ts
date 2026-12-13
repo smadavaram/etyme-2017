@@ -31,6 +31,8 @@ import { andAll } from '@/lib/walls'
 import { clientLineWhere, visibleToReader } from '@/lib/money/team-lines'
 import { mayNameSubVendors, namesForClient } from '@/lib/chain-names'
 import { daysWaiting } from '@/lib/auto-approval'
+import { firmWeeksWhere } from '@/lib/money/weeks-read'
+import { weekTurns } from '@/app/api/timesheets/ladder'
 import { partiesOf, directionFrom, invoiceBetween } from '@/lib/money/invoice-parties'
 import { fromPrismaDecimal } from '@/lib/money'
 import { NextRequest } from 'next/server'
@@ -637,10 +639,56 @@ export function readersFor(
       const client = company.kind === 'CLIENT' ? { id: company.id, name: company.name } : seat ? seat.clientCompany : null
       const acting = company.kind !== 'CLIENT' && seat ? actingInSeat(caller, seat) : caller
       if (!client) {
+        // A firm below the client reads its own filed weeks, as its
+        // Timesheets page does (`firmWeeksWhere`, `weekTurns`): which wait
+        // for the client's approval and which for its own acceptance
+        // (decision 213, round-4 audit item 5: the data first, never a pointer).
+        if (!hasAnyPermission(caller.permissions, ['timesheets.read', 'timesheets.approve'])) {
+          return { ok: false as const, says: deskRefusal('reads the timesheets waiting for approval', 'timesheets.read', company.kind) }
+        }
+        const filed = await prisma.timesheet.findMany({
+          where: { status: 'SUBMITTED', ...(await firmWeeksWhere(company.id)) },
+          orderBy: [{ submittedAt: 'asc' }, { periodEnd: 'asc' }],
+          take: 200,
+          select: {
+            id: true, sellContractId: true, clientApprovedAt: true, employerAcceptedAt: true,
+            periodStart: true, periodEnd: true, totalHours: true, submittedAt: true,
+            sellContract: { select: { companyId: true, clientCompanyId: true, endClientCompanyId: true, person: { select: { id: true, name: true } } } },
+          },
+        })
+        const turns = await weekTurns(filed, company.id)
+        const forClient = new Set<string>()
+        const forYou = new Set<string>()
+        for (const w of filed) {
+          const missing = turns.get(w.id)?.unsigned ?? []
+          if (missing.some((u) => u.role === 'CLIENT_APPROVAL')) forClient.add(w.id)
+          else if (missing.some((u) => u.companyId === company.id)) forYou.add(w.id)
+        }
+        const now = new Date()
+        const waiting = filed.filter((w) => forClient.has(w.id) || forYou.has(w.id))
+        const rows: WeekRow[] = waiting.slice(0, WEEKS_SHOWN).map((w) => ({
+          timesheetId: w.id,
+          personId: w.sellContract.person.id,
+          person: w.sellContract.person.name,
+          periodStart: w.periodStart.toISOString().slice(0, 10),
+          periodEnd: w.periodEnd.toISOString().slice(0, 10),
+          hours: Number(w.totalHours),
+          waitingDays: daysWaiting({ submittedAt: w.submittedAt, periodEnd: w.periodEnd }, now),
+          href: `/dashboard/weeks/${w.id}`,
+        }))
+        const people = [...new Set(rows.map((r) => r.personId))]
+        if (people.length) {
+          logBulkAccess(people, {
+            actorPersonId: caller.person.id,
+            actorCompanyId: company.id,
+            action: 'TIMESHEET_VIEW',
+            reason: 'Read in Ask Etyme: which weeks are waiting',
+          })
+        }
         return {
-          ok: false as const,
-          says: 'Your client approves those timesheets; the ones you accept are on Timesheets.',
-          links: [{ label: 'Open Timesheets', href: '/dashboard/timesheets' }],
+          ok: true as const, rows, total: waiting.length, company: company.name,
+          maySign: hasPermission(caller.permissions, 'timesheets.approve'),
+          supplier: { forClient: forClient.size, forYou: forYou.size },
         }
       }
       if (!hasAnyPermission(acting.permissions, ['timesheets.read', 'timesheets.approve'])) {

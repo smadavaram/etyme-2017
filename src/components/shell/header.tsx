@@ -651,7 +651,7 @@ export function Header({ title }: HeaderProps) {
         </p>
       ) : (
         <div className="py-1">
-          <div className="px-3 py-1.5 text-[10px] uppercase tracking-wider text-etyme-faint font-medium">
+          <div className="px-3 py-1.5 text-[11px] uppercase tracking-wider text-etyme-faint font-medium">
             Pages
           </div>
           {searchResults.map((r) => (
@@ -742,7 +742,7 @@ export function Header({ title }: HeaderProps) {
             {searchIcon}
           </span>
           <kbd aria-hidden="true" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2
-                         rounded-box border border-etyme-rule bg-etyme-raised px-1 text-[10.5px] leading-[16px] text-etyme-faint">
+                         rounded-box border border-etyme-rule bg-etyme-raised px-1 text-[11px] leading-[16px] text-etyme-faint">
             ⌘K
           </kbd>
 
@@ -785,7 +785,7 @@ export function Header({ title }: HeaderProps) {
               {plusMenu.map((section, si) => (
                 <div key={section.label}>
                   {si > 0 && <div className="border-t border-etyme-rule" />}
-                  <div className="px-3 py-1.5 mt-1 text-[10px] uppercase tracking-wider text-etyme-faint font-medium">
+                  <div className="px-3 py-1.5 mt-1 text-[11px] uppercase tracking-wider text-etyme-faint font-medium">
                     {section.label}
                   </div>
                   {section.items.map((item) => (

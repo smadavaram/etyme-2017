@@ -125,7 +125,7 @@ export function DefaultsPanel({ read, onSaved }: { read: DefaultsRead; onSaved: 
       <div className="space-y-1">
         {read.lines.map((l) => <p key={l} className="text-[12px] text-etyme-muted">{l}</p>)}
       </div>
-      <SubmitButton pending={busy} pendingLabel="Saving…">Save the defaults</SubmitButton>
+      <SubmitButton tone="secondary" pending={busy} pendingLabel="Saving…">Save the defaults</SubmitButton>
     </form>
   )
 }

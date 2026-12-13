@@ -138,8 +138,9 @@ describe('Every figure on the map is the Corvane seed’s', () => {
     expect(stat(view('cfo'), 'Spend this month').value).toBe(usd(byHand))
     expect(stat(view('cfo'), 'Spend this month').sub).toContain('at sample rates')
     expect(stat(view('operations'), 'Spend this month').value).toBe(usd(byHand))
-    expect(MAP.under).toContain('sample exchange rates')
-    expect(MAP.under).toContain(`${HOURS_PER_MONTH} hours a month`)
+    // Decision 213: the arithmetic moved behind the "?" beside the line (map.why).
+    expect(MAP.why).toContain('sample exchange rates')
+    expect(MAP.why).toContain(`${HOURS_PER_MONTH} hours a month`)
     // Each region's dollars are its own people's, and they add to the whole.
     for (const r of CORVANE_REGIONS) {
       const row = view('cfo').rows.find((x) => x[0].t === r.label)!

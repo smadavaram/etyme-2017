@@ -23,6 +23,8 @@ import { rhythmFrom, holidayOffersStanding } from '@/lib/pay-dates'
 import { paysInvoiceReceipts } from './coding/guard'
 import { mayMaintainCodes } from '@/lib/money/client-codes'
 import { chosenPayroll } from '@/lib/contract-cycles'
+import { isOn, siteRendersFor, declOf } from '@/lib/plugins'
+import { isOfferedTo } from '@/lib/plugin-registry'
 
 /**
  * GET  /api/settings — everything about how this company is set up
@@ -95,7 +97,7 @@ export async function GET(request: NextRequest) {
         // Typed in Setup → Your company; the Company tab says where (fix list A6).
         website: true,
         showPeopleOnPage: true,
-        teamsWebhookUrl: true, networkVerifiedAt: true, siteLiveAt: true,
+        teamsWebhookUrl: true, networkVerifiedAt: true, siteLiveAt: true, pluginsOn: true,
         outsideAccess: true, accountWalls: true,
         cycleShiftHours: true, cycleShiftPay: true, cycleShiftBill: true, daysOff: true,
         kindSetById: true, kindSetAt: true, ownerProofRequiredAt: true, ownerVerifiedAt: true,
@@ -176,6 +178,10 @@ export async function GET(request: NextRequest) {
         typeSet: company.kindSetAt ? { by: typeSetBy?.name ?? null, at: company.kindSetAt.toISOString() } : null,
         networkVerifiedAt: company.networkVerifiedAt?.toISOString() ?? null,
         siteLiveAt: company.siteLiveAt?.toISOString() ?? null,
+        // r3 defect 13: the public site editor's own gate (lib/plugin-gate), read without a refusal,
+        // so Settings never calls /api/settings/site for a firm that route refuses.
+        siteEditorOpen: Boolean(declOf('WEBSITE') && isOfferedTo(declOf('WEBSITE')!, company.kind))
+          && (isOn(company.pluginsOn, 'WEBSITE') || (declOf('WEBSITE')?.grandfathered === true && await siteRendersFor(company))),
         // Configured only where the saved link is a Workflows link that
         // works. A link of the kind Microsoft switched off in May 2026 is
         // saved and is not configured, and `teams.says` tells the screen

@@ -199,7 +199,7 @@ export default function TenurePage() {
                     style={{ width: `${pct}%` }}
                   />
                 </div>
-                <div className={`text-[10px] mt-0.5 tabular-nums ${limit.overByDays > 0 ? 'text-etyme-danger' : 'text-etyme-faint'}`}>
+                <div className={`text-[11px] mt-0.5 tabular-nums ${limit.overByDays > 0 ? 'text-etyme-danger' : 'text-etyme-faint'}`}>
                   {limitLine({ days: row.countedDays ?? row.cumulativeDays, capMonths, percent: limit.percent, limitDays: limit.limitDays, overBy: limit.overBy })}
                 </div>
                 {/* A contract already booked past the limit, in a

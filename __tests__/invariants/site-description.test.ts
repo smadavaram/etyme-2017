@@ -103,7 +103,7 @@ describe('the demo door back into the funnel', () => {
     expect(page).toContain('CLIENT_SIGN_UP.href')
     expect(page).toContain('ASK_A_PERSON.href')
     expect(page).not.toMatch(/GET_THE_AUDIT|\/census/)
-    expect(CLIENT_SIGN_UP).toEqual({ t: 'Sign up', href: '/signup' })
+    expect(CLIENT_SIGN_UP).toEqual({ t: 'Sign up', href: '/signup?type=client' }) // 213 r4 item 3: kind filled from the door
     expect(ASK_A_PERSON.href).toBe('/contact')
 
     const line = `${NEXT_STEP_LEAD} ${CLIENT_SIGN_UP.t}, or ${ASK_A_PERSON.t.toLowerCase()}.`

@@ -54,7 +54,8 @@ describe('5: a worker never reads the firm’s words or its Submit button, befor
   it('Timesheets draws "Loading…" alone until its read answers, then the route’s own sentence or the desk’s', () => {
     const page = src('app/dashboard/timesheets/page.tsx')
     expect(page).toMatch(/const head = listHead\(\{ readOnce, ownSays, firmSays: framing\.subtitle \}\)/)
-    expect(page).toContain('subtitle={head.says}')
+    // Round 4 (r3 defect 15, decision 213: one "?" per heading): who files hours joins the route's own sentence.
+    expect(page).toContain('subtitle={[head.says, filing && !filing.may && filing.says ? filing.says : null].filter(Boolean).join(\' \')}')
     expect(page).not.toContain('{ownSays ?? framing.subtitle}')
   })
 })

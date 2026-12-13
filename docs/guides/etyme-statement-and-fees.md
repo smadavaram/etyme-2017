@@ -131,7 +131,7 @@ A screen for your firm to report a bank payment is **Not live yet**.
 - A refund is asked for by one Etyme staff member and approved by a second.
 - The person who recorded the payment never approves its refund.
 - A refund after a cycle is invoiced comes back as a credit note.
-- Credits: "Credits never expire and are not refunded, except where the law requires it. (Owner to confirm.)"
+- Credits: "Credits never expire and are not refunded, except where the law requires it."
 
 ## What stops you
 

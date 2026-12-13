@@ -408,7 +408,7 @@ export default function BlacklistPage() {
       render: (row) => (
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <div className={`w-7 h-7 rounded-full text-[10px] font-bold flex items-center justify-center flex-shrink-0 ${
+            <div className={`w-7 h-7 rounded-full text-[11px] font-bold flex items-center justify-center flex-shrink-0 ${
               row.targetType === 'PERSON'
                 ? 'bg-etyme-action/10 text-etyme-action'
                 : 'bg-etyme-attention/10 text-etyme-attention'
@@ -430,7 +430,7 @@ export default function BlacklistPage() {
       key: 'targetType',
       label: 'Type',
       render: (row) => (
-        <span className={`chip text-[9px] ${
+        <span className={`chip text-[11px] ${
           row.targetType === 'PERSON' ? 'chip--action' : 'chip--attention'
         }`}>
           {row.targetType === 'PERSON' ? 'Person' : 'Company'}
@@ -541,7 +541,7 @@ export default function BlacklistPage() {
 
       {/* Stats row */}
       {!loading && entries.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-5 gap-3 mb-6">
           <Stat label="Total Entries" value={stats.total} />
           <Stat label="Active" value={stats.active} tone="attention" />
           <Stat label="Expired" value={stats.expired} />

@@ -207,7 +207,7 @@ export function YourPapers({ standalone = false, onRows }: {
       <Wrapper id="paperwork" className="mb-8">
         <h2 className="font-serif text-lg text-etyme-ink mb-1">Your paperwork</h2>
         <p className="text-sm text-etyme-attention mb-3">{failed}</p>
-        <button onClick={load} className="px-4 py-2 bg-etyme-action text-white rounded text-sm font-medium">
+        <button onClick={load} className="px-4 py-2 border border-etyme-action text-etyme-action bg-transparent rounded text-sm font-medium">
           Try again
         </button>
       </Wrapper>
@@ -256,7 +256,7 @@ export function YourPapers({ standalone = false, onRows }: {
           : [{ firm: null, says: g.blurb, rows: group }]
         return (
           <div key={g.key} className="mb-5">
-            <div className="text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">{g.title}</div>
+            <div className="text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">{g.title}</div>
             {parts.map((part) => (
             <Fragment key={part.firm ?? ''}>
             <p className="text-xs text-etyme-muted mb-2">{part.says}</p>
@@ -290,7 +290,7 @@ export function YourPapers({ standalone = false, onRows }: {
 
                   {r.todo === 'open' && r.link && (
                     <a href={r.link}
-                      className="px-4 py-2 bg-etyme-action text-white rounded text-sm font-medium hover:opacity-90">
+                      className="px-4 py-2 border border-etyme-action text-etyme-action bg-transparent rounded text-sm font-medium hover:opacity-90">
                       Answer it
                     </a>
                   )}
@@ -298,7 +298,7 @@ export function YourPapers({ standalone = false, onRows }: {
                     // Folded: one button. The form below opens on it,
                     // exactly as it was.
                     <button onClick={() => setOpened({ ...opened, [r.id]: true })}
-                      className="px-4 py-2 bg-etyme-action text-white rounded text-sm font-medium hover:opacity-90">
+                      className="px-4 py-2 border border-etyme-action text-etyme-action bg-transparent rounded text-sm font-medium hover:opacity-90">
                       Upload
                     </button>
                   ) : (
@@ -315,7 +315,7 @@ export function YourPapers({ standalone = false, onRows }: {
                             const f = e.target.files?.[0]
                             if (f) setPicked({ ...picked, [r.id]: f })
                           }}
-                          className="mt-1 block w-full text-sm text-etyme-ink file:mr-3 file:px-3 file:py-2 file:rounded file:border-0 file:text-sm file:font-medium file:bg-etyme-action file:text-white"
+                          className="mt-1 block w-full text-sm text-etyme-ink file:mr-3 file:px-3 file:py-2 file:rounded file:border-0 file:text-sm file:font-medium file:bg-transparent file:text-etyme-action file:border file:border-etyme-action"
                         />
                       </label>
                       {/* A license: the three things that make it checkable. */}
@@ -361,7 +361,7 @@ export function YourPapers({ standalone = false, onRows }: {
                       </label>
                       <button onClick={() => answer(r)}
                         disabled={busy === r.id || (!picked[r.id] && !(fileUrl[r.id] ?? '').trim())}
-                        className="px-4 py-2 bg-etyme-action text-white rounded text-sm font-medium hover:opacity-90 disabled:opacity-50">
+                        className="px-4 py-2 border border-etyme-action text-etyme-action bg-transparent rounded text-sm font-medium hover:opacity-90 disabled:opacity-50">
                         {busy === r.id ? 'Sending…' : 'Send it in'}
                       </button>
                     </div>
@@ -380,14 +380,14 @@ export function YourPapers({ standalone = false, onRows }: {
                       </label>
                       <button onClick={() => answer(r)}
                         disabled={busy === r.id || !(typed[r.id] ?? '').trim()}
-                        className="px-4 py-2 bg-etyme-action text-white rounded text-sm font-medium hover:opacity-90 disabled:opacity-50">
+                        className="px-4 py-2 border border-etyme-action text-etyme-action bg-transparent rounded text-sm font-medium hover:opacity-90 disabled:opacity-50">
                         {busy === r.id ? 'Sending…' : 'Send my answer'}
                       </button>
                     </div>
                   )}
                   {r.todo === 'sign' && (
                     <button onClick={() => answer(r)} disabled={busy === r.id}
-                      className="px-4 py-2 bg-etyme-action text-white rounded text-sm font-medium hover:opacity-90 disabled:opacity-50">
+                      className="px-4 py-2 border border-etyme-action text-etyme-action bg-transparent rounded text-sm font-medium hover:opacity-90 disabled:opacity-50">
                       Sign as myself
                     </button>
                   )}

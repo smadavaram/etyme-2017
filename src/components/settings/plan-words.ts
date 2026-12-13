@@ -76,7 +76,7 @@ export function receiptPayload(f: PaymentForm): Record<string, unknown> {
 export const formFieldOf = (routeField: string | undefined): string | undefined =>
   routeField === 'contractorCents' ? 'contractor' : routeField === 'platformFeeCents' ? 'platformFee' : routeField
 
-export const HOW_TO_PAY = 'Pay by bank transfer. We record your payment when it arrives. Ask us for our bank details.'
+export const HOW_TO_PAY = 'A payment link for every charge. No card is kept on file. We record your payment when it arrives.'
 
 /** What the Owner's panel reads; the route answers null for anybody who is not the firm's Owner. */
 export interface OwnPlan {

@@ -37,6 +37,14 @@ describe('the three Etyme-billing walks press real screens', () => {
     expect(panel).toContain('if (hidden) return null')
   })
 
+  it('Plan & billing asks for the client fee setting only for the Owner, so Finance opening the page writes no refusal in the access log', () => {
+    const page = src('src/app/dashboard/settings/billing/page.tsx')
+    // The billing route already says whether the reader is the Owner (mayBuy); the panel's route logs a refusal for anyone else.
+    expect(src('src/app/api/settings/billing/route.ts')).toContain("mayBuy: role?.name === 'Owner'")
+    expect(page).toContain('{d.mayBuy && <AbsorbPanel />}')
+    expect(page.match(/<AbsorbPanel \/>/g)).toHaveLength(1)
+  })
+
   it('the staff queue is drawn on the Superadmin page, where the staff walks open it', () => {
     expect(src('src/app/dashboard/superadmin/page.tsx')).toContain('<EtymePaymentsQueue embedded />')
     expect(src('src/app/dashboard/invoices/etyme-payments/page.tsx')).toContain('<EtymePaymentsQueue />')
@@ -58,5 +66,20 @@ describe('the three Etyme-billing walks press real screens', () => {
     expect(queue).toContain('label="Approve refund"')
     expect(queue).toContain("act: 'APPROVE_REFUND'")
     expect(queue).toContain('Approval waits on a ruling')
+  })
+})
+
+describe('the refund queue draws Approve only where the route takes it (decision 217 follow-up)', () => {
+  it('the person who recorded the payment sees "You recorded this payment", never an Approve refund button', () => {
+    const src = require('node:fs').readFileSync(require('node:path').join(process.cwd(), 'src/components/staff/etyme-payments-queue.tsx'), 'utf8') as string
+    const recorded = src.indexOf('r.invoice.confirmedByPersonId === q.me')
+    const approve = src.indexOf('label="Approve refund"')
+    expect(recorded).toBeGreaterThan(-1)
+    expect(recorded).toBeLessThan(approve)
+    expect(src).toContain('You recorded this payment')
+  })
+  it('the queue reader carries who recorded each refunded invoice’s payment', () => {
+    const src = require('node:fs').readFileSync(require('node:path').join(process.cwd(), 'src/lib/money/staff-payments-db.ts'), 'utf8') as string
+    expect(src).toContain('invoice: x ? { ...head(x), confirmedByPersonId: x.confirmedByPersonId } : null')
   })
 })

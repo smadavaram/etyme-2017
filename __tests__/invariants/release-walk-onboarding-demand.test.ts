@@ -258,7 +258,7 @@ describe('the second onboarding walk, on a vendor and its own sub-vendor', () =>
 
   it('a pending firm reads the day it was recommended, one name for its step, and a link sent only when an email left', () => {
     const page = read('src/app/dashboard/suppliers/page.tsx')
-    expect(page).toContain('`Recommended ${when(s.pending.recommendedAt)}. `')
+    expect(page).toContain('`Recommended ${when(s.pending.recommendedAt)}`') // 213 r4 item 11: status as a chip
     expect(page).toContain('({stageWordOf(d.stage, r.leadNamed, r.walk)})')
     const when = (iso: string) => iso.slice(0, 10)
     expect(linkSays({ applied: null, linkSentAt: null, contactEmail: 'ops@q.example' }, when)).toBe('Link kept for staff to send: no email left. Copy it and send it to the firm.')

@@ -30,7 +30,7 @@ describe('one public header on every public page (decision 213, header additions
   it('the header carries the wordmark, the home sections, Pricing, About, Learn AI, Sign in and Start free', () => {
     // The phone Menu repeats the same links (decision 213); the wide header is read without it.
     const wide = plain.slice(0, plain.indexOf('<details')) + plain.slice(plain.indexOf('</details>'))
-    expect(hrefs(wide)).toEqual(['/', '/#desks', '/#ask', '/#price', '/pricing', '/about', '/learnai', '/login', '/signup'])
+    expect(hrefs(wide)).toEqual(['/', '/#desks', '/#ask', '/pricing', '/about', '/learnai', '/login', '/signup?type=client']) // 213 r4 item 3: kind filled from the door
     expect(plain).toContain('>Start free<')
   })
 

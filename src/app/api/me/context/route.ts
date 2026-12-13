@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionEmail } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
-import { logAccess } from '@/lib/access-log'
+import { recordAccess, recordRefusal } from '@/lib/access-log'
 
 /**
  * POST /api/me/context
@@ -55,12 +55,13 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  // Verify this context belongs to the authenticated person and is not revoked
+  // Verify this context belongs to the authenticated person and is not revoked or paused
   const context = await prisma.context.findFirst({
     where: {
       id: contextId,
       personId: person.id,
       revokedAt: null,
+      suspendedAt: null,
     },
     include: {
       company: { select: { id: true, name: true, slug: true, kind: true } },
@@ -69,6 +70,15 @@ export async function POST(request: NextRequest) {
   })
 
   if (!context) {
+    // A refused switch is on the record before the refusal goes out
+    // (decision 216 review): the seat's holder where it is somebody's, else her own row.
+    const seat = await prisma.context.findUnique({ where: { id: contextId }, select: { personId: true } }).catch(() => null)
+    await recordRefusal([seat?.personId ?? person.id], {
+      actorPersonId: person.id,
+      action: 'CONTEXT_SWITCH',
+      allowed: false,
+      reason: `Refused a switch to seat ${contextId.slice(0, 64)}: not her seat, removed or paused.`,
+    })
     return NextResponse.json(
       {
         error: {
@@ -80,9 +90,10 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  // Write AccessLog for context switch — every data access is logged
-  logAccess({
-    subjectId: person.id,
+  // Write AccessLog for context switch — every data access is logged.
+  // Awaited: this row is the firm's record that she came in here, and a
+  // serverless host can drop a write the answer did not wait for.
+  await recordAccess([person.id], {
     actorPersonId: person.id,
     actorCompanyId: context.companyId ?? undefined,
     action: 'CONTEXT_SWITCH',

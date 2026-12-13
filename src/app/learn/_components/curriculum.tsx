@@ -33,7 +33,7 @@ export function Curriculum({ tenant, track }: { tenant: string; track: Track }) 
               <span className="flex min-w-0 items-center gap-3">
                 <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-md bg-etyme-action text-[13px] font-semibold text-white group-open:bg-etyme-ink">{i + 1}</span>
                 <span className="text-[16px] font-semibold">{lv.title}</span>
-                {split && i >= THREE_HOUR_LEVELS && <span className="hidden rounded bg-etyme-sunk px-1.5 py-0.5 font-mono text-[10.5px] uppercase tracking-wider text-etyme-ink sm:inline" data-advanced-badge>{ADVANCED_LABEL}</span>}
+                {split && i >= THREE_HOUR_LEVELS && <span className="hidden rounded bg-etyme-sunk px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-etyme-ink sm:inline" data-advanced-badge>{ADVANCED_LABEL}</span>}
               </span>
               <span className="shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-etyme-muted" data-level-minutes={levelMinutes(lv)}>{aboutTime(levelMinutes(lv))}</span>
             </summary>
@@ -55,7 +55,7 @@ export function Curriculum({ tenant, track }: { tenant: string; track: Track }) 
                 </div>
               ))}
               <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-etyme-sunk px-3 py-2.5 text-[14px]" data-curriculum-project={lv.project.key}>
-                <span className="min-w-0"><span className="mr-2 rounded bg-etyme-raised px-1.5 py-0.5 font-mono text-[10.5px] uppercase tracking-wider text-etyme-muted">Project</span>{lv.project.title}</span>
+                <span className="min-w-0"><span className="mr-2 rounded bg-etyme-raised px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-etyme-muted">Project</span>{lv.project.title}</span>
                 <span className="shrink-0 font-mono text-[11.5px] text-etyme-muted">{lv.project.checklist.length} steps</span>
               </div>
             </div>

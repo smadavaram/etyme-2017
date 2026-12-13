@@ -163,9 +163,9 @@ export default function BudgetPage() {
         <span className="tabular-nums" title={c.otherCurrencies.length ? `Lines in ${c.otherCurrencies.join(', ')} are not in this figure.` : undefined}>
           {cash(c.billedCents, c.currency)}
           {c.signedNotBilledCents == null
-            ? <span className="block text-[10px] text-etyme-attention" title={c.signedNotBilledSays ?? undefined}>signed, not billed yet: no total</span>
-            : c.signedNotBilledCents > 0 && <span className="block text-[10px] text-etyme-muted">{cash(c.signedNotBilledCents, c.currency)} signed, not billed yet</span>}
-          {c.billedOverSignedCents > 0 && <span className="block text-[10px] text-etyme-attention">{cash(c.billedOverSignedCents, c.currency)} billed past signed hours</span>}
+            ? <span className="block text-[11px] text-etyme-attention" title={c.signedNotBilledSays ?? undefined}>signed, not billed yet: no total</span>
+            : c.signedNotBilledCents > 0 && <span className="block text-[11px] text-etyme-muted">{cash(c.signedNotBilledCents, c.currency)} signed, not billed yet</span>}
+          {c.billedOverSignedCents > 0 && <span className="block text-[11px] text-etyme-attention">{cash(c.billedOverSignedCents, c.currency)} billed past signed hours</span>}
         </span>
       ),
       hideOnMobile: true,

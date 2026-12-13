@@ -4,6 +4,9 @@ import { ReseedButton } from '@/components/reseed-button'
 import { assess, type Edge } from '@/lib/readiness'
 import { gatherFacts } from '@/lib/readiness-facts'
 import { momentFor } from '@/lib/when'
+import { getServerSession } from 'next-auth/next'
+import { authOptions } from '@/lib/auth'
+import { isStaffAddress } from '@/lib/api-context'
 
 /**
  * Is Etyme ready?
@@ -35,6 +38,8 @@ const WORD: Record<Edge['state'], string> = {
 
 export default async function ReadyPage() {
   const verdict = assess(await gatherFacts())
+  // r3 defect 11: setup instructions are for Etyme staff; a signed-out reader sees the three states only.
+  const staff = isStaffAddress((await getServerSession(authOptions).catch(() => null))?.user?.email)
   const required = verdict.edges.filter((e) => e.required)
   const optional = verdict.edges.filter((e) => !e.required)
 
@@ -60,12 +65,12 @@ export default async function ReadyPage() {
         </p>
 
         <section className="mt-10 divide-y divide-etyme-rule rounded-lg border border-etyme-rule bg-etyme-surface">
-          {required.map((e) => <Row key={e.key} edge={e} />)}
+          {required.map((e) => <Row key={e.key} edge={e} staff={staff} />)}
         </section>
 
         <p className="eyebrow mt-12">Not counted</p>
         <section className="mt-3 divide-y divide-etyme-rule rounded-lg border border-etyme-rule bg-etyme-surface">
-          {optional.map((e) => <Row key={e.key} edge={e} />)}
+          {optional.map((e) => <Row key={e.key} edge={e} staff={staff} />)}
         </section>
 
         <p className="mt-8 text-xs text-etyme-faint tabular-nums">
@@ -77,17 +82,17 @@ export default async function ReadyPage() {
   )
 }
 
-function Row({ edge }: { edge: Edge }) {
+function Row({ edge, staff }: { edge: Edge; staff: boolean }) {
   return (
     <div className="flex gap-4 p-4">
       <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${DOT[edge.state]}`} aria-hidden="true" />
       <div className="min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-3">
           <h2 className="font-serif text-lg text-etyme-ink">{edge.name}</h2>
-          <span className="text-[10px] uppercase tracking-[0.12em] text-etyme-faint">{WORD[edge.state]}</span>
+          <span className="text-[11px] uppercase tracking-[0.12em] text-etyme-faint">{WORD[edge.state]}</span>
         </div>
         <p className="mt-1 text-sm text-etyme-ink">{edge.says}</p>
-        {edge.fix && <p className="mt-1 text-sm text-etyme-muted">{edge.fix}</p>}
+        {staff && edge.fix && <p className="mt-1 text-sm text-etyme-muted">{edge.fix}</p>}
         {/* The one row whose fix this page can carry out itself. It
             draws nothing unless the server says the reader is staff.
 

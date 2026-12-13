@@ -173,7 +173,7 @@ export function TryDemo({
             {/* The demand/supply line, demoted from a door to a heading.
                 It is still true of a seat on one deal; it was never true
                 of a firm, which is why it no longer forks the front. */}
-            <span className="mt-1 text-[10px] uppercase tracking-[0.1em] text-white/35">
+            <span className="mt-1 text-[11px] uppercase tracking-[0.1em] text-white/35">
               {g.heading}
             </span>
             {g.seats.map((s) => (

@@ -479,6 +479,7 @@ export function DataTable<T extends Record<string, any>>({
                   >
                     {selectable && (
                       <td style={{ width: 40 }} onClick={(e) => e.stopPropagation()}>
+                        <label className="inline-flex h-6 w-6 cursor-pointer items-center justify-center">
                         <input
                           type="checkbox"
                           checked={isSelected}
@@ -486,6 +487,7 @@ export function DataTable<T extends Record<string, any>>({
                           aria-label="Select this row"
                           className="h-4 w-4 rounded-box accent-etyme-action"
                         />
+                        </label>
                       </td>
                     )}
                     {columns.map((col, c) => {

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { prisma, resetDatabase } from './harness'
-import { issueEtymeInvoice } from '@/lib/money/etyme-books-db'
+import { issueCreditNote, issueEtymeInvoice } from '@/lib/money/etyme-books-db'
 import { TAX_NOT_CALCULATED } from '@/lib/money/billing-module'
 import { confirmReportedPayment, decideRefund, readStaffPayments, refuseReportedPayment, requestRefund } from '@/lib/money/staff-payments-db'
 
@@ -210,5 +210,44 @@ describe('an approved refund is a credit note against the original invoice, neve
   it('the staff queue names each refund’s invoice kind, so the screen offers Approve only where it is ruled', async () => {
     const q = await readStaffPayments(prisma)
     expect(q.refunds.find((x) => x.id === asked)).toMatchObject({ status: 'APPROVED', invoice: { kind: 'SERVICE' } })
+  })
+})
+
+describe('a staff credit note and an approved refund share the invoice’s lock, so together they never take back more than the invoice', () => {
+  const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+  it('a staff credit note waits while another decision holds the invoice’s lock, and is issued once the lock is let go', async () => {
+    const id = await invoice('b5-lock-wait', null)
+    let settled = false
+    let note: Promise<Awaited<ReturnType<typeof issueCreditNote>>> | null = null
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "EtymeInvoice" WHERE id = ${id} FOR UPDATE`
+      note = issueCreditNote({ invoiceId: id, amountCents: 10000, reason: 'Half an hour billed in error', byPersonId: ana, now: D('2026-11-10') }, prisma).finally(() => { settled = true })
+      await pause(600)
+      expect(settled).toBe(false)
+      expect(await prisma.etymeCreditNote.count({ where: { invoiceId: id } })).toBe(0)
+    })
+    expect(await note).toMatchObject({ ok: true, already: false })
+    expect(await prisma.etymeCreditNote.count({ where: { invoiceId: id } })).toBe(1)
+  })
+
+  it('a refund approved and a staff credit note issued at the same moment for more than the invoice together: one is written, the other is refused, and the ledger takes back only what was written', async () => {
+    for (let k = 0; k < 5; k++) {
+      const id = await invoice(`b5-lock-race-${k}`)
+      const c = await confirmReportedPayment({ invoiceId: id, bankProof: `BANK-5${k}`, byPersonId: ana, now: D('2026-11-06') }, prisma)
+      if (!c.ok) throw new Error(c.says)
+      const q = await requestRefund({ invoiceId: id, amountCents: 30000, reason: 'Ninety minutes billed in error', byPersonId: ben }, prisma)
+      if (!q.ok) throw new Error(q.says)
+      const [refund, staff] = await Promise.all([
+        decideRefund({ refundId: q.refund.id, approve: true, byPersonId: cleo, now: D('2026-11-10') }, prisma),
+        issueCreditNote({ invoiceId: id, amountCents: 30000, reason: 'Ninety minutes billed in error, corrected by staff', byPersonId: ana, now: D('2026-11-10') }, prisma),
+      ])
+      expect([refund.ok, staff.ok].filter(Boolean)).toHaveLength(1)
+      const notes = await prisma.etymeCreditNote.findMany({ where: { invoiceId: id } })
+      expect(notes.reduce((n, x) => n + x.amountCents, 0)).toBe(30000)
+      const ledger = await prisma.platformLedgerEntry.findMany({ where: { sourceKey: { in: notes.map((x) => `cn:${x.id}`) } } })
+      expect(ledger.reduce((n, x) => n + x.amountCents, 0)).toBe(-30000)
+      expect((await prisma.paymentRefund.findUnique({ where: { id: q.refund.id } }))?.status).toBe(refund.ok ? 'APPROVED' : 'REQUESTED')
+    }
   })
 })

@@ -32,7 +32,7 @@ import { DoorView } from './door-view'
 
 function Lbl({ children }: { children: ReactNode }) {
   return (
-    <p className="text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium">
+    <p className="text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium">
       {children}
     </p>
   )

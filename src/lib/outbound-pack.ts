@@ -7,8 +7,8 @@
  * we ask a candidate for a resume, and we watch three of four arrive.
  * That is half the job. A staffing vendor spends as much time being
  * screened as screening: a client's procurement team wants the W-9, the
- * certificates of insurance, the business registration, a SOC 2 report,
- * financials, a signed NDA, a diversity certification — and it wants
+ * certificates of insurance, the business registration, a security
+ * review, financials, a signed NDA, a diversity certification — and it wants
  * them this week, because the bid closes.
  *
  * Today that is a person searching their own Google Drive at nine at
@@ -228,15 +228,8 @@ export const OUTBOUND_PACKS: OutboundPackSpec[] = [
     askedBy:
       'A client information-security team, before our people are given accounts on their systems.',
     preamble:
-      'Our security attestations and the cover behind them. The SOC 2 report is confidential and is shared under the non-disclosure agreement included here.',
+      'The cover behind our people\u2019s access, and the non-disclosure agreement it is shared under.',
     items: [
-      {
-        key: 'SOC2',
-        label: 'SOC 2 Type II report',
-        hint: 'Most recent report and bridge letter. Confidential — shared under NDA.',
-        required: true,
-        validMonths: 12,
-      },
       {
         key: 'INSURANCE_CYBER',
         label: 'Cyber liability insurance',
@@ -262,13 +255,6 @@ export const OUTBOUND_PACKS: OutboundPackSpec[] = [
       WC,
       REGISTRATION,
       NDA,
-      {
-        key: 'SOC2',
-        label: 'SOC 2 Type II report',
-        hint: 'Most recent report. Confidential — shared under NDA.',
-        required: false,
-        validMonths: 12,
-      },
       {
         key: 'FINANCIALS',
         label: 'Audited financial statements',

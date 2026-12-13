@@ -321,7 +321,8 @@ describe('writing the words when there is no model', () => {
 describe('the sector a past client is said as', () => {
   it('a past client nobody has said the kind of is given no sector, never a guessed one', () => {
     expect(sectorOf('Harrow Plastics', 'UNCLASSIFIED')).toBeNull()
-    expect(sectorOf('Northbend Athletic', 'CLIENT')).toBe('Enterprise')
+    // Decision 213 (round 4 item 13): no invented sector label for a client.
+    expect(sectorOf('Northbend Athletic', 'CLIENT')).toBeNull()
     expect(sectorOf('Brightmoor Staffing', 'VENDOR')).toBe('Staffing firm')
   })
 })
