@@ -16,6 +16,7 @@ import { POST as submitCandidates, GET as listSubmissions } from '@/app/api/subm
 import { GET as oneSubmission } from '@/app/api/submissions/[id]/route'
 import { GET as readTerms, POST as acceptTerms } from '@/app/api/submissions/[id]/non-solicit/route'
 import { GET as resumeFile } from '@/app/api/resumes/[id]/file/route'
+import { GET as readLength, PATCH as setLength } from '@/app/api/settings/non-solicit/route'
 
 vi.mock('next-auth/next', () => ({ getServerSession: async () => null }))
 
@@ -109,6 +110,7 @@ describe('the non-solicit on a hop across business layers', () => {
     expect(JSON.stringify(row), JSON.stringify(row)).not.toContain('Wren')
     expect(row.nonSolicit.open).toBe(true)
     expect(row.nonSolicit.terms).toContain('except through Pinnacle Resourcing')
+    expect(row.nonSolicit.terms).toContain('for 12 months from the day it was sent')
     const one = await json(await oneSubmission(req('GET', `/api/submissions/${it_.sub}`), p(it_.sub)))
     expect(one.body.data.person.name).toBe('A consultant at Pinnacle Resourcing')
     const file = await json(await resumeFile(req('GET', `/api/resumes/${it_.resume}/file`), p(it_.resume)))
@@ -144,5 +146,35 @@ describe('the non-solicit on a hop across business layers', () => {
     expect(row.nonSolicit.open).toBe(false)
     const again = await json(await acceptTerms(req('POST', `/api/submissions/${it_.sub}/non-solicit`, { accept: true }), p(it_.sub)))
     expect(again.body.already).toBe(true)
+  })
+
+  it('each firm sets how long its non-solicit lasts: 12 months by default, a warning past 24, never a block', async () => {
+    as(PINNACLE)
+    const now = await json(await readLength(req('GET', '/api/settings/non-solicit')))
+    expect(now.body.data.months).toBe(12)
+    expect(now.body.data.warning).toBeNull()
+    const bad = await json(await setLength(req('PATCH', '/api/settings/non-solicit', { months: 0 })))
+    expect(bad.status).toBe(422)
+    const long = await json(await setLength(req('PATCH', '/api/settings/non-solicit', { months: 30 })))
+    expect(long.status, JSON.stringify(long.body)).toBe(200)
+    expect(long.body.data.months).toBe(30)
+    expect(long.body.data.warning).toContain('Some states will not enforce a non-solicit longer than 24 months')
+    expect((await prisma.company.findUniqueOrThrow({ where: { id: co['world-pinnacle'] } })).nonSolicitMonths).toBe(30)
+    // It is each firm's own: the other firm still reads its 12.
+    as(it_.receiverEmail)
+    expect((await json(await readLength(req('GET', '/api/settings/non-solicit')))).body.data.months).toBe(12)
+  })
+
+  it('the length is copied onto each submission when sent; a later change never moves terms already sent', async () => {
+    const elm = await newCandidate('Elm Lengthway', 'elm.length@seed.etyme.invalid')
+    const r = await put(elm.personId)
+    expect(r.body.data.results[0].status, JSON.stringify(r.body.data.results[0])).toBe('created')
+    const s = await prisma.submission.findFirstOrThrow({ where: { requirementId: it_.requisition, personId: elm.personId } })
+    expect(s.nonSolicitMonths).toBe(30)
+    as(PINNACLE)
+    await setLength(req('PATCH', '/api/settings/non-solicit', { months: 12 }))
+    as(it_.receiverEmail)
+    const one = await json(await oneSubmission(req('GET', `/api/submissions/${s.id}`), p(s.id)))
+    expect(one.body.data.nonSolicit.terms).toContain('for 30 months from the day it was sent')
   })
 })

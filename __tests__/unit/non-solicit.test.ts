@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { nonSolicitApplies, nonSolicitOpen, nonSolicitTerms, nameBeforeAccept } from '@/lib/non-solicit'
+import { nonSolicitApplies, nonSolicitOpen, nonSolicitTerms, nameBeforeAccept, readNonSolicitMonths, nonSolicitWarning } from '@/lib/non-solicit'
 
 describe('the non-solicit on a hop across business layers (decision 215)', () => {
   it('fires on a hop up to a firm with no relationship with her, never inside one firm or where the firm holds her', () => {
@@ -18,5 +18,19 @@ describe('the non-solicit on a hop across business layers (decision 215)', () =>
     expect(nonSolicitTerms('Example Staffing')).toContain('except through Example Staffing')
     expect(nameBeforeAccept({ nonSolicitRequired: true, nonSolicitAcceptedAt: null }, 'Jo Doe', 'Example Staffing')).toBe('A consultant at Example Staffing')
     expect(nameBeforeAccept({ nonSolicitRequired: true, nonSolicitAcceptedAt: new Date() }, 'Jo Doe', 'Example Staffing')).toBe('Jo Doe')
+  })
+
+  it('lasts 12 months unless the firm sets another whole number of months, from 1 to 60', () => {
+    expect(nonSolicitTerms('Example Staffing')).toContain('for 12 months from the day it was sent')
+    expect(nonSolicitTerms('Example Staffing', 1)).toContain('for 1 month from the day it was sent')
+    expect(nonSolicitTerms('Example Staffing', 18)).toContain('for 18 months')
+    expect(readNonSolicitMonths(18)).toEqual({ ok: true, months: 18 })
+    expect(readNonSolicitMonths('6')).toEqual({ ok: true, months: 6 })
+    for (const bad of [0, 61, 2.5, 'x', null, undefined]) expect(readNonSolicitMonths(bad).ok).toBe(false)
+  })
+
+  it('warns past 24 months and never before', () => {
+    expect(nonSolicitWarning(24)).toBeNull()
+    expect(nonSolicitWarning(25)).toContain('Some states will not enforce')
   })
 })

@@ -1188,7 +1188,7 @@ export async function POST(request: NextRequest) {
       const ourNonSolicit = await nonSolicitOnCreate(prisma, { fromCompanyId, toCompanyId, personId })
       const belowNonSolicit = adopted && ourRole
         ? await nonSolicitOnCreate(prisma, { fromCompanyId: adopted.supplierId, toCompanyId: fromCompanyId, personId })
-        : { nonSolicitRequired: false }
+        : { nonSolicitRequired: false, nonSolicitMonths: null }
       const submission = await prisma.$transaction(async (tx) => {
         // The hop below and ours, together or not at all: a hop below
         // with nothing above it is a supplier's submission nobody made.
@@ -1943,7 +1943,7 @@ export async function GET(request: NextRequest) {
           ? { id: s.person.id, name: nameBeforeAccept(s, s.person.name, s.fromCompany.name) }
           : s.person,
         nonSolicit: s.toCompanyId === deskId && s.nonSolicitRequired
-          ? { open: nonSolicitOpen(s), terms: nonSolicitTerms(s.fromCompany.name) }
+          ? { open: nonSolicitOpen(s), terms: nonSolicitTerms(s.fromCompany.name, s.nonSolicitMonths) }
           : null,
         requirement: {
           id: s.requirement.id,

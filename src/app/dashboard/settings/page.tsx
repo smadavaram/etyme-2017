@@ -19,6 +19,7 @@ import { TEAMS_NOT_CONFIRMED } from '@/lib/team-structure/directory/words'
 // The week and payroll panels are one component each, drawn here and on
 // the setup's "How you work" step, so the two can never ask differently.
 import { WeekPanel } from '@/components/settings/week-panel'
+import { NonSolicitPanel } from '@/components/settings/non-solicit-panel'
 import { PayrollPanel, goToFirstPayDay } from '@/components/settings/payroll-panel'
 import { AskEtymePanel } from '@/components/settings/ask-etyme-panel'
 import { HomePagePanel } from '@/components/settings/home-page-panel'
@@ -1041,6 +1042,7 @@ function CyclesTab({ data, send, busy }: { data: Settings; send: SendFn; busy: b
       )}
     </Panel>
     <WeekPanel canEdit={data.canEdit} />
+    <NonSolicitPanel canEdit={data.canEdit} />
     <PayrollPanel canEdit={data.canEdit} />
     <WeekendShiftPanel data={data} send={send} busy={busy} />
     </>

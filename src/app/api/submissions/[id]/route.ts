@@ -35,7 +35,7 @@ export const GET = reportingErrors('submissions/[id] GET', async (request: NextR
     where: { id, OR: [{ fromCompanyId: companyId }, { toCompanyId: companyId }], AND: narrowed },
     select: {
       id: true, status: true, personId: true, fromCompanyId: true, toCompanyId: true, submittedAt: true,
-      nonSolicitRequired: true, nonSolicitAcceptedAt: true,
+      nonSolicitRequired: true, nonSolicitAcceptedAt: true, nonSolicitMonths: true,
       person: { select: { name: true } },
       requirement: { select: { id: true, title: true } },
       fromCompany: { select: { name: true } },
@@ -55,7 +55,7 @@ export const GET = reportingErrors('submissions/[id] GET', async (request: NextR
       // non-solicit protecting the firm that sent her (decision 215).
       person: { id: s.personId, name: s.toCompanyId === companyId ? nameBeforeAccept(s, s.person.name, s.fromCompany.name) : s.person.name },
       nonSolicit: s.toCompanyId === companyId && s.nonSolicitRequired
-        ? { open: nonSolicitOpen(s), terms: nonSolicitTerms(s.fromCompany.name) }
+        ? { open: nonSolicitOpen(s), terms: nonSolicitTerms(s.fromCompany.name, s.nonSolicitMonths) }
         : null,
       job: s.requirement,
       from: s.fromCompany.name,

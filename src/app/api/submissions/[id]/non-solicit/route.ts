@@ -26,7 +26,7 @@ async function load(id: string) {
     where: { id },
     select: {
       id: true, personId: true, toCompanyId: true,
-      nonSolicitRequired: true, nonSolicitAcceptedAt: true, nonSolicitAcceptedById: true,
+      nonSolicitRequired: true, nonSolicitAcceptedAt: true, nonSolicitMonths: true, nonSolicitAcceptedById: true,
       fromCompany: { select: { name: true } },
     },
   })
@@ -44,7 +44,7 @@ export const GET = reportingErrors('Non-solicit read', async function get(
   return NextResponse.json({
     required: sub.nonSolicitRequired,
     acceptedAt: sub.nonSolicitAcceptedAt,
-    terms: sub.nonSolicitRequired ? nonSolicitTerms(sub.fromCompany.name) : null,
+    terms: sub.nonSolicitRequired ? nonSolicitTerms(sub.fromCompany.name, sub.nonSolicitMonths) : null,
   })
 })
 
@@ -82,7 +82,7 @@ export const POST = reportingErrors('Non-solicit accepted', async function post(
   await recordAccess([sub.personId], {
     ...trail,
     allowed: true,
-    reason: `Accepted the non-solicit protecting ${sub.fromCompany.name}: ${nonSolicitTerms(sub.fromCompany.name)}`,
+    reason: `Accepted the non-solicit protecting ${sub.fromCompany.name}: ${nonSolicitTerms(sub.fromCompany.name, sub.nonSolicitMonths)}`,
   })
   return NextResponse.json({ ok: true, acceptedAt: now, already: false })
 })
