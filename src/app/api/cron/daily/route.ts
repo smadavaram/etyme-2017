@@ -61,6 +61,7 @@ const JOBS = [
   // After the jobs that write the records agents read.
   { path: 'agents', does: 'runs each agent a firm has switched on, within its daily cap' },
   { path: 'deliver-webhooks', does: 'retries webhooks that did not land' },
+  { path: 'retry-mail', does: 'tries again the email notices that did not leave, and puts the ones it gives up on in front of the firm' },
   { path: 'watch', does: 'runs the saved watches' },
   { path: 'reap-demos', does: 'removes visitors\u2019 demo sandboxes nobody used for thirty days, and warns a week before' },
 ]

@@ -7595,6 +7595,10 @@ model Notification {
   readAt    DateTime?
   createdAt DateTime  @default(now())
 
+  /// Set while this notice's email waits for another try, and kept as the
+  /// record of how the tries ended (owner ruling 2026-12-13).
+  mailRetry MailRetry?
+
   @@index([personId, status])
   // A person's notices, newest first: the greeting's "Since you last looked"
   // and the list behind it (conversation, 2026-11-02). On the scale world the
@@ -12264,6 +12268,34 @@ model MailSend {
   @@index([recordType, recordId, createdAt])
   @@index([agentTaskId])
   @@index([outcome, createdAt])
+}
+
+/// An email notice that did not leave, held to be tried again (owner
+/// ruling 2026-12-13: three tries with backoff, then the decision queue;
+/// never drop a mail silently). One row per notice, written when its
+/// first send fails. The letter's words are not kept here: a try reads
+/// them off the notice. Each try is its own MailSend row.
+///
+///   WAITING   another try is due at nextAttemptAt
+///   SENT      a try left; the notice's own deliveryState says SENT too
+///   GAVE_UP   the third try failed; a card went to the firm's decision
+///             queue, or Etyme's staff were told where no card could open
+model MailRetry {
+  id             String       @id @default(cuid())
+  notificationId String       @unique
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  state          String       @default("WAITING") // WAITING · SENT · GAVE_UP
+  /// New tries made so far. The first send that failed is not counted.
+  attempts       Int          @default(0)
+  /// When the next try may go. Moved forward while a pass is trying it,
+  /// so two passes never send one notice twice. Null once settled.
+  nextAttemptAt  DateTime?
+  /// Why the last try did not leave, as the notice's own row says it.
+  lastNote       String?
+  createdAt      DateTime     @default(now())
+  settledAt      DateTime?
+
+  @@index([state, nextAttemptAt])
 }
 
 enum AgentSwitchState {

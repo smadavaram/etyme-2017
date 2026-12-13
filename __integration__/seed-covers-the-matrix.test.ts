@@ -121,6 +121,7 @@ const RUNTIME: Record<string, string> = {
   publicModelPrompt: 'Written when a signed-out visitor\u2019s question is sent to a model (record 148); a seeded row would claim a visitor asked something nobody asked.',
   partyGap: 'Written when a person records a gap on a company\u2019s party record from the Companies drawer (D-006); a seeded row would claim a gap somebody found.',
   outreachLetter: 'Written when a person raises an outreach batch to companies; a seeded row would claim a letter somebody chose to send.',
+  mailRetry: 'Written when an email notice fails to leave and is held for another try (owner ruling 2026-12-13); the seed sends no mail, so none fails.',
   mailSend: 'Written when an email is attempted; the seed sends none, and a seeded row would claim mail left for a demo address.',
   recordAction: 'Written when a person acts on a record after the ledger began (2026-11-21); the seed acts through no screen.',
   decisionItem: 'Opened by an Owner or an Admin on the decision queue, or by a disputed month; the real questions are a firm\'s own and are never seeded.',

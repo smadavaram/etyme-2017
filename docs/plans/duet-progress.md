@@ -212,3 +212,26 @@ Legacy parity B14 (completion list row 33). Branch `duet/candidate-job-pieces-20
 4. A candidate's own record does not yet show which groups she is on. The chips are the only way in.
 5. Overlap to know about: `src/app/dashboard/consultants/page.tsx` is the same file the candidate-loop build is changing. My edit there is about 20 lines (two imports, five lines of state, six props on the list, three lines of dialogs); everything else is in the new file `groups.tsx` beside it.
 6. Three new route files move the count in `docs/security-posture.md` from 566 to 569. None writes an access-log row, so the 156 stands.
+
+## Sprint leftovers: mail retries (Pax's ruling, 2026-12-13)
+
+Pax ruled: three attempts with backoff (minutes, then half an hour, then a couple of hours), then stop and surface the failure on the decision queue; never drop a mail silently. Branch `duet/candidate-job-pieces-2026-12-13`.
+
+- **What happens now.** When an email notice does not leave, Etyme holds it and tries again after 5 minutes, then 30 minutes, then 2 hours. If a try leaves, the notice is settled and nothing else happens. If the third try fails too, Etyme stops and opens a card for the firm's Owner: who was not reached, which notice, and what to do. The notice itself stays in the person's Etyme inbox throughout.
+- **Rules** (`src/lib/notify/mail-retry.ts`, pure): the waits, the three states (`WAITING`, `SENT`, `GAVE_UP`), what counts as worth another try (an email that failed; never a demo address, never a sender that is not set up), and the card's words.
+- **The queue** (`src/lib/notify/mail-retry-queue.ts`): holds a failed notice once, claims each due notice before sending so two passes never send one twice, and opens one card a person a firm. A give-up that cannot go on a queue (the notice has no firm, or the firm has nobody in an Owner seat) is reported to Etyme's staff instead.
+- **Route** `GET /api/cron/retry-mail` (cron secret): tries what is due, 25 a pass. It is on the daily job's list.
+- **Nothing new is kept about a letter.** The notice is rebuilt from its own Notification row at each try. No body and no address is stored by the retry (record 110 stands).
+- **Schema** (queued in STATE.md, applied locally only): `MailRetry`, additive.
+- **Checks:** `__tests__/unit/mail-retries-three-tries-then-the-queue.test.ts` (47) and `__integration__/mail-retries-three-tries-then-the-queue.test.ts` (33).
+
+## For Pax (mail retries)
+
+1. **This fights something already built: the only timer runs once a day.** `vercel.json` has one cron, at 6 AM, which calls the daily job. So today the waits are the soonest a try may go, not when it goes. I added one helper: each time a notice does leave, Etyme also tries up to two that are due. Keeping the waits to the minute needs a timer that calls `/api/cron/retry-mail` every few minutes. That is a deploy setting, so it is yours and Forge's; I did not touch it. The webhook retry has the same limit today.
+2. **Only email notices are retried.** I did not retry the other letters (sign-in links, invitations, résumé shares, course confirmations). Each of those already tells its sender on screen at once when it fails, and several withdraw a one-time link when the send fails, so a later resend would carry a dead link. Say if you want any of them retried and I will take them one at a time.
+3. I read "three attempts" as three more tries after the first send, so four sends at most. Say if you meant three in all.
+4. Every kind of failure is retried the same way, including a refusal for a bad address, which will fail all three. The card then says to check the address on the person's record.
+5. Each refused try still raises the existing staff incident ("email: the provider refused a send"), so one notice that fails four times makes four of those.
+6. One open card a person a firm. A second notice to the same person that gives up while the card is open adds no card.
+7. Overlap: I edited `src/lib/notify.ts`, which belongs to the messaging domain (about 40 lines: the hold after a failure, the nudge after a success, and `deliverAgain`), and added a back-relation on `Notification`.
+8. One new route file moves the count in `docs/security-posture.md` from 569 to 570. It writes no access-log row, so the 156 stands.

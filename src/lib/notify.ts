@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db'
 import { routeFor, attemptDelivery, type Recipient } from '@/lib/notification-delivery'
+import { worthAnotherTry } from '@/lib/notify/mail-retry'
 import { configuredSenders } from '@/lib/senders'
 import { reportError } from '@/lib/alerts'
 import { mailedUrl } from '@/lib/app-url'
@@ -223,6 +224,28 @@ export async function deliverWritten(notificationId: string): Promise<void> {
   await deliver(notificationId, row.personId, row.companyId, row.title, row.body, pageOf(row.type, row.entityId, data))
 }
 
+/**
+ * Send again a notice whose email failed, read off its own row, for the
+ * mail retry rule (lib/notify/mail-retry). Says what the notice's delivery
+ * state is afterwards; null where the notice is gone. A notice that is no
+ * longer FAILED is not sent again: its state is answered as it stands.
+ * Awaited, and never throws.
+ */
+export async function deliverAgain(notificationId: string): Promise<{ state: string; note: string | null } | null> {
+  const row = await prisma.notification
+    .findUnique({
+      where: { id: notificationId },
+      select: { personId: true, companyId: true, title: true, body: true, type: true, entityId: true, data: true, deliveryState: true, deliveryNote: true },
+    })
+    .catch(() => undefined)
+  // The row could not be read: the try failed, and the notice is not called gone.
+  if (row === undefined) return { state: 'FAILED', note: 'The notice could not be read' }
+  if (!row) return null
+  if (row.deliveryState !== 'FAILED') return { state: row.deliveryState, note: row.deliveryNote }
+  const data = row.data && typeof row.data === 'object' && !Array.isArray(row.data) ? (row.data as Record<string, unknown>) : undefined
+  return deliver(notificationId, row.personId, row.companyId, row.title, row.body, pageOf(row.type, row.entityId, data), { again: true })
+}
+
 /** The row `notify` would write, for a caller writing it through its own transaction. */
 export function notificationRowFor(n: NotifyParams) {
   return rowFor(n)
@@ -241,8 +264,10 @@ async function deliver(
   companyId: string | null,
   title: string,
   body: string,
-  page: string
-): Promise<void> {
+  page: string,
+  /** `again` is a new try by the mail retry rule, which keeps its own count. */
+  opts: { again?: boolean } = {}
+): Promise<{ state: string; note: string | null }> {
   try {
     const person = await prisma.person.findUnique({
       where: { id: personId },
@@ -260,7 +285,7 @@ async function deliver(
         where: { id: notificationId },
         data: { deliveryState: 'FAILED', deliveryNote: 'This person is no longer on the record' },
       })
-      return
+      return { state: 'FAILED', note: 'This person is no longer on the record' }
     }
 
     const isConsultant = person.contexts.every((c) => c.type === 'CONSULTANT')
@@ -317,6 +342,19 @@ async function deliver(
         deliveredAt: outcome.deliveredAt,
       },
     })
+
+    // An email that did not leave is tried again, and never dropped quietly
+    // (owner ruling 2026-12-13, lib/notify/mail-retry). One that left shows
+    // the sender is working, so what is waiting is tried now.
+    if (!opts.again && route.channel === 'EMAIL') {
+      if (worthAnotherTry(route.channel, outcome.state)) {
+        const { holdForRetry } = await import('@/lib/notify/mail-retry-queue')
+        await holdForRetry(notificationId, outcome.note)
+      } else if (outcome.state === 'SENT') {
+        void import('@/lib/notify/mail-retry-queue').then((q) => q.nudgeRetries()).catch(() => {})
+      }
+    }
+    return { state: outcome.state, note: outcome.note }
   } catch (err) {
     console.error(`[Notify] Delivery attempt failed for ${notificationId}:`, err)
     await prisma.notification
@@ -335,6 +373,7 @@ async function deliver(
           companyId,
         }).catch(() => {})
       })
+    return { state: 'FAILED', note: err instanceof Error ? err.message.slice(0, 200) : 'Delivery failed' }
   }
 }
 

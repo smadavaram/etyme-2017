@@ -169,7 +169,7 @@ export const DELETE_ORDER = [
   'ContractLink', 'Cycle', 'TimeOffEntry', 'Payment', 'CustomerCreditLimit', 'DunningSend', 'FxRate',
   'JournalLine', 'ErpAccountMap', 'OrderPosting', 'ContractCostAllocation', 'InvoiceLine',
   'InvoiceMatchOverride', 'VendorBillLine', 'VendorBillMatchOverride', 'IntercompanyPosition', 'RateHistory', 'Blacklist', 'SupplierRequest',
-  'ContractorInvitation', 'Favorite', 'Message', 'Notification', 'RolloffEvent', 'JobRun', 'AutomationLog',
+  'ContractorInvitation', 'Favorite', 'Message', 'MailRetry', 'Notification', 'RolloffEvent', 'JobRun', 'AutomationLog',
   // The twin (2026-10-12). The two point at each other: a question names
   // the entry that asked it, and a person's answer names the question. The
   // entries go first; a question is deleted with the entry that asked it

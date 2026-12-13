@@ -1454,6 +1454,13 @@ export const JOBS: Record<string, Job> = {
     says: 'Sends what is queued, retries what failed, and switches off a receiver that has stopped answering.',
     writes: ['WEBHOOK_DISABLED'],
   },
+  'retry-mail': {
+    job: 'retry-mail',
+    rung: 'L3',
+    basis: 'RULE',
+    says: 'Sends again an email notice that did not leave: three more tries, each after a longer wait. After the third it stops and opens a card for the firm’s Owner.',
+    writes: [],
+  },
   'freshness-ping': {
     job: 'freshness-ping',
     rung: 'L3',

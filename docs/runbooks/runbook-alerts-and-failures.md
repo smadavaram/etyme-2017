@@ -83,6 +83,22 @@ A refused read of someone's data is logged before the refusal goes out. If that 
    - "The email sender refused: …" followed by the provider's reason.
 3. Fix the setting. The next heartbeat proves it.
 
+### An email notice that did not leave
+
+An email notice that fails is held and sent again. Nothing needs doing unless a card opens.
+
+| State | Meaning |
+|---|---|
+| `WAITING` | Held for another try. Waits grow: 5 minutes, 30 minutes, 2 hours. |
+| `SENT` | A later try left. Settled. |
+| `GAVE_UP` | All three later tries failed. Etyme has stopped trying. |
+
+1. `/api/cron/retry-mail` (cron secret) tries what is due, 25 a pass. Its answer counts what was due, tried, left and given up on.
+2. The daily job calls it once a day. A notice that leaves also sets off a try of up to two that are due.
+3. On `GAVE_UP` the firm's Owner gets a card that starts "An email did not arrive:". The notice is still in the person's Etyme inbox.
+4. If the notice has no firm, or the firm has nobody in an Owner seat, no card can open. Etyme's staff get an incident instead: "mail retries: an email notice was given up on and no card could be opened".
+5. A given-up notice is not sent again on its own. Fix the address or the sender, then tell the person another way.
+
 ## 7. When to roll back
 
 Roll back when health returns 503, or screens return 500 right after a deploy.
