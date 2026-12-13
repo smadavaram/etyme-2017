@@ -3,6 +3,7 @@ import { reportError } from '@/lib/alerts'
 import { prisma } from '@/lib/db'
 import { invitation } from '@/lib/bench-consent'
 import { inviteUrl, inviteText } from '@/lib/bench-invite'
+import { saidYesTo, maskedName } from '@/lib/masked-profile'
 import { askByEmail } from '@/app/api/consultants/ask-by-email'
 import { getCallerContext } from '@/lib/api-context'
 import { hasPermission } from '@/lib/permissions'
@@ -96,7 +97,8 @@ export async function POST(request: NextRequest) {
       select: { id: true, firmName: true },
     }),
   ])
-  const onPartnerBench = !seatHere && !existingAny && (await shownOnPartnerBench(caller, companyId, consultantId))
+  const partnerShowing = !seatHere && !existingAny ? await shownOnPartnerBench(caller, companyId, consultantId) : null
+  const onPartnerBench = partnerShowing != null
   if (!firmKnowsForBench({ seatHere: seatHere != null, listedHereEver: existingAny != null, onPartnerBench })) {
     await recordRefusal([consultant.personId], {
       ...accessActor(caller),
@@ -114,10 +116,13 @@ export async function POST(request: NextRequest) {
   // (`nameAskedUnder`). Her own record's name is never written or said on
   // a record the firm has only an id for. Her own name stays in the
   // letter, which only she reads.
+  // A partner's bench shows her masked until her yes to this firm
+  // (decision 215), so the name it asks under is the masked one there.
+  const shownMasked = partnerShowing != null && !(await saidYesTo(companyId, [consultant.personId])).has(consultant.personId)
   const asked = nameAskedUnder({
     existing: existingAny,
     email: consultant.person.primaryEmail,
-    shownName: consultant.person.name,
+    shownName: shownMasked ? maskedName(partnerShowing!) : consultant.person.name,
   })
 
   // Her lowest rate is hers. A range under it is refused only where this
@@ -340,18 +345,19 @@ async function shownOnPartnerBench(
   caller: { company: { outsideAccess?: string | null } | null; permissions: readonly string[] },
   companyId: string,
   consultantId: string
-): Promise<boolean> {
+): Promise<string | null> {
   const outside = maySeeOutside({ posture: caller.company?.outsideAccess ?? 'NAMED_ONLY', permissions: caller.permissions })
-  if (!outside.ok) return false
+  if (!outside.ok) return null
   const [mine, theirs] = await Promise.all([
     prisma.counterparty.findMany({ where: { companyId, status: 'ACTIVE' }, select: { otherCompanyId: true } }),
     prisma.counterparty.findMany({ where: { otherCompanyId: companyId, status: 'ACTIVE' }, select: { companyId: true } }),
   ])
   const partnerIds = [...new Set([...mine.map((c) => c.otherCompanyId), ...theirs.map((c) => c.companyId)])].filter((id) => id !== companyId)
-  if (partnerIds.length === 0) return false
+  if (partnerIds.length === 0) return null
   const shown = await prisma.benchListing.findFirst({
     where: { consultantId, ...NETWORK_VISIBLE, companyId: { in: partnerIds } },
-    select: { id: true },
+    select: { company: { select: { name: true } } },
+    orderBy: { grantedAt: 'asc' },
   })
-  return shown != null
+  return shown?.company.name ?? null
 }

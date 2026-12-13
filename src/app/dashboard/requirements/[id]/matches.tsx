@@ -194,7 +194,7 @@ export function MatchList({
       const body = await readJson(res)
       const r = body.data?.results?.[0]
       if (r?.status === 'created') {
-        setFlash({ id: m.id, text: `${m.consultant.name} is on the application.${r.warning ? ` ${r.warning}` : ''}`, bad: false })
+        setFlash({ id: m.id, text: `${m.consultant.name ?? 'This consultant'} is on the application.${r.warning ? ` ${r.warning}` : ''}`, bad: false })
         onChanged()
       } else {
         setFlash({ id: m.id, text: r?.error ?? 'Not submitted.', bad: true })

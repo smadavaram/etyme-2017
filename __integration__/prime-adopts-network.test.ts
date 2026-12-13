@@ -93,8 +93,12 @@ describe('a prime puts forward somebody its network offered it', () => {
     as(PRIME)
     const r = await json(await bench(req('GET', '/api/bench?scope=network&limit=100')))
     expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
-    const offered = r.body.data.tiers.MARKETING.map((l: any) => `${l.consultant.person.name} from ${l.company.name}`)
-    expect(offered).toContain('Grace Lindqvist from Tecwyn')
+    // Masked until she says yes to Computer Systems (decision 215): read by
+    // her id, named as a consultant at Tecwyn.
+    const grace = await prisma.person.findFirstOrThrow({ where: { name: 'Grace Lindqvist' }, select: { id: true } })
+    const row = r.body.data.tiers.MARKETING.find((l: any) => l.consultant.personId === grace.id)
+    expect(`${row.consultant.person.name} from ${row.company.name}`).toBe('A consultant at Tecwyn from Tecwyn')
+    expect(row.masked).toBe(true)
   })
 
   it('without the rate it pays Tecwyn, Computer Systems is asked for it and nothing is written', async () => {
