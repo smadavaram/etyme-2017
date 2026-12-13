@@ -20,17 +20,25 @@ describe('the non-solicit on a hop across business layers (decision 215)', () =>
     expect(nameBeforeAccept({ nonSolicitRequired: true, nonSolicitAcceptedAt: new Date() }, 'Jo Doe', 'Example Staffing')).toBe('Jo Doe')
   })
 
-  it('lasts 12 months unless the firm sets another whole number of months, from 1 to 60', () => {
+  it('lasts 12 months unless the firm sets another whole number of months, with no upper limit, or no end date', () => {
     expect(nonSolicitTerms('Example Staffing')).toContain('for 12 months from the day it was sent')
     expect(nonSolicitTerms('Example Staffing', 1)).toContain('for 1 month from the day it was sent')
     expect(nonSolicitTerms('Example Staffing', 18)).toContain('for 18 months')
     expect(readNonSolicitMonths(18)).toEqual({ ok: true, months: 18 })
     expect(readNonSolicitMonths('6')).toEqual({ ok: true, months: 6 })
-    for (const bad of [0, 61, 2.5, 'x', null, undefined]) expect(readNonSolicitMonths(bad).ok).toBe(false)
+    expect(readNonSolicitMonths(240)).toEqual({ ok: true, months: 240 })
+    expect(readNonSolicitMonths(null)).toEqual({ ok: true, months: null })
+    expect(readNonSolicitMonths('none')).toEqual({ ok: true, months: null })
+    expect(nonSolicitTerms('Example Staffing', null)).toContain('except through Example Staffing, with no end date.')
+    for (const bad of [0, -3, 2.5, 'x', undefined]) expect(readNonSolicitMonths(bad).ok).toBe(false)
   })
 
   it('warns past 24 months and never before', () => {
     expect(nonSolicitWarning(24)).toBeNull()
-    expect(nonSolicitWarning(25)).toContain('Some states will not enforce')
+    expect(nonSolicitWarning(25)).toContain('For your information only: some states limit how long they will enforce')
+    // Information, never a nudge to shorten it (Sharath, 2026-12-13).
+    expect(nonSolicitWarning(60)).toContain('runs 60 months, as you set it')
+    expect(nonSolicitWarning(60)).not.toMatch(/consider|shorten|reduce|recommend|should/i)
+    expect(nonSolicitWarning(null)).toContain('has no end date, as you set it')
   })
 })

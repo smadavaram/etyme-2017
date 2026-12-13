@@ -148,7 +148,7 @@ describe('the non-solicit on a hop across business layers', () => {
     expect(again.body.already).toBe(true)
   })
 
-  it('each firm sets how long its non-solicit lasts: 12 months by default, a warning past 24, never a block', async () => {
+  it('each firm sets how long its non-solicit lasts: 12 months by default, any length or no end date, a note past 24, never a block', async () => {
     as(PINNACLE)
     const now = await json(await readLength(req('GET', '/api/settings/non-solicit')))
     expect(now.body.data.months).toBe(12)
@@ -158,8 +158,15 @@ describe('the non-solicit on a hop across business layers', () => {
     const long = await json(await setLength(req('PATCH', '/api/settings/non-solicit', { months: 30 })))
     expect(long.status, JSON.stringify(long.body)).toBe(200)
     expect(long.body.data.months).toBe(30)
-    expect(long.body.data.warning).toContain('Some states will not enforce a non-solicit longer than 24 months')
+    expect(long.body.data.warning).toContain('a court there may hold a term past 24 months to a shorter one')
     expect((await prisma.company.findUniqueOrThrow({ where: { id: co['world-pinnacle'] } })).nonSolicitMonths).toBe(30)
+    const forever = await json(await setLength(req('PATCH', '/api/settings/non-solicit', { months: null })))
+    expect(forever.status, JSON.stringify(forever.body)).toBe(200)
+    expect(forever.body.data.noEndDate).toBe(true)
+    expect(forever.body.data.warning).toContain('has no end date, as you set it')
+    const big = await json(await setLength(req('PATCH', '/api/settings/non-solicit', { months: 240 })))
+    expect(big.body.data.months).toBe(240)
+    await setLength(req('PATCH', '/api/settings/non-solicit', { months: 30 }))
     // It is each firm's own: the other firm still reads its 12.
     as(it_.receiverEmail)
     expect((await json(await readLength(req('GET', '/api/settings/non-solicit')))).body.data.months).toBe(12)

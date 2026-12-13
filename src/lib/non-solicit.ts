@@ -33,41 +33,58 @@ export function nonSolicitOpen(s: { nonSolicitRequired: boolean; nonSolicitAccep
  */
 export const NON_SOLICIT_DEFAULT_MONTHS = 12
 export const NON_SOLICIT_MIN_MONTHS = 1
-export const NON_SOLICIT_MAX_MONTHS = 60
+/**
+ * No upper limit (Sharath, 2026-12-13: "Remove the cap"). A firm may set
+ * any whole number of months, or no end date, which is stored as null.
+ * The only ceiling is what the column can hold.
+ */
+const STORABLE_MONTHS = 2_147_483_647
 
 /**
- * Past this, the firm is warned, never stopped (Sharath, 2026-12-13): some
- * states will not enforce a non-solicit that runs that long.
+ * Past this, the firm is told, never stopped or steered (Sharath, 2026-12-13:
+ * Etyme protects recruiters and their firms for as long as they want). The
+ * note is information about state enforcement only, never advice to shorten.
  */
 export const NON_SOLICIT_WARN_PAST_MONTHS = 24
 
-/** The warning a long term carries, or null. Pure. */
-export function nonSolicitWarning(months: number): string | null {
-  return months > NON_SOLICIT_WARN_PAST_MONTHS
-    ? `Some states will not enforce a non-solicit longer than ${NON_SOLICIT_WARN_PAST_MONTHS} months. You can still keep ${months} months; check it with your lawyer for the states you work in.`
-    : null
+/** The note a long term, or one with no end date, carries; null otherwise. Pure. */
+export function nonSolicitWarning(months: number | null): string | null {
+  if (months !== null && months <= NON_SOLICIT_WARN_PAST_MONTHS) return null
+  const set = months === null ? 'has no end date' : `runs ${months} months`
+  return (
+    `Your non-solicit ${set}, as you set it. For your information only: some states limit how long they will enforce a non-solicit, ` +
+    `and a court there may hold a term past ${NON_SOLICIT_WARN_PAST_MONTHS} months to a shorter one. Your lawyer can say which states that applies to.`
+  )
 }
 
-/** A length a firm may set, or the sentence that says why not. Pure. */
-export function readNonSolicitMonths(v: unknown): { ok: true; months: number } | { ok: false; message: string } {
+/**
+ * A length a firm may set, or the sentence that says why not. Pure.
+ * null, or the word "none", means no end date.
+ */
+export function readNonSolicitMonths(v: unknown): { ok: true; months: number | null } | { ok: false; message: string } {
+  if (v === null || (typeof v === 'string' && v.trim().toLowerCase() === 'none')) return { ok: true, months: null }
   const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v
-  if (typeof n !== 'number' || !Number.isInteger(n) || n < NON_SOLICIT_MIN_MONTHS || n > NON_SOLICIT_MAX_MONTHS) {
-    return { ok: false, message: `Give the non-solicit a whole number of months, from ${NON_SOLICIT_MIN_MONTHS} to ${NON_SOLICIT_MAX_MONTHS}.` }
+  if (typeof n !== 'number' || !Number.isInteger(n) || n < NON_SOLICIT_MIN_MONTHS || n > STORABLE_MONTHS) {
+    return { ok: false, message: `Give the non-solicit a whole number of months, ${NON_SOLICIT_MIN_MONTHS} or more, or choose no end date.` }
   }
   return { ok: true, months: n }
 }
 
-function monthsWords(months: number): string {
-  return months === 1 ? '1 month' : `${months} months`
+function lengthWords(months: number | null): string {
+  if (months === null) return 'with no end date'
+  return months === 1 ? 'for 1 month from the day it was sent' : `for ${months} months from the day it was sent`
 }
 
-/** What the receiving firm agrees to, in plain words. Pure. */
-export function nonSolicitTerms(sender: string, months: number | null = null): string {
-  const m = months ?? NON_SOLICIT_DEFAULT_MONTHS
+/**
+ * What the receiving firm agrees to, in plain words. Pure. The length is the
+ * one copied onto the submission; null there means no end date. Left out, it
+ * is the 12-month default.
+ */
+export function nonSolicitTerms(sender: string, months: number | null = NON_SOLICIT_DEFAULT_MONTHS): string {
   return (
     `To see this candidate, your firm agrees to keep their details confidential, and not to hire, engage or pay them, ` +
     `directly or through any other firm, for work that came from this submission, except through ${sender}, ` +
-    `for ${monthsWords(m)} from the day it was sent. ` +
+    `${lengthWords(months)}. ` +
     `Your acceptance is recorded on this submission.`
   )
 }
@@ -106,6 +123,7 @@ export async function nonSolicitOnCreate(db: Db, h: { fromCompanyId: string; toC
   if (h.fromCompanyId === h.toCompanyId) return { nonSolicitRequired: false, nonSolicitMonths: null }
   const holds = await receiverHoldsHer(db, h.toCompanyId, h.personId)
   if (!nonSolicitApplies({ ...h, receiverHoldsHer: holds })) return { nonSolicitRequired: false, nonSolicitMonths: null }
-  const sender = (await db.company.findUnique({ where: { id: h.fromCompanyId }, select: { nonSolicitMonths: true } })) as { nonSolicitMonths: number } | null
-  return { nonSolicitRequired: true, nonSolicitMonths: sender?.nonSolicitMonths ?? NON_SOLICIT_DEFAULT_MONTHS }
+  const sender = (await db.company.findUnique({ where: { id: h.fromCompanyId }, select: { nonSolicitMonths: true } })) as { nonSolicitMonths: number | null } | null
+  // null on the firm is no end date, copied as null; a firm not found keeps the default.
+  return { nonSolicitRequired: true, nonSolicitMonths: sender ? sender.nonSolicitMonths : NON_SOLICIT_DEFAULT_MONTHS }
 }

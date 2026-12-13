@@ -4,18 +4,18 @@ import { hasPermission, askTheDesk } from '@/lib/permissions'
 import { prisma } from '@/lib/db'
 import { reportingErrors } from '@/lib/alerts'
 import {
-  NON_SOLICIT_DEFAULT_MONTHS, NON_SOLICIT_MAX_MONTHS, NON_SOLICIT_MIN_MONTHS, NON_SOLICIT_WARN_PAST_MONTHS,
+  NON_SOLICIT_DEFAULT_MONTHS, NON_SOLICIT_MIN_MONTHS, NON_SOLICIT_WARN_PAST_MONTHS,
   nonSolicitWarning, readNonSolicitMonths,
 } from '@/lib/non-solicit'
 
 /**
  * GET   /api/settings/non-solicit — how long this firm's non-solicit lasts
- * PATCH /api/settings/non-solicit { months } — change it
+ * PATCH /api/settings/non-solicit { months } — change it; months null or "none" is no end date
  *
  * The length is the sending firm's to set, 12 months unless it says
- * otherwise (Sharath, 2026-12-13). Past 24 months the answer carries a
- * warning and the change is still saved: some states will not enforce a
- * long term. Any seat of the firm may read it; only the settings desk may
+ * otherwise, with no upper limit and no end date allowed (Sharath,
+ * 2026-12-13). Past 24 months, or with no end date, the answer carries a
+ * note for information only: some states limit how long they enforce one. Any seat of the firm may read it; only the settings desk may
  * change it. A change applies to submissions sent from then on; terms a
  * firm already accepted keep the length they were sent with.
  */
@@ -49,12 +49,12 @@ async function guard(request: NextRequest, change: boolean) {
   return { caller, error: null }
 }
 
-function view(months: number) {
+function view(months: number | null) {
   return {
     months,
+    noEndDate: months === null,
     defaultMonths: NON_SOLICIT_DEFAULT_MONTHS,
     minMonths: NON_SOLICIT_MIN_MONTHS,
-    maxMonths: NON_SOLICIT_MAX_MONTHS,
     warnPastMonths: NON_SOLICIT_WARN_PAST_MONTHS,
     warning: nonSolicitWarning(months),
   }

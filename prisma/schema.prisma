@@ -764,7 +764,7 @@ model Company {
   /// Basis points of each share held back, where the bench is reserve funded.
   reserveBps       Int?
   reserveOnExit    ReserveOnExit @default(PAY_OUT)
-  nonSolicitMonths Int           @default(12)
+  nonSolicitMonths Int?          @default(12)
   // Whether a public holiday on the bench is paid is not a column here:
   // it is the latest BenchHolidaySwitch row with no person (decided
   // 2026-10-03), so who turned it and when is the record itself.
