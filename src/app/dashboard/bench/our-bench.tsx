@@ -8,6 +8,7 @@ import { ListSurface, type Column } from '@/components/list-surface'
 import { Thread } from '@/components/thread'
 import { possessive } from '@/lib/internal-moves'
 import { SignInLink } from '@/app/dashboard/conversations/sign-in-link'
+import { HelpTip } from '@/components/help-tip'
 
 /**
  * Our bench — an integrator's own people coming off a project or between
@@ -218,10 +219,12 @@ export function OurBench({ firmName, drawsSignIn = false }: {
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-body-sm text-etyme-muted max-w-2xl">
-          Your own people between projects. Seen by {possessive(firmName)} managers and HR, never a client. HR is told of every step.
-        </p>
+      {/* One line and a "?" (decision 213), never a paragraph above the roster. */}
+      <div className="flex items-center gap-2 text-body-sm text-etyme-muted">
+        <span>Your own people between projects</span>
+        <HelpTip label="About our bench">
+          Seen by {possessive(firmName)} managers and HR, never a client. HR is told of every step.
+        </HelpTip>
       </div>
 
       {data && (

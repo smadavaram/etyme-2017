@@ -1130,13 +1130,16 @@ function ApprovalsTab({ items, onApprove }: { items: ProgramData['approvalQueue'
 
   return (
     <div>
-      <h2 className="text-lg font-serif font-semibold mb-1">
-        {items.length} thing{items.length !== 1 ? 's need' : ' needs'} you.
-      </h2>
-      <p className="text-sm text-etyme-muted mb-6">
-        Timesheets, expenses, and signatures across every vendor in one queue
-        instead of four inboxes.
-      </p>
+      {/* The explainer sits behind the "?" (decision 213), not above the queue. */}
+      <div className="mb-6 flex items-center gap-2">
+        <h2 className="text-lg font-serif font-semibold">
+          {items.length} thing{items.length !== 1 ? 's need' : ' needs'} you.
+        </h2>
+        <HelpTip label="About this queue">
+          Timesheets, expenses, and signatures across every vendor in one queue
+          instead of four inboxes.
+        </HelpTip>
+      </div>
       <div className="space-y-2">
         {items.map(item => (
           <div
