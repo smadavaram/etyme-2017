@@ -168,7 +168,7 @@ export const DELETE_ORDER = [
   'ContractCommission',
   'ContractLink', 'Cycle', 'TimeOffEntry', 'Payment', 'CustomerCreditLimit', 'DunningSend', 'FxRate',
   'JournalLine', 'ErpAccountMap', 'OrderPosting', 'ContractCostAllocation', 'InvoiceLine',
-  'InvoiceMatchOverride', 'VendorBillLine', 'VendorBillMatchOverride', 'IntercompanyPosition', 'RateHistory', 'Blacklist', 'SupplierRequest',
+  'InvoiceMatchOverride', 'VendorBillLine', 'VendorBillMatchOverride', 'IntercompanyPosition', 'RateHistory', 'ContractOrderLink', 'Blacklist', 'SupplierRequest',
   'ContractorInvitation', 'Favorite', 'Message', 'Notification', 'RolloffEvent', 'JobRun', 'AutomationLog',
   // The twin (2026-10-12). The two point at each other: a question names
   // the entry that asked it, and a person's answer names the question. The
@@ -517,6 +517,8 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'Import.companyId': { as: 'OWNED', to: ['Company'] },
   'SourcedContact.heldByCompanyId': { as: 'OWNED', to: ['Company'] },
   'RateHistory.contractId': { as: 'OWNED', to: ['SellContract', 'BuyContract'] },
+  'ContractOrderLink.contractId': { as: 'OWNED', to: ['SellContract', 'BuyContract'] },
+  'ContractOrderLink.workOrderId': { as: 'OWNED', to: ['WorkOrder'] },
   'IntercompanyPosition.fromEntityId': { as: 'OWNED', to: ['LegalEntity'] },
   'IntercompanyPosition.toEntityId': { as: 'OWNED', to: ['LegalEntity'] },
 
@@ -623,6 +625,7 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'Expense.approvedById': { as: 'RECORD' },
   'RateHistory.changedById': { as: 'RECORD' },
   'RateHistory.approvedById': { as: 'RECORD' },
+  'ContractOrderLink.createdById': { as: 'RECORD' },
   'Blacklist.blockedById': { as: 'RECORD' },
   'Blacklist.liftedById': { as: 'RECORD' },
   'SupplierRequest.recommendedById': { as: 'RECORD' },

@@ -14035,3 +14035,25 @@ model LifetimeGrant {
 
   @@index([affiliateId])
 }
+
+/// Every order one contract has run on (decision 213, "contracts structure"; Pax 2026-12-13). A sell contract is the parent of its sales orders and a buy contract of its purchase orders. A rate or terms change puts the contract on a new order: the row for the old order gets its toDate, the new one opens. The contract's own workOrderId is still the order it bills or pays on now; this table only keeps the ones before it, so a replaced order keeps its parent contract. Written once by POST /api/contracts/:id/order (replace); never edited after its toDate is set.
+model ContractOrderLink {
+  id           String    @id @default(cuid())
+  /// SELL or BUY, like RateHistory.
+  contractType String
+  /// sellContractId or buyContractId.
+  contractId   String
+  workOrderId  String
+  fromDate     DateTime
+  /// The day before the next order took over; null while this is the contract's order.
+  toDate       DateTime?
+  /// RATE or TERMS: what changed, when this order was replaced.
+  changeKind   String?
+  /// Why, in the words of the person who replaced it.
+  endedReason  String?
+  createdById  String
+  createdAt    DateTime  @default(now())
+
+  @@unique([contractType, contractId, workOrderId])
+  @@index([workOrderId])
+}
