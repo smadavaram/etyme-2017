@@ -188,6 +188,7 @@ Decision 215, release 2, "Her profile stays masked until her yes."
 | 10–11px labels | 485e0d9 | Every text-[11px]/[11.5px] is 12px; eyebrow, lbl, stat-label, pill, th 12px; Tailwind small sizes 12px | `small-text-floor.test.ts` (floor now 12px) |
 | Phone tables cut | 973d378 | 20 tables on 14 screens sit in the shared sideways-scroll box | `ui-213-r5-phone-tables.test.ts` (parser over every table) |
 | Tenant door dates, repeat rows | ec7755a | "On the record since" is the earlier of the page going live and the first placement; neighbouring identical rows fold into "6 placements started" with the span | `ui-213-r5-tenant-door-dates.test.ts` (8) |
+| Explainers above tables | b8d8022 | Alumni, supplier invoices, bench to bill, our bench, your commissions, program queue, approvers: each explainer kept word for word behind the "?" beside its heading. Bench and Timesheets were already fixed on this branch | `ui-213-r5-explainers-behind-tip.test.ts` (7) |
 
 Rule set after the last: 1174 files, 21179 tests green; unit 2611 green but the known guide test; integration over the public pages 104 green.
 
