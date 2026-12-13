@@ -278,7 +278,7 @@ export default function ProgramTeamPage() {
                   className="mt-1 w-full rounded border border-etyme-rule bg-etyme-surface px-2 py-1.5 text-[13px]
                              tabular-nums text-etyme-ink placeholder:text-etyme-muted focus:border-etyme-action focus:outline-none"
                 />
-                <p className="mt-1 text-[11px] text-etyme-muted">
+                <p className="mt-1 text-[12px] text-etyme-muted">
                   Leave it blank and they are asked whenever a check routes
                   something and no threshold catches it.
                 </p>
@@ -300,7 +300,7 @@ export default function ProgramTeamPage() {
                   <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
               </select>
-              <p className="mt-1 text-[11px] text-etyme-muted">
+              <p className="mt-1 text-[12px] text-etyme-muted">
                 {draft.kind === 'VALUE'
                   ? 'A rule on a team is responsible for everything beneath it too.'
                   : 'Everything beneath this unit inherits the approver, so name them as high as it is true.'}
@@ -382,7 +382,7 @@ export default function ProgramTeamPage() {
                           <>
                             <span className="text-etyme-ink">{seat.person.name}</span>
                             {seat.inherited && (
-                              <div className="text-[11px] text-etyme-faint">
+                              <div className="text-[12px] text-etyme-faint">
                                 named for {seat.from.name}
                               </div>
                             )}
@@ -504,7 +504,7 @@ export default function ProgramTeamPage() {
                 <tr key={b.id} className="border-b border-etyme-rule/60">
                   <td className="py-2 text-etyme-ink">
                     {b.code}
-                    <div className="text-[11px] text-etyme-faint">{b.name}</div>
+                    <div className="text-[12px] text-etyme-faint">{b.name}</div>
                   </td>
                   <td className="py-2">
                     {b.owner
@@ -605,11 +605,11 @@ function AddUnit({ teams, onAdded }: { teams: { id: string; name: string }[]; on
       {err && <p className="mb-2 text-sm text-etyme-attention">{err}</p>}
       <form onSubmit={add} className="bg-etyme-surface border border-etyme-rule rounded-lg p-4 flex flex-wrap gap-3 items-end">
         <label className="flex-1 min-w-[180px]">
-          <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Name</span>
+          <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Name</span>
           <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required placeholder="Data practice" className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
         </label>
         <label>
-          <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Kind</span>
+          <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Kind</span>
           <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} className="border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised">
             <option value="BU">Business unit</option>
             <option value="PRACTICE">Practice</option>
@@ -619,7 +619,7 @@ function AddUnit({ teams, onAdded }: { teams: { id: string; name: string }[]; on
           </select>
         </label>
         <label>
-          <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Under</span>
+          <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Under</span>
           <select value={form.parentId} onChange={(e) => setForm({ ...form, parentId: e.target.value })} className="border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised">
             <option value="">Top level</option>
             {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}

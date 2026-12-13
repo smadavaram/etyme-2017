@@ -151,3 +151,36 @@ describe('decision 218: nobody seated at the invoiced firm confirms its payment'
     expect(await confirmReportedPayment({ invoiceId: inv.id, bankProof: 'BANK-218', byPersonId: w.outside! }, prisma)).toEqual({ ok: true, already: false })
   })
 })
+
+describe('decision 219 item 7: the books’ Mark paid and Match wire go through the one locked confirmation', () => {
+  it('the books’ Mark paid on an invoice already paid is refused, naming that it was recorded already, never answered as a success', async () => {
+    const inv = await invoice()
+    as(OUTSIDE)
+    expect((await json(await booksPost(req('POST', '/api/superadmin/platform-books', { act: 'MARK_PAID', invoiceId: inv.id, reference: 'BANK-219' })))).status).toBe(200)
+    const again = await json(await booksPost(req('POST', '/api/superadmin/platform-books', { act: 'MARK_PAID', invoiceId: inv.id, reference: 'BANK-219-B' })))
+    expect(again.status).toBe(409)
+    expect(JSON.stringify(again.body)).toContain(`${inv.number} was already recorded as paid. Nothing was changed.`)
+    expect((await prisma.etymeInvoice.findUniqueOrThrow({ where: { id: inv.id } })).payReference).toBe('BANK-219')
+  })
+
+  it('the books’ Match wire on an invoice already paid is refused the same way, and the first reference stands', async () => {
+    const inv = await invoice()
+    as(OUTSIDE)
+    expect((await json(await booksPost(req('POST', '/api/superadmin/platform-books', { act: 'MATCH_WIRE', number: inv.number, reference: 'WIRE-219' })))).status).toBe(200)
+    const again = await json(await booksPost(req('POST', '/api/superadmin/platform-books', { act: 'MATCH_WIRE', number: inv.number, reference: 'WIRE-219-B' })))
+    expect(again.status).toBe(409)
+    expect((await prisma.etymeInvoice.findUniqueOrThrow({ where: { id: inv.id } })).payReference).toBe('WIRE-219')
+  })
+
+  it('two staff marking the same invoice paid at once are served one at a time: one is recorded, the other is told', async () => {
+    const inv = await invoice('REPORTED')
+    as(OUTSIDE)
+    const [ra, rb] = await Promise.all([
+      booksPost(req('POST', '/api/superadmin/platform-books', { act: 'MARK_PAID', invoiceId: inv.id, reference: 'BANK-219-X' })),
+      booksPost(req('POST', '/api/superadmin/platform-books', { act: 'MATCH_WIRE', number: inv.number, reference: 'BANK-219-Y' })),
+    ])
+    const [a, b] = [await json(ra), await json(rb)]
+    expect([a.status, b.status].sort()).toEqual([200, 409])
+    expect(await prisma.etymeInvoicePaymentReport.count({ where: { invoiceId: inv.id, outcome: 'CONFIRMED' } })).toBe(1)
+  })
+})

@@ -149,7 +149,7 @@ export function BenchProfit() {
       render: (r) => (
         <div>
           <div className="text-[13px] font-medium text-etyme-ink">{r.name}</div>
-          <div className="text-[11px] text-etyme-muted">
+          <div className="text-[12px] text-etyme-muted">
             {r.placedAt ? `Placed at ${r.placedAt}` : r.spell === 'NOW' ? 'On the bench now' : '—'}
             {r.course ? ` · ${r.course}` : ''}
           </div>
@@ -173,7 +173,7 @@ export function BenchProfit() {
       render: (r) => (
         <div className="text-right">
           <span className="tabular-nums" title={r.costSays}>{money(r.costCents, r.currency)}</span>
-          {r.costCounted && <p className="text-[11px] text-etyme-muted">{r.costCounted}</p>}
+          {r.costCounted && <p className="text-[12px] text-etyme-muted">{r.costCounted}</p>}
         </div>
       ),
     },
@@ -196,7 +196,7 @@ export function BenchProfit() {
       render: (r) => (
         <div className="text-right">
           <span className="tabular-nums">{r.afterCommissionCents == null ? '—' : money(r.afterCommissionCents, r.marginCurrency ?? r.currency)}</span>
-          {r.commissionSays && <p className="text-[11px] text-etyme-muted">{r.commissionSays}</p>}
+          {r.commissionSays && <p className="text-[12px] text-etyme-muted">{r.commissionSays}</p>}
         </div>
       ),
     },
@@ -359,7 +359,7 @@ export function BenchProfit() {
 
       {data && (
         <section className="text-[12px] text-etyme-muted space-y-1">
-          <p className="stat-label text-[11px]">How these figures are worked out</p>
+          <p className="stat-label text-[12px]">How these figures are worked out</p>
           {data.basis.map((b) => <p key={b}>{b}</p>)}
         </section>
       )}

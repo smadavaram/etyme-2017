@@ -212,9 +212,9 @@
   .chip--danger    { background: var(--danger-wash); color: var(--color-danger);    border: 1px solid var(--danger-line); }
   .chip--passive   { background: var(--canvas);      color: var(--color-muted);     border: 1px solid var(--color-rule); }
 
-  /* Eyebrow label — 11px (floor, decision 213) uppercase letter-spaced */
+  /* Eyebrow label — 12px (floor, decision 213 round 5) uppercase letter-spaced */
   .eyebrow {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -223,7 +223,7 @@
 
   /* Lbl — same concept, sometimes action-colored */
   .lbl {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -239,7 +239,7 @@
   }
 
   .stat-label {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -250,7 +250,7 @@
   .pill {
     display: inline-flex;
     align-items: center;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     padding: 2px 8px;
     border-radius: 4px;
@@ -268,7 +268,7 @@
     z-index: 1;
     background: var(--color-surface);
     text-align: left;
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.13em;
     text-transform: uppercase;
     color: var(--color-muted);

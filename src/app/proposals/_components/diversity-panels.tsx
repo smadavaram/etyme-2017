@@ -13,7 +13,7 @@ import { useCallback, useEffect, useState } from 'react'
  */
 
 const field = 'rounded-md border border-etyme-rule bg-etyme-raised px-2 py-1.5 text-sm text-etyme-ink w-full'
-const label = 'block text-[11px] text-etyme-muted mb-1'
+const label = 'block text-[12px] text-etyme-muted mb-1'
 
 interface Cert { id: string; kind: string; name: string; certifier: string | null; status: string; number: string | null; expiresOn: string | null; held: boolean; says: string }
 interface Fact { fact: string; words: string; attested: boolean; by: string | null; at: string | null }

@@ -96,7 +96,7 @@ function PositionChips({ row }: { row: Pick<Company, 'positions' | 'chain' | 'no
       ))}
       {/* Beside the chip, not inside it: a chip never wraps, and this one ran
           the table past its box at desktop width (walk, 2026-11-15). */}
-      {agreementWords(row) && <span className="basis-full text-[11px] leading-snug text-etyme-muted">{agreementWords(row)}</span>}
+      {agreementWords(row) && <span className="basis-full text-[12px] leading-snug text-etyme-muted">{agreementWords(row)}</span>}
     </span>
   )
 }
@@ -1206,10 +1206,10 @@ function CompanyDrawer({ company, onClose, onChanged, onAsked }: { company: Comp
                       </div>
                     </div>
                     {sitePlace(loc) && (
-                      <p className="text-[11px] text-etyme-muted mt-1">{sitePlace(loc)}</p>
+                      <p className="text-[12px] text-etyme-muted mt-1">{sitePlace(loc)}</p>
                     )}
                     {loc.address && (
-                      <p className="text-[11px] text-etyme-faint mt-0.5">{loc.address}</p>
+                      <p className="text-[12px] text-etyme-faint mt-0.5">{loc.address}</p>
                     )}
                   </div>
                 ))}
@@ -1227,25 +1227,25 @@ function CompanyDrawer({ company, onClose, onChanged, onAsked }: { company: Comp
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {trustSignals.medianTenureMonths != null && (
                     <div className="bg-etyme-canvas rounded-lg px-3 py-2.5">
-                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Median tenure</p>
+                      <p className="text-[12px] uppercase tracking-wider text-etyme-faint">Median tenure</p>
                       <p className="text-lg font-serif tabular-nums">{trustSignals.medianTenureMonths}<span className="text-sm text-etyme-muted ml-0.5">mo</span></p>
                     </div>
                   )}
                   {trustSignals.benchPayHonouredRate != null && (
                     <div className="bg-etyme-canvas rounded-lg px-3 py-2.5">
-                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Bench pay</p>
+                      <p className="text-[12px] uppercase tracking-wider text-etyme-faint">Bench pay</p>
                       <p className="text-lg font-serif tabular-nums">{trustSignals.benchPayHonouredRate}<span className="text-sm text-etyme-muted ml-0.5">%</span></p>
                     </div>
                   )}
                   {trustSignals.medianReplacementDays != null && (
                     <div className="bg-etyme-canvas rounded-lg px-3 py-2.5">
-                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Re-placement</p>
+                      <p className="text-[12px] uppercase tracking-wider text-etyme-faint">Re-placement</p>
                       <p className="text-lg font-serif tabular-nums">{trustSignals.medianReplacementDays}<span className="text-sm text-etyme-muted ml-0.5">days</span></p>
                     </div>
                   )}
                   {trustSignals.avgRateGrowthPercent != null && (
                     <div className="bg-etyme-canvas rounded-lg px-3 py-2.5">
-                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Rate growth</p>
+                      <p className="text-[12px] uppercase tracking-wider text-etyme-faint">Rate growth</p>
                       <p className={`text-lg font-serif tabular-nums ${
                         trustSignals.avgRateGrowthPercent > 0 ? 'text-etyme-verified' :
                         trustSignals.avgRateGrowthPercent < 0 ? 'text-etyme-attention' :
@@ -1258,18 +1258,18 @@ function CompanyDrawer({ company, onClose, onChanged, onAsked }: { company: Comp
                   )}
                   {trustSignals.activeBenchSize != null && (
                     <div className="bg-etyme-canvas rounded-lg px-3 py-2.5">
-                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Bench size</p>
+                      <p className="text-[12px] uppercase tracking-wider text-etyme-faint">Bench size</p>
                       <p className="text-lg font-serif tabular-nums">{trustSignals.activeBenchSize}</p>
                     </div>
                   )}
                   {trustSignals.disclosureRate != null && (
                     <div className="bg-etyme-canvas rounded-lg px-3 py-2.5">
-                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Disclosure</p>
+                      <p className="text-[12px] uppercase tracking-wider text-etyme-faint">Disclosure</p>
                       <p className="text-lg font-serif tabular-nums">{trustSignals.disclosureRate}<span className="text-sm text-etyme-muted ml-0.5">%</span></p>
                     </div>
                   )}
                 </div>
-                <p className="text-[11px] text-etyme-faint mt-2 italic">
+                <p className="text-[12px] text-etyme-faint mt-2 italic">
                   Addendum D §D.3.3: Trust signals replace disclosure as the measure of vendor quality.
                 </p>
               </div>
@@ -1455,7 +1455,7 @@ export default function CompaniesPage() {
       render: (row) => (
         <div>
           <p className="font-medium text-etyme-ink">{row.name}</p>
-          {addressLine(row) && <p className="text-[11px] text-etyme-faint">{addressLine(row)}</p>}
+          {addressLine(row) && <p className="text-[12px] text-etyme-faint">{addressLine(row)}</p>}
         </div>
       ),
       sortValue: (row) => row.name,
@@ -1471,7 +1471,7 @@ export default function CompaniesPage() {
         return d.domain ? (
           <span className="text-sm text-etyme-ink">
             {d.domain}
-            {d.note && <span className="ml-1 text-[11px] text-etyme-faint">· {d.note}</span>}
+            {d.note && <span className="ml-1 text-[12px] text-etyme-faint">· {d.note}</span>}
           </span>
         ) : (
           <span className="text-etyme-faint text-[12px]">{d.note}</span>

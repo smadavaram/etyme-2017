@@ -108,3 +108,5 @@
 
 /* A locked project step (P-006): a small badge naming the chapter to finish, never a paragraph. */
 .learn-badge { display: inline-block; margin-left: .4rem; padding: 0 .45rem; border: 1px solid #E3DFD5; border-radius: 999px; background: #E7E4DA; font-size: .8rem; white-space: nowrap; }
+/* Decision 219 (LearnAI look): a path card names its path in the serif headline face, as the main site's cards do. */
+.learn-card > span:first-child { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; }

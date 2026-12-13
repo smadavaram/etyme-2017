@@ -194,7 +194,7 @@ export default function CommissionsPage() {
               </div>
               <div className="text-right">
                 <p className="tabular-nums text-etyme-ink">{r.amountCents == null ? '—' : amount(r.amountCents, r.currency ?? undefined)}</p>
-                <p className="text-[11px] text-etyme-faint">{STATE_WORD[r.state]}</p>
+                <p className="text-[12px] text-etyme-faint">{STATE_WORD[r.state]}</p>
               </div>
             </div>
           ))}

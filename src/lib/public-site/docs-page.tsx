@@ -231,7 +231,7 @@ function Table({ columns, rows }: { columns: readonly string[]; rows: string[][]
         <thead>
           <tr>
             {columns.map((c) => (
-              <th key={c} className="border-b border-etyme-rule px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-etyme-faint">{c}</th>
+              <th key={c} className="border-b border-etyme-rule px-3 py-2.5 text-left text-[12px] font-semibold uppercase tracking-[0.08em] text-etyme-faint">{c}</th>
             ))}
           </tr>
         </thead>
@@ -310,7 +310,7 @@ function GuideBlock({ b }: { b: Block }) {
     case 'table': return (
       <div className="mt-3 overflow-x-auto rounded-xl border border-etyme-rule bg-etyme-raised">
         <table className="w-full border-collapse text-[14px] tabular-nums">
-          <thead><tr>{b.head.map((c, i) => <th key={i} className="border-b border-etyme-rule px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-etyme-faint"><Inline text={c} /></th>)}</tr></thead>
+          <thead><tr>{b.head.map((c, i) => <th key={i} className="border-b border-etyme-rule px-3 py-2.5 text-left text-[12px] font-semibold uppercase tracking-[0.08em] text-etyme-faint"><Inline text={c} /></th>)}</tr></thead>
           <tbody>{b.rows.map((r, j) => <tr key={j} className="border-b border-etyme-rule last:border-b-0">{r.map((c, i) => <td key={i} className="px-3 py-2.5 align-top leading-snug text-etyme-ink"><Inline text={c} /></td>)}</tr>)}</tbody>
         </table>
       </div>

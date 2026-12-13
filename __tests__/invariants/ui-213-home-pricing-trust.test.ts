@@ -111,7 +111,7 @@ describe('The proof video slot (decision 213, item 6)', () => {
   it('renders nothing while no video is set, and a lazy video when one is', () => {
     expect(PROOF_VIDEO.src).toBeNull()
     expect(renderToStaticMarkup(createElement(ProofVideo))).toBe('')
-    const on = renderToStaticMarkup(ProofVideo({ src: '/x.mp4' })!)
+    const on = renderToStaticMarkup(ProofVideo({ src: '/x.mp4', poster: '/x.png' })!)
     expect(on).toContain('preload="none"')
     expect(on).toContain(PROOF_VIDEO.heading)
   })

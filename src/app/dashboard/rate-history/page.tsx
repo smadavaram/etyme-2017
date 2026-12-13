@@ -654,12 +654,12 @@ function BackPayCell({ id, onPaid }: { id: string; onPaid: () => void }) {
       <span className="text-[12px] text-etyme-attention block" title={answer.says}>
         {formatRate(answer.totalCents, answer.currency)} proposed
       </span>
-      <span className="text-[11px] text-etyme-muted block">{answer.says}</span>
+      <span className="text-[12px] text-etyme-muted block">{answer.says}</span>
       {answer.mayPay && !asking && (
         <button
           onClick={() => setAsking(true)}
           disabled={paying}
-          className="mt-1 px-2 py-1 bg-etyme-action text-white rounded text-[11px] font-medium hover:opacity-90 disabled:opacity-50"
+          className="mt-1 px-2 py-1 bg-etyme-action text-white rounded text-[12px] font-medium hover:opacity-90 disabled:opacity-50"
         >
           {paying ? 'Paying…' : 'Pay off cycle'}
         </button>

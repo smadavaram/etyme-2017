@@ -336,7 +336,7 @@ const EVAL_COLUMNS: Column<Evaluation>[] = [
           {row.outcome === 'PASS' ? 'Passed' : row.outcome === 'WARN' ? 'Warned' : row.outcome === 'BLOCK' ? 'Blocked' : row.outcome}
         </span>
         {row.overriddenBy && (
-          <div className="text-[11px] text-etyme-action mt-0.5">
+          <div className="text-[12px] text-etyme-action mt-0.5">
             Overridden{row.overrideNote ? `: ${row.overrideNote}` : ''}
           </div>
         )}
@@ -701,7 +701,7 @@ export default function CompliancePage() {
           {health.clearPercentage === null ? (
             <>
               <p className="stat-value text-etyme-muted">—</p>
-              <p className="text-[11px] text-etyme-faint mt-0.5">Nothing on file yet</p>
+              <p className="text-[12px] text-etyme-faint mt-0.5">Nothing on file yet</p>
             </>
           ) : (
             <>
@@ -714,7 +714,7 @@ export default function CompliancePage() {
               {/* Of the checks, and of nothing else. A rate that does not
                   say what it is a rate of is read as a rate of
                   everything. */}
-              <p className="text-[11px] text-etyme-faint mt-0.5">
+              <p className="text-[12px] text-etyme-faint mt-0.5">
                 of {health.totalChecks} check{health.totalChecks === 1 ? '' : 's'}, not of what the lines require
               </p>
             </>
@@ -742,7 +742,7 @@ export default function CompliancePage() {
           {/* What the flag is made of. A certificate running out in nineteen
               days is flagged here, not counted clear. */}
           {health.flagged > 0 && (
-            <p className="text-[11px] text-etyme-faint mt-0.5">
+            <p className="text-[12px] text-etyme-faint mt-0.5">
               {[
                 health.expiring ? `${health.expiring} running out` : null,
                 health.lapsed ? `${health.lapsed} run out` : null,
@@ -754,7 +754,7 @@ export default function CompliancePage() {
         <div className="panel flex-1 min-w-[100px]">
           <p className="stat-label">Evaluations</p>
           <p className="stat-value text-etyme-ink">{evalSummary.total}</p>
-          <p className="text-[11px] text-etyme-faint mt-0.5">
+          <p className="text-[12px] text-etyme-faint mt-0.5">
             {evalSummary.pass} passed · {evalSummary.warn} warned · {evalSummary.block} blocked
           </p>
         </div>
@@ -863,12 +863,12 @@ function ClassificationTab({
                   <td>
                     <span className="text-etyme-muted">{c.testLabel ?? '—'}</span>
                     {c.departed && (
-                      <div className="text-[11px] text-etyme-attention mt-0.5">
+                      <div className="text-[12px] text-etyme-attention mt-0.5">
                         Departs from the test, with a written reason
                       </div>
                     )}
                     {c.testConcluded === 'UNCLEAR' && (
-                      <div className="text-[11px] text-etyme-faint mt-0.5">
+                      <div className="text-[12px] text-etyme-faint mt-0.5">
                         Test unclear{c.unknownCount ? ` · ${c.unknownCount} unanswered` : ''}
                       </div>
                     )}
@@ -885,7 +885,7 @@ function ClassificationTab({
                       })}
                     </span>
                     {c.decidedByName && (
-                      <div className="text-[11px] text-etyme-faint">{c.decidedByName}</div>
+                      <div className="text-[12px] text-etyme-faint">{c.decidedByName}</div>
                     )}
                   </td>
                   <td style={{ textAlign: 'right' }} className="tabular-nums whitespace-nowrap">
@@ -903,7 +903,7 @@ function ClassificationTab({
       </div>
 
       {calls.superseded > 0 && (
-        <p className="text-[11px] text-etyme-faint">
+        <p className="text-[12px] text-etyme-faint">
           {calls.superseded} earlier call{calls.superseded === 1 ? '' : 's'} superseded. Only the
           latest one per person speaks.
         </p>
@@ -1071,7 +1071,7 @@ function VerificationsTab({
                       <td>
                         <span className="font-medium text-etyme-ink">{person.name}</span>
                         {startOf.has(person.personId ?? "") && (
-                          <div className="text-[11px] text-etyme-muted mt-0.5">
+                          <div className="text-[12px] text-etyme-muted mt-0.5">
                             starts {plainDate(startOf.get(person.personId ?? "")!.startDate)}
                           </div>
                         )}
@@ -1084,7 +1084,7 @@ function VerificationsTab({
                           {person.checks.map((check, i) => (
                             <span
                               key={i}
-                              className="inline-flex items-center gap-1.5 text-[11px] bg-etyme-canvas/80 rounded px-2 py-1"
+                              className="inline-flex items-center gap-1.5 text-[12px] bg-etyme-canvas/80 rounded px-2 py-1"
                               title={check.says ?? undefined}
                             >
                               {/*
@@ -1215,7 +1215,7 @@ function VerificationsTab({
                                   ? 'Yes, with something to chase'
                                   : 'Yes'}
                             </span>
-                            <div className="text-[11px] text-etyme-muted mt-0.5 max-w-[320px]">
+                            <div className="text-[12px] text-etyme-muted mt-0.5 max-w-[320px]">
                               {company.cover.says}
                             </div>
                             {/* The desk that sees cover running out asks for the
@@ -1224,7 +1224,7 @@ function VerificationsTab({
                                 pays. */}
                             {company.cover.outcome !== 'PASS' && !company.nameWithheld && company.companyId && (
                               <a
-                                className="inline-flex min-h-[24px] items-center text-[11px] text-etyme-action hover:underline"
+                                className="inline-flex min-h-[24px] items-center text-[12px] text-etyme-action hover:underline"
                                 href={`/dashboard/packets?ask=1&packetKey=COMPLIANCE_ANNUAL&subjectCompanyId=${company.companyId}`}
                               >
                                 Ask {company.name} for the renewal
@@ -1240,7 +1240,7 @@ function VerificationsTab({
                           {company.checks.map((check, i) => (
                             <span
                               key={i}
-                              className="inline-flex items-center gap-1.5 text-[11px] bg-etyme-canvas/80 rounded px-2 py-1"
+                              className="inline-flex items-center gap-1.5 text-[12px] bg-etyme-canvas/80 rounded px-2 py-1"
                               title={check.says ?? undefined}
                             >
                               <span className={effectiveDotClass(check)} />
@@ -1373,7 +1373,7 @@ function VisasTab() {
 
       <form onSubmit={file} className="mb-6 bg-etyme-surface border border-etyme-rule rounded-lg p-4 flex flex-wrap gap-3 items-end">
         <label className="flex-1 min-w-[200px]">
-          <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">File a petition for</span>
+          <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">File a petition for</span>
           <select value={form.personId} onChange={(e) => setForm({ ...form, personId: e.target.value })} required
             disabled={books.people.length === 0}
             className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised disabled:opacity-50">
@@ -1388,7 +1388,7 @@ function VisasTab() {
         {/* D-007 row 25: she is asked onto the bench and never chosen; a petition waits on her yes. */}
         <AddForPapers picker="PETITION" permissions={permissions ?? []} onSays={setSaid} />
         <label>
-          <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Visa</span>
+          <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Visa</span>
           <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised">
             {['H1B', 'L1', 'TN', 'GC', 'SKILLED_WORKER'].map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}
             {/* A student's CPT page is a status record, not a petition, and
@@ -1399,7 +1399,7 @@ function VisasTab() {
         </label>
         {form.type === CPT_RECORD && CPT_PAGE_FIELDS.map((f) => (
           <label key={f.name} className={f.type === 'text' ? 'flex-1 min-w-[200px]' : ''}>
-            <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">{f.label}</span>
+            <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">{f.label}</span>
             <input type={f.type} value={form[f.name] ?? ''} onChange={(e) => setForm({ ...form, [f.name]: e.target.value })} required
               aria-describedby={`cpt-${f.name}-hint`}
               className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
@@ -1407,7 +1407,7 @@ function VisasTab() {
           </label>
         ))}
         <label>
-          <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Country</span>
+          <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Country</span>
           <input value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} className="w-20 border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
         </label>
         <button type="submit" disabled={!form.personId} className="px-4 py-2 bg-etyme-action text-white rounded text-sm font-medium hover:opacity-90 disabled:opacity-50">{form.type === CPT_RECORD ? 'Record it' : 'File it'}</button>
@@ -1438,12 +1438,12 @@ function VisasTab() {
             <h2 className="font-serif text-lg text-etyme-ink">{ask.word}</h2>
             {ask.move === 'APPROVED' && (
               <label className="block">
-                <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Runs out on</span>
+                <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Runs out on</span>
                 <input type="date" value={ask.expiresAt} onChange={(e) => setAsk({ ...ask, expiresAt: e.target.value })} required className="border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
               </label>
             )}
             <label className="block">
-              <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Notes</span>
+              <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Notes</span>
               <input value={ask.notes} onChange={(e) => setAsk({ ...ask, notes: e.target.value })} className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" placeholder="Receipt number, attorney, anything worth keeping" />
             </label>
             <div className="flex justify-end gap-3">

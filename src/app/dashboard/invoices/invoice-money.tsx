@@ -303,10 +303,10 @@ export function InvoiceMoney({
               <>
                 <p className="text-sm font-mono">{orderAndPayTo.workOrder}</p>
                 {orderAndPayTo.purchaseOrderBalance && 'unreadable' in orderAndPayTo.purchaseOrderBalance && (
-                  <p className="text-[11px] mt-0.5 text-etyme-muted">{orderAndPayTo.purchaseOrderBalance.unreadable}</p>
+                  <p className="text-[12px] mt-0.5 text-etyme-muted">{orderAndPayTo.purchaseOrderBalance.unreadable}</p>
                 )}
                 {orderAndPayTo.purchaseOrderBalance && !('unreadable' in orderAndPayTo.purchaseOrderBalance) && (
-                  <p className={`text-[11px] tabular-nums mt-0.5 ${
+                  <p className={`text-[12px] tabular-nums mt-0.5 ${
                     orderAndPayTo.purchaseOrderBalance.overdrawn ? 'text-etyme-attention' : 'text-etyme-muted'
                   }`}>
                     {fmtMinor(orderAndPayTo.purchaseOrderBalance.remainingCents, invoice.currency)} left after this bill
@@ -323,7 +323,7 @@ export function InvoiceMoney({
             {orderAndPayTo.remitTo ? (
               <>
                 <p className="text-sm">{orderAndPayTo.remitTo.legalName}</p>
-                <p className="text-[11px] text-etyme-muted mt-0.5">
+                <p className="text-[12px] text-etyme-muted mt-0.5">
                   {orderAndPayTo.remitTo.paymentMethod}
                   {orderAndPayTo.remitTo.bankName && ` · ${orderAndPayTo.remitTo.bankName}`}
                   {orderAndPayTo.remitTo.accountLast4 && ` ····${orderAndPayTo.remitTo.accountLast4}`}
@@ -343,7 +343,7 @@ export function InvoiceMoney({
         <div>
           <div className="flex items-baseline justify-between mb-2">
             <p className="eyebrow">Cost coding</p>
-            <a href={`/api/invoices/${invoice.id}/coding?format=csv`} className="inline-flex min-h-[24px] items-center text-[11px] text-etyme-action hover:underline">
+            <a href={`/api/invoices/${invoice.id}/coding?format=csv`} className="inline-flex min-h-[24px] items-center text-[12px] text-etyme-action hover:underline">
               Export CSV
             </a>
           </div>
@@ -356,13 +356,13 @@ export function InvoiceMoney({
                     {fromUnits(r.amount, invoice.currency)}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 mt-1 text-[11px] text-etyme-muted">
+                <div className="flex items-center gap-2 mt-1 text-[12px] text-etyme-muted">
                   {r.costCenterCode ? (
                     <>
                       <span className="font-mono">{r.costCenterCode}</span>
                       <span className="truncate">{r.costCenterName}</span>
                       {r.glAccount && <span className="text-etyme-faint">GL {r.glAccount}</span>}
-                      {r.share !== '100%' && <span className="chip chip--passive text-[11px]">{r.share}</span>}
+                      {r.share !== '100%' && <span className="chip chip--passive text-[12px]">{r.share}</span>}
                     </>
                   ) : (
                     <span className="text-etyme-attention">Not coded — code it by hand</span>
@@ -371,13 +371,13 @@ export function InvoiceMoney({
               </div>
             ))}
           </div>
-          <p className={`mt-2 text-[11px] ${coding.reconciliation.balanced ? 'text-etyme-verified' : 'text-etyme-attention'}`}>
+          <p className={`mt-2 text-[12px] ${coding.reconciliation.balanced ? 'text-etyme-verified' : 'text-etyme-attention'}`}>
             {coding.reconciliation.balanced
               ? '✓ The coded total matches the invoice receipt'
               : `The coded total is ${fromUnits(coding.reconciliation.codedTotal, invoice.currency)} against ${fromUnits(coding.reconciliation.invoiceTotal, invoice.currency)}`}
           </p>
           {coding.reconciliation.codedForEndClient && (
-            <p className="text-[11px] text-etyme-muted mt-1.5">
+            <p className="text-[12px] text-etyme-muted mt-1.5">
               These are the end client&rsquo;s cost centers. {coding.billTo.name} codes its own onward bill separately.
             </p>
           )}
@@ -401,7 +401,7 @@ export function InvoiceMoney({
           </p>
         </div>
         {left.says && <p role="alert" className="text-[12px] text-etyme-danger">{left.says}</p>}
-        <p className="text-[11px] text-etyme-muted">Due {plainDate(invoice.dueAt)}</p>
+        <p className="text-[12px] text-etyme-muted">Due {plainDate(invoice.dueAt)}</p>
       </div>
 
       {/* What was paid, read back in full */}
@@ -415,10 +415,10 @@ export function InvoiceMoney({
                   <p className="text-sm tabular-nums font-medium text-etyme-verified">
                     {fmtMinorExact(p.amountMinor, p.currency)}
                   </p>
-                  <p className="text-[11px] text-etyme-faint">{plainDate(p.receivedAt)}</p>
+                  <p className="text-[12px] text-etyme-faint">{plainDate(p.receivedAt)}</p>
                 </div>
                 {paymentSays(p) && <p className="text-[12px] text-etyme-muted">{paymentSays(p)}</p>}
-                {p.recordedBy && <p className="text-[11px] text-etyme-faint">Recorded by {p.recordedBy}</p>}
+                {p.recordedBy && <p className="text-[12px] text-etyme-faint">Recorded by {p.recordedBy}</p>}
               </div>
             ))}
           </div>

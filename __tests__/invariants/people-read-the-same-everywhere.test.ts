@@ -177,7 +177,7 @@ describe('Settings, Sites', () => {
   it('the street box shows a plain example, never "Not found. Type it.", and the table prints the address under the name', () => {
     const page = read('src/app/dashboard/settings/sites/page.tsx')
     expect(page).not.toContain('Not found. Type it.')
-    expect(page).toContain('{addressOf(s) && <p className="text-[11px] text-etyme-faint">{addressOf(s)}</p>}')
+    expect(page).toContain('{addressOf(s) && <p className="text-[12px] text-etyme-faint">{addressOf(s)}</p>}')
     expect(page).toContain('siteAddressLine(s, home, countryName)')
   })
 

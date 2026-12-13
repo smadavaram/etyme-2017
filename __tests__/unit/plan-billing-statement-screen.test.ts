@@ -55,3 +55,12 @@ describe('the Plan & billing statement screen', () => {
     expect(has('Admin')).toBe(false)
   })
 })
+
+describe('the Plan & billing “to pay” count (duplication sweep #13)', () => {
+  it('counts what is still unpaid by the one billing-status reader, so a reported invoice still counts until Etyme confirms it', () => {
+    expect(page).toContain("from '@/lib/money/billing-status'")
+    expect(page).toMatch(/invoices\.filter\(\(i\) => invoiceStillUnpaid\(i\.status\)\)/)
+    expect(page).not.toMatch(/status === 'ISSUED'/)
+    expect(page).toMatch(/status: 'ISSUED' \| 'REPORTED' \| 'PAID'/)
+  })
+})

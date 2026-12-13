@@ -44,7 +44,7 @@ const dayWord = (n: number) => `${n > 0 ? '+' : ''}${n} ${Math.abs(n) === 1 ? 'd
 interface Person { personId: string; name: string; email: string | null; kind: 'EMPLOYEE' | 'BENCH' }
 
 const field = 'rounded-md border border-etyme-rule bg-etyme-raised px-2 py-1.5 text-sm text-etyme-ink w-full sm:w-auto'
-const label = 'block text-[11px] text-etyme-muted mb-1'
+const label = 'block text-[12px] text-etyme-muted mb-1'
 
 const priceSays = (t: Team) =>
   t.pricing === 'SPRINT_PRICE'
@@ -230,7 +230,7 @@ export default function ProjectTeamsPage() {
             <section key={t.id} className="panel" aria-label={t.name}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="text-base font-medium text-etyme-ink">{t.name}{t.archivedAt && <span className="ml-2 text-xs text-etyme-faint">Archived</span>}</h2>
-                <span className="text-[11px] text-etyme-faint tabular-nums">{t.filled} of {t.headcount} filled</span>
+                <span className="text-[12px] text-etyme-faint tabular-nums">{t.filled} of {t.headcount} filled</span>
               </div>
               <p className="text-sm text-etyme-muted mb-3">{priceSays(t)}</p>
 

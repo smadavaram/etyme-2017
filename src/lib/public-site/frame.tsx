@@ -192,7 +192,7 @@ export function FooterRow({ links = FOOTER_LINKS }: { links?: { t: string; href:
             <a key={l.href} href={l.href} className={`${LINK} ${FOCUS} inline-flex min-h-6 items-center rounded-sm`}>{l.t}</a>
           ))}
         </nav>
-        <p className="mt-6 font-mono text-[11px] text-etyme-muted">
+        <p className="mt-6 font-mono text-[12px] text-etyme-muted">
           {`© ${new Date().getFullYear()} ${ADDRESS.company} · ${ADDRESS.street}, ${ADDRESS.city} · `}
           <a href={`mailto:${ADDRESS.email}`} className="inline-flex min-h-6 items-center hover:text-etyme-ink">{ADDRESS.email}</a>
         </p>

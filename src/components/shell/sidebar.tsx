@@ -257,7 +257,7 @@ function NavIcon({ icon, active, href }: { icon: string; active: boolean; href?:
     )
   }
   return (
-    <span aria-hidden="true" className={`w-4 text-center text-[11px] ${active ? 'opacity-90' : 'opacity-75'}`}>
+    <span aria-hidden="true" className={`w-4 text-center text-[12px] ${active ? 'opacity-90' : 'opacity-75'}`}>
       {icon}
     </span>
   )
@@ -313,7 +313,7 @@ function NavLink({ item, active, sheet, onDismiss }: { item: Pick<MenuLink, 'lab
       <NavIcon icon={item.icon} active={active} href={item.href} />
       <span className="truncate">{item.label}</span>
       {item.badge !== undefined && (
-        <span className="ml-auto text-[11px] font-semibold text-etyme-attention
+        <span className="ml-auto text-[12px] font-semibold text-etyme-attention
                          bg-etyme-attention-wash px-1.5 py-0.5 rounded-pill tabular-nums">
           {item.badge}
         </span>

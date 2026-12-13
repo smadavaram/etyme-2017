@@ -121,12 +121,12 @@ function SubjectPicker({
       <div className="flex items-center justify-between gap-3 rounded-lg border border-etyme-rule bg-etyme-canvas px-3 py-2">
         <div className="min-w-0">
           <p className="text-sm font-medium text-etyme-ink truncate">{chosen.name}</p>
-          <p className="text-[11px] text-etyme-muted truncate">{chosen.note}</p>
+          <p className="text-[12px] text-etyme-muted truncate">{chosen.note}</p>
         </div>
         <button
           type="button"
           onClick={() => onChoose(null)}
-          className="text-[11px] text-etyme-action hover:underline shrink-0"
+          className="text-[12px] text-etyme-action hover:underline shrink-0"
         >
           Change
         </button>
@@ -168,7 +168,7 @@ function SubjectPicker({
             className="w-full text-left px-3 py-2 hover:bg-etyme-canvas"
           >
             <p className="text-sm text-etyme-ink">{s.name}</p>
-            <p className="text-[11px] text-etyme-muted">{s.note}</p>
+            <p className="text-[12px] text-etyme-muted">{s.note}</p>
           </button>
         ))}
       </div>
@@ -408,7 +408,7 @@ export default function BlacklistPage() {
       render: (row) => (
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <div className={`w-7 h-7 rounded-full text-[11px] font-bold flex items-center justify-center flex-shrink-0 ${
+            <div className={`w-7 h-7 rounded-full text-[12px] font-bold flex items-center justify-center flex-shrink-0 ${
               row.targetType === 'PERSON'
                 ? 'bg-etyme-action/10 text-etyme-action'
                 : 'bg-etyme-attention/10 text-etyme-attention'
@@ -430,7 +430,7 @@ export default function BlacklistPage() {
       key: 'targetType',
       label: 'Type',
       render: (row) => (
-        <span className={`chip text-[11px] ${
+        <span className={`chip text-[12px] ${
           row.targetType === 'PERSON' ? 'chip--action' : 'chip--attention'
         }`}>
           {row.targetType === 'PERSON' ? 'Person' : 'Company'}

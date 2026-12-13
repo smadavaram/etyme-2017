@@ -369,7 +369,7 @@ export function PanelField({ names, onChange }: {
 
   return (
     <div>
-      <label htmlFor="panel-name" className="block text-[11px] uppercase tracking-wider text-etyme-muted mb-1">
+      <label htmlFor="panel-name" className="block text-[12px] uppercase tracking-wider text-etyme-muted mb-1">
         Who is interviewing
       </label>
       <div className="flex gap-2">
@@ -389,7 +389,7 @@ export function PanelField({ names, onChange }: {
       {names.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {names.map(n => (
-            <span key={n} className="inline-flex items-center rounded bg-etyme-rule/50 px-2 py-1 text-[11px] text-etyme-muted">
+            <span key={n} className="inline-flex items-center rounded bg-etyme-rule/50 px-2 py-1 text-[12px] text-etyme-muted">
               {n}
               <button type="button" aria-label={`Remove ${n}`}
                 onClick={() => onChange(names.filter(x => x !== n))}
@@ -400,7 +400,7 @@ export function PanelField({ names, onChange }: {
           ))}
         </div>
       )}
-      <p className="mt-1.5 text-[11px] text-etyme-faint">
+      <p className="mt-1.5 text-[12px] text-etyme-faint">
         Names are fine — they need no account here. Every interview round starts with them.
       </p>
     </div>
@@ -770,7 +770,7 @@ export function EditRequisition({
   }
 
   const field = 'w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-white'
-  const label = 'block text-[11px] uppercase tracking-wider text-etyme-muted mb-1'
+  const label = 'block text-[12px] uppercase tracking-wider text-etyme-muted mb-1'
 
   return (
     <div

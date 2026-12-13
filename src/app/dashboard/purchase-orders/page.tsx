@@ -542,7 +542,7 @@ const PO_COLUMNS: Column<PO>[] = [
     <span className="tabular-nums">
       {money(po.invoiced, po.currency)}
       {/* A bill not sent draws nothing; said apart, never added in. */}
-      {(po.notSent ?? 0) > 0 && <span className="block text-[11px] text-etyme-faint">{money(po.notSent!, po.currency)} not sent</span>}
+      {(po.notSent ?? 0) > 0 && <span className="block text-[12px] text-etyme-faint">{money(po.notSent!, po.currency)} not sent</span>}
     </span>
   ), hideOnMobile: true },
   { key: 'remaining', label: 'Left', align: 'right', render: (po) => <span className={`tabular-nums ${po.overdrawn ? 'text-etyme-attention' : ''}`}>{money(po.remaining, po.currency)}</span> },
@@ -584,9 +584,9 @@ function Lines({ po }: { po: PO }) {
         {po.lines.map((l, i) => (
           <li key={l.id} className="flex items-baseline justify-between gap-3">
             <span className="text-[13px] text-etyme-ink">
-              <span className="text-etyme-faint text-[11px] mr-1.5 tabular-nums">{i + 1}</span>
+              <span className="text-etyme-faint text-[12px] mr-1.5 tabular-nums">{i + 1}</span>
               {lineName({ side: l.side, personName: l.personName, siteName: l.siteName })}
-              <span className="text-[11px] text-etyme-muted ml-2">
+              <span className="text-[12px] text-etyme-muted ml-2">
                 {lineDoesForReader(
                   { side: l.side, personName: l.personName, paidToName: l.paidToName },
                   po.side,

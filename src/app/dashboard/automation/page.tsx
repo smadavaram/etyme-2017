@@ -375,7 +375,7 @@ export default function AutomationPage() {
                         {entry.summary}
                       </p>
                     </div>
-                    <p className="text-[11px] text-etyme-faint truncate">
+                    <p className="text-[12px] text-etyme-faint truncate">
                       {entry.reason}
                     </p>
                   </div>
@@ -417,12 +417,12 @@ export default function AutomationPage() {
                   </div>
 
                   {/* Time */}
-                  <span className="text-[11px] text-etyme-faint tabular-nums w-16 text-right shrink-0">
+                  <span className="text-[12px] text-etyme-faint tabular-nums w-16 text-right shrink-0">
                     {timeAgo(entry.at)}
                   </span>
 
                   {/* Expand indicator */}
-                  <span className={`text-[11px] text-etyme-faint transition-transform ${
+                  <span className={`text-[12px] text-etyme-faint transition-transform ${
                     isExpanded ? 'rotate-90' : ''
                   }`}>
                     ▸

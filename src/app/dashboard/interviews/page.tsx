@@ -249,7 +249,7 @@ export default function InterviewsPage() {
           {/* A consultant confirmed by their supplier is not the same as a
               consultant who confirmed, and it matters when nobody turns up. */}
           {r.confirmed.consultantVia === 'VENDOR_ASSERTED' && (
-            <p className="mt-1 text-[11px] text-etyme-faint">
+            <p className="mt-1 text-[12px] text-etyme-faint">
               {r.names.vendor} confirmed on the consultant&rsquo;s behalf.
             </p>
           )}
@@ -277,7 +277,7 @@ export default function InterviewsPage() {
                   </button>
                 ))}
               </div>
-              <p className="mt-2 text-[11px] text-etyme-faint">
+              <p className="mt-2 text-[12px] text-etyme-faint">
                 Confirming answers for your consultant too. It is recorded as
                 yours, which is what counts if they do not turn up.
               </p>
@@ -350,7 +350,7 @@ export default function InterviewsPage() {
               >
                 Set up round {r.round + 1}
               </button>
-              <p className="mt-2 text-[11px] text-etyme-faint">
+              <p className="mt-2 text-[12px] text-etyme-faint">
                 {r.names.consultant.split(' ')[0]} is through. Offer times and
                 {' '}{r.names.vendor} confirms.
               </p>
@@ -372,7 +372,7 @@ export default function InterviewsPage() {
               >
                 Place {r.names.consultant.split(' ')[0]}
               </button>
-              <p className="mt-2 text-[11px] text-etyme-faint">{r.place.says}</p>
+              <p className="mt-2 text-[12px] text-etyme-faint">{r.place.says}</p>
             </div>
           )}
           {r.place?.kind === 'SAID' && (

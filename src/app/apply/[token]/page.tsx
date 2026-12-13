@@ -56,7 +56,7 @@ interface Apply {
 function Labelled({ label, children, className = '' }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <label className={`block ${className}`}>
-      <span className="mb-1 block text-[11px] font-medium text-etyme-muted">{label}</span>
+      <span className="mb-1 block text-[12px] font-medium text-etyme-muted">{label}</span>
       {children}
     </label>
   )
@@ -194,7 +194,7 @@ export default function ApplyPage() {
                         <span className={`w-5 text-center ${a.state === 'HELD' ? 'text-etyme-verified' : a.state === 'PROVIDED' ? 'text-etyme-action' : 'text-etyme-faint'}`}>{a.state === 'HELD' ? '✓' : a.state === 'PROVIDED' ? '•' : '○'}</span>
                         <span className="flex-1 min-w-[200px]">
                           {a.label}{!a.required && <span className="text-etyme-faint"> · if you have it</span>}
-                          {a.says && <span className="block text-[11px] text-etyme-faint">{a.says}</span>}
+                          {a.says && <span className="block text-[12px] text-etyme-faint">{a.says}</span>}
                         </span>
                         <span className="text-[12px] text-etyme-faint">
                           {a.state === 'HELD' ? 'verified' : a.state === 'PROVIDED' ? `received${a.fileName ? ` · ${a.fileName}` : ''}` : a.state === 'WAIVED' ? 'not needed' : ''}
@@ -225,7 +225,7 @@ export default function ApplyPage() {
                       {data.prefill.sentBefore.map((b) => (
                         <li key={b.key} className="py-2 text-[13px]">
                           {data.asks.find((a) => a.key === b.key)?.label ?? b.key} — {b.fileName}
-                          <span className="block text-[11px] text-etyme-faint">{b.says}</span>
+                          <span className="block text-[12px] text-etyme-faint">{b.says}</span>
                         </li>
                       ))}
                     </ul>
@@ -241,14 +241,14 @@ export default function ApplyPage() {
                     <label key={a.key} className="flex flex-wrap items-center gap-3 text-[13px]">
                       <span className="flex-1 min-w-[220px]">
                         {a.label}
-                        {a.says && <span className="block text-[11px] text-etyme-faint">{a.says}</span>}
+                        {a.says && <span className="block text-[12px] text-etyme-faint">{a.says}</span>}
                       </span>
                       <input type="file" onChange={pick(a.key)} className="text-[12px]" aria-label={a.label} />
                       {files[a.key] && <span className="text-[12px] text-etyme-action">{files[a.key].fileName}</span>}
                       {!files[a.key] && a.fileName && <span className="text-[12px] text-etyme-faint">on file: {a.fileName}</span>}
                       {a.wantsDates && (
                         <span className="flex w-full flex-wrap items-center gap-2 pl-0 text-[12px] text-etyme-muted">
-                          <span className="w-full text-[11px] text-etyme-faint">
+                          <span className="w-full text-[12px] text-etyme-faint">
                             {datesHelp(a.key)}
                           </span>
                           <label className="flex items-center gap-1">
@@ -289,10 +289,10 @@ export default function ApplyPage() {
 
                 <section className="panel space-y-3">
                   <p className="stat-label">Two references</p>
-                  {data.prefill?.referencesSays && <p className="text-[11px] text-etyme-faint">{data.prefill.referencesSays}</p>}
+                  {data.prefill?.referencesSays && <p className="text-[12px] text-etyme-faint">{data.prefill.referencesSays}</p>}
                   {refs.map((r, i) => (
                     <fieldset key={i} className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-                      <legend className="mb-1 text-[11px] text-etyme-faint">Reference {i + 1}</legend>
+                      <legend className="mb-1 text-[12px] text-etyme-faint">Reference {i + 1}</legend>
                       <Labelled label="Name"><input value={r.name} onChange={(e) => setRefs(refs.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} className={BOX} /></Labelled>
                       <Labelled label="Company"><input value={r.company} onChange={(e) => setRefs(refs.map((x, j) => (j === i ? { ...x, company: e.target.value } : x)))} className={BOX} /></Labelled>
                       <Labelled label="Email"><input value={r.email} onChange={(e) => setRefs(refs.map((x, j) => (j === i ? { ...x, email: e.target.value } : x)))} className={BOX} /></Labelled>

@@ -535,7 +535,7 @@ function Figure({ label, values, lines, note = null, empty = null, denied = null
           {values.map((v, i) => (
             <div key={i}>
               <div className="stat-value text-etyme-ink tabular-nums">{v.value}</div>
-              {v.note && <p className="text-[11px] text-etyme-muted mt-1">{v.note}</p>}
+              {v.note && <p className="text-[12px] text-etyme-muted mt-1">{v.note}</p>}
             </div>
           ))}
           <div className="mt-1 space-y-0.5">
