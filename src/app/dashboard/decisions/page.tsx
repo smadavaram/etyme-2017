@@ -610,7 +610,7 @@ function NeedsAttention() {
             <p className="text-[12px] text-etyme-muted mt-1">
               Say why. The firm that sent it and the person who spent the money both read this.
             </p>
-            <textarea
+            <textarea aria-label="Why"
               autoFocus
               value={sendBackReason}
               onChange={(e) => setSendBackReason(e.target.value)}

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { RefusedState, LoadingState } from '@/components/ui'
+import { PageHead, RefusedState, LoadingState } from '@/components/ui'
 
 /**
  * The door to Training (record 133). Every training screen lives on the
@@ -28,5 +28,5 @@ export default function TrainingDoor() {
       setRefused(body?.error?.message ?? 'This page is not part of your seat.')
     }).catch(() => setRefused('Training could not be opened. Try again.'))
   }, [])
-  return refused ? <RefusedState says={refused} /> : <LoadingState says="Opening…" />
+  return refused ? <><PageHead title="Training" /><RefusedState says={refused} /></> : <LoadingState says="Opening…" />
 }

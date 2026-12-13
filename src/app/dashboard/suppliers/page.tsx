@@ -916,7 +916,7 @@ export default function SuppliersPage() {
                         )}
                         {noteFor === `${r.id}:${item.key}` && (
                           <form className="flex w-full flex-wrap gap-2 pl-7" onSubmit={(e) => { e.preventDefault(); act(r.id, { action: 'mark', key: item.key, state: 'WAIVED', note: noteText }) }}>
-                            <input autoFocus value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="Why this can be waived — it stays on the record"
+                            <input aria-label="Why this can be waived" autoFocus value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="Why this can be waived — it stays on the record"
                               className="flex-1 min-w-[220px] rounded border border-etyme-rule px-2 py-1 text-[12px]" />
                             <button type="submit" disabled={!noteText.trim() || busy} className="rounded bg-etyme-attention px-2 py-1 text-[11px] text-white disabled:opacity-40">Waive</button>
                             <button type="button" onClick={() => setNoteFor(null)} className="text-[11px] text-etyme-muted">Not now</button>
@@ -941,7 +941,7 @@ export default function SuppliersPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   {noteFor === `${r.id}:approve` ? (
                     <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); act(r.id, { action: 'approve', note: noteText }) }}>
-                      <input autoFocus value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="A line for the record (optional)"
+                      <input aria-label="A line for the record" autoFocus value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="A line for the record (optional)"
                         className="min-w-[260px] rounded border border-etyme-rule px-2 py-1 text-[12px]" />
                       <button type="submit" disabled={busy || !r.readiness.ok} className="rounded-lg bg-etyme-action px-4 py-2 text-[13px] font-semibold text-white disabled:opacity-40">
                         {r.stage === 'DONE' ? 'Done' : stageVerb(r.stage, r.walk)}
@@ -957,7 +957,7 @@ export default function SuppliersPage() {
                   )}
                   {noteFor === `${r.id}:decline` ? (
                     <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); act(r.id, { action: 'decline', note: noteText }) }}>
-                      <input autoFocus value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="Why — the recommender reads this"
+                      <input aria-label="Why" autoFocus value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="Why — the recommender reads this"
                         className="min-w-[220px] rounded border border-etyme-rule px-2 py-1 text-[12px]" />
                       <button type="submit" disabled={!noteText.trim() || busy} className="rounded bg-etyme-attention px-3 py-1 text-[12px] text-white disabled:opacity-40">Decline</button>
                       <button type="button" onClick={() => setNoteFor(null)} className="text-[12px] text-etyme-muted">Not now</button>
@@ -1213,7 +1213,7 @@ export default function SuppliersPage() {
                   className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_1.2fr] items-center gap-2 border-b
                              border-etyme-rule pb-2 last:border-0 last:pb-0"
                 >
-                  <input
+                  <input aria-label="Firm"
                     value={r.company ?? ''}
                     onChange={(e) => edit(i, 'company', e.target.value)}
                     placeholder="Which firm?"
@@ -1221,7 +1221,7 @@ export default function SuppliersPage() {
                       r.company ? 'border-etyme-rule' : 'border-etyme-attention'
                     }`}
                   />
-                  <input
+                  <input aria-label="Contact"
                     value={r.contactName ?? ''}
                     onChange={(e) => edit(i, 'contactName', e.target.value)}
                     placeholder="Contact"

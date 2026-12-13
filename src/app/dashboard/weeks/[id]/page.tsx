@@ -301,7 +301,7 @@ export default function WeekPage() {
               {mode === 'EVIDENCE' && (
                 <div className="space-y-2">
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} className="rounded border border-etyme-rule px-3 py-2 text-[13px]">
+                    <select aria-label="Kind of evidence" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} className="rounded border border-etyme-rule px-3 py-2 text-[13px]">
                       <option value="EMAIL">The approval email</option>
                       <option value="PDF">A PDF</option>
                       <option value="EXPORT">An export from their own system</option>

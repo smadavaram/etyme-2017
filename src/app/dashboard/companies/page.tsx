@@ -735,7 +735,7 @@ function PartyPanel({ companyId, name, onChanged }: { companyId: string; name: s
         {may.write ? (
           <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void send('', 'PATCH', { objective }) }}>
             <Field label={`What you want from ${name}`}>
-              <textarea value={objective} onChange={(e) => setObjective(e.target.value)} rows={3}
+              <textarea aria-label={`What you want from ${name}`} value={objective} onChange={(e) => setObjective(e.target.value)} rows={3}
                 className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg bg-white" />
             </Field>
             <SubmitButton pending={busy} pendingLabel="Saving…">Save objective</SubmitButton>

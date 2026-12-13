@@ -498,7 +498,7 @@ export function InvoiceMoney({
           <form onSubmit={pay} className="space-y-3">
             <div>
               <label className="block text-xs font-semibold text-etyme-muted mb-1">Amount</label>
-              <input
+              <input aria-label="Amount"
                 type="number"
                 min="0.01"
                 step="0.01"
@@ -512,7 +512,7 @@ export function InvoiceMoney({
             </div>
             <div>
               <label className="block text-xs font-semibold text-etyme-muted mb-1">How it was paid</label>
-              <select
+              <select aria-label="How it was paid"
                 value={payMethod}
                 onChange={(e) => setMethodChosen(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg bg-white
@@ -528,7 +528,7 @@ export function InvoiceMoney({
             </div>
             <div>
               <label className="block text-xs font-semibold text-etyme-muted mb-1">Reference</label>
-              <input
+              <input aria-label="Reference"
                 type="text"
                 value={payReference}
                 onChange={(e) => setPayReference(e.target.value)}

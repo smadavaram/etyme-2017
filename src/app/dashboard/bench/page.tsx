@@ -406,7 +406,7 @@ function AddBenchListingModal({ onClose, onCreated, listed, mayAdd, whoAdds }: {
           {/* Consultant search */}
           <div ref={dropdownRef} className="relative">
             <label className="block text-xs font-semibold text-etyme-muted mb-1">Consultant *</label>
-            <input
+            <input aria-label="Search the bench by name or email"
               type="text"
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
@@ -492,7 +492,7 @@ function AddBenchListingModal({ onClose, onCreated, listed, mayAdd, whoAdds }: {
           {!(selectedConsultant && listed.has(selectedConsultant.id)) && (
           <div>
             <label className="block text-xs font-semibold text-etyme-muted mb-1">Who sees them *</label>
-            <select
+            <select aria-label="Who sees them"
               value={tier}
               onChange={(e) => setTier(e.target.value as 'RETAINED' | 'MARKETING')}
               className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg bg-white
@@ -508,7 +508,7 @@ function AddBenchListingModal({ onClose, onCreated, listed, mayAdd, whoAdds }: {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-etyme-muted mb-1">{rateBoxLabel('LOW', currency)}</label>
-              <input
+              <input aria-label={rateBoxLabel('LOW', currency)}
                 type="number"
                 min="0"
                 step="0.01"
@@ -521,7 +521,7 @@ function AddBenchListingModal({ onClose, onCreated, listed, mayAdd, whoAdds }: {
             </div>
             <div>
               <label className="block text-xs font-semibold text-etyme-muted mb-1">{rateBoxLabel('HIGH', currency)}</label>
-              <input
+              <input aria-label={rateBoxLabel('HIGH', currency)}
                 type="number"
                 min="0"
                 step="0.01"

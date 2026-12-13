@@ -87,7 +87,7 @@ function GradeCard({ item, onDone }: { item: QueueItem; onDone: () => void }) {
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button type="button" disabled={busy} onClick={() => act('confirm')} className="btn-primary" data-confirm-grade={item.id}>Confirm grade</button>
-        <input value={reason} onChange={(e) => setReason(e.target.value)} name="reason" placeholder="What she should change" className="min-w-0 flex-1 rounded border border-etyme-rule bg-etyme-raised px-2 py-1.5 text-[14px]" />
+        <input aria-label="What to change" value={reason} onChange={(e) => setReason(e.target.value)} name="reason" placeholder="What she should change" className="min-w-0 flex-1 rounded border border-etyme-rule bg-etyme-raised px-2 py-1.5 text-[14px]" />
         <button type="button" disabled={busy} onClick={() => act('return')} className="btn-secondary" data-return-grade={item.id}>Return</button>
       </div>
       {refusal && <p role="alert" className="mt-2 text-[13px] text-etyme-danger">{refusal}</p>}

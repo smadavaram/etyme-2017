@@ -366,7 +366,7 @@ function MappingStep({
                     </svg>
                   </td>
                   <td className="px-6 py-3">
-                    <select
+                    <select aria-label={`Etyme field for ${m.sourceColumn}`}
                       value={m.targetField ?? ''}
                       onChange={(e) => updateMapping(i, e.target.value)}
                       className={`px-2 py-1 text-sm border rounded-lg bg-white

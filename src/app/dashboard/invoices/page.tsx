@@ -337,7 +337,7 @@ function GenerateInvoiceModal({
             {loadingEngagements ? (
               <LoadingState compact says="Reading who can be billed…" />
             ) : engagements.length > 0 ? (
-              <select
+              <select aria-label="Who and which weeks"
                 required
                 value={engagementId}
                 onChange={(e) => setEngagementId(e.target.value)}
@@ -385,7 +385,7 @@ function GenerateInvoiceModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-etyme-muted mb-1">Period start</label>
-              <input
+              <input aria-label="Period start"
                 type="date"
                 value={periodStart}
                 onChange={(e) => setPeriodStart(e.target.value)}
@@ -396,7 +396,7 @@ function GenerateInvoiceModal({
             </div>
             <div>
               <label className="block text-xs font-semibold text-etyme-muted mb-1">Period end</label>
-              <input
+              <input aria-label="Period end"
                 type="date"
                 value={periodEnd}
                 onChange={(e) => setPeriodEnd(e.target.value)}

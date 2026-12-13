@@ -331,7 +331,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
                 </button>
               )}
             </div>
-            <select
+            <select aria-label="Consultant"
               required
               value={sellContractId}
               onChange={(e) => handleContractChange(e.target.value)}
@@ -353,7 +353,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>Category *</label>
-              <select
+              <select aria-label="Category"
                 required
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
@@ -386,7 +386,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
           {/* Description */}
           <div>
             <label className={labelClass}>Description *</label>
-            <input
+            <input aria-label="Description"
               type="text"
               required
               value={description}
@@ -400,7 +400,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>Start date *</label>
-              <input
+              <input aria-label="Start date"
                 type="date"
                 required
                 value={periodStart}
@@ -410,7 +410,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
             </div>
             <div>
               <label className={labelClass}>End date *</label>
-              <input
+              <input aria-label="End date"
                 type="date"
                 required
                 value={periodEnd}
@@ -426,7 +426,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
             <div className="space-y-2">
               {items.map((item, idx) => (
                 <div key={idx} className="flex items-start gap-2">
-                  <input
+                  <input aria-label="Item description"
                     type="text"
                     required
                     value={item.description}
@@ -434,7 +434,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
                     className={`${inputClass} flex-[3]`}
                     placeholder="Description"
                   />
-                  <input
+                  <input aria-label="Quantity"
                     type="number"
                     required
                     min={1}
@@ -443,7 +443,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
                     className={`${inputClass} flex-[1] tabular-nums`}
                     placeholder="Qty"
                   />
-                  <input
+                  <input aria-label="Unit price"
                     type="number"
                     required
                     min={0}
@@ -487,7 +487,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
           {/* Receipt URL */}
           <div>
             <label className={labelClass}>Receipt URL</label>
-            <input
+            <input aria-label="Receipt URL"
               type="url"
               value={receiptUrl}
               onChange={(e) => setReceiptUrl(e.target.value)}
