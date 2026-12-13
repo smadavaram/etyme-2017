@@ -1,3 +1,4 @@
+import type { PaperOnCard } from './onboarding-papers'
 /**
  * Decision 211 onboarding: her documents, from her own page.
  *
@@ -119,6 +120,8 @@ export function maySubmitSection1(row: { section2CompletedAt: Date | null } | nu
 export type DocFacts = {
   section1CompletedAt: Date | null
   consentAt: Date | null
+  /** The papers she sent this firm during onboarding (decision 215, release 2). */
+  papers?: PaperOnCard[]
 }
 
 export const DOC_BADGES = {
@@ -146,5 +149,5 @@ export function consentOf(rows: { result: unknown }[]): { at: Date; signedName: 
 export function docsOnCard(onboarding: 'NOT_ASKED' | 'ASKED' | 'ACCEPTED', f: DocFacts) {
   if (onboarding !== 'ACCEPTED') return null
   const b = docBadges(f)
-  return { i9: b.i9.label, i9Done: !!f.section1CompletedAt, consent: b.consent.label, consentDone: !!f.consentAt }
+  return { i9: b.i9.label, i9Done: !!f.section1CompletedAt, consent: b.consent.label, consentDone: !!f.consentAt, papers: f.papers ?? [] }
 }

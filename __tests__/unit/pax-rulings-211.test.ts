@@ -49,7 +49,9 @@ describe('ruling 2: a certification reads Verified only when a person examined t
     expect(publicPage).not.toMatch(/>\s*Verified\s*</)
   })
   it('the public reader sends each certification with its standing', () => {
-    expect(publicApi).toMatch(/certifications: r\.certifications/)
+    // Through the six-field reader the page uses too (Pax, 2026-12-13).
+    expect(publicApi).toMatch(/data: publicPageOf\(r\)/)
+    expect(read('src/lib/public-profile-link.ts')).toMatch(/certifications: show\('certifications'\) \? r\.certifications\.map\(\(c\) => \(\{ name: c\.name, standing: c\.standing \}\)\)/)
   })
 })
 

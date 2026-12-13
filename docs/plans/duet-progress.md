@@ -106,6 +106,28 @@ Gaps the walk found and fixed: a confirmed grade did not finish an adopted cours
 - **Where the partner comes from.** The batch AppSumo exports can name the partner, or the buyer can type a partner code on the redeem screen; the batch wins when both are given. Is that right, and should partner sales come as their own batches?
 
 
+## The public candidate profile, reachable (Pax, 2026-12-13)
+
+- **Why it read as a 404:** on this branch `/c/<address>` already serves once she says yes on her own page; before her yes it answers "not found" by design (decision 211 addition 3). A candidate whose link 404s has no yes on her record yet: the firm presses "Ask to make public" on her record and she answers on her page.
+- **The link on the firm's screen:** already on her record on Candidates (`PublicLinkRow`): the link and Copy link show only while her yes stands. Now covered by tests.
+- **Six safe fields only:** the page and `/api/c/<address>` both go through `publicPageOf`: name, title, skills, experience (by sector), education, certifications, each section only while she shows it. Taken off: her free-text intro (it can carry a phone number or email; the test proves the old page showed one), location, availability, photo, the work location on each engagement, and the separate courses list (a confirmed course still shows as a Verified certification). The page's search description no longer carries her intro.
+- **The link dies on her no:** page and data address read fresh on every request (`force-dynamic`, `no-store`) and answer "not found" at once; the firm's screen drops the link.
+- **Tests:** `__integration__/public-profile-reachable.test.ts` (10, red on the old page for the leaks), `__tests__/unit/public-page-fields.test.ts` (one per field and per forbidden value). Two older source checks now look for `publicPageOf` instead of the per-section lines, and the API no longer sends courses.
+
+## For Pax (public profile)
+
+1. Whether the courses list, her location and her availability should come back on the public page. They are not on your six-field list, so they are off.
+
+## The candidate loop, piece 1: onboarding papers land on her record (Pax, 2026-12-13)
+
+Decision 215, release 2, "Document upload in onboarding fixed".
+
+- **Found:** a paper she filed on her own page during onboarding (license, certification, degree, education evaluation) stayed on her own page only. It went to a firm only when a contract line asked for it, and a candidate being onboarded has no line, so the firm that asked her to onboard never saw it. Her résumé, I-9 Section 1 and background consent already landed.
+- **Fixed:** the paper now also goes to each firm whose onboarding she accepted and that still holds her bench yes (`firmsOnboardingHer`), as a paper about her that arrived and nobody examined: on that firm's Paperwork, its examiners told, and its open request for it answered. The same file twice is one paper. Once she takes back her bench yes, nothing new goes.
+- **On her card at the firm:** after her yes, each paper shows beside the I-9 and consent chips, as a link to the firm's existing paperwork door (`/api/documents/:id/file`), which already allows only the paperwork seat and logs every read.
+- **Checks:** `__integration__/onboarding-papers-land.test.ts` (5, red without the fix), `__tests__/unit/onboarding-papers.test.ts` (13).
+- **Not done:** no screen walk (no test browser here). Papers she filed before accepting stay with her; she files them again after her yes.
+
 ## Package 8: contracts and their orders (Pax, 2026-12-13)
 
 - A sell line's order panel lists its sales orders, a buy line's its purchase orders, oldest first, each with its dates; every order on the orders list names the contract it serves (decision 213 had the panel and the column; this adds the move).

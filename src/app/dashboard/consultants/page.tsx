@@ -66,7 +66,7 @@ interface Consultant {
   publicLink?: { state: 'PUBLIC' | 'ASKED' | 'PRIVATE'; badge: string; url: string | null; canAsk?: boolean }
   onboarding?: { state: 'NOT_ASKED' | 'ASKED' | 'ACCEPTED'; badge: string }
   /** Decision 211: her I-9 Section 1 and background consent, after her yes to our onboarding. */
-  documents?: { i9: string; i9Done: boolean; consent: string; consentDone: boolean } | null
+  documents?: { i9: string; i9Done: boolean; consent: string; consentDone: boolean; papers?: { id: string; name: string; examined: boolean; url: string }[] } | null
   availableFrom: string | null
   visibility: string
   tier: string | null
@@ -860,6 +860,11 @@ function OnboardingRow({ consultant, mayAsk }: { consultant: Consultant; mayAsk:
         <div className="mt-2 flex flex-wrap gap-2" data-her-documents>
           <span className={`chip ${consultant.documents.i9Done ? 'chip--verified' : 'chip--attention'}`} data-doc="i9">{consultant.documents.i9}</span>
           <span className={`chip ${consultant.documents.consentDone ? 'chip--verified' : 'chip--attention'}`} data-doc="consent">{consultant.documents.consent}</span>
+          {(consultant.documents.papers ?? []).map((p) => (
+            <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer" className={`chip ${p.examined ? 'chip--verified' : 'chip--attention'}`} data-doc="paper">
+              {p.name}{p.examined ? '' : ', not examined'}
+            </a>
+          ))}
         </div>
       )}
       {said && <p role="status" className={`mt-1 text-[12px] ${said.ok ? 'text-etyme-verified' : 'text-etyme-attention'}`}>{said.text}</p>}
