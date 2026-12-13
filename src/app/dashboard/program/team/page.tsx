@@ -6,6 +6,7 @@ import { readJson } from '@/lib/read-response'
 import { usePageSection } from '@/components/page-section'
 import { PageHead, RefusedState, LoadingState } from '@/components/ui'
 import { IconAction } from '@/components/ui/icon-action'
+import { HelpTip } from '@/components/help-tip'
 
 /**
  * The program team — who approves, who leads, who owns which budget.
@@ -350,10 +351,13 @@ export default function ProgramTeamPage() {
           Apps" had no screen that answered it, and the chain quietly
           cleared those stages with a note nobody read. */}
       <section className="panel mb-6">
-        <h2 className="headline-serif text-[17px] text-etyme-ink">Approvers</h2>
-        <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-etyme-muted">
-          HR reads the job; Procurement reads suppliers and rate. One each per unit; a unit with none uses the unit above.
-        </p>
+        {/* The explainer sits behind the "?" (decision 213), not above the table. */}
+        <div className="flex items-center gap-2">
+          <h2 className="headline-serif text-[17px] text-etyme-ink">Approvers</h2>
+          <HelpTip label="About approvers">
+            HR reads the job; Procurement reads suppliers and rate. One each per unit; a unit with none uses the unit above.
+          </HelpTip>
+        </div>
         <div className="mt-4 overflow-scroll-x">
           <table className="w-full text-[13px]">
             <thead>

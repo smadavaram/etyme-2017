@@ -7,6 +7,7 @@ import { usePageSection } from '@/components/page-section'
 import { FilterChips } from '@/components/ui'
 import { NO_WEEKS_SAYS } from '@/app/api/alumni/hours-on-record'
 import { noButtonSays } from '@/app/api/alumni/no-button-says'
+import { HelpTip } from '@/components/help-tip'
 
 /**
  * Alumni — "Worked here before"
@@ -277,6 +278,7 @@ export default function AlumniPage() {
         {section && <p className="eyebrow">{section}</p>}
         {data ? (
           <>
+            <div className="flex items-center gap-2">
             <h1>
               {summary.total} {summary.total === 1 ? 'person has' : 'people have'} worked here.{' '}
               {summary.available > 0 && (
@@ -286,12 +288,14 @@ export default function AlumniPage() {
               )}
             </h1>
             {/* And where the answer came back without a name on it, the
-                sentence stays withheld rather than naming nobody. */}
+                sentence stays withheld rather than naming nobody. It sits
+                behind the "?" (decision 213), never above the list. */}
             {clientName && (
-              <p>
+              <HelpTip label="About this list">
                 Institutional memory at {clientName}: every contractor here, across all suppliers. Asking back checks the time limit first.
-              </p>
+              </HelpTip>
             )}
+            </div>
           </>
         ) : error ? (
           // A refusal is the whole answer. It is not drawn under a row of
