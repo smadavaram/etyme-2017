@@ -103,3 +103,15 @@ Gaps the walk found and fixed: a confirmed grade did not finish an adopted cours
 - **Tier 1 and Tier 2 limits.** I cap each lifetime tier at its own size (3, 10, 25), so a Tier 1 firm's 4th seat gets the same message. Should a smaller tier instead be able to grow to 25 on the lifetime plan?
 - **Where the partner comes from.** The batch AppSumo exports can name the partner, or the buyer can type a partner code on the redeem screen; the batch wins when both are given. Is that right, and should partner sales come as their own batches?
 
+
+## The public candidate profile, reachable (Pax, 2026-12-13)
+
+- **Why it read as a 404:** on this branch `/c/<address>` already serves once she says yes on her own page; before her yes it answers "not found" by design (decision 211 addition 3). A candidate whose link 404s has no yes on her record yet: the firm presses "Ask to make public" on her record and she answers on her page.
+- **The link on the firm's screen:** already on her record on Candidates (`PublicLinkRow`): the link and Copy link show only while her yes stands. Now covered by tests.
+- **Six safe fields only:** the page and `/api/c/<address>` both go through `publicPageOf`: name, title, skills, experience (by sector), education, certifications, each section only while she shows it. Taken off: her free-text intro (it can carry a phone number or email; the test proves the old page showed one), location, availability, photo, the work location on each engagement, and the separate courses list (a confirmed course still shows as a Verified certification). The page's search description no longer carries her intro.
+- **The link dies on her no:** page and data address read fresh on every request (`force-dynamic`, `no-store`) and answer "not found" at once; the firm's screen drops the link.
+- **Tests:** `__integration__/public-profile-reachable.test.ts` (10, red on the old page for the leaks), `__tests__/unit/public-page-fields.test.ts` (one per field and per forbidden value). Two older source checks now look for `publicPageOf` instead of the per-section lines, and the API no longer sends courses.
+
+## For Pax (public profile)
+
+1. Whether the courses list, her location and her availability should come back on the public page. They are not on your six-field list, so they are off.
