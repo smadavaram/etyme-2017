@@ -301,16 +301,16 @@ export default function SignInSettings() {
       <Panel title="SCIM" subtitle={scimSays({ base: o.scimBase, hasToken: Boolean(o.scimToken), on: o.scim })}>
         {token && (
           <div className="mb-3 rounded-box border border-etyme-attention/40 bg-etyme-canvas p-3">
-            <p className="text-[12px] text-etyme-attention">Copy this token now. It is shown once and never again.</p>
+            <p className="text-[12px] text-etyme-attention">Copy this key now. It is shown once and never again. Your directory may call it the API token.</p>
             <code className="mt-1 block break-all font-mono text-[12px] text-etyme-ink">{token}</code>
           </div>
         )}
         <p className="text-[13px] text-etyme-muted">
-          {o.scimToken ? `Token ending ${o.scimToken.last4}, issued ${when(o.scimToken.createdAt)}${o.scimToken.lastUsedAt ? `, last used ${when(o.scimToken.lastUsedAt)}` : ', never used yet'}.` : noScimTokenSays(can, Boolean(o.scimBase))}
+          {o.scimToken ? `Directory key ending ${o.scimToken.last4}, issued ${when(o.scimToken.createdAt)}${o.scimToken.lastUsedAt ? `, last used ${when(o.scimToken.lastUsedAt)}` : ', never used yet'}.` : noScimTokenSays(can, Boolean(o.scimBase))}
         </p>
         {can && (o.scimBase || o.scimToken) && (
           <div className="mt-3 flex flex-wrap gap-2">
-            <SubmitButton type="button" pending={busy === 'scim'} onClick={() => void send('scim', '/api/settings/sign-in/scim', 'POST')}>{o.scimToken ? 'Replace the token' : 'Issue a token'}</SubmitButton>
+            <SubmitButton type="button" pending={busy === 'scim'} onClick={() => void send('scim', '/api/settings/sign-in/scim', 'POST')}>{o.scimToken ? 'Replace the key' : 'Make a directory key'}</SubmitButton>
             {o.scimToken && <SubmitButton tone="secondary" type="button" pending={busy === 'scim-off'} onClick={() => void send('scim-off', '/api/settings/sign-in/scim', 'DELETE')}>Revoke</SubmitButton>}
           </div>
         )}

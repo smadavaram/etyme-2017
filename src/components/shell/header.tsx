@@ -703,7 +703,7 @@ export function Header({ title }: HeaderProps) {
           </span>
           {crumb && (
             <>
-              <span aria-hidden="true" className="text-etyme-rule">/</span>
+              <span aria-hidden="true" className="text-etyme-faint">/</span>
               <span className="text-etyme-muted truncate max-w-[18rem]">{crumb}</span>
             </>
           )}

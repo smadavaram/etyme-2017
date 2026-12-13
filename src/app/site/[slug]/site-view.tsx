@@ -189,7 +189,7 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
         <>
           <H2 look={look}>{site.headings.board ?? BOARD_COPY.heading}</H2>
           {site.board.length === 0 ? (
-            <EmptyState icon="jobs" title="No open jobs today" line={BOARD_COPY.empty(site.name)} href="#ask" act="Ask what is coming" />
+            <EmptyState icon="jobs" title="No open jobs today" line={BOARD_COPY.empty(site.name)} href={site.askBox ? '#ask' : undefined} act={site.askBox ? 'Ask what is coming' : undefined} />
           ) : (
             <AreaGroups groups={groupByArea(site.board, site.areas, (j) => j.skills)} other={AREA_OTHER.board} kind="board" render={(j) => (
                 <div key={j.id} data-job={j.id} data-job-kind={j.kind} className="bg-etyme-surface border border-etyme-rule rounded-lg p-4">

@@ -243,10 +243,15 @@ export function merge(p: Person, now: Date): Merged {
   const headroom =
     p.capMonths == null ? null : pastCap ? 0 : monthsOf(daysFor(p.capMonths) - daysHere)
 
-  const furthest = p.offers.reduce<Offer['state']>(
-    (best, o) => (RANK[o.state] > RANK[best] ? o.state : best),
-    'REJECTED'
-  )
+  // A person placed here whom no supplier put forward (an imported or
+  // directly awarded contract) has no offer to rank; their contract is the
+  // record, so they read as placed, never as rejected.
+  const furthest = p.offers.length === 0
+    ? 'PLACED'
+    : p.offers.reduce<Offer['state']>(
+        (best, o) => (RANK[o.state] > RANK[best] ? o.state : best),
+        'REJECTED'
+      )
 
   const state: Merged['state'] = p.barred ? 'BARRED' : furthest
   // Awarded, papers in progress, first day next week. The row said "On
