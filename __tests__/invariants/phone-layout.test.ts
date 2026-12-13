@@ -80,6 +80,8 @@ const DELIBERATE: Record<string, string> = {
     'answer below the fold, under the numbers it comes from.',
 }
 
+const STAT_ROW = /\bgrid grid-cols-2(?=[^"`]*\b(?:sm|md|lg):grid-cols-\d[^>]*>[^<]{0,200}<Stat\b)/g
+
 describe('The app is opened on a phone, and the layout knows it', () => {
 
   it('finds real screens to check rather than passing on an empty list', () => {
@@ -89,7 +91,11 @@ describe('The app is opened on a phone, and the layout knows it', () => {
   it('no screen puts columns side by side on a phone by accident', () => {
     const offenders = FILES.flatMap((f) => {
       if (DELIBERATE[f]) return []
-      const hits = gridsWithoutBreakpoint(readFileSync(f, 'utf8'))
+      // A row of stat tiles, one figure each, reads two across on a phone
+      // (decision 213 round 4: the stats and the main content above the
+      // fold). Only a breakpointed grid whose first child is a <Stat> is let through; any other grid
+      // without a breakpoint in the same file still fails.
+      const hits = gridsWithoutBreakpoint(readFileSync(f, 'utf8').replace(STAT_ROW, 'grid'))
       return hits.length ? [`${f} — ${[...new Set(hits)].join(', ')}`] : []
     })
 

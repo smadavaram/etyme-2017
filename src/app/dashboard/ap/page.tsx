@@ -496,7 +496,7 @@ function Chains({ data }: { data: any; book: any }) {
   if (chains.length === 0 && data.bothSides === false) {
     return (
       <div className="panel">
-        <p className="flex items-center gap-2 text-[13px] text-etyme-muted">Chains are not shown to your role. <HelpTip label="About chains">A chain shows the margin on a placement, so your role does not see chains. What the firm owes, and when, is above.</HelpTip></p>
+        <p className="flex items-center gap-2 text-[13px] text-etyme-muted">Chains are not shown to your role. <HelpTip label="About chains">A chain shows a placement's margin. What the firm owes, and when, is above.</HelpTip></p>
       </div>
     )
   }

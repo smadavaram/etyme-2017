@@ -1163,7 +1163,7 @@ function BenchReserves() {
 
       {pots.length === 0 && (
         <div className="panel mt-4">
-          <p className="flex items-center gap-2 text-[13px] text-etyme-muted">Nothing held back. <HelpTip label="About reserves">Nothing is held back for anybody. A reserve fills only under the policy that funds the bench from each share.</HelpTip></p>
+          <p className="flex items-center gap-2 text-[13px] text-etyme-muted">Nothing held back. <HelpTip label="About reserves">A reserve fills only under the policy that funds the bench from each share.</HelpTip></p>
         </div>
       )}
 
