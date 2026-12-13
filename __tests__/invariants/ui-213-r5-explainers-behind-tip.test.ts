@@ -13,6 +13,9 @@ const MOVED: Array<[string, string]> = [
   ['my-work/commissions/page.tsx', 'What each commission set for you earned this month'],
   ['program/page.tsx', 'Timesheets, expenses, and signatures across every vendor in one queue'],
   ['program/team/page.tsx', 'HR reads the job; Procurement reads suppliers and rate.'],
+  ['compliance/page.tsx', 'The same check the start button runs.'],
+  ['compliance/page.tsx', 'Lapsed cover, and a firm the state no longer says may trade'],
+  ['companies/page.tsx', 'These, not how much a supplier discloses, are how a supplier is judged.'],
 ]
 
 const read = (f: string) => readFileSync(join(process.cwd(), 'src/app/dashboard', f), 'utf8')
@@ -30,4 +33,11 @@ describe('section explainers sit behind the "?", round 5', () => {
       expect(src).toContain("import { HelpTip } from '@/components/help-tip'")
     })
   }
+
+  it('no screen prints a spec section number like "Addendum D §D.3.3" as words a reader sees', () => {
+    const src = read('companies/page.tsx')
+    // Comments may cite the addendum; JSX text may not.
+    const shown = src.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+    expect(shown).not.toMatch(/Addendum [A-Z] §/)
+  })
 })
