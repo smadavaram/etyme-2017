@@ -68,3 +68,18 @@ describe('the three Etyme-billing walks press real screens', () => {
     expect(queue).toContain('Approval waits on a ruling')
   })
 })
+
+describe('the refund queue draws Approve only where the route takes it (decision 217 follow-up)', () => {
+  it('the person who recorded the payment sees "You recorded this payment", never an Approve refund button', () => {
+    const src = require('node:fs').readFileSync(require('node:path').join(process.cwd(), 'src/components/staff/etyme-payments-queue.tsx'), 'utf8') as string
+    const recorded = src.indexOf('r.invoice.confirmedByPersonId === q.me')
+    const approve = src.indexOf('label="Approve refund"')
+    expect(recorded).toBeGreaterThan(-1)
+    expect(recorded).toBeLessThan(approve)
+    expect(src).toContain('You recorded this payment')
+  })
+  it('the queue reader carries who recorded each refunded invoice’s payment', () => {
+    const src = require('node:fs').readFileSync(require('node:path').join(process.cwd(), 'src/lib/money/staff-payments-db.ts'), 'utf8') as string
+    expect(src).toContain('invoice: x ? { ...head(x), confirmedByPersonId: x.confirmedByPersonId } : null')
+  })
+})

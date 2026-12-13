@@ -171,7 +171,7 @@ export async function readStaffPayments(db: Db = defaultDb) {
     paid: paid.map((x) => ({ ...head(x), paidAt: x.paidAt, confirmedByPersonId: x.confirmedByPersonId })),
     refunds: refunds.map((r) => {
       const x = invOf(r.etymeInvoiceId as string)
-      return { id: r.id, status: r.status, amountCents: r.amountCents, reason: r.reason, sourceKey: r.sourceKey, at: r.at, decidedAt: r.decidedAt, requestedByPersonId: r.requestedByPersonId, approvedByPersonId: r.approvedByPersonId, invoice: x ? head(x) : null }
+      return { id: r.id, status: r.status, amountCents: r.amountCents, reason: r.reason, sourceKey: r.sourceKey, at: r.at, decidedAt: r.decidedAt, requestedByPersonId: r.requestedByPersonId, approvedByPersonId: r.approvedByPersonId, invoice: x ? { ...head(x), confirmedByPersonId: x.confirmedByPersonId } : null }
     }),
   }
 }

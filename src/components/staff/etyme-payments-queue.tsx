@@ -9,7 +9,7 @@ import { formatDay } from '@/lib/format-date'
 type Head = { id: string; number: string; firm: string; totalCents: number; currency: string; kind: string }
 type Reported = Head & { reportReference: string | null; reportedAt: string | null; reportedByPersonId: string | null }
 type Paid = Head & { paidAt: string | null; confirmedByPersonId: string | null }
-type Refund = { id: string; status: 'REQUESTED' | 'APPROVED' | 'REFUSED'; amountCents: number; reason: string; at: string; requestedByPersonId: string; approvedByPersonId: string | null; invoice: Head | null }
+type Refund = { id: string; status: 'REQUESTED' | 'APPROVED' | 'REFUSED'; amountCents: number; reason: string; at: string; requestedByPersonId: string; approvedByPersonId: string | null; invoice: (Head & { confirmedByPersonId?: string | null }) | null }
 type Queue = { reported: Reported[]; paid: Paid[]; refunds: Refund[]; me: string }
 
 const input = 'rounded-md border border-etyme-rule bg-etyme-raised px-2 py-1 text-[13px]'
@@ -61,6 +61,7 @@ export function EtymePaymentsQueue({ embedded = false }: { embedded?: boolean })
         {!actions ? null
           : r.invoice == null ? <Chip tone="danger">Invoice missing</Chip>
           : r.requestedByPersonId === q.me ? <Chip tone="passive">You asked</Chip>
+          : r.invoice.confirmedByPersonId === q.me ? <Chip tone="passive">You recorded this payment</Chip>
           : <>
             {r.invoice.kind === 'SERVICE'
               ? <IconAction icon="check" label="Approve refund" onClick={() => void act({ act: 'APPROVE_REFUND', refundId: r.id }, `Refund approved. A credit note against ${r.invoice!.number} is issued.`)} />
