@@ -190,6 +190,7 @@ Decision 215, release 2, "Her profile stays masked until her yes."
 | Tenant door dates, repeat rows | ec7755a | "On the record since" is the earlier of the page going live and the first placement; neighbouring identical rows fold into "6 placements started" with the span | `ui-213-r5-tenant-door-dates.test.ts` (8) |
 | Explainers above tables | b8d8022 | Alumni, supplier invoices, bench to bill, our bench, your commissions, program queue, approvers: each explainer kept word for word behind the "?" beside its heading. Bench and Timesheets were already fixed on this branch | `ui-213-r5-explainers-behind-tip.test.ts` (7) |
 | Compliance notes, spec number on screen | a448758 | Compliance's two section notes behind the "?"; supplier trust signals no longer print "Addendum D §D.3.3", a plain sentence sits behind the "?" | same check (11), plus no spec section number in screen text |
+| Jobs count changes with the tab | 61384ee | Route returns counts over every job the reader may see; Published, Archived and Matches tiles read them; footer says "Showing 20 of N" where the tab holds more | `__integration__/jobs-count-every-tab.test.ts` (3); 14 jobs integration files (310) and 19 unit files (439) still pass |
 
 Rule set after the last: 1174 files, 21179 tests green; unit 2611 green but the known guide test; integration over the public pages 104 green.
 
