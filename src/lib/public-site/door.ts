@@ -96,7 +96,10 @@ function promiseOf(site: PublicSite): string {
 /** The one primary action of the hero: the act the record can take today. */
 function primaryOf(site: PublicSite): Action {
   if (site.audience === 'SUPPLIERS') return { label: 'See open jobs', href: '#openPositions' }
-  if (site.board.length > 0) return { label: 'See open jobs', href: '#board' }
+  // The board is drawn only for a firm that takes people onto its bench; the
+  // button never points at a section the page does not draw (UI defect R5,
+  // "two dead anchors", 2026-12-13).
+  if (site.board.length > 0 && site.joinBench) return { label: 'See open jobs', href: '#board' }
   if (site.askBox) return { label: 'Ask for a consultant', href: '#ask' }
   if (site.joinBench) return { label: 'Join the bench', href: '#join-bench' }
   return { label: 'Contact us', href: '#reach' }
