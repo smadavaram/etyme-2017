@@ -10,3 +10,4 @@
 - Production read-only verify against www.etyme.com: 9 of 9 check files green. Smoke: /, /pricing, /site/tapin, /refunds, /for/clients 200; inbound email door 404.
 - Not in this deploy: Duet's refund-approval patch (never pushed); refund approval stays refused until the books rule.
 - Below the 10/10 bar when shipped (round-5 audit: UI 8.5, UX 8, conversion 8, cues 8.5, contrast 9.5, trust 8), shipped as Pax's release candidate under rule 1.
+- **Package 3 completed (2026-12-13):** production 4279c92, the replay of 9adef5810 (Duet's refund fix e263c8f, credit notes under the invoice lock). Gate: unit 23,644/23,644; integration 5,963/5,963; type check and build green; refund walk green on two fresh worlds (a second person approves, a credit note is issued). Production verify 9 of 9 green; smoke as before.
