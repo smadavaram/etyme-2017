@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { usePageSection } from '@/components/page-section'
 import { formatDay } from '@/lib/format-date'
+import { amount } from '@/lib/money-display'
+import { applyDetailSays } from '@/lib/public-site/apply-body'
 import { readJson } from '@/lib/read-response'
 import { refusedBy } from '@/app/dashboard/program/own-refusal'
 import { PageHead, FilterChips, RefusedState, LoadingState, ErrorState, EmptyState, SubmitButton, FormMessage, Input } from '@/components/ui'
@@ -27,6 +29,11 @@ interface Ask {
   assigneePersonId: string | null
   assigneeName: string | null
   createdAt: string
+  /** Parity B8: what an applicant said on Apply. Null on a plain question. */
+  applied: {
+    availableFrom: string | null; expectedRateCents: number | null; expectedRateCurrency: string | null
+    yearsTotal: number | null; yearsRelevant: number | null; workType: string | null
+  } | null
 }
 
 const FILTERS = [
@@ -38,6 +45,9 @@ const FILTERS = [
 type Filter = (typeof FILTERS)[number]['key']
 
 const when = (iso: string) => formatDay(iso)
+/** What she said on Apply, as short lines. Her own statement: the heading says so. */
+const appliedLines = (a: Ask) =>
+  a.applied ? applyDetailSays(a.applied, { day: (d) => formatDay(d), money: (cents, currency) => amount(cents, currency) }) : []
 
 export default function PageAsksPage() {
   const section = usePageSection('/dashboard/page-asks')
@@ -128,6 +138,20 @@ export default function PageAsksPage() {
                 <p className="text-[11px] tabular-nums text-etyme-faint">{when(a.createdAt)}</p>
               </div>
               <p className="mt-2 whitespace-pre-wrap text-[14px] leading-relaxed text-etyme-ink">{a.asked}</p>
+              {appliedLines(a).length > 0 && (
+                <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[auto_1fr]" data-applied-detail={a.id} aria-label="What the applicant said, not checked">
+                  {appliedLines(a).map((l) => (
+                    <div key={l.label} className="contents">
+                      <dt className="text-etyme-muted">{l.label}</dt>
+                      <dd className="text-etyme-ink tabular-nums">{l.value}</dd>
+                    </div>
+                  ))}
+                  <div className="contents">
+                    <dt className="text-etyme-muted">Source</dt>
+                    <dd className="text-etyme-muted">The applicant’s own answers. Nothing here is checked.</dd>
+                  </div>
+                </dl>
+              )}
               <p className="mt-2 text-[12.5px] text-etyme-muted">
                 Reply to <a className="underline" href={`mailto:${a.replyTo}`}>{a.replyTo}</a>
                 {' · '}

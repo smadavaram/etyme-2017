@@ -2965,15 +2965,22 @@ model ConsultantProfile {
 
   /// Decision 211 addition 2 item 1: each firm's own request for her
   /// onboarding, and her answer to that firm (`OnboardingAsk`).
-  onboardingAsks  OnboardingAsk[]
+  onboardingAsks   OnboardingAsk[]
   /// Her certifications and experience, typed by her while she completes
   /// her profile: [{ name, issuer?, year? }] and [{ title, company?, from?, to? }].
-  certifications  Json?
-  experience      Json?
+  certifications   Json?
+  experience       Json?
+  /// Legacy parity B10 (2026-12-13): her own work preferences, typed by her
+  /// on her profile. Null on each means she has not answered. Her time zone
+  /// is `Person.timezone`. None of the three is shown on a public page.
+  openToRelocation Boolean?
+  /// ONSITE · HYBRID · REMOTE
+  workType         String?
+  linkedinUrl      String?
   /// Decision 211 addition 2 item 2: her own yes to having her résumé read
   /// by the firm's AI model into her profile. Set and cleared by her alone,
   /// on her page. Null means no: nothing of hers reaches a model.
-  resumeReadYesAt DateTime?
+  resumeReadYesAt  DateTime?
 
   /// The words on it. Same rule as a company: written from what they have
   /// actually done, editable, and never covering the facts.
@@ -11772,6 +11779,22 @@ model PageAsk {
   /// address for this job. Required on an application, null otherwise.
   /// Her yes to being put forward anywhere is still the bench letter's.
   consentAt      DateTime?
+
+  // ── What an applicant adds on the Apply form (legacy parity B8) ──
+  //
+  // All optional, typed by the applicant on the firm's public board and
+  // read by the firm's own people under Questions. Never on a public page.
+
+  /// The first day she could start.
+  availableFrom        DateTime?
+  /// The hourly rate she expects, in whole cents of `expectedRateCurrency`.
+  expectedRateCents    Int?
+  expectedRateCurrency String?
+  /// Whole years of work experience, and how many of them in this kind of work.
+  yearsTotal           Int?
+  yearsRelevant        Int?
+  /// ONSITE · HYBRID · REMOTE
+  workType             String?
 
   createdAt DateTime @default(now())
 

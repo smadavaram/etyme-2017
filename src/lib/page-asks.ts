@@ -64,6 +64,13 @@ export interface PageAskInput {
   benchListingId?: string | null
   /** Record 157: when the applicant ticked her own yes. Required with a job. */
   consentAt?: Date | null
+  /** Legacy parity B8: what she said on Apply about her start, rate, years and work type. Her own statement, never checked. */
+  availableFrom?: Date | null
+  expectedRateCents?: number | null
+  expectedRateCurrency?: string | null
+  yearsTotal?: number | null
+  yearsRelevant?: number | null
+  workType?: string | null
 }
 
 /** One submission is one record, however many seats are told. Returns its id. */
@@ -78,6 +85,12 @@ export async function writePageAsk(input: PageAskInput, db: Db = prisma): Promis
       requirementId: input.requirementId ?? null,
       benchListingId: input.benchListingId ?? null,
       consentAt: input.consentAt ?? null,
+      availableFrom: input.availableFrom ?? null,
+      expectedRateCents: input.expectedRateCents ?? null,
+      expectedRateCurrency: input.expectedRateCents != null ? input.expectedRateCurrency ?? 'USD' : null,
+      yearsTotal: input.yearsTotal ?? null,
+      yearsRelevant: input.yearsRelevant ?? null,
+      workType: input.workType ?? null,
     },
     select: { id: true },
   })
@@ -87,7 +100,19 @@ const SELECT = {
   id: true, companyId: true, asked: true, replyTo: true, name: true, companyName: true, status: true,
   assigneePersonId: true, assignee: { select: { name: true } }, assignedAt: true, answeredAt: true,
   closedAt: true, createdAt: true,
+  requirementId: true, availableFrom: true, expectedRateCents: true, expectedRateCurrency: true,
+  yearsTotal: true, yearsRelevant: true, workType: true,
 } as const
+
+/** What an applicant said on Apply (parity B8). Null on a plain question, and on an application that said none of it. */
+export interface PageAskApplied {
+  availableFrom: string | null
+  expectedRateCents: number | null
+  expectedRateCurrency: string | null
+  yearsTotal: number | null
+  yearsRelevant: number | null
+  workType: string | null
+}
 
 export interface PageAskRow {
   id: string
@@ -102,19 +127,30 @@ export interface PageAskRow {
   answeredAt: string | null
   closedAt: string | null
   createdAt: string
+  applied: PageAskApplied | null
 }
 
 function rowOf(r: {
   id: string; asked: string; replyTo: string; name: string | null; companyName: string | null; status: string
   assigneePersonId: string | null; assignee: { name: string } | null; assignedAt: Date | null
   answeredAt: Date | null; closedAt: Date | null; createdAt: Date
+  requirementId: string | null; availableFrom: Date | null; expectedRateCents: number | null; expectedRateCurrency: string | null
+  yearsTotal: number | null; yearsRelevant: number | null; workType: string | null
 }): PageAskRow {
+  const said = r.availableFrom != null || r.expectedRateCents != null || r.yearsTotal != null || r.yearsRelevant != null || r.workType != null
   return {
     id: r.id, asked: r.asked, replyTo: r.replyTo, name: r.name, companyName: r.companyName,
     status: r.status as PageAskState,
     assigneePersonId: r.assigneePersonId, assigneeName: r.assignee?.name ?? null,
     assignedAt: r.assignedAt?.toISOString() ?? null, answeredAt: r.answeredAt?.toISOString() ?? null,
     closedAt: r.closedAt?.toISOString() ?? null, createdAt: r.createdAt.toISOString(),
+    applied: r.requirementId && said
+      ? {
+          availableFrom: r.availableFrom?.toISOString() ?? null,
+          expectedRateCents: r.expectedRateCents, expectedRateCurrency: r.expectedRateCurrency,
+          yearsTotal: r.yearsTotal, yearsRelevant: r.yearsRelevant, workType: r.workType,
+        }
+      : null,
   }
 }
 

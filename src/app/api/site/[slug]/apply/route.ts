@@ -9,9 +9,12 @@ import { joinLetterLead, joinProblems, tooManyAsks, TOO_MANY_SAYS } from '@/lib/
 import { applyReply, BOARD_COPY } from '@/lib/public-site/board'
 import { mailLeaves } from '@/lib/notify/mail-leaves'
 import { askOntoBench } from '@/lib/consultant-portfolio/bench-ask'
+import { readApply } from '@/lib/public-site/apply-body'
 
 /**
- * POST /api/site/:slug/apply   { requirementId, name, email, consent: true }
+ * POST /api/site/:slug/apply
+ *   { requirementId, name, email, consent: true,
+ *     availableFrom?, expectedRate?, rateCurrency?, yearsTotal?, yearsRelevant?, workType? }
  *
  * Apply, from a job on a staffing firm's public board (record 157).
  *
@@ -23,6 +26,12 @@ import { askOntoBench } from '@/lib/consultant-portfolio/bench-ask'
  *    yes to being put forward anywhere is given only from the letter's
  *    link, because anybody can type any address into a box. Until then
  *    her listing is INVITED, and nothing can be submitted (record 151).
+ *
+ * What she may add (legacy parity B8): the day she can start, the hourly
+ * rate she expects, her years of experience and her work type. Each is
+ * optional, read by `readApply`, and kept on the application as her own
+ * statement for the firm's seats that put candidates forward. A wrong one
+ * is refused in a sentence and nothing is written.
  *
  * One reply for every path, so a stranger learns nothing about an address.
  * Only a job the page shows today can be applied to.
@@ -46,6 +55,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
   if (body.consent !== true) {
     return NextResponse.json({ error: { code: 'VALIDATION', message: BOARD_COPY.consentMissing, field: 'consent' } }, { status: 422 })
+  }
+
+  // The answers the form sends beside them: availableFrom, expectedRate, rateCurrency, yearsTotal, yearsRelevant, workType.
+  const more = readApply({
+    availableFrom: body.availableFrom, expectedRate: body.expectedRate, rateCurrency: body.rateCurrency,
+    yearsTotal: body.yearsTotal, yearsRelevant: body.yearsRelevant, workType: body.workType,
+  })
+  if (!more.ok) {
+    return NextResponse.json({ error: { code: 'VALIDATION', message: more.says, field: more.field } }, { status: 422 })
   }
 
   const site = await publicSite(slug)
@@ -81,6 +99,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       name,
       requirementId: job.id,
       consentAt: new Date(),
+      ...more.detail,
     })
 
     // The seats that put candidates forward are told, as the Ask box tells them.

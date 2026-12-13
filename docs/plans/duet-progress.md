@@ -115,3 +115,23 @@ Gaps the walk found and fixed: a confirmed grade did not finish an adopted cours
 ## For Pax (public profile)
 
 1. Whether the courses list, her location and her availability should come back on the public page. They are not on your six-field list, so they are off.
+
+
+## Candidate and job pieces, piece 1: apply form and profile fields (Pax, 2026-12-13)
+
+Branch `duet/candidate-job-pieces-2026-12-13`. Legacy parity B8, B9, B10 and B15.
+
+- **B8, Apply.** The Apply form on a firm's public job now also asks, all optional: available from, expected hourly rate and currency, years of experience, years in this kind of work, and work type. `readApply` (`lib/public-site/apply-body`) refuses a wrong one in a sentence before anything is written. The firm reads them under the application on Questions, marked as the applicant's own answers, not checked. The public page prints no rate.
+- **B9, experience.** Each role is its own row on her profile: job title, employer, start month, end month, what she did. A line typed the old way is still read. An end before a start is refused.
+- **B15, certificates.** Each certificate is its own row: name, issued by, issued on, expires on. Beside it a badge: "Self-reported, no proof on file", "Arrived, not examined" once a certification paper from the same issuer is on her paperwork, "Examined" once that paper is cleared. Typing a certificate never reads as verified.
+- **B10, preferences.** Time zone (prefilled from her device), open to relocation, work type, LinkedIn (prefilled from her résumé's text where it names one). A prefilled value says where it came from and is saved only by her own Save.
+- **Records.** Three nullable columns on ConsultantProfile and six on PageAsk (STATE.md schema queue). Applied locally only.
+- **Tests.** `__tests__/unit/profile-entries-parity-b9-b10-b15.test.ts` (52, one sentence per field), `__tests__/invariants/site-apply-asks-what-its-form-draws.test.ts` (28, the form and route contract), `__integration__/apply-form-and-profile-fields-parity-b8-b10-b15.test.ts` (12, through the routes and the record).
+
+## For Pax (piece 1)
+
+1. **The Apply consent sentence** still names only her name and email. I left its wording alone and added one line under the optional answers saying they go to the firm with the application. Should the ticked sentence itself name them?
+2. **Not built here, on purpose:** the new experience and preference fields on the firm's candidate drawer (the candidate-loop builder is working on that screen), and filling experience rows from a résumé read.
+3. **The certification paper form** asks for an expiry day but not an issue day, so a typed certificate and its paper are matched by issuer alone. Two certificates from one issuer share one badge.
+4. **Edited outside my own files:** `lib/page-asks.ts` (architect's) gained the six Apply columns on its writer and reader, and `app/dashboard/page-asks/page.tsx` prints them.
+

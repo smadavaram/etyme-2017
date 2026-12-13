@@ -103,6 +103,9 @@ export const BOARD_COPY = {
   consent: (firm: string, job: string) =>
     `I agree that ${firm} keeps my name and email to consider me for ${job}.`,
   consentMissing: 'Tick the box to say the firm may keep your name and email for this job.',
+  /** Parity B8: under the optional Apply answers, who reads them. */
+  applyOptional: (firm: string) =>
+    `Anything you add beyond your name and email goes to ${firm} with this application, as your own answer. Leave any of it blank.`,
 } as const
 
 /**

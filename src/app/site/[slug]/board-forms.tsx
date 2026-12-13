@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { CTA_PRIMARY } from '@/lib/public-site/grid'
 import { ASK_ABOUT, BOARD_COPY } from '@/lib/public-site/board'
+import { APPLY_CURRENCIES, APPLY_FIELDS, APPLY_WORK_TYPES, applyBody, blankApply, type ApplyKey } from '@/lib/public-site/apply-body'
 
 /**
  * The two small forms on a tenant page (record 157): Apply on a job, and
@@ -42,9 +43,20 @@ function useSend(url: string) {
   return { busy, says, sent, send }
 }
 
+/** How each Apply field is drawn. Every field in `APPLY_FIELDS` has one, so a field the route reads is a field here. */
+const APPLY_DRAWN: Record<ApplyKey, { type: 'text' | 'date' | 'pick'; inputMode?: 'email' | 'decimal' | 'numeric'; autoComplete?: string; picks?: readonly { key: string; label: string }[] }> = {
+  name: { type: 'text', autoComplete: 'name' },
+  email: { type: 'text', inputMode: 'email', autoComplete: 'email' },
+  availableFrom: { type: 'date' },
+  expectedRate: { type: 'text', inputMode: 'decimal' },
+  rateCurrency: { type: 'pick', picks: APPLY_CURRENCIES.map((c) => ({ key: c, label: c })) },
+  yearsTotal: { type: 'text', inputMode: 'numeric' },
+  yearsRelevant: { type: 'text', inputMode: 'numeric' },
+  workType: { type: 'pick', picks: [{ key: '', label: 'No preference given' }, ...APPLY_WORK_TYPES] },
+}
+
 export function ApplyForm({ slug, firm, job }: { slug: string; firm: string; job: { id: string; title: string } }) {
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
+  const [form, setForm] = useState(blankApply)
   const [consent, setConsent] = useState(false)
   const { busy, says, sent, send } = useSend(`/api/site/${encodeURIComponent(slug)}/apply`)
   if (sent) return <p className="mt-3 text-[15px] leading-relaxed text-etyme-ink" data-applied={job.id}>{says}</p>
@@ -59,13 +71,29 @@ export function ApplyForm({ slug, firm, job }: { slug: string; firm: string; job
         onSubmit={(e) => {
           e.preventDefault()
           if (!consent) return
-          send({ requirementId: job.id, name, email, consent })
+          send(applyBody(form, job.id, consent))
         }}
       >
-        <label className="block text-[13px] text-etyme-muted" htmlFor={`apply-name-${job.id}`}>Your name</label>
-        <input id={`apply-name-${job.id}`} className={INPUT} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
-        <label className="mt-3 block text-[13px] text-etyme-muted" htmlFor={`apply-email-${job.id}`}>Your email</label>
-        <input id={`apply-email-${job.id}`} className={INPUT} inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        {APPLY_FIELDS.map(({ key, label, needed }, i) => {
+          const drawn = APPLY_DRAWN[key]
+          const id = `apply-${key}-${job.id}`
+          return (
+            <div key={key} className={i === 0 ? '' : 'mt-3'} data-apply-field={key}>
+              <label className="block text-[13px] text-etyme-muted" htmlFor={id}>
+                {label}{needed ? '' : ' (optional)'}
+              </label>
+              {drawn.type === 'pick' ? (
+                <select id={id} className={INPUT} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })}>
+                  {drawn.picks!.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+                </select>
+              ) : (
+                <input id={id} className={INPUT} type={drawn.type} inputMode={drawn.inputMode} autoComplete={drawn.autoComplete}
+                  value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+              )}
+            </div>
+          )
+        })}
+        <p className="mt-3 text-[12px] text-etyme-muted">{BOARD_COPY.applyOptional(firm)}</p>
         <label className="mt-3 flex items-start gap-2 text-[13px] text-etyme-ink">
           <input type="checkbox" className="mt-0.5" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
           <span>{BOARD_COPY.consent(firm, job.title)}</span>

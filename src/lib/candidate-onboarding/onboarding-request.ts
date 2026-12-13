@@ -7,6 +7,11 @@
  * she completes her profile there. Pure rules; the routes read them.
  */
 
+import {
+  readCertificates, readExperience, readLinkedin, readRelocation, readTimezone, readWorkType,
+  type CertificateEntry, type ExperienceEntry, type WorkType,
+} from './profile-entries'
+
 export type OnboardingState = 'NOT_ASKED' | 'ASKED' | 'ACCEPTED'
 export type OnboardingFacts = { onboardingAskedAt: Date | null; onboardingAcceptedAt: Date | null }
 
@@ -92,6 +97,11 @@ export const PROFILE_FIELDS = [
   { key: 'education', label: 'Education' },
   { key: 'certifications', label: 'Certifications' },
   { key: 'experience', label: 'Experience' },
+  // Legacy parity B10: where she works from, and how.
+  { key: 'timezone', label: 'Time zone' },
+  { key: 'relocation', label: 'Open to relocation' },
+  { key: 'workType', label: 'Work type' },
+  { key: 'linkedinUrl', label: 'LinkedIn' },
 ] as const
 
 export type ProfileKey = (typeof PROFILE_FIELDS)[number]['key']
@@ -105,8 +115,12 @@ export type ProfileData = {
   skills?: string[]
   /** Her own education lines; merged with the résumé's by `mergeEducation`. */
   education?: string[]
-  certifications?: { name: string }[] | null
-  experience?: { title: string }[] | null
+  certifications?: CertificateEntry[] | null
+  experience?: ExperienceEntry[] | null
+  timezone?: string | null
+  relocation?: boolean | null
+  workType?: WorkType | null
+  linkedinUrl?: string | null
 }
 
 type Refused = { ok: false; field: ProfileKey; says: string }
@@ -122,9 +136,11 @@ const lines = (v: unknown): string[] | null => {
 /**
  * Reads the body her profile form sends. Only the fields present are
  * changed. A field she empties is cleared, never refused, except her name.
- * Education, certifications and experience take one line each.
+ * Education takes one line each. Certifications and experience take one
+ * entry each, with its own fields (`profile-entries`); a line typed the
+ * old way is an entry holding its name or title alone.
  */
-export function profileBody(b: Record<string, unknown> | null): { ok: true; data: ProfileData } | Refused {
+export function profileBody(b: Record<string, unknown> | null, today?: string): { ok: true; data: ProfileData } | Refused {
   if (!b || typeof b !== 'object') return { ok: false, field: 'name', says: 'Nothing was sent to save.' }
   const data: ProfileData = {}
   if ('name' in b) {
@@ -163,12 +179,34 @@ export function profileBody(b: Record<string, unknown> | null): { ok: true; data
     data.education = e ?? []
   }
   if ('certifications' in b) {
-    const c = lines(b.certifications)
-    data.certifications = c && c.length ? c.map((name) => ({ name })) : null
+    const c = readCertificates(b.certifications, today)
+    if (!c.ok) return { ok: false, field: 'certifications', says: c.says }
+    data.certifications = c.entries.length ? c.entries : null
   }
   if ('experience' in b) {
-    const x = lines(b.experience)
-    data.experience = x && x.length ? x.map((title) => ({ title })) : null
+    const x = readExperience(b.experience, today)
+    if (!x.ok) return { ok: false, field: 'experience', says: x.says }
+    data.experience = x.entries.length ? x.entries : null
+  }
+  if ('timezone' in b) {
+    const z = readTimezone(b.timezone)
+    if (!z.ok) return { ok: false, field: 'timezone', says: z.says }
+    data.timezone = z.value
+  }
+  if ('relocation' in b) {
+    const r = readRelocation(b.relocation)
+    if (!r.ok) return { ok: false, field: 'relocation', says: r.says }
+    data.relocation = r.value
+  }
+  if ('workType' in b) {
+    const w = readWorkType(b.workType)
+    if (!w.ok) return { ok: false, field: 'workType', says: w.says }
+    data.workType = w.value
+  }
+  if ('linkedinUrl' in b) {
+    const l = readLinkedin(b.linkedinUrl)
+    if (!l.ok) return { ok: false, field: 'linkedinUrl', says: l.says }
+    data.linkedinUrl = l.value
   }
   return { ok: true, data }
 }
