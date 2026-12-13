@@ -259,3 +259,7 @@ that starred a demo person. Nothing was deleted; the message names
 each tie. End or remove the tie, or leave the demo world as it is. No
 secret is `401`, no secret configured is `503`, and a body without the
 exact phrase is `400` — none of them deletes anything.
+
+## The production README (decision 219, 2026-12-13)
+
+The production repository's `README.md` is the Next.js app's, not this repository's 2017 Rails README. The 6e39a2b and 4279c92 replays overwrote it by mistake. Every replay now writes `docs/release/production-README.md` (the version from production commit 829bd63) to `README.md` in the production worktree, after copying the tree and before committing.
