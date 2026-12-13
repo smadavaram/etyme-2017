@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { as, req, json, prisma, freshWorld } from './harness'
 
-import { DELETE as deleteResume } from '@/app/api/me/resumes/route'
+import { DELETE as deleteResume, PATCH as editResume } from '@/app/api/me/resumes/route'
 import { POST as postMessage } from '@/app/api/conversations/messages/route'
 import { rateMoveRefusal } from '@/lib/rate-move-door'
 
@@ -47,6 +47,20 @@ describe('rule 1: a person with CVs on file always has a current one', () => {
     expect(r.body.data.currentId).toBeNull()
     const current = await prisma.resume.findFirstOrThrow({ where: { personId: s.karthik, currentKey: { not: null } } })
     expect(current.id).toBe(s.newer)
+  })
+})
+
+describe('a person with many CVs picks which one is current (owner, 2026-12-13)', () => {
+  it('picking an older CV makes it the one that goes out, and only it', async () => {
+    as(KARTHIK)
+    const extra = await prisma.resume.create({
+      data: { personId: s.karthik, label: 'Rule one picked', fileName: 'picked.pdf', contentType: 'application/pdf', sizeBytes: 10, createdAt: new Date(Date.UTC(2026, 9, 1)) },
+    })
+    const r = await json(await editResume(req('PATCH', '/api/me/resumes', { id: extra.id, makeCurrent: true })))
+    expect(r.status, JSON.stringify(r.body)).toBe(200)
+    expect(r.body.data.message).toBe('"Rule one picked" is the one that goes out now.')
+    const current = await prisma.resume.findMany({ where: { personId: s.karthik, currentKey: { not: null } }, select: { id: true } })
+    expect(current.map((x) => x.id)).toEqual([extra.id])
   })
 })
 
