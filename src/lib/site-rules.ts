@@ -307,3 +307,49 @@ export function confirmAllWords(n: number): string {
   if (n === 0) return 'Continue'
   return n === 1 ? 'Confirm this site and continue' : `Confirm all ${n} and continue`
 }
+
+// ── A site that moved ────────────────────────────────────────────────
+//
+// Owner, 2026-12-13: a company's several addresses are its branches, one
+// primary, "unless sometimes company switches the address". A branch is a
+// site, and has been since sites were built. A site that moves keeps its
+// old address as a past address; it never becomes a second site. Whether
+// an edit is a move or a correction is the person's word (the tick on the
+// form), because the record cannot tell a typo from a new building.
+
+/** The five boxes that are a site's address. */
+export interface SiteAddress {
+  address: string | null
+  city: string | null
+  state: string | null
+  postalCode: string | null
+  country: string | null
+}
+
+const sameBox = (a: string | null | undefined, b: string | null | undefined) =>
+  (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase()
+
+/** Whether any address box reads differently, without regard to case or outer spaces. */
+export function addressMoved(before: SiteAddress, after: SiteAddress): boolean {
+  return !(
+    sameBox(before.address, after.address) && sameBox(before.city, after.city) && sameBox(before.state, after.state) &&
+    sameBox(before.postalCode, after.postalCode) && sameBox(before.country, after.country)
+  )
+}
+
+/** A street or a city: a country alone is not somewhere a site was. */
+export function isAnAddress(a: SiteAddress): boolean {
+  return Boolean((a.address ?? '').trim() || (a.city ?? '').trim())
+}
+
+export const MOVED_BOX_SAYS = 'This site moved here. Keep the old address as a past address.'
+export const MOVED_NEEDS_A_NEW_ADDRESS = 'A move needs a new address. Change the address, then save.'
+
+export function movedSays(site: string, oldLine: string): string {
+  return `${site} moved. Its old address, ${oldLine}, is kept as a past address.`
+}
+
+/** The primary site is changed by making another one primary, never by unmarking it. */
+export function primaryNeedsAnother(site: string): string {
+  return `${site} is your primary site. Make another site primary instead, so a new job always has a site to open at.`
+}

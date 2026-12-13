@@ -5,13 +5,17 @@ import { hasPermission, askTheDesk } from '@/lib/permissions'
 import { regionScopeFor, type RegionScope } from '@/lib/region-scope'
 import { sitesOf, placementsAt } from '@/lib/sites'
 import { daysOffFor } from '@/lib/days-off'
-import { notYourSites, outsideYourRegion, placementsStillAt, pastPlacementsAt, postalFromTyped, timeZoneFromTyped } from '@/lib/site-rules'
+import {
+  notYourSites, outsideYourRegion, placementsStillAt, pastPlacementsAt, postalFromTyped, timeZoneFromTyped,
+  addressMoved, isAnAddress, siteAddressLine, movedSays, primaryNeedsAnother, MOVED_NEEDS_A_NEW_ADDRESS,
+} from '@/lib/site-rules'
 import { countryFromTyped } from '@/lib/setup-steps'
 
 /**
  * GET    /api/settings/locations      — every site, with its managers, suppliers and contractors
  * POST   /api/settings/locations      — add a site
- * PATCH  /api/settings/locations      — edit one, or make it primary
+ * PATCH  /api/settings/locations      — edit one, or make it primary. With `moved: true` and a new
+ *                                       address, the old one is kept as a past address
  * DELETE /api/settings/locations?id=  — remove one
  *
  * Where people actually work. Tenure is counted at a company across every
@@ -43,7 +47,10 @@ async function scopeOf(caller: CallerContext): Promise<RegionScope | null> {
 async function siteFor(caller: CallerContext, id: string) {
   const site = await prisma.companyLocation.findUnique({
     where: { id },
-    select: { id: true, companyId: true, name: true, city: true, region: true, isPrimary: true, company: { select: { name: true } } },
+    select: {
+      id: true, companyId: true, name: true, city: true, region: true, isPrimary: true, company: { select: { name: true, country: true } },
+      address: true, state: true, postalCode: true, country: true,
+    },
   })
   if (!site) return { site: null, error: refuse('NOT_FOUND', 'That site is not on the record.', 404) }
   if (site.companyId !== caller.company!.id) return { site: null, error: refuse('NOT_YOUR_SITES', notYourSites(site.company.name)) }
@@ -213,11 +220,32 @@ export async function PATCH(request: NextRequest) {
   const typed = addressOf(body)
   if (!typed.ok) return typed.error
 
+  // Exactly one primary, always: the primary is changed by making another
+  // site primary, never by unmarking this one and leaving none.
+  if (body.isPrimary === false && site!.isPrimary) {
+    return refuse('PRIMARY_NEEDS_ANOTHER', primaryNeedsAnother(site!.name), 409)
+  }
+
+  // A move, by the person's word (owner, 2026-12-13): the address the site
+  // had is kept as a past address, in the same write as the new one. Said
+  // of an address that did not change, it is refused and nothing is saved.
+  const before = { address: site!.address, city: site!.city, state: site!.state, postalCode: site!.postalCode, country: site!.country }
+  const after = {
+    address: 'address' in body ? text(body.address) : before.address,
+    city: 'city' in body ? text(body.city) : before.city,
+    state: 'state' in body ? text(body.state) : before.state,
+    postalCode: 'postalCode' in typed ? typed.postalCode ?? null : before.postalCode,
+    country: typed.country ?? before.country,
+  }
+  const moved = body.moved === true
+  if (moved && !addressMoved(before, after)) return invalid('moved', MOVED_NEEDS_A_NEW_ADDRESS)
+  const keep = moved && isAnAddress(before)
+
   if (body.isPrimary === true) {
     await prisma.companyLocation.updateMany({ where: { companyId: caller!.company!.id, isPrimary: true }, data: { isPrimary: false } })
   }
 
-  const location = await prisma.companyLocation.update({
+  const update = prisma.companyLocation.update({
     where: { id: site!.id },
     data: {
       ...(text(body.name) ? { name: text(body.name)! } : {}),
@@ -237,8 +265,16 @@ export async function PATCH(request: NextRequest) {
       recordedAt: new Date(),
     },
   })
+  const location = keep
+    ? (await prisma.$transaction([
+        prisma.sitePastAddress.create({ data: { locationId: site!.id, ...before, keptById: caller!.person.id } }),
+        update,
+      ]))[1]
+    : await update
 
-  return NextResponse.json({ data: { location } })
+  return NextResponse.json({
+    data: { location, ...(keep ? { said: movedSays(location.name, siteAddressLine(before, site!.company.country) ?? 'the one on the record') } : {}) },
+  })
 }
 
 export async function DELETE(request: NextRequest) {

@@ -151,6 +151,8 @@ export interface SiteView {
   /** Firms named here, in name order. */
   suppliers: { id: string; name: string; source: SiteSource; lapsed: boolean }[]
   everyApproved: boolean
+  /** Where the site was before it moved, newest first. Empty for a site that never moved. */
+  pastAddresses: { id: string; address: string | null; city: string | null; state: string | null; postalCode: string | null; country: string; leftAt: Date }[]
 }
 
 export interface SitesRead {
@@ -176,6 +178,7 @@ export async function sitesOf(companyId: string, siteIds?: readonly string[]): P
       isPrimary: true, isRemote: true, source: true, recordedAt: true, recordedBy: { select: { name: true } },
       suppliers: { select: { supplierCompanyId: true, source: true, supplierCompany: { select: { name: true } } } },
       hiringManagers: { select: { personId: true, person: { select: { name: true } } } },
+      pastAddresses: { orderBy: { leftAt: 'desc' }, select: { id: true, address: true, city: true, state: true, postalCode: true, country: true, leftAt: true } },
     },
   })
   const ids = rows.map((r) => r.id)
@@ -224,6 +227,7 @@ export async function sitesOf(companyId: string, siteIds?: readonly string[]): P
         .map((s) => ({ id: s.supplierCompanyId, name: s.supplierCompany.name, source: s.source as SiteSource, lapsed: verdict.lapsed.includes(s.supplierCompanyId) }))
         .sort((a, b) => a.name.localeCompare(b.name)),
       everyApproved: verdict.everyApproved,
+      pastAddresses: r.pastAddresses,
     }
   })
   return { sites, approved, regionalManagers }

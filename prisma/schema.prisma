@@ -151,6 +151,7 @@ model Person {
   /// Suppliers this person picked for a contractor invitation.
   invitationPicks       ContractorInvitation[] @relation("invitationPickedBy")
   sitesRecorded         CompanyLocation[]      @relation("siteRecordedBy")
+  sitePastAddressesKept SitePastAddress[]      @relation("sitePastAddressKeptBy")
   siteSuppliersNamed    SiteSupplier[]         @relation("siteSupplierNamedBy")
   sitesHiringAt         SiteHiringManager[]    @relation("siteHiringManager")
   siteManagersNamed     SiteHiringManager[]    @relation("siteHiringManagerNamedBy")
@@ -2121,6 +2122,9 @@ model CompanyLocation {
   recordedBy   Person?    @relation("siteRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
   recordedAt   DateTime?
 
+  /// Where this site was before it moved, newest first on the screen.
+  pastAddresses SitePastAddress[]
+
   sellContracts SellContract[] // contracts at this work site
   /// The SITE box on the team structure that stands for this site.
   units         OrgUnit[]      @relation("unitSite")
@@ -2139,6 +2143,30 @@ model CompanyLocation {
   @@index([companyId])
   @@index([companyId, region])
   @@index([recordedById])
+}
+
+/// An address a site had before it moved (owner, 2026-12-13: a company's
+/// several addresses are its branches, "unless sometimes company switches
+/// the address"). Written only when a person saves a new address and says
+/// the site moved; a correction writes nothing. A past address is never a
+/// site: no job, placement or supplier points at it.
+model SitePastAddress {
+  id         String          @id @default(cuid())
+  locationId String
+  location   CompanyLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  address    String?
+  city       String?
+  state      String?
+  postalCode String?
+  country    String
+  /// When the site left this address: the moment the move was saved.
+  leftAt     DateTime        @default(now())
+  /// Who said the site moved.
+  keptById   String?
+  keptBy     Person?         @relation("sitePastAddressKeptBy", fields: [keptById], references: [id], onDelete: SetNull)
+
+  @@index([locationId])
+  @@index([keptById])
 }
 
 /// Where a site, or a supplier or a manager named at it, came from.

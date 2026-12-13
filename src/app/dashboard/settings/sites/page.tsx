@@ -5,8 +5,9 @@ import { readJson } from '@/lib/read-response'
 import { usePageSection } from '@/components/page-section'
 import { ListSurface, type Column } from '@/components/list-surface'
 import { Check, ErrorState, Field, FormMessage, Input, LoadingState, PageHead, RefusedState, SubmitButton } from '@/components/ui'
-import { sourceWords, savedByWords, managerFromWords, managerLoadWords, siteShort, siteTimeZoneSays, siteAddressLine, NO_SITE_TIME_ZONE, type SiteManager, type SiteSource } from '@/lib/site-rules'
+import { sourceWords, savedByWords, managerFromWords, managerLoadWords, siteShort, siteTimeZoneSays, siteAddressLine, addressMoved, MOVED_BOX_SAYS, NO_SITE_TIME_ZONE, type SiteManager, type SiteSource } from '@/lib/site-rules'
 import { COUNTRIES, COUNTRY_BOX_SAYS } from '@/lib/setup-steps'
+import { dayOfMomentFor } from '@/lib/when'
 import { ONLY_OWNER_OR_ADMIN, SITE_SUPPLIERS_WHO, regionFixedSays } from '@/components/settings/settings-says'
 
 /**
@@ -45,6 +46,8 @@ interface Site {
   managers: SiteManager[]
   suppliers: { id: string; name: string; source: SiteSource; lapsed: boolean }[]
   everyApproved: boolean
+  /** Where the site was before it moved, newest first. */
+  pastAddresses?: { id: string; address: string | null; city: string | null; state: string | null; postalCode: string | null; country: string; leftAt: string }[]
 }
 
 interface Read {
@@ -291,6 +294,13 @@ function OneSite({ site, read, onBack, onSaved, onNext, eyebrow }: {
     country: site.country, timeZone: site.timeZone ?? '', region: site.region ?? '',
   })
   const [fieldError, setFieldError] = useState<Record<string, string>>({})
+  // "This site moved here": offered only while an address box reads
+  // differently from the record, and sent with the save.
+  const [moved, setMoved] = useState(false)
+  const addressEdited = addressMoved(
+    { address: site.address, city: site.city, state: site.state, postalCode: site.postalCode, country: site.country },
+    { address: f.address, city: f.city, state: f.state, postalCode: f.postalCode, country: f.country },
+  )
   const [ticked, setTicked] = useState<string[]>(site.everyApproved ? [] : site.suppliers.filter((s) => !s.lapsed).map((s) => s.id))
   const [busy, setBusy] = useState(false)
   const [said, setSaid] = useState<string | null>(null)
@@ -315,7 +325,9 @@ function OneSite({ site, read, onBack, onSaved, onNext, eyebrow }: {
           ...(country !== site.country ? { country } : {}),
           ...(postalCode !== (site.postalCode ?? '') ? { postalCode } : {}),
           ...(timeZone !== (site.timeZone ?? '') ? { timeZone } : {}),
+          ...(moved && addressEdited ? { moved: true } : {}),
         })
+        setMoved(false)
       }
       const res = await fetch(`/api/settings/locations/${site.id}/suppliers`, {
         method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ supplierIds: ticked }),
@@ -381,7 +393,25 @@ function OneSite({ site, read, onBack, onSaved, onNext, eyebrow }: {
           <Field label="Region" help={read.mayEdit && read.region ? regionFixedSays(read.region) : undefined}><Input value={f.region} onChange={set('region')} disabled={!read.mayEdit || Boolean(read.region)} /></Field>
           <CountryNames />
         </div>
+        {read.mayEdit && addressEdited && (
+          <label className="flex items-center gap-2 text-[13px] text-etyme-ink">
+            <input type="checkbox" checked={moved} onChange={(e) => setMoved(e.target.checked)} />
+            {MOVED_BOX_SAYS}
+          </label>
+        )}
+        {fieldError.moved && <p className="text-[12px] text-etyme-danger">{fieldError.moved}</p>}
         {!read.mayEdit && <p className="text-[12px] text-etyme-muted">{ONLY_OWNER_OR_ADMIN}</p>}
+        {(site.pastAddresses ?? []).length > 0 && (
+          <div className="space-y-1">
+            <p className="text-[12px] text-etyme-muted">Past addresses</p>
+            {(site.pastAddresses ?? []).map((p) => (
+              <p key={p.id} className="text-[13px] text-etyme-ink">
+                {siteAddressLine(p, read.company.country ?? null, countryName)}
+                <span className="text-etyme-faint"> · until {dayOfMomentFor(new Date(p.leftAt), site.timeZone)}</span>
+              </p>
+            ))}
+          </div>
+        )}
         <p className="text-[11.5px] text-etyme-faint">
           {sourceWords(site.source)}.{f.region && read.regionalManagers[f.region] ? ` ${read.regionalManagers[f.region]} reads this site.` : ''}
         </p>

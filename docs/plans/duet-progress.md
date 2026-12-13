@@ -235,3 +235,22 @@ Pax ruled: three attempts with backoff (minutes, then half an hour, then a coupl
 6. One open card a person a firm. A second notice to the same person that gives up while the card is open adds no card.
 7. Overlap: I edited `src/lib/notify.ts`, which belongs to the messaging domain (about 40 lines: the hold after a failure, the nudge after a success, and `deliverAgain`), and added a back-relation on `Notification`.
 8. One new route file moves the count in `docs/security-posture.md` from 569 to 570. It writes no access-log row, so the 156 stands.
+
+## Sprint leftovers: branches and a moved address (2026-12-13)
+
+The owner's words on 2026-12-13: a company with several addresses means branches, and sometimes a company switches its address.
+
+- **Branches were already built.** A company's Sites (Settings, Sites) are its branches: several per company, each with its own address, exactly one primary, and the primary is where a new job, an award and a bill open by default. Nothing new was needed for "several addresses, one primary".
+- **Added: a site that moves keeps its old address.** When a person changes a site's address, the form shows one tick box: "This site moved here. Keep the old address as a past address." With the tick, the old address is kept under the site as a past address, with the day it was left and who saved it. Without the tick, the change is a correction and nothing is kept. A past address is never a branch.
+- **Added: a company always has a primary site.** Unmarking the primary site is refused with a sentence that says to make another site primary instead.
+- **Schema** (queued in STATE.md, applied locally only): `SitePastAddress`, additive.
+- **Checks:** `__tests__/unit/site-moved-keeps-the-old-address.test.ts` (19) and `__integration__/site-moved-keeps-the-old-address.test.ts` (17). The existing `sites.test.ts` and `site-address.test.ts` still pass.
+
+## For Pax (branches and a moved address)
+
+1. **"The primary is the default everywhere" has one gap I did not change.** The postal line on outreach letters reads the separate legal or billing address (`CompanyAddress`) and does not fall back to the primary site. About eight outreach files read it. That line is a legal footer, so I left it for a ruling.
+2. A move is the person's own word (the tick). There is no way yet to remove a past address that was kept by mistake.
+3. Deleting the primary site through the API is still allowed with a warning, as before; the screen hides that button. I did not change it.
+4. Overlap: I edited `src/lib/site-rules.ts`, `src/lib/sites.ts`, `src/app/api/settings/locations/route.ts` and the Sites screen, which belong to another domain. No new route file, so the counts in `docs/security-posture.md` stand.
+5. The screen change was not checked in a browser. Browser checks are parked.
+6. **Not from this change, but new on 2026-12-14:** `__integration__/client-cycle-writer.test.ts` (3 checks) and `__integration__/the-payer-matches-its-own-acceptance.test.ts` (1 check) fail on this branch and on the commit before it (d3d8d6c), where they passed on 2026-12-13. Nothing in them touches sites. My guess, not proven: they depend on today's date, and the UTC day turned during the run. Worth a look before the gate.

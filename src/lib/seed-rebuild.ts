@@ -210,7 +210,7 @@ export const DELETE_ORDER = [
   'ExpenseAcceptance',
   // A site's named suppliers and hiring managers (2026-10-28) go before the
   // site, the firm and the person they name.
-  'SiteSupplier', 'SiteHiringManager',
+  'SiteSupplier', 'SiteHiringManager', 'SitePastAddress',
   // The setup checklist (2026-10-28): each item's outcome, where each
   // answer came from, the addresses and the people in charge, all before
   // the company they belong to.
