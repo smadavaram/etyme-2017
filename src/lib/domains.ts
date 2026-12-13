@@ -346,7 +346,7 @@ export const DOMAINS: Domain[] = [
       'lib/bench-profit', 'lib/seed-bench-profit',
       'lib/releasing-soon', 'lib/shared-consultant', 'lib/scorecard',
       'lib/benchmark', 'lib/resumes', 'lib/cv-reader', 'lib/extract',
-      'lib/consultant-portfolio', 'lib/portfolio-data', 'lib/onboarding',
+      'lib/consultant-portfolio', 'lib/portfolio-data', 'lib/onboarding', 'lib/candidate-groups',
       // The public profile link: the firm's ask, her yes (decision 211 addition 3).
       'lib/public-profile-link',
       // A day as a worker reads it, split out of consultant-portfolio so a
@@ -355,7 +355,7 @@ export const DOMAINS: Domain[] = [
       'lib/supplier-risk', 'lib/concentration',
       'app/dashboard/bench', 'app/dashboard/consultants', 'app/dashboard/rolloff',
       'app/dashboard/scorecards', 'app/dashboard/my-standing', 'app/dashboard/my-work',
-      'app/api/bench', 'app/api/consultants', 'app/api/rolloff', 'app/api/vendors',
+      'app/api/bench', 'app/api/consultants', 'app/api/candidate-groups', 'app/api/rolloff', 'app/api/vendors',
       'app/api/me', 'app/api/resumes',
     ],
   },

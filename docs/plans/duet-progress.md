@@ -192,3 +192,23 @@ Legacy parity B13 (completion list row 32). Branch `duet/candidate-job-pieces-20
 3. The `decline` route now writes an activity-log line where it wrote none. No screen calls that route today; the screen uses `respond`.
 4. `respond` still lets a firm that already accepted change its answer to a decline, and `decline` does not. I left both as they were.
 5. A decline message cannot be edited or taken back once sent.
+
+## Candidate and job pieces, piece 5: candidate groups, and adding many at once (Pax, 2026-12-13)
+
+Legacy parity B14 (completion list row 33). Branch `duet/candidate-job-pieces-2026-12-13`.
+
+- **What a person can do now.** On the candidates screen a firm keeps its own named groups. Select rows in the table, press "Add to a group", and choose a group or name a new one: everybody selected goes on it in one call. A chip for each group filters the list to it. Inside a group, selected rows can be taken off it. "Groups" opens a small dialog to create, rename and delete.
+- **Rules** (`src/lib/candidate-groups.ts`, pure): a name is 1 to 60 characters after tidying, unique within the firm without regard to case; up to 500 candidates a call; up to 200 groups a firm; a list holding anything but plain ids is refused whole.
+- **Routes** (`src/app/api/candidate-groups`): `GET` and `POST` on the list, `PATCH` and `DELETE` on one group, `POST` and `DELETE` on its members. Reading needs `consultants.read`; every change needs `consultants.write`. The firm is always the caller's own.
+- **A group never widens who a firm may read.** Each candidate named is asked of the same two ways the candidates list reads a record (a live bench listing to the firm, or a live seat at it). Anyone else is left out and counted, never named, and a real person at another firm is answered exactly like a made-up id. A member the firm can no longer read is not sent to the screen; the row is kept, so they come back if the listing does.
+- **Schema** (queued in STATE.md, applied locally only): `CandidateGroup` and `CandidateGroupMember`, both additive. Registered in the seed rebuild's delete order and as written-at-runtime in the seed matrix.
+- **Checks:** `__tests__/unit/candidate-groups-parity-b14.test.ts` and `__integration__/candidate-groups-bulk-add-parity-b14.test.ts`.
+
+## For Pax (piece 5)
+
+1. Groups belong to the firm and are shared by every seat that may read its candidates. There is no private, per-person group. Say if you want one.
+2. The tables carry no "who made it" or "who added her" column. I left them off so the two tables stay additive and need no link rules in the seed rebuild. Say if you want that trail and I will add it.
+3. Selecting many rows works in the table view only; the card view has no tick boxes. That is how the shared list component works today.
+4. A candidate's own record does not yet show which groups she is on. The chips are the only way in.
+5. Overlap to know about: `src/app/dashboard/consultants/page.tsx` is the same file the candidate-loop build is changing. My edit there is about 20 lines (two imports, five lines of state, six props on the list, three lines of dialogs); everything else is in the new file `groups.tsx` beside it.
+6. Three new route files move the count in `docs/security-posture.md` from 566 to 569. None writes an access-log row, so the 156 stands.

@@ -35,6 +35,8 @@ import { alreadyKept } from '@/lib/consultant-portfolio/already-kept'
 import { recordFacts, currentResume, resumeUploadForm, NOT_SET } from '@/lib/consultant-portfolio/record-facts'
 import { InternalStaffSwitch } from '@/components/bench/internal-staff-switch'
 import { internalStaffSwitchShown } from '@/lib/consultant-portfolio/internal-staff-row'
+import { useCandidateGroups, GroupFilter, GroupBulkButtons, AddToGroupDialog, ManageGroupsDialog, removeFromGroup } from './groups'
+import { rowsOfGroup } from '@/lib/candidate-groups'
 
 /**
  * Consultants working surface — the company's talent pool.
@@ -1430,6 +1432,11 @@ export default function ConsultantsPage() {
    * empty table under it (sign-up walk round five, 11).
    */
   const [refused, setRefused] = useState<string | null>(null)
+  // Candidate groups (parity B14): the firm's own lists, a chip each, and add many at once from the table's selection.
+  const cg = useCandidateGroups()
+  const [groupAdd, setGroupAdd] = useState<{ ids: string[]; clear: () => void } | null>(null)
+  const [groupManage, setGroupManage] = useState(false)
+  const [groupSaid, setGroupSaid] = useState<{ text: string; tone: 'ok' | 'error' } | null>(null)
   /**
    * Whether the door has answered at least once. Until it has, the page is
    * a loading line and nothing else: "Add consultant" and the Feed/Table/
@@ -1880,7 +1887,15 @@ export default function ConsultantsPage() {
       {/* Data table */}
       <ListSurface<Consultant>
         columns={columns}
-        data={consultants}
+        data={rowsOfGroup(consultants, cg.groups, cg.chosen)}
+        filters={<GroupFilter groups={cg.groups} rowIds={consultants.map((c) => c.id)} chosen={cg.chosen}
+          onChoose={(key) => { cg.setChosen(key); setGroupSaid(null) }} mayChange={cg.mayChange} onManage={() => setGroupManage(true)} />}
+        selectable={cg.mayChange}
+        bulkActions={(picked, clear) => (
+          <GroupBulkButtons selected={picked.size} inGroup={cg.groups.find((g) => g.id === cg.chosen) ?? null}
+            onAdd={() => setGroupAdd({ ids: [...picked], clear })}
+            onRemove={() => { void removeFromGroup(cg.chosen, [...picked]).then((said) => { setGroupSaid(said); clear(); void cg.reload() }) }} />
+        )}
         rowKey={(row) => row.id}
         loading={loading}
         error={error}
@@ -1902,7 +1917,12 @@ export default function ConsultantsPage() {
         </p>
       )}
 
+      {groupSaid && <p role="status" data-group-said className={`text-xs mt-2 ${groupSaid.tone === 'ok' ? 'text-etyme-muted' : 'text-etyme-attention'}`}>{groupSaid.text}</p>}
+
       {/* Modals */}
+      {groupAdd && <AddToGroupDialog groups={cg.groups} candidateIds={groupAdd.ids}
+          onClose={() => { groupAdd.clear(); setGroupAdd(null) }} onDone={() => { void cg.reload() }} />}
+      {groupManage && <ManageGroupsDialog groups={cg.groups} onClose={() => setGroupManage(false)} onChanged={() => { void cg.reload() }} />}
       {showInvite && mayAdd && <InviteCandidatesDialog onClose={() => setShowInvite(false)} onDone={() => { void fetchConsultants() }} />}
       {showAdd && mayAdd && <AddConsultantModal mailOn={mailOn} offerOwnEmployee={ownEmployeeOffered(readerKind)}
           kept={consultants}

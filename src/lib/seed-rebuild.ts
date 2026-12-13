@@ -160,7 +160,7 @@ export const DELETE_ORDER = [
   // line and the payer; the payer's coding settings name the payer.
   'BillFeedMessage', 'CompanyCoding',
   'Credential', 'EmailToken', 'SignInFailure', 'Context', 'ProgramSeat', 'ProgramSeatRequest', 'TradeLinkRequest', 'AccessLog', 'Interview', 'IdentityMatch', 'SupplierInvite',
-  'Counterparty', 'CompanyContact', 'OnboardingAsk', 'BenchListing', 'BenchWant', 'BenchHolidaySwitch', 'VisaDocument', 'VisaEvent', 'MasterAgreementVersion',
+  'Counterparty', 'CompanyContact', 'OnboardingAsk', 'CandidateGroupMember', 'CandidateGroup', 'BenchListing', 'BenchWant', 'BenchHolidaySwitch', 'VisaDocument', 'VisaEvent', 'MasterAgreementVersion',
   'AgreementSignature', 'EarlyPaymentDiscount', 'HeadcountPlan', 'ApprovalRuleVersion', 'RequirementApproval',
   'RequirementInvitation', 'Match', 'Lead', 'Representation', 'DoNotSubmit', 'BuyContractCandidate',
   // A commission row (2026-11-08) names a sell or buy line and the people

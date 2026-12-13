@@ -727,6 +727,8 @@ model Company {
   /// Jobs whose source partner is this company (decision 211, ruling 4).
   requirementsSourced     Requirement[]            @relation("requirementSourcePartner")
   onboardingAsks          OnboardingAsk[]
+  /// This firm's own named lists of candidates (legacy parity B14).
+  candidateGroups         CandidateGroup[]
   submissionConfirmations SubmissionConfirmation[]
   offers                  Offer[]
   checklistItems          ChecklistItem[]
@@ -2966,6 +2968,9 @@ model ConsultantProfile {
   /// Decision 211 addition 2 item 1: each firm's own request for her
   /// onboarding, and her answer to that firm (`OnboardingAsk`).
   onboardingAsks   OnboardingAsk[]
+  /// The firms' own lists she has been put on (legacy parity B14). A firm
+  /// reads only its own; she is never shown them.
+  groupMemberships CandidateGroupMember[]
   /// Her certifications and experience, typed by her while she completes
   /// her profile: [{ name, issuer?, year? }] and [{ title, company?, from?, to? }].
   certifications   Json?
@@ -3009,6 +3014,40 @@ enum Visibility {
   FEED
   CLIENT_VISIBLE
   VERIFIED
+}
+
+/// Legacy parity B14: a firm's own named list of candidates.
+///
+/// A working list a recruiting firm keeps for itself: "Java, East Coast",
+/// "Ready for the Harlow roles". It belongs to the firm, every seat there
+/// that reads candidates reads it, and no other firm and no candidate
+/// ever sees it. It grants nothing: who a firm may read is still decided
+/// by the bench listing or the employment, and a member the firm may no
+/// longer read is not shown or counted (app/api/candidate-groups).
+/// A name is unique within the firm.
+model CandidateGroup {
+  id        String                 @id @default(cuid())
+  companyId String
+  company   Company                @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime               @default(now())
+  members   CandidateGroupMember[]
+
+  @@unique([companyId, name])
+}
+
+/// One candidate on one firm's list. Deleting the list or her record
+/// removes the row; removing the row changes nothing about her.
+model CandidateGroupMember {
+  id           String            @id @default(cuid())
+  groupId      String
+  group        CandidateGroup    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  consultantId String
+  consultant   ConsultantProfile @relation(fields: [consultantId], references: [id], onDelete: Cascade)
+  addedAt      DateTime          @default(now())
+
+  @@unique([groupId, consultantId])
+  @@index([consultantId])
 }
 
 // A consultant may appear on several marketing benches, one retained bench.
