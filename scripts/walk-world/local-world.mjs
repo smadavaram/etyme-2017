@@ -106,6 +106,14 @@ let staffId = null
   staffId = (await prisma.person.upsert({ where: { primaryEmail: staffEmail }, update: { passwordHash: await argon2.hash(password, { type: argon2.argon2id }), emailVerifiedAt: new Date() }, create: { name: 'Walk Staff', primaryEmail: staffEmail, emailVerifiedAt: new Date(), passwordHash: await argon2.hash(password, { type: argon2.argon2id }) }, select: { id: true } })).id
   emails.WALK_STAFF_EMAIL = staffEmail
 }
+// SETUP: a second staff member, who approves a refund the first asked for (maker-checker, decision 189 rule 6).
+const staffEmail2 = 'walk.staff2@etyme.localhost'
+{
+  const password = process.env.WALK_STAFF2_PASSWORD
+  if (!password) throw new Error('WALK_STAFF2_PASSWORD was not handed to the world script')
+  await prisma.person.upsert({ where: { primaryEmail: staffEmail2 }, update: { passwordHash: await argon2.hash(password, { type: argon2.argon2id }), emailVerifiedAt: new Date() }, create: { name: 'Walk Staff Two', primaryEmail: staffEmail2, emailVerifiedAt: new Date(), passwordHash: await argon2.hash(password, { type: argon2.argon2id }) } })
+  emails.WALK_STAFF2_EMAIL = staffEmail2
+}
 
 // The records, each picked by its state.
 const tecwyn = await company('Tecwyn Inc.')
@@ -210,4 +218,4 @@ const records = {
   WALK_REFUND_REASON: 'Billed for a seat the firm removed before the month began.',
 }
 await prisma.$disconnect()
-process.stdout.write(JSON.stringify({ emails, records, staffEmail }) + '\n')
+process.stdout.write(JSON.stringify({ emails, records, staffEmail: `${staffEmail},${staffEmail2}` }) + '\n')

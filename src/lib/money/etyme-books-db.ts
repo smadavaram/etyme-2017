@@ -99,7 +99,11 @@ export async function issueEtymeInvoice(
 
 /** A correction to an issued invoice: a credit note that references it, posted as negative revenue in the current month. */
 export async function issueCreditNote(i: { invoiceId: string; amountCents: number; reason: string; byPersonId: string; sourceKey?: string; now?: Date }, db: Db = defaultDb) {
-  const r = await db.$transaction((tx) => writeCreditNote(i, tx as unknown as Db))
+  // The invoice's row is locked first, as a refund's approval locks it: two notes, or a note and a refund, read what is left one at a time.
+  const r = await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "EtymeInvoice" WHERE id = ${i.invoiceId} FOR UPDATE`
+    return writeCreditNote(i, tx as unknown as Db)
+  })
   if (r.ok && !r.already) emitCreditNote(r.creditNote, r.invoice, i.byPersonId)
   return r.ok ? { ok: true as const, creditNote: r.creditNote, already: r.already } : r
 }
