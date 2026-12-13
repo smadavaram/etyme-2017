@@ -1,0 +1,108 @@
+{
+  "run": "23",
+  "figures": null,
+  "steps": [
+    {
+      "name": "01-job-request",
+      "seat": "Hiring manager (client)",
+      "result": "DEFECT",
+      "detail": "locator.fill: Timeout 30000ms exceeded."
+    },
+    {
+      "name": "02-send-to-supplier",
+      "seat": "Hiring manager (client)",
+      "result": "not reached",
+      "detail": "stopped at 01-job-request"
+    },
+    {
+      "name": "03-submission",
+      "seat": "Supplier owner",
+      "result": "not reached",
+      "detail": "stopped at 01-job-request"
+    },
+    {
+      "name": "04-award",
+      "seat": "Hiring manager (client)",
+      "result": "not reached",
+      "detail": "stopped at 01-job-request"
+    },
+    {
+      "name": "05-contract-so-po",
+      "seat": "Owner, HR, then contract manager (supplier)",
+      "result": "not reached",
+      "detail": "stopped at 01-job-request"
+    },
+    {
+      "name": "06-worker-files-week",
+      "seat": "Worker",
+      "result": "not reached",
+      "detail": "stopped at 01-job-request"
+    },
+    {
+      "name": "07-client-approves",
+      "seat": "Hiring manager (client)",
+      "result": "not reached",
+      "detail": "stopped at 01-job-request"
+    },
+    {
+      "name": "08-supplier-accepts",
+      "seat": "AP & Payroll (supplier)",
+      "result": "not reached",
+      "detail": "stopped at 01-job-request"
+    },
+    {
+      "name": "09-bill-drawn",
+      "seat": "Accounts receivable (supplier)",
+      "result": "not reached",
+      "detail": "stopped at 01-job-request"
+    },
+    {
+      "name": "10-bill-sent",
+      "seat": "Accounts receivable (supplier)",
+      "result": "not reached",
+      "detail": "stopped at 01-job-request"
+    },
+    {
+      "name": "11-invoice-receipt",
+      "seat": "AP clerk (client)",
+      "result": "not reached",
+      "detail": "stopped at 01-job-request"
+    },
+    {
+      "name": "12-three-way-check",
+      "seat": "AP clerk (client)",
+      "result": "not reached",
+      "detail": "stopped at 01-job-request"
+    },
+    {
+      "name": "13-payment-run-draft",
+      "seat": "AP clerk (client)",
+      "result": "not reached",
+      "detail": "stopped at 01-job-request"
+    },
+    {
+      "name": "14-payment-run-approved",
+      "seat": "Second person (client)",
+      "result": "not reached",
+      "detail": "stopped at 01-job-request"
+    },
+    {
+      "name": "15-payment-recorded",
+      "seat": "AP clerk (client)",
+      "result": "not reached",
+      "detail": "stopped at 01-job-request"
+    },
+    {
+      "name": "16-etyme-fee",
+      "seat": "Owner (supplier)",
+      "result": "not reached",
+      "detail": "stopped at 01-job-request"
+    },
+    {
+      "name": "17-monthly-statement",
+      "seat": "Owner (supplier)",
+      "result": "not reached",
+      "detail": "stopped at 01-job-request"
+    }
+  ]
+}

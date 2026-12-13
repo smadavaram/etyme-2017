@@ -60,7 +60,7 @@ describe('a prime’s own employee has a page of their own', () => {
     expect(preview.engagements[0].role).toBe('Avionics software assurance engineer')
     // The sector, never the client. Corveldt Aerospace agreed to nothing.
     expect(JSON.stringify(preview)).not.toContain('Corveldt')
-    expect(preview.engagements[0].sector).toBe('Enterprise')
+    expect(preview.engagements[0].sector).toBeNull() // 213 r4 audit item 13: no sector word for a client whose industry is not recorded
   })
 
   it('has nothing public about him before he has touched anything', async () => {

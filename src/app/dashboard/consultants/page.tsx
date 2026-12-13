@@ -66,7 +66,7 @@ interface Consultant {
   publicLink?: { state: 'PUBLIC' | 'ASKED' | 'PRIVATE'; badge: string; url: string | null; canAsk?: boolean }
   onboarding?: { state: 'NOT_ASKED' | 'ASKED' | 'ACCEPTED'; badge: string }
   /** Decision 211: her I-9 Section 1 and background consent, after her yes to our onboarding. */
-  documents?: { i9: string; i9Done: boolean; consent: string; consentDone: boolean } | null
+  documents?: { i9: string; i9Done: boolean; consent: string; consentDone: boolean; papers?: { id: string; name: string; examined: boolean; url: string }[] } | null
   availableFrom: string | null
   visibility: string
   tier: string | null
@@ -860,6 +860,11 @@ function OnboardingRow({ consultant, mayAsk }: { consultant: Consultant; mayAsk:
         <div className="mt-2 flex flex-wrap gap-2" data-her-documents>
           <span className={`chip ${consultant.documents.i9Done ? 'chip--verified' : 'chip--attention'}`} data-doc="i9">{consultant.documents.i9}</span>
           <span className={`chip ${consultant.documents.consentDone ? 'chip--verified' : 'chip--attention'}`} data-doc="consent">{consultant.documents.consent}</span>
+          {(consultant.documents.papers ?? []).map((p) => (
+            <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer" className={`chip ${p.examined ? 'chip--verified' : 'chip--attention'}`} data-doc="paper">
+              {p.name}{p.examined ? '' : ', not examined'}
+            </a>
+          ))}
         </div>
       )}
       {said && <p role="status" className={`mt-1 text-[12px] ${said.ok ? 'text-etyme-verified' : 'text-etyme-attention'}`}>{said.text}</p>}
@@ -1188,7 +1193,7 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
                       </span>
                     </div>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="chip chip--verified text-[10px]">
+                      <span className="chip chip--verified text-[11px]">
                         {contractStateLabel(c.state)}
                       </span>
                       <span className="text-[11px] tabular-nums text-etyme-faint">
@@ -1247,18 +1252,18 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
                   {rateProgression.summary.firstRate != null && (
                     <div>
-                      <p className="text-[10px] uppercase tracking-wider text-etyme-faint">First</p>
+                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">First</p>
                       <p className="text-sm font-serif tabular-nums">{compact(rateProgression.summary.firstRate)}/hr</p>
                     </div>
                   )}
                   {rateProgression.summary.currentRate != null && (
                     <div>
-                      <p className="text-[10px] uppercase tracking-wider text-etyme-faint">Current</p>
+                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Current</p>
                       <p className="text-sm font-serif tabular-nums font-medium">{compact(rateProgression.summary.currentRate)}/hr</p>
                     </div>
                   )}
                   <div>
-                    <p className="text-[10px] uppercase tracking-wider text-etyme-faint">Placements</p>
+                    <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Placements</p>
                     <p className="text-sm font-serif tabular-nums">{rateProgression.summary.totalPlacements}</p>
                   </div>
                 </div>
@@ -1273,7 +1278,7 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
                         p.state === 'IN_PROGRESS' ? 'chip--verified' :
                         p.state === 'ENDED' ? 'chip--passive' :
                         'chip--attention'
-                      } text-[10px]`}>
+                      } text-[11px]`}>
                         {p.state === 'IN_PROGRESS' ? 'Active' : p.state === 'ENDED' ? 'Ended' : p.state}
                       </span>
                       {p.payRate != null && (
@@ -1313,7 +1318,7 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
                           <span className="text-sm font-medium text-etyme-ink truncate mr-2">
                             {s.requirementTitle}
                           </span>
-                          <span className={`chip ${chip.cls} text-[10px] shrink-0`}>
+                          <span className={`chip ${chip.cls} text-[11px] shrink-0`}>
                             {chip.label}
                           </span>
                         </div>

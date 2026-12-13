@@ -116,7 +116,7 @@ export function SignUpBand({ primary = CLIENT_SIGN_UP, band = 'COMPANY', says, t
         {DOORS.map((d, i) => (
           <span key={d.href}>
             {i > 0 && <span aria-hidden="true"> · </span>}
-            <a href={d.href} className={TEXT_LINK}>{d.t}</a>
+            <a href={d.href} className={`${TEXT_LINK} inline-flex min-h-[24px] items-center`}>{d.t}</a>
           </span>
         ))}
       </p>

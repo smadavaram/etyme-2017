@@ -202,3 +202,56 @@ export function publicLinkOnCard(
   const state = publicLinkState(facts)
   return { state, badge: PUBLIC_LINK_BADGE[state].label, url: publicLinkPath(facts), canAsk: !typed }
 }
+
+// ── The public page itself (Pax, 2026-12-13) ──────────────────────────
+
+/**
+ * Everything the public page and its data address may carry: the six safe
+ * fields and nothing else. Pax's build note of 2026-12-13: "shows ONLY the
+ * safe fields: name, title, skills, experience, education, certifications".
+ * So her own free-text intro, her location, her availability, her photo and
+ * the separate list of courses are not on it: free text can carry a phone
+ * number or an email address, and the others are not on the list. A course
+ * a person confirmed already shows as a Verified certification.
+ *
+ * Each section still shows only while she shows it (decision 170). Pure.
+ */
+export const PUBLIC_PAGE_FIELDS = ['name', 'title', 'skills', 'experience', 'education', 'certifications'] as const
+
+export type PublicPageInput = {
+  portfolio: {
+    name: string
+    headline: string
+    skills: { skill: string; years: number | null }[]
+    engagements: { role: string; skills: string[]; lasted: string; sector: string | null; location: string | null; current: boolean }[]
+    totalYears: number | null
+  }
+  shown: readonly string[]
+  education: string[]
+  certifications: PublicCertification[]
+}
+
+export type PublicPage = {
+  name: string
+  title: string | null
+  skills: { skill: string; years: number | null }[] | null
+  experience: { totalYears: number | null; engagements: { role: string; lasted: string; current: boolean; sector: string | null; skills: string[] }[] } | null
+  education: string[] | null
+  certifications: PublicCertification[] | null
+}
+
+export function publicPageOf(r: PublicPageInput): PublicPage {
+  const show = (s: string) => r.shown.includes(s)
+  const p = r.portfolio
+  return {
+    name: p.name,
+    title: p.headline?.trim() ? p.headline : null,
+    skills: show('skills') ? p.skills.map((s) => ({ skill: s.skill, years: s.years })) : null,
+    // By sector, never the client and never where the work was done.
+    experience: show('placements')
+      ? { totalYears: p.totalYears, engagements: p.engagements.map((e) => ({ role: e.role, lasted: e.lasted, current: e.current, sector: e.sector, skills: [...e.skills] })) }
+      : null,
+    education: show('education') ? [...r.education] : null,
+    certifications: show('certifications') ? r.certifications.map((c) => ({ name: c.name, standing: c.standing })) : null,
+  }
+}

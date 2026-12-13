@@ -163,7 +163,7 @@ export function OurBench({ firmName, drawsSignIn = false }: {
       key: 'freeOn', label: 'Free',
       render: (r) => (
         <div>
-          <span className={`chip ${STATUS[r.status].cls} text-[10px]`}>{STATUS[r.status].text}</span>
+          <span className={`chip ${STATUS[r.status].cls} text-[11px]`}>{STATUS[r.status].text}</span>
           <p className="text-[12px] text-etyme-ink mt-1 tabular-nums">{r.freeOnSays}</p>
         </div>
       ),
@@ -225,7 +225,7 @@ export function OurBench({ firmName, drawsSignIn = false }: {
       </div>
 
       {data && (
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <Stat label="Rolling off" value={data.summary.rollingOff} />
           <Stat label="Staying until a date" value={data.summary.kept} />
           <Stat label="Between projects" value={data.summary.between} />
@@ -265,7 +265,7 @@ export function OurBench({ firmName, drawsSignIn = false }: {
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-3">
               <p className="text-[14px] font-medium text-etyme-ink">{r.name}</p>
-              <span className={`chip ${STATUS[r.status].cls} text-[10px]`}>{STATUS[r.status].text}</span>
+              <span className={`chip ${STATUS[r.status].cls} text-[11px]`}>{STATUS[r.status].text}</span>
             </div>
             <p className="text-[12px] text-etyme-muted">{r.skillsSay}</p>
             <p className="text-[13px] text-etyme-ink">{r.freeOnSays}</p>
@@ -449,9 +449,9 @@ function ActPanel({ act, data, onClose, onDone }: {
           }}
         >
           <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[13px]">
-            <div><dt className="text-[10px] uppercase tracking-wide text-etyme-muted">Position</dt><dd className="text-etyme-ink">{act.row.hold!.forTitle}</dd></div>
-            <div><dt className="text-[10px] uppercase tracking-wide text-etyme-muted">Comes off</dt><dd className="text-etyme-ink">{act.row.project ?? 'Between projects'}{act.row.releaser ? `, confirmed by ${act.row.releaser.name}` : ''}</dd></div>
-            <div><dt className="text-[10px] uppercase tracking-wide text-etyme-muted">Earliest start</dt><dd className="text-etyme-ink tabular-nums">{day(act.row.freeOn)}</dd></div>
+            <div><dt className="text-[11px] uppercase tracking-wide text-etyme-muted">Position</dt><dd className="text-etyme-ink">{act.row.hold!.forTitle}</dd></div>
+            <div><dt className="text-[11px] uppercase tracking-wide text-etyme-muted">Comes off</dt><dd className="text-etyme-ink">{act.row.project ?? 'Between projects'}{act.row.releaser ? `, confirmed by ${act.row.releaser.name}` : ''}</dd></div>
+            <div><dt className="text-[11px] uppercase tracking-wide text-etyme-muted">Earliest start</dt><dd className="text-etyme-ink tabular-nums">{day(act.row.freeOn)}</dd></div>
           </dl>
           <label className="block text-[12px] text-etyme-muted max-w-xs">Start on (earliest if empty)
             <input type="date" value={startsOn} min={act.row.freeOn} onChange={(e) => setStartsOn(e.target.value)} className="mt-1 w-full border border-etyme-rule rounded px-2 py-1.5 text-sm text-etyme-ink" />

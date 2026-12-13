@@ -23,7 +23,8 @@ describe('the trade words decision 213 asks for', () => {
   })
   it('sign-up never tells a visitor about this deployment', () => {
     expect(password).not.toContain('This deployment cannot send email')
-    expect(password).toContain('We cannot send email right now. Etyme staff will pass your confirmation link to you.')
+    // Round 4 of 213 (ui-213-r4-slice-two) worded it as the visitor's state, not the deployment's.
+    expect(password).toContain('Email is not set up yet. Etyme staff will pass your confirmation link to you.')
   })
   it('a worker employed by a firm whose name ends in a period reads one period, not two', () => {
     const s = chainSays({ site: 'Northbend', through: [], employer: 'Tecwyn Inc.', tie: 'EMPLOYED' } as never)

@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import { readJson } from '@/lib/read-response'
 import { useSession } from '@/components/session-provider'
 import { usePageSection } from '@/components/page-section'
@@ -159,10 +160,7 @@ export default function ProfitabilityPage() {
           quarter. The views under it are the detail behind the same figures. */}
       <CutTable />
 
-      <h2 className="pt-2 text-[14px] font-medium text-etyme-ink">The detail</h2>
-      <p className="-mt-4 text-[12.5px] text-etyme-muted">
-        Every placement to date, counting employer burden, commission and expenses, and the bench on the candidate view.
-      </p>
+      <h2 className="flex items-center gap-2 pt-2 text-[14px] font-medium text-etyme-ink">The detail <HelpTip label="About the detail">Every placement to date, counting employer burden, commission and expenses, and the bench on the candidate view.</HelpTip></h2>
 
       <FilterChips<By>
         label="Profitability by"
@@ -194,7 +192,7 @@ export default function ProfitabilityPage() {
           how this page said nothing while Reports said 10.1%. */}
       {data?.agreed && (
         <div className="panel">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Stat
               label="Agreed spread"
               value={data.agreed.pct == null ? null : `${data.agreed.pct}%`}

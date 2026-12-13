@@ -1,0 +1,108 @@
+{
+  "run": "36",
+  "figures": null,
+  "steps": [
+    {
+      "name": "01-job-request",
+      "seat": "Hiring manager (client)",
+      "result": "done on screen",
+      "detail": ""
+    },
+    {
+      "name": "02-send-to-supplier",
+      "seat": "Hiring manager (client)",
+      "result": "done on screen",
+      "detail": "sent from the job request form"
+    },
+    {
+      "name": "03-submission",
+      "seat": "Supplier owner",
+      "result": "done on screen",
+      "detail": "John Martinez at $110/h"
+    },
+    {
+      "name": "04-award",
+      "seat": "Hiring manager (client)",
+      "result": "done on screen",
+      "detail": ""
+    },
+    {
+      "name": "05-contract-so-po",
+      "seat": "Owner, HR, then contract manager (supplier)",
+      "result": "done on screen",
+      "detail": "SO $110/h monthly net 30; pay $70/h W2; start gate (HR): nothing asked"
+    },
+    {
+      "name": "06-worker-files-week",
+      "seat": "Worker",
+      "result": "done on screen",
+      "detail": "40.0 h, week of 2026-12-06"
+    },
+    {
+      "name": "07-client-approves",
+      "seat": "Hiring manager (client)",
+      "result": "done on screen",
+      "detail": ""
+    },
+    {
+      "name": "08-supplier-accepts",
+      "seat": "AP & Payroll (supplier)",
+      "result": "done on screen",
+      "detail": ""
+    },
+    {
+      "name": "09-bill-drawn",
+      "seat": "Accounts receivable (supplier)",
+      "result": "DEFECT",
+      "detail": "no Bill this week button: BILL On bill IN_QEBIMU_001, sent and not yet paid. Open the bill"
+    },
+    {
+      "name": "10-bill-sent",
+      "seat": "Accounts receivable (supplier)",
+      "result": "not reached",
+      "detail": "stopped at 09-bill-drawn"
+    },
+    {
+      "name": "11-invoice-receipt",
+      "seat": "AP clerk (client)",
+      "result": "not reached",
+      "detail": "stopped at 09-bill-drawn"
+    },
+    {
+      "name": "12-three-way-check",
+      "seat": "AP clerk (client)",
+      "result": "not reached",
+      "detail": "stopped at 09-bill-drawn"
+    },
+    {
+      "name": "13-payment-run-draft",
+      "seat": "AP clerk (client)",
+      "result": "not reached",
+      "detail": "stopped at 09-bill-drawn"
+    },
+    {
+      "name": "14-payment-run-approved",
+      "seat": "Second person (client)",
+      "result": "not reached",
+      "detail": "stopped at 09-bill-drawn"
+    },
+    {
+      "name": "15-payment-recorded",
+      "seat": "AP clerk (client)",
+      "result": "not reached",
+      "detail": "stopped at 09-bill-drawn"
+    },
+    {
+      "name": "16-etyme-fee",
+      "seat": "Owner (supplier)",
+      "result": "not reached",
+      "detail": "stopped at 09-bill-drawn"
+    },
+    {
+      "name": "17-monthly-statement",
+      "seat": "Owner (supplier)",
+      "result": "not reached",
+      "detail": "stopped at 09-bill-drawn"
+    }
+  ]
+}

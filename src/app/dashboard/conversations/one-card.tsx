@@ -23,7 +23,7 @@ import type { OneCardRead } from '@/lib/notify/one-card/read'
 
 type Said = { ok: boolean; says: string }
 
-export function OneCard({ onShown }: { onShown?: (shown: boolean) => void }) {
+export function OneCard({ onShown, compact = false }: { onShown?: (shown: boolean) => void; compact?: boolean }) {
   const [read, setRead] = useState<OneCardRead | null>(null)
   const [refused, setRefused] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)
@@ -78,6 +78,29 @@ export function OneCard({ onShown }: { onShown?: (shown: boolean) => void }) {
   // A seat with no queue of cards (a region seat) reads its greeting, not a block that says nothing is owed.
   if (read.own === 'NONE') return null
   const figures = barFigures(read.cards, read.queue, read.onTimePct, new Date())
+
+  // Once the person has asked, the card folds to one strip so the thread keeps the screen, and its buttons are never clipped (decision 213).
+  if (compact) {
+    return (
+      <section aria-label="Your next decision" data-one-card data-one-card-compact className="mx-auto mb-2 flex w-full max-w-[720px] flex-wrap items-center gap-2 rounded-[12px] border border-etyme-rule bg-etyme-raised px-3 py-2">
+        {card ? (
+          <>
+            <p className="min-w-0 flex-1 basis-full line-clamp-2 break-words text-[14px] sm:basis-0 text-etyme-ink" data-card-key={card.key}><b className="font-medium">{card.act}</b> · {card.name}{card.figure ? <span className="font-mono tabular-nums"> · {card.figure}</span> : null}</p>
+            {card.yes ? (
+              <button type="button" disabled={busy} onClick={() => void answer(card.yes!)} className="min-h-[36px] rounded-[8px] bg-etyme-action px-3 text-[14px] font-medium text-white hover:bg-etyme-action-hover disabled:opacity-60">{busy ? 'Recording…' : card.verb ?? 'Yes'}</button>
+            ) : card.open ? (
+              <Link href={card.open.href as Route} className="flex min-h-[36px] items-center rounded-[8px] bg-etyme-action px-3 text-[14px] font-medium text-white hover:bg-etyme-action-hover">{card.open.words}</Link>
+            ) : null}
+            <button type="button" disabled={busy} onClick={() => { setSaid({ ok: true, says: 'Kept waiting. Nothing changed.' }); setLater((l) => [...l.filter((k) => k !== card.key), card.key]) }} className="min-h-[36px] rounded-[8px] border border-etyme-rule px-3 text-[14px] font-medium text-etyme-ink disabled:opacity-60">Not now</button>
+            <span className="text-[12px] text-etyme-muted">Queue {read.queue}</span>
+          </>
+        ) : (
+          <p className="text-[14px] text-etyme-muted">Nothing needs you today.</p>
+        )}
+        {said && <p role="status" className={`w-full text-[12px] ${said.ok ? 'text-etyme-muted' : 'text-etyme-danger'}`} data-said>{said.says}</p>}
+      </section>
+    )
+  }
 
   return (
     <section aria-label="Your next decision" className="mx-auto mb-3 flex w-full max-w-[480px] flex-col gap-3 sm:mb-6 sm:gap-4" data-one-card>

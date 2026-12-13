@@ -253,3 +253,11 @@ describe('can we even answer this client today', () => {
     expect(r.percent).toBeNull()
   })
 })
+
+describe('the outbound pack never offers an attestation Etyme does not hold (decision 155)', () => {
+  it('no pack, preamble, item or hint on the supplier outbound pack page says SOC 2', async () => {
+    const mod = await import('@/lib/outbound-pack')
+    const text = JSON.stringify(mod)
+    expect(text).not.toMatch(/SOC\s?2/i)
+  })
+})

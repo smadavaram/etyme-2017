@@ -76,7 +76,7 @@ export function HolidaySwitchCell({
   return (
     <div className="min-w-[150px]">
       <div className="flex items-center gap-2">
-        <span className={`chip ${TONE[v.tone]} text-[9px]`} title={v.says}>{v.label}</span>
+        <span className={`chip ${TONE[v.tone]} text-[11px]`} title={v.says}>{v.label}</span>
         <button
           disabled={busy}
           onClick={async (e) => {
@@ -91,7 +91,7 @@ export function HolidaySwitchCell({
           {busy ? 'Saving…' : v.button}
         </button>
       </div>
-      <p className="text-[10px] text-etyme-muted mt-1">{v.says}</p>
+      <p className="text-[11px] text-etyme-muted mt-1">{v.says}</p>
     </div>
   )
 }

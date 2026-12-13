@@ -95,7 +95,7 @@ export interface ClientCycleFacts {
   /** Each agency's absorb choice for this client in the cycle. Absent is off. */
   absorbOf: Readonly<Record<string, boolean>>
   /** Billable seats at the cycle's start. */
-  seats: { count: number } | null
+  seats: { count: number; lifetime?: boolean } | null
   earlier: readonly EarlierCycle[]
 }
 
@@ -130,12 +130,13 @@ export function clientCycleStatement(f: ClientCycleFacts): ClientCycleStatement 
 
   const clientLines: InvoiceLineDraft[] = []
   // No tier holds the seat count (decision 210: no Tier 4): refused, never a month of seats at nothing.
-  if (f.seats) {
+  // A lifetime firm's seats are bought (Pax, 2026-12-13): no seat line, and its cap is held where a seat is given.
+  if (f.seats && !f.seats.lifetime) {
     const tier = tierForSeats(f.seats.count)
     if (!tier.ok) return tier
   }
   if (f.seats) {
-    const due = seatMonthCharge({ startedAt: f.clientActivatedAt, monthStart: c.start, seats: f.seats.count })
+    const due = seatMonthCharge({ startedAt: f.clientActivatedAt, monthStart: c.start, seats: f.seats.count, shape: f.seats.lifetime ? 'LIFETIME' : 'MONTHLY' })
     if (due.owed) clientLines.push({ kind: 'SEATS', description: `${due.tier.name}, ${due.seats} team seat${due.seats === 1 ? '' : 's'}`, quantity: 1, unitCents: due.amountCents, amountCents: due.amountCents })
   }
   const clientFee = split.lines.filter((l) => l.tenant === 'CLIENT' && l.kind === 'CLIENT_FEE').reduce((n, l) => n + l.cents, 0)

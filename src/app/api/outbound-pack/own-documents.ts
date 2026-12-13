@@ -14,8 +14,8 @@ import { OUTBOUND_PACKS, type OwnDocument } from '@/lib/outbound-pack'
  *
  *   **Packet items where we are the subject.** Anything collected into a
  *   `DocumentPacket` whose `subjectCompanyId` is us. That covers the
- *   kinds `VerificationType` has no enum value for — the W-9, the SOC 2
- *   report, the financials, the bank letter, the diversity certification
+ *   kinds `VerificationType` has no enum value for — the W-9, the security
+ *   review, the financials, the bank letter, the diversity certification
  *   — which is most of what a client's procurement team asks for.
  *
  * The second is also where `POST /api/outbound-pack/documents` writes, so

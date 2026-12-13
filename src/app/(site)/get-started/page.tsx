@@ -43,7 +43,7 @@ export default function StartPage() {
                 </ol>
                 <div className="mt-5 flex flex-col gap-2">
                   <a href={d.primary.href} aria-label={`${d.primary.t}: ${d.title}`} className={LINK}>{d.primary.t}</a>
-                  {d.secondary && <a href={d.secondary.href} className="text-[13.5px] text-etyme-action-press underline-offset-2 hover:underline">{d.secondary.t}</a>}
+                  {d.secondary && <a href={d.secondary.href} className="inline-flex min-h-11 items-center text-[13.5px] text-etyme-action-press underline-offset-2 hover:underline">{d.secondary.t}</a>}
                 </div>
               </li>
             ))}

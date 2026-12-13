@@ -426,15 +426,18 @@ export function tellisfordMap(facts: DoorFacts): RoleMap<string, SeatTarget> {
     bar: `${TELLISFORD} · a sample integrator · ${plural(TELLISFORD_STAFF.length, 'person', 'people')} of its own · ${TELLISFORD_LINES.length} on client sites · ${between.length} between projects`,
     views: [tualatinView, sanJoseView, hrView, payrollView],
     under: underLine(TELLISFORD, 'integrator'),
+    why: whyLine(),
   }
 }
 
 /** The line under a firm's map: whose book, that it is a demo, and what the figures rest on. */
 function underLine(name: string, kind: string): string {
-  return (
-    `One record, read from each role. ${name} is a demo ${kind}, not a customer. ` +
-    `A month worked out here is each bill rate at ${HOURS_PER_MONTH} hours; a figure marked “${READ_LIVE}” is the demo’s own Today page.`
-  )
+  return `One record, read from each role. ${name} is a demo ${kind}, not a customer.`
+}
+
+/** What the figures rest on, behind the "?" beside the line (decision 213). */
+function whyLine(): string {
+  return `A month worked out here is each bill rate at ${HOURS_PER_MONTH} hours; a figure marked “${READ_LIVE}” is the demo’s own Today page.`
 }
 
 // ── Brightmoor Staffing: the suppliers' door, Prime vendor ───────────
@@ -604,6 +607,7 @@ export function brightmoorMap(facts: DoorFacts): RoleMap<string, SeatTarget> {
     bar: `${name} · a sample supplier · ${plural(lines.length, 'contractor')} at ${northbend} · ${plural(NORTHBEND.open.candidates.filter((c) => c.from === 'brightmoor').length, 'candidate')} in interview · ${bench.length} on the bench`,
     views: [ownerView, accountView, arView, payrollView],
     under: underLine(name, 'supplier'),
+    why: whyLine(),
   }
 }
 
@@ -684,6 +688,7 @@ export function tecwynMap(facts: DoorFacts): RoleMap<string, SeatTarget> {
     bar: `${name} · a sample supplier · sells to ${prime} · 1 person on site · 1 put forward`,
     views: [ownerView, recruiterView],
     under: underLine(name, 'supplier'),
+    why: whyLine(),
   }
 }
 
@@ -1048,8 +1053,8 @@ export function aptivaMap(facts: DoorFacts): RoleMap<string, SeatTarget> {
     bar: `${aptiva} · a sample MSP · runs ${cavanaughs} program · ${plural(onSite.length, 'contractor')} · ${plural(suppliers.length, 'supplier')} · ${plural(openJobs, 'open job')}`,
     views: [pmView, suppliersView, coordinatorView, apView],
     under:
-      `${cavanaughs} program, read from ${possessive(aptiva, '’')} seat in it. Both are demo companies, not customers. ` +
-      `A month here is each bill rate at ${HOURS_PER_MONTH} hours.`,
+      `${cavanaughs} program, read from ${possessive(aptiva, '’')} seat in it. Both are demo companies, not customers.`,
+    why: `A month here is each bill rate at ${HOURS_PER_MONTH} hours.`,
   }
 }
 
@@ -1079,7 +1084,7 @@ export function doorMap(
 /** Every word a map can show, for the guards that read a page's copy. */
 export function copyOfDoorMap(map: RoleMap): string[] {
   return [
-    map.bar, map.under,
+    map.bar, map.under, ...(map.why ? [map.why] : []),
     ...map.views.flatMap((v) => [
       v.tab, v.signed, v.headline, v.caption, v.demo.label,
       ...v.stats.flatMap((s) => [s.label, s.value, s.sub ?? '']),
@@ -1093,7 +1098,7 @@ export function copyOfDoorMap(map: RoleMap): string[] {
 export function defaultCopyOfDoorMap(map: RoleMap, seat: string): string[] {
   const v = map.views.find((x) => x.key === seat) ?? map.views[0]
   return [
-    map.bar, ...(map.views.length > 1 ? map.views.map((x) => x.tab) : []), map.under,
+    map.bar, ...(map.views.length > 1 ? map.views.map((x) => x.tab) : []), map.under, ...(map.why ? [map.why] : []),
     v.signed, v.headline, v.caption, v.demo.label,
     ...v.stats.flatMap((s) => [s.label, s.value, s.sub ?? '']),
     ...v.columns.map((c) => c.t),

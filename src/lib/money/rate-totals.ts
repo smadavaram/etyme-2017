@@ -21,30 +21,39 @@ export interface RateRow {
 export interface RateTotals {
   /** One entry per currency, cents per hour, largest first. Empty where refused. */
   byCurrency: Array<{ currency: string; cents: number }>
+  /** Decision 213: the average bill rate per currency, the figure a reader uses. */
+  averageByCurrency: Array<{ currency: string; cents: number; lines: number }>
   lines: number
   /** Why there is no total, where there is not. */
   refusedBecause: string | null
 }
 
 export function activeRateTotals(rows: RateRow[]): RateTotals {
-  if (rows.length === 0) return { byCurrency: [], lines: 0, refusedBecause: null }
+  if (rows.length === 0) return { byCurrency: [], averageByCurrency: [], lines: 0, refusedBecause: null }
   const withheld = rows.filter((r) => r.withheld).length
   if (withheld > 0) {
     return {
-      byCurrency: [], lines: rows.length,
+      byCurrency: [], averageByCurrency: [], lines: rows.length,
       refusedBecause: `${withheld} of ${rows.length} running line${rows.length === 1 ? '' : 's'} ${withheld === 1 ? 'bills' : 'bill'} at a rate your role cannot see, so there is no total.`,
     }
   }
   const unset = rows.filter((r) => r.rate == null).length
   if (unset > 0) {
     return {
-      byCurrency: [], lines: rows.length,
+      byCurrency: [], averageByCurrency: [], lines: rows.length,
       refusedBecause: `${unset} of ${rows.length} running line${rows.length === 1 ? '' : 's'} ${unset === 1 ? 'has' : 'have'} no bill rate set, so there is no total.`,
     }
   }
   const sums = new Map<string, number>()
-  for (const r of rows) sums.set(r.currency, (sums.get(r.currency) ?? 0) + (r.rate as number))
+  const counts = new Map<string, number>()
+  for (const r of rows) {
+    sums.set(r.currency, (sums.get(r.currency) ?? 0) + (r.rate as number))
+    counts.set(r.currency, (counts.get(r.currency) ?? 0) + 1)
+  }
   return {
+    averageByCurrency: [...sums.entries()]
+      .map(([currency, cents]) => ({ currency, cents: Math.round(cents / (counts.get(currency) as number)), lines: counts.get(currency) as number }))
+      .sort((a, b) => b.cents - a.cents || a.currency.localeCompare(b.currency)),
     byCurrency: [...sums.entries()]
       .map(([currency, cents]) => ({ currency, cents }))
       .sort((a, b) => b.cents - a.cents || a.currency.localeCompare(b.currency)),

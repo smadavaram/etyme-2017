@@ -51,11 +51,15 @@ A closed month takes no new entry, invoice or credit note. A correction goes int
 3. The screen says "Refund asked for. Another person approves it."
 4. A second staff member opens **Refunds waiting** and decides.
 
-Approving a refund is Not live yet. How a refunded invoice is corrected on the books is not ruled. The row reads **Approval waits on a ruling**. A second person may refuse it; the screen says "Refund refused."
+5. On a service invoice, a second person presses **Approve refund**. Nobody approves a refund they asked for, or one on a payment they confirmed. The screen says "Refund approved. A credit note against {number} is issued." The original invoice is never changed: the credit note names it, and Etyme's revenue for the month goes down by the same amount. Etyme does not send the money; send it from the bank as usual.
+6. On a month invoice, approval is Not live yet. Its refund also moves the partner's share and the firm's paid-through month, which is not ruled. The row reads **Approval waits on a ruling**.
+
+A second person may refuse any refund; the screen says "Refund refused."
 
 | Refund status | Meaning |
 |---|---|
 | Waiting | Asked for, not decided |
+| Approved | A second person approved it; a credit note was issued against the invoice |
 | Refused | A second person refused it |
 
 ## 6. Chase at due, pause at 15 days past due
@@ -84,7 +88,8 @@ Approving a refund is Not live yet. How a refunded invoice is corrected on the b
 | "This refund is more than is left of the payment." | Lower the amount. |
 | "You asked for this refund, so another person decides it." | Ask a second staff member. |
 | "This refund was already decided." | Reload. |
-| "How a refunded Etyme invoice is corrected on the books (credit note, paid-through month) is not ruled yet, so no refund is approved on Etyme. The request stays waiting." | Wait for the ruling. |
+| "This is a month invoice. Its refund would also move the partner's share on that month's receipt and the firm's paid-through month, and how those are matched is not ruled yet, so it is not approved on Etyme. The request stays waiting." | Wait for the ruling. |
+| "You recorded this payment, so another person approves its refund." | Ask a staff member who did not confirm the payment. |
 
 ## Who can do this
 

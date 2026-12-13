@@ -91,7 +91,7 @@ export default function FounderWorkbookPage() {
               <Field label="Your strengths" help="Skills and trades you know well, separated by commas.">
                 <Textarea name="strengths" rows={2} defaultValue={String(ans('strengths').strengths ?? '')} />
               </Field>
-              <SubmitButton pending={pending === 'strengths'}>Find my niche</SubmitButton>
+              <SubmitButton tone="secondary" pending={pending === 'strengths'}>Find my niche</SubmitButton>
               {note('strengths')}
             </form>
             {res('strengths') && <p data-result="niche" className="text-[14px]"><b>{String(res('strengths')!.positioning)}</b></p>}
@@ -102,7 +102,7 @@ export default function FounderWorkbookPage() {
               <Field label="Your own evidence" help="One per line: a buyer you spoke to, a job you saw. Your record's open job requests are read for you.">
                 <Textarea name="evidence" rows={3} defaultValue={String(ans('market').evidence ?? '')} />
               </Field>
-              <SubmitButton pending={pending === 'market'}>Check demand</SubmitButton>
+              <SubmitButton tone="secondary" pending={pending === 'market'}>Check demand</SubmitButton>
               {note('market')}
             </form>
             {res('market') && (
@@ -127,7 +127,7 @@ export default function FounderWorkbookPage() {
               <Field label="Savings ($)"><Input name="savings" type="number" min={0} defaultValue={String(ans('freedom').savings ?? '')} /></Field>
               <Field label="Months to first revenue"><Input name="monthsToFirstRevenue" type="number" min={0} defaultValue={String(ans('freedom').monthsToFirstRevenue ?? '')} /></Field>
               <Field label="Monthly profit now ($)" help="Leave empty before your first client."><Input name="monthlyProfitNow" type="number" min={0} defaultValue={String(ans('freedom').monthlyProfitNow ?? '')} /></Field>
-              <div className="sm:col-span-2"><SubmitButton pending={pending === 'freedom'}>Work out my freedom number</SubmitButton>{note('freedom')}</div>
+              <div className="sm:col-span-2"><SubmitButton tone="secondary" pending={pending === 'freedom'}>Work out my freedom number</SubmitButton>{note('freedom')}</div>
             </form>
             {res('freedom') && (
               <div data-result="freedom" className="text-[14px]">
@@ -148,7 +148,7 @@ export default function FounderWorkbookPage() {
           <Section saved={(k) => done(k)} k="signals" n={4}>
             <form aria-label="Buy signals" onSubmit={(e) => { e.preventDefault(); void save('signals', {}) }} className="space-y-3">
               <p className="text-[13.5px] text-etyme-muted">Read from your record: job requests sent to you, leads and questions.</p>
-              <SubmitButton pending={pending === 'signals'}>Read my buy signals</SubmitButton>
+              <SubmitButton tone="secondary" pending={pending === 'signals'}>Read my buy signals</SubmitButton>
               {note('signals')}
             </form>
             {res('signals') && (
@@ -169,7 +169,7 @@ export default function FounderWorkbookPage() {
               <Field label="Team seats"><Input name="teamSeats" type="number" min={0} defaultValue={String(ans('profit').teamSeats ?? '')} /></Field>
               <Field label="Credits a month ($)"><Input name="creditsPerMonth" type="number" min={0} defaultValue={String(ans('profit').creditsPerMonth ?? '')} /></Field>
               <div className="sm:col-span-3"><Check name="paidThroughEtyme" label="Clients pay through Etyme (2% applies)" defaultChecked={ans('profit').paidThroughEtyme !== false} /></div>
-              <div className="sm:col-span-3"><SubmitButton pending={pending === 'profit'}>Show how I profit</SubmitButton>{note('profit')}</div>
+              <div className="sm:col-span-3"><SubmitButton tone="secondary" pending={pending === 'profit'}>Show how I profit</SubmitButton>{note('profit')}</div>
             </form>
             {res('profit') && (
               <div data-result="profit" className="overflow-x-auto text-[14px]">
@@ -186,7 +186,7 @@ export default function FounderWorkbookPage() {
           <Section saved={(k) => done(k)} k="insurance" n={6}>
             <form aria-label="Insurance" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); void save('insurance', { have: INSURANCE.filter((c) => f.get(c.key) === 'on').map((c) => c.key) }) }} className="space-y-2">
               {INSURANCE.map((c) => <div key={c.key}><Check name={c.key} label={c.label} defaultChecked={Array.isArray(ans('insurance').have) && (ans('insurance').have as string[]).includes(c.key)} /></div>)}
-              <SubmitButton pending={pending === 'insurance'}>Save my cover</SubmitButton>
+              <SubmitButton tone="secondary" pending={pending === 'insurance'}>Save my cover</SubmitButton>
               {note('insurance')}
             </form>
             {res('insurance') && <p data-result="insurance" className="text-[14px]"><b>{String(res('insurance')!.done)} of {String(res('insurance')!.total)} covered.</b></p>}
@@ -195,7 +195,7 @@ export default function FounderWorkbookPage() {
           <Section saved={(k) => done(k)} k="partners" n={7}>
             <form aria-label="Partners" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); void save('partners', { ownershipMultiplies: f.get('ownershipMultiplies') === 'on' }) }} className="space-y-3">
               <Check name="ownershipMultiplies" label="A partner's ownership would multiply what I can do" defaultChecked={ans('partners').ownershipMultiplies === true} />
-              <div><SubmitButton pending={pending === 'partners'}>Decide</SubmitButton></div>
+              <div><SubmitButton tone="secondary" pending={pending === 'partners'}>Decide</SubmitButton></div>
               {note('partners')}
             </form>
             {res('partners') && <p data-result="partners" className="text-[14px]"><b>{String(res('partners')!.says)}</b></p>}

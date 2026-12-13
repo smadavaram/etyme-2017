@@ -327,7 +327,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
                 </select>
-                <p className="text-[10px] text-etyme-faint mt-1">Leave empty if same as billing client</p>
+                <p className="text-[11px] text-etyme-faint mt-1">Leave empty if same as billing client</p>
               </div>
             </div>
 
@@ -381,7 +381,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
                 </select>
-                <p className="text-[10px] text-etyme-faint mt-1">
+                <p className="text-[11px] text-etyme-faint mt-1">
                   The supplier on your register you buy them from, if any
                 </p>
               </div>
@@ -405,7 +405,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
                       <option key={t} value={t}>{ENGAGEMENT_WORDS[t]}</option>
                     ))}
                   </select>
-                  <p className="text-[10px] text-etyme-faint mt-1">
+                  <p className="text-[11px] text-etyme-faint mt-1">
                     Left unsaid, there is no pay line and the placement cannot start until there is
                   </p>
                 </div>
@@ -427,7 +427,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
                   className={inputClass}
                   placeholder="95.00"
                 />
-                <p className="text-[10px] text-etyme-faint mt-1">
+                <p className="text-[11px] text-etyme-faint mt-1">
                   Writes the buy line beside it. An empty rate is a missing rate, not a free placement
                 </p>
               </div>
@@ -475,7 +475,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
                   onChange={(e) => setForm({ ...form, endDate: e.target.value })}
                   className={inputClass}
                 />
-                <p className="text-[10px] text-etyme-faint mt-1">Leave empty for open-ended</p>
+                <p className="text-[11px] text-etyme-faint mt-1">Leave empty for open-ended</p>
               </div>
             </div>
 

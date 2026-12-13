@@ -4,6 +4,7 @@ import { useFirstPageSection } from '@/components/page-section'
 import { useEffect, useState, useCallback } from 'react'
 import { DecideOvertime, type PendingWeek } from '../timesheets/decide-overtime'
 import Link from 'next/link'
+import { KIT_ICONS, type KitIcon } from '@/components/ui/kit-icons'
 import { amount } from '@/lib/money-display'
 import { useSession } from '@/components/session-provider'
 import { hasPermission } from '@/lib/permissions'
@@ -64,26 +65,27 @@ interface Decision {
 
 // ── Helpers ──────────────────────────────────────────
 
-function typeIcon(type: string): string {
-  const map: Record<string, string> = {
-    TIMESHEET_APPROVAL: '▦',
-    REQUISITION_APPROVAL: '⊞',
-    EXPENSE_APPROVAL:   '◫',
-    EXPENSE_ACCEPTANCE: '◫',
-    ROLLOFF_ACTION:     '⚠',
-    SUBMISSION_REVIEW:  '◇',
-    CONTRACT_PAPERING:  '✎',
-    CONTRACT_START:     '▷',
-    INVOICE_OVERDUE:    '▧',
-    INVOICE_RECEIPT_TO_PAY: '▤',
-    INVOICE_RECEIPT_HELD: '▤',
-    RATE_CONFIRMATION:  '↕',
-    TWIN_QUESTION:      '✦',
-    START_HELD:         '■',
-    NO_AGREEMENT:       '§',
-    DECISION_ITEM:      '◆',
+function typeIcon(type: string): KitIcon {
+  // r3 defect 14: brand-kit icons in muted ink, never text glyphs.
+  const map: Record<string, KitIcon> = {
+    TIMESHEET_APPROVAL: 'timesheet',
+    REQUISITION_APPROVAL: 'requisition',
+    EXPENSE_APPROVAL:   'expense',
+    EXPENSE_ACCEPTANCE: 'expense',
+    ROLLOFF_ACTION:     'warn',
+    SUBMISSION_REVIEW:  'user',
+    CONTRACT_PAPERING:  'edit',
+    CONTRACT_START:     'contract',
+    INVOICE_OVERDUE:    'invoice',
+    INVOICE_RECEIPT_TO_PAY: 'payment',
+    INVOICE_RECEIPT_HELD: 'payment',
+    RATE_CONFIRMATION:  'swap',
+    TWIN_QUESTION:      'chat',
+    START_HELD:         'block',
+    NO_AGREEMENT:       'contract',
+    DECISION_ITEM:      'flag',
   }
-  return map[type] ?? '●'
+  return map[type] ?? 'info'
 }
 
 function typeLabel(type: string): string {
@@ -122,7 +124,7 @@ function urgencyClass(urgency: string): string {
 
 function urgencyChipClass(urgency: string): string {
   switch (urgency) {
-    case 'HIGH': return 'bg-etyme-danger/10 text-etyme-danger'
+    case 'HIGH': return 'bg-etyme-danger/10 text-[#8F2E2E]'
     case 'MEDIUM': return 'bg-etyme-attention/10 text-etyme-attention'
     case 'LOW': return 'bg-etyme-action/10 text-etyme-action'
     default: return 'chip--passive'
@@ -154,7 +156,6 @@ function timeAgo(dateStr: string): string {
 
 /** The twin's and the workflow's cards, unchanged, in their own section under the queue. */
 function NeedsAttention() {
-  const section = useFirstPageSection(QUEUE_EYEBROW_HREFS)
   const session = useSession()
   const [decisions, setDecisions] = useState<Decision[]>([])
   const [counts, setCounts] = useState<Record<string, number>>({})
@@ -388,7 +389,7 @@ function NeedsAttention() {
     <>
       {/* Head — decision surface */}
       <PageHead
-        eyebrow={section}
+        level={2}
         title="Needs attention"
         subtitle="Items that need your attention right now — approvals, reviews, and actions across all working surfaces."
         actions={
@@ -400,7 +401,7 @@ function NeedsAttention() {
 
       {/* Stats row — only once the read is back and answered. */}
       {readOnce && !error && (
-      <div className="grid grid-cols-1 gap-3 mb-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 mb-6 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Pending" value={decisions.length} sub="decisions" />
         <Stat label="Urgent" value={highCount} tone={highCount > 0 ? 'attention' : 'default'} sub="need immediate action" />
         <Stat label="Soon" value={medCount} sub="this week" />
@@ -457,9 +458,9 @@ function NeedsAttention() {
             >
               <div className="flex items-start gap-3">
                 {/* Icon */}
-                <span className="text-[14px] mt-0.5 opacity-50 w-5 text-center shrink-0">
-                  {typeIcon(d.type)}
-                </span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" width={16} height={16} fill="none" stroke="currentColor" strokeWidth={1.6}
+                  strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0 text-etyme-muted"
+                  dangerouslySetInnerHTML={{ __html: KIT_ICONS[typeIcon(d.type)] }} />
 
                 {/* Content */}
                 <div className="flex-1 min-w-0">
@@ -467,10 +468,10 @@ function NeedsAttention() {
                     <p className="text-[13px] font-medium text-etyme-ink truncate">
                       {d.title}
                     </p>
-                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-semibold ${urgencyChipClass(d.urgency)}`}>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-semibold ${urgencyChipClass(d.urgency)}`}>
                       {urgencyLabel(d.urgency)}
                     </span>
-                    <span className="chip chip--passive text-[9px]">{typeLabel(d.type)}</span>
+                    <span className="chip chip--passive text-[11px]">{typeLabel(d.type)}</span>
                   </div>
 
                   <p className="text-[12px] text-etyme-muted">{d.subtitle}</p>
@@ -554,7 +555,7 @@ function NeedsAttention() {
                       {amount(Math.round(d.amount * 100))}
                     </p>
                   )}
-                  <p className="text-[10px] text-etyme-faint tabular-nums mt-0.5">
+                  <p className="text-[11px] text-etyme-faint tabular-nums mt-0.5">
                     {d.dueDate ? `Due ${timeAgo(d.dueDate)}` : timeAgo(d.createdAt)}
                   </p>
                 </div>

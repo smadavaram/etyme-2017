@@ -77,7 +77,7 @@ function Block({ section, number }: { section: Section; number: number }) {
       )}
 
       {section.provenBy && (
-        <p className={`font-mono text-[10.5px] leading-relaxed text-etyme-faint ${WRAP}`}>
+        <p className={`font-mono text-[11px] leading-relaxed text-etyme-faint ${WRAP}`}>
           Checked against {section.provenBy}
         </p>
       )}

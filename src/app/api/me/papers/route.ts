@@ -12,6 +12,7 @@ import { linesForWorker } from '@/lib/document-stages/employer'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { itemsFollowArrival } from '@/lib/document-stages/arrived-papers'
+import { firmsOnboardingHer } from '@/lib/candidate-onboarding/onboarding-papers'
 import {
   answeredNotice,
   myPapers,
@@ -1102,7 +1103,18 @@ export async function PUT(request: NextRequest) {
   // the founder's tester (2026-11-08) it stayed on her record alone while
   // her page said it was "with them, waiting to be checked", and no seat
   // anywhere could check it.
-  const sentTo = about === 'ME' && !filer && file ? await sendToTheFirmThatAsks(caller, row, label, file, on) : null
+  const toLine = about === 'ME' && !filer && file ? await sendToTheFirmThatAsks(caller, row, label, file, on) : null
+
+  // ── Sent to the firms onboarding her ──
+  // Decision 215, release 2: a paper she files while a firm onboards her
+  // lands on her record at that firm, as arrived and not examined, like a
+  // paper a line asks for. Only a firm whose onboarding she accepted and
+  // that still holds her yes to its bench; never twice for one file.
+  const toOnboarding = about === 'ME' && !filer && file
+    ? await sendToTheOnboardingFirms(caller, row.key, label, file, on, toLine?.firmId ?? null)
+    : []
+  const sentTo = toLine ?? toOnboarding[0] ?? null
+  const sentToAll = [...(toLine ? [toLine] : []), ...toOnboarding]
 
   // ── A degree she put on her own record, read against it ──
   // The fifth screen walk (2026-11-04): Rosa Delgado's 2016 certificate
@@ -1131,7 +1143,7 @@ export async function PUT(request: NextRequest) {
     for (const f of await firmsReadingHerPapers(me)) {
       const atFirm = await degreeOnRecord({ personId: me, fileHashes: hashes, firmId: f.id, on })
       if (!atFirm.findings.length || atFirm.verified) continue
-      const paperId = sentTo?.firmId === f.id ? sentTo.paperId : file ? await degreeBeforeHr(caller, f.id, label, file, on) : null
+      const paperId = sentToAll.find((t) => t.firmId === f.id)?.paperId ?? (file ? await degreeBeforeHr(caller, f.id, label, file, on) : null)
       const staff = await paperExaminersAt(f.id, me)
       if (atFirm.says) {
         void notifyBulk(staff.map((personId) => ({
@@ -1152,7 +1164,7 @@ export async function PUT(request: NextRequest) {
       about,
       expiresAt: row.expiresAt ? plainDate(row.expiresAt.toISOString()) : null,
       sentTo,
-      says: [row.says, sentTo ? `It went to ${sentTo.firm}, whose HR looks at it before it counts.` : null, ...degreeForYou].filter(Boolean).join(' '),
+      says: [row.says, sentToAll.length ? `It went to ${sentToAll.map((t) => t.firm).join(' and ')}, whose HR looks at it before it counts.` : null, ...degreeForYou].filter(Boolean).join(' '),
     },
   }, { status: 201 })
 }
@@ -1214,6 +1226,57 @@ async function sendToTheFirmThatAsks(
   const told = answeredNotice({ who: caller.person.name, paper: label, signed: false, before: 0, note: null })
   void notifyBulk(staff.map((personId) => ({ personId, companyId: found.companyId, type: 'SYSTEM' as const, title: told.title, body: told.body, entityId: paperId })))
   return { firm: found.companyName, firmId: found.companyId, paperId }
+}
+
+/**
+ * Put the copy she filed in front of each firm onboarding her (decision
+ * 215, release 2): a paper at that firm about her, arrived and not
+ * examined, on its Paperwork and on her card there, counted for its
+ * examiners and answering its open request for it. A firm her line
+ * already sent it to is skipped, and so is a copy that already waits
+ * there unexamined.
+ */
+async function sendToTheOnboardingFirms(
+  caller: Caller,
+  key: string,
+  label: string,
+  file: { name: string; type: string; bytes: Buffer },
+  on: Date,
+  alreadySentTo: string | null,
+): Promise<{ firm: string; firmId: string; paperId: string }[]> {
+  const me = caller.person.id
+  const hash = fileHash(file.bytes)
+  const out: { firm: string; firmId: string; paperId: string }[] = []
+  for (const f of await firmsOnboardingHer(me)) {
+    if (f.id === alreadySentTo) continue
+    const waiting = await prisma.docInstance.findFirst({
+      where: {
+        template: { companyId: f.id }, subjectType: 'PERSON', subjectId: me,
+        status: { in: ['UPLOADED', 'SIGNED'] }, examinedAt: null, file: { fileHash: hash },
+      },
+      select: { id: true },
+    })
+    let paperId = waiting?.id ?? null
+    if (!paperId) {
+      const template = await templateFor(f.id, label)
+      paperId = (await prisma.docInstance.create({
+        data: {
+          templateId: template.id, subjectType: 'PERSON', subjectId: me, sentAt: on,
+          status: 'UPLOADED', signedAt: on, signedById: me, fileName: file.name,
+          signedFileUrl: 'file://on-record',
+          note: `Sent by ${caller.person.name} from their own paperwork page during onboarding. Not examined.`,
+          file: { create: { fileName: file.name, contentType: file.type || 'application/octet-stream', sizeBytes: file.bytes.byteLength, bytes: file.bytes, fileHash: hash, uploadedById: me } },
+        },
+        select: { id: true },
+      })).id
+      await itemsFollowArrival({ docId: paperId, firmId: f.id, personId: me, key, paperName: label, fileName: file.name, now: on })
+      const staff = await paperExaminersAt(f.id, me)
+      const told = answeredNotice({ who: caller.person.name, paper: label, signed: false, before: 0, note: null })
+      void notifyBulk(staff.map((personId) => ({ personId, companyId: f.id, type: 'SYSTEM' as const, title: told.title, body: told.body, entityId: paperId! })))
+    }
+    out.push({ firm: f.name, firmId: f.id, paperId })
+  }
+  return out
 }
 
 /**

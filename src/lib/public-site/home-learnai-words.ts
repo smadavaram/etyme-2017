@@ -28,7 +28,7 @@ export const HOME_LEARNAI_WORDS = {
   countsLead: 'Counted from the course itself:',
   firmLead: 'For a firm owner: your team can take the course too.',
   syllabusLink: 'Read the whole syllabus',
-  syllabusDownload: 'Download the syllabus',
+  syllabusDownload: 'Download the syllabus (text file)',
   askHeading: 'What are you?',
   askHint: 'Pick the closest one. It takes you to where you start.',
   whyHeading: 'Why now',

@@ -1,7 +1,7 @@
 'use client'
 
 import { HelpTip } from '@/components/help-tip'
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import type { Route } from 'next'
@@ -21,7 +21,7 @@ import {
   type Party, type QueueCard, type ListTable, answerHoldsCard, withLeadOf,
 } from '@/app/api/conversations/twin/ask'
 import { askOf } from './ask-href'
-import { THREAD_PARAM } from '@/app/api/conversations/twin/thread-id'
+import { THREAD_PARAM, NO_COMPANY_SAYS } from '@/app/api/conversations/twin/thread-id'
 import { WORKER_QUESTIONS, type WorkerAnswer, type WorkerCard as WorkerCardFact } from '@/app/api/conversations/twin/worker'
 
 /**
@@ -171,6 +171,8 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
   const live = useRef(true)
   async function load(aside?: string) {
     setPending(true)
+    // r3 defect 13: a staff caller with no company seat is told so here, with no call the route refuses.
+    if (session.superadmin && !session.company && !session.isWorker) { setRefused(NO_COMPANY_SAYS); setPending(false); return }
     try {
       const res = await fetch(named(THREAD))
       const body = await res.json().catch(() => null)
@@ -461,6 +463,8 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
 
   return (
     <section aria-label="Ask Etyme" className="flex h-full min-h-0 flex-1 flex-col bg-etyme-canvas">
+      {/* Decision 213: the page keeps an h1 at phone width, read by a screen reader only. */}
+      <h1 className="sr-only md:hidden">Ask Etyme</h1>
       {/* On a phone there is no heading: the header says where you are and
           the flip is the way back (founder, 2026-10-13, "no words in the
           header"). From md up the chat sits beside the list and keeps its
@@ -507,7 +511,8 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
       ) : (
         <>
           {/* The one-card block sits directly under the header, outside the scrolling transcript: score bar, card and the Queue row are the first screen (record 130). */}
-          <div className="max-h-[calc(100%-9rem)] shrink-0 overflow-y-auto px-3 pt-3 empty:hidden sm:px-6 sm:pt-6"><OneCard onShown={setOneCard} /></div>
+          {/* Once the person has asked, the card folds to one strip with its buttons, so the thread keeps the screen (decision 213). */}
+          <div className={`${cardBlockHeight(turns.some((t) => t.from === 'you'))} shrink-0 px-3 pt-3 empty:hidden sm:px-6 sm:pt-6`}><OneCard onShown={setOneCard} compact={turns.some((t) => t.from === 'you')} /></div>
           <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-3 sm:px-6 sm:pt-6">
             {notKept && (
               <p role="note" className="mx-auto mb-5 max-w-[760px] text-center text-[12.5px] leading-snug text-etyme-muted">{notKept}</p>
@@ -517,6 +522,7 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
                 <button type="button" onClick={() => void showEarlier()} className="text-[12.5px] text-etyme-action-press underline-offset-2 hover:underline">Show earlier</button>
               </p>
             )}
+            <StripShown.Provider value={oneCard}>
             <ol className={`mx-auto flex max-w-[760px] flex-col gap-5${oneCard && history.length === 0 && turns.length === 1 && turns[0].from === 'etyme' ? ' hidden' : ''}`} aria-live="polite">
               {[...history, ...turns].map((t) => (
                 <li key={t.id}>
@@ -553,6 +559,7 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
                 </li>
               )}
             </ol>
+            </StripShown.Provider>
             <div ref={end} />
           </div>
 
@@ -587,7 +594,7 @@ export function AskEtyme({ threadId = null, onOpen, onKept, onShowList }: {
                   type="submit"
                   aria-label="Send"
                   disabled={pending || !text.trim()}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-etyme-action text-white hover:bg-etyme-action-hover disabled:opacity-40"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-etyme-action bg-etyme-raised text-etyme-action-press hover:bg-etyme-canvas disabled:opacity-40"
                 >
                   <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                     <path d="M10 16V4M5 9l5-5 5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -725,7 +732,7 @@ function Reply({ answer, firstName, seat, cards, deciding, onDecide, onLater, re
           {/* Recommendation first, as a card; the fact under it. */}
           {answer.recommend && (
             <div className={`${hello ? 'mt-2' : ''} mb-2.5 rounded-[12px] border border-etyme-action-line bg-etyme-action-wash/60 px-3.5 py-2.5`}>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-etyme-action-press">Recommended</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-etyme-action-press">Recommended</p>
               <p className="mt-0.5 font-medium"><Rich line={answer.recommend} /></p>
             </div>
           )}
@@ -1051,6 +1058,9 @@ function PutForwardCard({ item, card, busy, onDecide, onLater }: {
  * route does — and Not now on every card. Not now changes nothing on the
  * record: the decision stays in the count until somebody acts on it.
  */
+/** Whether the one-card strip shows the next decision above the thread; its button is then the only filled one (213 r4 item 6). */
+const StripShown = createContext(false)
+
 function QueueCardView({ card, done, busy, onAct, onLater }: {
   card: QueueCard
   done?: { state: 'DONE' | 'LATER' | 'ERROR'; says: string }
@@ -1059,6 +1069,7 @@ function QueueCardView({ card, done, busy, onAct, onLater }: {
   onLater: (card: QueueCard) => void
 }) {
   const settled = done && done.state !== 'ERROR'
+  const primary = useContext(StripShown) ? 'btn-secondary' : 'btn-primary'
   return (
     <li className="rounded-[12px] border border-etyme-rule bg-etyme-raised px-3.5 py-3">
       <p className="font-medium">{card.title}</p>
@@ -1079,7 +1090,7 @@ function QueueCardView({ card, done, busy, onAct, onLater }: {
         <div className="mt-3 flex flex-wrap gap-2">
           {card.act ? (
             <>
-              <button type="button" className="btn-primary text-[13px]" disabled={busy} onClick={() => onAct(card)}>
+              <button type="button" className={`${primary} text-[13px]`} disabled={busy} onClick={() => onAct(card)}>
                 {busy ? 'Recording…' : card.act.label}
               </button>
               {/* An Owner ask's No: the same one route, declining it; the Owner who asked is told. */}
@@ -1094,7 +1105,7 @@ function QueueCardView({ card, done, busy, onAct, onLater }: {
             // where it is decided, and Not now sets it aside for now, as on
             // every card in the count (founder, 2026-10-19).
             <>
-              <Link href={card.href as Route} className="btn-primary text-[13px]">{card.open ?? 'Open'}</Link>
+              <Link href={card.href as Route} className={`${primary} text-[13px]`}>{card.open ?? 'Open'}</Link>
               <button type="button" className="btn-secondary text-[13px]" disabled={busy} onClick={() => onLater(card)}>Not now</button>
             </>
           )}
@@ -1256,7 +1267,7 @@ function ReplyTable({ head, children, caption }: { head: { label: string; n?: bo
         <thead className="bg-etyme-surface">
           <tr>
             {head.map((h) => (
-              <th key={h.label} scope="col" className={`border-b border-etyme-rule px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-etyme-muted ${h.n ? 'text-right' : ''}`}>{h.label}</th>
+              <th key={h.label} scope="col" className={`border-b border-etyme-rule px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-etyme-muted ${h.n ? 'text-right' : ''}`}>{h.label}</th>
             ))}
           </tr>
         </thead>
@@ -1381,7 +1392,7 @@ function WorkerReply({ answer, firstName, deciding, renewed, onRenew, acted, onL
       {(answer.where ?? []).map((w) => <p key={w} className="mt-0.5 text-[13px] text-etyme-muted">{w}</p>)}
       {answer.recommend && (
         <div className={`${hello ? 'mt-2' : ''} mb-2.5 rounded-[12px] border border-etyme-action-line bg-etyme-action-wash/60 px-3.5 py-2.5`}>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-etyme-action-press">Recommended</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-etyme-action-press">Recommended</p>
           <p className="mt-0.5 font-medium"><Rich line={answer.recommend} /></p>
         </div>
       )}
@@ -1447,6 +1458,7 @@ function WorkerCardView({ card, busy, done, onRenew, later, onLater }: {
   later?: boolean
   onLater?: () => void
 }) {
+  const primary = useContext(StripShown) ? 'btn-secondary' : 'btn-primary'
   if (later) {
     return (
       <li className="rounded-[12px] border border-etyme-rule bg-etyme-raised px-3.5 py-3">
@@ -1468,14 +1480,14 @@ function WorkerCardView({ card, busy, done, onRenew, later, onLater }: {
         <div className="mt-3 flex flex-wrap gap-2">
           {card.act === 'RENEW' ? (
             <>
-              <button type="button" className="btn-primary text-[13px]" disabled={busy} onClick={() => onRenew(card)}>
+              <button type="button" className={`${primary} text-[13px]`} disabled={busy} onClick={() => onRenew(card)}>
                 {busy ? 'Renewing…' : card.button}
               </button>
               <Link href={card.href as Route} className="btn-secondary text-[13px]">Open Who has you</Link>
             </>
           ) : (
             <>
-              <Link href={card.href as Route} className="btn-primary text-[13px]">{card.button}</Link>
+              <Link href={card.href as Route} className={`${primary} text-[13px]`}>{card.button}</Link>
               {onLater && <button type="button" className="btn-secondary text-[13px]" onClick={onLater}>Later</button>}
             </>
           )}
@@ -1484,4 +1496,9 @@ function WorkerCardView({ card, busy, done, onRenew, later, onLater }: {
       {done && !done.ok && <div className="mt-2"><FormMessage tone="error">{done.says}</FormMessage></div>}
     </li>
   )
+}
+
+/** The one-card block: the first screen before a question (scrolls, never cut); once the person has asked it is one strip, never capped or clipped (decision 213). */
+export function cardBlockHeight(asked: boolean): string {
+  return asked ? 'max-h-none' : 'max-h-[calc(100%-9rem)] overflow-y-auto'
 }

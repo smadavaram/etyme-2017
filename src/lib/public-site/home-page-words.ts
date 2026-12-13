@@ -20,9 +20,8 @@ export const HOME_BADGE = 'Contingent workforce management.'
 export const HOME_NAV: readonly { t: string; href: string }[] = [
   { t: 'Who it is for', href: '/#desks' },
   { t: 'Ask Etyme', href: '/#ask' },
-  { t: 'Price', href: '/#price' },
 ]
-export const START_FREE = { t: 'Start free', href: '/signup' } as const
+export const START_FREE = { t: 'Start free', href: '/signup?type=client' } as const
 
 export const HERO = {
   line1: 'Every contractor. Every supplier.',

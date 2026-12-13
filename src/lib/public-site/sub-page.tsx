@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { EmbedStep } from '@/lib/sample-seat'
 import { TryDemo } from '@/components/try-demo'
+import { HelpTip } from '@/components/help-tip'
 import { SiteHeader } from './frame'
 import { DemoLink } from './demo-link'
 import type { DemoTarget, PersonTarget } from './flow'
@@ -61,7 +62,7 @@ export interface SubPageProps {
    * 2026-10-27; built 2026-10-28). Drawn by the caller, so this view stays
    * the same one column for every page.
    */
-  map?: { node: ReactNode; under: string }
+  map?: { node: ReactNode; under: string; why?: string }
 }
 
 function DemoButton({ demo }: { demo: SubPageProps['demo'] }) {
@@ -118,7 +119,7 @@ export function SubPageView({ tabs, question, purpose, step, caption, label, lin
           <PublicSection id="map" tone={mapTone}>
             <div aria-label="One record, read from each role">
               {map.node}
-              <p className="mt-3 text-[15px] leading-snug text-etyme-muted">{map.under}</p>
+              <p className="mt-3 flex items-start gap-1.5 text-[15px] leading-snug text-etyme-muted"><span>{map.under}</span>{map.why && <HelpTip label="How these figures are worked out">{map.why}</HelpTip>}</p>
             </div>
           </PublicSection>
         )}

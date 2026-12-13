@@ -302,7 +302,7 @@ export default function PacketsPage() {
         </Panel>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-8">
         <Stat label="Waiting on you" value={counts.awaitingReview} tone={counts.awaitingReview > 0 ? 'attention' : 'default'} sub="documents to look at" />
         <Stat label="Still open" value={counts.open} sub="waiting on them" />
         <Stat label="Link expired" value={counts.stale} tone={counts.stale > 0 ? 'attention' : 'default'} sub="they cannot reply" />
@@ -383,7 +383,7 @@ export default function PacketsPage() {
           >
             <h2 className="font-serif text-lg text-etyme-ink">Send back {sendingBack.a.label}</h2>
             <label className="block">
-              <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Why it goes back. {sendingBack.p.subject} reads this.</span>
+              <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Why it goes back. {sendingBack.p.subject} reads this.</span>
               <textarea value={backReason} onChange={(e) => setBackReason(e.target.value)} required rows={3}
                 className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
             </label>

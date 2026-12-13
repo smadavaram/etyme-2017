@@ -45,7 +45,7 @@ describe('a week’s rate is said from the reader’s own end of the line', () =
     expect(rateColumnLabel(['What you pay'])).toEqual({ label: 'What you pay', perRow: false })
     expect(rateColumnLabel(['Bill rate', 'What you pay'])).toEqual({ label: 'Rate', perRow: true })
     expect(rateColumnLabel([])).toEqual({ label: 'Bill rate', perRow: false })
-    expect(code('src/app/dashboard/timesheets/page.tsx')).toContain('{ratePerRow && <span className="block text-[10px] text-etyme-faint">{row.rate.label}</span>}')
+    expect(code('src/app/dashboard/timesheets/page.tsx')).toContain('{ratePerRow && <span className="block text-[11px] text-etyme-faint">{row.rate.label}</span>}')
   })
 
   const week = (over: Partial<TotalsRow> = {}): TotalsRow => ({

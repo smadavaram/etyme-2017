@@ -147,7 +147,8 @@ describe('One ladder, named once', () => {
     const band = HOME.slice(HOME.indexOf('export function SignUpBand'), HOME.indexOf('export function SecurityLine'))
     expect(band.match(/<a\b[^>]*className=\{PRIMARY_BUTTON\}/g)).toHaveLength(1)
     expect(band).not.toContain('CountedLink')
-    expect(CLIENT_SIGN_UP).toEqual({ t: 'Sign up', href: '/signup' })
+    // Decision 213 (round-4 audit item 3): the kind is filled from the door.
+    expect(CLIENT_SIGN_UP).toEqual({ t: 'Sign up', href: '/signup?type=client' })
     // Since Item 0 (2026-12-03) the band's button is the grid's one filled pill.
     expect(HOME).toContain('export const PRIMARY_BUTTON = `${CTA_PRIMARY}')
     expect(read('src/lib/public-site/grid.ts')).toMatch(/export const CTA_PRIMARY =\s*'[^']*bg-etyme-action/)

@@ -139,8 +139,9 @@ describe('credit notes, the close and reconciliation (decision 177)', () => {
     expect(reconcile({ gatewayMicros: 100_000_000, invoiceMicros: 103_000_000 })).toMatchObject({ varianceBp: 291, flagged: true })
   })
 
-  it('the refund rule waits on the Owner’s confirmation', () => {
-    expect(REFUND_RULE).toContain('(Owner to confirm.)')
+  it('the refund rule stands as the Owner confirmed it, with no internal mark (decision 216)', () => {
+    expect(REFUND_RULE).toBe('Credits never expire and are not refunded, except where the law requires it.')
+    expect(REFUND_RULE).not.toContain('Owner to confirm')
   })
 })
 

@@ -525,7 +525,7 @@ export function Courses() {
                 {c.enrollments.map((en) => (
                   <div key={en.id} className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="text-etyme-ink">{en.person.name}</span>
-                    <span className={`chip text-[9px] ${tone(en.status)}`}>{en.word}{en.score != null ? ` · ${en.score}` : ''}</span>
+                    <span className={`chip text-[11px] ${tone(en.status)}`}>{en.word}{en.score != null ? ` · ${en.score}` : ''}</span>
                     {en.moves.map((m) => (
                       <button key={m.move} onClick={() => setAsk({ id: en.id, move: m.move, word: m.word, score: '', certificateUrl: '', reason: '' })} className="text-xs text-etyme-action hover:underline">
                         {m.word}
@@ -541,7 +541,7 @@ export function Courses() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <form onSubmit={addCourse} className="border border-etyme-rule rounded-lg p-3 flex flex-wrap gap-2 items-end">
-          <p className="w-full text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium">Add a course</p>
+          <p className="w-full text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium">Add a course</p>
           {/* Every box has its label above it, not a sample in place of one. */}
           <label className="flex-1 min-w-[140px]">
             <span className="block text-[11px] text-etyme-muted mb-1">Course name</span>
@@ -561,7 +561,7 @@ export function Courses() {
         </form>
         <form onSubmit={enrollSomebody} className="border border-etyme-rule rounded-lg p-3 flex flex-wrap gap-2 items-end">
           <label className="flex-1 min-w-[140px]">
-            <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Put somebody on a course</span>
+            <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Put somebody on a course</span>
             <span className="block text-[11px] text-etyme-muted mb-1">Who</span>
             <select value={enroll.personId} onChange={(e) => setEnroll({ ...enroll, personId: e.target.value })} required className="w-full border border-etyme-rule rounded px-2 py-2 text-sm bg-etyme-raised">
               <option value="">Choose a person</option>
@@ -597,18 +597,18 @@ export function Courses() {
             {ask.move === 'complete' && (
               <>
                 <label className="block">
-                  <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Score, if there was one</span>
+                  <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Score, if there was one</span>
                   <input value={ask.score} onChange={(e) => setAsk({ ...ask, score: e.target.value })} className="w-24 border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
                 </label>
                 <label className="block">
-                  <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Certificate, if there is one</span>
+                  <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Certificate, if there is one</span>
                   <input value={ask.certificateUrl} onChange={(e) => setAsk({ ...ask, certificateUrl: e.target.value })} placeholder="https://…" className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
                 </label>
               </>
             )}
             {ask.move === 'drop' && (
               <label className="block">
-                <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Why</span>
+                <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Why</span>
                 <input value={ask.reason} onChange={(e) => setAsk({ ...ask, reason: e.target.value })} required className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
               </label>
             )}

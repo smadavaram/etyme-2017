@@ -120,6 +120,8 @@ export type AccessAction =
   // else. Its own name for the same reason as the link: "who took a copy
   // of our bills" is a question about this read alone.
   | 'BILL_PDF_VIEW'             // a bill printed as a PDF by the issuer or the payer; or the print refused
+  | 'APPSUMO_REDEEM'            // a firm's Owner redeemed an AppSumo code, or a try was refused
+  | 'APPSUMO_CODES_LOAD'        // Etyme staff loaded a batch of AppSumo codes, or the load was refused
   // ── The shared sample seat the home page frames ────────────────────
   //
   // `lib/sample-seat` (etyme-architect, 2026-10-14): anybody, with no

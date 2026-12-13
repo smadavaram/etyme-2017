@@ -108,7 +108,7 @@ export function ExaminePaper({ row, onDone, onClose }: { row: ExamineRow; onDone
   }
 
   const field = 'w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised'
-  const label = 'block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1'
+  const label = 'block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1'
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-etyme-ink/30 p-4 md:p-8" onClick={onClose} role="dialog" aria-modal="true" aria-label="Look at what arrived">
       <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="w-full max-w-lg bg-etyme-surface border border-etyme-rule rounded-lg p-5 space-y-4">

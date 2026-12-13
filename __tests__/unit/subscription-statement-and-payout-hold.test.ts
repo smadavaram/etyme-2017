@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { statementOf } from '@/lib/money/tenant-statement'
-import { statementDocument, ASK_FOR_BANK_SAYS, HOW_TO_PAY_SAYS } from '@/lib/money/statement-document'
+import { statementDocument, HOW_TO_PAY_SAYS } from '@/lib/money/statement-document'
 import { mayRecordReceipt, mayReadStatement, parseReceiptBody } from '@/lib/money/subscription-door'
 import { PAYOUT_HOLD_SAYS, PAYOUTS_AWAIT_OWNER_RULING } from '@/lib/money/payout-hold'
 import { takePayoutStep } from '@/lib/money/affiliate-payout-door'
@@ -20,7 +20,10 @@ describe('the statement document', () => {
     expect(doc).toContain('Amount due this month')
     expect(doc).toContain('$49.00')
     expect(doc).toContain(HOW_TO_PAY_SAYS)
-    expect(doc).toContain(ASK_FOR_BANK_SAYS)
+  })
+  it('the statement says how to pay in the one wording /pricing uses: a payment link for every charge, never a bank transfer (decision 216)', () => {
+    expect(HOW_TO_PAY_SAYS).toContain('A payment link for every charge')
+    expect(doc).not.toMatch(/bank transfer|bank details/i)
   })
   it('the statement document carries Etyme’s name and postal address, the period and the tier prices of decision 210', () => {
     expect(doc).toContain(ADDRESS.company)

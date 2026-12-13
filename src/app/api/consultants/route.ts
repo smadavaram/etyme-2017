@@ -2,6 +2,8 @@ import { mailLeaves } from '@/lib/notify/mail-leaves'
 import { publicLinkOnCard } from '@/lib/public-profile-link'
 import { factsOfAsk, onboardingOnCard } from '@/lib/candidate-onboarding/onboarding-request'
 import { consentOf, docsOnCard } from '@/lib/candidate-onboarding/her-documents'
+import { paperOnCard } from '@/lib/candidate-onboarding/onboarding-papers'
+import { KEPT_BY_HOLDER } from '@/lib/document-request'
 import { NextRequest, NextResponse } from 'next/server'
 import { reportError } from '@/lib/alerts'
 import { prisma } from '@/lib/db'
@@ -323,9 +325,21 @@ export async function GET(request: NextRequest) {
         select: { personId: true, type: true, section1CompletedAt: true, result: true },
       })
     : []
+  // Decision 215, release 2: the papers she sent this firm while it onboards her, on her card here.
+  const paperRows = companyId && acceptedHere.length
+    ? await prisma.docInstance.findMany({
+        where: {
+          template: { companyId }, subjectType: 'PERSON', subjectId: { in: acceptedHere },
+          status: { not: KEPT_BY_HOLDER }, file: { isNot: null },
+        },
+        orderBy: { signedAt: 'desc' },
+        select: { id: true, subjectId: true, examinedAt: true, template: { select: { name: true } } },
+      })
+    : []
   const docsOf = (personId: string) => {
     const mine = docRows.filter((r) => r.personId === personId)
     return {
+      papers: paperRows.filter((r) => r.subjectId === personId).map(paperOnCard),
       section1CompletedAt: mine.find((r) => r.type === 'I9_EVERIFY' && r.section1CompletedAt)?.section1CompletedAt ?? null,
       consentAt: consentOf(mine.filter((r) => r.type === 'BACKGROUND_CHECK'))?.at ?? null,
     }

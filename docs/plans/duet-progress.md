@@ -7,9 +7,10 @@
 | 1 Bill as a PDF | **Built, ready for the lead session's review.** `GET /api/invoices/[id]/pdf` | 12 unit + 8 integration pass; the two bill-link integration files (13) still pass; 15 route-wide rule files (446) pass | Not run: no test browser on this machine | None from a browser. A rendered sample of the PDF itself was checked with a PDF reader |
 | 2 Candidate to an off-Etyme client | **Built, ready for the lead session's review.** `POST /api/submissions/[id]/client-email` and the page `/shared/[token]`. No schema change | 8 unit + 7 integration pass; the whole unit and rule suite (1281 files, 23430 tests) passes | Not run: no test browser here; Forge runs them | None from a browser |
 | 3 Three staff screens | **Built, ready for the lead session's review.** The Owner's absorb panel on Plan & billing; the staff payments queue drawn on Superadmin. The three walks now press the screens | 6 unit + 7 integration (the walks' saves through the real routes) pass; the walk world was built three times on a scratch local database | Not run: no test browser here; Forge runs them twice | None from a browser |
-| 4 Worker home address | Waiting: UI pack 213 is still red on the lead branch (ea91ce1) | — | — | — |
+| 4 Worker home address | Taken by Forge into its own run (Pax, 2026-12-13); not built on this branch | — | — | — |
 | 5 Search terms and NAICS | **Built, ready for the lead session's review.** Schema change applied locally only, row in STATE.md's schema queue, push held | 25 unit (search-terms-and-naics) + 18 (link-and-reading-211, its exact field list updated to six) + 7 integration pass; 19 route, schema and matcher rule files (316) pass | Not run: no test browser here; Forge runs them | None from a browser |
 | 6 Trainings integration and the learner loop | **Built, ready for the lead session's review.** No schema change applied; one row queued in STATE.md | 13 unit (training profile, search and job gaps) + 271 integration (28 training files) pass; whole unit suite 23,583 pass | The learner loop walk (`__integration__/learner-loop.test.ts`) runs twice on fresh data through the real routes: 20 of 20 | None from a browser |
+| 7 AppSumo redemption | **Built, ready for the lead session's review.** Owner redeems on Plan & billing; staff load codes; 25-seat cap on the role and invite doors. Schema change applied locally only, row in STATE.md's schema queue, push held | 9 unit + 16 integration (appsumo-redemption) pass; 30 integration files touching billing, seats, access and partners (321) pass; whole unit and rule suite 1313 files / 23725 tests pass; type check clean | Not run: no test browser on this machine | Lifetime panel on Plan & billing |
 
 ## Package 1: what was built
 
@@ -47,10 +48,16 @@
 - `src/components/staff/etyme-payments-queue.tsx`: the staff queue (confirm a reported payment against the bank's proof, refuse a report, ask for a refund, refuse another person's refund) moved out of its page so it is drawn on `/dashboard/superadmin`, where the walks open it, and still on `/dashboard/invoices/etyme-payments`. Its words are unchanged; one field test now reads the component instead of the page.
 - The walk world (`scripts/walk-world/local-world.mjs`, SETUP only) makes two Etyme invoices per run: one the supplier's Owner reported paid, one already paid. Each run makes its own, so a second run never finds the first run's already decided. It also hands the walks the client to change and the words to type.
 - `walk-absorb`: changes who pays for the client whichever way it stands, so it passes on a second run. `walk-confirm-payment`: confirms the Owner's report. `walk-refund`: asks for a refund of $25.00, and checks the person who asked is offered no way to decide it.
-- What a walk cannot prove yet: approving a refund. Every approval is refused in a sentence until the books rule for a refunded Etyme invoice is made (`REFUND_NOT_RULED`), so walk-refund proves the request and the maker-checker line, not an approval. Its old gap line also named "a client payment"; a firm's own client-payment refund is not on this screen.
+- What a walk cannot prove yet: approving a refund (see below). Its old gap line also named "a client payment"; a firm's own client-payment refund is not on this screen.
+- Refund approval (Pax's ruling, 2026-12-12: a refund is a credit note against the original invoice, never an edit; the fee and any partner share reverse in the same entry; one person asks, a different person approves). `decideRefund` now approves in one transaction under the invoice's lock: every maker-checker gate, the refund turns APPROVED, and a credit note for its amount is issued against the original invoice (`refund:<id>` key) with the negative revenue line that reverses Etyme's fee. A closed month or any refusal rolls the whole entry back. `issueCreditNote` was split into `writeCreditNote` (takes the caller's transaction) and `emitCreditNote`; its behaviour is unchanged. The queue offers **Approve refund** to a second person on a service invoice.
+- Service invoices only. A partner's share is earned only on a month's subscription receipt, never on implementation work, so a service invoice's refund has no share to reverse. A month invoice's refund is still refused in a sentence: no record links an Etyme month invoice to the subscription receipt its partner share sits on, a part refund's split between that receipt's contractor and fee amounts is not ruled, and the firm's paid-through month would move.
+- Also fixed: five type errors in `__integration__/etyme-billing-staff-screens.test.ts` (the absorb route's types allow no response); `tsc --noEmit` is clean.
+- Ran: type check clean; integration staff-payments-scenarios 24, etyme-billing-staff-screens 7, billing-module-scenarios 6, etyme-dunning-credited 3 pass; whole unit and rule suite 1282 files / 23437 tests pass. Walks not run here (no test browser). walk-refund still proves the request and the maker-checker line, not an approval: walking an approval needs a second staff seat in the walk world.
 
 ## For Pax
 
+- **Month invoice refunds.** How should a refund of a month invoice reach the partner's share: which subscription receipt it matches, how a part refund splits between that receipt's contractor and fee amounts, and whether the firm's paid-through month moves back?
+- **walk-refund and approval.** Walking an approval needs a second Etyme staff seat in the walk world. Should Forge add it?
 - **Test browser.** This machine cannot download Playwright's browser (the download is switched off here, and overriding it was refused). Screen walks and screenshots cannot run on this machine; the lead session's machine would have to run them. Package 3 is all walks.
 - **The NAICS list (answered 2026-12-12).** Pax: the 26 codes cover the lanes Etyme works and are enough; loading the full official list is a later data job, noted in STATE.md under Backlog.
 - **The model-scored match (answered 2026-12-12).** Pax: no. NAICS counts once, as the rules score's Nature of Work part; the model score must not read the codes, or the same signal would count twice.
@@ -79,3 +86,42 @@ Gaps the walk found and fixed: a confirmed grade did not finish an adopted cours
 7. **Defaults taken where the record was silent.** Job-ready paths stay proposed until the mentor's yes; consent to show a completion is her own "show" on the credential plus a GRANTED listing (the other choice is a per-profile field, which needs schema); the onboarding offer is a link on her invite page, not an email; proof is shown finished tracks plus this firm's unexpired certificates; adoption assigns only to people whose listing is GRANTED.
 8. **No route publishes a LearnAI track course** to another firm; the walk seeds the creator's public course directly.
 9. **No test browser** here: the walk goes through the real routes, not the screens.
+
+## Package 7: AppSumo redemption (Pax, 2026-12-13)
+
+- **Redeem.** `POST /api/settings/billing/lifetime` { code, partnerCode? }: the firm's Owner enters a code once and the firm gets the matching lifetime tier, Tier 1, 2 or 3, for 3, 10 or 25 team seats (the same three structures as $49, $99, $199 a month). One transaction under the code's row lock: a code redeems exactly once, two firms racing for one code get one winner, and a firm with a plan can't stack a second code (the second code stays good). Invalid, used, already-lifetime, unknown-partner, not-the-Owner and read-only each get a kind sentence; refusals are logged first, and ten refused tries in an hour pause redeeming for that firm. `GET` returns the plan and seats in use.
+- **Codes.** `POST /api/billing/appsumo-codes` (Etyme staff only) loads a batch { batch, tierKey, codes[], netCents?, partnerCode? }. A code already loaded is kept as it was and counted.
+- **Seat cap.** A new team seat on a lifetime firm is refused past the plan's limit, at both doors that give a desk: changing a role (`POST /api/access`) and inviting (`inviteOne`). The sentence: "Your lifetime plan covers up to 25 team seats, and all 25 are in use. To add more, your firm moves to a monthly subscription. Ask Etyme to set it up." No subscription billing was built. A seat already counted can still change role; workers, clients and Viewers never count.
+- **Partner.** When the batch names a partner, or the buyer types one, the grant carries the partner and the net Etyme received, and the firm is attributed through the one writer (`writeActivation`) with source APPSUMO and the partner rates. A house code writes no attribution. The payout itself is not touched.
+- **Billing.** A lifetime firm owes no seat month (the reason is the purchase, never free days), the client cycle skips the tier refusal for it, and the seats card on Plan & billing says "Lifetime plan · up to N team seats" in place of the free-days line. No "60 days free" words anywhere in this flow; a unit check reads the screen, route and words for it.
+- **Records.** New tables `AppSumoCode` and `LifetimeGrant`, kept through a demo rebuild like the affiliate ledger. Applied locally only; production push held for release day (STATE.md schema queue).
+- **Also fixed on the way:** four screens that came in with the lead-branch merge set 10px text, which the small-text floor refuses; raised to 11px. Security-posture route count updated (156 of 565).
+
+## For Pax (package 7)
+
+- **Past 25 on the lifetime plan.** The monthly tiers also stop at 25 seats, so "moves to a monthly subscription" points at a price that doesn't exist yet. I wrote "Ask Etyme to set it up". Is that the wording you want?
+- **Tier 1 and Tier 2 limits.** I cap each lifetime tier at its own size (3, 10, 25), so a Tier 1 firm's 4th seat gets the same message. Should a smaller tier instead be able to grow to 25 on the lifetime plan?
+- **Where the partner comes from.** The batch AppSumo exports can name the partner, or the buyer can type a partner code on the redeem screen; the batch wins when both are given. Is that right, and should partner sales come as their own batches?
+
+
+## The public candidate profile, reachable (Pax, 2026-12-13)
+
+- **Why it read as a 404:** on this branch `/c/<address>` already serves once she says yes on her own page; before her yes it answers "not found" by design (decision 211 addition 3). A candidate whose link 404s has no yes on her record yet: the firm presses "Ask to make public" on her record and she answers on her page.
+- **The link on the firm's screen:** already on her record on Candidates (`PublicLinkRow`): the link and Copy link show only while her yes stands. Now covered by tests.
+- **Six safe fields only:** the page and `/api/c/<address>` both go through `publicPageOf`: name, title, skills, experience (by sector), education, certifications, each section only while she shows it. Taken off: her free-text intro (it can carry a phone number or email; the test proves the old page showed one), location, availability, photo, the work location on each engagement, and the separate courses list (a confirmed course still shows as a Verified certification). The page's search description no longer carries her intro.
+- **The link dies on her no:** page and data address read fresh on every request (`force-dynamic`, `no-store`) and answer "not found" at once; the firm's screen drops the link.
+- **Tests:** `__integration__/public-profile-reachable.test.ts` (10, red on the old page for the leaks), `__tests__/unit/public-page-fields.test.ts` (one per field and per forbidden value). Two older source checks now look for `publicPageOf` instead of the per-section lines, and the API no longer sends courses.
+
+## For Pax (public profile)
+
+1. Whether the courses list, her location and her availability should come back on the public page. They are not on your six-field list, so they are off.
+
+## The candidate loop, piece 1: onboarding papers land on her record (Pax, 2026-12-13)
+
+Decision 215, release 2, "Document upload in onboarding fixed".
+
+- **Found:** a paper she filed on her own page during onboarding (license, certification, degree, education evaluation) stayed on her own page only. It went to a firm only when a contract line asked for it, and a candidate being onboarded has no line, so the firm that asked her to onboard never saw it. Her résumé, I-9 Section 1 and background consent already landed.
+- **Fixed:** the paper now also goes to each firm whose onboarding she accepted and that still holds her bench yes (`firmsOnboardingHer`), as a paper about her that arrived and nobody examined: on that firm's Paperwork, its examiners told, and its open request for it answered. The same file twice is one paper. Once she takes back her bench yes, nothing new goes.
+- **On her card at the firm:** after her yes, each paper shows beside the I-9 and consent chips, as a link to the firm's existing paperwork door (`/api/documents/:id/file`), which already allows only the paperwork seat and logs every read.
+- **Checks:** `__integration__/onboarding-papers-land.test.ts` (5, red without the fix), `__tests__/unit/onboarding-papers.test.ts` (13).
+- **Not done:** no screen walk (no test browser here). Papers she filed before accepting stay with her; she files them again after her yes.

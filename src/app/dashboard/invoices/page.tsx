@@ -392,7 +392,7 @@ function GenerateInvoiceModal({
                 className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg
                            focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action"
               />
-              <p className="text-[10px] text-etyme-faint mt-1">Optional — bills only weeks inside these dates</p>
+              <p className="text-[11px] text-etyme-faint mt-1">Optional — bills only weeks inside these dates</p>
             </div>
             <div>
               <label className="block text-xs font-semibold text-etyme-muted mb-1">Period end</label>
@@ -403,7 +403,7 @@ function GenerateInvoiceModal({
                 className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg
                            focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action"
               />
-              <p className="text-[10px] text-etyme-faint mt-1">Optional — bills only weeks inside these dates</p>
+              <p className="text-[11px] text-etyme-faint mt-1">Optional — bills only weeks inside these dates</p>
             </div>
           </div>
 
@@ -866,7 +866,7 @@ export default function InvoicesPage() {
             className="font-medium text-etyme-ink font-mono text-[12px] hover:text-etyme-action">
             {row.number}
           </a>
-          <p className="text-[11px] text-etyme-faint truncate max-w-[140px]">
+          <p className="text-[11px] text-etyme-faint line-clamp-2 max-w-[240px]">
             {row.engagement.title}
           </p>
         </div>
@@ -941,7 +941,7 @@ export default function InvoicesPage() {
               {formatDay(row.dueAt, { year: false })}
             </span>
             {row.daysOverdue > 0 && row.status !== 'PAID' && (
-              <p className={`text-[10px] tabular-nums ${agingColor(row.aging)}`}>
+              <p className={`text-[11px] tabular-nums ${agingColor(row.aging)}`}>
                 {row.daysOverdue}d overdue
               </p>
             )}
@@ -989,7 +989,7 @@ export default function InvoicesPage() {
             className="font-medium text-etyme-ink font-mono text-[12px] hover:text-etyme-action">
             {row.number}
           </a>
-          <p className="text-[11px] text-etyme-muted truncate max-w-[180px]">from {counterpartyName(row)}</p>
+          <p className="text-[11px] text-etyme-muted line-clamp-2 max-w-[260px]">from {counterpartyName(row)}</p>
         </div>
       ),
       sortValue: (row) => row.number,
@@ -1000,10 +1000,10 @@ export default function InvoicesPage() {
       label: 'Who and what',
       render: (row) => (
         <div className="min-w-0">
-          <p className="text-[13px] text-etyme-ink truncate max-w-[220px]">
+          <p className="text-[13px] text-etyme-ink line-clamp-2 max-w-[280px]">
             {row.receipt?.people.join(', ') || 'Nobody named on it'}
           </p>
-          <p className="text-[11px] text-etyme-muted truncate max-w-[220px]">
+          <p className="text-[11px] text-etyme-muted line-clamp-2 max-w-[280px]">
             {(row.receipt?.jobs.join(', ') || row.engagement.title)} · {row.receipt?.row ?? ''}
           </p>
           <p className="text-[11px] text-etyme-faint tabular-nums">
@@ -1055,7 +1055,7 @@ export default function InvoicesPage() {
           <span className="tabular-nums font-medium">
             {row.outstandingMinor > 0 ? fmtMinor(row.outstandingMinor, row.currency) : 'Paid'}
           </span>
-          <p className="text-[10px] text-etyme-faint tabular-nums">of {fmtMinor(row.totalMinor, row.currency)}</p>
+          <p className="text-[11px] text-etyme-faint tabular-nums">of {fmtMinor(row.totalMinor, row.currency)}</p>
         </div>
       ),
       sortValue: (row) => row.outstandingMinor,
@@ -1069,7 +1069,7 @@ export default function InvoicesPage() {
           <span className="text-[12px] tabular-nums">
             {formatDay(row.dueAt, { year: false })}
           </span>
-          <p className="text-[10px] text-etyme-faint">{payableStatusWords(row.status)}</p>
+          <p className="text-[11px] text-etyme-faint">{payableStatusWords(row.status)}</p>
         </div>
       ),
       sortValue: (row) => new Date(row.dueAt).getTime(),
@@ -1215,7 +1215,7 @@ export default function InvoicesPage() {
       )}
 
       {/* Stats row — prototype Stat component pattern */}
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
           label="Outstanding"
           value={fmtMinor(outstandingMinor, bookCcy)}

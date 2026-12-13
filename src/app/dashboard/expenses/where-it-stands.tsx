@@ -77,7 +77,7 @@ export function WhereItStands({
             type="button"
             disabled={busy}
             onClick={() => onDecide({ decision: 'accept' })}
-            className="btn-primary px-3 py-1 text-[12px] disabled:opacity-50"
+            className="btn-secondary px-3 py-1 text-[12px] disabled:opacity-50"
           >
             {busy ? 'Saving…' : `Accept ${money(view.upToCents!)}`}
           </button>
@@ -118,7 +118,7 @@ export function WhereItStands({
             <p className="text-[11px] text-etyme-faint">Say why in a few words, at least five characters. Somebody has already spent this money.</p>
           )}
           <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={busy || reason.trim().length < 5} className="btn-primary px-3 py-1 text-[12px] disabled:opacity-50">
+            <button type="submit" disabled={busy || reason.trim().length < 5} className="btn-secondary px-3 py-1 text-[12px] disabled:opacity-50">
               {busy ? 'Saving…' : 'Send back'}
             </button>
             <button type="button" onClick={() => { setSending(false); setReason('') }} className="btn-secondary px-3 py-1 text-[12px]">

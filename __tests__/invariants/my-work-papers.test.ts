@@ -137,7 +137,7 @@ describe('Answering an ask from the consultant’s own page', () => {
 
   it('the link a person is given wears the same blue as the buttons beside it', () => {
     const link = PAGE.slice(PAGE.indexOf("{r.todo === 'open' && r.link && ("), PAGE.indexOf('Answer it'))
-    expect(link).toContain('bg-etyme-action text-white')
+    expect(link).toContain('border border-etyme-action text-etyme-action') // 213 item 1: one filled accent per page; the row buttons beside it are outlined too
     expect(link).toContain('px-4 py-2')
   })
 })

@@ -343,16 +343,17 @@ export default function AgreementsPage() {
             </p>
           ) : (
             <ul className="mt-4 space-y-2">
-              {queue.slice(0, 12).map((t, i) => (
+              {/* Three above the table, the rest on its rows, so the table starts on the first screen (decision 213). */}
+              {queue.slice(0, 3).map((t, i) => (
                 <QueueRow
                   key={`${t.agreementId}-${t.code}-${i}`}
                   task={t}
                   onOpen={() => setOpen(t.agreementId)}
                 />
               ))}
-              {queue.length > 12 && (
+              {queue.length > 3 && (
                 <li className="pt-1 text-[12px] text-etyme-faint">
-                  And {queue.length - 12} more, on the rows below.
+                  And {queue.length - 3} more, on the rows below.
                 </li>
               )}
             </ul>
@@ -597,7 +598,7 @@ function Detail({
           <p className="eyebrow mb-2">People under it</p>
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-[10px] uppercase tracking-wider text-etyme-muted">
+              <tr className="text-left text-[11px] uppercase tracking-wider text-etyme-muted">
                 <th className="pb-2">Person</th>
                 <th className="pb-2 text-right">Bill rate</th>
                 <th className="pb-2 text-right">Margin</th>
@@ -706,7 +707,7 @@ function Signing({
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-etyme-muted">
                   {partyWord(party)}
                 </p>
                 {sig ? (
@@ -822,7 +823,7 @@ function SignForm({
       />
       <Field label="Date on the paper" value={when} onChange={setWhen} placeholder="yyyy-mm-dd" />
       <label className="block">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-etyme-muted">
           How it was signed
         </span>
         <select
@@ -1007,7 +1008,7 @@ function TermPanel({
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
         {lines.map((l) => (
           <div key={l.label}>
-            <dt className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+            <dt className="text-[11px] font-semibold uppercase tracking-wider text-etyme-muted">
               {l.label}
             </dt>
             <dd className="mt-0.5 text-sm tabular-nums text-etyme-ink">{l.value}</dd>
@@ -1150,7 +1151,7 @@ function AmendForm({
           hint="Leave blank only if nothing on the paper says."
         />
         <label className="block">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-etyme-muted">
             How it renews
           </span>
           <select
@@ -1164,7 +1165,7 @@ function AmendForm({
               </option>
             ))}
           </select>
-          <span className="mt-0.5 block text-[10px] text-etyme-faint">
+          <span className="mt-0.5 block text-[11px] text-etyme-faint">
             {RENEWAL_CHOICES.find((c) => c.value === renewal)?.hint}
           </span>
         </label>
@@ -1206,7 +1207,7 @@ function AmendForm({
       </div>
 
       <label className="mt-4 block">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-etyme-muted">
           Why it changed
         </span>
         <input
@@ -1215,7 +1216,7 @@ function AmendForm({
           placeholder="Amendment 2, signed 14 March — payment days moved to 45."
           className="mt-1 w-full rounded border border-etyme-rule bg-etyme-surface px-2.5 py-1.5 text-sm"
         />
-        <span className="mt-0.5 block text-[10px] text-etyme-faint">
+        <span className="mt-0.5 block text-[11px] text-etyme-faint">
           Goes on the amendment trail beside what moved, so somebody reading it in two years
           knows what this was.
         </span>
@@ -1291,7 +1292,7 @@ function Trail({ agreement }: { agreement: Agreement }) {
 
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <label className="block">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-etyme-muted">
             What were the terms on
           </span>
           <input
@@ -1389,7 +1390,7 @@ function TermGrid({
     <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
       {termLines(terms, role).map((l) => (
         <div key={l.label}>
-          <dt className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+          <dt className="text-[11px] font-semibold uppercase tracking-wider text-etyme-muted">
             {l.label}
           </dt>
           <dd className="mt-0.5 text-[13px] tabular-nums text-etyme-ink">{l.value}</dd>
@@ -1453,7 +1454,7 @@ function EndIt({
               : 'nobody is working under it today.'}
           </p>
           <label className="mt-3 block">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-etyme-muted">
               Why it is ending
             </span>
             <input
@@ -1462,7 +1463,7 @@ function EndIt({
               placeholder="Replaced by the 2027 master agreement, signed 2 January."
               className="mt-1 w-full rounded border border-etyme-rule bg-etyme-surface px-2.5 py-1.5 text-sm"
             />
-            <span className="mt-0.5 block text-[10px] text-etyme-faint">
+            <span className="mt-0.5 block text-[11px] text-etyme-faint">
               An agreement torn up for no recorded reason is the one nobody can explain two
               years later.
             </span>
@@ -1630,7 +1631,7 @@ function Sow({
   return (
     <div className="mt-4 border-t border-etyme-rule pt-4">
       <label className="block">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-etyme-muted">
           Statement of work
         </span>
         <textarea
@@ -1695,7 +1696,7 @@ function NewEngagement({
     <div className="mb-4 rounded-lg border border-etyme-rule bg-etyme-canvas/40 p-4">
       <Field label="Title" value={title} onChange={setTitle} placeholder="Data platform — phase two" />
       <label className="mt-3 block">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-etyme-muted">
           Scope (optional now, chased later)
         </span>
         <textarea
@@ -1734,7 +1735,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+      <span className="text-[11px] font-semibold uppercase tracking-wider text-etyme-muted">
         {label}
       </span>
       <input
@@ -1743,7 +1744,7 @@ function Field({
         placeholder={placeholder}
         className="mt-1 w-full rounded border border-etyme-rule bg-etyme-surface px-2.5 py-1.5 text-sm tabular-nums"
       />
-      {hint && <span className="mt-0.5 block text-[10px] text-etyme-faint">{hint}</span>}
+      {hint && <span className="mt-0.5 block text-[11px] text-etyme-faint">{hint}</span>}
     </label>
   )
 }

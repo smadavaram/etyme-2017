@@ -96,11 +96,11 @@ function StepBody({ s, book, played, lit, today }: { s: StoryStep; book: string;
           <div
             key={i}
             data-story-message=""
-            className={`max-w-[92%] rounded-xl px-3 py-2 text-[14px] leading-snug transition-[opacity,transform] duration-300 motion-reduce:transition-none ${
+            className={`max-w-[92%] rounded-xl px-3 py-2 text-[14px] leading-snug transition-transform duration-300 motion-reduce:transition-none ${
               m.who === 'me'
                 ? 'self-end rounded-br-sm bg-etyme-ink text-etyme-canvas'
                 : 'self-start rounded-bl-sm border border-etyme-rule bg-etyme-raised text-etyme-ink'
-            } ${i < played.shown ? 'opacity-100' : 'translate-y-1.5 opacity-0'}`}
+            } ${i < played.shown ? 'visible' : 'invisible translate-y-1.5'}`}
           >
             {m.text}
             {m.status && (
@@ -114,8 +114,8 @@ function StepBody({ s, book, played, lit, today }: { s: StoryStep; book: string;
                 <p className="text-[12px] text-etyme-muted">{m.card.s}</p>
                 <div className="mt-2 flex gap-1.5">
                   <span
-                    className={`rounded-md px-3 py-1 text-[13px] font-semibold text-white transition-colors ${
-                      played.pressed ? 'bg-etyme-verified' : 'bg-etyme-action'
+                    className={`rounded-md px-3 py-1 text-[13px] font-semibold transition-colors ${
+                      played.pressed ? 'bg-etyme-verified text-white' : 'border border-etyme-ink bg-etyme-raised text-etyme-ink'
                     }`}
                   >
                     {played.pressed ? STORY_DONE : m.card.yes}

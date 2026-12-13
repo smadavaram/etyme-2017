@@ -9,7 +9,7 @@ import { monthBounds, monthOf } from '@/lib/usage/tenant-usage'
 import { readBilling } from '@/lib/money/billing-db'
 import { readFirmInvoices } from '@/lib/money/etyme-books-db'
 import { firmStatement } from '@/lib/money/etyme-statement'
-import { mayReadFirmBilling, TAX_NOT_CALCULATED, REFUND_RULE } from '@/lib/money/billing-module'
+import { mayReadFirmBilling, TAX_NOT_CALCULATED, REFUND_RULE, refundRuleShown } from '@/lib/money/billing-module'
 
 /**
  * GET /api/settings/billing — the caller's own firm's Plan & billing
@@ -49,5 +49,5 @@ export const GET = reportingErrors('settings/billing GET', async (request: NextR
   // not shown; the statement names the amount due instead.
   const credited = (i: number) => rows[i].creditNotes.reduce((t, c) => t + c.amountCents, 0) > 0
   const invoices = rows.map((r, i) => ({ ...r, payLinkUrl: payLinkShown(r.status) && r.chargeId && !credited(i) ? linkOf.get(r.chargeId) ?? null : null }))
-  return NextResponse.json({ data: { billing, invoices, statements, mayBuy: role?.name === 'Owner', taxNote: TAX_NOT_CALCULATED, refundRule: REFUND_RULE } }, { headers: NO_STORE })
+  return NextResponse.json({ data: { billing, invoices, statements, mayBuy: role?.name === 'Owner', taxNote: TAX_NOT_CALCULATED, refundRule: refundRuleShown(REFUND_RULE) } }, { headers: NO_STORE })
 })

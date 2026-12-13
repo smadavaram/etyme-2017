@@ -3,6 +3,7 @@ import { Analytics } from '@vercel/analytics/react'
 import { HEADER, ADDRESS } from './nav'
 import { HOME_NAV, START_FREE } from './home-page-words'
 import { HeaderAccount } from './header-account'
+import { HeaderMenuCloser } from './header-menu-closer'
 import { FOOTER_LINKS } from './skeleton-words'
 import { CloseBand } from './close-band'
 import { CONTAINER } from './grid'
@@ -100,6 +101,7 @@ export function SiteHeader({ button = START_FREE, links = HOME_NAV, here }: { bu
             ))}
           </div>
         </details>
+        <HeaderMenuCloser />
 
         <HeaderAccount focus={FOCUS}>
           {/* Decision 213: on /login the Sign in link is the page the reader is on, so it is marked current. */}

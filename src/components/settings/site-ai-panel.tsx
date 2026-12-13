@@ -38,7 +38,7 @@ function Swatch({ label, firm, look }: { label: string; firm: string; look: Look
     <figure className="m-0 overflow-hidden rounded-[12px] border border-etyme-rule bg-etyme-raised" data-swatch={label}>
       {f && <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${encodeURIComponent(f.head).replace(/%20/g, '+')}:wght@600&family=${encodeURIComponent(f.body).replace(/%20/g, '+')}:wght@400&display=swap`} />}
       <div className="px-4 py-5 text-white" style={{ background: `linear-gradient(150deg, ${primary}, ${accent})` }}>
-        <p className="m-0 font-mono text-[10.5px] uppercase tracking-[0.12em] opacity-80">{label} · {LAYOUT_NAME[look.template ?? ''] ?? look.template}</p>
+        <p className="m-0 font-mono text-[11px] uppercase tracking-[0.12em] opacity-80">{label} · {LAYOUT_NAME[look.template ?? ''] ?? look.template}</p>
         <p className="m-0 mt-2 text-[22px] font-semibold leading-tight" style={f ? { fontFamily: `'${f.head}', Georgia, serif` } : { fontFamily: 'var(--font-gelasio), Georgia, serif' }}>{b.displayName || firm}</p>
         <p className="m-0 mt-1 text-[13.5px] opacity-90" style={f ? { fontFamily: `'${f.body}', system-ui, sans-serif` } : undefined}>{look.tagline || 'No tagline yet'}</p>
       </div>

@@ -170,9 +170,13 @@ describe('the public link carries the interview profile only (decision 211 addit
     expect(api).not.toMatch(/data: portfolio \}/)
   })
   it('the page’s data address sends a section only while she shows it, as the page does', () => {
+    // Both read through the six-field reader (Pax, 2026-12-13), which holds the switches.
     const api = src('src/app/api/c/[slug]/route.ts')
     expect(api).toMatch(/resumeOf\(/)
-    for (const s of ['skills', 'placements', 'completions', 'education', 'certifications']) expect(api).toMatch(new RegExp(`show\\('${s}'\\)`))
+    expect(api).toMatch(/publicPageOf\(r\)/)
+    expect(src('src/app/c/[slug]/page.tsx')).toMatch(/publicPageOf\(r\)/)
+    const reader = src('src/lib/public-profile-link.ts')
+    for (const s of ['skills', 'placements', 'education', 'certifications']) expect(reader).toMatch(new RegExp(`show\\('${s}'\\)`))
   })
 })
 

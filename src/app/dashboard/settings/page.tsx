@@ -66,6 +66,8 @@ interface Company {
   networkVerifiedAt: string | null
   /** Who last changed the type, and when; null until anybody did. */
   typeSet: { by: string | null; at: string } | null
+  /** Whether the public site editor is open to this firm (r3 defect 13). */
+  siteEditorOpen?: boolean
   /** The website the firm typed in Setup → Your company, or null. */
   website?: string | null
   /** Whether the public page prints the Owner, HR and billing contacts by name. */
@@ -471,7 +473,7 @@ function CompanyTab({ data, send, busy, openModel }: { data: Settings; send: Sen
         </Panel>
       )}
       <HomePagePanel />
-      <CoursesOnPagePanel />
+      {c.siteEditorOpen && <CoursesOnPagePanel />}
       <JobBoardPanel />
       <Panel
         title="Who you are"

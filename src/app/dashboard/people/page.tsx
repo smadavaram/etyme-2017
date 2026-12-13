@@ -478,10 +478,14 @@ export default function PeoplePage() {
                 <Link href={{ pathname: `/dashboard/people/${r.personId}` }} className="hover:underline">{r.name}</Link>
                 {r.location && <span className="ml-2 text-[12px] font-normal text-etyme-faint">{r.location}</span>}
               </p>
-              <p className="text-[12px] text-etyme-faint">
-                {r.firms?.parts.length ? r.firms.says : r.vendorNames.join(' · ')}
-                {r.roles.length > 0 && ` — ${r.roles.join(', ')}`}
-                {r.lastEngagement && ` · last ${when(r.lastEngagement)}`}
+              {/* Supplier badge, latest job, a "+N" chip and a date chip, never a run-on line (decision 213, round 4 item 11). */}
+              <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[12px] text-etyme-muted" data-candidate-line>
+                {(r.firms?.parts.length ? r.firms.says : r.vendorNames.join(' · ')) && (
+                  <span className="chip chip--passive">{r.firms?.parts.length ? r.firms.says : r.vendorNames.join(' · ')}</span>
+                )}
+                {r.roles.length > 0 && <span className="text-etyme-ink">{r.roles[0]}</span>}
+                {r.roles.length > 1 && <span className="chip chip--passive">+{r.roles.length - 1}</span>}
+                {r.lastEngagement && <span className="chip chip--passive tabular-nums">Last {when(r.lastEngagement)}</span>}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">

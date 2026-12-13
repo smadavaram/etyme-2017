@@ -164,7 +164,7 @@ export async function issueClientCycle(i: { clientId: string; cycleIndex: number
   const r = clientCycleStatement({
     clientActivatedAt: activatedAt, cycleIndex: n, settlements: facts.settlements, rates: ratesAt(facts.lines as SellLineFact[], c.end),
     consultants: facts.consultants, agencyOf: facts.agencyOf, agencyIds, absorbOf,
-    seats: { count: await readSeatCount(i.clientId, c.start, { db }) },
+    seats: { count: await readSeatCount(i.clientId, c.start, { db }), lifetime: !!(await db.lifetimeGrant.findUnique({ where: { tenantCompanyId: i.clientId }, select: { id: true } })) },
     earlier: await earlierCycles(i.clientId, n, activatedAt, facts.lines as SellLineFact[], db),
   })
   if (!r.ok) return r

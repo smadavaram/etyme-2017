@@ -94,7 +94,7 @@ function Frame({ item, place, read, onDone, save, children, saveLabel = 'Save an
   return (
     <section className="max-w-[620px] space-y-5">
       <div>
-        <p className="text-[10px] uppercase tracking-[0.09em] text-etyme-muted">{place}</p>
+        <p className="text-[11px] uppercase tracking-[0.09em] text-etyme-muted">{place}</p>
         <h2 className="mt-1.5 font-serif text-[24px] tracking-[-0.02em] text-etyme-ink">{w.label}</h2>
         <p className="mt-1 text-[13.5px] text-etyme-muted">{doneLine == null ? w.sub : doneLine}</p>
       </div>
@@ -114,7 +114,7 @@ function Frame({ item, place, read, onDone, save, children, saveLabel = 'Save an
 }
 
 function Lbl({ children }: { children: ReactNode }) {
-  return <p className="text-[10px] uppercase tracking-[0.09em] text-etyme-muted">{children}</p>
+  return <p className="text-[11px] uppercase tracking-[0.09em] text-etyme-muted">{children}</p>
 }
 
 function From({ says }: { says?: string | null }) {

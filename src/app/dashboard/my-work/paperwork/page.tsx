@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import { YourPapers } from '../papers'
 import { OwnPapers } from '../../documents/own-papers'
 
@@ -23,14 +24,12 @@ import { OwnPapers } from '../../documents/own-papers'
 export default function PaperworkPage() {
   return (
     <div className="max-w-4xl">
-      <div className="text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">You</div>
+      <div className="text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">You</div>
       <h1 className="font-serif text-[28px] text-etyme-ink tracking-[-0.02em] mb-1">Your paperwork</h1>
       {/* The sentence under the heading is the section's own, so the
           page and the work page cannot describe the same list two
           different ways. */}
-      <p className="text-sm text-etyme-muted mb-5 max-w-prose">
-        Nobody can start you on a site without the right papers. Renewing the ones that run out is yours, for every firm.
-      </p>
+      <div className="mb-5"><HelpTip label="About your paperwork">Nobody can start you on a site without the right papers. Renewing the ones that run out is yours, for every firm.</HelpTip></div>
 
       <YourPapers standalone />
 

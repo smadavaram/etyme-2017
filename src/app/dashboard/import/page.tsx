@@ -222,19 +222,19 @@ function UploadStep({ onUploaded }: { onUploaded: (imp: ImportRecord) => void })
         <h3 className="text-sm font-semibold mb-2">How the import works</h3>
         <ol className="space-y-2 text-xs text-etyme-muted">
           <li className="flex items-start gap-2">
-            <span className="pill bg-etyme-action/10 text-etyme-action text-[10px] mt-0.5">1</span>
+            <span className="pill bg-etyme-action/10 text-etyme-action text-[11px] mt-0.5">1</span>
             <span><strong>Upload</strong> your CSV. The system reads every column header and proposes a mapping to Etyme fields.</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="pill bg-etyme-action/10 text-etyme-action text-[10px] mt-0.5">2</span>
+            <span className="pill bg-etyme-action/10 text-etyme-action text-[11px] mt-0.5">2</span>
             <span><strong>Review the mapping.</strong> Fix any column that was not mapped or was mapped incorrectly. Low-confidence mappings are flagged.</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="pill bg-etyme-action/10 text-etyme-action text-[10px] mt-0.5">3</span>
+            <span className="pill bg-etyme-action/10 text-etyme-action text-[11px] mt-0.5">3</span>
             <span><strong>Review the data.</strong> Scan rows for issues — missing emails, bad dates, unknown work authorization. Fix inline.</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="pill bg-etyme-action/10 text-etyme-action text-[10px] mt-0.5">4</span>
+            <span className="pill bg-etyme-action/10 text-etyme-action text-[11px] mt-0.5">4</span>
             <span><strong>Import.</strong> The page says what will be written first. Your own W2 employees go on your payroll; anybody else is asked to join your bench, and nobody outside your firm sees them until they say yes.</span>
           </li>
         </ol>
@@ -335,15 +335,15 @@ function MappingStep({
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-etyme-rule">
-                <th className="text-left px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-etyme-muted w-8" />
-                <th className="text-left px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+                <th className="text-left px-6 py-3 text-[11px] font-semibold uppercase tracking-wider text-etyme-muted w-8" />
+                <th className="text-left px-6 py-3 text-[11px] font-semibold uppercase tracking-wider text-etyme-muted">
                   CSV Column
                 </th>
-                <th className="text-left px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-etyme-muted" />
-                <th className="text-left px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+                <th className="text-left px-6 py-3 text-[11px] font-semibold uppercase tracking-wider text-etyme-muted" />
+                <th className="text-left px-6 py-3 text-[11px] font-semibold uppercase tracking-wider text-etyme-muted">
                   Etyme Field
                 </th>
-                <th className="text-right px-6 py-3 text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+                <th className="text-right px-6 py-3 text-[11px] font-semibold uppercase tracking-wider text-etyme-muted">
                   Confidence
                 </th>
               </tr>
@@ -382,7 +382,7 @@ function MappingStep({
                     <span className={`text-xs font-medium ${
                       m.confidence >= 0.9 ? 'text-etyme-verified' :
                       m.confidence >= 0.5 ? 'text-etyme-attention' :
-                      'text-red-500'
+                      'text-etyme-danger'
                     }`}>
                       {Math.round(m.confidence * 100)}%
                     </span>
@@ -542,15 +542,15 @@ function ReviewStep({
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-etyme-rule">
-                <th className="text-left px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-etyme-muted w-8">
+                <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-etyme-muted w-8">
                   #
                 </th>
                 {visibleFields.map((f) => (
-                  <th key={f.target} className="text-left px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+                  <th key={f.target} className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-etyme-muted">
                     {fieldWords(f.target)}
                   </th>
                 ))}
-                <th className="text-left px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+                <th className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-etyme-muted">
                   Issues
                 </th>
               </tr>
@@ -813,7 +813,7 @@ export default function ImportPage() {
                 <div className={`w-8 h-px ${i <= stepIndex ? 'bg-etyme-action' : 'bg-etyme-rule'}`} />
               )}
               <div className="flex items-center gap-2">
-                <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold ${
                   i < stepIndex
                     ? 'bg-etyme-verified text-white'
                     : i === stepIndex
