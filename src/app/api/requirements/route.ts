@@ -4,7 +4,7 @@ import { getSessionEmail, getCallerContext } from '@/lib/api-context'
 import { hasPermission } from '@/lib/permissions'
 import { requirementScope, seatedDesk, unitsReachedBy } from '@/lib/resolve-client-company'
 import { prisma } from '@/lib/db'
-import { requirementForReader } from './visible'
+import { requirementForReader, jobCountsFor } from './visible'
 import { actingDesk } from '@/lib/program-seat'
 import { notAtACompany } from '@/app/api/people/not-at-a-company'
 import { readJobRequestExtras } from '@/lib/job-request-body'
@@ -91,6 +91,7 @@ export async function GET(request: NextRequest) {
       data: {
         requirements: [],
         pagination: { page, limit, total: 0, totalPages: 0 },
+        counts: { total: 0, open: 0, archived: 0, matches: 0 },
       // Whose roles were read. A program office in a seat is reading the
       // client's, and the page heads itself the way the client would
       // (`lib/page-framing`) instead of implying they are its own.
@@ -116,6 +117,11 @@ export async function GET(request: NextRequest) {
   if (companyId) {
     where.companyId = companyId
   }
+
+  // Everything the reader may see before a tab, a search or a page narrows
+  // it: the tiles count from this, so Published and Archived read the same
+  // number on every tab (Pax, 2026-12-13).
+  const countBase: any = { ...where }
 
   // ARCHIVED is a stage, not a column value: the request's own word for
   // one that is settled — filled, closed, or put away while still open
@@ -152,7 +158,9 @@ export async function GET(request: NextRequest) {
       ? [{ status: 'asc' }, { createdAt: 'desc' }]
       : { createdAt: 'desc' }
 
-  const [requirements, total] = await Promise.all([
+  const countWhere: any = narrowed && Object.keys(narrowed).length > 0 ? { ...countBase, AND: [narrowed] } : countBase
+
+  const [requirements, total, countRows] = await Promise.all([
     prisma.requirement.findMany({
       where,
       include: {
@@ -165,6 +173,10 @@ export async function GET(request: NextRequest) {
       take: limit,
     }),
     prisma.requirement.count({ where }),
+    prisma.requirement.findMany({
+      where: countWhere,
+      select: { companyId: true, status: true, approvalState: true, archivedAt: true, _count: { select: { matches: true } } },
+    }),
   ])
 
   return NextResponse.json({
@@ -175,6 +187,8 @@ export async function GET(request: NextRequest) {
       // headcount, cancelReason — were loaded and never sent, and a
       // supplier could not tell a live role from a withdrawn one.
       requirements: requirements.map((r) => requirementForReader(r, mineId)),
+      // The tiles: over every job this reader may see, not this page's rows.
+      counts: jobCountsFor(countRows as any, mineId),
       pagination: {
         page,
         limit,

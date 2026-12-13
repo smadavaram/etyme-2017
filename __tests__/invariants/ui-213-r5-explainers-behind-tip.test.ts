@@ -40,4 +40,22 @@ describe('section explainers sit behind the "?", round 5', () => {
     const shown = src.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
     expect(shown).not.toMatch(/Addendum [A-Z] §/)
   })
+
+  it('Payables: the note on why no days-to-pay figure shows is behind the "?", not a paragraph over the table', () => {
+    const src = read('ap/page.tsx')
+    const fn = src.slice(src.indexOf('function SupplierInvoices'), src.indexOf('<ListSurface', src.indexOf('function SupplierInvoices')))
+    expect(fn).toMatch(/<HelpTip label="About this list">\{note\}<\/HelpTip>/)
+    expect(fn).not.toMatch(/<p[^>]*>\{note\}<\/p>/)
+  })
+
+  it('Candidates: the people on payroll are a tile in the stats row, not a notice above the table', () => {
+    const src = read('consultants/page.tsx')
+    expect(src).not.toContain('on your payroll, not here. Your own employees need no bench listing.')
+    const tile = src.indexOf('data-payroll-tile')
+    const stats = src.indexOf('{/* Stats row')
+    const table = src.indexOf('<ListSurface<Consultant>')
+    expect(tile, 'the tile is drawn').toBeGreaterThan(-1)
+    expect(stats < tile && tile < table, 'inside the stats row, above the table').toBe(true)
+    expect(src.slice(src.lastIndexOf('<Link', tile), tile)).toContain('href="/dashboard/bench"')
+  })
 })

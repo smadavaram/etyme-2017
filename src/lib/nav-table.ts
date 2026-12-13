@@ -197,7 +197,7 @@ const BENCH_READS = {
  * gates back out of their GET handlers.
  */
 const TRAINING: NavItem = {
-  label: 'Training', href: '/dashboard/training', icon: '◪',
+  label: 'Trainings', href: '/dashboard/training', icon: '◪',
   needs: ['consultants.read', 'requirements.read'], api: ['bench', 'requirements'],
   // Its own route, which asks nothing, is still the Training page to its
   // reader when the door refuses it (round seven, problem 10).

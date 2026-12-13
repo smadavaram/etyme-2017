@@ -158,8 +158,8 @@ describe('the files are registered', () => {
     expect(mayWrite('etyme-architect', 'src/lib/plugins.ts').mayWrite).toBe(true)
     expect(mayWrite('etyme-architect', 'src/lib/plugin-gate.ts').mayWrite).toBe(true)
   })
-  it('CLAUDE.md says Training sits under Candidates where the plugin is on', () => {
-    expect(read('CLAUDE.md')).toContain('Training → Candidates, where the plugin is on.')
+  it('CLAUDE.md says Trainings sits under Candidates where the plugin is on', () => {
+    expect(read('CLAUDE.md')).toContain('Trainings → Candidates, where the plugin is on.')
   })
 })
 

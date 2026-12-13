@@ -53,7 +53,7 @@ describe('every field has a name a screen reader says', () => {
 })
 
 describe('every page has one h1, even when it refuses', () => {
-  for (const [f, t] of [['training', 'Training'], ['proposals', 'Proposals'], ['pods', 'Project teams']] as const) {
+  for (const [f, t] of [['training', 'Trainings'], ['proposals', 'Proposals'], ['pods', 'Project teams']] as const) {
     it(`${f}: the refusal is drawn under a "${t}" heading`, () => {
       expect(readFileSync(`src/app/dashboard/${f}/page.tsx`, 'utf8')).toContain(`<PageHead title="${t}" /><RefusedState`)
     })

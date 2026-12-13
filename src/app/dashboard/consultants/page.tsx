@@ -1707,7 +1707,17 @@ export default function ConsultantsPage() {
       render: (row) => {
         const l = row.publicLink
         if (!l) return <span className="text-etyme-faint">—</span>
-        return <span className={`chip ${l.state === 'PUBLIC' ? 'chip--verified' : l.state === 'ASKED' ? 'chip--attention' : 'chip--passive'}`}>{l.badge}</span>
+        // Public: the chip is the link and opens her page, without opening the row (Pax, 2026-12-13).
+        if (l.state === 'PUBLIC' && l.url) {
+          return (
+            <a href={l.url} target="_blank" rel="noreferrer" data-public-link-open="" onClick={(e) => e.stopPropagation()}
+              aria-label={`Open ${row.name}’s public page`}
+              className="chip chip--verified inline-flex min-h-[24px] items-center underline-offset-2 hover:underline">
+              {l.badge}
+            </a>
+          )
+        }
+        return <span className={`chip ${l.state === 'ASKED' ? 'chip--attention' : 'chip--passive'}`}>{l.badge}</span>
       },
       sortValue: (row) => row.publicLink?.badge ?? '',
     },
@@ -1844,18 +1854,6 @@ export default function ConsultantsPage() {
         </p>
       )}
 
-      {/* The people this page cannot see, said rather than left as a zero. */}
-      {!loading && onPayroll != null && onPayroll > 0 && (
-        <div className="panel mb-6">
-          <p className="text-body-sm text-etyme-ink">
-            {onPayroll} {onPayroll === 1 ? 'person is' : 'people are'} on your payroll, not here. Your own employees need no bench listing.
-          </p>
-          <Link href="/dashboard/bench" className="btn-secondary mt-3 inline-block">
-            See who is on your payroll →
-          </Link>
-        </div>
-      )}
-
       {/* Stats row — only once the list has answered */}
       {counted && !error && (
       <div className="flex gap-3 mb-6 flex-wrap">
@@ -1878,6 +1876,15 @@ export default function ConsultantsPage() {
             <p className={`stat-value ${bench.invited > 0 ? 'text-etyme-attention' : 'text-etyme-ink'}`}>{bench.invited}</p>
             <p className="text-[12px] text-etyme-faint mt-0.5">not on your bench until they say yes</p>
           </div>
+        )}
+        {/* The people this page cannot see, said as a tile rather than left
+            as a zero, and never as a notice above the table (decision 213). */}
+        {onPayroll != null && onPayroll > 0 && (
+          <Link href="/dashboard/bench" data-payroll-tile="" className="panel flex-1 min-w-[140px] block hover:border-etyme-ink">
+            <p className="stat-label">On your payroll</p>
+            <p className="stat-value text-etyme-ink">{onPayroll}</p>
+            <p className="text-[12px] text-etyme-faint mt-0.5">your own employees, listed on the bench, not here</p>
+          </Link>
         )}
       </div>
       )}
