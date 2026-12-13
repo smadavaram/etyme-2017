@@ -1707,11 +1707,11 @@ function LinkAsks({ onAnswered, reread = 0 }: { onAnswered: (msg: string) => voi
       {asks.length > 0 && <h2 className="font-serif text-[17px] text-etyme-ink">Asks to link</h2>}
       {error && <p className="mt-2 text-sm text-etyme-danger">{error}</p>}
       {asks.length > 0 && <ul className="mt-3 space-y-2">
-        {asks.map((a) => (
+        {asks.map((a, i) => (
           <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 text-[14px] text-etyme-ink">
             <span>{a.says}</span>
             <span className="flex gap-2">
-              <button type="button" className="btn-primary text-[13px]" disabled={busy} onClick={() => answer(a.id, 'accept')}>Yes, link</button>
+              <button type="button" className={`${i === 0 ? 'btn-primary' : 'btn-secondary'} text-[13px]`} disabled={busy} onClick={() => answer(a.id, 'accept')}>Yes, link</button>
               <button type="button" className="btn-secondary text-[13px]" disabled={busy} onClick={() => answer(a.id, 'not-now')}>Not now</button>
             </span>
           </li>

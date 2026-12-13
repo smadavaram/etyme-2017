@@ -493,7 +493,7 @@ function PayerAction({ row, mayPay, books }: { row: Invoice; mayPay: boolean; bo
     <div className="flex flex-col items-end gap-1.5" onClick={(e) => e.stopPropagation()}>
       <div className="flex items-center gap-2 justify-end">
         {payable && mayPay && (
-          <a href={`${invoiceHref(row.id, books)}#pay`} className="btn-primary text-[11px] px-3 py-1">
+          <a href={`${invoiceHref(row.id, books)}#pay`} className="btn-secondary text-[11px] px-3 py-1">
             Pay
           </a>
         )}
@@ -522,7 +522,7 @@ function PayerAction({ row, mayPay, books }: { row: Invoice; mayPay: boolean; bo
             <button type="button" onClick={() => { setAsking(false); setRefused(null) }} className="btn-secondary px-3 py-1 text-[11px]">
               Cancel
             </button>
-            <button type="submit" disabled={sending || !question.trim()} className="btn-primary px-3 py-1 text-[11px] disabled:opacity-50">
+            <button type="submit" disabled={sending || !question.trim()} className="btn-secondary px-3 py-1 text-[11px] disabled:opacity-50">
               {sending ? 'Sending…' : 'Send'}
             </button>
           </div>

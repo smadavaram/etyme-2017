@@ -18,25 +18,36 @@ interface Book {
   submitted: number
 }
 
-export function PortalBookView({ slug }: { slug: string }) {
+/**
+ * The line a visitor reads where the book would be: one sentence, at the
+ * foot of the page, never a heading over an empty space at its top.
+ */
+export function bookSignInLine(firm: string): string {
+  return `Work at ${firm}?`
+}
+
+export function PortalBookView({ slug, firm, signedIn }: { slug: string; firm: string; signedIn: boolean }) {
   const [book, setBook] = useState<Book | null>(null)
   const [checked, setChecked] = useState(false)
 
   const load = useCallback(async () => {
+    // Signed out, the page asks nobody: a visitor's browser never sends a
+    // request that is refused (UI defect R5, "portal 401", 2026-12-13).
+    if (!signedIn) return
     const r = await fetch(`/api/portal/${encodeURIComponent(slug)}/book`, { cache: 'no-store' })
     if (!r.ok) return
     const j = await readJson(r)
     if (j?.data) setBook(j.data as Book)
-  }, [slug])
+  }, [slug, signedIn])
   useEffect(() => { void load() }, [load])
 
   // Signed out, or not a seat here: the menu's "Your book" still lands, on one line that says how in.
-  // Decision 213: no gray band around one link; a heading and the line, in the page's plain rhythm.
+  // Decision 213: no gray band around one link. UI defect R5 (2026-12-13): no heading over an empty
+  // space either; one quiet line, which the page puts at its foot for a visitor.
   if (!book) return (
     <section id="book" data-section="book-signed-out" className="sec plain">
       <div className="in">
-        <h2 className="sec-h">Your book</h2>
-        <p><a href={`/login?next=${encodeURIComponent(`/portal/${slug}#book`)}`} className="underline">Sign in to your book</a></p>
+        <p className="meta">{bookSignInLine(firm)} <a href={`/login?next=${encodeURIComponent(`/portal/${slug}#book`)}`} className="underline">Sign in to your book</a></p>
       </div>
     </section>
   )
