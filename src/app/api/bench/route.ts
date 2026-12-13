@@ -26,6 +26,7 @@ import { whenFree, mayBrowseBench, benchClosedSays, LIVE_STATES, alreadyOursSays
 import { firmReadsAt } from '@/lib/consultant-portfolio/before-her-yes'
 import { proofsForListings } from '@/lib/training/proof-read'
 import { demoEmail } from '@/lib/password'
+import { saidYesTo, maskedProfile } from '@/lib/masked-profile'
 
 /**
  * GET /api/bench
@@ -307,6 +308,12 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  // A partner's person reads masked on this bench until she says yes to
+  // the reader (decision 215): a hop she approved, a send it received, or
+  // somebody already the reader's own (`oursOf`).
+  const yesHere = scope === 'network' && companyId ? await saidYesTo(companyId, listedIds, now) : new Set<string>()
+  const maskedHere = (personId: string) => scope === 'network' && !yesHere.has(personId) && !oursOf.has(personId)
+
   // How many CVs each of them has, counted once.
   //
   // Readiness needs it and a per-row query would be a scan per person.
@@ -342,9 +349,14 @@ export async function GET(request: NextRequest) {
     const isSubject = l.consultant.personId === caller.person.id
     const showRate = isSubject || showCost
     const typed = typedReads.get(l.consultant.id)?.typed ?? null
-    // What this row may read of her: her record, or only what was typed.
+    const masked = maskedHere(l.consultant.personId)
+    const mask = masked ? maskedProfile({ name: l.consultant.person.name, headline: l.consultant.headline, skills: l.consultant.skills, location: null, workAuth: null }, l.company.name) : null
+    // What this row may read of her: her record, only what was typed, or
+    // her masked profile before her yes to this reader.
     const her = typed
       ? { name: typed.name, headline: typed.headline, skills: typed.skills, location: typed.location, workAuth: null, rateFloor: null, availableFrom: null, visibility: null, confirmedAt: null, ownCompanyId: null, resumes: 0 }
+      : mask
+      ? { name: mask.name, headline: mask.headline, skills: mask.skills, location: null, workAuth: null, rateFloor: null, availableFrom: l.consultant.availableFrom, visibility: null, confirmedAt: null, ownCompanyId: null, resumes: 0 }
       : {
           name: l.consultant.person.name, headline: l.consultant.headline, skills: l.consultant.skills, location: l.consultant.location,
           workAuth: l.consultant.workAuth, rateFloor: l.consultant.rateFloor, availableFrom: l.consultant.availableFrom, visibility: l.consultant.visibility,
@@ -376,7 +388,8 @@ export async function GET(request: NextRequest) {
       stay: stayRow({ state: l.state, stayDays: l.stayDays, staysUntil: l.staysUntil }, now),
       // Her public page, only where she switched it on and said yes to this
       // listing (decision 213 item 5); never read from a typed record.
-      publicPage: !typed && l.state === 'GRANTED'
+      masked,
+      publicPage: !typed && !masked && l.state === 'GRANTED'
         ? publicLinkPath({ slug: l.consultant.slug, pageLiveAt: l.consultant.pageLiveAt, publicAskedAt: null })
         : null,
       oursSays: oursOf.get(l.consultant.personId) ?? null,
@@ -421,19 +434,28 @@ export async function GET(request: NextRequest) {
       // genuinely cannot decide without, because the all-or-nothing
       // version is why benches filled with records nobody finished.
       ready: (() => {
+        // Masked, the row still says whether she is ready to send, read
+        // off her record; only yes or no and what is missing leave it.
+        const rec = masked
+          ? {
+              headline: l.consultant.headline, skills: l.consultant.skills, location: l.consultant.location, workAuth: l.consultant.workAuth,
+              rateFloor: l.consultant.rateFloor, availableFrom: l.consultant.availableFrom, resumes: resumeCounts.get(l.consultant.personId) ?? 0,
+              confirmedAt: l.consultant.confirmedAt, ownCompanyId: l.consultant.ownCompanyId,
+            }
+          : her
         const r = readiness(
           {
             name: her.name,
             email: l.consultant.person.primaryEmail,
-            headline: her.headline,
-            skills: her.skills,
-            location: her.location,
-            workAuth: her.workAuth,
-            rateFloorCents: her.rateFloor,
-            availableFrom: her.availableFrom,
-            resumeCount: her.resumes,
-            confirmedAt: her.confirmedAt,
-            ownCompanyId: her.ownCompanyId,
+            headline: rec.headline,
+            skills: rec.skills,
+            location: rec.location,
+            workAuth: rec.workAuth,
+            rateFloorCents: rec.rateFloor,
+            availableFrom: rec.availableFrom,
+            resumeCount: rec.resumes,
+            confirmedAt: rec.confirmedAt,
+            ownCompanyId: rec.ownCompanyId,
           },
           now
         )

@@ -140,6 +140,16 @@ Decision 215, release 2, "She approves each upward hop, for one named next firm 
 - **Checks:** `__integration__/hop-approval.test.ts` (12), `__integration__/prime-to-client.test.ts` (forward held), `__tests__/unit/hop-approval.test.ts` (19). 23 older walk files now give her yes first (`herYes`, `herYesOnward`, `herYesAdopted` in the harness); no assertion loosened.
 - **Schema:** STATE.md schema queue. Applied locally only.
 - **Not done:** no screen walk (no test browser here).
+## The candidate loop, piece 3: her profile masked until her yes (Pax, 2026-12-13)
+
+Decision 215, release 2, "Her profile stays masked until her yes."
+
+- **Rule:** a firm reading another firm's person (its supplier's or trading partner's bench, a match on its job, a listing a partner shared to it) reads a masked profile until she approves a hop to it or has already been sent to it: "A consultant at <firm>", her title (dropped where it carries her name), her skills and when she is free. Not her name, place, work authorization, public page or a handle to reach her. `lib/masked-profile` (`maskedProfile`, `saidYesTo`).
+- **Where it holds:** matches (`GET /api/requirements/:id/matches`, rows from a supplier or trading partner; a buyer also gets no person id), the client's ask to a supplier (`.../matches/ask`: the answer, the thread message and the dashboard line), the partner bench (`GET /api/bench?scope=network`), Share to a partner's bench (the listing holds the masked name, title and skills), and Add to bench off a partner's bench (asks under the masked name).
+- **Unmasked by:** an approved hop to that firm still live, or used; any submission of her that firm received; on the partner bench, somebody already the reader's own. A no or a yes that ran out masks her again.
+- **Checks:** `__tests__/unit/masked-profile.test.ts` (8); new walks in `bench-reach` (3) and `bench-matching` (1). Six older walk files now find her by id or match, not by name, and assert the masked row; two source checks updated to the masked writes. No assertion loosened.
+- **Not covered:** the scorer's own sentences on `POST .../matches` (a rerun) are returned to a buyer as written; the screen reads GET. A prime that holds her id still reads her name in one submission refusal (a missing pay rate). No screen walk.
+
 ## Package 8: contracts and their orders (Pax, 2026-12-13)
 
 - A sell line's order panel lists its sales orders, a buy line's its purchase orders, oldest first, each with its dates; every order on the orders list names the contract it serves (decision 213 had the panel and the column; this adds the move).
