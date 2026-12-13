@@ -97,7 +97,11 @@ export async function POST(request: NextRequest) {
     }
     default: return bad('Say what to do: CLOSE, PROVIDER_INVOICE, CREDIT_NOTE, MARK_PAID, MATCH_WIRE, ISSUE_SERVICE or CLOSE_FLOW_CYCLE.')
   }
-  if (!r.ok) return NextResponse.json({ error: { code: 'REFUSED', message: r.says } }, { status: 409 })
+  if (!r.ok) {
+    // A refused payment confirmation is written before it is sent (decision 218).
+    if (body.act === 'MARK_PAID' || body.act === 'MATCH_WIRE') await recordRefusal([caller.person.id], { ...accessActor(caller), action: WRITE, reason: `Etyme’s books refused ${String(body.act)}: ${r.says}` })
+    return NextResponse.json({ error: { code: 'REFUSED', message: r.says } }, { status: 409 })
+  }
   await recordAccess([caller.person.id], { ...accessActor(caller), action: WRITE, reason: `Etyme’s books: ${String(body.act)}${body.act === 'CLOSE_FLOW_CYCLE' ? ` for ${str('companyId')}, closed early by staff` : ''}.` })
   return NextResponse.json({ data: r })
 }
