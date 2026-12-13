@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import * as React from 'react'
 import { as, req, json, freshWorld, prisma } from './harness'
 import { GET as candidates } from '@/app/api/consultants/route'
+import { GET as bench } from '@/app/api/bench/route'
 import { GET as herAnswerGet, POST as herAnswer } from '@/app/api/me/public-profile/route'
 import { GET as publicData } from '@/app/api/c/[slug]/route'
 import PublicPage from '@/app/c/[slug]/page'
@@ -50,6 +51,15 @@ const firmRow = async () => {
   expect(c.status, JSON.stringify(c.body).slice(0, 300)).toBe(200)
   return (c.body.data.consultants as any[]).find((x) => x.id === profileId)
 }
+// Her row on the firm's own bench, wherever the tiers file it (Pax, 2026-12-13:
+// the link shows from the candidate record and from the bench).
+const benchRow = async () => {
+  as(FIRM)
+  const b = await json(await bench(req('GET', '/api/bench')))
+  expect(b.status, JSON.stringify(b.body).slice(0, 300)).toBe(200)
+  const rows = Object.values(b.body.data.tiers ?? {}).flat() as any[]
+  return rows.find((r) => r.consultant?.id === profileId || r.consultantId === profileId)
+}
 const data = async (slug = SLUG) => json(await publicData(req('GET', `/api/c/${slug}`), { params: Promise.resolve({ slug }) }))
 const page = async (slug = SLUG) => {
   try {
@@ -87,6 +97,12 @@ beforeAll(async () => {
 }, 600_000)
 
 describe('before her yes: no link and no page', () => {
+  it('her row on the firm’s bench carries no public page', async () => {
+    const row = await benchRow()
+    expect(row, 'she is on the firm’s bench').toBeTruthy()
+    expect(row.publicPage).toBeNull()
+  })
+
   it('the firm’s profile screen shows Private and no link', async () => {
     const row = await firmRow()
     expect(row, 'her record is on the firm’s Candidates list').toBeTruthy()
@@ -111,6 +127,11 @@ describe('with her yes: the link on the firm’s screen, and the page serves the
     const row = await firmRow()
     expect(row.publicLink.state).toBe('PUBLIC')
     expect(row.publicLink.url).toBe(`/c/${SLUG}`)
+  })
+
+  it('her row on the firm’s bench carries the same link, which opens her page', async () => {
+    const row = await benchRow()
+    expect(row.publicPage).toBe(`/c/${SLUG}`)
   })
 
   it('the page serves (no 404) and shows her name and title', async () => {
@@ -151,6 +172,11 @@ describe('the moment she withdraws, the link dies', () => {
   it('the data address answers 404 at once', async () => {
     expect((await data()).status).toBe(404)
   })
+  it('her row on the firm’s bench no longer carries the link', async () => {
+    const row = await benchRow()
+    expect(row.publicPage).toBeNull()
+  })
+
   it('the firm’s profile screen no longer carries the link', async () => {
     const row = await firmRow()
     expect(row.publicLink.state).toBe('PRIVATE')

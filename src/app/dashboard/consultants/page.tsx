@@ -1707,7 +1707,17 @@ export default function ConsultantsPage() {
       render: (row) => {
         const l = row.publicLink
         if (!l) return <span className="text-etyme-faint">—</span>
-        return <span className={`chip ${l.state === 'PUBLIC' ? 'chip--verified' : l.state === 'ASKED' ? 'chip--attention' : 'chip--passive'}`}>{l.badge}</span>
+        // Public: the chip is the link and opens her page, without opening the row (Pax, 2026-12-13).
+        if (l.state === 'PUBLIC' && l.url) {
+          return (
+            <a href={l.url} target="_blank" rel="noreferrer" data-public-link-open="" onClick={(e) => e.stopPropagation()}
+              aria-label={`Open ${row.name}’s public page`}
+              className="chip chip--verified inline-flex min-h-[24px] items-center underline-offset-2 hover:underline">
+              {l.badge}
+            </a>
+          )
+        }
+        return <span className={`chip ${l.state === 'ASKED' ? 'chip--attention' : 'chip--passive'}`}>{l.badge}</span>
       },
       sortValue: (row) => row.publicLink?.badge ?? '',
     },
