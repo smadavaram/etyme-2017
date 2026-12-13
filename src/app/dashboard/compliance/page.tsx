@@ -498,14 +498,16 @@ export default function CompliancePage() {
       {startsHeld.length > 0 && (
         <div className="mb-6 border border-etyme-rule rounded-[6px] overflow-hidden">
           <div className="px-4 py-3 border-b border-etyme-rule bg-etyme-surface">
-            <h2 className="text-sm font-semibold text-etyme-ink">
-              {startsHeld.length === 1
-                ? 'One start is held up by paperwork'
-                : `${startsHeld.length} starts are held up by paperwork`}
-            </h2>
-            <p className="text-[12px] text-etyme-muted mt-0.5">
-              The same check the start button runs. Right to work and lapsed cover stop a start; the rest warns with a reason.
-            </p>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-etyme-ink">
+                {startsHeld.length === 1
+                  ? 'One start is held up by paperwork'
+                  : `${startsHeld.length} starts are held up by paperwork`}
+              </h2>
+              <HelpTip label="About held starts">
+                The same check the start button runs. Right to work and lapsed cover stop a start; the rest warns with a reason.
+              </HelpTip>
+            </div>
           </div>
           <div className="divide-y divide-etyme-rule">
             {startsHeld.map(s => (
@@ -573,15 +575,17 @@ export default function CompliancePage() {
       {lapsed.length > 0 && (
         <div className="mb-6 border border-etyme-rule rounded-[6px] overflow-hidden">
           <div className="px-4 py-3 border-b border-etyme-rule bg-etyme-surface">
-            <h2 className="text-sm font-semibold text-etyme-ink">
-              {lapsed.length === 1
-                ? 'One supplier cannot submit anybody today'
-                : `${lapsed.length} suppliers cannot submit anybody today`}
-            </h2>
-            <p className="text-[12px] text-etyme-muted mt-0.5">
-              Lapsed cover, and a firm the state no longer says may trade, are among the few things
-              that block rather than warn.
-            </p>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-etyme-ink">
+                {lapsed.length === 1
+                  ? 'One supplier cannot submit anybody today'
+                  : `${lapsed.length} suppliers cannot submit anybody today`}
+              </h2>
+              <HelpTip label="About suppliers who cannot submit">
+                Lapsed cover, and a firm the state no longer says may trade, are among the few things
+                that block rather than warn.
+              </HelpTip>
+            </div>
           </div>
           <div className="divide-y divide-etyme-rule">
             {lapsed.map((s, i) => (

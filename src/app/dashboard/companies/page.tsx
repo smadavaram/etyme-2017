@@ -16,6 +16,7 @@ import { ADD_ANYWAY } from '@/lib/contacts'
 import { sitePlace } from '@/lib/site-rules'
 import { AddCompanyModal } from '@/components/inline-add/add-company'
 import { Chip, Field, FilterChips, FormMessage, Input, LoadingState, PageHead, RefusedState, Select, Stat, SubmitButton, type ChipTone } from '@/components/ui'
+import { HelpTip } from '@/components/help-tip'
 
 /**
  * Companies working surface — manage vendor, client, MSP and integrator companies.
@@ -1223,7 +1224,14 @@ function CompanyDrawer({ company, onClose, onChanged, onAsked }: { company: Comp
             <>
               <hr className="border-etyme-rule" />
               <div>
-                <p className="eyebrow mb-3">Trust signals</p>
+                {/* The why sits behind the "?" in plain words, never a spec section
+                    number on the screen (decision 213; Addendum D §D.3.3). */}
+                <div className="mb-3 flex items-center gap-2">
+                  <p className="eyebrow">Trust signals</p>
+                  <HelpTip label="About trust signals">
+                    How long people stay, whether bench pay was honored, how fast a role is filled again and how rates grow. These, not how much a supplier discloses, are how a supplier is judged.
+                  </HelpTip>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {trustSignals.medianTenureMonths != null && (
                     <div className="bg-etyme-canvas rounded-lg px-3 py-2.5">
@@ -1269,9 +1277,6 @@ function CompanyDrawer({ company, onClose, onChanged, onAsked }: { company: Comp
                     </div>
                   )}
                 </div>
-                <p className="text-[12px] text-etyme-faint mt-2 italic">
-                  Addendum D §D.3.3: Trust signals replace disclosure as the measure of vendor quality.
-                </p>
               </div>
             </>
           )}
