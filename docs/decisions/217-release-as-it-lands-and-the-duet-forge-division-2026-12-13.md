@@ -1,0 +1,5 @@
+# 217. Release as changes land, deploy package 3, and the Duet / Forge division (Sharath via Pax, 2026-12-12)
+
+1. **Release rule:** keep finishing the build and release every big change as it lands, on a green gate plus Pax's live verification, instead of holding everything for Dec 20. The round-5 cut (c4d228bdc) is a release candidate.
+2. **Deploy package 3** (the three Etyme-billing staff screens) ahead of other new build work: take Duet's refund-approval patch, run the full gate with screen tests and screenshot pairs, merge, deploy, and report the commit and the gate.
+3. **Division of work:** the lead session (Forge) keeps review, the full gate, merge, a weekly deployment, thorough pre-deployment testing, production debugging and schema application. Duet carries most of the build on its own branch. Big changes release under rule 1, batched into the weekly deployment, fully gated first. The switcher debugging finishes with the lead. No new item starts off the completion list until Pax re-cuts it (each item Duet-buildable or Forge-only), except package 3.
