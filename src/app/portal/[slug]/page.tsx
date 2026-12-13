@@ -4,6 +4,7 @@ import { publicSite } from '@/lib/public-site'
 import { brandOf, DoorHero, DoorSection, DoorShell, type Fig } from '../../site/door-kit'
 import { Ask } from '../../site/ask'
 import { PortalBookView } from './book-view'
+import { getSessionIdentity } from '@/lib/api-context'
 
 /**
  * A client's vendor portal (decision 170): the client-branded door for its
@@ -32,6 +33,10 @@ export default async function VendorPortal({ params }: { params: Promise<{ slug:
   const [site, held] = await Promise.all([publicSite(slug), doorsHeld(slug)])
   if (!site || !held?.doors.includes('vendorPortal')) notFound()
   const brand = brandOf(site)
+  // A visitor (a supplier, most often) reads the jobs and the ask first; the
+  // team's own book is drawn up top only for someone signed in (UI defect R5,
+  // "portal 401 and empty Your book", 2026-12-13).
+  const signedIn = Boolean(await getSessionIdentity().catch(() => null))
   const suppliers = site.reputation?.suppliers ?? 0
   const figs: Fig[] = [
     ...(site.openPositions.length > 0 ? [{ label: site.openPositions.length === 1 ? 'Job open to suppliers' : 'Jobs open to suppliers', value: site.openPositions.length }] : []),
@@ -52,10 +57,10 @@ export default async function VendorPortal({ params }: { params: Promise<{ slug:
         act={{ href: '#become', label: 'Become a supplier' }}
         second={site.openPositions.length > 0 ? { href: '#open', label: 'See open jobs' } : null}
         figs={figs}
-        menu={[{ href: '#book', label: 'Your book' }, { href: '#open', label: 'Open jobs' }]}
+        menu={signedIn ? [{ href: '#book', label: 'Your book' }, { href: '#open', label: 'Open jobs' }] : [{ href: '#open', label: 'Open jobs' }]}
       />
       <main>
-        <PortalBookView slug={slug} />
+        {signedIn && <PortalBookView slug={slug} firm={brand.name} signedIn />}
         <DoorSection id="open" title="Open to any supplier">
           {site.openPositions.length === 0 ? (
             <div className="empty-state flex items-start gap-4 rounded-[12px] border border-dashed p-5" data-empty="jobs">
@@ -76,6 +81,7 @@ export default async function VendorPortal({ params }: { params: Promise<{ slug:
         <DoorSection id="become" title="Become a supplier" tone="soft">
           <Ask source="GENERATED_SITE" firm={{ slug, name: site.name }} asSupplier />
         </DoorSection>
+        {!signedIn && <PortalBookView slug={slug} firm={brand.name} signedIn={false} />}
       </main>
     </DoorShell>
   )

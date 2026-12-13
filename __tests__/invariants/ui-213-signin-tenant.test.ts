@@ -81,6 +81,18 @@ describe('tenant doors (decision 213, item 5)', () => {
     expect(book).toContain('Sign in to your book')
   })
 
+  it('a visitor sends no refused request and reads no empty Your book at the top (UI defect R5, 2026-12-13)', () => {
+    expect(book).toMatch(/const load = useCallback\(async \(\) => \{[\s\S]{0,200}if \(!signedIn\) return\s+const r = await fetch/)
+    expect(portal).toContain("const signedIn = Boolean(await getSessionIdentity().catch(() => null))")
+    expect(portal).toContain("menu={signedIn ? [{ href: '#book', label: 'Your book' }, { href: '#open', label: 'Open jobs' }] : [{ href: '#open', label: 'Open jobs' }]}")
+    // Signed in, the book leads; signed out, its one line sits after the ask, at the foot.
+    expect(portal.indexOf('{signedIn && <PortalBookView')).toBeLessThan(portal.indexOf('<DoorSection id="open"'))
+    expect(portal.indexOf('{!signedIn && <PortalBookView')).toBeGreaterThan(portal.indexOf('<DoorSection id="become"'))
+    // No heading over the signed-out line.
+    const out = book.slice(book.indexOf('if (!book) return ('), book.indexOf('const missing ='))
+    expect(out).not.toContain('<h2')
+  })
+
   it('an insurance date on a storefront prints as a date a person reads, never 2027-06-30', () => {
     expect(siteView).toContain('formatDayLong(c.until)')
   })
