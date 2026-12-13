@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, herYes } from './harness'
 import { day } from '@/lib/seed-days'
 
 import { POST as raiseRequisition } from '@/app/api/requisitions/route'
@@ -50,6 +50,7 @@ async function submitTo(personName: string, email: string, title: string) {
   const sent = await json(await distribute(req('POST', `/api/requisitions/${requisition}/distribute`, { vendors: [{ companyId: co['world-pinnacle'], payMin: 3200, payMax: 3900 }] }), p(requisition)))
   expect(sent.body?.error, JSON.stringify(sent.body)).toBeUndefined()
   as(PINNACLE)
+  await herYes({ personIds: [person.id], fromCompanyId: co['world-pinnacle'], requirementId: requisition })
   const put = await json(await submitCandidates(req('POST', '/api/submissions', { requirementId: requisition, personIds: [person.id], rate: 3700, fromCompanyId: co['world-pinnacle'] })))
   expect(put.body?.error, JSON.stringify(put.body)).toBeUndefined()
   return (await prisma.submission.findFirstOrThrow({ where: { requirementId: requisition, personId: person.id } })).id

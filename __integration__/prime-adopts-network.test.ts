@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, herYesAdopted, herYes } from './harness'
 import { day } from '@/lib/seed-days'
 
 import { POST as raiseRequisition } from '@/app/api/requisitions/route'
@@ -31,10 +31,12 @@ const call = async (fn: (r: any, ctx: any) => Promise<Response>, method: string,
 const co: Record<string, string> = {}
 const it_: Record<string, any> = {}
 
-const put = async (personId: string, extra: Record<string, unknown> = {}) =>
-  json(await submitCandidates(req('POST', '/api/submissions', {
+const put = async (personId: string, extra: Record<string, unknown> = {}) => {
+  await herYesAdopted({ personId, primeId: co['world-computer-systems'], requirementId: it_.requisition })
+  return json(await submitCandidates(req('POST', '/api/submissions', {
     requirementId: it_.requisition, personIds: [personId], rate: 4200, fromCompanyId: co['world-computer-systems'], ...extra,
   })))
+}
 
 describe('a prime puts forward somebody its network offered it', () => {
   beforeAll(async () => {
@@ -160,6 +162,7 @@ describe('a prime puts forward somebody its network offered it', () => {
 
   it('Tecwyn then submitting Grace straight to Northbend is refused — first in wins', async () => {
     as(SUB)
+    await herYes({ personIds: [it_.grace], fromCompanyId: co['world-tecwyn'], requirementId: it_.requisition })
     const r = await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.requisition, personIds: [it_.grace], rate: 3900, fromCompanyId: co['world-tecwyn'],
     })))
@@ -169,6 +172,7 @@ describe('a prime puts forward somebody its network offered it', () => {
 
   it('Tecwyn can still submit Peter straight to Northbend, and Computer Systems then putting him forward is refused — first in wins', async () => {
     as(SUB)
+    await herYes({ personIds: [it_.peter], fromCompanyId: co['world-tecwyn'], requirementId: it_.requisition })
     const direct = await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.requisition, personIds: [it_.peter], rate: 3900, fromCompanyId: co['world-tecwyn'],
     })))

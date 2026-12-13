@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, herYes } from './harness'
 import { day } from '@/lib/seed-days'
 
 import { POST as addConsultant } from '@/app/api/consultants/route'
@@ -193,6 +193,7 @@ describe('a new consultant reaches the prime their bench vendor sells through', 
     it_.primeListing = asked.body.data.listing.id
 
     // Asked is not agreed: the gate still refuses on an unanswered ask.
+    await herYes({ personIds: [it_.personId], fromCompanyId: co['world-computer-systems'], requirementId: it_.requisition })
     const early = await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.requisition, personIds: [it_.personId], rate: 3900, fromCompanyId: co['world-computer-systems'],
     })))
@@ -203,6 +204,7 @@ describe('a new consultant reaches the prime their bench vendor sells through', 
     expect(yes.body?.error, JSON.stringify(yes.body)).toBeUndefined()
 
     as(PRIME)
+    await herYes({ personIds: [it_.personId], fromCompanyId: co['world-computer-systems'], requirementId: it_.requisition })
     const r = await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.requisition, personIds: [it_.personId], rate: 3900, fromCompanyId: co['world-computer-systems'],
     })))

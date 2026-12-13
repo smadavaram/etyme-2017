@@ -125,3 +125,16 @@ Decision 215, release 2, "Document upload in onboarding fixed".
 - **On her card at the firm:** after her yes, each paper shows beside the I-9 and consent chips, as a link to the firm's existing paperwork door (`/api/documents/:id/file`), which already allows only the paperwork seat and logs every read.
 - **Checks:** `__integration__/onboarding-papers-land.test.ts` (5, red without the fix), `__tests__/unit/onboarding-papers.test.ts` (13).
 - **Not done:** no screen walk (no test browser here). Papers she filed before accepting stay with her; she files them again after her yes.
+
+## The candidate loop, piece 2: each hop approved by her, on the record (Pax, 2026-12-13)
+
+Decision 215, release 2, "She approves each upward hop, for one named next firm and one job, with an expiry; the bench recruiter can ask, never approve for her."
+
+- **Rule:** a new table `HopApproval` (her, the firm sending, the next firm or address, the job, ASKED / APPROVED / DECLINED, who asked, when she answered, when it runs out, the submission it let through). `lib/hop-approval`.
+- **Where it holds:** `POST /api/submissions` (a bench firm to the job's buyer; for a supplier's person a prime adopts, both hops) and `POST /api/submissions/:id/forward` (every onward and emailed hop). No live yes: nothing is sent, she is asked once, the firm reads "has been asked… Send again once they say yes." Her no holds and is not asked again.
+- **Her answer:** her own page (panel "Where firms ask to send you", `GET/POST /api/me/hop-approvals`) or, with no sign-in, the mailed link `/hop-approval/:token` (signed, one ask; opening it changes nothing, the buttons answer). One door for both (`answerHop`). No firm seat can answer: another person's ask reads as not there.
+- **Expiry:** a yes lasts 14 days, then the firm asks again. A yes already used cannot be changed.
+- **Exception:** her own employer (a live EMPLOYEE seat at the firm sending) staffs her without an ask: the employment is that consent. For Pax to confirm.
+- **Checks:** `__integration__/hop-approval.test.ts` (12), `__integration__/prime-to-client.test.ts` (forward held), `__tests__/unit/hop-approval.test.ts` (19). 23 older walk files now give her yes first (`herYes`, `herYesOnward`, `herYesAdopted` in the harness); no assertion loosened.
+- **Schema:** STATE.md schema queue. Applied locally only.
+- **Not done:** no screen walk (no test browser here).

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, herYes } from './harness'
 import { day } from '@/lib/seed-days'
 import { rolesFor } from '@/lib/company-defaults'
 
@@ -210,6 +210,7 @@ describe('the desk inside the company, and not only the company', () => {
     })
 
     it('the recruiter puts the same person forward and it lands', async () => {
+      await herYes({ personIds: [it_.worker], fromCompanyId: it_.pinnacle, requirementId: it_.requisition })
       as(SEAT.supplierRecruiter)
       const r = await json(await submitCandidates(req('POST', '/api/submissions', submission())))
       expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()

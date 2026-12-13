@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { freshWorld, prisma, as, req, json } from './harness'
+import { freshWorld, prisma, as, req, json, herYes } from './harness'
 import { POST as raiseOwnCopy } from '@/app/api/requirements/route'
 import { POST as distribute } from '@/app/api/requisitions/[id]/distribute/route'
 import { POST as submit } from '@/app/api/submissions/route'
@@ -75,6 +75,7 @@ describe('a prime sends a job it was sent down to its sub-vendor', () => {
     const personId = listing.consultant.personId
 
     as(CONISBY)
+    await herYes({ personIds: [personId], fromCompanyId: conisby, requirementId: job })
     const r = await json(await submit(req('POST', '/api/submissions', {
       requirementId: job, personIds: [personId], rate: 10_000, fromCompanyId: conisby,
     })))
