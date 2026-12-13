@@ -37,6 +37,14 @@ describe('the three Etyme-billing walks press real screens', () => {
     expect(panel).toContain('if (hidden) return null')
   })
 
+  it('Plan & billing asks for the client fee setting only for the Owner, so Finance opening the page writes no refusal in the access log', () => {
+    const page = src('src/app/dashboard/settings/billing/page.tsx')
+    // The billing route already says whether the reader is the Owner (mayBuy); the panel's route logs a refusal for anyone else.
+    expect(src('src/app/api/settings/billing/route.ts')).toContain("mayBuy: role?.name === 'Owner'")
+    expect(page).toContain('{d.mayBuy && <AbsorbPanel />}')
+    expect(page.match(/<AbsorbPanel \/>/g)).toHaveLength(1)
+  })
+
   it('the staff queue is drawn on the Superadmin page, where the staff walks open it', () => {
     expect(src('src/app/dashboard/superadmin/page.tsx')).toContain('<EtymePaymentsQueue embedded />')
     expect(src('src/app/dashboard/invoices/etyme-payments/page.tsx')).toContain('<EtymePaymentsQueue />')

@@ -49,27 +49,27 @@ afterAll(() => {
 
 describe('walk-absorb: the Owner chooses who pays one client’s fee, with a reason kept', () => {
   it('the Owner reads the client, saves “we pay it”, and the record reads it with the reason', async () => {
-    const before = await json(await absorbGet(ownerCall(s.owner!, 'GET')))
+    const before = await json((await absorbGet(ownerCall(s.owner!, 'GET')))!)
     expect(before.status).toBe(200)
     const row = (before.body as { data: { clients: { name: string; absorb: boolean }[] } }).data.clients.find((c) => c.name === s.client!.name)
     expect(row?.absorb).toBe(false)
-    const saved = await json(await absorbPost(ownerCall(s.owner!, 'POST', { clientCompanyId: s.client!.id, absorb: true, reason: 'Agreed in the contract.' })))
+    const saved = await json((await absorbPost(ownerCall(s.owner!, 'POST', { clientCompanyId: s.client!.id, absorb: true, reason: 'Agreed in the contract.' })))!)
     expect(saved.status).toBe(201)
     expect((saved.body as { data: { says: string } }).data.says).toContain('You pay this client’s fee')
-    const after = await json(await absorbGet(ownerCall(s.owner!, 'GET')))
+    const after = await json((await absorbGet(ownerCall(s.owner!, 'GET')))!)
     const now = (after.body as { data: { clients: { name: string; absorb: boolean; reason: string | null }[] } }).data.clients.find((c) => c.name === s.client!.name)
     expect(now).toMatchObject({ absorb: true, reason: 'Agreed in the contract.' })
   })
 
   it('a second run changes it back the other way, so the walk passes twice', async () => {
-    const saved = await json(await absorbPost(ownerCall(s.owner!, 'POST', { clientCompanyId: s.client!.id, absorb: false, reason: 'The year is over.' })))
+    const saved = await json((await absorbPost(ownerCall(s.owner!, 'POST', { clientCompanyId: s.client!.id, absorb: false, reason: 'The year is over.' })))!)
     expect(saved.status).toBe(201)
     expect((saved.body as { data: { says: string } }).data.says).toContain('The client pays its own fee')
     expect(await prisma.clientFeeAbsorbChange.count({ where: { clientCompanyId: s.client!.id } })).toBe(2)
   })
 
   it('any other seat is refused, so the panel draws nothing for it', async () => {
-    const got = await json(await absorbGet(ownerCall(s.clerk!, 'GET')))
+    const got = await json((await absorbGet(ownerCall(s.clerk!, 'GET')))!)
     expect(got.status).toBe(403)
   })
 })

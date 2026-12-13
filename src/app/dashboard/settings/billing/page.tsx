@@ -124,7 +124,7 @@ export default function PlanAndBillingPage() {
             <div className="border-t border-etyme-rule px-4 py-2 text-[12px] text-etyme-muted">{d.taxNote}{d.refundRule ? ` · ${d.refundRule}` : ''}</div>
           </div>
           <BillingPanel b={d.billing} part="billing" onChange={() => setTick((t) => t + 1)} />
-          <AbsorbPanel />
+          {d.mayBuy && <AbsorbPanel />}
         </>
       )}
     </div>
