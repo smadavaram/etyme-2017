@@ -1,0 +1,148 @@
+/**
+ * Decision 215, release 2, piece 5: the non-solicit on a hop across
+ * business layers (trigger ruled by the owner, 2026-12-13). A firm that
+ * sends a candidate up to a firm with no relationship of its own with her
+ * is protected: the receiving firm reads her masked and cannot open her
+ * résumé until it accepts, by one click, not to go around the sender. The
+ * click is recorded on the hop and on her record. It never fires where the
+ * relationship already exists: the receiving firm holds her on its bench.
+ */
+import { describe, it, expect, beforeAll, vi } from 'vitest'
+import { as, req, json, prisma, freshWorld, herYes } from './harness'
+import { day } from '@/lib/seed-days'
+import { POST as raiseRequisition } from '@/app/api/requisitions/route'
+import { POST as distribute } from '@/app/api/requisitions/[id]/distribute/route'
+import { POST as submitCandidates, GET as listSubmissions } from '@/app/api/submissions/route'
+import { GET as oneSubmission } from '@/app/api/submissions/[id]/route'
+import { GET as readTerms, POST as acceptTerms } from '@/app/api/submissions/[id]/non-solicit/route'
+import { GET as resumeFile } from '@/app/api/resumes/[id]/file/route'
+
+vi.mock('next-auth/next', () => ({ getServerSession: async () => null }))
+
+const D = '@demo.etyme.local'
+const NORTHBEND = { programme: `world-northbend-programme${D}`, hiring: `world-northbend-hiring${D}` }
+const PINNACLE = `world-pinnacle${D}`
+const co: Record<string, string> = {}
+const it_: Record<string, any> = {}
+
+const put = async (personId: string) => {
+  as(PINNACLE)
+  await herYes({ personIds: personId, fromCompanyId: co['world-pinnacle'], requirementId: it_.requisition })
+  return json(await submitCandidates(req('POST', '/api/submissions', {
+    requirementId: it_.requisition, personIds: [personId], rate: 3800, fromCompanyId: co['world-pinnacle'],
+  })))
+}
+const p = (id: string) => ({ params: Promise.resolve({ id }) })
+
+async function newCandidate(name: string, email: string) {
+  const person = await prisma.person.create({ data: { name, primaryEmail: email } })
+  const profile = await prisma.consultantProfile.create({
+    data: { personId: person.id, skills: ['Supply planning'], location: 'Portland, OR', visibility: 'VERIFIED', workAuth: 'USC' },
+  })
+  await prisma.benchListing.create({
+    data: { consultantId: profile.id, companyId: co['world-pinnacle'], tier: 'RETAINED', state: 'GRANTED', invitedAt: day(-20), respondedAt: day(-19), grantedAt: day(-19) },
+  })
+  return { personId: person.id, profileId: profile.id }
+}
+
+describe('the non-solicit on a hop across business layers', () => {
+  beforeAll(async () => {
+    await freshWorld()
+    for (const slug of ['world-northbend', 'world-pinnacle']) {
+      co[slug] = (await prisma.company.findUniqueOrThrow({ where: { slug } })).id
+    }
+    it_.wren = await newCandidate('Wren Layerfield', 'wren.layer@seed.etyme.invalid')
+    it_.ash = await newCandidate('Ash Heldfast', 'ash.held@seed.etyme.invalid')
+    // Northbend already holds Ash on its own bench, by her yes.
+    await prisma.benchListing.create({
+      data: { consultantId: it_.ash.profileId, companyId: co['world-northbend'], tier: 'RETAINED', state: 'GRANTED', invitedAt: day(-30), respondedAt: day(-29), grantedAt: day(-29) },
+    })
+    it_.resume = (await prisma.resume.create({
+      data: { personId: it_.wren.personId, label: 'Main', fileName: 'cv.pdf', contentType: 'application/pdf', sizeBytes: 12, bytes: Buffer.from('%PDF-1.4 cv'), currentKey: it_.wren.personId },
+      select: { id: true },
+    })).id
+
+    const cc = await prisma.costCenter.findFirstOrThrow({ where: { companyId: co['world-northbend'], code: { startsWith: 'APPS-' } } })
+    as(NORTHBEND.hiring)
+    const r = await json(await raiseRequisition(req('POST', '/api/requisitions', {
+      title: 'Supply planning analyst', skills: ['Supply planning'],
+      location: 'Beaverton, OR', billMin: 3200, billMax: 4000, months: 6, headcount: 2, hoursPerWeek: 40,
+      costCenterId: cc.id, neededBy: day(7).toISOString(),
+    })))
+    expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
+    it_.requisition = r.body.data.requisition.id
+    as(NORTHBEND.programme)
+    const sent = await json(await distribute(req('POST', `/api/requisitions/${it_.requisition}/distribute`, {
+      vendors: [{ companyId: co['world-pinnacle'], payMin: 3200, payMax: 3900 }],
+    }), p(it_.requisition)))
+    expect(sent.body?.error, JSON.stringify(sent.body)).toBeUndefined()
+  }, 240_000)
+
+  it('a hop up to a firm with no relationship with her carries the non-solicit', async () => {
+    const r = await put(it_.wren.personId)
+    expect(r.body.data.results[0].status, JSON.stringify(r.body.data.results[0])).toBe('created')
+    const s = await prisma.submission.findFirstOrThrow({
+      where: { requirementId: it_.requisition, personId: it_.wren.personId },
+      select: { id: true, nonSolicitRequired: true, nonSolicitAcceptedAt: true, resumeId: true, toCompanyId: true },
+    })
+    expect(s.nonSolicitRequired).toBe(true)
+    expect(s.nonSolicitAcceptedAt).toBeNull()
+    it_.sub = s.id
+    it_.receiver = s.toCompanyId
+    it_.receiverEmail = (await prisma.company.findUniqueOrThrow({ where: { id: s.toCompanyId }, select: { slug: true } })).slug + D
+  })
+
+  it('never on a hop to a firm that already holds her', async () => {
+    const r = await put(it_.ash.personId)
+    expect(r.body.data.results[0].status, JSON.stringify(r.body.data.results[0])).toBe('created')
+    const s = await prisma.submission.findFirstOrThrow({ where: { requirementId: it_.requisition, personId: it_.ash.personId } })
+    if (s.toCompanyId === co['world-northbend']) expect(s.nonSolicitRequired).toBe(false)
+    else expect(s.nonSolicitRequired).toBe(true)
+  })
+
+  it('the receiving firm reads her masked, with the terms, and her résumé does not open', async () => {
+    as(it_.receiverEmail)
+    const list = await json(await listSubmissions(req('GET', '/api/submissions?direction=received&limit=100')))
+    const row = (list.body.data.submissions as any[]).find((x) => x.id === it_.sub)
+    expect(row, JSON.stringify(list.body).slice(0, 400)).toBeDefined()
+    expect(row.person.name).toBe('A consultant at Pinnacle Resourcing')
+    expect(JSON.stringify(row), JSON.stringify(row)).not.toContain('Wren')
+    expect(row.nonSolicit.open).toBe(true)
+    expect(row.nonSolicit.terms).toContain('except through Pinnacle Resourcing')
+    const one = await json(await oneSubmission(req('GET', `/api/submissions/${it_.sub}`), p(it_.sub)))
+    expect(one.body.data.person.name).toBe('A consultant at Pinnacle Resourcing')
+    const file = await json(await resumeFile(req('GET', `/api/resumes/${it_.resume}/file`), p(it_.resume)))
+    expect(file.status).toBe(403)
+    expect(file.body.error.message).toContain('Accept the non-solicit protecting Pinnacle Resourcing')
+    expect(row.award.says).not.toContain('Wren')
+  })
+
+  it('the firm that sent her reads her by name and cannot accept for the other side', async () => {
+    as(PINNACLE)
+    const list = await json(await listSubmissions(req('GET', '/api/submissions?direction=sent&limit=100')))
+    const row = (list.body.data.submissions as any[]).find((x) => x.id === it_.sub)
+    expect(row.person.name).toBe('Wren Layerfield')
+    expect(row.nonSolicit).toBeNull()
+    expect((await json(await acceptTerms(req('POST', `/api/submissions/${it_.sub}/non-solicit`, { accept: true }), p(it_.sub)))).status).toBe(404)
+  })
+
+  it('one click accepts it, recorded on the hop and on her record; then her name and résumé open', async () => {
+    as(it_.receiverEmail)
+    const terms = await json(await readTerms(req('GET', `/api/submissions/${it_.sub}/non-solicit`), p(it_.sub)))
+    expect(terms.body.required).toBe(true)
+    expect((await json(await acceptTerms(req('POST', `/api/submissions/${it_.sub}/non-solicit`, {}), p(it_.sub)))).status).toBe(400)
+    const ok = await json(await acceptTerms(req('POST', `/api/submissions/${it_.sub}/non-solicit`, { accept: true }), p(it_.sub)))
+    expect(ok.status).toBe(200)
+    const s = await prisma.submission.findUniqueOrThrow({ where: { id: it_.sub } })
+    expect(s.nonSolicitAcceptedAt).not.toBeNull()
+    expect(s.nonSolicitAcceptedById).not.toBeNull()
+    const log = await prisma.accessLog.findFirst({ where: { subjectId: it_.wren.personId, action: 'NON_SOLICIT_ACCEPTED', allowed: true } })
+    expect(log?.reason).toContain('protecting Pinnacle Resourcing')
+    const list = await json(await listSubmissions(req('GET', '/api/submissions?direction=received&limit=100')))
+    const row = (list.body.data.submissions as any[]).find((x) => x.id === it_.sub)
+    expect(row.person.name).toBe('Wren Layerfield')
+    expect(row.nonSolicit.open).toBe(false)
+    const again = await json(await acceptTerms(req('POST', `/api/submissions/${it_.sub}/non-solicit`, { accept: true }), p(it_.sub)))
+    expect(again.body.already).toBe(true)
+  })
+})

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld, herYes } from './harness'
+import { as, req, json, prisma, freshWorld, herYes, acceptNonSolicits } from './harness'
 import { verifiedExperience } from './start-rule-fixture'
 import { day } from '@/lib/seed-days'
 import { buildProposal, EMPTY_FORM } from '@/lib/interview-proposal'
@@ -158,6 +158,11 @@ describe('a fresh consultant, from an offer to a first week of hours', () => {
     expect(hiring.award.open).toBe(true)
     expect(hiring.contractId).toBeNull()
 
+    // Her name reaches Northbend once it accepts the non-solicit protecting Pinnacle (decision 215).
+    const masked = await rowFor(NORTHBEND.ap, 'received', co['world-northbend'])
+    expect(masked.award.says).toContain('Ask them to award A consultant at Pinnacle Resourcing.')
+    as(NORTHBEND.hiring)
+    expect(await acceptNonSolicits({ requirementId: it_.requisition, toCompanyId: co['world-northbend'] })).toBe(1)
     const clerk = await rowFor(NORTHBEND.ap, 'received', co['world-northbend'])
     expect(clerk.award.open).toBe(false)
     expect(clerk.award.says).toContain('Ask them to award Wren Castellano.')

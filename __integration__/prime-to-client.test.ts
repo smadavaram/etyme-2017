@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld, herYes, herYesOnward } from './harness'
+import { as, req, json, prisma, freshWorld, herYes, herYesOnward, acceptNonSolicits } from './harness'
 import { day } from '@/lib/seed-days'
 
 import { POST as raiseRequisition } from '@/app/api/requisitions/route'
@@ -159,6 +159,10 @@ describe('a prime’s candidate reaches the client’s requisition', () => {
 
   it('Northbend’s requisition shows both candidates, the prime’s under the prime’s name and never the sub-vendor’s', async () => {
     as(NORTHBEND.hiring)
+    // Masked to Northbend until it accepts the non-solicit on each hop (decision 215).
+    const before = await call(requisitionDetail, 'GET', `/api/requisitions/${it_.requisition}`, it_.requisition)
+    expect(JSON.stringify(before.body.data.candidates)).not.toMatch(/Anika|Bram/)
+    expect(await acceptNonSolicits({ requirementId: it_.requisition, toCompanyId: co['world-northbend'] })).toBe(2)
     const r = await call(requisitionDetail, 'GET', `/api/requisitions/${it_.requisition}`, it_.requisition)
     expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
     const names = r.body.data.candidates.map((c: any) => `${c.person.name} via ${c.vendor.name}`).sort()

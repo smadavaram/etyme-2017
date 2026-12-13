@@ -3,6 +3,7 @@ import { reachFor, submissionsWhere, jobInReach, outsideReachSays } from '@/app/
 import { mayNameJob, jobNamed } from './job-heading'
 import { NextRequest, NextResponse } from 'next/server'
 import { resumeLinkUntilFrom } from '@/lib/resume-link'
+import { nonSolicitOnCreate, nonSolicitOpen, nameBeforeAccept, nonSolicitTerms } from '@/lib/non-solicit'
 import { placeOf } from '@/lib/job-site'
 import { whyNotOpen, listedStatus, offerForRow, OFFER_OUT_STATES } from './words'
 import { reportError } from '@/lib/alerts'
@@ -1182,6 +1183,12 @@ export async function POST(request: NextRequest) {
         select: { id: true, label: true },
       })
 
+      // The non-solicit on a hop across business layers (decision 215,
+      // release 2): only where the receiving firm does not already hold her.
+      const ourNonSolicit = await nonSolicitOnCreate(prisma, { fromCompanyId, toCompanyId, personId })
+      const belowNonSolicit = adopted && ourRole
+        ? await nonSolicitOnCreate(prisma, { fromCompanyId: adopted.supplierId, toCompanyId: fromCompanyId, personId })
+        : { nonSolicitRequired: false }
       const submission = await prisma.$transaction(async (tx) => {
         // The hop below and ours, together or not at all: a hop below
         // with nothing above it is a supplier's submission nobody made.
@@ -1201,6 +1208,7 @@ export async function POST(request: NextRequest) {
                   status: 'SUBMITTED',
                   resumeId: cv?.id ?? null,
                   resumeLinkUntil: cv ? resumeLinkUntilFrom(new Date()) : null,
+                  ...belowNonSolicit,
                 },
                 select: { id: true },
               })
@@ -1222,6 +1230,7 @@ export async function POST(request: NextRequest) {
             resumeId: cv?.id ?? null,
             // The résumé goes as a private link for seven days (decision 215).
             resumeLinkUntil: cv ? resumeLinkUntilFrom(new Date()) : null,
+            ...ourNonSolicit,
             parentSubmissionId,
             // The seat that put the person forward (2026-11-08): the
             // recruiter a recruiting commission is earned by at the award.
@@ -1928,7 +1937,14 @@ export async function GET(request: NextRequest) {
     data: {
       submissions: submissions.map((s) => ({
         id: s.id,
-        person: s.person,
+        // The firm she was sent up to across a layer reads her masked
+        // until it accepts the non-solicit (decision 215, release 2).
+        person: s.toCompanyId === deskId && nonSolicitOpen(s)
+          ? { id: s.person.id, name: nameBeforeAccept(s, s.person.name, s.fromCompany.name) }
+          : s.person,
+        nonSolicit: s.toCompanyId === deskId && s.nonSolicitRequired
+          ? { open: nonSolicitOpen(s), terms: nonSolicitTerms(s.fromCompany.name) }
+          : null,
         requirement: {
           id: s.requirement.id,
           title: s.requirement.title,
@@ -1996,7 +2012,7 @@ export async function GET(request: NextRequest) {
             fromCompanyName: s.fromCompany.name,
             toCompanyId: s.toCompanyId,
             toCompanyName: s.toCompany.name,
-            personName: s.person.name,
+            personName: s.toCompanyId === deskId ? nameBeforeAccept(s, s.person.name, s.fromCompany.name) : s.person.name,
             status: s.status,
             contractId: placedOn.get(`${s.requirementId}:${s.personId}`) ?? null,
           })

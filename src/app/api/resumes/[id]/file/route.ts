@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db'
 import { logAccess, recordRefusal } from '@/lib/access-log'
 import { mayRead } from '@/lib/resumes'
 import { resumeLinkLive, resumeLinkClosedSays } from '@/lib/resume-link'
+import { nonSolicitOpen, NON_SOLICIT_OPEN_SAYS } from '@/lib/non-solicit'
 
 /**
  * GET /api/resumes/:id/file — the document itself.
@@ -47,6 +48,7 @@ export async function GET(
       submissions: {
         select: {
           toCompanyId: true, submittedAt: true, resumeLinkUntil: true, resumeLinkRevokedAt: true,
+          nonSolicitRequired: true, nonSolicitAcceptedAt: true,
           fromCompany: { select: { name: true } },
         },
       },
@@ -73,8 +75,16 @@ export async function GET(
   const closed = !read.ok && caller.company?.id
     ? resume.submissions.filter((s) => s.toCompanyId === caller.company!.id).sort((a, b) => b.submittedAt.getTime() - a.submittedAt.getTime())[0]
     : undefined
-  const allowed = closed ? { ok: false as const, reason: resumeLinkClosedSays(closed, closed.fromCompany.name) } : read
   const viaLink = read.ok && !!caller.company?.id && live.some((s) => s.toCompanyId === caller.company!.id) && read.reason.includes('sent to them')
+  // A hop across business layers opens only once the receiving firm has
+  // accepted the non-solicit protecting the firm that sent her.
+  const mine = viaLink ? live.filter((s) => s.toCompanyId === caller.company!.id) : []
+  const unaccepted = viaLink && mine.every((s) => nonSolicitOpen(s)) ? mine[0] : undefined
+  const allowed = closed
+    ? { ok: false as const, reason: resumeLinkClosedSays(closed, closed.fromCompany.name) }
+    : unaccepted
+      ? { ok: false as const, reason: NON_SOLICIT_OPEN_SAYS(unaccepted.fromCompany.name) }
+      : read
 
   // A read is recorded without holding the file back for it; a refusal
   // is awaited before the 403 leaves, so a frozen function cannot drop

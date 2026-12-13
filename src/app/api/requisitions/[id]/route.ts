@@ -2,6 +2,7 @@ import { clientLineWhere } from '@/lib/money/team-lines'
 import { reachFor, jobInReach, outsideReachSays } from '../grant-reach'
 import { jobCurrency, jobCurrencyOf, companyLimitConverter } from '../job-currency'
 import { NextRequest, NextResponse } from 'next/server'
+import { nameBeforeAccept } from '@/lib/non-solicit'
 import { siteSuppliers } from '@/lib/sites'
 import { writtenOn } from '../edit-write'
 import { placeOf, sendToSays, readTickEdit, ticksToEdit, goesOnceApprovedSays } from '@/lib/job-site'
@@ -314,7 +315,8 @@ export async function GET(
         }),
         person: {
           id: s.person.id,
-          name: s.person.name,
+          // Masked to the firm she was sent up to until it accepts the non-solicit (decision 215).
+          name: s.toCompanyId === caller.company?.id ? nameBeforeAccept(s, s.person.name, s.fromCompany.name) : s.person.name,
           headline: s.person.consultant?.headline ?? null,
           skills: s.person.consultant?.skills ?? [],
         },
@@ -339,7 +341,7 @@ export async function GET(
             fromCompanyName: s.fromCompany.name,
             toCompanyId: s.toCompanyId,
             toCompanyName: s.toCompany.name,
-            personName: s.person.name,
+            personName: s.toCompanyId === caller.company?.id ? nameBeforeAccept(s, s.person.name, s.fromCompany.name) : s.person.name,
             status: s.status,
             contractId: placedLineOf(s)?.id ?? null,
           })

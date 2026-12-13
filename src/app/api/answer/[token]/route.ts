@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { resumeLinkUntilFrom } from '@/lib/resume-link'
+import { nonSolicitOnCreate } from '@/lib/non-solicit'
 import { mayClaimRecorded } from '@/lib/counterparty'
 import { prisma } from '@/lib/db'
 import { readCv, cvSentence } from '@/lib/cv-reader'
@@ -340,6 +341,7 @@ export async function POST(
       rate,
       resumeId: resume.id,
       resumeLinkUntil: resumeLinkUntilFrom(now),
+      ...(await nonSolicitOnCreate(prisma, { fromCompanyId: invite.companyId, toCompanyId: clientId, personId: person.id })),
       status: 'SUBMITTED',
       submittedAt: now,
       checkState: 'DRAFT',

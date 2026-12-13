@@ -6,6 +6,7 @@ import { OfferDialog } from './offer-dialog'
 import { offerLine, mayRecordHerAnswer, rowStatusWord, type RowOffer } from './offer-words'
 import { ConfirmationDialog } from './confirmation-dialog'
 import { ClientEmailDialog } from './client-email-dialog'
+import { NonSolicitAccept } from './non-solicit-accept'
 import { EMAIL_TO_CLIENT } from './client-email-words'
 import { sendOnRefusalSays } from './send-on-words'
 import { centsTyped, typedFromCents } from '@/app/dashboard/requisitions/facts'
@@ -62,6 +63,8 @@ interface RoundBrief {
 interface Submission {
   id: string
   person: { id: string; name: string }
+  /** The non-solicit on a hop across layers, to the firm it went to (decision 215). */
+  nonSolicit?: { open: boolean; terms: string } | null
   /** The panel is the client's own; a supplier's copy of this row has null. */
   requirement: { id: string; title: string; skills: string[]; interviewers?: string[] | null; site?: string | null }
   fromCompany: { id: string; name: string }
@@ -1228,6 +1231,9 @@ export default function SubmissionsPage() {
           >
             Profile
           </Link>
+          {row.nonSolicit?.open ? (
+            <NonSolicitAccept submissionId={row.id} terms={row.nonSolicit.terms} onAccepted={fetchSubmissions} />
+          ) : null}
         </div>
       ),
       sortValue: (row) => row.person.name,

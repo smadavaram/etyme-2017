@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld, herYesAdopted, herYes } from './harness'
+import { as, req, json, prisma, freshWorld, herYesAdopted, herYes, acceptNonSolicits } from './harness'
 import { day } from '@/lib/seed-days'
 
 import { POST as raiseRequisition } from '@/app/api/requisitions/route'
@@ -157,6 +157,10 @@ describe('a prime puts forward somebody its network offered it', () => {
 
   it('Northbend’s requisition shows Grace under Computer Systems’ name and never Tecwyn’s', async () => {
     as(NORTHBEND.hiring)
+    // Masked to Northbend until it accepts the non-solicit protecting Computer Systems (decision 215).
+    const before = await call(requisitionDetail, 'GET', `/api/requisitions/${it_.requisition}`, it_.requisition)
+    expect(JSON.stringify(before.body.data.candidates)).not.toContain('Grace')
+    expect(await acceptNonSolicits({ requirementId: it_.requisition, toCompanyId: co['world-northbend'] })).toBeGreaterThan(0)
     const r = await call(requisitionDetail, 'GET', `/api/requisitions/${it_.requisition}`, it_.requisition)
     expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
     const row = r.body.data.candidates.find((c: any) => c.person.name === 'Grace Lindqvist')

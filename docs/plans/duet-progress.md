@@ -158,6 +158,14 @@ Checks: `__tests__/unit/resume-link.test.ts`, `__integration__/resume-private-li
 
 Not covered: no screen button yet for Take back / Send again; the route exists. A send from before the rule closes seven days after it was made, so an old submission's client loses the file once this deploys.
 
+## The candidate loop, piece 5: the non-solicit on a hop across business layers (Pax, 2026-12-13)
+
+Built, on the owner's trigger. A submission carries the non-solicit (`Submission.nonSolicitRequired`, `lib/non-solicit`) when it goes from one firm to another that has no relationship of its own with her: not on its bench by her yes, not her employer. It never fires inside one firm or where that relationship exists. Set on every hop: POST /api/submissions (both rungs of an adoption), the forward route, and the two invitation answers. Until the receiving firm accepts, it reads her as "A consultant at <sender>" on its submissions list, the submission, the requisition and the Place sentence, and her résumé does not open. One tick and one press on the submissions screen (POST /api/submissions/:id/non-solicit) accepts it; who and when are on the submission, and the terms are on her record (NON_SOLICIT_ACCEPTED). Matching keeps her masked to that firm until then.
+
+Checks: `__tests__/unit/non-solicit.test.ts`, `__integration__/non-solicit.test.ts`; three older walks now accept first (`acceptNonSolicits` in the harness).
+
+Not covered: the interviews list still names her to the receiving firm (a round comes after a shortlist, so the firm has normally accepted by then); placing her is not blocked before the accept, since the award pays through the firm that sent her. The terms carry no time limit; Pax to say if one applies. "Pod submissions" are read as hops where the firm already holds her; the Pods plugin is parked and sends no submissions.
+
 ## Package 8: contracts and their orders (Pax, 2026-12-13)
 
 - A sell line's order panel lists its sales orders, a buy line's its purchase orders, oldest first, each with its dates; every order on the orders list names the contract it serves (decision 213 had the panel and the column; this adds the move).

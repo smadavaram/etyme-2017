@@ -1,5 +1,6 @@
 import { hopGate, hopUsed } from '@/lib/hop-approval'
 import { NextRequest, NextResponse } from 'next/server'
+import { nonSolicitOnCreate } from '@/lib/non-solicit'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { emit } from '@/lib/events'
@@ -419,6 +420,9 @@ export async function POST(
         contractType: submission.contractType,
         status: 'SUBMITTED',
         parentSubmissionId: submission.id,
+        // The hop up a layer carries the non-solicit unless the firm it goes
+        // to already holds her (decision 215, release 2).
+        ...(await nonSolicitOnCreate(prisma, { fromCompanyId: desk!.companyId, toCompanyId: destination.id, personId: submission.personId })),
         // The seat that sent the person on: the hop is this firm's own
         // put-forward, and its recruiter is who earns its commission.
         submittedById: caller.person.id,

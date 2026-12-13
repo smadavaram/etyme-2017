@@ -603,6 +603,8 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'HopApproval.askedById': { as: 'RECORD' },
   // Who took a résumé link back: her or someone at the firm that sent her (decision 215).
   'Submission.resumeLinkRevokedById': { as: 'RECORD' },
+  // Who clicked the non-solicit at the receiving firm (decision 215).
+  'Submission.nonSolicitAcceptedById': { as: 'RECORD' },
   'Interview.noShowBy': { as: 'RECORD' },
   'Interview.decidedById': { as: 'RECORD' },
   'OrderCharge.createdById': { as: 'RECORD' },

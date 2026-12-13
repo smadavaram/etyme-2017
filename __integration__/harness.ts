@@ -206,3 +206,21 @@ export async function herYesAdopted(input: { personId: string; primeId: string; 
   }
   await herYes({ personIds: [input.personId], fromCompanyId: input.primeId, requirementId: input.requirementId })
 }
+
+/**
+ * The receiving firm's click-accept of the non-solicit (decision 215,
+ * release 2), pressed through its route as whoever is signed in, on every
+ * open one sent to `toCompanyId` for this job. Returns how many it accepted.
+ */
+export async function acceptNonSolicits(input: { requirementId: string; toCompanyId: string }) {
+  const { POST } = await import('@/app/api/submissions/[id]/non-solicit/route')
+  const open = await prisma.submission.findMany({
+    where: { requirementId: input.requirementId, toCompanyId: input.toCompanyId, nonSolicitRequired: true, nonSolicitAcceptedAt: null },
+    select: { id: true },
+  })
+  for (const s of open) {
+    const r = await POST(req('POST', `/api/submissions/${s.id}/non-solicit`, { accept: true }), { params: Promise.resolve({ id: s.id }) })
+    if (r.status !== 200) throw new Error(`Non-solicit accept on ${s.id} answered ${r.status}`)
+  }
+  return open.length
+}

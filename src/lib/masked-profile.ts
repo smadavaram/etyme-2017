@@ -74,9 +74,14 @@ export async function saidYesTo(viewerCompanyId: string, personIds: string[], no
     }),
     prisma.submission.findMany({
       where: { personId: { in: ids }, toCompanyId: viewerCompanyId },
-      select: { personId: true },
-      distinct: ['personId'],
+      select: { personId: true, nonSolicitRequired: true, nonSolicitAcceptedAt: true },
     }),
   ])
-  return new Set([...hops.map((h) => h.personId), ...sent.map((s) => s.personId)])
+  // A hop across layers stays masked to the firm it went to until that
+  // firm accepts the non-solicit (decision 215, release 2): her yes lets
+  // her be sent, the accept lets her be seen.
+  const seen = new Set(sent.filter((s) => !s.nonSolicitRequired || s.nonSolicitAcceptedAt).map((s) => s.personId))
+  const waitsOnAccept = new Set(sent.filter((s) => !seen.has(s.personId)).map((s) => s.personId))
+  for (const h of hops) if (!waitsOnAccept.has(h.personId)) seen.add(h.personId)
+  return seen
 }

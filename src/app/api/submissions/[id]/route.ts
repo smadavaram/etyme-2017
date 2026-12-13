@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { nameBeforeAccept, nonSolicitOpen, nonSolicitTerms } from '@/lib/non-solicit'
 import { prisma } from '@/lib/db'
 import { reportingErrors } from '@/lib/alerts'
 import { getCallerContext } from '@/lib/api-context'
@@ -33,7 +34,8 @@ export const GET = reportingErrors('submissions/[id] GET', async (request: NextR
   const s = await prisma.submission.findFirst({
     where: { id, OR: [{ fromCompanyId: companyId }, { toCompanyId: companyId }], AND: narrowed },
     select: {
-      id: true, status: true, personId: true, fromCompanyId: true, submittedAt: true,
+      id: true, status: true, personId: true, fromCompanyId: true, toCompanyId: true, submittedAt: true,
+      nonSolicitRequired: true, nonSolicitAcceptedAt: true,
       person: { select: { name: true } },
       requirement: { select: { id: true, title: true } },
       fromCompany: { select: { name: true } },
@@ -49,7 +51,12 @@ export const GET = reportingErrors('submissions/[id] GET', async (request: NextR
       id: s.id,
       status: s.status,
       submittedAt: s.submittedAt,
-      person: { id: s.personId, name: s.person.name },
+      // Masked to the firm she was sent up to until it accepts the
+      // non-solicit protecting the firm that sent her (decision 215).
+      person: { id: s.personId, name: s.toCompanyId === companyId ? nameBeforeAccept(s, s.person.name, s.fromCompany.name) : s.person.name },
+      nonSolicit: s.toCompanyId === companyId && s.nonSolicitRequired
+        ? { open: nonSolicitOpen(s), terms: nonSolicitTerms(s.fromCompany.name) }
+        : null,
       job: s.requirement,
       from: s.fromCompany.name,
       to: s.toCompany.name,
