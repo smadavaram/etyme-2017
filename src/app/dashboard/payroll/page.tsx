@@ -898,7 +898,8 @@ export default function PayrollPage() {
             <button
               onClick={() => handleRunPayroll('process')}
               disabled={processing}
-              className="btn-primary disabled:opacity-50"
+              // One filled button: while Calculate is drawn beside it, it is the next step (UI defect R5, 2026-12-13).
+              className={`${runsHere && stats.pending > 0 ? 'btn-secondary' : 'btn-primary'} disabled:opacity-50`}
             >
               {processing ? 'Running…' : `Process (${stats.calculated})`}
             </button>
