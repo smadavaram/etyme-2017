@@ -230,3 +230,4 @@ built, every release check, every walk and every deploy.
 | 213 | UI fix pack and the 10/10 bar — 2026-12-11 | 42 | [213-ui-fix-pack-and-ten-out-of-ten-bar-2026-12-11.md](213-ui-fix-pack-and-ten-out-of-ten-bar-2026-12-11.md) |
 | 214 | Claude Duet as a second builder — 2026-12-11 | 40 | [214-claude-duet-second-builder-2026-12-11.md](214-claude-duet-second-builder-2026-12-11.md) |
 | 215 | Release order: the money path first, then the candidate loop — 2026-12-12 | 40 | [215-release-order-money-first-then-candidate-loop-2026-12-12.md](215-release-order-money-first-then-candidate-loop-2026-12-12.md) |
+| 216 | Round 5 close-out: three owner rulings and the next priorities — 2026-12-13 | 40 | [216-round-5-close-out-owner-rulings-and-priorities-2026-12-13.md](216-round-5-close-out-owner-rulings-and-priorities-2026-12-13.md) |
