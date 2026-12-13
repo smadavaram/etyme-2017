@@ -406,7 +406,7 @@ function AddBenchListingModal({ onClose, onCreated, listed, mayAdd, whoAdds }: {
           {/* Consultant search */}
           <div ref={dropdownRef} className="relative">
             <label className="block text-xs font-semibold text-etyme-muted mb-1">Consultant *</label>
-            <input
+            <input aria-label="Search the bench by name or email"
               type="text"
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
@@ -492,7 +492,7 @@ function AddBenchListingModal({ onClose, onCreated, listed, mayAdd, whoAdds }: {
           {!(selectedConsultant && listed.has(selectedConsultant.id)) && (
           <div>
             <label className="block text-xs font-semibold text-etyme-muted mb-1">Who sees them *</label>
-            <select
+            <select aria-label="Who sees them"
               value={tier}
               onChange={(e) => setTier(e.target.value as 'RETAINED' | 'MARKETING')}
               className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg bg-white
@@ -508,7 +508,7 @@ function AddBenchListingModal({ onClose, onCreated, listed, mayAdd, whoAdds }: {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-etyme-muted mb-1">{rateBoxLabel('LOW', currency)}</label>
-              <input
+              <input aria-label={rateBoxLabel('LOW', currency)}
                 type="number"
                 min="0"
                 step="0.01"
@@ -521,7 +521,7 @@ function AddBenchListingModal({ onClose, onCreated, listed, mayAdd, whoAdds }: {
             </div>
             <div>
               <label className="block text-xs font-semibold text-etyme-muted mb-1">{rateBoxLabel('HIGH', currency)}</label>
-              <input
+              <input aria-label={rateBoxLabel('HIGH', currency)}
                 type="number"
                 min="0"
                 step="0.01"
@@ -872,11 +872,11 @@ export default function BenchPage() {
                 : <p className="font-medium text-etyme-ink truncate">{row.name}</p>}
               {/* Never another firm's person's contact (`benchSubtitle`). */}
               <p className="text-[11px] text-etyme-faint truncate">{benchSubtitle(row, scope === 'company')}</p>
-              {row.publicPage && <a href={row.publicPage} target="_blank" rel="noopener noreferrer" className="mr-2 text-[11px] text-etyme-action-press underline">Public page</a>}
+              {row.publicPage && <a href={row.publicPage} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[24px] items-center mr-2 text-[11px] text-etyme-action-press underline">Public page</a>}
               {scope === 'company' && trainingOn && (
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5" data-bench-training>
                   {(row.proof?.completions ?? []).map((c) => <span key={`${c.title}${c.from}`} className="chip chip--verified text-[11px]" title={`Finished ${c.finished ?? ''} at ${c.from}`}>{c.title}</span>)}
-                  {(row.proof || row.consent === 'GRANTED') && <a href={`/dashboard/training?person=${row.personId}`} className="text-[11px] text-etyme-action-text underline">{row.proof ? 'Training record' : 'Put on a path'}</a>}
+                  {(row.proof || row.consent === 'GRANTED') && <a href={`/dashboard/training?person=${row.personId}`} className="inline-flex min-h-[24px] items-center text-[11px] text-etyme-action-text underline">{row.proof ? 'Training record' : 'Put on a path'}</a>}
                 </span>
               )}
             </div>

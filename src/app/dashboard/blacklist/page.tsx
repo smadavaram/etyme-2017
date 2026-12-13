@@ -136,7 +136,7 @@ function SubjectPicker({
 
   return (
     <div>
-      <input
+      <input aria-label={targetType === 'PERSON' ? 'The person to block' : 'The firm to block'}
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -252,7 +252,7 @@ function AddBlacklistModal({
           {/* Subject type */}
           <div>
             <label className="block text-xs font-semibold text-etyme-muted mb-1">Subject type *</label>
-            <select
+            <select aria-label="Subject type"
               value={targetType}
               onChange={(e) => { setTargetType(e.target.value as 'PERSON' | 'COMPANY'); setChosen(null); setError(null) }}
               className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg bg-white
@@ -278,7 +278,7 @@ function AddBlacklistModal({
           {/* Reason */}
           <div>
             <label className="block text-xs font-semibold text-etyme-muted mb-1">Reason *</label>
-            <textarea
+            <textarea aria-label="Reason"
               value={reason}
               onChange={(e) => { setReason(e.target.value); setError(null) }}
               rows={3}
@@ -293,7 +293,7 @@ function AddBlacklistModal({
             <label className="block text-xs font-semibold text-etyme-muted mb-1">
               Expiry date <span className="text-etyme-faint font-normal">(optional — leave blank for permanent)</span>
             </label>
-            <input
+            <input aria-label="Expiry date"
               type="date"
               value={expiresAt}
               onChange={(e) => setExpiresAt(e.target.value)}

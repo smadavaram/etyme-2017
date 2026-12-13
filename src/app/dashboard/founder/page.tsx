@@ -116,7 +116,7 @@ export default function FounderWorkbookPage() {
           <Section saved={(k) => done(k)} k="freedom" n={3}>
             <form aria-label="Freedom number" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const branch = String(f.get('branch')); void save('freedom', { baseSalary: n(f.get('baseSalary')), monthlyCosts: n(f.get('monthlyCosts')), monthlyDraw: n(f.get('monthlyDraw')), savings: n(f.get('savings')), monthsToFirstRevenue: n(f.get('monthsToFirstRevenue')), monthlyProfitNow: n(f.get('monthlyProfitNow')) }, { branch }) }} className="grid gap-3 sm:grid-cols-2">
               <Field label="Where you start" className="sm:col-span-2">
-                <select name="branch" defaultValue={view.branch} className="input">
+                <select aria-label="Where you start" name="branch" defaultValue={view.branch} className="input">
                   <option value="EMPLOYED">I am employed and starting out</option>
                   <option value="OWNER">I already own a business</option>
                 </select>

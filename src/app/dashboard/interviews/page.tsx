@@ -305,7 +305,7 @@ export default function InterviewsPage() {
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <textarea
+                  <textarea aria-label="What happened"
                     value={feedback}
                     onChange={(e) => setFeedback(e.target.value)}
                     rows={3}
@@ -437,7 +437,7 @@ export default function InterviewsPage() {
                     setAdding('')
                   }}
                 >
-                  <input
+                  <input aria-label="Panel member's name"
                     value={adding}
                     onChange={(e) => setAdding(e.target.value)}
                     placeholder="Their name"

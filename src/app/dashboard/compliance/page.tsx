@@ -1224,7 +1224,7 @@ function VerificationsTab({
                                 pays. */}
                             {company.cover.outcome !== 'PASS' && !company.nameWithheld && company.companyId && (
                               <a
-                                className="text-[11px] text-etyme-action hover:underline"
+                                className="inline-flex min-h-[24px] items-center text-[11px] text-etyme-action hover:underline"
                                 href={`/dashboard/packets?ask=1&packetKey=COMPLIANCE_ANNUAL&subjectCompanyId=${company.companyId}`}
                               >
                                 Ask {company.name} for the renewal

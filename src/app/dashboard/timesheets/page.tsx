@@ -395,7 +395,7 @@ function CreateTimesheetModal({
           {/* Placement — only the rungs the door takes */}
           <div>
             <label className="block text-xs font-semibold text-etyme-muted mb-1">Placement *</label>
-            <select
+            <select aria-label="Placement"
               required
               value={contractId}
               onChange={(e) => { setContractId(e.target.value); setWeekKey(''); setHours({}); setLeave({}) }}
@@ -418,7 +418,7 @@ function CreateTimesheetModal({
                   Every week on this placement is filed. The next one opens once its first day is over.
                 </p>
               ) : (
-                <select
+                <select aria-label="Week"
                   value={week?.periodStart ?? ''}
                   onChange={(e) => { setWeekKey(e.target.value); setHours({}); setLeave({}) }}
                   className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg
@@ -488,7 +488,7 @@ function CreateTimesheetModal({
                     {weekDates.map((date) => (
                       <div key={date} className="text-center">
                         <div className="text-[11px] text-etyme-faint mb-1">{dayHead(date).dow}</div>
-                        <input
+                        <input aria-label={`Paid time off on ${dayHead(date).dow}`}
                           type="number"
                           min="0"
                           max={hours[date] ?? 0}
@@ -1525,7 +1525,7 @@ export default function TimesheetsPage() {
             <p className="text-sm text-etyme-muted mb-4">
               This will return the timesheet to the consultant for correction.
             </p>
-            <textarea
+            <textarea aria-label="Reason for rejection"
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="Reason for rejection (required)…"

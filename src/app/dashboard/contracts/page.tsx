@@ -643,7 +643,7 @@ function ContractDetailDrawer({
             </p>
             {mayTag && (
               <div className="mt-2">
-                <select
+                <select aria-label="Master contract"
                   disabled={tagging || masters == null}
                   value={contract.masterContract?.id ?? ''}
                   onChange={(e) => moveToMaster(e.target.value || null)}
@@ -871,7 +871,7 @@ function ContractDetailDrawer({
             <p className="text-sm text-etyme-muted mb-3">
               Give a reason to go ahead. It is recorded with the start, beside each warning above.
             </p>
-            <textarea
+            <textarea aria-label="Reason to go ahead"
               value={overrideReason}
               onChange={(e) => setOverrideReason(e.target.value)}
               placeholder="Why it should go ahead (required)…"

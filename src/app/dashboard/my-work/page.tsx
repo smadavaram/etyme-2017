@@ -1341,9 +1341,9 @@ export default function MyWorkPage() {
                 {t.approvedBy && <div className="text-xs text-etyme-muted">{t.approvedBy}</div>}
                 {t.door && (
                   <div className="flex flex-col items-start gap-0.5">
-                    <a href={t.door.href} className="text-xs text-etyme-action hover:underline break-words max-w-full">{t.door.says}</a>
+                    <a href={t.door.href} className="inline-flex min-h-[24px] items-center text-xs text-etyme-action hover:underline break-words max-w-full">{t.door.says}</a>
                     {t.door.also && (
-                      <a href={t.door.also.href} className="text-xs text-etyme-action hover:underline break-words max-w-full">{t.door.also.says}</a>
+                      <a href={t.door.also.href} className="inline-flex min-h-[24px] items-center text-xs text-etyme-action hover:underline break-words max-w-full">{t.door.also.says}</a>
                     )}
                   </div>
                 )}

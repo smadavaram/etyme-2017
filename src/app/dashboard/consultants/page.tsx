@@ -344,7 +344,7 @@ function AddConsultantModal({
 
           <div>
             <label className="block text-xs font-semibold text-etyme-muted mb-1">Headline</label>
-            <input
+            <input aria-label="Headline"
               type="text"
               value={form.headline}
               onChange={(e) => setForm({ ...form, headline: e.target.value })}
@@ -408,7 +408,7 @@ function AddConsultantModal({
           <div className="grid grid-cols-1 sm:grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-etyme-muted mb-1">Location</label>
-              <input
+              <input aria-label="Location"
                 type="text"
                 value={form.location}
                 onChange={(e) => setForm({ ...form, location: e.target.value })}

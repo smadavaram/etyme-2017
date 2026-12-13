@@ -833,9 +833,9 @@ function HolidaysTab({ data, send, busy }: { data: Settings; send: SendFn; busy:
         <div className="border-t border-etyme-rule pt-4 mt-4">
           <Lbl>Add a day of your own</Lbl>
           <div className="grid sm:grid-cols-2 gap-2 mt-2">
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
+            <input aria-label="Date of the day off" type="date" value={date} onChange={(e) => setDate(e.target.value)}
               className="px-3 py-2 border border-etyme-rule rounded bg-etyme-raised text-sm" />
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Company shutdown"
+            <input aria-label="Name of the day off" value={name} onChange={(e) => setName(e.target.value)} placeholder="Company shutdown"
               className="px-3 py-2 border border-etyme-rule rounded bg-etyme-raised text-sm" />
           </div>
           <SubmitButton
@@ -948,11 +948,11 @@ function CostCentersTab({ data, send, busy, openTab }: { data: Settings; send: S
         <div className="border-t border-etyme-rule pt-4">
           <Lbl>Add a cost center</Lbl>
           <div className="grid sm:grid-cols-3 gap-2 mt-2">
-            <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="MFG-FIN-4100"
+            <input aria-label="Cost center code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="MFG-FIN-4100"
               className="px-3 py-2 border border-etyme-rule rounded bg-etyme-raised text-sm font-mono" />
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Manufacturing Finance"
+            <input aria-label="Cost center name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Manufacturing Finance"
               className="px-3 py-2 border border-etyme-rule rounded bg-etyme-raised text-sm" />
-            <input value={gl} onChange={(e) => setGl(e.target.value)} placeholder="GL 6120"
+            <input aria-label="GL account" value={gl} onChange={(e) => setGl(e.target.value)} placeholder="GL 6120"
               className="px-3 py-2 border border-etyme-rule rounded bg-etyme-raised text-sm font-mono" />
             {data.canEditCodes && (
               <input value={pc} onChange={(e) => setPc(e.target.value)} placeholder="Profit center (optional)" aria-label="Profit center"
@@ -1351,7 +1351,7 @@ function AddressTab({ send, busy }: { send: SendFn; busy: boolean }) {
         subtitle="The address your company signed up with. Changing it is safe — the old address keeps working and sends people to the new one, so nothing you have already sent breaks."
       >
         <div className="flex items-center gap-2">
-          <input
+          <input aria-label="Your Etyme address"
             value={sub}
             onChange={(e) => setSub(e.target.value.toLowerCase())}
             disabled={!data.canEdit}
@@ -1456,7 +1456,7 @@ function AddressTab({ send, busy }: { send: SendFn; busy: boolean }) {
           <div className="border-t border-etyme-rule pt-4">
             <Lbl>Add a domain</Lbl>
             <div className="flex flex-wrap items-start gap-2 mt-2">
-              <input
+              <input aria-label="Domain"
                 value={domain}
                 onChange={(e) => setDomain(e.target.value)}
                 placeholder="talent.company.example"

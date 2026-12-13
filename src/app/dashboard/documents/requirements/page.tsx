@@ -270,7 +270,7 @@ function Inner() {
               {waiving.item.label} — say why. Your name and your reason go on the record.
             </p>
             <div className="flex gap-2 mt-2 flex-wrap">
-              <input
+              <input aria-label="The reason"
                 autoFocus
                 className="flex-1 min-w-[160px] border border-etyme-rule rounded px-2 py-1 text-[13px] bg-etyme-raised"
                 placeholder="The reason, in your own words"

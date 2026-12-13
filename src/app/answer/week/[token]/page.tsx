@@ -130,7 +130,7 @@ export default function ApproveWeekPage() {
                     </label>
                   ))}
                 </div>
-                <textarea
+                <textarea aria-label="A note on the week"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   rows={3}

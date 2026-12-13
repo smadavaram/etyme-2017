@@ -847,7 +847,7 @@ export default function RequisitionDetail() {
                     </Chip>
                     {c.contractId ? (
                       <Link href={`/dashboard/placements/${c.contractId}` as any}
-                        className="text-xs text-etyme-action hover:underline">
+                        className="inline-flex min-h-[24px] items-center text-xs text-etyme-action hover:underline">
                         Placement →
                       </Link>
                     ) : c.award?.open && s.remaining > 0 ? (

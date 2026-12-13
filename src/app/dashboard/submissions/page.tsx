@@ -883,7 +883,7 @@ function SendOnModal({
           {via === 'ONWARD' ? (
             <div>
               <label className="eyebrow mb-1 block">Send to</label>
-              <select
+              <select aria-label="Send to"
                 value={toCompanyId}
                 onChange={(e) => { setToCompanyId(e.target.value); setRoles([]); setRoleId('') }}
                 className="w-full rounded-md border border-etyme-rule px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-etyme-action/20"
@@ -903,7 +903,7 @@ function SendOnModal({
               {roles.length > 0 && (
                 <>
                   <label className="eyebrow mb-1 mt-3 block">For which of their jobs</label>
-                  <select
+                  <select aria-label="For which of their jobs"
                     value={roleId}
                     onChange={(e) => setRoleId(e.target.value)}
                     className="w-full rounded-md border border-etyme-rule px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-etyme-action/20"
@@ -919,7 +919,7 @@ function SendOnModal({
           ) : (
             <div>
               <label className="eyebrow mb-1 block">Their email</label>
-              <input
+              <input aria-label="Their email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -935,7 +935,7 @@ function SendOnModal({
 
           <div>
             <label className="eyebrow mb-1 block">Rate you send it on at ($/hr)</label>
-            <input
+            <input aria-label="Rate you send it on, per hour"
               inputMode="decimal"
               value={rate}
               onChange={(e) => setRate(e.target.value)}

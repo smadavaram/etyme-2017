@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { RefusedState, LoadingState } from '@/components/ui'
+import { PageHead, RefusedState, LoadingState } from '@/components/ui'
 
 /**
  * The door to Project teams (records 133, 134). Every team screen lives on
@@ -17,5 +17,5 @@ export default function ProjectTeamsDoor() {
       setRefused(body?.error?.message ?? 'This page is not part of your seat.')
     }).catch(() => setRefused('Project teams could not be opened. Try again.'))
   }, [])
-  return refused ? <RefusedState says={refused} /> : <LoadingState says="Opening…" />
+  return refused ? <><PageHead title="Project teams" /><RefusedState says={refused} /></> : <LoadingState says="Opening…" />
 }
