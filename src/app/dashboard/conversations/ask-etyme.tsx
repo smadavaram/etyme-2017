@@ -684,6 +684,10 @@ function Reply({ answer, firstName, seat, cards, deciding, onDecide, onLater, re
   onAct: (card: QueueCard, which?: 'yes' | 'no') => void
   onActLater: (card: QueueCard) => void
 }) {
+  // The card above the chat already carries the queue, one at a time. While
+  // it shows, a reply never draws the same queue a second time under it
+  // (UI defect R5, "Ask Etyme queue drawn twice", 2026-12-13).
+  const stripShown = useContext(StripShown)
   switch (answer.kind) {
     case 'WORKER':
       return <WorkerReply answer={answer} firstName={firstName} deciding={deciding} renewed={renewed} onRenew={onRenew} acted={acted} onLater={(key) => onActLater({ key } as QueueCard)} onAct={onAct} onActLater={onActLater} />
@@ -737,7 +741,10 @@ function Reply({ answer, firstName, seat, cards, deciding, onDecide, onLater, re
             </div>
           )}
           <p className={hello && !answer.recommend ? 'mt-2' : ''}><Rich line={{ says: answer.says, links: answer.saysLinks }} /></p>
-          {(answer.queue ?? []).length > 0 && (
+          {(answer.queue ?? []).length > 0 && stripShown && (
+            <p className="mt-2 text-etyme-muted" data-queue-on-card>{queueOnCard(answer.queue!.length)}</p>
+          )}
+          {(answer.queue ?? []).length > 0 && !stripShown && (
             <ol className="mt-2 flex flex-col gap-2">
               {answer.queue!.map((c) => (
                 <QueueCardView key={c.key} card={c} done={acted[c.key]} busy={deciding === c.key} onAct={onAct} onLater={onActLater} />
@@ -1060,6 +1067,11 @@ function PutForwardCard({ item, card, busy, onDecide, onLater }: {
  */
 /** Whether the one-card strip shows the next decision above the thread; its button is then the only filled one (213 r4 item 6). */
 const StripShown = createContext(false)
+
+/** The line a reply gives in place of the queue while the card above carries it. */
+export function queueOnCard(n: number): string {
+  return n === 1 ? 'It is on the card above.' : `They are on the card above, one at a time.`
+}
 
 function QueueCardView({ card, done, busy, onAct, onLater }: {
   card: QueueCard
