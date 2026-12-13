@@ -8,7 +8,7 @@ import { formatDay } from '@/lib/format-date'
 import { layoutOf, styleOf, type SectionKey, type SiteLook } from '@/lib/public-site/site-look'
 import { JoinBench } from './join-bench'
 import { ApplyForm, AskAboutForm } from './board-forms'
-import { BOARD_COPY, POOL_SAYS, BENCH_EMPTY, FEED_EMPTY, benchHeading, JOIN_BENCH_LINK, NO_SKILLS, availabilityBadge, groupByArea, AREA_OTHER, type AreaGroup } from '@/lib/public-site/board'
+import { BOARD_COPY, POOL_SAYS, BENCH_EMPTY, FEED_EMPTY, feedSaysMany, benchHeading, JOIN_BENCH_LINK, NO_SKILLS, availabilityBadge, groupByArea, AREA_OTHER, type AreaGroup } from '@/lib/public-site/board'
 import { mailLeaves } from '@/lib/notify/mail-leaves'
 import { Ask } from '../ask'
 import type { FeaturedCourse } from '@/lib/public-site/door-proof'
@@ -295,8 +295,10 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
                   data-source-id={f.source.id}
                   className="flex items-baseline justify-between gap-4 py-2.5"
                 >
-                  <span className="text-[15px] text-etyme-ink">{f.says}</span>
-                  <span className="text-[13px] text-etyme-muted tabular-nums shrink-0">{formatDayLong(f.on)}</span>
+                  <span className="text-[15px] text-etyme-ink">{feedSaysMany(f.kind, f.says, f.count ?? 1)}</span>
+                  <span className="text-[13px] text-etyme-muted tabular-nums shrink-0">
+                    {f.since && f.since !== f.on ? `${formatDayLong(f.since)} to ${formatDayLong(f.on)}` : formatDayLong(f.on)}
+                  </span>
                 </li>
               ))}
             </ul>

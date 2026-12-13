@@ -167,7 +167,7 @@ export function DoorView({ site, nodes }: { site: PublicSite; nodes: Nodes }) {
       </main>
       <footer className="d-foot">
         <div className="d-in">
-          <p>{m.name} · on the record since {formatDayLong(site.liveSince)}.</p>
+          <p>{m.name} · on the record since {formatDayLong(site.recordSince ?? site.liveSince)}.</p>
           <p>Every count on this page is read from work recorded here. Nothing on it is a recommendation.</p>
           <p><a href="https://etyme.com" data-powered-by="">Powered by Etyme</a></p>
         </div>
