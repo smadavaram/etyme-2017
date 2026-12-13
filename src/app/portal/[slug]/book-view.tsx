@@ -68,7 +68,7 @@ export function PortalBookView({ slug, firm, signedIn }: { slug: string; firm: s
             ) : (
               <div className="card flush" data-compliance-result>
                 <p className="row-h pad"><b>{missing.length === 0 ? 'Every supplier has insurance on file' : `${missing.length} of ${book.suppliers.length} need insurance on file`}</b></p>
-                <table className="w-full text-[14px]">
+                <div className="overflow-scroll-x"><table className="w-full text-[14px]">
                   <thead><tr><th className="text-left p-3 text-[12px] uppercase tracking-wide opacity-60">Supplier</th><th className="text-left p-3 text-[12px] uppercase tracking-wide opacity-60">Insurance on file</th><th className="text-left p-3 text-[12px] uppercase tracking-wide opacity-60">Standing</th></tr></thead>
                   <tbody>
                     {book.suppliers.map((s) => (
@@ -79,7 +79,7 @@ export function PortalBookView({ slug, firm, signedIn }: { slug: string; firm: s
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
               </div>
             )}
           </div>

@@ -77,7 +77,7 @@ export default function PayStubs() {
       {view.stubs.length === 0 ? (
         <p className="text-[12.5px] text-etyme-muted" data-no-stubs><Chip tone="passive">No stubs</Chip> No stub was issued for this period. Pick another period.</p>
       ) : (
-      <table className="w-full text-[12.5px]">
+      <div className="overflow-scroll-x"><table className="w-full text-[12.5px]">
         <thead>
           <tr className="text-left text-etyme-muted">
             <th className="py-1 font-normal">Person</th>
@@ -111,7 +111,7 @@ export default function PayStubs() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       )}
     </section>
   )

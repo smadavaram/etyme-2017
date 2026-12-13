@@ -54,7 +54,7 @@ export function CandidateTraining({ personId, job }: { personId: string; job?: s
         </HelpTip>
       </div>
       {data.rows.length > 0 && (
-        <table className="w-full text-sm">
+        <div className="overflow-scroll-x"><table className="w-full text-sm">
           <tbody>
             {data.rows.map((r, i) => (
               <tr key={i} className="border-t border-etyme-rule" data-training-row={r.kind}>
@@ -64,7 +64,7 @@ export function CandidateTraining({ personId, job }: { personId: string; job?: s
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
       {data.mayAssign && data.tracks.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
