@@ -285,7 +285,7 @@ export default function LandingPage() {
           note={SAMPLE_NOTE}>
           <ul className="mt-6 max-w-[720px]">
             {START.points.map((p) => (
-              <li key={p} className="flex items-start gap-3 py-2 text-[16px] text-etyme-ink/85"><b aria-hidden="true" className="flex-none text-etyme-action-press">✓</b><span>{p}</span></li>
+              <li key={p} className="flex items-start gap-3 py-2 text-[16px] text-etyme-ink/85"><b aria-hidden="true" className="flex-none text-etyme-verified">✓</b><span>{p}</span></li>
             ))}
           </ul>
         </PublicSection>

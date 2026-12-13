@@ -76,8 +76,8 @@ export const CTA_ROW = 'mt-7 flex flex-wrap items-center gap-4'
  * ink is the one dark band.
  */
 export const TONES = {
-  canvas: { bg: 'bg-etyme-canvas', text: 'text-etyme-ink', eyebrow: 'text-etyme-action-press', link: 'text-etyme-action-press', muted: 'text-etyme-muted' },
-  surface: { bg: 'bg-etyme-surface', text: 'text-etyme-ink', eyebrow: 'text-etyme-action-press', link: 'text-etyme-action-press', muted: 'text-etyme-muted' },
+  canvas: { bg: 'bg-etyme-canvas', text: 'text-etyme-ink', eyebrow: 'text-etyme-muted', link: 'text-etyme-action-press', muted: 'text-etyme-muted' },
+  surface: { bg: 'bg-etyme-surface', text: 'text-etyme-ink', eyebrow: 'text-etyme-muted', link: 'text-etyme-action-press', muted: 'text-etyme-muted' },
   ink: { bg: 'bg-etyme-ink', text: 'text-etyme-canvas', eyebrow: 'text-etyme-canvas/75', link: 'text-etyme-canvas', muted: 'text-etyme-canvas/75' },
 } as const
 export type Tone = keyof typeof TONES

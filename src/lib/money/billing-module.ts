@@ -238,32 +238,6 @@ export function flowPaused(i: { dueAt: Date; now: Date; paid: boolean }): boolea
   return !i.paid && i.now.getTime() >= i.dueAt.getTime() + FLOW_TERMS.pauseAfterDays * DAY_MS
 }
 
-export type StatementLine = { kind: 'SEATS' | 'FLOW' | 'AI' | 'AI_PACKAGE' | 'PARTNER'; description: string; amountCents: number; paid?: boolean }
-
-/**
- * One monthly statement per tenant, in dollars and counts, never credits:
- * seats (one line), flow fees (one line per client), AI ("AI usage: N
- * actions", its packages as paid lines), partner earnings where there are
- * any; then charges, payments and the balance.
- */
-export function monthlyStatement(i: {
-  seats: { count: number; amountCents: number }
-  flowByClient: readonly { client: string; amountCents: number }[]
-  aiActions: number
-  packagesPaid: readonly { name: string; amountCents: number }[]
-  partnerEarningsCents?: number
-  paymentsCents: number
-}): { lines: StatementLine[]; chargesCents: number; paymentsCents: number; balanceCents: number } {
-  const lines: StatementLine[] = [{ kind: 'SEATS', description: `Seats: ${i.seats.count}`, amountCents: i.seats.amountCents }]
-  for (const f of i.flowByClient) lines.push({ kind: 'FLOW', description: `Flow fee: ${f.client}`, amountCents: f.amountCents })
-  lines.push({ kind: 'AI', description: `AI usage: ${i.aiActions.toLocaleString('en-US')} actions`, amountCents: 0 })
-  for (const p of i.packagesPaid) lines.push({ kind: 'AI_PACKAGE', description: `AI package: ${p.name}`, amountCents: p.amountCents, paid: true })
-  if (i.partnerEarningsCents) lines.push({ kind: 'PARTNER', description: 'Partner earnings', amountCents: -i.partnerEarningsCents })
-  const chargesCents = lines.filter((l) => l.kind !== 'PARTNER').reduce((n, l) => n + l.amountCents, 0)
-  const credits = i.partnerEarningsCents ?? 0
-  return { lines, chargesCents, paymentsCents: i.paymentsCents, balanceCents: chargesCents - credits - i.paymentsCents }
-}
-
 /**
  * Owned or originated is decided by the record (Pax, 2026-12-07): a client
  * or job the agency already had is OWNED; one introduced by Etyme or a
