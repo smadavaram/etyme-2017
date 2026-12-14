@@ -8,7 +8,7 @@ import { formatDay } from '@/lib/format-date'
 import { layoutOf, styleOf, type SectionKey, type SiteLook } from '@/lib/public-site/site-look'
 import { JoinBench } from './join-bench'
 import { ApplyForm, AskAboutForm } from './board-forms'
-import { BOARD_COPY, POOL_SAYS, BENCH_EMPTY, FEED_EMPTY, feedSaysMany, benchHeading, JOIN_BENCH_LINK, NO_SKILLS, availabilityBadge, groupByArea, AREA_OTHER, jobAnchor, type AreaGroup } from '@/lib/public-site/board'
+import { BOARD_COPY, POOL_SAYS, BENCH_EMPTY, FEED_EMPTY, feedSaysMany, benchHeading, JOIN_BENCH_LINK, NO_SKILLS, availabilityBadge, groupByArea, AREA_OTHER, type AreaGroup } from '@/lib/public-site/board'
 import { mailLeaves } from '@/lib/notify/mail-leaves'
 import { Ask } from '../ask'
 import type { FeaturedCourse } from '@/lib/public-site/door-proof'
@@ -192,7 +192,7 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
             <EmptyState icon="jobs" title="No open jobs today" line={BOARD_COPY.empty(site.name)} href={site.askBox ? '#ask' : undefined} act={site.askBox ? 'Ask what is coming' : undefined} />
           ) : (
             <AreaGroups groups={groupByArea(site.board, site.areas, (j) => j.skills)} other={AREA_OTHER.board} kind="board" render={(j) => (
-                <div key={j.id} id={jobAnchor(j.id)} data-job={j.id} data-job-kind={j.kind} className="bg-etyme-surface border border-etyme-rule rounded-lg p-4">
+                <div key={j.id} data-job={j.id} data-job-kind={j.kind} className="bg-etyme-surface border border-etyme-rule rounded-lg p-4">
                   <p className="text-[16px] text-etyme-ink">{j.title}</p>
                   <p className="text-[13px] text-etyme-muted mt-0.5">
                     {[j.type, j.location, j.client ? `for ${j.client}` : null].filter(Boolean).join(' · ')}
