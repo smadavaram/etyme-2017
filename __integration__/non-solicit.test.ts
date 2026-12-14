@@ -252,4 +252,31 @@ describe('the non-solicit on a hop across business layers', () => {
     expect(byName('Fen Noplace').nonSolicitSuggestion).toBeNull()
     expect(JSON.stringify(byName('Bay Homestate').person)).not.toContain('Oakland')
   })
+
+  it('the reveal lasts for the life of the submission chain, then closes: masked again and no résumé', async () => {
+    as(it_.receiverEmail)
+    const open = await json(await oneSubmission(req('GET', `/api/submissions/${it_.sub}`), p(it_.sub)))
+    expect(open.body.data.person.name).toBe('Wren Layerfield')
+    expect((await resumeFile(req('GET', `/api/resumes/${it_.resume}/file`), p(it_.resume))).status).toBe(200)
+
+    const before = await prisma.submission.findUniqueOrThrow({ where: { id: it_.sub }, select: { status: true } })
+    await prisma.submission.update({ where: { id: it_.sub }, data: { status: 'REJECTED' } })
+    try {
+      const list = await json(await listSubmissions(req('GET', '/api/submissions?direction=received&limit=100')))
+      const row = (list.body.data.submissions as any[]).find((x) => x.id === it_.sub)
+      expect(row.person.name).toBe('A consultant at Pinnacle Resourcing')
+      expect(JSON.stringify(row)).not.toContain('Wren')
+      const one = await json(await oneSubmission(req('GET', `/api/submissions/${it_.sub}`), p(it_.sub)))
+      expect(one.body.data.person.name).toBe('A consultant at Pinnacle Resourcing')
+      const file = await json(await resumeFile(req('GET', `/api/resumes/${it_.resume}/file`), p(it_.resume)))
+      expect(file.status).toBe(403)
+      expect(file.body.error.message).toContain('This submission has ended')
+      // The firm that sent her still reads her by name: the reveal it closed was the other firm's.
+      as(PINNACLE)
+      const sent = await json(await listSubmissions(req('GET', '/api/submissions?direction=sent&limit=100')))
+      expect((sent.body.data.submissions as any[]).find((x) => x.id === it_.sub).person.name).toBe('Wren Layerfield')
+    } finally {
+      await prisma.submission.update({ where: { id: it_.sub }, data: { status: before.status } })
+    }
+  })
 })

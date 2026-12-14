@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { nameBeforeAccept, nonSolicitOpen, nonSolicitTerms } from '@/lib/non-solicit'
+import { namesFor, nonSolicitOpen, nonSolicitTerms } from '@/lib/non-solicit'
 import { prisma } from '@/lib/db'
 import { reportingErrors } from '@/lib/alerts'
 import { getCallerContext } from '@/lib/api-context'
@@ -46,14 +46,16 @@ export const GET = reportingErrors('submissions/[id] GET', async (request: NextR
 
   logAccess({ subjectId: s.personId, ...accessActor(caller), action: 'PROFILE_VIEW', allowed: true, reason: `Opened her submission to "${s.requirement.title}"` })
   const profile = profileFromSubmission(s, companyId)
+  const nameOf = await namesFor(companyId, [s])
   return NextResponse.json({
     data: {
       id: s.id,
       status: s.status,
       submittedAt: s.submittedAt,
       // Masked to the firm she was sent up to until it accepts the
-      // non-solicit protecting the firm that sent her (decision 215).
-      person: { id: s.personId, name: s.toCompanyId === companyId ? nameBeforeAccept(s, s.person.name, s.fromCompany.name) : s.person.name },
+      // non-solicit protecting the firm that sent her, and again once the
+      // chain ends (decision 215; `namesFor`).
+      person: { id: s.personId, name: nameOf(s, s.person.name, s.fromCompany.name) },
       nonSolicit: s.toCompanyId === companyId && s.nonSolicitRequired
         ? { open: nonSolicitOpen(s), terms: nonSolicitTerms(s.fromCompany.name, s.nonSolicitMonths) }
         : null,

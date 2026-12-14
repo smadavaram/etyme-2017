@@ -170,6 +170,13 @@ Checks: `__tests__/unit/non-solicit.test.ts`, `__integration__/non-solicit.test.
 
 Not covered: the interviews list still names her to the receiving firm (a round comes after a shortlist, so the firm has normally accepted by then); placing her is not blocked before the accept, since the award pays through the firm that sent her. "Pod submissions" are read as hops where the firm already holds her; the Pods plugin is parked and sends no submissions.
 
+### The reveal lasts for the life of the submission chain (owner's ruling, Pax 2026-12-13 15:17 UTC)
+
+- Once the firm she was sent up to across a layer has accepted the non-solicit, it reads her name and opens her résumé link only while that submission chain runs. When the hop, a hop before it, or every hop after it ends (rejected, withdrawn, not selected), she reads masked again and the résumé link closes ("This submission has ended…"). Placed is not an end: she works there.
+- Her yes is the only thing that opens a reveal. An approved hop she has not been sent on yet reveals until it runs out; once used, the submission chain decides.
+- One reader of the name for the receiving firm (`namesFor` in lib/non-solicit, `chainsOpen` in lib/masked-profile), now used by the submissions list and detail, the job's candidates, the interviews list and one round, a submission's rounds, and the screen.
+- Not covered: a hop where the receiving firm already held her (no non-solicit) keeps her name, as before; so do sends made before piece 5 that carry no non-solicit.
+
 ## Package 8: contracts and their orders (Pax, 2026-12-13)
 
 - A sell line's order panel lists its sales orders, a buy line's its purchase orders, oldest first, each with its dates; every order on the orders list names the contract it serves (decision 213 had the panel and the column; this adds the move).

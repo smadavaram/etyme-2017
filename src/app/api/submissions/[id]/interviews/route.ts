@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { namesFor } from '@/lib/non-solicit'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { staffOnly } from '@/lib/seat'
@@ -49,7 +50,7 @@ export async function GET(
   const submission = await prisma.submission.findFirst({
     where: { id, OR: [{ toCompanyId: companyId }, { fromCompanyId: companyId }] },
     select: {
-      id: true, toCompanyId: true, fromCompanyId: true,
+      id: true, toCompanyId: true, fromCompanyId: true, nonSolicitRequired: true, nonSolicitAcceptedAt: true,
       person: { select: { name: true } },
       fromCompany: { select: { name: true } },
       toCompany: { select: { name: true } },
@@ -68,7 +69,9 @@ export async function GET(
   const names = {
     vendor: submission.fromCompany.name,
     client: submission.toCompany?.name ?? 'the client',
-    consultant: submission.person.name,
+    // Masked to the firm she was sent up to across a layer until it
+    // accepts the non-solicit, and again once the chain ends (decision 215).
+    consultant: (await namesFor(companyId, [submission]))(submission, submission.person.name, submission.fromCompany.name),
   }
 
   return NextResponse.json({
@@ -131,8 +134,9 @@ export async function POST(
     where: { id, toCompanyId: companyId },
     select: {
       id: true, fromCompanyId: true, toCompanyId: true, screenState: true, status: true, personId: true,
-      requirementId: true,
+      requirementId: true, nonSolicitRequired: true, nonSolicitAcceptedAt: true,
       person: { select: { name: true } },
+      fromCompany: { select: { name: true } },
       requirement: { select: { workAuthRequired: true, workAuthBasis: true, workAuthCite: true } },
       interviews: { select: { round: true, state: true, outcome: true } },
     },
@@ -144,6 +148,9 @@ export async function POST(
       { status: 404 }
     )
   }
+  // How the client names her: masked until it accepts the non-solicit,
+  // and again once the chain ends (decision 215). The letters to her use her name.
+  const who = (await namesFor(companyId, [submission]))(submission, submission.person.name, submission.fromCompany.name)
 
   // Nobody gets another round once they are out of the running. The
   // list still shows them, and without this the button on a rejected
@@ -153,7 +160,7 @@ export async function POST(
       {
         error: {
           code: 'SUBMISSION_CLOSED',
-          message: `${submission.person.name} is no longer in the running here.`,
+          message: `${who} is no longer in the running here.`,
         },
       },
       { status: 409 }
@@ -191,7 +198,7 @@ export async function POST(
     }),
   ])
   const permit = permitRefusal({
-    personName: submission.person.name,
+    personName: who,
     workAuth: profile?.workAuth ?? null,
     needsSponsorship: profile?.needsSponsorship ?? null,
     saidAt: profile?.needsSponsorshipSaidAt ?? null,
@@ -290,7 +297,7 @@ export async function POST(
     })
   } catch (err) {
     void reportError('Asking for the NDA at interview failed', err)
-    nda = `The non-disclosure agreement ${desk!.companyName}'s orders require could not be sent to ${submission.person.name}. Ask for it from Paperwork.`
+    nda = `The non-disclosure agreement ${desk!.companyName}'s orders require could not be sent to ${who}. Ask for it from Paperwork.`
   }
 
   return NextResponse.json({
@@ -298,7 +305,7 @@ export async function POST(
       ...shape(created),
       nda,
       says:
-        `Round ${round} proposed for ${submission.person.name}. ` +
+        `Round ${round} proposed for ${who}. ` +
         `Waiting on the supplier and the consultant.` +
         (nda ? ` ${nda}` : ''),
     },

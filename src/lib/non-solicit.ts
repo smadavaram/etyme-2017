@@ -12,7 +12,7 @@
  * submission and on her record.
  */
 
-import { maskedName } from '@/lib/masked-profile'
+import { maskedName, chainsOpen } from '@/lib/masked-profile'
 import { US_STATES } from '@/lib/packets'
 
 /** Whether a hop carries the non-solicit. Pure. */
@@ -93,6 +93,27 @@ export function nonSolicitTerms(sender: string, months: number | null = NON_SOLI
 /** The name the receiving firm reads until it accepts. Pure. */
 export function nameBeforeAccept(s: { nonSolicitRequired: boolean; nonSolicitAcceptedAt: Date | null }, name: string, sender: string): string {
   return nonSolicitOpen(s) ? maskedName(sender) : name
+}
+
+type Hop = { id: string; toCompanyId: string | null; nonSolicitRequired: boolean; nonSolicitAcceptedAt: Date | null }
+
+/**
+ * How the reading firm names her on each of `subs`: the firm that sent her
+ * always reads her name; the firm she was sent up to across a layer reads
+ * it once it accepted the non-solicit and only while that chain runs
+ * (`chainsOpen`, the owner's ruling for the six-piece build: the reveal
+ * lasts for the life of the submission chain, then closes). A hop where it
+ * already held her reads her name, as before.
+ */
+export async function namesFor(viewerCompanyId: string | null | undefined, subs: Hop[]) {
+  const layered = subs.filter((s) => s.toCompanyId === viewerCompanyId && s.nonSolicitRequired && s.nonSolicitAcceptedAt)
+  const open = await chainsOpen(layered.map((s) => s.id))
+  return (s: Hop, name: string, sender: string): string => {
+    if (!viewerCompanyId || s.toCompanyId !== viewerCompanyId) return name
+    if (nonSolicitOpen(s)) return maskedName(sender)
+    if (s.nonSolicitRequired && !open.has(s.id)) return maskedName(sender)
+    return name
+  }
 }
 
 export const NON_SOLICIT_OPEN_SAYS = (sender: string) =>

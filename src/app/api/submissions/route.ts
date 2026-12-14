@@ -3,7 +3,7 @@ import { reachFor, submissionsWhere, jobInReach, outsideReachSays } from '@/app/
 import { mayNameJob, jobNamed } from './job-heading'
 import { NextRequest, NextResponse } from 'next/server'
 import { resumeLinkUntilFrom } from '@/lib/resume-link'
-import { nonSolicitOnCreate, nonSolicitOpen, nameBeforeAccept, nonSolicitTerms, workStateCode, nonSolicitStateSuggestion, logStateSuggestionShown } from '@/lib/non-solicit'
+import { nonSolicitOnCreate, nonSolicitOpen, namesFor, nonSolicitTerms, workStateCode, nonSolicitStateSuggestion, logStateSuggestionShown } from '@/lib/non-solicit'
 import { placeOf } from '@/lib/job-site'
 import { whyNotOpen, listedStatus, offerForRow, OFFER_OUT_STATES } from './words'
 import { reportError } from '@/lib/alerts'
@@ -1941,6 +1941,7 @@ export async function GET(request: NextRequest) {
     s.fromCompanyId === deskId && s.nonSolicitRequired ? workStateCode(s.requirement.site?.state, s.requirement.location, s.person.consultant?.location) : null
   const suggested = submissions.map(stateCodeOf).filter((c): c is string => !!c && !!nonSolicitStateSuggestion(c))
   if (suggested.length && deskId) await logStateSuggestionShown(prisma, deskId, suggested, 'submissions list')
+  const nameOf = await namesFor(deskId, submissions)
 
   return NextResponse.json({
     data: {
@@ -1948,10 +1949,9 @@ export async function GET(request: NextRequest) {
         id: s.id,
         nonSolicitSuggestion: nonSolicitStateSuggestion(stateCodeOf(s)),
         // The firm she was sent up to across a layer reads her masked
-        // until it accepts the non-solicit (decision 215, release 2).
-        person: s.toCompanyId === deskId && nonSolicitOpen(s)
-          ? { id: s.person.id, name: nameBeforeAccept(s, s.person.name, s.fromCompany.name) }
-          : { id: s.person.id, name: s.person.name },
+        // until it accepts the non-solicit, and again once that chain
+        // ends (decision 215, release 2; `namesFor`).
+        person: { id: s.person.id, name: nameOf(s, s.person.name, s.fromCompany.name) },
         nonSolicit: s.toCompanyId === deskId && s.nonSolicitRequired
           ? { open: nonSolicitOpen(s), terms: nonSolicitTerms(s.fromCompany.name, s.nonSolicitMonths) }
           : null,
@@ -2022,7 +2022,7 @@ export async function GET(request: NextRequest) {
             fromCompanyName: s.fromCompany.name,
             toCompanyId: s.toCompanyId,
             toCompanyName: s.toCompany.name,
-            personName: s.toCompanyId === deskId ? nameBeforeAccept(s, s.person.name, s.fromCompany.name) : s.person.name,
+            personName: nameOf(s, s.person.name, s.fromCompany.name),
             status: s.status,
             contractId: placedOn.get(`${s.requirementId}:${s.personId}`) ?? null,
           })

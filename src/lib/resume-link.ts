@@ -65,3 +65,12 @@ export function mayMoveLink(o: {
   }
   return { ok: true }
 }
+
+/**
+ * What the firm it was sent to reads once the submission chain it came on
+ * has ended: the reveal lasts for the life of that chain, then closes (the
+ * owner's ruling for the six-piece build). Pure.
+ */
+export function chainEndedSays(sender: string): string {
+  return `This submission has ended, so the link to the résumé closed with it. Ask ${sender} if you want to see it again.`
+}

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 vi.mock('@/lib/db', () => ({ prisma: {} }))
-import { maskedName, maskedProfile, titleWithoutName } from '@/lib/masked-profile'
+import { maskedName, maskedProfile, titleWithoutName, revealStands, chainsOpen } from '@/lib/masked-profile'
 import { shownTo, type PoolEntry } from '@/lib/match-pool'
 
 const her = { name: 'Rhea Calloway', headline: 'SAP SuccessFactors consultant', skills: ['SuccessFactors', 'Payroll'], location: 'Austin, TX', workAuth: 'H1B' }
@@ -59,5 +59,56 @@ describe('a match shown masked', () => {
   it('a prime reads the supplier\'s rate on a masked row, a buyer never', () => {
     expect(shownTo(entry({ reach: 'TRADING' }), match, { buyer: false, masked: true }).rate).toEqual({ min: 9000, max: 10000 })
     expect(shownTo(entry({ reach: 'TRADING' }), match, { buyer: true, masked: true }).rate).toBeNull()
+  })
+})
+
+describe('the reveal lasts for the life of the submission chain', () => {
+  const hop = (id: string, status: string, parent: string | null = null) => ({ id, status, parentSubmissionId: parent })
+  const world = (hops: ReturnType<typeof hop>[]) => {
+    const byId = new Map(hops.map((h) => [h.id, h]))
+    const childrenOf = new Map<string, string[]>()
+    for (const h of hops) if (h.parentSubmissionId) childrenOf.set(h.parentSubmissionId, [...(childrenOf.get(h.parentSubmissionId) ?? []), h.id])
+    return { byId, childrenOf }
+  }
+
+  it('stands while the hop runs, and closes when it ends', () => {
+    const w = world([hop('a', 'SUBMITTED')])
+    expect(revealStands('a', w.byId, w.childrenOf)).toBe(true)
+    for (const end of ['REJECTED', 'WITHDRAWN', 'NOT_SELECTED']) {
+      const e = world([hop('a', end)])
+      expect(revealStands('a', e.byId, e.childrenOf)).toBe(false)
+    }
+  })
+
+  it('a placed hop still stands: she works there', () => {
+    const w = world([hop('a', 'PLACED')])
+    expect(revealStands('a', w.byId, w.childrenOf)).toBe(true)
+  })
+
+  it('closes when a hop before it ends', () => {
+    const w = world([hop('a', 'WITHDRAWN'), hop('b', 'SUBMITTED', 'a')])
+    expect(revealStands('b', w.byId, w.childrenOf)).toBe(false)
+  })
+
+  it('where it went on, stands while some hop after it runs, and closes when all have ended', () => {
+    const live = world([hop('a', 'SUBMITTED'), hop('b', 'REJECTED', 'a'), hop('c', 'SHORTLISTED', 'a')])
+    expect(revealStands('a', live.byId, live.childrenOf)).toBe(true)
+    const done = world([hop('a', 'SUBMITTED'), hop('b', 'REJECTED', 'a'), hop('c', 'NOT_SELECTED', 'a')])
+    expect(revealStands('a', done.byId, done.childrenOf)).toBe(false)
+  })
+
+  it('loads the chain up and down and answers per hop', async () => {
+    const rows = [hop('a', 'SUBMITTED'), hop('b', 'SUBMITTED', 'a'), hop('c', 'REJECTED', 'b'), hop('x', 'SUBMITTED')]
+    const db = {
+      submission: {
+        findMany: async (args: any) => {
+          const w = args.where
+          if (w.id) return rows.filter((r) => w.id.in.includes(r.id))
+          return rows.filter((r) => r.parentSubmissionId && w.parentSubmissionId.in.includes(r.parentSubmissionId))
+        },
+      },
+    }
+    const open = await chainsOpen(['b', 'x'], db)
+    expect([...open].sort()).toEqual(['x'])
   })
 })

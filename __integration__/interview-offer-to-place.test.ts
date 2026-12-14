@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld, herYes } from './harness'
+import { as, req, json, prisma, freshWorld, herYes, acceptNonSolicits } from './harness'
 import { day } from '@/lib/seed-days'
 import { buildProposal, EMPTY_FORM } from '@/lib/interview-proposal'
 
@@ -94,6 +94,8 @@ describe('the interview page, from an offer to a placement', () => {
     const { body, problems } = buildProposal({ ...EMPTY_FORM, stage: 'Panel', mode: 'VIDEO', durationMins: 45, times: [inTwoDays()] })
     expect(problems).toEqual([])
     as(NORTHBEND.hiring)
+    // The hop crosses a layer: Northbend reads Juniper by name once it accepts the non-solicit (decision 215).
+    expect(await acceptNonSolicits({ requirementId: it_.requisition, toCompanyId: co['world-northbend'] })).toBe(1)
     const round = await call(proposeRound, 'POST', `/api/submissions/${it_.submission}/interviews`, it_.submission, body)
     expect(round.body?.error, JSON.stringify(round.body)).toBeUndefined()
     it_.round = round.body.data.id

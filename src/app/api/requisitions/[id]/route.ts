@@ -2,7 +2,8 @@ import { clientLineWhere } from '@/lib/money/team-lines'
 import { reachFor, jobInReach, outsideReachSays } from '../grant-reach'
 import { jobCurrency, jobCurrencyOf, companyLimitConverter } from '../job-currency'
 import { NextRequest, NextResponse } from 'next/server'
-import { nameBeforeAccept } from '@/lib/non-solicit'
+import { namesFor } from '@/lib/non-solicit'
+import { titleWithoutName } from '@/lib/masked-profile'
 import { siteSuppliers } from '@/lib/sites'
 import { writtenOn } from '../edit-write'
 import { placeOf, sendToSays, readTickEdit, ticksToEdit, goesOnceApprovedSays } from '@/lib/job-site'
@@ -125,6 +126,7 @@ export async function GET(
   const placedLineOf = (s: { personId: string; fromCompanyId: string; toCompanyId: string }) =>
     lineTheReaderPays(lines, s, caller.company?.id)
   const mayHire = hasPermission(caller.permissions, 'requirements.write')
+  const nameOf = await namesFor(caller.company?.id, submissions)
 
   const now = new Date()
   /** How many a firm has put forward on this job. */
@@ -315,9 +317,12 @@ export async function GET(
         }),
         person: {
           id: s.person.id,
-          // Masked to the firm she was sent up to until it accepts the non-solicit (decision 215).
-          name: s.toCompanyId === caller.company?.id ? nameBeforeAccept(s, s.person.name, s.fromCompany.name) : s.person.name,
-          headline: s.person.consultant?.headline ?? null,
+          // Masked to the firm she was sent up to until it accepts the
+          // non-solicit, and again once the chain ends (decision 215).
+          name: nameOf(s, s.person.name, s.fromCompany.name),
+          headline: nameOf(s, s.person.name, s.fromCompany.name) === s.person.name
+            ? s.person.consultant?.headline ?? null
+            : titleWithoutName(s.person.consultant?.headline ?? null, s.person.name),
           skills: s.person.consultant?.skills ?? [],
         },
         vendor: s.fromCompany,
@@ -341,7 +346,7 @@ export async function GET(
             fromCompanyName: s.fromCompany.name,
             toCompanyId: s.toCompanyId,
             toCompanyName: s.toCompany.name,
-            personName: s.toCompanyId === caller.company?.id ? nameBeforeAccept(s, s.person.name, s.fromCompany.name) : s.person.name,
+            personName: nameOf(s, s.person.name, s.fromCompany.name),
             status: s.status,
             contractId: placedLineOf(s)?.id ?? null,
           })

@@ -54,34 +54,106 @@ export function titleWithoutName(headline: string | null, name: string): string 
   return h
 }
 
+/** The hop statuses that end a chain's run. Placed is not one: she works there. */
+export const CHAIN_ENDED = ['REJECTED', 'WITHDRAWN', 'NOT_SELECTED'] as const
+
+export interface ChainHop {
+  id: string
+  status: string
+  parentSubmissionId: string | null
+}
+
+/**
+ * Whether the reveal on hop `id` still stands (the owner's ruling for the
+ * six-piece build, 2026-12-13: a reveal lasts for the life of that
+ * submission chain, then closes). It stands while this hop and every hop
+ * before it are still running, and, where it went on, while some hop after
+ * it is. Pure.
+ */
+export function revealStands(id: string, byId: Map<string, ChainHop>, childrenOf: Map<string, string[]>): boolean {
+  const ended = (h: ChainHop | undefined) => !!h && (CHAIN_ENDED as readonly string[]).includes(h.status)
+  const seen = new Set<string>()
+  let up = byId.get(id)?.parentSubmissionId ?? null
+  while (up && !seen.has(up)) {
+    seen.add(up)
+    const h = byId.get(up)
+    if (ended(h)) return false
+    up = h?.parentSubmissionId ?? null
+  }
+  const runs = (x: string): boolean => {
+    if (seen.has(`down:${x}`)) return false
+    seen.add(`down:${x}`)
+    if (ended(byId.get(x))) return false
+    const kids = childrenOf.get(x) ?? []
+    return kids.length === 0 || kids.some(runs)
+  }
+  return runs(id)
+}
+
+type ChainDb = { submission: { findMany(args: unknown): Promise<unknown> } }
+
+/** Of `ids`, the hops whose chain is still running (`revealStands`). */
+export async function chainsOpen(ids: string[], db: ChainDb = prisma): Promise<Set<string>> {
+  const want = [...new Set(ids)]
+  if (want.length === 0) return new Set()
+  const sel = { id: true, status: true, parentSubmissionId: true }
+  const byId = new Map<string, ChainHop>()
+  const add = (rows: unknown) => { for (const r of rows as ChainHop[]) byId.set(r.id, r) }
+  add(await db.submission.findMany({ where: { id: { in: want } }, select: sel }))
+  // Up to the first hop, then down to the last. Chains are a handful of
+  // layers; twelve rounds is a guard, not a limit anybody reaches.
+  for (let i = 0; i < 12; i++) {
+    const missing = [...byId.values()].map((h) => h.parentSubmissionId).filter((p): p is string => !!p && !byId.has(p))
+    if (missing.length === 0) break
+    add(await db.submission.findMany({ where: { id: { in: missing } }, select: sel }))
+  }
+  const childrenOf = new Map<string, string[]>()
+  let frontier = [...want]
+  const asked = new Set<string>()
+  for (let i = 0; i < 12 && frontier.length; i++) {
+    frontier.forEach((f) => asked.add(f))
+    const kids = (await db.submission.findMany({ where: { parentSubmissionId: { in: frontier } }, select: sel })) as ChainHop[]
+    for (const k of kids) {
+      byId.set(k.id, k)
+      childrenOf.set(k.parentSubmissionId!, [...(childrenOf.get(k.parentSubmissionId!) ?? []), k.id])
+    }
+    frontier = kids.map((k) => k.id).filter((k) => !asked.has(k))
+  }
+  return new Set(want.filter((id) => byId.has(id) && revealStands(id, byId, childrenOf)))
+}
+
 /**
  * The people of `personIds` who said yes to `viewerCompanyId`: a hop to it
- * she approved (still live, or used), or a submission of her it received.
- * Everybody else it reads masked.
+ * she approved that has not gone yet and has not run out, or a submission
+ * of her it received. A hop across layers (one with a non-solicit) reveals
+ * her only once that firm accepted the non-solicit, and only while that
+ * submission chain runs: when it ends, she reads masked again. Her yes is
+ * the only thing that opens it; the firm cannot. Everybody else it reads
+ * masked.
  */
 export async function saidYesTo(viewerCompanyId: string, personIds: string[], now: Date = new Date()): Promise<Set<string>> {
   const ids = [...new Set(personIds)]
   if (ids.length === 0) return new Set()
   const [hops, sent] = await Promise.all([
     prisma.hopApproval.findMany({
-      where: {
-        personId: { in: ids },
-        toCompanyId: viewerCompanyId,
-        state: 'APPROVED',
-        OR: [{ usedAt: { not: null } }, { expiresAt: { gt: now } }],
-      },
+      where: { personId: { in: ids }, toCompanyId: viewerCompanyId, state: 'APPROVED', usedAt: null, expiresAt: { gt: now } },
       select: { personId: true },
     }),
     prisma.submission.findMany({
       where: { personId: { in: ids }, toCompanyId: viewerCompanyId },
-      select: { personId: true, nonSolicitRequired: true, nonSolicitAcceptedAt: true },
+      select: { id: true, personId: true, nonSolicitRequired: true, nonSolicitAcceptedAt: true },
     }),
   ])
-  // A hop across layers stays masked to the firm it went to until that
-  // firm accepts the non-solicit (decision 215, release 2): her yes lets
-  // her be sent, the accept lets her be seen.
-  const seen = new Set(sent.filter((s) => !s.nonSolicitRequired || s.nonSolicitAcceptedAt).map((s) => s.personId))
-  const waitsOnAccept = new Set(sent.filter((s) => !seen.has(s.personId)).map((s) => s.personId))
+  const layered = sent.filter((s) => s.nonSolicitRequired && s.nonSolicitAcceptedAt)
+  const open = await chainsOpen(layered.map((s) => s.id))
+  const seen = new Set([
+    ...sent.filter((s) => !s.nonSolicitRequired).map((s) => s.personId),
+    ...layered.filter((s) => open.has(s.id)).map((s) => s.personId),
+  ])
+  // A hop across business layers stays masked to the firm it went to until
+  // that firm accepts the non-solicit (decision 215, release 2): her yes
+  // lets her be sent, the accept lets her be seen.
+  const waitsOnAccept = new Set(sent.filter((s) => s.nonSolicitRequired && !s.nonSolicitAcceptedAt && !seen.has(s.personId)).map((s) => s.personId))
   for (const h of hops) if (!waitsOnAccept.has(h.personId)) seen.add(h.personId)
   return seen
 }

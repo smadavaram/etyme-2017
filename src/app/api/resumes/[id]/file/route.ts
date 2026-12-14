@@ -3,7 +3,8 @@ import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { logAccess, recordRefusal } from '@/lib/access-log'
 import { mayRead } from '@/lib/resumes'
-import { resumeLinkLive, resumeLinkClosedSays } from '@/lib/resume-link'
+import { resumeLinkLive, resumeLinkClosedSays, chainEndedSays } from '@/lib/resume-link'
+import { chainsOpen } from '@/lib/masked-profile'
 import { nonSolicitOpen, NON_SOLICIT_OPEN_SAYS } from '@/lib/non-solicit'
 
 /**
@@ -47,7 +48,7 @@ export async function GET(
       },
       submissions: {
         select: {
-          toCompanyId: true, submittedAt: true, resumeLinkUntil: true, resumeLinkRevokedAt: true,
+          id: true, toCompanyId: true, submittedAt: true, resumeLinkUntil: true, resumeLinkRevokedAt: true,
           nonSolicitRequired: true, nonSolicitAcceptedAt: true,
           fromCompany: { select: { name: true } },
         },
@@ -62,7 +63,11 @@ export async function GET(
   // A firm it was sent to opens it only while that send's link is live
   // (`lib/resume-link`): seven days, until taken back.
   const now = new Date()
-  const live = resume.submissions.filter((s) => resumeLinkLive(s, now))
+  // A send across a layer closes with its chain: once the chain ends, the
+  // reveal ends (the owner's ruling for the six-piece build).
+  const chainOpen = await chainsOpen(resume.submissions.filter((s) => s.nonSolicitRequired).map((s) => s.id))
+  const chainEnded = (s: { id: string; nonSolicitRequired: boolean }) => s.nonSolicitRequired && !chainOpen.has(s.id)
+  const live = resume.submissions.filter((s) => resumeLinkLive(s, now) && !chainEnded(s))
   const read = mayRead(
     { personId: caller.person.id, companyId: caller.company?.id },
     {
@@ -81,7 +86,7 @@ export async function GET(
   const mine = viaLink ? live.filter((s) => s.toCompanyId === caller.company!.id) : []
   const unaccepted = viaLink && mine.every((s) => nonSolicitOpen(s)) ? mine[0] : undefined
   const allowed = closed
-    ? { ok: false as const, reason: resumeLinkClosedSays(closed, closed.fromCompany.name) }
+    ? { ok: false as const, reason: resumeLinkLive(closed, now) && chainEnded(closed) ? chainEndedSays(closed.fromCompany.name) : resumeLinkClosedSays(closed, closed.fromCompany.name) }
     : unaccepted
       ? { ok: false as const, reason: NON_SOLICIT_OPEN_SAYS(unaccepted.fromCompany.name) }
       : read
