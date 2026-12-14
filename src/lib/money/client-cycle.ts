@@ -8,7 +8,7 @@
  * - Where an agency absorbs, its slice goes on the agency's statement; with
  *   more than one agency the minimum's top-up is split by settled share
  *   (`splitClientFee`, `statementLines`).
- * - The seat tier's price (`seatMonthCharge`, decision 210), nothing inside the free days.
+ * - The seat tier's price (`seatMonthCharge`, decision 210), plus $8 a seat past 25 (decision 220), nothing inside the free days.
  * - Every earlier cycle is worked out again: more than was invoiced is an
  *   extra line labeled with its month; less is a credit note (`creditNoteFor`).
  *   An issued statement is never edited.
@@ -16,7 +16,7 @@
  * The supplier's own 2% is billed on its own statement (`issueFlowStatement`),
  * never here, so it is not written twice.
  */
-import { seatMonthCharge, tierForSeats } from './pricing-flow'
+import { seatMonthCharge, SEATS_PAST_TOP } from './pricing-flow'
 import { TAX_NOT_CALCULATED, monthKey, type InvoiceLineDraft } from './billing-module'
 import {
   clientCycleFee, creditNoteFor, cycle, splitClientFee, statementLines,
@@ -129,15 +129,13 @@ export function clientCycleStatement(f: ClientCycleFacts): ClientCycleStatement 
   if (!split.ok) return split
 
   const clientLines: InvoiceLineDraft[] = []
-  // No tier holds the seat count (decision 210: no Tier 4): refused, never a month of seats at nothing.
+  // Past 25 seats the firm stays on Tier 3 and pays $8 a month for each seat past 25 (decision 220).
   // A lifetime firm's seats are bought (Pax, 2026-12-13): no seat line, and its cap is held where a seat is given.
-  if (f.seats && !f.seats.lifetime) {
-    const tier = tierForSeats(f.seats.count)
-    if (!tier.ok) return tier
-  }
   if (f.seats) {
     const due = seatMonthCharge({ startedAt: f.clientActivatedAt, monthStart: c.start, seats: f.seats.count, shape: f.seats.lifetime ? 'LIFETIME' : 'MONTHLY' })
-    if (due.owed) clientLines.push({ kind: 'SEATS', description: `${due.tier.name}, ${due.seats} team seat${due.seats === 1 ? '' : 's'}`, quantity: 1, unitCents: due.amountCents, amountCents: due.amountCents })
+    const past = Math.max(0, (due.owed ? due.seats : 0) - SEATS_PAST_TOP.from)
+    const pastWords = past > 0 ? ` (${past} past ${SEATS_PAST_TOP.from} at $${SEATS_PAST_TOP.centsEach / 100} each)` : ''
+    if (due.owed) clientLines.push({ kind: 'SEATS', description: `${due.tier.name}, ${due.seats} team seat${due.seats === 1 ? '' : 's'}${pastWords}`, quantity: 1, unitCents: due.amountCents, amountCents: due.amountCents })
   }
   const clientFee = split.lines.filter((l) => l.tenant === 'CLIENT' && l.kind === 'CLIENT_FEE').reduce((n, l) => n + l.cents, 0)
   if (clientFee > 0) {

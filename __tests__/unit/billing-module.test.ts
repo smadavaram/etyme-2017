@@ -30,8 +30,9 @@ describe('proration (decision 177)', () => {
     expect(proratedSeats({ monthStart: dec, startSeats: 4, changes: [{ day: 11, delta: -1 }] })).toMatchObject({ seatDays: 103, amountCents: 6513 })
   })
 
-  it('more than 25 seats on any day is refused: there is no Tier 4 (decision 210)', () => {
-    expect(proratedSeats({ monthStart: dec, startSeats: 25, changes: [{ day: 20, delta: 1 }] }).ok).toBe(false)
+  it('past 25 seats there is no Tier 4: each seat past 25 adds $8 a month, by the day like the tier (decision 220)', () => {
+    // 25 seats for 19 days ($199) + 26 seats for 12 days ($207): (19 × $199 + 12 × $207) ÷ 31 = $202.096… → $202.10.
+    expect(proratedSeats({ monthStart: dec, startSeats: 25, changes: [{ day: 20, delta: 1 }] })).toEqual({ ok: true, seatDays: 787, days: 31, amountCents: 20210 })
   })
 
   it('refuses a change on a day the month does not have, or fewer than no seats', () => {
