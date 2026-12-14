@@ -384,11 +384,14 @@ function SupplierInvoices({ owed, note, link }: { owed: any; note: string; link:
       key: 'status',
       label: 'Status',
       render: (r) => (
-        <span className="chip chip--passive">
-          {r.status.charAt(0) + r.status.slice(1).toLowerCase().replace('_', ' ')}
+        // The word comes with the row from the tile's own test of open
+        // (lib/money/supplier-invoices), so a line that reads owed is one
+        // the "We owe" tile counted, and one it did not count reads closed.
+        <span data-line-open={r.open ? '' : undefined} className={`chip ${r.open ? 'chip--attention' : 'chip--passive'}`}>
+          {r.stateWord}
         </span>
       ),
-      sortValue: (r) => r.status,
+      sortValue: (r) => `${r.open ? 0 : 1}${r.stateWord}`,
     },
   ]
 
