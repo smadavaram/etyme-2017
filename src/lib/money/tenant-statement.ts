@@ -46,6 +46,8 @@ export function statementOf(i: {
   activatedAt: Date | null
   paidThrough: Date | null
   billingExempt: boolean
+  /** The firm holds a lifetime plan: its seats and access are bought. */
+  lifetime?: boolean
   annualPrepaid: boolean
   activeContractors: number
   seats: number
@@ -65,6 +67,7 @@ export function statementOf(i: {
   const says =
     trial.state === 'FREE_USER' ? 'A free user inside another firm’s record. Nothing is due.'
     : trial.state === 'EXEMPT' ? 'An internal proving tenant. Nothing is due.'
+    : trial.state === 'LIFETIME' ? 'A lifetime plan: seats and access are bought. Nothing is due for seats.'
     : trial.state === 'TRIAL' ? `Day ${trial.day} of ${PRICING.freeDays}, free. After day 60 this comes to ${money(charge)} a month.`
     : trial.state === 'NO_CLOCK' ? `Not activated yet, so the ${PRICING.freeDays} free days have not started. After them: ${money(charge)} a month.`
     : trial.state === 'PAID' ? `Paid through ${paidThroughDay(trial.paidThrough)}. ${money(charge)} a month.`
@@ -105,5 +108,6 @@ export async function readOwnStatement(companyId: string, now: Date = new Date()
   ])
   const { activeContractors } = headcount(lines, onSiteOf(lines))
   const seats = await readSeatCount(companyId, now)
-  return statementOf({ ...company, activeContractors, seats, placements, invoices, now })
+  const lifetime = !!(await prisma.lifetimeGrant.findUnique({ where: { tenantCompanyId: companyId }, select: { id: true } }))
+  return statementOf({ ...company, lifetime, activeContractors, seats, placements, invoices, now })
 }

@@ -167,4 +167,26 @@ describe('a rate or terms change nests the new order under the same contract', (
     expect(r.status).toBe(422)
     expect(r.body.error.field).toBe('workOrderId')
   })
+
+  it('a line is never moved back onto an order it was replaced on: the closed stretch on the contract stays as written', async () => {
+    as(`world-tecwyn${D}`)
+    const key = { contractType_contractId_workOrderId: { contractType: 'SELL', contractId: id.sell, workOrderId: id.sellOld } }
+    const before = await prisma.contractOrderLink.findUniqueOrThrow({ where: key })
+    expect(before.toDate?.toISOString().slice(0, 10)).toBe('2026-12-31')
+    // SETUP: the old order is open, as it is while other contracts are still on it (decision 47).
+    await prisma.workOrder.update({ where: { id: id.sellOld }, data: { status: 'OPEN' } })
+    // The screen never offers it, and the route refuses it.
+    const g = await call(readOrder, 'GET', id.sell, 'sell')
+    expect((g.body.data.replaceChoices as { id: string }[]).map((c) => c.id)).not.toContain(id.sellOld)
+    const r = await call(orderPost, 'POST', id.sell, 'sell', {
+      replace: true, change: 'TERMS', workOrderId: id.sellOld, startDate: '2027-03-01', reason: 'Back to the first order',
+    })
+    expect(r.status, JSON.stringify(r.body)).toBe(422)
+    expect(r.body.error.code).toBe('ORDER_ALREADY_REPLACED')
+    expect(r.body.error.field).toBe('workOrderId')
+    expect(r.body.error.message).toMatch(/was on .* until 2026-12-31\. A rate or terms change moves it to a new order\. Pick another order, or raise one\.$/)
+    expect((await prisma.sellContract.findUniqueOrThrow({ where: { id: id.sell } })).workOrderId).toBe(id.sellNew)
+    const after = await prisma.contractOrderLink.findUniqueOrThrow({ where: key })
+    expect({ from: after.fromDate, to: after.toDate, kind: after.changeKind, why: after.endedReason }).toEqual({ from: before.fromDate, to: before.toDate, kind: before.changeKind, why: before.endedReason })
+  })
 })
