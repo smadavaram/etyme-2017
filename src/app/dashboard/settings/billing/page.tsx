@@ -9,7 +9,7 @@ import { BillingPanel } from '@/components/settings/billing-panel'
 import { AbsorbPanel } from '@/components/settings/absorb-panel'
 import { centsWords, type BillingView } from '@/lib/money/pricing-flow'
 import { formatDay } from '@/lib/format-date'
-import { invoiceStillUnpaid } from '@/lib/money/billing-status'
+import { invoiceToPay } from '@/lib/money/billing-status'
 import type { FirmStatement, StatementBadge } from '@/lib/money/etyme-statement'
 
 type Line = { id: string; description: string; amountCents: number }
@@ -49,7 +49,8 @@ export default function PlanAndBillingPage() {
   }, [tick])
 
   if (refused) return <RefusedState says={refused} />
-  const open = d?.invoices.filter((i) => invoiceStillUnpaid(i.status)) ?? []
+  const amountDueOf = (st?: Stmt) => (st?.ok ? st.amountDueCents : null)
+  const open = d?.invoices.filter((i, n) => invoiceToPay(i.status, amountDueOf(d.statements?.[n]))) ?? []
   return (
     <div className="space-y-4" data-plan-billing>
       <PageHead eyebrow={eyebrow} title={<>Plan &amp; billing{d ? ` · ${d.invoices.length} invoices` : ''}</>}
