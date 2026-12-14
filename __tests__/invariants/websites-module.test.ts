@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { DoorView, PortalDoorView } from '@/app/site/[slug]/door-view'
+import { DoorView, PortalDoorView, DoorPageView } from '@/app/site/[slug]/door-view'
 import { doorModel, portalModel, DOOR_TEMPLATES, DOOR_SKINS, DEMO_TAG } from '@/lib/public-site/door'
 import { doorBranding, inkOn } from '@/lib/public-site/door-branding'
 import { TEMPLATE_SHAPES } from '@/lib/public-site/door-template'
@@ -226,5 +226,28 @@ describe('a page that is not there, on a firm’s address, is the firm’s own n
   it('the door’s own "no page here" is the same neutral page', () => {
     const src = readFileSync(join(process.cwd(), 'src/app/site/[slug]/p/[page]/not-found.tsx'), 'utf8')
     expect(src).toContain('<NoPageHere />')
+  })
+})
+
+describe('a firm’s own saved pages wear its door, not Etyme’s look', () => {
+  const page = { title: 'About us', body: 'First paragraph.\n\nSecond paragraph.' }
+  const draw = (over: Partial<PublicSite> = {}) => renderToStaticMarkup(createElement(DoorPageView, { site: site(over), page }))
+
+  it('the page carries the door’s layout and look, and none of Etyme’s palette or serif', () => {
+    const html = draw()
+    expect(html).toMatch(/class="door"[^>]*data-template="[A-Z_]+"[^>]*data-skin="[A-Z]+"/)
+    expect(html).not.toMatch(/etyme-(canvas|ink|rule|surface|muted)|font-serif/)
+    expect(html).toContain('<p>First paragraph.</p><p>Second paragraph.</p>')
+  })
+
+  it('the firm’s name links back to its own door', () => {
+    expect(draw()).toContain('href="/site/sample"')
+  })
+
+  it('a demo firm’s page is marked DEMO, and Etyme is named only where the firm opted in', () => {
+    expect(draw({ demo: true })).toContain('data-demo-band')
+    expect(draw()).not.toContain('data-demo-band')
+    expect(draw()).not.toContain('Runs on Etyme')
+    expect(draw({ runsOnEtyme: true }).match(/Runs on Etyme/g)).toHaveLength(1)
   })
 })

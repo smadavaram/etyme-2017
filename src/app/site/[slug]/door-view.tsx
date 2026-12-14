@@ -210,6 +210,38 @@ export type DoorNav = { href: string; label: string }
  * template and the skin only as attributes. "Runs on Etyme" shows only where
  * the firm turned it on in Settings (decision 164); it is never required.
  */
+/** The bar every door page opens with: the DEMO band where it applies, the firm's mark and name, its sections. */
+function DoorTop({ b, demo, home, nav }: { b: DoorBranding; demo: boolean; home: string; nav: DoorNav[] }) {
+  return (
+    <>
+      {b.fontHref && <link rel="stylesheet" href={b.fontHref} data-tenant-fonts />}
+      <a className="d-skip" href="#main">Skip to content</a>
+      {demo && <p className="d-demo-band" data-demo-band role="note">{DEMO_BAND}</p>}
+      <header className="d-bar">
+        <div className="d-bar-in">
+          <a className="d-brand" href={home}><Mark b={b} /><span>{b.name}</span>{demo && <em className="d-demo-tag" data-demo-tag>{DEMO_TAG}</em>}</a>
+          <nav aria-label="Sections" className="d-nav">
+            {nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
+          </nav>
+        </div>
+      </header>
+    </>
+  )
+}
+
+/** The footer every door page closes with. Etyme is named only where the firm opted in. */
+function DoorFoot({ site, b, honesty }: { site: PublicSite; b: DoorBranding; honesty: string }) {
+  return (
+    <footer className="d-foot">
+      <div className="d-in">
+        <p>{b.name} · on the record since {formatDayLong(site.liveSince)}.</p>
+        <p>{honesty}</p>
+        {site.runsOnEtyme === true && <p><a href="https://etyme.com" data-runs-on="">Runs on Etyme</a></p>}
+      </div>
+    </footer>
+  )
+}
+
 export function DoorFrame({
   site, m, nav, draw, honesty,
 }: {
@@ -232,17 +264,7 @@ export function DoorFrame({
       data-demo={m.demo ? '' : undefined}
       style={b.vars as CSSProperties}
     >
-      {b.fontHref && <link rel="stylesheet" href={b.fontHref} data-tenant-fonts />}
-      <a className="d-skip" href="#main">Skip to content</a>
-      {m.demo && <p className="d-demo-band" data-demo-band role="note">{DEMO_BAND}</p>}
-      <header className="d-bar">
-        <div className="d-bar-in">
-          <a className="d-brand" href="#main"><Mark b={b} /><span>{b.name}</span>{m.demo && <em className="d-demo-tag" data-demo-tag>{DEMO_TAG}</em>}</a>
-          <nav aria-label="Sections" className="d-nav">
-            {nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
-          </nav>
-        </div>
-      </header>
+      <DoorTop b={b} demo={m.demo} home="#main" nav={nav} />
       <main id="main">
         {section(first)}
         <div className={m.rail ? 'd-body d-has-rail' : 'd-body'}>
@@ -250,13 +272,7 @@ export function DoorFrame({
           {m.rail && <Rail m={m} />}
         </div>
       </main>
-      <footer className="d-foot">
-        <div className="d-in">
-          <p>{b.name} · on the record since {formatDayLong(site.liveSince)}.</p>
-          <p>{honesty}</p>
-          {site.runsOnEtyme === true && <p><a href="https://etyme.com" data-runs-on="">Runs on Etyme</a></p>}
-        </div>
-      </footer>
+      <DoorFoot site={site} b={b} honesty={honesty} />
     </div>
   )
 }
@@ -313,5 +329,42 @@ export function PortalDoorView({ site, parts }: { site: PublicSite; parts: { boo
       nav={[{ href: '#openPositions', label: 'Open jobs' }, { href: '#process', label: 'How it works' }, { href: '#become', label: 'Become a supplier' }]}
       honesty="Counts on this page are read from work recorded here. Rates are agreed with each supplier and are not published."
     />
+  )
+}
+
+/**
+ * One of the firm's own saved pages (record 111), in the same layout, look
+ * and branding as its door, never Etyme's palette (Websites module,
+ * 2026-12-12). The title and words are the Owner's, shown as saved.
+ */
+export function DoorPageView({ site, page }: { site: PublicSite; page: { title: string; body: string } }) {
+  const m = doorModel(site, [])
+  const b = doorBranding(site.look, site.name)
+  const home = `/site/${encodeURIComponent(site.slug)}`
+  const paragraphs = page.body.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean)
+  return (
+    <div
+      className="door"
+      data-kind="PAGE"
+      data-template={m.template ?? m.kind}
+      data-skin={m.skin}
+      data-branded={site.look.branded ? '' : undefined}
+      data-demo={m.demo ? '' : undefined}
+      style={b.vars as CSSProperties}
+    >
+      <DoorTop b={b} demo={m.demo} home={home} nav={[{ href: home, label: 'Home' }]} />
+      <main id="main">
+        <section data-door-section="page" data-public-section="page" className="d-sec d-s-page">
+          <div data-grid-container="" className="d-in d-page">
+            <p className="d-eyebrow"><a href={home}>{b.name}</a></p>
+            <h1 data-grid-heading="" className="d-page-title">{page.title}</h1>
+            <div className="d-page-body">
+              {paragraphs.map((t, i) => <p key={i}>{t}</p>)}
+            </div>
+          </div>
+        </section>
+      </main>
+      <DoorFoot site={site} b={b} honesty="Everything on this page is written by the firm itself. Nothing on it is a recommendation." />
+    </div>
   )
 }

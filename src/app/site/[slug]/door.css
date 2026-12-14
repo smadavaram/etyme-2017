@@ -176,3 +176,7 @@ img.d-mark{background:transparent}
 [data-template=BENCH] .d-s-hero .d-in{padding-block:clamp(40px,7vw,96px)}
 
 @media (prefers-reduced-motion:reduce){.door *{transition:none!important;animation:none!important}}
+/* One of the firm's own saved pages: the door's bar, type and footer around the Owner's words. */
+.d-page{max-width:760px}
+.d-page-title{font-size:var(--h2);line-height:1.12;font-weight:750;margin-top:10px!important}
+.d-page-body{margin-top:22px;display:grid;gap:16px;font-size:17px;line-height:1.65}

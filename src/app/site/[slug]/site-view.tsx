@@ -14,7 +14,7 @@ import { Ask } from '../ask'
 import type { FeaturedCourse } from '@/lib/public-site/door-proof'
 import { LearnDoor } from '@/app/learn/_components/learn-door'
 import { CONTAINER, SECTION_Y, TYPE } from '@/lib/public-site/grid'
-import { DoorView } from './door-view'
+import { DoorView, DoorPageView } from './door-view'
 
 /**
  * A company's public page, drawn by the one engine (record 111).
@@ -516,35 +516,9 @@ export function EmptyState({ icon, title, line, href, act }: { icon: 'jobs' | 'b
 }
 
 /** One of the tenant's own pages: its title and words, in the same look. */
+/** One of the firm's own saved pages: drawn by the door, in its layout, look and branding (Websites module). */
 export function PageView({ site, page }: { site: PublicSite; page: { title: string; body: string } }) {
-  const style = styleOf(site.look)
-  const paragraphs = page.body.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean)
-  return (
-    <div className="min-h-screen bg-etyme-canvas" style={style.page} data-template={site.look.template}>
-      {site.look.fontHref && <link rel="stylesheet" href={site.look.fontHref} data-tenant-fonts />}
-      {style.accent && <div className="h-1" style={{ backgroundColor: style.accent }} />}
-      <main>
-        <section data-public-section="page" className={SECTION_Y}>
-          <div data-grid-container="" className={CONTAINER}>
-            <p className="text-[15px]">
-              <a href={`/site/${site.slug}`} className="inline-flex min-h-11 items-center underline underline-offset-4" style={style.accent ? { color: style.accent } : undefined}>
-                {site.name}
-              </a>
-            </p>
-            <h1 data-grid-heading="" className={`mt-3 font-serif text-etyme-ink text-balance ${TYPE.heading}`} style={style.heading}>
-              {page.title}
-            </h1>
-            <div className={`mt-6 space-y-4 ${TYPE.measure}`}>
-              {paragraphs.map((t, i) => (
-                <p key={i} className={`${TYPE.body} text-etyme-ink`}>{t}</p>
-              ))}
-            </div>
-          </div>
-        </section>
-      </main>
-      <Footer site={site} />
-    </div>
-  )
+  return <DoorPageView site={site} page={page} />
 }
 
 /**
