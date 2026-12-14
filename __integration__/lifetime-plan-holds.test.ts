@@ -4,11 +4,15 @@ import { tenantIsReadOnly } from '@/lib/tenant-state'
 import { readSeatCount } from '@/lib/money/billing-db'
 import { seatAsMember } from '@/lib/seat-member'
 import { provision } from '@/lib/identity/provision'
+import { lifetimeSeatRoom } from '@/lib/money/appsumo-db'
 
 /**
  * A lifetime plan holds on every door (Fable review, 2026-12-14): the firm
  * is never turned read-only by the 60-day clock, and no door seats one more
- * team member than the plan covers. Every name here is made up.
+ * team member than the plan covers. A seat needs the firm's own domain AND
+ * an internal role (owner ruling, 2026-12-14), so a colleague who joins as
+ * Member is seated free and the limit bites when a role is given. Every
+ * name here is made up.
  */
 const DAY = 86_400_000
 const it_: Record<string, any> = {}
@@ -36,33 +40,35 @@ describe('a lifetime plan holds on every door', () => {
     expect(await tenantIsReadOnly(it_.life, new Date(), {})).toBe(false)
   })
 
-  it('three colleagues join on the firm’s own domain and fill the Tier 1 plan', async () => {
+  it('three colleagues on the firm’s own domain with a role fill the Tier 1 plan', async () => {
+    const recruiter = (await prisma.role.create({ data: { companyId: it_.life, name: 'Recruiter', permissions: ['consultants.read'] } })).id
+    it_.recruiter = recruiter
     for (const who of ['ada', 'bo', 'cy']) {
-      const got = await seatAsMember(await person(`${who}@harrowgate.example`), it_.life)
-      expect(got.ok).toBe(true)
+      await prisma.context.create({ data: { personId: await person(`${who}@harrowgate.example`), companyId: it_.life, type: 'EMPLOYEE', roleId: recruiter } })
     }
     expect(await readSeatCount(it_.life, new Date(), { db: prisma })).toBe(3)
   })
 
-  it('a fourth colleague joining on the domain is refused in a sentence, gets no seat, and the refusal is on the record', async () => {
+  it('a fourth colleague joining on the domain as Member is seated free: Member holds no role, so no seat is taken', async () => {
     const dee = await person('dee@harrowgate.example')
-    const got = await seatAsMember(dee, it_.life)
-    expect(got).toEqual({ ok: false, says: 'harrowgate-lifetime has no team seat free on its plan, so you have not joined yet. Ask its Owner to add you.' })
-    expect(await prisma.context.count({ where: { personId: dee, companyId: it_.life } })).toBe(0)
+    expect((await seatAsMember(dee, it_.life)).ok).toBe(true)
     expect(await readSeatCount(it_.life, new Date(), { db: prisma })).toBe(3)
-    expect(await prisma.accessLog.count({ where: { action: 'DESK_CHANGE', allowed: false, actorPersonId: dee, reason: { contains: 'covers up to 3 team seats' } } })).toBe(1)
   })
 
-  it('the firm’s directory cannot seat a fourth either, and nobody is created', async () => {
+  it('giving that colleague a role is refused on a full plan, in the plan’s own words', async () => {
+    const room = await lifetimeSeatRoom({ companyId: it_.life, type: 'EMPLOYEE', role: { name: 'Recruiter', permissions: ['consultants.read'] }, email: 'dee@harrowgate.example' })
+    expect(room).toMatchObject({ ok: false })
+    expect((room as { says: string }).says).toMatch(/covers up to 3 team seats/)
+  })
+
+  it('the firm’s directory seats a colleague as Member without passing the limit', async () => {
     const got = await provision({ companyId: it_.life, identityProviderId: null, issuer: 'https://idp.harrowgate.example', subject: 'eve-1', email: 'eve@harrowgate.example', name: 'Eve', source: 'SCIM', surface: 'SCIM' })
-    expect(got).toEqual({ ok: false, status: 409, says: 'Your lifetime plan, Tier 1, covers up to 3 team seats, and all 3 are in use. To add more, your firm moves to a monthly subscription. Ask Etyme to set it up.' })
-    expect(await prisma.person.count({ where: { primaryEmail: 'eve@harrowgate.example' } })).toBe(0)
-    expect(await prisma.externalIdentity.count({ where: { companyId: it_.life } })).toBe(0)
+    expect(got).toMatchObject({ ok: true })
     expect(await readSeatCount(it_.life, new Date(), { db: prisma })).toBe(3)
   })
 
-  it('a firm with no lifetime plan still seats every colleague who joins on its domain', async () => {
+  it('a firm with no lifetime plan seats every colleague who joins; none is a seat until given a role', async () => {
     for (const who of ['ada', 'bo', 'cy', 'dee']) expect((await seatAsMember(await person(`${who}@pinewick.example`), it_.monthly)).ok).toBe(true)
-    expect(await readSeatCount(it_.monthly, new Date(), { db: prisma })).toBe(4)
+    expect(await readSeatCount(it_.monthly, new Date(), { db: prisma })).toBe(0)
   })
 })

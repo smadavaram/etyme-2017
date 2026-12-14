@@ -13,7 +13,10 @@
  *           draws Quick 1, Work 4 or Deep 16; the trial grants TRIAL_CREDITS once; the
  *           firm's own key draws nothing
  *
- * Workers, clients and viewers are never seats and are never charged.
+ * A seat is a person on the firm's own email domain with an internal role,
+ * or a worker the firm placed on that domain (owner ruling, 2026-12-14).
+ * People on personal email or a client's domain, clients and viewers are
+ * never seats. Workers are never charged themselves.
  *
  * Kept free of imports so a public page and a browser screen may read it.
  */
@@ -52,7 +55,7 @@ export const PUBLIC_WORDS_PENDING = {
  * One tier system, by team seats. Monthly and lifetime buyers get the same
  * bands, names and gates; only the payment shape differs. No per-seat charge
  * and no Tier 4: a firm past 25 seats is refused in a sentence, never priced
- * by guess. Workers, clients and viewers are never seats (`isBillableSeat`).
+ * by guess. Who is a seat is `isBillableSeat`.
  */
 export const SEAT_TIERS = [
   { key: 'TIER_1', name: 'Tier 1', maxSeats: 3, priceCents: 4900 },
@@ -96,7 +99,7 @@ export interface SeatRow {
   holdsWork: boolean
   /** The role's name: a Viewer reads and is never a seat (Pax, 2026-12-07). */
   roleName?: string | null
-  /** The person's email is on one of the firm's own domains (`seat-rows`). */
+  /** The person's email is on one of the firm's own proved domains (`seat-rows`); no seat without it. */
   onCompanyEmail?: boolean
   /** The role holds only the reads of the person's own work: a placed worker's seat. */
   workerOnly?: boolean
@@ -105,17 +108,24 @@ export interface SeatRow {
 /** The read-only role that is never a seat, on a firm's side and a client's. */
 export const VIEWER_ROLE = 'Viewer'
 
-/** A seat is a team member (an admin or a user) at work today, or an employee on a company email. Workers, consultants, clients and viewers never are. */
+/**
+ * A seat is a person on the firm's own email domain who works at the firm.
+ *
+ * Owner ruling, 2026-12-14 (Sharath, through Pax), replacing the employee
+ * email test of 2026-12-13: a seat needs BOTH an address on the tenant
+ * firm's own proved domain AND an internal role (owner, recruiter, admin,
+ * staff: any role beyond the reads of one's own work). A worker the firm
+ * placed is a billed seat when they are on the firm's own domain too.
+ * Anyone on a personal address, on a client's domain or on another firm's
+ * domain is free and in the network; clients and viewers are never seats.
+ */
 export function isBillableSeat(r: SeatRow, on: Date): boolean {
-  if (r.type === 'CONSULTANT' || r.type === 'CLIENT_CONTACT') return false
+  if (r.type === 'CLIENT_CONTACT') return false
   if (r.roleName === VIEWER_ROLE) return false
   if (r.revokedAt && r.revokedAt.getTime() <= on.getTime()) return false
-  if (r.holdsWork) return true
-  // Owner ruling, 2026-12-13 (Sharath, through Pax): "If employees use
-  // company emails — they will be billed like staff." An employee on one of
-  // the firm's own email domains is a seat even with no desk. A placed
-  // worker (own-work reads only) stays free, as do clients and viewers.
-  return r.type === 'EMPLOYEE' && r.onCompanyEmail === true && r.workerOnly !== true
+  if (r.onCompanyEmail !== true) return false
+  // Internal role, or a worker this firm placed: both bill on the own domain.
+  return r.holdsWork || r.workerOnly === true || r.type === 'CONSULTANT'
 }
 
 export const countSeats = (rows: readonly SeatRow[], on: Date): number => rows.filter((r) => isBillableSeat(r, on)).length

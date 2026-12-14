@@ -90,8 +90,8 @@ export function joinCapSays(firmName: string): string {
 
 /**
  * Whether one more team seat fits. `seatsNow` counts the firm's team seats
- * today (`isBillableSeat`): workers, clients and viewers are never seats,
- * so they never meet the limit. `adds` is false when the change gives no new
+ * today (`isBillableSeat`): only own-domain people with a role, or placed
+ * on the own domain, are seats; everyone else never meets the limit. `adds` is false when the change gives no new
  * team seat (a seat already counted, or a role that is not a seat).
  */
 export function seatRoom(i: { maxSeats: number; tierKey: string; seatsNow: number; adds: boolean }): { ok: true } | { ok: false; says: string } {

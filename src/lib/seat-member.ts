@@ -17,10 +17,12 @@
  * access screen would give it to them (ensureDefaultRoles).
  *
  * A firm on a lifetime plan stops at its seat limit on this door too
- * (Fable review, 2026-12-14): a colleague on the firm's own email is a team
- * seat (owner ruling, 2026-12-13), so one who would pass the limit is not
- * seated. The refusal is written before it is returned, in the plan's own
- * words, and the colleague reads whom to ask.
+ * (Fable review, 2026-12-14). A seat needs the firm's own domain AND an
+ * internal role (owner ruling, 2026-12-14), and Member holds no role, so a
+ * colleague joining as Member takes no seat; the limit bites when somebody
+ * gives them one. The check stays here so a firm whose Member was edited
+ * into a real role is still held. A refusal is written before it is
+ * returned, in the plan's own words, and the colleague reads whom to ask.
  */
 
 import { prisma } from '@/lib/db'

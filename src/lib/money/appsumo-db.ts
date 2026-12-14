@@ -135,9 +135,8 @@ export async function lifetimeSeatRoom(
 ): Promise<{ ok: true } | { ok: false; says: string }> {
   const g = await (db as Db).lifetimeGrant.findUnique({ where: { tenantCompanyId: i.companyId }, select: { tierKey: true, maxSeats: true } })
   if (!g) return { ok: true }
-  // Workers, client contacts and viewers are free and never a team seat. A
-  // seat counts by the same rule the seat charge uses (seat-rows), so an
-  // employee on a company email counts here too (owner ruling, 2026-12-13).
+  // A seat counts by the same rule the seat charge uses (seat-rows), so a
+  // person counts here as the seat charge counts them (owner ruling, 2026-12-14: own domain plus internal role, or placed on the own domain).
   if (i.already) return { ok: true }
   const now = i.now ?? new Date()
   const row = seatRowOf({ type: i.type ?? 'EMPLOYEE', revokedAt: null, role: i.role, email: i.email ?? null }, await companyEmailDomains(i.companyId, db))

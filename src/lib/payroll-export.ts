@@ -707,27 +707,36 @@ export function toCsv(e: Export): string {
   // department, which Etyme does not keep. They never carry the client's
   // cost center or internal order. Those are the client's, and this file
   // is the employer's. The generic file has no cost column at all.
+  //
+  // Every file carries both states on every record: the state the work is
+  // done in and the state the person lives in (Pax, 2026-12-14: "withholding
+  // breaks without the pair"). Each takes its own column; if a provider's
+  // template ever allows only one, the work state goes in and the dropped
+  // home state is flagged to the owner, never left out silently.
   const rows: string[][] =
     e.provider === 'ADP'
       ? [
-          ['Co Code', 'File #', 'Name', 'Reg Hours', 'O/T Hours', 'Rate', 'Period Start', 'Period End', 'Dept'],
+          ['Co Code', 'File #', 'Name', 'Reg Hours', 'O/T Hours', 'Rate', 'Period Start', 'Period End', 'Dept', 'Worked In State', 'Lived In State'],
           ...e.lines.map((l) => [
             '', l.payrollId ?? '', l.personName, String(l.hours), String(l.overtimeHours),
             fileAmount(l.rateCents, l.currency), iso(l.periodStart), iso(l.periodEnd), '',
+            l.workState ?? '', l.homeState ?? '',
           ]),
         ]
       : e.provider === 'PAYCHEX'
         ? [
-            ['Employee ID', 'Employee Name', 'Earnings Code', 'Hours', 'Rate', 'Amount', 'Pay Period End', 'Cost Center'],
+            ['Employee ID', 'Employee Name', 'Earnings Code', 'Hours', 'Rate', 'Amount', 'Pay Period End', 'Cost Center', 'Work State', 'Resident State'],
             ...e.lines.flatMap((l) => [
               [
                 l.payrollId ?? '', l.personName, 'REG', String(l.hours),
                 fileAmount(l.rateCents, l.currency), fileAmount(l.regularCents, l.currency), iso(l.periodEnd), '',
+                l.workState ?? '', l.homeState ?? '',
               ],
               ...(l.overtimeHours > 0
                 ? [[
                     l.payrollId ?? '', l.personName, 'OT', String(l.overtimeHours),
                     fileAmount(l.rateCents, l.currency), fileAmount(l.overtimeCents, l.currency), iso(l.periodEnd), '',
+                    l.workState ?? '', l.homeState ?? '',
                   ]]
                 : []),
             ]),

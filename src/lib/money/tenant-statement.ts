@@ -28,7 +28,7 @@ export interface Statement {
   edition: PricedEdition
   trial: TrialState
   activeContractors: number
-  /** Billable team seats today; workers, clients and viewers are never seats. */
+  /** Billable team seats today: own domain plus internal role, or placed on the own domain (ruling 2026-12-14). */
   seats: number
   ownBusiness: { placements: number; invoices: number; pays: boolean }
   /** The month's seat charge; null where the seat count is not a count. */

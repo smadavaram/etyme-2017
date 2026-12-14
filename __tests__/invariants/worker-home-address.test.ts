@@ -100,11 +100,12 @@ describe('the payroll file reads the state of home and of work', () => {
     expect(line.endsWith(',CO,WY')).toBe(true)
     expect(csv).not.toMatch(/Pine/)
   })
-  it('ADP and Paychex keep their own import templates, untouched', () => {
-    const adp = toCsv(buildExport('ADP', [sheet({ workState: 'CO', homeState: 'WY' })])).split('\n')[0]
-    const px = toCsv(buildExport('PAYCHEX', [sheet({ workState: 'CO', homeState: 'WY' })])).split('\n')[0]
-    expect(adp).toBe('Co Code,File #,Name,Reg Hours,O/T Hours,Rate,Period Start,Period End,Dept')
-    expect(px).toBe('Employee ID,Employee Name,Earnings Code,Hours,Rate,Amount,Pay Period End,Cost Center')
+  it('ADP and Paychex carry both states on every record (Pax, 2026-12-14)', () => {
+    const adp = toCsv(buildExport('ADP', [sheet({ workState: 'CO', homeState: 'WY' })])).split('\n')
+    const px = toCsv(buildExport('PAYCHEX', [sheet({ workState: 'CO', homeState: 'WY' })])).split('\n')
+    expect(adp[0]).toBe('Co Code,File #,Name,Reg Hours,O/T Hours,Rate,Period Start,Period End,Dept,Worked In State,Lived In State')
+    expect(px[0]).toBe('Employee ID,Employee Name,Earnings Code,Hours,Rate,Amount,Pay Period End,Cost Center,Work State,Resident State')
+    for (const row of [...adp.slice(1), ...px.slice(1)]) expect(row.endsWith(',CO,WY')).toBe(true)
   })
   it('a wage line with no home state says so, and is still paid', () => {
     const e = buildExport('GENERIC', [sheet({ workState: 'CO', homeState: null })])

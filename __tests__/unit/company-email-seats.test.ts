@@ -3,42 +3,52 @@ import { isBillableSeat } from '@/lib/money/pricing-flow'
 import { isCompanyEmail, isWorkerOnlyRole, seatRowOf } from '@/lib/money/seat-rows'
 
 /**
- * Owner ruling, 2026-12-13 (Sharath, through Pax): "If employees use company
- * emails — they will be billed like staff." Placed workers, clients and
- * viewers stay free. Every name here is made up.
+ * Owner rulings, 2026-12-13 and 2026-12-14 (Sharath, through Pax): a seat
+ * needs BOTH an address on the tenant firm's own domain AND an internal role
+ * (owner, recruiter, admin, staff). A worker the firm placed on its own
+ * domain is a billed seat too. Personal addresses, a client's domain and
+ * another firm's domain are free; clients and viewers never are seats.
+ * Every name here is made up.
  */
 const NOW = new Date('2026-12-14T00:00:00Z')
 const OWN = new Set(['northwind.example'])
+const WORKER = ['assignments.read', 'timesheets.read']
 const seat = (type: string, permissions: string[] | null, email: string, name = 'Member') =>
   isBillableSeat(seatRowOf({ type, revokedAt: null, role: permissions === null ? null : { permissions, name }, email }, OWN), NOW)
 
-describe('an employee on a company email is billed like staff', () => {
-  it('a deskless employee on the firm’s own domain is a seat', () => {
-    expect(seat('EMPLOYEE', [], 'asha@northwind.example')).toBe(true)
-  })
-  it('a deskless employee with no role at all, on the firm’s domain, is a seat', () => {
-    expect(seat('EMPLOYEE', null, 'asha@northwind.example')).toBe(true)
+describe('a seat is own domain plus an internal role', () => {
+  it('owner, admin and recruiter on the firm’s own domain are seats', () => {
+    expect(seat('EMPLOYEE', ['company.manage'], 'o@northwind.example', 'Owner')).toBe(true)
+    expect(seat('EMPLOYEE', ['consultants.read'], 'ravi@northwind.example', 'Recruiter')).toBe(true)
+    expect(seat('PARTNER', ['consultants.read'], 'p@northwind.example', 'Admin')).toBe(true)
   })
   it('a subdomain of the firm’s own domain is the firm’s email', () => {
-    expect(seat('EMPLOYEE', [], 'asha@us.northwind.example')).toBe(true)
+    expect(seat('EMPLOYEE', ['consultants.read'], 'ravi@us.northwind.example', 'Recruiter')).toBe(true)
   })
-  it('the same employee on a personal address is not a seat unless they hold a desk', () => {
-    expect(seat('EMPLOYEE', [], 'asha@gmail.com')).toBe(false)
-    expect(seat('EMPLOYEE', ['consultants.read'], 'asha@gmail.com', 'Recruiter')).toBe(true)
+  it('the same internal role on a personal address is free, in the network', () => {
+    expect(seat('EMPLOYEE', ['consultants.read'], 'ravi@gmail.com', 'Recruiter')).toBe(false)
   })
-  it('staff with a desk count whatever their address, as before', () => {
-    expect(seat('EMPLOYEE', ['consultants.read'], 'ravi@northwind.example', 'Recruiter')).toBe(true)
+  it('own domain with no role at all is not a seat', () => {
+    expect(seat('EMPLOYEE', null, 'asha@northwind.example')).toBe(false)
+    expect(seat('EMPLOYEE', [], 'asha@northwind.example')).toBe(false)
   })
-  it('a placed worker stays free on a company email', () => {
-    expect(seat('EMPLOYEE', ['assignments.read', 'timesheets.read'], 'kai@northwind.example', 'Worker')).toBe(false)
+  it('a worker the firm placed is a billed seat on the firm’s own domain', () => {
+    expect(seat('EMPLOYEE', WORKER, 'kai@northwind.example', 'Worker')).toBe(true)
+    expect(seat('CONSULTANT', WORKER, 'kai@northwind.example', 'Worker')).toBe(true)
   })
-  it('viewers, consultants and client contacts stay free on a company email', () => {
+  it('a placed worker on a personal email stays free', () => {
+    expect(seat('CONSULTANT', WORKER, 'kai@gmail.com', 'Worker')).toBe(false)
+  })
+  it('a worker on a client’s office domain is never a seat', () => {
+    expect(seat('CONSULTANT', WORKER, 'kai@bigclient.example', 'Worker')).toBe(false)
+    expect(seat('EMPLOYEE', ['consultants.read'], 'kai@bigclient.example', 'Recruiter')).toBe(false)
+  })
+  it('viewers and client contacts stay free on any domain', () => {
     expect(seat('EMPLOYEE', ['consultants.read'], 'v@northwind.example', 'Viewer')).toBe(false)
-    expect(seat('CONSULTANT', [], 'c@northwind.example')).toBe(false)
-    expect(seat('CLIENT_CONTACT', [], 'cc@northwind.example')).toBe(false)
+    expect(seat('CLIENT_CONTACT', ['consultants.read'], 'cc@northwind.example')).toBe(false)
   })
   it('a revoked seat is never counted', () => {
-    expect(isBillableSeat(seatRowOf({ type: 'EMPLOYEE', revokedAt: new Date('2026-12-01'), role: { permissions: [], name: 'Member' }, email: 'a@northwind.example' }, OWN), NOW)).toBe(false)
+    expect(isBillableSeat(seatRowOf({ type: 'EMPLOYEE', revokedAt: new Date('2026-12-01'), role: { permissions: ['consultants.read'], name: 'Recruiter' }, email: 'a@northwind.example' }, OWN), NOW)).toBe(false)
   })
   it('a look-alike domain is not the firm’s', () => {
     expect(isCompanyEmail('a@northwind.example.evil.test', OWN)).toBe(false)

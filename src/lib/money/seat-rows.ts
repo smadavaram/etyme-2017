@@ -3,10 +3,11 @@
  * billable seats (the seat charge, the Plan & billing statement, and the
  * lifetime plan's seat cap), so they can never count differently.
  *
- * Owner ruling, 2026-12-13 (Sharath, through Pax): "If employees use
- * company emails — they will be billed like staff." A company email is an
- * address on one of the firm's own claimed domains; a free mail provider
- * or Etyme's own domain never counts as the firm's.
+ * Owner rulings, 2026-12-13 and 2026-12-14 (Sharath, through Pax): a seat
+ * needs an address on the tenant firm's OWN domain and an internal role; a
+ * worker the firm placed on its own domain is a seat too. The firm's own
+ * domain is one it claimed and proved (verified); an unproved claim, a free
+ * mail provider, a client's domain or Etyme's own domain never counts.
  */
 import type { PrismaClient, Prisma } from '@prisma/client'
 import { prisma as defaultDb } from '@/lib/db'
@@ -17,9 +18,9 @@ import type { SeatRow } from './pricing-flow'
 
 type Db = PrismaClient | Prisma.TransactionClient
 
-/** The firm's own email domains, lower case, without free mail or Etyme's own. */
+/** The firm's own proved email domains, lower case, without free mail or Etyme's own. */
 export async function companyEmailDomains(companyId: string, db: Db = defaultDb): Promise<Set<string>> {
-  const rows = await (db as PrismaClient).companyDomain.findMany({ where: { companyId }, select: { domain: true } })
+  const rows = await (db as PrismaClient).companyDomain.findMany({ where: { companyId, verifiedAt: { not: null } }, select: { domain: true } })
   return new Set(rows.map((r) => r.domain.trim().toLowerCase().replace(/\.$/, '')).filter((d) => d && !isConsumerDomain(d) && !isPlatformDomain(d)))
 }
 

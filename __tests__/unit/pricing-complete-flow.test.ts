@@ -18,13 +18,13 @@ const DAY = 86_400_000
 const start = new Date('2026-01-01T00:00:00Z')
 
 describe('seats (decision 169)', () => {
-  const desk = { type: 'EMPLOYEE', revokedAt: null, holdsWork: true }
+  const desk = { type: 'EMPLOYEE', revokedAt: null, holdsWork: true, onCompanyEmail: true }
 
-  it('a worker is never billed: a seat that holds only its own week is not a seat', () => {
+  it('a worker off the firm’s own domain is never billed (ruling 2026-12-14)', () => {
     expect(isBillableSeat({ type: 'EMPLOYEE', revokedAt: null, holdsWork: false }, start)).toBe(false)
   })
 
-  it('consultants are never seats, whatever their role', () => {
+  it('a consultant off the firm’s own domain is never a seat, whatever their role (ruling 2026-12-14)', () => {
     expect(isBillableSeat({ type: 'CONSULTANT', revokedAt: null, holdsWork: true }, start)).toBe(false)
   })
 
@@ -66,8 +66,8 @@ describe('the flow charge (decision 175)', () => {
 describe('the Viewer (Pax, 2026-12-07)', () => {
   it('a Viewer reads and is never a billed seat, on a firm’s side or a client’s', () => {
     const on = new Date('2026-12-07T00:00:00Z')
-    expect(isBillableSeat({ type: 'EMPLOYEE', revokedAt: null, holdsWork: true, roleName: 'Viewer' }, on)).toBe(false)
-    expect(isBillableSeat({ type: 'EMPLOYEE', revokedAt: null, holdsWork: true, roleName: 'Recruiter' }, on)).toBe(true)
+    expect(isBillableSeat({ type: 'EMPLOYEE', revokedAt: null, holdsWork: true, roleName: 'Viewer', onCompanyEmail: true }, on)).toBe(false)
+    expect(isBillableSeat({ type: 'EMPLOYEE', revokedAt: null, holdsWork: true, roleName: 'Recruiter', onCompanyEmail: true }, on)).toBe(true)
   })
 })
 
