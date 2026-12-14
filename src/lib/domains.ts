@@ -177,7 +177,7 @@ export const DOMAINS: Domain[] = [
       'app/api/billing', 'app/api/settings/billing', 'app/api/affiliate', 'app/dashboard/affiliate',
       // The generated world's rates: the pure bands and pairs the other three import, then the rows.
       'lib/seed-scale/rates',
-      'lib/periods', 'lib/recurring', 'lib/cycle-generator', 'lib/cycle-kinds', 'lib/timeline-scope', 'lib/contract-cycles', 'lib/cycle-complete', 'lib/expense-billing', 'lib/commission', 'app/dashboard/payroll/commissions', 'lib/holidays',
+      'lib/periods', 'lib/recurring', 'lib/cycle-generator', 'lib/cycle-kinds', 'lib/contract-cycles', 'lib/cycle-complete', 'lib/expense-billing', 'lib/commission', 'app/dashboard/payroll/commissions', 'lib/holidays',
       'lib/invoice-loop', 'lib/invoice-match', 'lib/billing-cascade', 'lib/billing-plan',
       'lib/payroll-export', 'lib/home-address', 'lib/three-way-match', 'lib/purchase-order',
       'lib/cost-allocation', 'lib/contract-rate', 'lib/rate-line', 'lib/payroll-paid', 'lib/expense-approval',
