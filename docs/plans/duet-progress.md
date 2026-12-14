@@ -251,3 +251,7 @@ Per the owner's usage cuts (2026-12-13): not attempted on this seat.
 - The candidate sees the same on her own page under "Where your résumé is open", and may take any open link back. Only the firm can send it again, and not after she took it back.
 - The receiving firm never sees these buttons.
 - Tests: 4 unit tests on how the link reads, 1 integration walk (firm takes back, she reads it, firm sends again, she reads it open).
+
+## Completion list, Dec 14 pass: stood down on B8, B11, B12
+
+Items #29 (B8 apply fields), #30 (B11 contract timeline) and #31 (B12 job feed) were built on this branch on Dec 14, then reverted here: `duet/candidate-job-pieces-2026-12-13` already holds fuller versions (a68b15e B8 to B10 and B15, 0f650cd B11, ac5d3a2 B12, plus 0fe76e6 B13 and 43a5004 B14) that touch the same files. Two versions would only give Forge a conflict to settle. Forge's gate takes those from that branch. Still on this branch from Dec 14: seats past 25 at $8 a seat (8e5b9f3), the MSP-only client fee proof (2b29265), ADP and Paychex with both states, and the two-part seat test.
