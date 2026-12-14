@@ -23,6 +23,7 @@ import { dayOfMomentFor, readerZone } from '@/lib/when'
 import { ActivatePanel } from '@/app/dashboard/contracts/activate-panel'
 import { fixWithWho, whoFrom } from './activate-who'
 import { PayLinePanel } from '@/app/dashboard/contracts/pay-line-panel'
+import { TimelineColumns } from './timeline-columns'
 
 /**
  * One placement, top to bottom.
@@ -1118,7 +1119,8 @@ export default function PlacementPage() {
           was a filterable grid of nineteen internal state names, and
           nobody filtering a contract's history thinks "show me
           VendorBillCalculation rows". They think "what have we billed".
-          Three words, next thing first, done things counted. */}
+          Three words, filtered to overdue, the next 90 days or done
+          (parity B11). */}
       <Station
         n={8}
         title="What is due"
@@ -1131,32 +1133,7 @@ export default function PlacementPage() {
         {p.timeline.hours.length + p.timeline.pay.length + p.timeline.bill.length === 0 ? (
           <p className="text-[13px] text-etyme-muted">No cycles have been generated for this contract.</p>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {([['Hours', p.timeline.hours], ['Pay', p.timeline.pay], ['Bill', p.timeline.bill]] as const).map(
-              ([heading, rows]) => (
-                <div key={heading}>
-                  <div className="lbl mb-2">{heading}</div>
-                  {rows.length === 0 ? (
-                    <p className="text-[12px] text-etyme-faint">—</p>
-                  ) : (
-                    <ul className="space-y-1">
-                      {rows.filter((r) => !r.done).slice(0, 4).map((r) => (
-                        <li key={`${r.kind}-${r.dueOn}`} className="flex items-baseline justify-between gap-2 text-[13px]">
-                          <span className={r.overdue ? 'text-etyme-attention' : 'text-etyme-ink'}>{r.label}</span>
-                          <span className="tabular-nums text-etyme-muted">{day(r.dueOn)}</span>
-                        </li>
-                      ))}
-                      {rows.filter((r) => r.done).length > 0 && (
-                        <li className="text-[12px] text-etyme-faint">
-                          {rows.filter((r) => r.done).length} done
-                        </li>
-                      )}
-                    </ul>
-                  )}
-                </div>
-              )
-            )}
-          </div>
+          <TimelineColumns timeline={p.timeline} day={day} />
         )}
       </Station>
     </div>
