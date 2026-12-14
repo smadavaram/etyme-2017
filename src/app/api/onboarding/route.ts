@@ -268,7 +268,7 @@ export async function POST(request: NextRequest) {
     if (body.joinExisting === true) {
       // They said they are part of it. Their domain is claimed for that
       // company so nobody has to answer this again.
-      await prisma.companyDomain.create({
+      const claimed = await prisma.companyDomain.create({
         data: {
           companyId: decision.companyId,
           domain: decision.domain,
@@ -281,7 +281,14 @@ export async function POST(request: NextRequest) {
       const already = await prisma.context.findFirst({
         where: { personId: person.id, companyId: decision.companyId, revokedAt: null },
       })
-      if (!already) await seatAsMember(person.id, decision.companyId)
+      if (!already) {
+        const seated = await seatAsMember(person.id, decision.companyId)
+        if (!seated.ok) {
+          // A lifetime plan with no seat free: nobody joined, so the domain is not claimed by this answer either.
+          await prisma.companyDomain.delete({ where: { id: claimed.id } })
+          return NextResponse.json({ error: { code: 'LIFETIME_SEATS_FULL', message: seated.says } }, { status: 422 })
+        }
+      }
 
       await prisma.automationLog.create({
         data: {
@@ -334,7 +341,8 @@ export async function POST(request: NextRequest) {
 
     // Joining grants the Member role and nothing more: their own work,
     // never the firm's. Somebody at the company gives them a desk.
-    await seatAsMember(person.id, decision.companyId)
+    const seated = await seatAsMember(person.id, decision.companyId)
+    if (!seated.ok) return NextResponse.json({ error: { code: 'LIFETIME_SEATS_FULL', message: seated.says } }, { status: 422 })
 
     await prisma.automationLog.create({
       data: {

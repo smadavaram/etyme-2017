@@ -20,6 +20,7 @@ export function runsOwnBusiness(placementsAsSupplier: number, invoicesIssued: nu
 export type TrialState =
   | { state: 'FREE_USER' } // edition USER: never on a clock
   | { state: 'EXEMPT' } // the internal proving tenants (record 126)
+  | { state: 'LIFETIME' } // a lifetime plan (an AppSumo code): seats and access are bought, so it runs no clock
   | { state: 'NO_CLOCK' } // paying edition, not activated
   | { state: 'TRIAL'; day: number; daysLeft: number }
   | { state: 'PAID'; paidThrough: Date }
@@ -39,10 +40,13 @@ export function trialOf(t: {
   activatedAt: Date | null
   paidThrough: Date | null
   billingExempt: boolean
+  /** The firm holds a lifetime plan (`LifetimeGrant`). The 60 free days are a direct-sale term and never its clock. */
+  lifetime?: boolean
   now: Date
 }): TrialState {
   if (t.billingExempt) return { state: 'EXEMPT' }
   if (t.edition === 'USER') return { state: 'FREE_USER' }
+  if (t.lifetime) return { state: 'LIFETIME' }
   if (!t.activatedAt) return { state: 'NO_CLOCK' }
   const day = utcDay(t.now) - utcDay(t.activatedAt) + 1
   if (day < 1) return { state: 'NO_CLOCK' } // activation in the future: no clock yet

@@ -1,11 +1,14 @@
 import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db'
+import { recordRefusal } from '@/lib/access-log'
 import { MEMBER_ROLE } from '@/lib/company-defaults'
 import { domainOfEmail } from '@/lib/company-domains'
 import { recordIdentityEvent, type Surface } from '@/lib/identity/ledger'
 import { companyPolicy } from '@/lib/identity/read'
 import { DIRECTORY_SUSPEND_REASON, type EffectiveMode } from '@/lib/identity/policy'
 import { seatedAsWords } from '@/lib/identity/screen-words'
+import { lifetimeSeatRoom } from '@/lib/money/appsumo-db'
+import { joinCapSays } from '@/lib/money/appsumo'
 
 /**
  * Seats a company's directory makes and takes away (founder, 2026-11-11):
@@ -103,6 +106,22 @@ export async function provision(a: ProvisionArgs): Promise<
     return { ok: false, status: 400, says: `${email} is not on one of ${company.name}'s verified domains, so its directory cannot seat it.` }
   }
   const policy = (await companyPolicy(a.companyId)).effective
+
+  // A lifetime plan stops at its seat limit on this door too: a directory
+  // seat is on the firm's own email, so it is a team seat. Asked before
+  // anybody is created, for a person who holds no seat here yet.
+  const known = await prisma.person.findUnique({ where: { primaryEmail: email }, select: { id: true } })
+  const seated = known ? await prisma.context.findFirst({ where: { personId: known.id, companyId: a.companyId, revokedAt: null }, select: { id: true } }) : null
+  if (!seated) {
+    const asRole = await roleFor(a.companyId, a.groups ?? [], prisma)
+    const perms = asRole ? (await prisma.role.findUnique({ where: { id: asRole.id }, select: { permissions: true } }))?.permissions ?? null : null
+    const room = await lifetimeSeatRoom({ companyId: a.companyId, type: 'EMPLOYEE', role: asRole ? { name: asRole.name, permissions: perms as string[] | null } : null, email })
+    if (!room.ok) {
+      await recordRefusal([{ companyId: a.companyId }], { actorCompanyId: a.companyId, action: 'DESK_CHANGE', reason: room.says })
+      // The firm's IT reads the plan's own words; a colleague signing in reads whom to ask.
+      return { ok: false, status: 409, says: a.source === 'JIT' ? joinCapSays(company.name) : room.says }
+    }
+  }
 
   return prisma.$transaction(async (tx) => {
     const already = await tx.externalIdentity.findUnique({ where: { issuer_subject: { issuer: a.issuer, subject: a.subject } }, select: { id: true, companyId: true } })

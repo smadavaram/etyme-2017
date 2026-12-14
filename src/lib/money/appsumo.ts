@@ -83,6 +83,11 @@ export function seatCapSays(i: { tierKey: string; maxSeats: number }): string {
   return `${plan} covers up to ${i.maxSeats} team seats, and all ${i.maxSeats} are in use. To add more, your firm moves to a monthly subscription${price}. Ask Etyme to set it up.`
 }
 
+/** What a colleague reads when joining on the firm's own email domain would pass its lifetime limit. The plan's own words go to the Owner's record. */
+export function joinCapSays(firmName: string): string {
+  return `${firmName} has no team seat free on its plan, so you have not joined yet. Ask its Owner to add you.`
+}
+
 /**
  * Whether one more team seat fits. `seatsNow` counts the firm's team seats
  * today (`isBillableSeat`): workers, clients and viewers are never seats,

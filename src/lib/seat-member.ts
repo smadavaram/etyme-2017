@@ -15,24 +15,39 @@
  *
  * A company formed before Member existed gets it here, the same way the
  * access screen would give it to them (ensureDefaultRoles).
+ *
+ * A firm on a lifetime plan stops at its seat limit on this door too
+ * (Fable review, 2026-12-14): a colleague on the firm's own email is a team
+ * seat (owner ruling, 2026-12-13), so one who would pass the limit is not
+ * seated. The refusal is written before it is returned, in the plan's own
+ * words, and the colleague reads whom to ask.
  */
 
 import { prisma } from '@/lib/db'
 import { MEMBER_ROLE } from '@/lib/company-defaults'
 import { ensureDefaultRoles } from '@/lib/company-roles'
 import { tellOwnerSomebodyJoined } from '@/lib/notify/joined'
+import { recordRefusal } from '@/lib/access-log'
+import { lifetimeSeatRoom } from '@/lib/money/appsumo-db'
+import { joinCapSays } from '@/lib/money/appsumo'
 
-export async function seatAsMember(personId: string, companyId: string): Promise<{ roleName: string }> {
+export async function seatAsMember(personId: string, companyId: string): Promise<{ ok: true; roleName: string } | { ok: false; says: string }> {
   // Always, not only when Member is missing: a company formed before
   // 2026-10-08 holds a Member that read the firm's contracts and hours,
   // and the colleague arriving now is seated on the corrected one.
-  const company = await prisma.company.findUnique({ where: { id: companyId }, select: { kind: true } })
+  const company = await prisma.company.findUnique({ where: { id: companyId }, select: { kind: true, name: true } })
   await ensureDefaultRoles(companyId, company?.kind ?? 'VENDOR')
-  const role = await prisma.role.findFirst({ where: { companyId, name: MEMBER_ROLE }, select: { id: true } })
+  const role = await prisma.role.findFirst({ where: { companyId, name: MEMBER_ROLE }, select: { id: true, name: true, permissions: true } })
+  const joiner = await prisma.person.findUnique({ where: { id: personId }, select: { primaryEmail: true } })
+  const room = await lifetimeSeatRoom({ companyId, type: 'EMPLOYEE', role: role ? { name: role.name, permissions: role.permissions as string[] | null } : null, email: joiner?.primaryEmail ?? null })
+  if (!room.ok) {
+    await recordRefusal([{ companyId }], { actorPersonId: personId, action: 'DESK_CHANGE', reason: room.says })
+    return { ok: false, says: joinCapSays(company?.name ?? 'This firm') }
+  }
   await prisma.context.create({
     data: { personId, type: 'EMPLOYEE', companyId, roleId: role?.id ?? null },
   })
   // Conversation's notice: every owner and admin, and the joiner. Never throws.
   void tellOwnerSomebodyJoined(companyId, personId, MEMBER_ROLE)
-  return { roleName: MEMBER_ROLE }
+  return { ok: true, roleName: MEMBER_ROLE }
 }

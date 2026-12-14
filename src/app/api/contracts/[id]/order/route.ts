@@ -189,9 +189,13 @@ export async function GET(request: NextRequest, { params }: Ctx) {
     // by a seat that sees no money (review of C1, 2026-12-10).
     const mayReplace = line.workOrder.status !== 'CANCELLED' && hasPermission(desk.permissions, RAISES_AN_ORDER)
     const replaceSlot = mayReplace ? orderSlotFor({ ...line.contract, workOrderId: null }) : null
+    // Never an order this contract was already replaced on: the route refuses it.
+    const replacedOn = replaceSlot?.offered
+      ? (await prisma.contractOrderLink.findMany({ where: { contractType: side === 'sell' ? 'SELL' : 'BUY', contractId: id, toDate: { not: null } }, select: { workOrderId: true } })).map((l) => l.workOrderId)
+      : []
     const replaceChoices = replaceSlot?.offered
       ? (await prisma.workOrder.findMany({
-          where: { issuedById: replaceSlot.issuedById, issuedToId: replaceSlot.issuedToId, status: { in: ['OPEN', 'DRAFT'] }, id: { not: line.workOrder.id } },
+          where: { issuedById: replaceSlot.issuedById, issuedToId: replaceSlot.issuedToId, status: { in: ['OPEN', 'DRAFT'] }, id: { notIn: [line.workOrder.id, ...replacedOn] } },
           select: { id: true, number: true, sellerNumber: true },
           orderBy: { createdAt: 'desc' },
           take: 20,
@@ -488,7 +492,7 @@ async function replaceOrder(request: NextRequest, id: string, body: Record<strin
   if (body.workOrderId) {
     const picked = await prisma.workOrder.findFirst({
       where: { id: String(body.workOrderId), issuedById: slot.issuedById, issuedToId: slot.issuedToId },
-      select: { id: true, currency: true },
+      select: { id: true, currency: true, number: true, sellerNumber: true },
     })
     if (!picked || picked.id === old.id) {
       await recordRefusal([{ companyId: desk.companyId }], {
@@ -501,6 +505,16 @@ async function replaceOrder(request: NextRequest, id: string, body: Record<strin
     }
     if (line.currency && picked.currency !== line.currency) {
       return NextResponse.json({ error: { code: 'NOT_THIS_ORDER', message: `That order is in ${picked.currency} and this line is in ${line.currency}. Pick an order in ${line.currency}.`, field: 'workOrderId' } }, { status: 422 })
+    }
+    // An order this contract was already replaced on keeps its closed stretch
+    // as written (ContractOrderLink is never edited after its toDate is set).
+    const was = await prisma.contractOrderLink.findUnique({
+      where: { contractType_contractId_workOrderId: { contractType: side === 'sell' ? 'SELL' : 'BUY', contractId: id, workOrderId: picked.id } },
+      select: { toDate: true },
+    })
+    if (was?.toDate) {
+      const wasRef = side === 'sell' && picked.sellerNumber ? picked.sellerNumber : picked.number
+      return NextResponse.json({ error: { code: 'ORDER_ALREADY_REPLACED', message: `This line was on ${short} ${wasRef} until ${was.toDate.toISOString().slice(0, 10)}. A rate or terms change moves it to a new order. Pick another order, or raise one.`, field: 'workOrderId' } }, { status: 422 })
     }
     newId = picked.id
   } else {
