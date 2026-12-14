@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation'
 import { publicSite, describeSite, titleOf } from '@/lib/public-site'
 import { SiteView } from './site-view'
+import { appUrl } from '@/lib/app-url'
+import { jobPostingsLd, ldScript } from '@/lib/public-site/board'
 
 /**
  * A company's public page.
@@ -38,5 +40,12 @@ export default async function CompanySite({ params }: { params: Promise<{ slug: 
   const { slug } = await params
   const site = await publicSite(slug)
   if (!site) notFound()
-  return <SiteView site={site} />
+  // Search-engine job data for the board the page draws (parity B12): only on a page that shows the board.
+  const postings = site.joinBench ? jobPostingsLd(site.board, site, appUrl()) : []
+  return (
+    <>
+      {postings.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldScript(postings) }} />}
+      <SiteView site={site} />
+    </>
+  )
 }
