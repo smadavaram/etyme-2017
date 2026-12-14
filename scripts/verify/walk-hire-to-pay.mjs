@@ -103,26 +103,64 @@ await step('03-submission', 'Supplier owner', async () => {
   if (!(await p.getByText(TITLE).first().click({ timeout: 15000 }).then(() => true, () => false))) return { detail: 'the job the client sent is not on the supplier\'s Jobs list' }
   await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {})
   ctx.jobId = (p.url().match(/requirements\/([^/?#]+)/) ?? [])[1]
-  if (!(await click('link', /^Put forward$/))) return { detail: 'no Put forward on the job the client sent' }
   const who = process.env.WALK_WORKER_NAME
-  const sel = p.getByLabel('Consultant *').first()
-  await sel.waitFor({ timeout: 30000 }).catch(() => {})
-  const opt = await sel.locator('option', { hasText: who }).first().getAttribute('value').catch(() => null)
-  if (!opt) return { detail: `${who} is not offered under Consultant` }
-  await sel.selectOption(opt)
-  await w.fill('Rate *', BILL)
-  await w.fill('Cover note', 'Five years of pipeline work; available on the start date.')
-  await shot('03-submission-form')
-  if (!(await click('button', /^Submit (consultant|with this reason)$/))) return { detail: 'Submit consultant could not be pressed' }
-  const reason = await p.getByLabel('Reason to go ahead *').first().isVisible().catch(() => false)
-  if (reason) { await w.fill('Reason to go ahead *', 'The client asked for this person by name.'); await click('button', /^Submit with this reason$/) }
-  const ok = await see(/^Submitted/)
-  return { ok, detail: ok ? `${who} at $${BILL}/h` : 'no Submitted sentence' }
+  async function putForward(tag) {
+    if (!(await click('link', /^Put forward$/))) return 'no Put forward on the job the client sent'
+    const sel = p.getByLabel('Consultant *').first()
+    await sel.waitFor({ timeout: 30000 }).catch(() => {})
+    const opt = await sel.locator('option', { hasText: who }).first().getAttribute('value').catch(() => null)
+    if (!opt) return `${who} is not offered under Consultant`
+    await sel.selectOption(opt)
+    await w.fill('Rate *', BILL)
+    await w.fill('Cover note', 'Five years of pipeline work; available on the start date.')
+    await shot(`03-submission-form${tag}`)
+    if (!(await click('button', /^Submit (consultant|with this reason)$/))) return 'Submit consultant could not be pressed'
+    const reason = await p.getByLabel('Reason to go ahead *').first().isVisible().catch(() => false)
+    if (reason) { await w.fill('Reason to go ahead *', 'The client asked for this person by name.'); await click('button', /^Submit with this reason$/) }
+    // Proof is the row on the job's own list, never the "Submitted" filter chip, which reads the same whatever happened.
+    for (let i = 0; i < 20; i++) {
+      const on = await p.request.get(`${w.a.base}/api/submissions?limit=200`).then((r) => r.json()).catch(() => null)
+      const rows = on?.data?.submissions ?? on?.data ?? []
+      if ((Array.isArray(rows) ? rows : []).some((r) => JSON.stringify(r).includes(who) && JSON.stringify(r).includes(TITLE))) return true
+      if (await p.getByText(/asked to approve being sent/).first().isVisible().catch(() => false)) return 'ASKED'
+      await p.waitForTimeout(1000)
+    }
+    const said = (await p.locator('.fixed').first().innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300)
+    return `no submission on the job after Submit; the form says: ${said}`
+  }
+  let sent = await putForward('')
+  if (sent === 'ASKED') {
+    // Decision 215 R2b: she is a bench consultant, not the supplier's employee, so the hop to the client goes
+    // only on her own yes. She gives it on her page; then the supplier sends her again.
+    await shot('03-hop-asked')
+    if (!(await as('WORKER'))) return { detail: 'the worker could not sign in to answer the ask' }
+    await go('/dashboard/my-page')
+    const line = p.locator('[data-hop]', { hasText: TITLE }).first()
+    if (!(await line.getByRole('button', { name: /^Approve$/ }).click({ timeout: 15000 }).then(() => true, () => false))) return { detail: `no Approve on ${who}'s page for ${TITLE}` }
+    if (!(await p.getByRole('status').first().waitFor({ timeout: 15000 }).then(() => true, () => false))) return { detail: 'no sentence after Approve' }
+    await shot('03-hop-approved')
+    if (!(await as('OWNER'))) return { detail: 'sign-in failed' }
+    await go('/dashboard/requirements')
+    if (!(await p.getByText(TITLE).first().click({ timeout: 15000 }).then(() => true, () => false))) return { detail: 'the job is gone from the supplier\'s Jobs list after her yes' }
+    await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {})
+    sent = await putForward('-again')
+  }
+  return sent === true ? { ok: true, detail: `${who} at $${BILL}/h` } : { detail: sent === 'ASKED' ? `still waiting on ${who}'s yes after she approved` : sent }
 })
 
 await step('04-award', 'Hiring manager (client)', async () => {
   if (!(await as('HIRING_MANAGER'))) return { detail: 'sign-in failed' }
   await go('/dashboard/submissions')
+  // The list pages at 20; the hiring manager searches for the job as a person would.
+  await p.getByPlaceholder(/^Search by consultant/).first().fill(TITLE).catch(() => {})
+  // Decision 215: a bench consultant's name shows once the client accepts the non-solicit on the row.
+  const held = p.locator('tr', { hasText: TITLE }).filter({ hasText: 'I accept this for my firm' }).first()
+  if (await held.count()) {
+    await held.getByLabel('I accept this for my firm').check()
+    await held.getByRole('button', { name: /^Accept and see details$/ }).click({ timeout: 10000 }).catch(() => {})
+    await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {})
+    await shot('04-terms-accepted')
+  }
   const row = p.locator('tr', { hasText: process.env.WALK_WORKER_NAME }).filter({ hasText: TITLE }).first()
   await row.waitFor({ timeout: 20000 }).catch(() => {})
   if (!(await row.count())) return { detail: `the client does not see ${process.env.WALK_WORKER_NAME} on ${TITLE}` }
