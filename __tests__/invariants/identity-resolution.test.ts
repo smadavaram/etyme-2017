@@ -25,7 +25,7 @@ function person(over: Partial<Candidate> = {}): Candidate {
     email: null,
     location: 'Dallas, TX',
     skills: ['Java', 'Spring Boot', 'AWS'],
-    stints: [{ start: d('2024-01-01'), end: d('2025-03-01'), vendorName: 'Tecwyn', months: 14 }],
+    stints: [{ start: d('2024-01-01'), end: d('2025-03-01'), vendorName: 'Tecwyn' }],
     ...over,
   }
 }
@@ -74,10 +74,10 @@ describe('the signal that argues the other way', () => {
     // time through different suppliers, and treating that as a match is
     // how somebody gets blocked on a cap they never earned.
     const m = compare(
-      person({ stints: [{ start: d('2024-01-01'), end: d('2025-01-01'), vendorName: 'Tecwyn', months: 12 }] }),
+      person({ stints: [{ start: d('2024-01-01'), end: d('2025-01-01'), vendorName: 'Tecwyn' }] }),
       person({
         personId: 'p2',
-        stints: [{ start: d('2024-06-01'), end: d('2025-06-01'), vendorName: 'Vertex', months: 12 }],
+        stints: [{ start: d('2024-06-01'), end: d('2025-06-01'), vendorName: 'Vertex' }],
       })
     )
     expect(m.signals.some((s) => s.weight < 0)).toBe(true)
@@ -92,7 +92,7 @@ describe('the signal that argues the other way', () => {
       person(),
       person({
         personId: 'p2',
-        stints: [{ start: d('2025-06-01'), end: d('2026-06-01'), vendorName: 'Vertex', months: 12 }],
+        stints: [{ start: d('2025-06-01'), end: d('2026-06-01'), vendorName: 'Vertex' }],
       })
     )
     expect(m.confidence).toBe('LIKELY')
@@ -115,7 +115,7 @@ describe('what a person is actually asked', () => {
     // a decision.
     const m = compare(
       person(),
-      person({ personId: 'p2', stints: [{ start: d('2025-06-01'), end: d('2026-01-01'), vendorName: 'Vertex', months: 7 }] })
+      person({ personId: 'p2', stints: [{ start: d('2025-06-01'), end: d('2026-01-01'), vendorName: 'Vertex' }] })
     )
     const v = ifConfirmed(m, 18)
     expect(v.months).toBe(21)
@@ -138,7 +138,7 @@ describe('what a person is actually asked', () => {
   it('names the suppliers, because that is how somebody recognizes the story', () => {
     const m = compare(
       person(),
-      person({ personId: 'p2', stints: [{ start: d('2025-06-01'), end: d('2026-01-01'), vendorName: 'Vertex', months: 7 }] })
+      person({ personId: 'p2', stints: [{ start: d('2025-06-01'), end: d('2026-01-01'), vendorName: 'Vertex' }] })
     )
     expect(m.says).toContain('through Tecwyn and Vertex')
   })
@@ -149,7 +149,7 @@ describe('which ones get a person’s time', () => {
     const under = compare(person(), person({ personId: 'p2', stints: [] }))
     const over = compare(
       person({ personId: 'p3' }),
-      person({ personId: 'p4', stints: [{ start: d('2025-06-01'), end: d('2026-06-01'), vendorName: 'Vertex', months: 12 }] })
+      person({ personId: 'p4', stints: [{ start: d('2025-06-01'), end: d('2026-06-01'), vendorName: 'Vertex' }] })
     )
     const out = worthAsking([under, over], 18)
     expect(out[0].monthsIfSame).toBe(26)
@@ -233,7 +233,7 @@ describe('the line above the queue', () => {
     // list of people who might be past a tenure cap.
     const certain = compare(
       person({ mobile: '3035552000' }),
-      person({ personId: 'p2', mobile: '3035552000', stints: [{ start: d('2025-06-01'), end: d('2026-06-01'), vendorName: 'Vertex', months: 12 }] })
+      person({ personId: 'p2', mobile: '3035552000', stints: [{ start: d('2025-06-01'), end: d('2026-06-01'), vendorName: 'Vertex' }] })
     )
     expect(summarize([certain], 18)).toBe(
       '1 certain. 1 of them would be past your time limit if confirmed.'

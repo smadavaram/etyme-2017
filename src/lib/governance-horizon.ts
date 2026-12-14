@@ -28,6 +28,8 @@
  * shown as though they carry the same weight.
  */
 
+import { standingAgainstLimit, DAYS_PER_MONTH } from '@/lib/tenure-days'
+
 export type ClientTeam = 'HIRING_MANAGER' | 'PROCUREMENT' | 'HR' | 'LEGAL'
 
 export type HorizonKind =
@@ -119,6 +121,61 @@ export interface ContractEndFact {
   endsAt: Date
   /** True when nobody has decided to extend or release yet. */
   undecided: boolean
+}
+
+// ── Tenure, from the dates on the record ───────────────────
+
+/** One contract that put the person on this client's site, as the horizon reads it. */
+export interface HorizonContract {
+  startDate: Date
+  endDate: Date | null
+  state: string
+}
+
+/**
+ * The states that are time on site: running, paused, or ended. The same
+ * three the Tenure page counts. A draft, a contract still waiting on its
+ * checks and a cancelled one are paper, not days served.
+ */
+export const TENURE_COUNTS_STATES = ['IN_PROGRESS', 'PAUSED', 'ENDED']
+
+/**
+ * How long somebody has been at this client, for the projection.
+ *
+ * Tenure is computed, never typed, and it is computed once: this reads
+ * the contract dates through `standingAgainstLimit`, the calculation the
+ * Tenure page, the award and the extension already use. Before this the
+ * horizon kept its own sum, one figure per contract added together, so a
+ * prime's rung and its sub-vendor's rung over the same twelve months
+ * read as twenty-four, and the horizon called somebody past a limit the
+ * Tenure page said they were a year short of.
+ *
+ * So: days are the union of the contracts, the same day under two of
+ * them counted once; the end date is a day on site; a break served
+ * starts the count again where the client has a break rule; and only
+ * running, paused and ended contracts are time on site.
+ *
+ * Pure. The caller reads the contracts and passes `now`.
+ */
+export function tenureFactFrom(
+  who: { personId: string; personName: string },
+  contracts: HorizonContract[],
+  rules: { capMonths: number; breakDays: number | null },
+  now: Date
+): TenureFact {
+  const counted = contracts.filter((c) => TENURE_COUNTS_STATES.includes(c.state))
+  const standing = standingAgainstLimit(
+    counted.map((c) => ({ startDate: c.startDate, endDate: c.endDate, live: c.state !== 'ENDED' })),
+    { capMonths: rules.capMonths, breakDays: rules.breakDays },
+    now
+  )
+  return {
+    personId: who.personId,
+    personName: who.personName,
+    monthsAccrued: standing.countedDays / DAYS_PER_MONTH,
+    accruing: counted.some((c) => c.state !== 'ENDED'),
+    capMonths: rules.capMonths,
+  }
 }
 
 // ── Projection ─────────────────────────────────────────────

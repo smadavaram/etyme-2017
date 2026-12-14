@@ -9,7 +9,6 @@ import { logBulkAccess } from '@/lib/access-log'
 import { endClientFilter } from '@/lib/resolve-end-client'
 import { firmsOnARow, mayNameSubVendors, namesForClient } from '@/lib/chain-names'
 import { merge, order, summarize, type Person, type Offer } from '@/lib/one-person'
-import { daysOnSite, monthsOf } from '@/lib/tenure-days'
 import { placementStatus } from '@/lib/award/placement-status'
 import { termsOnRecordFor } from '@/lib/award/terms-on-record'
 import { bestMatchPerPerson, type Candidate } from '@/lib/identity-resolution'
@@ -333,12 +332,11 @@ export async function GET(request: NextRequest) {
         // Inside a sentence here — the duplicate verdict reads
         // "…through X" — so the phrase rather than the cell.
         vendorName: seenNames.get(c.companyId)?.phrase ?? 'a supplier on this site',
-        months: monthsOf(daysOnSite([{ startDate: c.startDate, endDate: c.endDate }], now)),
       })),
     }
   })
 
-  const bestMatch = bestMatchPerPerson(candidates)
+  const bestMatch = bestMatchPerPerson(candidates, now)
   const candidateByPerson = new Map(candidates.map((c) => [c.personId, c]))
 
   for (const row of rows) {

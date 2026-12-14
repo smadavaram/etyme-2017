@@ -254,3 +254,25 @@ The owner's words on 2026-12-13: a company with several addresses means branches
 4. Overlap: I edited `src/lib/site-rules.ts`, `src/lib/sites.ts`, `src/app/api/settings/locations/route.ts` and the Sites screen, which belong to another domain. No new route file, so the counts in `docs/security-posture.md` stand.
 5. The screen change was not checked in a browser. Browser checks are parked.
 6. **Not from this change, but new on 2026-12-14:** `__integration__/client-cycle-writer.test.ts` (3 checks) and `__integration__/the-payer-matches-its-own-acceptance.test.ts` (1 check) fail on this branch and on the commit before it (d3d8d6c), where they passed on 2026-12-13. Nothing in them touches sites. My guess, not proven: they depend on today's date, and the UTC day turned during the run. Worth a look before the gate.
+
+## Sprint leftovers: tenure is computed, never typed (2026-12-14)
+
+Pax's ruling on 2026-12-14: tenure is computed, never typed. Derive it from the dates already on the record. Do not add a stored tenure field someone has to maintain.
+
+- **Most of it already was.** The Tenure page, the award, the extension and Ask Etyme all read contract start and end dates through one calculation (`lib/tenure-days`). No tenure field was added.
+- **Fixed: deciding two records are one person saved a typed figure.** `POST /api/identity` saved whatever month count the request carried and read it back as the person's tenure. The server now works the figure out from both people's contract dates at this client, and a figure in the request is not read. It is worked out again each time the pair is decided.
+- **Fixed: the duplicate check added months instead of counting days.** Two records over the same twelve months read 24, and a contract still running read as nothing. It now counts the days once, to today, with the ledger's calculation. A stint no longer carries a month count at all.
+- **Fixed: the horizon kept its own sum.** "What is about to go wrong" added one figure per contract, so a prime's line and its sub-vendor's line over the same months counted twice, and a cancelled contract with no end date kept counting for ever. It now reads the same counted days as the Tenure page: running, paused and ended contracts only, overlaps once, and a served break starts the count again where the client has a break rule.
+- **Schema:** none.
+- **Checks:** `__tests__/unit/tenure-is-computed-from-dates.test.ts` (20) and `__integration__/tenure-is-computed-from-dates.test.ts` (8). The existing identity, horizon and tenure checks still pass.
+
+## For Pax (tenure)
+
+1. **A confirmed "same person" link still changes nothing on the Tenure page.** Nothing reads `IdentityMatch` except the identity route itself. So after a client confirms two records are one person, the ledger, the award and the extension still count them as two. The Identity screen's note says "tenure reads the link", which is not true today. Making the ledger read the link can block a real person at a limit, so I left it for a ruling. I did change the sentence after confirming so it no longer says "their tenure here now reads".
+2. `IdentityMatch.monthsIfSame` stays as a record of the figure at the decision, written by the server only. It is not a field anyone maintains. Say if you would rather drop the column and work it out on read; that is a schema change for the queue.
+3. The same route still saves `confidence`, `score` and `signals` from the request. They are not tenure, so I left them, but they are typed by the browser too.
+4. The horizon now leaves out contracts that are draft, waiting on checks, verified but not started, or cancelled, for the tenure figure only. Its "break ends" line still reads every contract as before; I did not change that.
+5. With no time limit rule the horizon still assumes 18 months, as before. With no break rule it no longer resets the count after a gap.
+6. "Placement and employment start and end dates": tenure reads the sell contract's dates, which are the placement dates. I found no separate employment-date record that feeds tenure, so nothing else was wired in.
+7. Overlap: I edited `src/lib/identity-resolution.ts`, `src/app/api/identity/route.ts`, `src/app/api/people/route.ts` (one line), `src/lib/governance-horizon.ts` and `src/app/api/governance/horizon/route.ts`, which belong to other domains, and removed the typed month counts from the fixtures in `__tests__/invariants/identity-resolution.test.ts`. No new route file.
+8. No screen changed, so there is no screenshot pair for this piece.

@@ -9,7 +9,7 @@ import { seatMayRead, seatScope } from '@/lib/walls'
 import { logBulkAccess } from '@/lib/access-log'
 import {
   projectTenure, projectBreakInService, projectExpiry, projectContractEnd,
-  sortHorizon, byTeam, type HorizonItem,
+  sortHorizon, byTeam, tenureFactFrom, type HorizonItem, type HorizonContract,
 } from '@/lib/governance-horizon'
 
 /**
@@ -79,18 +79,23 @@ export async function GET(request: NextRequest) {
     },
   })
 
-  const byPerson = new Map<string, { name: string; months: number; live: boolean; lastEnd: Date | null }>()
+  // The break rule only where the client wrote one. The 90 above is the
+  // default the break projection shows; a count that restarts after a
+  // break nobody required would be a reset the client never agreed to.
+  const breakRuleDays = ruleOf('BREAK_IN_SERVICE') ? breakDays : null
+
+  const byPerson = new Map<string, { name: string; lines: HorizonContract[]; live: boolean; lastEnd: Date | null }>()
   for (const c of contracts) {
     const live = c.state === 'IN_PROGRESS' || c.state === 'VERIFIED'
-    const from = c.startDate
-    const to = live ? now : (c.endDate ?? now)
-    const months = Math.max(0, (to.getTime() - from.getTime()) / (30.44 * 86_400_000))
 
     const prev = byPerson.get(c.person.id)
-    // Accumulate across vendors — this is the whole point of Addendum E.
+    // Every contract from every supplier, kept as dates. The months are
+    // worked out from them below, once, by the ledger's own calculation;
+    // this used to add one figure per contract, which counted a prime's
+    // rung and its sub-vendor's rung over the same months twice.
     byPerson.set(c.person.id, {
       name: c.person.name,
-      months: (prev?.months ?? 0) + months,
+      lines: [...(prev?.lines ?? []), { startDate: c.startDate, endDate: c.endDate, state: c.state }],
       live: (prev?.live ?? false) || live,
       lastEnd: live
         ? null
@@ -100,7 +105,12 @@ export async function GET(request: NextRequest) {
 
   for (const [personId, f] of byPerson) {
     const tenure = projectTenure(
-      { personId, personName: f.name, monthsAccrued: f.months, accruing: f.live, capMonths: tenureCapMonths },
+      tenureFactFrom(
+        { personId, personName: f.name },
+        f.lines,
+        { capMonths: tenureCapMonths, breakDays: breakRuleDays },
+        now
+      ),
       now, windowDays
     )
     if (tenure) items.push(tenure)

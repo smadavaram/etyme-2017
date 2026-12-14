@@ -300,7 +300,7 @@ payment run, the pay-card cases) is not yet answerable.
 |---|---|---|
 | Approvals screen | NOT STARTED | |
 | Payment-run screen with a maker and a checker | NOT STARTED | |
-| Tenure display | NOT STARTED | |
+| Tenure display | BUILT on duet/candidate-job-pieces-2026-12-13, awaiting Forge | Computed from contract dates everywhere; three readers that summed or took a typed figure fixed 2026-12-14. Open: a confirmed same-person link is not read by the ledger (see duet-progress, For Pax (tenure)). |
 | Demo-seat gaps | NOT STARTED | |
 | The overclaiming screens reworded | BLOCKED | On the tester's list of screen names (START HERE 4). |
 

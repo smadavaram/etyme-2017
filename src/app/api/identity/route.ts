@@ -4,9 +4,8 @@ import { prisma } from '@/lib/db'
 import { staffOnly } from '@/lib/seat'
 import { endClientFilter } from '@/lib/resolve-end-client'
 import { mayNameSubVendors, namesForClient } from '@/lib/chain-names'
-import { daysOnSite, monthsOf } from '@/lib/tenure-days'
 import {
-  compare, worthAsking, summarize, ifConfirmed, type Candidate,
+  compare, monthsTogether, worthAsking, summarize, ifConfirmed, type Candidate,
 } from '@/lib/identity-resolution'
 
 /**
@@ -24,6 +23,13 @@ import {
  * rate, and both are found late by the person affected.
  */
 
+
+/**
+ * The contract states that are time on site: running, paused or ended,
+ * the same three the Tenure page counts. A draft or a cancelled contract
+ * is paper, not months served.
+ */
+const TIME_ON_SITE = ['IN_PROGRESS', 'PAUSED', 'ENDED'] as const
 
 export async function GET(request: NextRequest) {
   const { caller, error } = await getCallerContext(request)
@@ -60,7 +66,10 @@ export async function GET(request: NextRequest) {
       id: true, name: true,
       consultant: { select: { mobile: true, location: true, skills: true } },
       sellContracts: {
-        where: endClientFilter(companyId),
+        // Time on site only, the same contracts the decision below
+        // counts, so the months offered here and the months recorded on
+        // confirming are one figure.
+        where: { ...endClientFilter(companyId), state: { in: [...TIME_ON_SITE] } },
         select: {
           id: true, companyId: true, clientCompanyId: true,
           startDate: true, endDate: true,
@@ -119,10 +128,9 @@ export async function GET(request: NextRequest) {
       // somebody else writes: "…through Computer Systems", or "…through
       // the firm supplied through Computer Systems".
       vendorName: seenNames.get(c.companyId)?.phrase ?? 'a supplier on this site',
-      // Whole months served on this stint, the ledger's own count.
-      months: c.endDate
-        ? monthsOf(daysOnSite([{ startDate: c.startDate, endDate: c.endDate }], new Date()))
-        : 0,
+      // Dates only. The months are worked out from them, across both
+      // records at once, so an overlap is one stretch and a stint still
+      // running counts to today (`monthsTogether`).
     })),
   }))
 
@@ -135,11 +143,12 @@ export async function GET(request: NextRequest) {
     byName.set(key, [...(byName.get(key) ?? []), c])
   }
 
+  const now = new Date()
   const matches = []
   for (const group of byName.values()) {
     for (let i = 0; i < group.length - 1; i++) {
       for (let j = i + 1; j < group.length; j++) {
-        matches.push(compare(group[i], group[j]))
+        matches.push(compare(group[i], group[j], now))
       }
     }
   }
@@ -233,6 +242,31 @@ export async function POST(request: NextRequest) {
     )
   }
 
+  // Tenure is computed, never typed. The months these two would have here
+  // as one person are worked out now, from the dates on their contracts
+  // at this company's sites. The request used to carry the figure and
+  // this saved whatever it said, then read it back as their tenure, so
+  // the number on the record was the browser's and anybody could send
+  // another. A `monthsIfSame` in the body is not read.
+  const theirContracts = await prisma.sellContract.findMany({
+    where: {
+      ...endClientFilter(companyId),
+      personId: { in: [aId, bId] },
+      state: { in: [...TIME_ON_SITE] },
+    },
+    select: { personId: true, startDate: true, endDate: true },
+  })
+  const stintsOf = (personId: string) =>
+    theirContracts
+      .filter((c) => c.personId === personId)
+      .map((c) => ({ start: c.startDate, end: c.endDate, vendorName: '' }))
+  const asOne = (personId: string): Candidate => ({
+    personId, name: '', mobile: null, email: null, location: null, skills: [],
+    stints: stintsOf(personId),
+  })
+  const decidedAt = new Date()
+  const monthsIfSame = monthsTogether(asOne(aId), asOne(bId), decidedAt)
+
   const saved = await prisma.identityMatch.upsert({
     where: { companyId_personAId_personBId: { companyId, personAId: aId, personBId: bId } },
     create: {
@@ -242,16 +276,19 @@ export async function POST(request: NextRequest) {
       confidence: String(body?.confidence ?? 'POSSIBLE'),
       score: Number(body?.score ?? 0),
       signals: body?.signals ?? [],
-      monthsIfSame: Number(body?.monthsIfSame ?? 0),
+      monthsIfSame,
       state: same ? 'CONFIRMED' : 'DISMISSED',
       decidedById: caller.person.id,
-      decidedAt: new Date(),
+      decidedAt,
       note: note || null,
     },
     update: {
+      // Worked out again, so a pair decided a second time carries the
+      // months as of that decision and not the first one's.
+      monthsIfSame,
       state: same ? 'CONFIRMED' : 'DISMISSED',
       decidedById: caller.person.id,
-      decidedAt: new Date(),
+      decidedAt,
       note: note || null,
     },
   })
@@ -260,7 +297,7 @@ export async function POST(request: NextRequest) {
     data: {
       state: saved.state,
       says: same
-        ? `Recorded as one person. Their tenure here now reads ${saved.monthsIfSame} months across every supplier.`
+        ? `Recorded as one person. Counted together from their contract dates, that is ${saved.monthsIfSame} months here across every supplier.`
         : 'Recorded as two people. This pair will not be offered again.',
     },
   })

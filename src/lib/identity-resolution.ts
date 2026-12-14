@@ -31,6 +31,8 @@
  * contractor on the platform, assembled one confirmation at a time.
  */
 
+import { daysOnSite, monthsOf } from '@/lib/tenure-days'
+
 export type Confidence = 'CERTAIN' | 'LIKELY' | 'POSSIBLE' | 'UNLIKELY'
 
 export interface Candidate {
@@ -41,8 +43,12 @@ export interface Candidate {
   email: string | null
   location: string | null
   skills: string[]
-  /** Assignments at the company doing the asking. */
-  stints: { start: Date; end: Date | null; vendorName: string; months: number }[]
+  /**
+   * Assignments at the company doing the asking, as dates. There is no
+   * month count on a stint: tenure is computed from the dates, never
+   * handed in (`monthsTogether`).
+   */
+  stints: { start: Date; end: Date | null; vendorName: string }[]
 }
 
 export interface Signal {
@@ -102,6 +108,29 @@ function overlaps(
 }
 
 /**
+ * Their tenure here if the two records are one person: whole months,
+ * worked out from the dates of every stint on both records.
+ *
+ * It is the ledger's own count (`daysOnSite`), not a sum. A sum counted
+ * the same month twice wherever the two records overlap, which is
+ * exactly the pair this file exists for: a client's contract with a
+ * prime and a bench vendor's record of the same person, over the same
+ * dates. And it counted a stint still running as nothing, because the
+ * figure was handed in per stint and a running one had none.
+ *
+ * So: the same day on two stints is one day, the end date is a day on
+ * site, and a stint with no end runs to `now`.
+ */
+export function monthsTogether(a: Candidate, b: Candidate, now: Date = new Date()): number {
+  return monthsOf(
+    daysOnSite(
+      [...a.stints, ...b.stints].map((s) => ({ startDate: s.start, endDate: s.end })),
+      now
+    )
+  )
+}
+
+/**
  * Whether these two records are the same person.
  *
  * Returns the reasoning, not just a verdict. Somebody has to decide this
@@ -109,7 +138,7 @@ function overlaps(
  * the mobile numbers match, or that the names are identical and nothing
  * else is.
  */
-export function compare(a: Candidate, b: Candidate): Match {
+export function compare(a: Candidate, b: Candidate, now: Date = new Date()): Match {
   const signals: Signal[] = []
 
   // ── Deterministic, on a consented identifier ──────────────────────
@@ -193,8 +222,7 @@ export function compare(a: Candidate, b: Candidate): Match {
         ? 'POSSIBLE'
         : 'UNLIKELY'
 
-  const monthsIfSame =
-    a.stints.reduce((n, s) => n + s.months, 0) + b.stints.reduce((n, s) => n + s.months, 0)
+  const monthsIfSame = monthsTogether(a, b, now)
 
   return {
     aId: a.personId,
@@ -315,7 +343,7 @@ export function worthAsking(matches: Match[], capMonths: number | null): Match[]
  * grouping pass and means the day that early return is fixed, this
  * function does not have to be.
  */
-export function bestMatchPerPerson(candidates: Candidate[]): Map<string, Match> {
+export function bestMatchPerPerson(candidates: Candidate[], now: Date = new Date()): Map<string, Match> {
   const blocks = new Map<string, number[]>()
   candidates.forEach((c, i) => {
     for (const key of blockKeys(c)) {
@@ -339,7 +367,7 @@ export function bestMatchPerPerson(candidates: Candidate[]): Map<string, Match> 
         if (done.has(pair)) continue
         done.add(pair)
 
-        const m = compare(candidates[i], candidates[j])
+        const m = compare(candidates[i], candidates[j], now)
         if (m.confidence === 'UNLIKELY') continue
         for (const id of [m.aId, m.bId]) {
           const current = best.get(id)
