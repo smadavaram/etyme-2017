@@ -96,17 +96,26 @@ export interface SeatRow {
   holdsWork: boolean
   /** The role's name: a Viewer reads and is never a seat (Pax, 2026-12-07). */
   roleName?: string | null
+  /** The person's email is on one of the firm's own domains (`seat-rows`). */
+  onCompanyEmail?: boolean
+  /** The role holds only the reads of the person's own work: a placed worker's seat. */
+  workerOnly?: boolean
 }
 
 /** The read-only role that is never a seat, on a firm's side and a client's. */
 export const VIEWER_ROLE = 'Viewer'
 
-/** A seat is a team member (an admin or a user) at work today. Workers and consultants never are. */
+/** A seat is a team member (an admin or a user) at work today, or an employee on a company email. Workers, consultants, clients and viewers never are. */
 export function isBillableSeat(r: SeatRow, on: Date): boolean {
   if (r.type === 'CONSULTANT' || r.type === 'CLIENT_CONTACT') return false
   if (r.roleName === VIEWER_ROLE) return false
   if (r.revokedAt && r.revokedAt.getTime() <= on.getTime()) return false
-  return r.holdsWork
+  if (r.holdsWork) return true
+  // Owner ruling, 2026-12-13 (Sharath, through Pax): "If employees use
+  // company emails — they will be billed like staff." An employee on one of
+  // the firm's own email domains is a seat even with no desk. A placed
+  // worker (own-work reads only) stays free, as do clients and viewers.
+  return r.type === 'EMPLOYEE' && r.onCompanyEmail === true && r.workerOnly !== true
 }
 
 export const countSeats = (rows: readonly SeatRow[], on: Date): number => rows.filter((r) => isBillableSeat(r, on)).length

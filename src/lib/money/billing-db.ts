@@ -17,7 +17,7 @@ import {
   seatMonthCharge, TRIAL_CREDITS, type ActionClass, type ChargeKind, type FlowOrigin, type PackageKey,
 } from './pricing-flow'
 import { markSubscriptionPaid } from './affiliate-receipts'
-import { holdsADesk } from '@/lib/nav-table'
+import { companyEmailDomains, seatRowOf, SEAT_SELECT } from './seat-rows'
 
 type Db = PrismaClient
 type Env = Record<string, string | undefined>
@@ -162,11 +162,11 @@ export async function drawCredits(
 /** The firm's billable seats on a day: the one reader the seat charge and the Plan & billing statement share. */
 export async function readSeatCount(companyId: string, on: Date, deps: BillingDeps = {}): Promise<number> {
   const db = deps.db ?? defaultDb
-  const rows = await db.context.findMany({
-    where: { companyId },
-    select: { type: true, revokedAt: true, role: { select: { permissions: true, name: true } } },
-  })
-  return countSeats(rows.map((r) => ({ type: r.type, revokedAt: r.revokedAt, holdsWork: holdsADesk(r.role?.permissions ?? null), roleName: r.role?.name ?? null })), on)
+  const [rows, domains] = await Promise.all([
+    db.context.findMany({ where: { companyId }, select: SEAT_SELECT }),
+    companyEmailDomains(companyId, db),
+  ])
+  return countSeats(rows.map((r) => seatRowOf({ ...r, email: r.person?.primaryEmail ?? null }, domains)), on)
 }
 
 /** One month of seats for one firm, recorded once. Nothing is recorded inside the free days. */
@@ -280,7 +280,7 @@ export async function readBilling(companyId: string, from: Date, to: Date, db: D
     creditBalance(companyId, db),
     db.creditLedgerEntry.findMany({ where: { tenantCompanyId: companyId, kind: 'DRAW', createdAt: { gte: from, lt: to } }, select: { credits: true, servingModel: true, actionClass: true } }),
     db.billingCharge.findMany({ where: { tenantCompanyId: companyId }, orderBy: { createdAt: 'desc' }, take: 50, select: { id: true, kind: true, amountCents: true, currency: true, status: true, linkUrl: true, createdAt: true, paidAt: true, rateBp: true } }),
-    db.context.findMany({ where: { companyId }, select: { type: true, revokedAt: true, role: { select: { permissions: true, name: true } } } }),
+    readSeatCount(companyId, now, { db }),
     db.billingCharge.groupBy({ by: ['kind', 'rateBp'], where: { tenantCompanyId: companyId, kind: { in: ['FLOW_BUYER', 'FLOW_SELLER'] } }, _sum: { amountCents: true }, _count: { _all: true } }),
     capView(companyId, now, db),
     db.lifetimeGrant.findUnique({ where: { tenantCompanyId: companyId }, select: { tierKey: true, maxSeats: true } }),
@@ -309,7 +309,7 @@ export async function readBilling(companyId: string, from: Date, to: Date, db: D
     charges: charges.map((c) => ({ ...c, linkUrl: c.status === 'LINK_ISSUED' ? c.linkUrl : null })),
     flowByRate: flow.map((f) => ({ kind: f.kind, rateBp: f.rateBp ?? 0, cents: f._sum.amountCents ?? 0, count: f._count._all })),
     lifetime,
-    seatsToday: countSeats(ctx.map((r) => ({ type: r.type, revokedAt: r.revokedAt, holdsWork: holdsADesk(r.role?.permissions ?? null), roleName: r.role?.name ?? null })), now),
+    seatsToday: ctx,
     caps: { trial: caps.trial, day: caps.day, tz: caps.tz, tenantDay: caps.tenantDay, people: caps.people },
   }
 }

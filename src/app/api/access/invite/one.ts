@@ -382,7 +382,7 @@ export async function inviteOne(inviter: Inviter, input: { email: string; name?:
   // A lifetime plan covers a set number of team seats: an invitation that
   // would seat one more than the plan covers is refused before anybody is
   // created, in the plan's own words.
-  const room = await lifetimeSeatRoom({ companyId, type: 'EMPLOYEE', role: role ? { permissions: role.permissions, name: role.name } : null })
+  const room = await lifetimeSeatRoom({ companyId, type: 'EMPLOYEE', role: role ? { permissions: role.permissions, name: role.name } : null, email })
   if (!room.ok) {
     await recordRefusal([existing ? existing.id : { companyId }], { actorPersonId: inviter.personId, actorCompanyId: companyId, action: 'DESK_CHANGE', reason: room.says })
     return { ok: false, email, status: 422, code: 'LIFETIME_SEATS_FULL', message: room.says, field: 'email' }

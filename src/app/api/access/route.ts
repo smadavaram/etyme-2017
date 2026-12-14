@@ -27,8 +27,8 @@ import type { EffectiveMode } from '@/lib/identity/policy'
 import { readCompanySeats, peopleOf, countSeats, peopleWords, personNameFor, seatStateOf, type CompanySeat, type SeatState } from '@/lib/company-seats'
 import { joinSentenceFor } from '@/lib/join-words'
 import { lifetimeSeatRoom } from '@/lib/money/appsumo-db'
-import { VIEWER_ROLE } from '@/lib/money/pricing-flow'
-import { holdsADesk } from '@/lib/nav-table'
+import { isBillableSeat } from '@/lib/money/pricing-flow'
+import { companyEmailDomains, seatRowOf } from '@/lib/money/seat-rows'
 
 /** An invitation's newest email that did not leave: refused, not set up, or a demo address. Never one on its way, and never a seat with no email. */
 const didNotGo = (m: { state: string } | undefined): boolean => Boolean(m) && m!.state !== 'SENT' && m!.state !== 'PENDING'
@@ -593,7 +593,7 @@ export async function POST(request: NextRequest) {
   const target = await prisma.context.findFirst({
     where: { id: contextId, companyId: caller.company.id, revokedAt: null },
     include: {
-      person: { select: { id: true, name: true } },
+      person: { select: { id: true, name: true, primaryEmail: true } },
       role: { select: { name: true, permissions: true } },
     },
   })
@@ -728,7 +728,8 @@ export async function POST(request: NextRequest) {
     companyId: caller.company.id,
     type: target.type,
     role: { permissions: role.permissions, name: role.name },
-    already: !!target.role && target.role.name !== VIEWER_ROLE && holdsADesk(target.role.permissions ?? null),
+    email: target.person.primaryEmail,
+    already: isBillableSeat(seatRowOf({ type: target.type, revokedAt: null, role: target.role, email: target.person.primaryEmail }, await companyEmailDomains(caller.company.id)), new Date()),
   })
   if (!room.ok) {
     await recordRefusal([target.personId], { actorPersonId: caller.person.id, actorCompanyId: caller.company.id, action: 'DESK_CHANGE', reason: room.says })

@@ -18,8 +18,8 @@
  */
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { prisma as defaultDb } from '@/lib/db'
-import { holdsADesk } from '@/lib/nav-table'
-import { VIEWER_ROLE } from './pricing-flow'
+import { isBillableSeat } from './pricing-flow'
+import { companyEmailDomains, seatRowOf } from './seat-rows'
 import { readSeatCount } from './billing-db'
 import { writeActivation } from './affiliate-registry'
 import { LIFETIME_SOURCE, REDEEM_TRIES_PER_HOUR, REDEEM_WORDS, codeShapeOk, normalizeCode, redeemedSays, seatRoom, tierOfKey } from './appsumo'
@@ -130,16 +130,20 @@ export async function readLifetime(companyId: string, now: Date = new Date(), db
  * counted today, so moving it to another role that is a seat adds nothing.
  */
 export async function lifetimeSeatRoom(
-  i: { companyId: string; type?: string | null; role: { permissions: readonly string[] | null; name: string | null } | null; already?: boolean; now?: Date },
+  i: { companyId: string; type?: string | null; role: { permissions: readonly string[] | null; name: string | null } | null; email?: string | null; already?: boolean; now?: Date },
   db: Db | Prisma.TransactionClient = defaultDb,
 ): Promise<{ ok: true } | { ok: false; says: string }> {
   const g = await (db as Db).lifetimeGrant.findUnique({ where: { tenantCompanyId: i.companyId }, select: { tierKey: true, maxSeats: true } })
   if (!g) return { ok: true }
-  // Workers and client contacts are free and never a team seat.
-  if (i.type === 'CONSULTANT' || i.type === 'CLIENT_CONTACT') return { ok: true }
-  const adds = !i.already && !!i.role && i.role.name !== VIEWER_ROLE && holdsADesk(i.role.permissions ?? null)
+  // Workers, client contacts and viewers are free and never a team seat. A
+  // seat counts by the same rule the seat charge uses (seat-rows), so an
+  // employee on a company email counts here too (owner ruling, 2026-12-13).
+  if (i.already) return { ok: true }
+  const now = i.now ?? new Date()
+  const row = seatRowOf({ type: i.type ?? 'EMPLOYEE', revokedAt: null, role: i.role, email: i.email ?? null }, await companyEmailDomains(i.companyId, db))
+  const adds = isBillableSeat(row, now)
   if (!adds) return { ok: true }
-  return seatRoom({ maxSeats: g.maxSeats, tierKey: g.tierKey, seatsNow: await readSeatCount(i.companyId, i.now ?? new Date(), { db: db as Db }), adds })
+  return seatRoom({ maxSeats: g.maxSeats, tierKey: g.tierKey, seatsNow: await readSeatCount(i.companyId, now, { db: db as Db }), adds })
 }
 
 /**
