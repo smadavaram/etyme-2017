@@ -66,7 +66,7 @@ export function FlowChart({ label, boxes }: { label: string; boxes: FlowBox[] })
             className="relative flex flex-col rounded-lg border border-etyme-rule bg-etyme-raised px-3.5 py-3 shadow-sm"
           >
             <span className="flex min-w-0 items-start gap-2">
-              <span aria-hidden="true" className="shrink-0 pt-0.5 font-mono text-[11px] tabular-nums text-etyme-faint">{i + 1}</span>
+              <span aria-hidden="true" className="shrink-0 pt-0.5 font-mono text-[12px] tabular-nums text-etyme-faint">{i + 1}</span>
               {/* A role wraps to a second line rather than being cut short (founder's walk, 2026-10-19). */}
               {b.who && (
                 <span className={`chip ${ACTOR_CHIP[b.who]} min-w-0 max-w-full whitespace-normal break-words text-left leading-snug`}>

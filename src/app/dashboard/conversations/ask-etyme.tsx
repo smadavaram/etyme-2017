@@ -684,6 +684,10 @@ function Reply({ answer, firstName, seat, cards, deciding, onDecide, onLater, re
   onAct: (card: QueueCard, which?: 'yes' | 'no') => void
   onActLater: (card: QueueCard) => void
 }) {
+  // The card above the chat already carries the queue, one at a time. While
+  // it shows, a reply never draws the same queue a second time under it
+  // (UI defect R5, "Ask Etyme queue drawn twice", 2026-12-13).
+  const stripShown = useContext(StripShown)
   switch (answer.kind) {
     case 'WORKER':
       return <WorkerReply answer={answer} firstName={firstName} deciding={deciding} renewed={renewed} onRenew={onRenew} acted={acted} onLater={(key) => onActLater({ key } as QueueCard)} onAct={onAct} onActLater={onActLater} />
@@ -732,12 +736,15 @@ function Reply({ answer, firstName, seat, cards, deciding, onDecide, onLater, re
           {/* Recommendation first, as a card; the fact under it. */}
           {answer.recommend && (
             <div className={`${hello ? 'mt-2' : ''} mb-2.5 rounded-[12px] border border-etyme-action-line bg-etyme-action-wash/60 px-3.5 py-2.5`}>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-etyme-action-press">Recommended</p>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-etyme-action-press">Recommended</p>
               <p className="mt-0.5 font-medium"><Rich line={answer.recommend} /></p>
             </div>
           )}
           <p className={hello && !answer.recommend ? 'mt-2' : ''}><Rich line={{ says: answer.says, links: answer.saysLinks }} /></p>
-          {(answer.queue ?? []).length > 0 && (
+          {(answer.queue ?? []).length > 0 && stripShown && (
+            <p className="mt-2 text-etyme-muted" data-queue-on-card>{queueOnCard(answer.queue!.length)}</p>
+          )}
+          {(answer.queue ?? []).length > 0 && !stripShown && (
             <ol className="mt-2 flex flex-col gap-2">
               {answer.queue!.map((c) => (
                 <QueueCardView key={c.key} card={c} done={acted[c.key]} busy={deciding === c.key} onAct={onAct} onLater={onActLater} />
@@ -1061,6 +1068,11 @@ function PutForwardCard({ item, card, busy, onDecide, onLater }: {
 /** Whether the one-card strip shows the next decision above the thread; its button is then the only filled one (213 r4 item 6). */
 const StripShown = createContext(false)
 
+/** The line a reply gives in place of the queue while the card above carries it. */
+export function queueOnCard(n: number): string {
+  return n === 1 ? 'It is on the card above.' : `They are on the card above, one at a time.`
+}
+
 function QueueCardView({ card, done, busy, onAct, onLater }: {
   card: QueueCard
   done?: { state: 'DONE' | 'LATER' | 'ERROR'; says: string }
@@ -1267,7 +1279,7 @@ function ReplyTable({ head, children, caption }: { head: { label: string; n?: bo
         <thead className="bg-etyme-surface">
           <tr>
             {head.map((h) => (
-              <th key={h.label} scope="col" className={`border-b border-etyme-rule px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-etyme-muted ${h.n ? 'text-right' : ''}`}>{h.label}</th>
+              <th key={h.label} scope="col" className={`border-b border-etyme-rule px-3 py-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-etyme-muted ${h.n ? 'text-right' : ''}`}>{h.label}</th>
             ))}
           </tr>
         </thead>
@@ -1392,7 +1404,7 @@ function WorkerReply({ answer, firstName, deciding, renewed, onRenew, acted, onL
       {(answer.where ?? []).map((w) => <p key={w} className="mt-0.5 text-[13px] text-etyme-muted">{w}</p>)}
       {answer.recommend && (
         <div className={`${hello ? 'mt-2' : ''} mb-2.5 rounded-[12px] border border-etyme-action-line bg-etyme-action-wash/60 px-3.5 py-2.5`}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-etyme-action-press">Recommended</p>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-etyme-action-press">Recommended</p>
           <p className="mt-0.5 font-medium"><Rich line={answer.recommend} /></p>
         </div>
       )}

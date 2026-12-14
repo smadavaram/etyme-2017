@@ -86,6 +86,8 @@ export type AccessAction =
   // seat a later read was made from is the first thing an audit of that
   // read needs.
   | 'RESUME_READ'         // opened the file behind somebody's CV, or was refused it
+  | 'RESUME_LINK_MOVED'   // took back, or sent again, the private link a CV went out by (decision 215)
+  | 'NON_SOLICIT_ACCEPTED' // the receiving firm's click-accept of the non-solicit on a hop across layers, or its refusal (decision 215)
   | 'CONTEXT_SWITCH'      // a person moved their own session to another seat they hold
   | 'WEEK_APPROVAL_WORDS_VIEW'    // read who approved a week by email, on the timesheet list
   // ── A week approved at the top without the client signing in ───────
@@ -115,6 +117,13 @@ export type AccessAction =
   // reading reasons. It is a read of the hours and the rate of the people
   // on the bill, by somebody with no seat, and it gets a name of its own.
   | 'BILL_LINK_VIEW'            // a bill opened by its signed link, the reader being the payer's recorded contact, no seat; or the link refused
+  // A bill printed as a PDF by a seat at the firm that issued it or the
+  // firm that pays it (Duet package 1, 2026-12-12), or refused to anybody
+  // else. Its own name for the same reason as the link: "who took a copy
+  // of our bills" is a question about this read alone.
+  | 'BILL_PDF_VIEW'             // a bill printed as a PDF by the issuer or the payer; or the print refused
+  | 'APPSUMO_REDEEM'            // a firm's Owner redeemed an AppSumo code, or a try was refused
+  | 'APPSUMO_CODES_LOAD'        // Etyme staff loaded a batch of AppSumo codes, or the load was refused
   // ── The shared sample seat the home page frames ────────────────────
   //
   // `lib/sample-seat` (etyme-architect, 2026-10-14): anybody, with no

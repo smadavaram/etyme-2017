@@ -175,7 +175,7 @@ export function OwedBadge({ n, className = '' }: { n: number | null; className?:
       aria-hidden="true"
       data-owed={text}
       className={`min-w-[18px] h-[18px] px-1 rounded-pill bg-etyme-action text-white
-                  text-[11px] font-semibold leading-[18px] text-center tabular-nums ${className}`}
+                  text-[12px] font-semibold leading-[18px] text-center tabular-nums ${className}`}
     >
       {text}
     </span>

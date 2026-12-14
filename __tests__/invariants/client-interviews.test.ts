@@ -239,7 +239,10 @@ describe('the route refuses what the screen would not offer', () => {
 
   it('refuses a round on somebody no longer in the running, by name', () => {
     expect(ROUNDS_ROUTE).toContain("code: 'SUBMISSION_CLOSED'")
-    expect(ROUNDS_ROUTE).toContain('${submission.person.name} is no longer in the running here.')
+    // By the name this firm reads her by: hers, or masked across a layer
+    // until it accepts the non-solicit and after the chain ends (decision 215).
+    expect(ROUNDS_ROUTE).toContain('${who} is no longer in the running here.')
+    expect(ROUNDS_ROUTE).toContain('const who = (await namesFor(companyId, [submission]))(submission, submission.person.name, submission.fromCompany.name)')
     expect(ROUNDS_ROUTE.indexOf("'SUBMISSION_CLOSED'"))
       .toBeLessThan(ROUNDS_ROUTE.indexOf('prisma.interview.create'))
     expect(ROUNDS_ROUTE).toContain(

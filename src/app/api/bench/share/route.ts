@@ -10,6 +10,13 @@ import { termsShown, notAtACompany, mayShareBenchTo } from '@/lib/bench-filter'
 import { standingWith } from '@/app/api/companies/positions'
 import { tiesOf } from '@/lib/match-pool'
 import { send } from '@/lib/messages'
+import { maskedProfile } from '@/lib/masked-profile'
+
+/** What the listing at the firm it was shared to holds before her yes. Pure. */
+function maskedForShare(c: { headline: string | null; skills: string[]; person: { name: string } }, sharingFirm: string) {
+  const m = maskedProfile({ name: c.person.name, headline: c.headline, skills: c.skills, location: null, workAuth: null }, sharingFirm)
+  return { firmName: m.name, firmHeadline: m.headline, firmSkills: m.skills, firmLocation: null, firmNotes: null }
+}
 
 /**
  * POST /api/bench/share
@@ -122,6 +129,8 @@ export async function POST(request: NextRequest) {
         select: {
           id: true,
           personId: true,
+          headline: true,
+          skills: true,
           person: { select: { id: true, name: true, primaryEmail: true } },
         },
       },
@@ -209,9 +218,9 @@ export async function POST(request: NextRequest) {
               ...invitation(now),
               declinedNote: null,
               revokedAt: null,
-              // The name the sharing firm sold her by, so the firm it was
-              // shared to reads it until she says yes (before-her-yes).
-              firmName: source.consultant.person.name,
+              // Her masked profile until her yes (decision 215): the firm
+              // it was shared to reads her title and skills, never her name.
+              ...maskedForShare(source.consultant, caller.company!.name),
               // A share states no pay terms: what this firm would pay is its
               // own to state, never the sharing firm's. Terms stated or
               // agreed on the listing they took back went with it.
@@ -231,7 +240,7 @@ export async function POST(request: NextRequest) {
               // by the column default, so a firm the consultant had never
               // heard of could submit them the moment it was shared.
               ...invitation(now),
-              firmName: source.consultant.person.name,
+              ...maskedForShare(source.consultant, caller.company!.name),
             },
           })
         }

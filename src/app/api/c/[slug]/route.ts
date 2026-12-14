@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { movedTo } from '@/lib/portfolio-data'
 import { resumeOf } from '@/lib/public-site/three-doors-db'
+import { publicPageOf } from '@/lib/public-profile-link'
 
 /**
  * GET /api/c/:slug
@@ -14,9 +15,13 @@ import { resumeOf } from '@/lib/public-site/three-doors-db'
  * src/lib/portfolio-data.ts directly.
  *
  * No authentication, because it is public — which means what comes back is
- * only what the consultant turned on. No client names, no rates, no
- * documents, and never which checks she passed.
+ * only what the consultant turned on, and only the six safe fields the page
+ * draws (`publicPageOf`). No client names, no rates, no documents, and never
+ * which checks she passed. Read fresh on every request, so it answers "not
+ * found" the moment she turns the page off.
  */
+export const dynamic = 'force-dynamic'
+
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
@@ -40,19 +45,7 @@ export async function GET(
     )
   }
 
-  // The same sections the page draws (decision 170), each only while she
-  // shows it. Decision 211 addition 3: the interview profile only, so which
-  // checks she passed is not sent.
-  const p = r.portfolio
-  const show = (s: (typeof r.shown)[number]) => r.shown.includes(s)
-  return NextResponse.json({
-    data: {
-      name: p.name, headline: p.headline, intro: p.intro, location: p.location, availability: p.availability,
-      ...(show('skills') ? { skills: p.skills } : {}),
-      ...(show('placements') ? { engagements: p.engagements, totalYears: p.totalYears } : {}),
-      ...(show('completions') ? { completions: r.completions } : {}),
-      ...(show('education') ? { education: r.education } : {}),
-      ...(show('certifications') ? { certifications: r.certifications } : {}),
-    },
-  })
+  // The same six fields the page draws, each section only while she shows
+  // it (decisions 170 and 211 addition 3; Pax, 2026-12-13).
+  return NextResponse.json({ data: publicPageOf(r) }, { headers: { 'Cache-Control': 'no-store' } })
 }

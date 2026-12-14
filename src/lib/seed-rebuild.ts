@@ -154,19 +154,21 @@ export const DELETE_ORDER = [
   'FlowOriginChange', 'AiCapSetting', 'AiCapLift',
   // Etyme's own books (decision 177): its invoices to firms, credit notes, reminders, the platform ledger and the close, kept the same way.
   'EtymeInvoiceLine', 'EtymeCreditNote', 'DunningReminder', 'EtymeInvoice', 'PlatformLedgerEntry', 'MonthClose', 'ProviderInvoice',
+  // AppSumo lifetime codes and the plans they bought (Pax, 2026-12-13): money records, kept the same way.
+  'AppSumoCode', 'LifetimeGrant',
   // Layer 9 (record 87): a line's message names the run, the receipt, its
   // line and the payer; the payer's coding settings name the payer.
   'BillFeedMessage', 'CompanyCoding',
   'Credential', 'EmailToken', 'SignInFailure', 'Context', 'ProgramSeat', 'ProgramSeatRequest', 'TradeLinkRequest', 'AccessLog', 'Interview', 'IdentityMatch', 'SupplierInvite',
   'Counterparty', 'CompanyContact', 'OnboardingAsk', 'BenchListing', 'BenchWant', 'BenchHolidaySwitch', 'VisaDocument', 'VisaEvent', 'MasterAgreementVersion',
   'AgreementSignature', 'EarlyPaymentDiscount', 'HeadcountPlan', 'ApprovalRuleVersion', 'RequirementApproval',
-  'RequirementInvitation', 'Match', 'Lead', 'Representation', 'DoNotSubmit', 'BuyContractCandidate',
+  'RequirementInvitation', 'Match', 'Lead', 'HopApproval', 'Representation', 'DoNotSubmit', 'BuyContractCandidate',
   // A commission row (2026-11-08) names a sell or buy line and the people
   // who earn and set it, so it goes before them.
   'ContractCommission',
   'ContractLink', 'Cycle', 'TimeOffEntry', 'Payment', 'CustomerCreditLimit', 'DunningSend', 'FxRate',
   'JournalLine', 'ErpAccountMap', 'OrderPosting', 'ContractCostAllocation', 'InvoiceLine',
-  'InvoiceMatchOverride', 'VendorBillLine', 'VendorBillMatchOverride', 'IntercompanyPosition', 'RateHistory', 'Blacklist', 'SupplierRequest',
+  'InvoiceMatchOverride', 'VendorBillLine', 'VendorBillMatchOverride', 'IntercompanyPosition', 'RateHistory', 'ContractOrderLink', 'Blacklist', 'SupplierRequest',
   'ContractorInvitation', 'Favorite', 'Message', 'Notification', 'RolloffEvent', 'JobRun', 'AutomationLog',
   // The twin (2026-10-12). The two point at each other: a question names
   // the entry that asked it, and a person's answer names the question. The
@@ -237,7 +239,7 @@ export const DELETE_ORDER = [
  * stops here. A demo row that points at one of them is not a thread to
  * the real world: deleting the demo row takes nothing real away.
  */
-export const KEPT = ['JobRun', 'Incident', 'MarketingLead', 'SecurityEvent', 'Affiliate', 'AffiliateAttribution', 'AffiliateAttributionCorrection', 'SubscriptionReceipt', 'SubscriptionReceiptReversal', 'AffiliateCommissionEntry', 'AffiliateStatement', 'AffiliatePayoutBatch', 'AffiliatePayoutItem', 'AffiliateAttestation', 'CreatorMeterEvent', 'BillingCharge', 'CreditLedgerEntry', 'ChargeTypeSwitch', 'PaymentWebhookEvent', 'ClientFeeAbsorbChange', 'PaymentRefund', 'EtymeInvoicePaymentReport', 'FlowOriginChange', 'AiCapSetting', 'AiCapLift', 'EtymeInvoiceLine', 'EtymeCreditNote', 'DunningReminder', 'EtymeInvoice', 'PlatformLedgerEntry', 'MonthClose', 'ProviderInvoice'] as const
+export const KEPT = ['JobRun', 'Incident', 'MarketingLead', 'SecurityEvent', 'Affiliate', 'AffiliateAttribution', 'AffiliateAttributionCorrection', 'SubscriptionReceipt', 'SubscriptionReceiptReversal', 'AffiliateCommissionEntry', 'AffiliateStatement', 'AffiliatePayoutBatch', 'AffiliatePayoutItem', 'AffiliateAttestation', 'CreatorMeterEvent', 'BillingCharge', 'CreditLedgerEntry', 'ChargeTypeSwitch', 'PaymentWebhookEvent', 'ClientFeeAbsorbChange', 'PaymentRefund', 'EtymeInvoicePaymentReport', 'FlowOriginChange', 'AiCapSetting', 'AiCapLift', 'EtymeInvoiceLine', 'EtymeCreditNote', 'DunningReminder', 'EtymeInvoice', 'PlatformLedgerEntry', 'MonthClose', 'ProviderInvoice', 'AppSumoCode', 'LifetimeGrant'] as const
 
 /**
  * Parents with no owner of their own, deleted once the demo world was
@@ -337,6 +339,14 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'PlatformLedgerEntry.byPersonId': { as: 'RECORD' },
   'MonthClose.lockedByPersonId': { as: 'RECORD' },
   'ProviderInvoice.enteredByPersonId': { as: 'RECORD' },
+  'AppSumoCode.affiliateId': { as: 'RECORD' },
+  'AppSumoCode.loadedByPersonId': { as: 'RECORD' },
+  'AppSumoCode.redeemedByCompanyId': { as: 'RECORD' },
+  'AppSumoCode.redeemedByPersonId': { as: 'RECORD' },
+  'LifetimeGrant.tenantCompanyId': { as: 'RECORD' },
+  'LifetimeGrant.appSumoCodeId': { as: 'RECORD' },
+  'LifetimeGrant.affiliateId': { as: 'RECORD' },
+  'LifetimeGrant.grantedByPersonId': { as: 'RECORD' },
   // The settled pricing (decision 189): money history, kept whatever it names.
   'Payment.recordedByPersonId': { as: 'RECORD' },
   // Settlement (2026-12-08): who confirmed it, kept as history.
@@ -507,6 +517,8 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'Import.companyId': { as: 'OWNED', to: ['Company'] },
   'SourcedContact.heldByCompanyId': { as: 'OWNED', to: ['Company'] },
   'RateHistory.contractId': { as: 'OWNED', to: ['SellContract', 'BuyContract'] },
+  'ContractOrderLink.contractId': { as: 'OWNED', to: ['SellContract', 'BuyContract'] },
+  'ContractOrderLink.workOrderId': { as: 'OWNED', to: ['WorkOrder'] },
   'IntercompanyPosition.fromEntityId': { as: 'OWNED', to: ['LegalEntity'] },
   'IntercompanyPosition.toEntityId': { as: 'OWNED', to: ['LegalEntity'] },
 
@@ -587,6 +599,12 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'RemitTo.verifiedById': { as: 'RECORD' },
   'RemitTo.verifiedByCompanyId': { as: 'RECORD' },
   'Interview.requestedById': { as: 'RECORD' },
+  // Decision 215: the seat that asked her to approve a hop: history, kept.
+  'HopApproval.askedById': { as: 'RECORD' },
+  // Who took a résumé link back: her or someone at the firm that sent her (decision 215).
+  'Submission.resumeLinkRevokedById': { as: 'RECORD' },
+  // Who clicked the non-solicit at the receiving firm (decision 215).
+  'Submission.nonSolicitAcceptedById': { as: 'RECORD' },
   'Interview.noShowBy': { as: 'RECORD' },
   'Interview.decidedById': { as: 'RECORD' },
   'OrderCharge.createdById': { as: 'RECORD' },
@@ -613,6 +631,7 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'Expense.approvedById': { as: 'RECORD' },
   'RateHistory.changedById': { as: 'RECORD' },
   'RateHistory.approvedById': { as: 'RECORD' },
+  'ContractOrderLink.createdById': { as: 'RECORD' },
   'Blacklist.blockedById': { as: 'RECORD' },
   'Blacklist.liftedById': { as: 'RECORD' },
   'SupplierRequest.recommendedById': { as: 'RECORD' },

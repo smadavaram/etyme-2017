@@ -6,6 +6,7 @@
  */
 import { laneCRefusal } from '@/lib/model-gateway/lane-c'
 import { laneOf, type Lane, type TaskKind } from '@/lib/model-gateway/twin'
+import { NAICS_TITLES, cleanIndustries, cleanNaics, cleanSearchTerms, naicsSays } from '@/lib/naics'
 
 export const RESUME_READING_TASK: TaskKind = 'EXTRACTION'
 
@@ -37,17 +38,42 @@ export function onboardingRequest(i: { mailLeaves: boolean }): { startFlow: true
     : { startFlow: true, sendInvitation: false, says: 'Onboarding started. Email is not set up, so copy her invitation from the record.' }
 }
 
-/** The fields a reading may propose. Each is written only after a person ticks it on the card. */
-export const READ_FIELDS = ['headline', 'location', 'skills'] as const
+/**
+ * The fields a reading may propose. Each is written only after a person
+ * ticks it on the card; a NAICS code is ticked one code at a time
+ * (decision 212: the model suggests, a person confirms each code).
+ */
+export const READ_FIELDS = ['headline', 'location', 'skills', 'searchTerms', 'naicsCodes', 'industriesServed'] as const
 export type ReadField = (typeof READ_FIELDS)[number]
-export type ReadProposal = { headline?: string; location?: string; skills?: string[] }
+export type ReadProposal = {
+  headline?: string
+  location?: string
+  skills?: string[]
+  searchTerms?: string[]
+  naicsCodes?: string[]
+  industriesServed?: string[]
+}
 
-export const READ_FIELD_LABELS: Record<ReadField, string> = { headline: 'Title', location: 'Location', skills: 'Skills' }
+export const READ_FIELD_LABELS: Record<ReadField, string> = {
+  headline: 'Title',
+  location: 'Location',
+  skills: 'Skills',
+  searchTerms: 'Search terms',
+  naicsCodes: 'NAICS code',
+  industriesServed: 'Industries served',
+}
+
+const CODE_LIST = Object.entries(NAICS_TITLES).map(([code, title]) => `${code} ${title}`).join('; ')
 
 export const RESUME_READ_SYSTEM =
   'You read a résumé into profile fields. Answer with one JSON object only: ' +
-  '{"headline": string, "location": string, "skills": string[]}. Use only words in the résumé. ' +
-  'Leave a field out when the résumé does not say it.'
+  '{"headline": string, "location": string, "skills": string[], "searchTerms": string[], "naicsCodes": string[], "industriesServed": string[]}. ' +
+  'Use only words in the résumé. Leave a field out when the résumé does not say it. ' +
+  'searchTerms are the tools, domains and past job titles a recruiter would search for. ' +
+  'naicsCodes name the nature of the work this person does, never the industry of the client served: ' +
+  'an ERP consultant on a hospital project does computer systems design work. Pick at most three, only from this list: ' +
+  CODE_LIST + '. ' +
+  'industriesServed are the industries of the clients where the work was done (for example healthcare, banking), apart from the code.'
 
 /** The model's answer, kept only where it is the shape asked for. Anything else proposes nothing. */
 export function parseReading(text: string): ReadProposal {
@@ -61,6 +87,44 @@ export function parseReading(text: string): ReadProposal {
   if (Array.isArray(raw.skills)) {
     const skills = [...new Set(raw.skills.filter((s): s is string => typeof s === 'string').map((s) => s.trim()).filter(Boolean))].slice(0, 40)
     if (skills.length) out.skills = skills
+  }
+  const terms = cleanSearchTerms(raw.searchTerms)
+  if (terms.length) out.searchTerms = terms
+  // A code off the list, or one the model made up, is dropped here and never reaches the card.
+  const codes = cleanNaics(raw.naicsCodes)
+  if (codes.length) out.naicsCodes = codes
+  const industries = cleanIndustries(raw.industriesServed)
+  if (industries.length) out.industriesServed = industries
+  return out
+}
+
+/** One tickable line on the card. A code is a line of its own, keyed `naics:<code>`. */
+export interface CardLine { key: string; field: ReadField; label: string; text: string }
+
+export function cardLines(p: ReadProposal): CardLine[] {
+  const out: CardLine[] = []
+  for (const f of READ_FIELDS) {
+    const v = p[f]
+    if (v == null) continue
+    if (f === 'naicsCodes') {
+      for (const code of v as string[]) out.push({ key: `naics:${code}`, field: f, label: READ_FIELD_LABELS[f], text: naicsSays(code) ?? code })
+    } else {
+      out.push({ key: f, field: f, label: READ_FIELD_LABELS[f], text: Array.isArray(v) ? v.join(', ') : v })
+    }
+  }
+  return out
+}
+
+/** What the card sends: only the lines a person ticked, each code on its own tick. */
+export function confirmedFrom(p: ReadProposal, ticked: ReadonlySet<string>): ReadProposal {
+  const out: ReadProposal = {}
+  for (const f of READ_FIELDS) {
+    if (f === 'naicsCodes') {
+      const codes = (p.naicsCodes ?? []).filter((c) => ticked.has(`naics:${c}`))
+      if (codes.length) out.naicsCodes = codes
+    } else if (ticked.has(f) && p[f] != null) {
+      ;(out as Record<string, unknown>)[f] = p[f]
+    }
   }
   return out
 }

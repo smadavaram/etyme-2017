@@ -39,7 +39,7 @@ export function InternalStaffSwitch({
   return (
     <button
       type="button"
-      className="text-[11px] text-etyme-action hover:underline disabled:opacity-50"
+      className="text-[12px] text-etyme-action hover:underline disabled:opacity-50"
       disabled={busy}
       onClick={async () => {
         setBusy(true)

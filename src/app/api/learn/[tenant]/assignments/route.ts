@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext } from '@/lib/api-context'
+import { prisma } from '@/lib/db'
 import { hasPermission } from '@/lib/permissions'
 import { isConsultantSeat } from '@/lib/seat'
 import { recordRefusal } from '@/lib/access-log'
@@ -30,7 +31,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const t = await learnTenant(tenant)
   if (!t) return NextResponse.json(NOT_FOUND, { status: 404 })
   const mine = await assignedTo(t.id, caller.person.id)
-  if (request.nextUrl.searchParams.get('manage') !== '1') return NextResponse.json({ data: { mine } })
+  if (request.nextUrl.searchParams.get('manage') !== '1') {
+    // Her live paths here too: a path her mentor said yes to is assigned training (the learner loop, Pax 2026-12-12).
+    const paths = await prisma.learningPath.findMany({ where: { companyId: t.id, personId: caller.person.id, state: { in: ['APPROVED', 'ACTIVE', 'COMPLETE'] } }, orderBy: { createdAt: 'asc' }, select: { id: true, state: true, sourceLabel: true, approvedAt: true, completedAt: true, course: { select: { title: true, trackKey: true } } } })
+    return NextResponse.json({ data: { mine, paths: paths.map((p) => ({ id: p.id, title: p.sourceLabel ?? p.course?.title ?? 'Your path', href: p.course?.trackKey ?? null, state: p.state, assignedOn: p.approvedAt?.toISOString().slice(0, 10) ?? null, completedOn: p.completedAt?.toISOString().slice(0, 10) ?? null })) } })
+  }
   if (!mayManage(caller, t.id)) {
     await recordRefusal([{ companyId: t.id }], { actorPersonId: caller.person.id, actorCompanyId: caller.company?.id, action: 'PROFILE_VIEW', reason: `Refused the list of people training can be assigned to at ${t.name}: the reader may not assign training there.` })
     return NextResponse.json({ error: { code: 'FORBIDDEN', message: `Assigning training is for whoever develops the bench at ${t.name}.` } }, { status: 403 })

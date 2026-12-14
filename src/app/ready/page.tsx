@@ -89,7 +89,7 @@ function Row({ edge, staff }: { edge: Edge; staff: boolean }) {
       <div className="min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-3">
           <h2 className="font-serif text-lg text-etyme-ink">{edge.name}</h2>
-          <span className="text-[11px] uppercase tracking-[0.12em] text-etyme-faint">{WORD[edge.state]}</span>
+          <span className="text-[12px] uppercase tracking-[0.12em] text-etyme-faint">{WORD[edge.state]}</span>
         </div>
         <p className="mt-1 text-sm text-etyme-ink">{edge.says}</p>
         {staff && edge.fix && <p className="mt-1 text-sm text-etyme-muted">{edge.fix}</p>}

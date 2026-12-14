@@ -11,7 +11,7 @@ describe('a refusal names the page the reader opened', () => {
   it('a supplier seat refused the jobs route reads Jobs, never Training', () => {
     expect(pageNameOf('/api/requirements', 'VENDOR')).toBe('Jobs')
   })
-  it('the Training page still names its own route', () => {
-    expect(pageNameOf('/api/training', 'VENDOR')).toBe('Training')
+  it('the Trainings page still names its own route', () => {
+    expect(pageNameOf('/api/training', 'VENDOR')).toBe('Trainings')
   })
 })

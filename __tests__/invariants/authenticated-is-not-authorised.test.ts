@@ -247,6 +247,9 @@ describe('a rate belongs to one side of the trade or the other', () => {
 const SELF_SCOPED = [
   'me/route.ts',
   'me/benches/route.ts',
+  // Her own answer to a firm sending her on (decision 215): only her own asks.
+  'me/hop-approvals/route.ts',
+  'me/hop-approvals/[id]/route.ts',
   // Her own yes to her name and photo on a firm's page (record 158): only her own listings.
   'me/show-on-page/route.ts',
   // Which sections of her own page show (decision 170): only her own page.

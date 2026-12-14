@@ -9,7 +9,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { compact } from '@/lib/money-display'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { READ_FIELDS, READ_FIELD_LABELS, READING_BADGE, type ReadField, type ReadProposal } from '@/lib/candidate-onboarding/resume-reading'
+import { READING_BADGE, cardLines, confirmedFrom, type ReadProposal } from '@/lib/candidate-onboarding/resume-reading'
 import { ListSurface, type Column } from '@/components/list-surface'
 import { hasPermission } from '@/lib/permissions'
 import { useSession } from '@/components/session-provider'
@@ -66,7 +66,7 @@ interface Consultant {
   publicLink?: { state: 'PUBLIC' | 'ASKED' | 'PRIVATE'; badge: string; url: string | null; canAsk?: boolean }
   onboarding?: { state: 'NOT_ASKED' | 'ASKED' | 'ACCEPTED'; badge: string }
   /** Decision 211: her I-9 Section 1 and background consent, after her yes to our onboarding. */
-  documents?: { i9: string; i9Done: boolean; consent: string; consentDone: boolean } | null
+  documents?: { i9: string; i9Done: boolean; consent: string; consentDone: boolean; papers?: { id: string; name: string; examined: boolean; url: string }[] } | null
   availableFrom: string | null
   visibility: string
   tier: string | null
@@ -344,7 +344,7 @@ function AddConsultantModal({
 
           <div>
             <label className="block text-xs font-semibold text-etyme-muted mb-1">Headline</label>
-            <input
+            <input aria-label="Headline"
               type="text"
               value={form.headline}
               onChange={(e) => setForm({ ...form, headline: e.target.value })}
@@ -408,7 +408,7 @@ function AddConsultantModal({
           <div className="grid grid-cols-1 sm:grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-etyme-muted mb-1">Location</label>
-              <input
+              <input aria-label="Location"
                 type="text"
                 value={form.location}
                 onChange={(e) => setForm({ ...form, location: e.target.value })}
@@ -700,7 +700,7 @@ function RecordFacts({ consultant }: { consultant: Consultant }) {
 function ResumeReadingCard({ consultant }: { consultant: Consultant }) {
   const [busy, setBusy] = useState(false)
   const [reading, setReading] = useState<{ state: string; says: string; proposal: ReadProposal } | null>(null)
-  const [ticked, setTicked] = useState<Set<ReadField>>(new Set())
+  const [ticked, setTicked] = useState<Set<string>>(new Set())
   const [said, setSaid] = useState<{ text: string; ok: boolean } | null>(null)
 
   async function read() {
@@ -709,7 +709,8 @@ function ResumeReadingCard({ consultant }: { consultant: Consultant }) {
     try {
       const out = (await readJson(await fetch(`/api/consultants/${consultant.id}/resume-reading`, { method: 'POST' }))) as { data: { state: string; says: string; proposal: ReadProposal } }
       setReading(out.data)
-      setTicked(new Set(READ_FIELDS.filter((f) => out.data.proposal[f] != null)))
+      // Every line starts ticked except a NAICS code: a person ticks each code (decision 212).
+      setTicked(new Set(cardLines(out.data.proposal).filter((l) => l.field !== 'naicsCodes').map((l) => l.key)))
     } catch (err: any) {
       setSaid({ text: err.message, ok: false })
     } finally {
@@ -721,8 +722,7 @@ function ResumeReadingCard({ consultant }: { consultant: Consultant }) {
     if (!reading) return
     setBusy(true)
     try {
-      const confirmed: ReadProposal = {}
-      for (const f of ticked) (confirmed as any)[f] = reading.proposal[f]
+      const confirmed: ReadProposal = confirmedFrom(reading.proposal, ticked)
       const out = (await readJson(await fetch(`/api/consultants/${consultant.id}/resume-reading`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirmed }),
       }))) as { data: { message: string } }
@@ -735,7 +735,7 @@ function ResumeReadingCard({ consultant }: { consultant: Consultant }) {
     }
   }
 
-  const fields = reading ? READ_FIELDS.filter((f) => reading.proposal[f] != null) : []
+  const fields = reading ? cardLines(reading.proposal) : []
   return (
     <div className="mt-2" data-resume-reading>
       {!reading && (
@@ -750,16 +750,13 @@ function ResumeReadingCard({ consultant }: { consultant: Consultant }) {
             <span className={`chip ${reading.state === 'READ' ? 'chip--verified' : 'chip--attention'}`}>{READING_BADGE[reading.state] ?? 'Not read'}</span>
           </div>
           <p className="mt-1 text-[12px] text-etyme-muted">{reading.says}</p>
-          {fields.map((f) => {
-            const v = reading.proposal[f]
-            return (
-              <label key={f} className="mt-2 flex items-start gap-2 text-[13px]">
-                <input type="checkbox" aria-label={READ_FIELD_LABELS[f]} checked={ticked.has(f)}
-                  onChange={(e) => { const n = new Set(ticked); if (e.target.checked) n.add(f); else n.delete(f); setTicked(n) }} />
-                <span><span className="text-etyme-muted">{READ_FIELD_LABELS[f]}:</span> {Array.isArray(v) ? v.join(', ') : v}</span>
-              </label>
-            )
-          })}
+          {fields.map((l) => (
+            <label key={l.key} className="mt-2 flex items-start gap-2 text-[13px]">
+              <input type="checkbox" aria-label={`${l.label}: ${l.text}`} checked={ticked.has(l.key)}
+                onChange={(e) => { const n = new Set(ticked); if (e.target.checked) n.add(l.key); else n.delete(l.key); setTicked(n) }} />
+              <span><span className="text-etyme-muted">{l.label}:</span> {l.text}</span>
+            </label>
+          ))}
           <div className="mt-2 flex gap-3">
             {fields.length > 0 && (
               <button type="button" className="px-3 py-1 rounded text-[12px] font-medium bg-etyme-action text-white disabled:opacity-40" disabled={busy || ticked.size === 0} onClick={save}>
@@ -863,6 +860,11 @@ function OnboardingRow({ consultant, mayAsk }: { consultant: Consultant; mayAsk:
         <div className="mt-2 flex flex-wrap gap-2" data-her-documents>
           <span className={`chip ${consultant.documents.i9Done ? 'chip--verified' : 'chip--attention'}`} data-doc="i9">{consultant.documents.i9}</span>
           <span className={`chip ${consultant.documents.consentDone ? 'chip--verified' : 'chip--attention'}`} data-doc="consent">{consultant.documents.consent}</span>
+          {(consultant.documents.papers ?? []).map((p) => (
+            <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer" className={`chip ${p.examined ? 'chip--verified' : 'chip--attention'}`} data-doc="paper">
+              {p.name}{p.examined ? '' : ', not examined'}
+            </a>
+          ))}
         </div>
       )}
       {said && <p role="status" className={`mt-1 text-[12px] ${said.ok ? 'text-etyme-verified' : 'text-etyme-attention'}`}>{said.text}</p>}
@@ -1087,7 +1089,7 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
             )}
           </div>
 
-          {trainingProof && <p className="text-sm"><a href="/dashboard/training" className="text-etyme-action-text underline">Training record</a></p>}
+          {trainingProof && <p className="text-sm"><a href={`/dashboard/training?person=${consultant.personId}`} className="text-etyme-action-text underline">Training record</a></p>}
 
           {/* Education, from the résumé: what the person's own résumé says,
               each line with the line it came from. Read only here; the
@@ -1191,10 +1193,10 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
                       </span>
                     </div>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="chip chip--verified text-[11px]">
+                      <span className="chip chip--verified text-[12px]">
                         {contractStateLabel(c.state)}
                       </span>
-                      <span className="text-[11px] tabular-nums text-etyme-faint">
+                      <span className="text-[12px] tabular-nums text-etyme-faint">
                         {formatMonth(c.startDate)}
                         {c.endDate && ` – ${formatMonth(c.endDate)}`}
                       </span>
@@ -1233,7 +1235,7 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
                 <p className="eyebrow mb-2">
                   Rate progression
                   {rateProgression.summary.rateGrowth != null && (
-                    <span className={`ml-2 text-[11px] font-medium ${
+                    <span className={`ml-2 text-[12px] font-medium ${
                       rateProgression.summary.rateGrowth > 0 ? 'text-etyme-verified' :
                       rateProgression.summary.rateGrowth < 0 ? 'text-etyme-attention' :
                       'text-etyme-muted'
@@ -1250,18 +1252,18 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
                   {rateProgression.summary.firstRate != null && (
                     <div>
-                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">First</p>
+                      <p className="text-[12px] uppercase tracking-wider text-etyme-faint">First</p>
                       <p className="text-sm font-serif tabular-nums">{compact(rateProgression.summary.firstRate)}/hr</p>
                     </div>
                   )}
                   {rateProgression.summary.currentRate != null && (
                     <div>
-                      <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Current</p>
+                      <p className="text-[12px] uppercase tracking-wider text-etyme-faint">Current</p>
                       <p className="text-sm font-serif tabular-nums font-medium">{compact(rateProgression.summary.currentRate)}/hr</p>
                     </div>
                   )}
                   <div>
-                    <p className="text-[11px] uppercase tracking-wider text-etyme-faint">Placements</p>
+                    <p className="text-[12px] uppercase tracking-wider text-etyme-faint">Placements</p>
                     <p className="text-sm font-serif tabular-nums">{rateProgression.summary.totalPlacements}</p>
                   </div>
                 </div>
@@ -1276,7 +1278,7 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
                         p.state === 'IN_PROGRESS' ? 'chip--verified' :
                         p.state === 'ENDED' ? 'chip--passive' :
                         'chip--attention'
-                      } text-[11px]`}>
+                      } text-[12px]`}>
                         {p.state === 'IN_PROGRESS' ? 'Active' : p.state === 'ENDED' ? 'Ended' : p.state}
                       </span>
                       {p.payRate != null && (
@@ -1316,16 +1318,16 @@ function ConsultantDrawer({ consultant, onClose, mayEdit, mayRate, onSaved }: {
                           <span className="text-sm font-medium text-etyme-ink truncate mr-2">
                             {s.requirementTitle}
                           </span>
-                          <span className={`chip ${chip.cls} text-[11px] shrink-0`}>
+                          <span className={`chip ${chip.cls} text-[12px] shrink-0`}>
                             {chip.label}
                           </span>
                         </div>
                         <div className="flex items-center gap-2 mt-1">
-                          <span className="text-[11px] text-etyme-muted">
+                          <span className="text-[12px] text-etyme-muted">
                             {s.clientName}
                           </span>
                           {s.rate != null && s.rate > 0 && (
-                            <span className="text-[11px] tabular-nums text-etyme-faint">
+                            <span className="text-[12px] tabular-nums text-etyme-faint">
                               {compact(s.rate)}/hr
                             </span>
                           )}
@@ -1594,7 +1596,7 @@ export default function ConsultantsPage() {
       render: (row) => (
         <div>
           <p className="font-medium text-etyme-ink">{row.name}</p>
-          <p className="text-[11px] text-etyme-faint">{row.email}</p>
+          <p className="text-[12px] text-etyme-faint">{row.email}</p>
         </div>
       ),
       sortValue: (row) => row.name,
@@ -1651,7 +1653,7 @@ export default function ConsultantsPage() {
             <span className="text-etyme-faint">—</span>
           )
         ) : (
-          <span className="text-etyme-faint text-[11px]">Read by payroll and finance</span>
+          <span className="text-etyme-faint text-[12px]">Read by payroll and finance</span>
         )
       ),
       sortValue: (row) => row.payRateCents ?? 0,
@@ -1705,7 +1707,17 @@ export default function ConsultantsPage() {
       render: (row) => {
         const l = row.publicLink
         if (!l) return <span className="text-etyme-faint">—</span>
-        return <span className={`chip ${l.state === 'PUBLIC' ? 'chip--verified' : l.state === 'ASKED' ? 'chip--attention' : 'chip--passive'}`}>{l.badge}</span>
+        // Public: the chip is the link and opens her page, without opening the row (Pax, 2026-12-13).
+        if (l.state === 'PUBLIC' && l.url) {
+          return (
+            <a href={l.url} target="_blank" rel="noreferrer" data-public-link-open="" onClick={(e) => e.stopPropagation()}
+              aria-label={`Open ${row.name}’s public page`}
+              className="chip chip--verified inline-flex min-h-[24px] items-center underline-offset-2 hover:underline">
+              {l.badge}
+            </a>
+          )
+        }
+        return <span className={`chip ${l.state === 'ASKED' ? 'chip--attention' : 'chip--passive'}`}>{l.badge}</span>
       },
       sortValue: (row) => row.publicLink?.badge ?? '',
     },
@@ -1734,11 +1746,11 @@ export default function ConsultantsPage() {
         // A sample person asked and not answered: nothing to send, said in
         // the words Bench's row uses (`sampleRowSays`).
         if (!listingId && mayAdd && row.standing === 'ASKED' && !offersSend(row)) {
-          return <span className="text-[11px] text-etyme-muted">{sampleRowSays(row.name)}</span>
+          return <span className="text-[12px] text-etyme-muted">{sampleRowSays(row.name)}</span>
         }
         return listingId ? (
           <button onClick={(e) => { e.stopPropagation(); void resend(row, listingId) }} disabled={resending === listingId}
-            className="text-[11px] text-etyme-action hover:underline disabled:opacity-40 whitespace-nowrap">
+            className="text-[12px] text-etyme-action hover:underline disabled:opacity-40 whitespace-nowrap">
             {resending === listingId ? 'Sending…' : 'Resend'}
           </button>
         ) : null
@@ -1842,40 +1854,37 @@ export default function ConsultantsPage() {
         </p>
       )}
 
-      {/* The people this page cannot see, said rather than left as a zero. */}
-      {!loading && onPayroll != null && onPayroll > 0 && (
-        <div className="panel mb-6">
-          <p className="text-body-sm text-etyme-ink">
-            {onPayroll} {onPayroll === 1 ? 'person is' : 'people are'} on your payroll, not here. Your own employees need no bench listing.
-          </p>
-          <Link href="/dashboard/bench" className="btn-secondary mt-3 inline-block">
-            See who is on your payroll →
-          </Link>
-        </div>
-      )}
-
       {/* Stats row — only once the list has answered */}
       {counted && !error && (
       <div className="flex gap-3 mb-6 flex-wrap">
         <div className="panel flex-1 min-w-[140px]">
           <p className="stat-label">Total</p>
           <p className="stat-value text-etyme-ink">{recordCount}</p>
-          <p className="text-[11px] text-etyme-faint mt-0.5">consultant records</p>
+          <p className="text-[12px] text-etyme-faint mt-0.5">consultant records</p>
         </div>
         {/* The bench as Today and Ask Etyme count it: one list, read by the route. */}
         {bench && (
           <div className="panel flex-1 min-w-[140px]">
             <p className="stat-label">On the bench</p>
             <p className={`stat-value ${bench.count > 0 ? 'text-etyme-verified' : 'text-etyme-ink'}`}>{bench.count}</p>
-            <p className="text-[11px] text-etyme-faint mt-0.5">said yes or employed here, and not on a project today</p>
+            <p className="text-[12px] text-etyme-faint mt-0.5">said yes or employed here, and not on a project today</p>
           </div>
         )}
         {bench && (
           <div className="panel flex-1 min-w-[140px]">
             <p className="stat-label">Invited, waiting</p>
             <p className={`stat-value ${bench.invited > 0 ? 'text-etyme-attention' : 'text-etyme-ink'}`}>{bench.invited}</p>
-            <p className="text-[11px] text-etyme-faint mt-0.5">not on your bench until they say yes</p>
+            <p className="text-[12px] text-etyme-faint mt-0.5">not on your bench until they say yes</p>
           </div>
+        )}
+        {/* The people this page cannot see, said as a tile rather than left
+            as a zero, and never as a notice above the table (decision 213). */}
+        {onPayroll != null && onPayroll > 0 && (
+          <Link href="/dashboard/bench" data-payroll-tile="" className="panel flex-1 min-w-[140px] block hover:border-etyme-ink">
+            <p className="stat-label">On your payroll</p>
+            <p className="stat-value text-etyme-ink">{onPayroll}</p>
+            <p className="text-[12px] text-etyme-faint mt-0.5">your own employees, listed on the bench, not here</p>
+          </Link>
         )}
       </div>
       )}

@@ -146,7 +146,7 @@ type Activation = { ok: true; attributionId: string; affiliateId: string | null;
  */
 export async function writeActivation(
   tx: Db,
-  i: { tenantCompanyId: string; code?: string | null; source: 'CODE' | 'LINK' | 'STAFF'; activatedAt: Date; byPersonId: string; heldAs: string },
+  i: { tenantCompanyId: string; code?: string | null; source: 'CODE' | 'LINK' | 'STAFF' | 'APPSUMO'; activatedAt: Date; byPersonId: string; heldAs: string },
 ): Promise<Activation> {
   const company = await tx.company.findUnique({ where: { id: i.tenantCompanyId }, select: { id: true, name: true, activatedAt: true, billingExempt: true } })
   if (!company) return { ok: false as const, says: 'There is no such tenant.' }

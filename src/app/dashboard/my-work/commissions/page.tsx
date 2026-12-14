@@ -5,6 +5,7 @@ import { readJson } from '@/lib/read-response'
 import { amount } from '@/lib/money-display'
 import { ListSurface, type Column } from '@/components/list-surface'
 import { RefusedState } from '@/components/ui'
+import { HelpTip } from '@/components/help-tip'
 
 /**
  * Your commissions (founder, 2026-11-08): the rows the Owner or a
@@ -81,11 +82,14 @@ export default function MyCommissionsPage() {
 
   return (
     <div className="max-w-5xl">
-      <div className="text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">You</div>
-      <h1 className="font-serif text-[28px] text-etyme-ink tracking-[-0.02em] mb-1">Your commissions</h1>
-      <p className="text-sm text-etyme-muted mb-4 max-w-prose">
-        What each commission set for you earned this month, under its cap: on accepted weeks or paid bills, as the line says.
-      </p>
+      <div className="text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">You</div>
+      {/* The explainer sits behind the "?" (decision 213), not above the table. */}
+      <div className="mb-4 flex items-center gap-2">
+        <h1 className="font-serif text-[28px] text-etyme-ink tracking-[-0.02em]">Your commissions</h1>
+        <HelpTip label="About your commissions">
+          What each commission set for you earned this month, under its cap: on accepted weeks or paid bills, as the line says.
+        </HelpTip>
+      </div>
       <label className="text-[13px] text-etyme-ink mb-4 inline-flex items-center gap-2">
         Month
         <input

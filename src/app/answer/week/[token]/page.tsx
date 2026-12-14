@@ -130,7 +130,7 @@ export default function ApproveWeekPage() {
                     </label>
                   ))}
                 </div>
-                <textarea
+                <textarea aria-label="A note on the week"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   rows={3}
@@ -148,7 +148,7 @@ export default function ApproveWeekPage() {
               </div>
             )}
             {error && <p className="text-[13px] text-etyme-attention">{error}</p>}
-            <p className="text-[11px] text-etyme-faint">This link works once and runs out on {view.expiresOn}.</p>
+            <p className="text-[12px] text-etyme-faint">This link works once and runs out on {view.expiresOn}.</p>
           </section>
         )}
       </div>

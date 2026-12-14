@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, herYes } from './harness'
 import { verifiedExperience } from './start-rule-fixture'
 import { day } from '@/lib/seed-days'
 import { PARTIES, type Party } from '@/lib/parties'
@@ -329,8 +329,9 @@ describe('2 · the role is put in front of suppliers', () => {
 
 describe('3 · somebody is put forward', () => {
   it('a supplier holding the consultant’s consent and an invitation may submit; one holding neither is refused in words', async () => {
-    const grid = await eachParty(async (party) =>
-      json(await submitCandidates(req('POST', '/api/submissions', {
+    const grid = await eachParty(async (party) => {
+      await herYes({ personIds: [party === 'SOLOPRENEUR' ? it_.solo : it_.worker], fromCompanyId: OWN_FIRM(party), requirementId: it_.requisition })
+      return json(await submitCandidates(req('POST', '/api/submissions', {
         requirementId: it_.requisition,
         personIds: [party === 'SOLOPRENEUR' ? it_.solo : it_.worker],
         rate: 3800,
@@ -338,7 +339,7 @@ describe('3 · somebody is put forward', () => {
         // else's name is its own refusal, asserted below.
         fromCompanyId: OWN_FIRM(party),
       })))
-    )
+    })
     // Pinnacle was invited and holds her consent.
     expect(grid.PRIME.ok, grid.PRIME.says).toBe(true)
     // Every other position is refused, each for its own reason: Northbend Athletic and

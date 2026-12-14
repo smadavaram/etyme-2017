@@ -59,6 +59,7 @@ import { stayOver } from '@/lib/bench-stay'
 import { countsInMatching, freeFrom } from '@/lib/internal-moves'
 import { plainDate } from '@/lib/plain-date'
 import { whenFree } from '@/lib/bench-filter'
+import { titleWithoutName } from '@/lib/masked-profile'
 
 // ─────────────────────────────────────────────────────────────────────
 // Pure: the rules
@@ -151,6 +152,8 @@ export interface PoolEntry {
     rateFloor: number | null
     availableFrom: Date | null
     confirmedAt: Date | null
+    /** Decision 212: the NAICS codes she confirmed for the nature of her work. */
+    naicsCodes?: string[]
   }
 }
 
@@ -254,25 +257,32 @@ export interface Shown {
 export function shownTo(
   entry: PoolEntry,
   match: { factors: Factor[]; basis: string; unknowns: string | null },
-  viewer: { buyer: boolean }
+  viewer: { buyer: boolean; masked?: boolean }
 ): Shown {
   const suggestion = entry.reach === 'SUGGESTION'
+  // Another firm's person she has not said yes to this viewer about
+  // (decision 215): her title, skills and free date, never her name.
+  const masked = !suggestion && entry.reach !== 'OWN' && viewer.masked === true
+  const nameless = suggestion || masked
   const hideRate = viewer.buyer || suggestion
   const factors = hideRate ? match.factors.map(rateWithoutNumber) : match.factors
   return {
-    name: suggestion ? null : entry.name,
-    headline: suggestion ? null : entry.consultant.headline,
+    name: nameless ? null : entry.name,
+    headline: suggestion ? null : masked ? titleWithoutName(entry.consultant.headline, entry.name) : entry.consultant.headline,
     skills: entry.consultant.skills,
-    location: suggestion ? null : entry.consultant.location,
-    workAuth: suggestion ? null : entry.consultant.workAuth,
+    location: nameless ? null : entry.consultant.location,
+    workAuth: nameless ? null : entry.consultant.workAuth,
     availability: entry.consultant.availableFrom?.toISOString() ?? null,
     firm: { id: entry.firmId, name: entry.firmName },
-    factors: suggestion ? factors.map((f) => ({ ...f, detail: withoutName(f.detail ?? null, entry.name) ?? undefined })) : factors,
+    factors: nameless ? factors.map((f) => ({ ...f, detail: withoutName(f.detail ?? null, entry.name) ?? undefined })) : factors,
     basis: suggestion
       ? `A consultant at ${entry.firmName}, scored on skills, place, availability and rate fit. ` +
         `Their name, contact and rate stay with ${entry.firmName} until ${entry.firmName} is your supplier.`
-      : match.basis,
-    unknowns: suggestion ? withoutName(match.unknowns, entry.name) : match.unknowns,
+      : masked
+        ? `A consultant at ${entry.firmName}, scored on skills, place, availability and rate fit. ` +
+          `Their name and details stay with ${entry.firmName} until they say yes to being sent to you.`
+        : match.basis,
+    unknowns: nameless ? withoutName(match.unknowns, entry.name) : match.unknowns,
     rate: hideRate ? null : { min: entry.rateMin, max: entry.rateMax },
   }
 }
@@ -580,7 +590,7 @@ export async function poolFor(
 
   const consultantSelect = {
     id: true, personId: true, headline: true, skills: true, location: true, workAuth: true,
-    rateFloor: true, availableFrom: true, confirmedAt: true,
+    rateFloor: true, availableFrom: true, confirmedAt: true, naicsCodes: true,
     person: { select: { name: true } },
   } as const
 
@@ -775,7 +785,7 @@ async function employeesFree(
           consultant: {
             select: {
               id: true, personId: true, headline: true, skills: true, location: true, workAuth: true,
-              rateFloor: true, availableFrom: true, confirmedAt: true,
+              rateFloor: true, availableFrom: true, confirmedAt: true, naicsCodes: true,
               person: { select: { name: true } },
             },
           },

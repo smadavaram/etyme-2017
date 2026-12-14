@@ -36,7 +36,7 @@ export default function StartPage() {
                 <ol className="mt-3 flex-1 space-y-2 text-[14.5px] text-etyme-ink">
                   {d.steps.map((st, i) => (
                     <li key={st} className="flex gap-2.5">
-                      <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-etyme-sunk font-mono text-[11px] text-etyme-ink">{i + 1}</span>
+                      <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-etyme-sunk font-mono text-[12px] text-etyme-ink">{i + 1}</span>
                       <span>{st}</span>
                     </li>
                   ))}

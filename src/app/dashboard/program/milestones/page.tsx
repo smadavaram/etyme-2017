@@ -299,7 +299,7 @@ export default function MilestonesPage() {
                         </p>
                       )}
                       {m.waited.unknowns.length > 0 && (
-                        <p className="text-[11px] text-etyme-faint mt-1">
+                        <p className="text-[12px] text-etyme-faint mt-1">
                           {m.waited.unknowns[0]}
                         </p>
                       )}
@@ -354,7 +354,7 @@ export default function MilestonesPage() {
                           </button>
                         ))}
                       </div>
-                      <p className="text-[11px] text-etyme-faint mt-2">
+                      <p className="text-[12px] text-etyme-faint mt-2">
                         One of these, not a sentence. A reason nobody can count is a reason
                         nobody keeps.
                       </p>

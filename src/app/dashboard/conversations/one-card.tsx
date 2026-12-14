@@ -130,11 +130,11 @@ export function OneCard({ onShown, compact = false }: { onShown?: (shown: boolea
           <button type="button" aria-expanded={why} onClick={() => setWhy((w) => !w)} className="mt-2 py-1 text-[14px] sm:mt-4 text-etyme-action-press underline">Why</button>
           {why && (
             <dl className="mt-2 rounded-[10px] border border-etyme-rule bg-etyme-surface px-3.5 py-3 text-[13px] text-etyme-muted" data-why>
-              <dt className="text-[11px] uppercase tracking-[0.06em] text-etyme-faint">Rule</dt>
+              <dt className="text-[12px] uppercase tracking-[0.06em] text-etyme-faint">Rule</dt>
               <dd className="mt-0.5 text-etyme-ink">{card.why.rule}</dd>
-              <dt className="mt-2 text-[11px] uppercase tracking-[0.06em] text-etyme-faint">Source</dt>
+              <dt className="mt-2 text-[12px] uppercase tracking-[0.06em] text-etyme-faint">Source</dt>
               <dd className="mt-0.5 text-etyme-ink">{card.why.source}</dd>
-              <dt className="mt-2 text-[11px] uppercase tracking-[0.06em] text-etyme-faint">Ledger</dt>
+              <dt className="mt-2 text-[12px] uppercase tracking-[0.06em] text-etyme-faint">Ledger</dt>
               <dd className="mt-0.5 font-mono text-etyme-ink">{card.why.ledger}</dd>
             </dl>
           )}

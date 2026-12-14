@@ -181,8 +181,12 @@ export interface FeedItem {
   kind: FeedKind
   says: string
   on: string
-  /** The record row this line is read from. */
+  /** The record row this line is read from (the newest, where rows were folded). */
   source: { type: 'Requirement' | 'BenchListing' | 'SellContract' | 'Enrollment'; id: string }
+  /** Rows folded into this line, where more than one said the same words. */
+  count?: number
+  /** The oldest folded row's day; `on` stays the newest. */
+  since?: string
 }
 
 export function feedSays(kind: FeedKind, what: string | null): string {
@@ -236,6 +240,55 @@ export function newestFeed(items: FeedItem[], limit = 20): FeedItem[] {
     .filter((i) => i.source.id && i.on)
     .sort((a, b) => (a.on < b.on ? 1 : a.on > b.on ? -1 : 0))
     .slice(0, limit)
+}
+
+const MANY: Record<FeedKind, [string, string]> = {
+  JOB_POSTED: ['Job posted', 'jobs posted'],
+  BENCH_ADDED: ['A consultant joined the bench', 'consultants joined the bench'],
+  PLACEMENT_MADE: ['A placement started', 'placements started'],
+  COURSE_COMPLETED: ['A course was completed', 'courses completed'],
+}
+
+/** The words for n rows that each said `says`: "6 placements started", "2 placements started: SAP FICO". */
+export function feedSaysMany(kind: FeedKind, says: string, n: number): string {
+  if (n <= 1) return says
+  const [one, many] = MANY[kind]
+  const what = says.startsWith(one) ? says.slice(one.length) : ''
+  if (kind === 'JOB_POSTED' && says.startsWith('Job posted: ')) return `${n} jobs posted: ${says.slice('Job posted: '.length)}`
+  if (kind === 'BENCH_ADDED' && says.startsWith('Joined the bench: ')) return `${n} joined the bench: ${says.slice('Joined the bench: '.length)}`
+  if (kind === 'COURSE_COMPLETED' && says.startsWith('Course completed: ')) return `${n} completed: ${says.slice('Course completed: '.length)}`
+  return `${n} ${many}${what}`
+}
+
+/**
+ * Rows next to each other that say the same words become one line with the
+ * count and the span of days (UI defect R5, repeat rows, 2026-12-13): six
+ * "A placement started" lines read as a page stuck on repeat, and tell the
+ * reader nothing the one line "6 placements started" does not. The feed
+ * comes in newest first, so `on` stays the newest day and `since` the oldest.
+ */
+export function foldRepeats(items: FeedItem[]): FeedItem[] {
+  const out: FeedItem[] = []
+  for (const i of items) {
+    const last = out[out.length - 1]
+    if (last && last.kind === i.kind && last.says === i.says) {
+      last.count = (last.count ?? 1) + 1
+      last.since = i.on
+    } else out.push({ ...i })
+  }
+  return out
+}
+
+/** How many record rows the feed stands for, folded or not. */
+export function feedRows(items: FeedItem[]): number {
+  return items.reduce((n, i) => n + (i.count ?? 1), 0)
+}
+
+/** The earlier of the page going live and the first work it counts, as YYYY-MM-DD. */
+export function recordSinceOf(liveAt: Date, started: Array<Date | null | undefined>): string {
+  let first = liveAt
+  for (const d of started) if (d && d < first) first = d
+  return first.toISOString().slice(0, 10)
 }
 
 export const FEED_EMPTY = (firm: string) =>

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, herYes, herYesOnward, acceptNonSolicits } from './harness'
 import { day } from '@/lib/seed-days'
 
 import { POST as raiseRequisition } from '@/app/api/requisitions/route'
@@ -90,6 +90,7 @@ describe('a prime’s candidate reaches the client’s requisition', () => {
 
   it('Tecwyn submits straight onto the requisition, and Northbend sees the candidate there', async () => {
     as(SUB)
+    await herYes({ personIds: [it_.direct], fromCompanyId: co['world-tecwyn'], requirementId: it_.requisition })
     const r = await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.requisition, personIds: [it_.direct], rate: 3900, fromCompanyId: co['world-tecwyn'],
     })))
@@ -114,6 +115,7 @@ describe('a prime’s candidate reaches the client’s requisition', () => {
     expect(down.body?.error, JSON.stringify(down.body)).toBeUndefined()
 
     as(SUB)
+    await herYes({ personIds: [it_.chained, it_.direct], fromCompanyId: co['world-tecwyn'], requirementId: it_.primeRole })
     const up = await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.primeRole, personIds: [it_.chained, it_.direct], rate: 3500, fromCompanyId: co['world-tecwyn'],
     })))
@@ -122,8 +124,25 @@ describe('a prime’s candidate reaches the client’s requisition', () => {
     it_.subSubmissionDirect = (await prisma.submission.findFirstOrThrow({ where: { requirementId: it_.primeRole, personId: it_.direct } })).id
   })
 
+  it('sending her on with no yes from her for that next firm is held: she is asked and nothing reaches Northbend (decision 215)', async () => {
+    as(PRIME)
+    const before = await prisma.submission.count({ where: { requirementId: it_.requisition } })
+    const r = await call(forward, 'POST', `/api/submissions/${it_.subSubmission}/forward`, it_.subSubmission, {
+      via: 'ONWARD', toCompanyId: co['world-northbend'], rate: 4200,
+    })
+    expect(r.status).toBe(409)
+    expect(r.body.error.code).toBe('HOP_ASKED')
+    expect(await prisma.submission.count({ where: { requirementId: it_.requisition } })).toBe(before)
+    const sub = await prisma.submission.findUniqueOrThrow({ where: { id: it_.subSubmission } })
+    const ask = await prisma.hopApproval.findFirstOrThrow({
+      where: { personId: sub.personId, fromCompanyId: co['world-computer-systems'], toCompanyId: co['world-northbend'] },
+    })
+    expect(ask.state).toBe('ASKED')
+  })
+
   it('a candidate the prime sends on lands on the requisition Northbend raised and sent it, not on a copy', async () => {
     as(PRIME)
+    await herYesOnward({ submissionId: it_.subSubmission, fromCompanyId: co['world-computer-systems'], toCompanyId: co['world-northbend'] })
     const r = await call(forward, 'POST', `/api/submissions/${it_.subSubmission}/forward`, it_.subSubmission, {
       via: 'ONWARD', toCompanyId: co['world-northbend'], rate: 4200,
     })
@@ -140,6 +159,10 @@ describe('a prime’s candidate reaches the client’s requisition', () => {
 
   it('Northbend’s requisition shows both candidates, the prime’s under the prime’s name and never the sub-vendor’s', async () => {
     as(NORTHBEND.hiring)
+    // Masked to Northbend until it accepts the non-solicit on each hop (decision 215).
+    const before = await call(requisitionDetail, 'GET', `/api/requisitions/${it_.requisition}`, it_.requisition)
+    expect(JSON.stringify(before.body.data.candidates)).not.toMatch(/Anika|Bram/)
+    expect(await acceptNonSolicits({ requirementId: it_.requisition, toCompanyId: co['world-northbend'] })).toBe(2)
     const r = await call(requisitionDetail, 'GET', `/api/requisitions/${it_.requisition}`, it_.requisition)
     expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
     const names = r.body.data.candidates.map((c: any) => `${c.person.name} via ${c.vendor.name}`).sort()

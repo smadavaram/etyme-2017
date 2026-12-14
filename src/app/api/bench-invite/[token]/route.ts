@@ -1,3 +1,5 @@
+import { learnOpen } from '@/lib/training/learn-gate'
+import { pluginHref } from '@/lib/plugin-registry'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { readInvite } from '@/lib/bench-invite'
@@ -57,7 +59,7 @@ async function load(token: string) {
   const listing = await prisma.benchListing.findUnique({
     where: { id: t.listingId },
     include: {
-      company: { select: { id: true, name: true, homeCurrency: true } },
+      company: { select: { id: true, name: true, slug: true, pluginsOn: true, homeCurrency: true } },
       consultant: { select: { id: true, personId: true, rateFloor: true, person: { select: { name: true, primaryEmail: true } } } },
     },
   })
@@ -123,6 +125,9 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ tok
       // The rate range the firm saved, read before the yes (2026-11-16).
       // Her lowest rate is compared only where she is the one reading;
       // nothing about it reaches the firm, which holds this link too.
+      // While she has not answered: the firm's onboarding course, as a plain link out to its learning
+      // site, only while that site is open (Pax, 2026-12-12; record 134: the core links, never draws).
+      learnHref: listing.state === 'INVITED' && !listing.revokedAt && learnOpen(listing.company) ? pluginHref('TRAIN_TO_BENCH', `/${listing.company.slug}`) : null,
       range: inviteRange(
         listing,
         listing.company,

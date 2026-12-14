@@ -21,10 +21,11 @@ datasource db {
 // ─────────────────────────────────────────────
 
 model Person {
-  id           String   @id @default(cuid())
+  hopApprovals HopApproval[] @relation("hopApprovals")
+  id           String        @id @default(cuid())
   name         String
-  primaryEmail String   @unique
-  createdAt    DateTime @default(now())
+  primaryEmail String        @unique
+  createdAt    DateTime      @default(now())
 
   credentials              Credential[]
   linkedSignInAddresses    LinkedSignInAddress[]
@@ -724,6 +725,8 @@ enum Edition {
 }
 
 model Company {
+  hopApprovalsFrom        HopApproval[]            @relation("hopApprovalsFrom")
+  hopApprovalsTo          HopApproval[]            @relation("hopApprovalsTo")
   /// Jobs whose source partner is this company (decision 211, ruling 4).
   requirementsSourced     Requirement[]            @relation("requirementSourcePartner")
   onboardingAsks          OnboardingAsk[]
@@ -753,14 +756,15 @@ model Company {
   // a reduced holding rate; or hold back a slice of each share into the
   // consultant's own pot and pay the bench from that. This is a software
   // product, not one staffing firm, so these are settings.
-  benchPolicy    BenchPolicy   @default(NO_PAY)
+  benchPolicy      BenchPolicy   @default(NO_PAY)
   /// Basis points of their billing pay, where the policy is a reduced rate.
-  benchRateBps   Int?
+  benchRateBps     Int?
   /// How long somebody is carried before being released. Null = no limit.
-  benchCarryDays Int?
+  benchCarryDays   Int?
   /// Basis points of each share held back, where the bench is reserve funded.
-  reserveBps     Int?
-  reserveOnExit  ReserveOnExit @default(PAY_OUT)
+  reserveBps       Int?
+  reserveOnExit    ReserveOnExit @default(PAY_OUT)
+  nonSolicitMonths Int?          @default(12)
   // Whether a public holiday on the bench is paid is not a column here:
   // it is the latest BenchHolidaySwitch row with no person (decided
   // 2026-10-03), so who turned it and when is the record itself.
@@ -1443,6 +1447,13 @@ model Company {
   supplierChangesAbout SupplierChangeMessage[] @relation("supplierChangeSupplier")
   payPeriods           PayPeriod[]             @relation("payPeriodOwner")
   payStubs             PayStub[]               @relation("payStubOwner")
+
+  /// Decision 212 (Duet package 5): the firm's search terms, its 2022 NAICS
+  /// codes for what the firm does (confirmed by a person, lib/naics) and the
+  /// industries it serves, apart from the code.
+  searchTerms      String[] @default([])
+  naicsCodes       String[] @default([])
+  industriesServed String[] @default([])
 
   @@index([listedById])
   @@index([siteBrandingApprovedById])
@@ -2978,6 +2989,15 @@ model ConsultantProfile {
   listings      BenchListing[]
   matches       Match[]
 
+  // ── Decision 212 (Duet package 5, 2026-12-12): search terms, NAICS ──
+  /// Her own search terms: tools, domains, past job titles. Matching and search read them.
+  searchTerms      String[] @default([])
+  /// 2022 NAICS codes for the nature of the work she does (lib/naics), never
+  /// the client's industry. Written only after a person confirmed each code.
+  naicsCodes       String[] @default([])
+  /// Industries of the clients where she did the work (healthcare, banking), apart from the code.
+  industriesServed String[] @default([])
+
   @@index([ownCompanyId])
 }
 
@@ -3175,6 +3195,12 @@ model BenchListing {
   /// never the phone she supplied; after her yes it reads hers. Null: the
   /// firm typed none.
   firmPhone    String?
+
+  /// Decision 212: the firm's own search terms, NAICS codes and industries
+  /// for the person, kept apart from hers. Read by this firm only.
+  firmSearchTerms      String[] @default([])
+  firmNaicsCodes       String[] @default([])
+  firmIndustriesServed String[] @default([])
 
   @@unique([consultantId, companyId])
   @@index([companyId, revokedAt])
@@ -3736,13 +3762,14 @@ model EarlyPaymentDiscount {
 }
 
 model Requirement {
-  id        String           @id @default(cuid())
-  companyId String // whoever owns the demand
-  company   Company          @relation(fields: [companyId], references: [id])
-  msaId     String?
-  msa       MasterAgreement? @relation(fields: [msaId], references: [id])
-  title     String
-  skills    String[]
+  hopApprovals HopApproval[]    @relation("hopApprovals")
+  id           String           @id @default(cuid())
+  companyId    String // whoever owns the demand
+  company      Company          @relation(fields: [companyId], references: [id])
+  msaId        String?
+  msa          MasterAgreement? @relation(fields: [msaId], references: [id])
+  title        String
+  skills       String[]
 
   /// The role as a human would describe it, in their own words.
   ///
@@ -4066,6 +4093,12 @@ model Requirement {
   /// The applications that came in from the firm's public page for this job.
   pageAsks PageAsk[]
 
+  /// Decision 212 (Duet package 5): the industry experience the job asks
+  /// for, as 2022 NAICS codes for the nature of the work (lib/naics), and the
+  /// industries served it asks for, apart from the code.
+  naicsCodes       String[] @default([])
+  industriesServed String[] @default([])
+
   @@index([companyId, status])
   @@index([openToNetwork, status])
   @@index([msaId])
@@ -4247,6 +4280,7 @@ model Match {
 
 // One record, two views. Sent for the origin, received for the destination.
 model Submission {
+  hopApprovals  HopApproval[]            @relation("hopApprovals")
   confirmations SubmissionConfirmation[]
   offers        Offer[]
   id            String                   @id @default(cuid())
@@ -4278,8 +4312,26 @@ model Submission {
   /// The version, not the person's current one. A client acted on the
   /// document they were sent, and a consultant who rewrites their CV next
   /// month does not retroactively change what a client read.
-  resumeId String?
-  resume   Resume? @relation(fields: [resumeId], references: [id])
+  resumeId               String?
+  resume                 Resume?   @relation(fields: [resumeId], references: [id])
+  /// The résumé leaves only as a private link (decision 215, release 2):
+  /// the firm it was sent to opens it, signed in, until this moment.
+  /// Null on a send before the rule: seven days from the send.
+  resumeLinkUntil        DateTime?
+  /// Taken back: the firm it was sent to opens nothing from then.
+  resumeLinkRevokedAt    DateTime?
+  /// Who took it back: her, or someone at the firm that sent her.
+  resumeLinkRevokedById  String?
+  /// The non-solicit on a hop across business layers (decision 215,
+  /// release 2; trigger ruled by the owner 2026-12-13): true when the firm
+  /// it went to had no relationship of its own with her, so the firm that
+  /// sent her is protected. Never on a hop where the relationship exists.
+  nonSolicitRequired     Boolean   @default(false)
+  /// The receiving firm's click-accept, recorded on the hop.
+  nonSolicitAcceptedAt   DateTime?
+  /// Who clicked it, at the receiving firm.
+  nonSolicitAcceptedById String?
+  nonSolicitMonths       Int?
 
   // ── How it ended, and why ──────────────────────────────────────────
   //
@@ -4533,6 +4585,45 @@ model Lead {
   @@index([openingId])
   @@index([likeOpeningId])
   @@index([postedByCompanyId])
+}
+
+/// Her yes to one upward hop (decision 215, release 2): one named next
+/// firm, one job, until a day. A submission or a forward of somebody off
+/// a bench goes only on an APPROVED row that has not run out; the firm
+/// sending can ask (ASKED), and only she answers. Nothing passes silently:
+/// the hop it let through is written on the row.
+model HopApproval {
+  id            String      @id @default(cuid())
+  personId      String
+  person        Person      @relation("hopApprovals", fields: [personId], references: [id], onDelete: Cascade)
+  /// The firm sending her on.
+  fromCompanyId String
+  fromCompany   Company     @relation("hopApprovalsFrom", fields: [fromCompanyId], references: [id], onDelete: Cascade)
+  /// The one named next firm, where it is on Etyme.
+  toCompanyId   String?
+  toCompany     Company?    @relation("hopApprovalsTo", fields: [toCompanyId], references: [id], onDelete: Cascade)
+  /// The next firm's address, where it is not on Etyme (a forward by email).
+  toEmail       String?
+  /// The one job: the role she is being put forward for.
+  requirementId String
+  requirement   Requirement @relation("hopApprovals", fields: [requirementId], references: [id], onDelete: Cascade)
+  /// ASKED · APPROVED · DECLINED
+  state         String      @default("ASKED")
+  askedAt       DateTime    @default(now())
+  askedById     String?
+  decidedAt     DateTime?
+  /// Her yes lasts until here; after it, the firm asks again.
+  expiresAt     DateTime?
+  /// The hop her yes let through, once it went.
+  submissionId  String?
+  submission    Submission? @relation("hopApprovals", fields: [submissionId], references: [id], onDelete: SetNull)
+  usedAt        DateTime?
+
+  @@index([personId, state])
+  @@index([fromCompanyId, state])
+  @@index([requirementId])
+  @@index([submissionId])
+  @@index([toCompanyId])
 }
 
 /// One vendor representing one person at one client.
@@ -13254,7 +13345,7 @@ model AffiliateAttribution {
   tenantCompanyId     String       @unique
   /// Null: the tenant belongs to the house.
   affiliateId         String?
-  /// CODE, LINK, STAFF or HOUSE.
+  /// CODE, LINK, STAFF, APPSUMO (a lifetime code sold through a partner) or HOUSE.
   source              String
   activatedAt         DateTime
   recordedByPersonId  String
@@ -13959,4 +14050,73 @@ model PayStub {
   @@index([companyId])
   @@index([personId])
   @@index([buyContractId])
+}
+
+/// An AppSumo licence code (Pax, 2026-12-13). Etyme staff load AppSumo's code list in batches; one firm redeems a code once. The redemption fields are written once, under the code's lock, and never cleared.
+model AppSumoCode {
+  id                  String    @id @default(cuid())
+  /// The code as AppSumo issued it, kept in capitals so a buyer's typing in either case finds it.
+  code                String    @unique
+  /// TIER_1, TIER_2 or TIER_3: the key of the seat tier the code buys for life (lib/money/pricing-flow SEAT_TIERS).
+  tierKey             String
+  /// The list it came in, as staff named it when loading.
+  batch               String
+  /// What Etyme receives for this code, in cents, where known when loaded. A partner earns on this net; the payout is settled elsewhere.
+  netCents            Int?
+  /// The partner who sold this code, where one did.
+  affiliateId         String?
+  loadedByPersonId    String
+  loadedAt            DateTime  @default(now())
+  redeemedAt          DateTime?
+  /// One code per firm: AppSumo codes do not stack.
+  redeemedByCompanyId String?   @unique
+  redeemedByPersonId  String?
+
+  @@index([batch])
+  @@index([affiliateId])
+}
+
+/// A firm's lifetime plan: its seat tier for life, bought once (decision 210: seats and access only, never AI or implementation). Written once at redemption and never edited.
+model LifetimeGrant {
+  id                String   @id @default(cuid())
+  tenantCompanyId   String   @unique
+  /// TIER_1, TIER_2 or TIER_3.
+  tierKey           String
+  /// The tier's seat limit when granted, kept so a later change to the tiers never moves a buyer's limit.
+  maxSeats          Int
+  /// APPSUMO: the only way a lifetime plan is bought today.
+  source            String
+  appSumoCodeId     String   @unique
+  /// The partner the sale came through, where one did, as carried on the code or typed by the buyer.
+  affiliateId       String?
+  /// What Etyme receives for the sale, in cents, copied from the code. Partners earn on the net Etyme receives.
+  netCents          Int?
+  /// Why the partner is or is not on the firm's attribution, in a sentence, where that needs saying.
+  partnerNote       String?
+  grantedByPersonId String
+  grantedAt         DateTime @default(now())
+
+  @@index([affiliateId])
+}
+
+/// Every order one contract has run on (decision 213, "contracts structure"; Pax 2026-12-13). A sell contract is the parent of its sales orders and a buy contract of its purchase orders. A rate or terms change puts the contract on a new order: the row for the old order gets its toDate, the new one opens. The contract's own workOrderId is still the order it bills or pays on now; this table only keeps the ones before it, so a replaced order keeps its parent contract. Written once by POST /api/contracts/:id/order (replace); never edited after its toDate is set.
+model ContractOrderLink {
+  id           String    @id @default(cuid())
+  /// SELL or BUY, like RateHistory.
+  contractType String
+  /// sellContractId or buyContractId.
+  contractId   String
+  workOrderId  String
+  fromDate     DateTime
+  /// The day before the next order took over; null while this is the contract's order.
+  toDate       DateTime?
+  /// RATE or TERMS: what changed, when this order was replaced.
+  changeKind   String?
+  /// Why, in the words of the person who replaced it.
+  endedReason  String?
+  createdById  String
+  createdAt    DateTime  @default(now())
+
+  @@unique([contractType, contractId, workOrderId])
+  @@index([workOrderId])
 }

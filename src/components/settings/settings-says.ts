@@ -136,14 +136,14 @@ export const SAML_NOT_AVAILABLE = SAML_NOT_BUILT
 export function scimSays({ base, hasToken, on }: { base: string | null; hasToken: boolean; on: boolean }): string {
   const state = on ? 'On.' : 'Off: turn it on above.'
   if (!base) return `This deployment has no lasting public address yet, so no SCIM address can be given here. ${state}`
-  if (!hasToken) return `Your directory adds and removes people by SCIM. Issue a token to get the address to give it. ${state}`
+  if (!hasToken) return `Your directory adds and removes people by SCIM. Make a directory key to get the address to give it. ${state}`
   return `Your directory adds and removes people at ${base}. ${state}`
 }
 
 /** Under the SCIM panel where no token is issued, for the Owner who issues one, and for an Admin who reads. */
 export function noScimTokenSays(mayIssue: boolean, hasBase: boolean): string {
-  if (!hasBase) return 'No token issued. A token can be issued once this deployment has a lasting public address.'
+  if (!hasBase) return 'No directory key yet. One can be made once this deployment has a lasting public address.'
   return mayIssue
-    ? 'No token issued. Press Issue a token, then give the token and the address to your directory.'
-    : 'No token issued. An Owner issues one on this page.'
+    ? 'No directory key yet. Press Make a directory key, then give the key and the address to your directory, where it may be called the API token.'
+    : 'No directory key yet. An Owner makes one on this page.'
 }

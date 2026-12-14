@@ -68,7 +68,9 @@ export function BillingPanel({ b, onChange, part }: { b: BillingView; onChange: 
         <div className="rounded-lg border border-etyme-rule bg-etyme-raised p-4" data-seats>
           <div className="text-[12px] text-etyme-muted">Team seats today</div>
           <div className="text-[24px] font-semibold tabular-nums">{b.seatsToday}</div>
-          <div className="text-[12px] text-etyme-muted">{seatTierWords(b.seatsToday)} after {PRICING.freeDays} free days · workers never</div>
+          <div className="text-[12px] text-etyme-muted">{b.lifetime
+            ? <>Lifetime plan · up to {b.lifetime.maxSeats} team seats · workers never</>
+            : <>{seatTierWords(b.seatsToday)} after {PRICING.freeDays} free days · workers never</>}</div>
         </div>
       </div>
 

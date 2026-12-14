@@ -50,7 +50,7 @@ import type { CardIdentity } from '@/lib/consultant-portfolio/show-on-page'
 
 import { lookFor, type SiteLook } from './public-site/site-look'
 import {
-  boardJobs, feedSays, specializationAreas, evidenceAreas, readOwnerAreas,
+  boardJobs, feedSays, foldRepeats, recordSinceOf, specializationAreas, evidenceAreas, readOwnerAreas,
   type SpecializationArea, type AreaEvidence, type OwnerArea, newestFeed, jobPostedLines, latestYes, JOB_PUBLISHED, JOB_UNPUBLISHED,
   type BoardJob, type FeedItem,
 } from './public-site/board'
@@ -97,6 +97,11 @@ export interface PublicSite {
   verifiedDomain: string | null
   inNetwork: boolean
   liveSince: string
+  /** The day the record behind this page starts: the page going live, or the
+   *  first placement it counts, whichever came first. "On the record since"
+   *  reads this, so the page never dates its record after work it lists
+   *  (UI defect R5, tenant door dates, 2026-12-13). Absent: liveSince. */
+  recordSince?: string
 
   /** The words on the page. Generated once, editable, never the facts. */
   tagline: string
@@ -361,7 +366,7 @@ export async function publicSite(slug: string): Promise<PublicSite | null> {
     // Only lines where work started: a draft is no placement (walk tpf).
     prisma.sellContract.findMany({
       where: { companyId: company.id, state: { in: [...STARTED_STATES] } },
-      select: { state: true, endClientCompanyId: true, clientCompanyId: true },
+      select: { state: true, endClientCompanyId: true, clientCompanyId: true, startDate: true },
     }),
     // Only people who said yes, and yes to being shown beyond this firm:
     // an INVITED listing is somebody asked, not somebody who agreed.
@@ -426,6 +431,7 @@ export async function publicSite(slug: string): Promise<PublicSite | null> {
     verifiedDomain: company.domainVerified ? company.domain : null,
     inNetwork: company.networkVerifiedAt !== null,
     liveSince: company.siteLiveAt.toISOString().slice(0, 10),
+    recordSince: recordSinceOf(company.siteLiveAt, sellLines.map((l) => l.startDate)),
     joinBench: offersJoinBench(company.kind),
     askBox: offersAsk(company.kind),
     contact,
@@ -706,7 +712,7 @@ export async function publicSite(slug: string): Promise<PublicSite | null> {
   const yesOf = latestYes(jobEvents)
   const board = boardJobs(boardRows.map((r) => ({ ...r, endClient: r.endClientCompany, publishedAt: yesOf.get(r.id) ?? null })))
   const day = (d: Date) => d.toISOString().slice(0, 10)
-  const feed = newestFeed([
+  const feed = foldRepeats(newestFeed([
     ...jobPostedLines(jobEvents, new Map(board.map((j) => [j.id, j.title]))),
     ...benchListings
       .filter((l) => mayShowPublicly(l, now, false))
@@ -726,7 +732,7 @@ export async function publicSite(slug: string): Promise<PublicSite | null> {
       on: day(e.completedAt!),
       source: { type: 'Enrollment' as const, id: e.id },
     })),
-  ])
+  ]))
 
   const mayExtend = summarize(free).uncertain
   const comingFreeSummary = comingFree.length > 0

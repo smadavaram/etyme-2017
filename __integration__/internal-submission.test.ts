@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, resetDatabase, prisma } from './harness'
+import { as, req, json, resetDatabase, prisma, herYes } from './harness'
 
 import { POST as submitCandidate } from '@/app/api/submissions/route'
 import { POST as awardSubmission } from '@/app/api/submissions/[id]/award/route'
@@ -192,6 +192,7 @@ beforeAll(async () => {
 describe('A GSI puts its own employee in front of a client', () => {
   it('lets Ardent submit Arun, who is on nobody’s bench, because Ardent employs him', async () => {
     as(ARDENT_DM)
+    await herYes({ personIds: [who.arun], fromCompanyId: co.ardent, requirementId: it_.requirement })
     const r = await json(await submitCandidate(req('POST', '/api/submissions', {
       requirementId: it_.requirement,
       personIds: [who.arun],
@@ -256,6 +257,7 @@ describe('A GSI puts its own employee in front of a client', () => {
 describe('A staffing vendor answers the same seat the old way, and both stand', () => {
   it('lets Vertex submit Lena, who granted it a listing', async () => {
     as(VERTEX)
+    await herYes({ personIds: [who.lena], fromCompanyId: co.vertex, requirementId: it_.requirement })
     const r = await json(await submitCandidate(req('POST', '/api/submissions', {
       requirementId: it_.requirement,
       personIds: [who.lena],
@@ -285,6 +287,7 @@ describe('A staffing vendor answers the same seat the old way, and both stand', 
 
   it('still refuses a firm that puts forward somebody it neither employs nor has a listing for', async () => {
     as(VERTEX)
+    await herYes({ personIds: [who.stranger], fromCompanyId: co.vertex, requirementId: it_.requirement })
     const r = await json(await submitCandidate(req('POST', '/api/submissions', {
       requirementId: it_.requirement,
       personIds: [who.stranger],
@@ -300,6 +303,7 @@ describe('A staffing vendor answers the same seat the old way, and both stand', 
 describe('Employing somebody does not override what they said about a client', () => {
   it('refuses Maya even though Ardent employs her, because Cavanaugh Glassworks is on her list', async () => {
     as(ARDENT_DM)
+    await herYes({ personIds: [who.maya], fromCompanyId: co.ardent, requirementId: it_.requirement })
     const r = await json(await submitCandidate(req('POST', '/api/submissions', {
       requirementId: it_.requirement,
       personIds: [who.maya],

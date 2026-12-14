@@ -12,6 +12,7 @@
  */
 import type { PublicSite } from '../public-site'
 import type { SectionKey } from './site-look'
+import { feedRows } from './board'
 
 export const DOOR_TEMPLATES = ['ESTABLISHED', 'LAUNCH', 'COMMUNITY', 'JOB_BOARD'] as const
 export type DoorTemplate = (typeof DOOR_TEMPLATES)[number]
@@ -96,7 +97,10 @@ function promiseOf(site: PublicSite): string {
 /** The one primary action of the hero: the act the record can take today. */
 function primaryOf(site: PublicSite): Action {
   if (site.audience === 'SUPPLIERS') return { label: 'See open jobs', href: '#openPositions' }
-  if (site.board.length > 0) return { label: 'See open jobs', href: '#board' }
+  // The board is drawn only for a firm that takes people onto its bench; the
+  // button never points at a section the page does not draw (UI defect R5,
+  // "two dead anchors", 2026-12-13).
+  if (site.board.length > 0 && site.joinBench) return { label: 'See open jobs', href: '#board' }
   if (site.askBox) return { label: 'Ask for a consultant', href: '#ask' }
   if (site.joinBench) return { label: 'Join the bench', href: '#join-bench' }
   return { label: 'Contact us', href: '#reach' }
@@ -111,8 +115,9 @@ export function proofOf(site: PublicSite): ProofFact[] {
   if (site.comingFree.length > 0) out.push({ value: String(site.comingFree.length), label: 'on the bench' })
   if (site.board.length > 0) out.push({ value: String(site.board.length), label: site.board.length === 1 ? 'open job' : 'open jobs' })
   if (site.openPositions.length > 0) out.push({ value: String(site.openPositions.length), label: 'open to suppliers' })
-  if (site.feed.length > 0) out.push({ value: String(site.feed.length), label: site.feed.length === 1 ? 'update' : 'updates' })
-  out.push({ value: site.liveSince, label: 'on the record since' })
+  const updates = feedRows(site.feed)
+  if (updates > 0) out.push({ value: String(updates), label: updates === 1 ? 'update' : 'updates' })
+  out.push({ value: site.recordSince ?? site.liveSince, label: 'on the record since' })
   return out
 }
 

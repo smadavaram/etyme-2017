@@ -199,14 +199,14 @@ export default function TenurePage() {
                     style={{ width: `${pct}%` }}
                   />
                 </div>
-                <div className={`text-[11px] mt-0.5 tabular-nums ${limit.overByDays > 0 ? 'text-etyme-danger' : 'text-etyme-faint'}`}>
+                <div className={`text-[12px] mt-0.5 tabular-nums ${limit.overByDays > 0 ? 'text-etyme-danger' : 'text-etyme-faint'}`}>
                   {limitLine({ days: row.countedDays ?? row.cumulativeDays, capMonths, percent: limit.percent, limitDays: limit.limitDays, overBy: limit.overBy })}
                 </div>
                 {/* A contract already booked past the limit, in a
                     sentence. Lucía Fernández's ran seven months past it
                     and the row said only "Approaching". */}
                 {row.limitReachedOn && row.runsPast.map((r) => (
-                  <div key={`${r.contractId ?? 'line'}-${r.firm}-${r.endDate}`} className="text-[11px] mt-1 text-etyme-attention">
+                  <div key={`${r.contractId ?? 'line'}-${r.firm}-${r.endDate}`} className="text-[12px] mt-1 text-etyme-attention">
                     {runsPastWords({ firm: r.firm, personName: row.name, endDate: r.endDate, daysPast: r.daysPast, reachedOn: row.limitReachedOn!, today })}
                   </div>
                 ))}
@@ -350,7 +350,7 @@ export default function TenurePage() {
                 <p className="text-sm font-semibold text-etyme-ink">
                   {person.name} — contributing contracts
                 </p>
-                <p className="text-[11px] text-etyme-faint mt-0.5">
+                <p className="text-[12px] text-etyme-faint mt-0.5">
                   {person.contracts.length} contract{person.contracts.length !== 1 ? 's' : ''} through{' '}
                   {person.firms.parts.length} supplier{person.firms.parts.length !== 1 ? 's' : ''} you pay
                   {person.firms.withheld > 0

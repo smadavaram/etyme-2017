@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { RefusedState, LoadingState } from '@/components/ui'
+import { PageHead, RefusedState, LoadingState } from '@/components/ui'
 
 /**
  * The door to Proposals (records 133, 134). Every proposal and supplier
@@ -18,5 +18,5 @@ export default function ProposalsDoor() {
       setRefused(body?.error?.message ?? 'This page is not part of your seat.')
     }).catch(() => setRefused('Proposals could not be opened. Try again.'))
   }, [])
-  return refused ? <RefusedState says={refused} /> : <LoadingState says="Opening…" />
+  return refused ? <><PageHead title="Proposals" /><RefusedState says={refused} /></> : <LoadingState says="Opening…" />
 }

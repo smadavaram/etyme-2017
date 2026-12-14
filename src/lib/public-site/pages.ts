@@ -167,10 +167,12 @@ export const NOT_MARKETING: { prefix: string; why: string }[] = [
   { prefix: 'src/app/portal/', why: 'A client’s own vendor portal (decision 170), in its own branding, held to the site rules rather than to Etyme’s positioning.' },
   { prefix: 'src/app/apply/', why: 'A supplier’s private onboarding link.' },
   { prefix: 'src/app/packet/', why: 'A private document request link.' },
+  { prefix: 'src/app/shared/', why: 'A private share link: papers a firm shared, or a candidate a firm sent a client off Etyme.' },
   { prefix: 'src/app/answer/', why: 'A private reply link.' },
   { prefix: 'src/app/reply/', why: 'A private reply link.' },
   { prefix: 'src/app/claim/', why: 'A private claim link.' },
   { prefix: 'src/app/bench-invite/', why: 'A private bench invitation link.' },
+  { prefix: 'src/app/hop-approval/', why: 'A private link where a candidate approves one firm sending her on.' },
   { prefix: 'src/app/map', why: 'The founder’s map of how the system is built, closed to everybody but the Owner or Admin of a real company (lib/map-gate); it describes the code, not the product to a buyer.' },
   { prefix: 'src/app/embed/', why: 'The sample program’s screens, drawn inside the home page’s frame: product screens over the seeded demo world, read-only, held to the dashboard’s words. The home page labels them as a sample above the frame.' },
   ...Object.keys(FOLDED).map((route) => ({

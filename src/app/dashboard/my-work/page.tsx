@@ -13,6 +13,7 @@ import { workStops, type PaperRow, type RunningOut } from './paperwork-rows'
 import { formatDay } from '@/lib/format-date'
 import { momentFor, readerZone } from '@/lib/when'
 import { askedWeek, openingWeek, allFiledSays } from './asked-week'
+import { YourTrainings } from './your-trainings'
 
 /**
  * A consultant's own page.
@@ -1192,6 +1193,7 @@ export default function MyWorkPage() {
             "Answer interview" lands here: the answer comes first (the
             Tapin walk's dead end). It draws nothing when none is open. */}
         <YourInterviews />
+        <YourTrainings />
         <NothingYet says={data.empty.says} listedBy={data.empty.listedBy} ownFirm={data.empty.ownFirm} />
         {foundByPage && (
           <p className="text-[13px] text-etyme-muted mt-1">
@@ -1339,9 +1341,9 @@ export default function MyWorkPage() {
                 {t.approvedBy && <div className="text-xs text-etyme-muted">{t.approvedBy}</div>}
                 {t.door && (
                   <div className="flex flex-col items-start gap-0.5">
-                    <a href={t.door.href} className="text-xs text-etyme-action hover:underline break-words max-w-full">{t.door.says}</a>
+                    <a href={t.door.href} className="inline-flex min-h-[24px] items-center text-xs text-etyme-action hover:underline break-words max-w-full">{t.door.says}</a>
                     {t.door.also && (
-                      <a href={t.door.also.href} className="text-xs text-etyme-action hover:underline break-words max-w-full">{t.door.also.says}</a>
+                      <a href={t.door.also.href} className="inline-flex min-h-[24px] items-center text-xs text-etyme-action hover:underline break-words max-w-full">{t.door.also.says}</a>
                     )}
                   </div>
                 )}
@@ -1362,6 +1364,7 @@ export default function MyWorkPage() {
       {/* Somebody is waiting on them to answer. Nothing else on this
           page expires. */}
       <YourInterviews />
+      <YourTrainings />
 
       <section className="mb-8">
         <h2 className="font-serif text-lg text-etyme-ink mb-3">Where you work</h2>
@@ -1426,7 +1429,7 @@ export default function MyWorkPage() {
               <div key={i} className="p-4">
                 <div className="text-etyme-ink">{m.title}</div>
                 <p className="text-sm text-etyme-muted mt-1">{m.body}</p>
-                {m.cityChange && <span className="chip chip--attention text-[11px] mt-2 inline-block">New city</span>}
+                {m.cityChange && <span className="chip chip--attention text-[12px] mt-2 inline-block">New city</span>}
               </div>
             ))}
           </div>

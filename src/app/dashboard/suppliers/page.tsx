@@ -578,7 +578,7 @@ export default function SuppliersPage() {
       render: (s) => (
         <div>
           <p className="text-etyme-ink">{named(s)}</p>
-          <p className="text-[11px] text-etyme-faint">{contactLine(s)}</p>
+          <p className="text-[12px] text-etyme-faint">{contactLine(s)}</p>
         </div>
       ),
     },
@@ -719,9 +719,9 @@ export default function SuppliersPage() {
                       {linkSays(r, (iso) => when(iso))}
                     </span>
                     {r.contactEmail && r.mayAct && (
-                      <button onClick={() => act(r.id, { action: 'resend' })} disabled={busy} className="rounded border border-etyme-rule px-2 py-0.5 text-[11px] hover:border-etyme-action">Send the link again</button>
+                      <button onClick={() => act(r.id, { action: 'resend' })} disabled={busy} className="rounded border border-etyme-rule px-2 py-0.5 text-[12px] hover:border-etyme-action">Send the link again</button>
                     )}
-                    {r.link && <a href={r.link} target="_blank" rel="noreferrer" className="text-[11px] text-etyme-action hover:underline">Open their page</a>}
+                    {r.link && <a href={r.link} target="_blank" rel="noreferrer" className="inline-flex min-h-[24px] items-center text-[12px] text-etyme-action hover:underline">Open their page</a>}
                   </div>
                   {r.application && (
                     <div className="grid grid-cols-1 gap-2 rounded-lg border border-etyme-rule bg-etyme-surface px-3 py-2 text-[12.5px] sm:grid-cols-2">
@@ -731,7 +731,7 @@ export default function SuppliersPage() {
                       {r.stage === 'PROCUREMENT' && <p className="sm:col-span-2"><span className="text-etyme-faint">References</span> <span className="text-etyme-ink">{(r.application.references ?? []).map((x: any) => `${x.name}, ${x.company}`).join(' · ') || '—'}</span></p>}
                     </div>
                   )}
-                  <p className="text-[11px] uppercase tracking-[0.12em] text-etyme-faint">{stageWordOf(r.stage, r.leadNamed, r.walk)} verifies</p>
+                  <p className="text-[12px] uppercase tracking-[0.12em] text-etyme-faint">{stageWordOf(r.stage, r.leadNamed, r.walk)} verifies</p>
                   <ul className="divide-y divide-etyme-rule rounded-lg border border-etyme-rule bg-etyme-surface">
                     {r.checklist.filter((item) => item.desk === r.stage).map((item) => {
                       // An item this desk marked verified that no desk in
@@ -758,7 +758,7 @@ export default function SuppliersPage() {
                           {item.note && <span className="text-etyme-faint"> — {item.note}</span>}
                           {/* Whose order asked for it, where it is not
                               one of the eleven every firm is asked for. */}
-                          {item.says && <span className="block text-[11px] text-etyme-faint">{item.says}</span>}
+                          {item.says && <span className="block text-[12px] text-etyme-faint">{item.says}</span>}
                           {/* What became of it on the compliance record.
                               Said in the door's own words, which name the
                               party whose verdict it is — so the desk
@@ -767,13 +767,13 @@ export default function SuppliersPage() {
                             <span className="text-etyme-attention"> · your note, not a compliance record</span>
                           )}
                           {item.evidence && (
-                            <span className={`block text-[11px] ${nothingRecorded ? 'text-etyme-attention' : 'text-etyme-faint'}`}>
+                            <span className={`block text-[12px] ${nothingRecorded ? 'text-etyme-attention' : 'text-etyme-faint'}`}>
                               {item.evidence.says}
                             </span>
                           )}
                           {/* What stands behind it, once on file: the provider's result, the report, who was spoken to. */}
                           {item.state === 'HELD' && item.deskEvidence && deskEvidenceSays(item.key, item.deskEvidence) && (
-                            <span className="block text-[11px] text-etyme-faint">{deskEvidenceSays(item.key, item.deskEvidence)}</span>
+                            <span className="block text-[12px] text-etyme-faint">{deskEvidenceSays(item.key, item.deskEvidence)}</span>
                           )}
                         </span>
                         {r.mayAct && (item.state === 'MISSING' || item.state === 'PROVIDED') && (
@@ -782,7 +782,7 @@ export default function SuppliersPage() {
                                 both firms signed. Until one is attached the
                                 desk is offered the file, not the tick. */}
                             {needsSignedCopy(item) && !item.fileUrl ? (
-                              <label className="cursor-pointer rounded border border-etyme-rule px-2 py-0.5 text-[11px] text-etyme-ink hover:border-etyme-action">
+                              <label className="cursor-pointer rounded border border-etyme-rule px-2 py-0.5 text-[12px] text-etyme-ink hover:border-etyme-action">
                                 Attach signed copy
                                 <input
                                   type="file"
@@ -796,7 +796,7 @@ export default function SuppliersPage() {
                             <>
                             {/* A D&B report is on file as the report itself: attach it. */}
                             {deskEvidenceFor(item.key)?.fields.some((f) => f.name === 'fileUrl') && (
-                              <label className="cursor-pointer rounded border border-etyme-rule px-2 py-0.5 text-[11px] text-etyme-ink hover:border-etyme-action">
+                              <label className="cursor-pointer rounded border border-etyme-rule px-2 py-0.5 text-[12px] text-etyme-ink hover:border-etyme-action">
                                 {item.fileUrl ? 'Replace the report' : 'Attach the report'}
                                 <input
                                   type="file"
@@ -822,16 +822,16 @@ export default function SuppliersPage() {
                                     : act(r.id, { action: 'mark', key: item.key, state: 'HELD' })
                               }
                               disabled={busy}
-                              className="rounded border border-etyme-rule px-2 py-0.5 text-[11px] text-etyme-ink hover:border-etyme-action">{item.state === 'PROVIDED' ? 'Verified' : 'On file'}</button>
+                              className="rounded border border-etyme-rule px-2 py-0.5 text-[12px] text-etyme-ink hover:border-etyme-action">{item.state === 'PROVIDED' ? 'Verified' : 'On file'}</button>
                             </>
                             )}
                             <button onClick={() => { setNoteFor(`${r.id}:${item.key}`); setNoteText('') }} disabled={busy}
-                              className="rounded border border-etyme-rule px-2 py-0.5 text-[11px] text-etyme-muted hover:border-etyme-action">Waive…</button>
+                              className="rounded border border-etyme-rule px-2 py-0.5 text-[12px] text-etyme-muted hover:border-etyme-action">Waive…</button>
                           </span>
                         )}
                         {r.mayAct && (item.state === 'HELD' || item.state === 'WAIVED') && (
                           <button onClick={() => act(r.id, { action: 'mark', key: item.key, state: 'MISSING' })} disabled={busy}
-                            className="text-[11px] text-etyme-faint hover:underline">undo</button>
+                            className="text-[12px] text-etyme-faint hover:underline">undo</button>
                         )}
                         {/* The two dates, at the one moment somebody has the
                             certificate open in front of them. What this desk
@@ -847,7 +847,7 @@ export default function SuppliersPage() {
                               act(r.id, { action: 'mark', key: item.key, state: 'HELD', validFrom: dateForm.validFrom, validUntil: dateForm.validUntil })
                             }}
                           >
-                            <span className="w-full text-[11px] text-etyme-faint">
+                            <span className="w-full text-[12px] text-etyme-faint">
                               {datesHelp(item.key)}
                             </span>
                             <label className="flex items-center gap-1 text-[12px] text-etyme-muted">
@@ -865,8 +865,8 @@ export default function SuppliersPage() {
                                 className="rounded border border-etyme-rule px-2 py-1 text-[12px]" />
                             </label>
                             <button type="submit" disabled={!dateForm.validFrom || !dateForm.validUntil || busy}
-                              className="rounded bg-etyme-action px-2 py-1 text-[11px] text-white disabled:opacity-40">Verified</button>
-                            <button type="button" onClick={() => setDatesFor(null)} className="text-[11px] text-etyme-muted">Not now</button>
+                              className="rounded bg-etyme-action px-2 py-1 text-[12px] text-white disabled:opacity-40">Verified</button>
+                            <button type="button" onClick={() => setDatesFor(null)} className="text-[12px] text-etyme-muted">Not now</button>
                           </form>
                         )}
                         {/* The edition printed on a reissued form, read off
@@ -877,13 +877,13 @@ export default function SuppliersPage() {
                             className="flex w-full flex-wrap items-center gap-2 pl-7"
                             onSubmit={(e) => { e.preventDefault(); act(r.id, { action: 'mark', key: item.key, state: 'HELD', edition: editionText }) }}
                           >
-                            <span className="w-full text-[11px] text-etyme-faint">{editionHelp(item)}</span>
+                            <span className="w-full text-[12px] text-etyme-faint">{editionHelp(item)}</span>
                             <input autoFocus value={editionText} onChange={(e) => setEditionText(e.target.value)}
                               placeholder="Rev. March 2024" aria-label={`Edition of ${item.label}`}
                               className="min-w-[180px] rounded border border-etyme-rule px-2 py-1 text-[12px]" />
                             <button type="submit" disabled={!editionText.trim() || busy}
-                              className="rounded bg-etyme-action px-2 py-1 text-[11px] text-white disabled:opacity-40">Verified</button>
-                            <button type="button" onClick={() => setEditionFor(null)} className="text-[11px] text-etyme-muted">Not now</button>
+                              className="rounded bg-etyme-action px-2 py-1 text-[12px] text-white disabled:opacity-40">Verified</button>
+                            <button type="button" onClick={() => setEditionFor(null)} className="text-[12px] text-etyme-muted">Not now</button>
                           </form>
                         )}
                         {/* The fields "on file" needs for this item, beside it:
@@ -893,9 +893,9 @@ export default function SuppliersPage() {
                             className="flex w-full flex-wrap items-end gap-2 pl-7"
                             onSubmit={(e) => { e.preventDefault(); act(r.id, { action: 'mark', key: item.key, state: 'HELD', evidence: evidenceForm }) }}
                           >
-                            <span className="w-full text-[11px] text-etyme-faint">{deskEvidenceFor(item.key)!.says}</span>
+                            <span className="w-full text-[12px] text-etyme-faint">{deskEvidenceFor(item.key)!.says}</span>
                             {deskEvidenceFor(item.key)!.fields.filter((f) => f.name !== 'fileUrl').map((f) => (
-                              <label key={f.name} className="flex flex-col gap-0.5 text-[11px] text-etyme-muted" title={f.help}>
+                              <label key={f.name} className="flex flex-col gap-0.5 text-[12px] text-etyme-muted" title={f.help}>
                                 {f.label}
                                 {f.name === 'outcome' ? (
                                   <select value={evidenceForm.outcome ?? ''} onChange={(e) => setEvidenceForm((v) => ({ ...v, outcome: e.target.value }))}
@@ -910,16 +910,16 @@ export default function SuppliersPage() {
                                 )}
                               </label>
                             ))}
-                            <button type="submit" disabled={busy} className="rounded bg-etyme-action px-2 py-1 text-[11px] text-white disabled:opacity-40">On file</button>
-                            <button type="button" onClick={() => setEvidenceFor(null)} className="text-[11px] text-etyme-muted">Not now</button>
+                            <button type="submit" disabled={busy} className="rounded bg-etyme-action px-2 py-1 text-[12px] text-white disabled:opacity-40">On file</button>
+                            <button type="button" onClick={() => setEvidenceFor(null)} className="text-[12px] text-etyme-muted">Not now</button>
                           </form>
                         )}
                         {noteFor === `${r.id}:${item.key}` && (
                           <form className="flex w-full flex-wrap gap-2 pl-7" onSubmit={(e) => { e.preventDefault(); act(r.id, { action: 'mark', key: item.key, state: 'WAIVED', note: noteText }) }}>
-                            <input autoFocus value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="Why this can be waived — it stays on the record"
+                            <input aria-label="Why this can be waived" autoFocus value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="Why this can be waived — it stays on the record"
                               className="flex-1 min-w-[220px] rounded border border-etyme-rule px-2 py-1 text-[12px]" />
-                            <button type="submit" disabled={!noteText.trim() || busy} className="rounded bg-etyme-attention px-2 py-1 text-[11px] text-white disabled:opacity-40">Waive</button>
-                            <button type="button" onClick={() => setNoteFor(null)} className="text-[11px] text-etyme-muted">Not now</button>
+                            <button type="submit" disabled={!noteText.trim() || busy} className="rounded bg-etyme-attention px-2 py-1 text-[12px] text-white disabled:opacity-40">Waive</button>
+                            <button type="button" onClick={() => setNoteFor(null)} className="text-[12px] text-etyme-muted">Not now</button>
                           </form>
                         )}
                       </li>
@@ -932,7 +932,7 @@ export default function SuppliersPage() {
               {r.stage === 'LEAD' && (
                 <div className="flex flex-wrap items-center gap-3 text-[12px] text-etyme-muted">
                   <span>{linkSays(r, (iso) => when(iso))}</span>
-                  {r.link && <a href={r.link} target="_blank" rel="noreferrer" className="text-[11px] text-etyme-action hover:underline">Open their page</a>}
+                  {r.link && <a href={r.link} target="_blank" rel="noreferrer" className="inline-flex min-h-[24px] items-center text-[12px] text-etyme-action hover:underline">Open their page</a>}
                 </div>
               )}
 
@@ -941,7 +941,7 @@ export default function SuppliersPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   {noteFor === `${r.id}:approve` ? (
                     <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); act(r.id, { action: 'approve', note: noteText }) }}>
-                      <input autoFocus value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="A line for the record (optional)"
+                      <input aria-label="A line for the record" autoFocus value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="A line for the record (optional)"
                         className="min-w-[260px] rounded border border-etyme-rule px-2 py-1 text-[12px]" />
                       <button type="submit" disabled={busy || !r.readiness.ok} className="rounded-lg bg-etyme-action px-4 py-2 text-[13px] font-semibold text-white disabled:opacity-40">
                         {r.stage === 'DONE' ? 'Done' : stageVerb(r.stage, r.walk)}
@@ -957,7 +957,7 @@ export default function SuppliersPage() {
                   )}
                   {noteFor === `${r.id}:decline` ? (
                     <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); act(r.id, { action: 'decline', note: noteText }) }}>
-                      <input autoFocus value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="Why — the recommender reads this"
+                      <input aria-label="Why" autoFocus value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="Why — the recommender reads this"
                         className="min-w-[220px] rounded border border-etyme-rule px-2 py-1 text-[12px]" />
                       <button type="submit" disabled={!noteText.trim() || busy} className="rounded bg-etyme-attention px-3 py-1 text-[12px] text-white disabled:opacity-40">Decline</button>
                       <button type="button" onClick={() => setNoteFor(null)} className="text-[12px] text-etyme-muted">Not now</button>
@@ -1213,7 +1213,7 @@ export default function SuppliersPage() {
                   className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_1.2fr] items-center gap-2 border-b
                              border-etyme-rule pb-2 last:border-0 last:pb-0"
                 >
-                  <input
+                  <input aria-label="Firm"
                     value={r.company ?? ''}
                     onChange={(e) => edit(i, 'company', e.target.value)}
                     placeholder="Which firm?"
@@ -1221,7 +1221,7 @@ export default function SuppliersPage() {
                       r.company ? 'border-etyme-rule' : 'border-etyme-attention'
                     }`}
                   />
-                  <input
+                  <input aria-label="Contact"
                     value={r.contactName ?? ''}
                     onChange={(e) => edit(i, 'contactName', e.target.value)}
                     placeholder="Contact"

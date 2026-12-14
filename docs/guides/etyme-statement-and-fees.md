@@ -71,7 +71,7 @@ The Plan & billing statement and Etyme's bill read one price book (`lib/money/pr
 
 | Row | What it says |
 |---|---|
-| Team seats | Your billable seats today. Workers, clients and viewers are never seats. |
+| Team seats | Your billable seats today: your team, including any employee on your firm's own email domain. Workers, clients and viewers are never seats. |
 | Tiers | $49.00 up to 3 team seats, $99.00 up to 10, $199.00 up to 25, a month, after 60 free days. No per-seat charge. |
 | Flow | The client pays 1% of each active contractor's billed month, capped by bill rate, at least $199 a month. The supplier pays 2% of each payment settled through Etyme. Billed once a cycle. |
 | Seat charge this month | Your tier's price. Nothing inside the 60 free days. |

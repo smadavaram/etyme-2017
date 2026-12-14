@@ -252,7 +252,7 @@ function LineCard({ row, viewerId }: { row: Contract; viewerId: string | null })
   })
   return (
     <div className="bg-etyme-surface border border-etyme-rule rounded-lg p-4">
-      <p className="text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium">
+      <p className="text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium">
         {line.heading}
       </p>
       <div className="flex items-baseline justify-between gap-4 mt-1">
@@ -274,7 +274,7 @@ function LineCard({ row, viewerId }: { row: Contract; viewerId: string | null })
       </p>
       <div className="flex items-center gap-2 mt-2">
         <span className={`chip ${stateChipClass(row.state)}`}>{stateLabel(row.state)}</span>
-        <span className="text-[11px] tabular-nums text-etyme-faint">
+        <span className="text-[12px] tabular-nums text-etyme-faint">
           {new Date(row.startDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
           {' – '}
           {row.endDate
@@ -545,7 +545,7 @@ function ContractDetailDrawer({
                   ) : (
                     <>
                       {compact(contract.rate)}/hr
-                      <span className="text-etyme-faint text-[11px] ml-1">{contract.currency}</span>
+                      <span className="text-etyme-faint text-[12px] ml-1">{contract.currency}</span>
                     </>
                   )}
                 </p>
@@ -643,7 +643,7 @@ function ContractDetailDrawer({
             </p>
             {mayTag && (
               <div className="mt-2">
-                <select
+                <select aria-label="Master contract"
                   disabled={tagging || masters == null}
                   value={contract.masterContract?.id ?? ''}
                   onChange={(e) => moveToMaster(e.target.value || null)}
@@ -657,7 +657,7 @@ function ContractDetailDrawer({
                       <option key={m.id} value={m.id}>{m.code} — {m.name}</option>
                     ))}
                 </select>
-                <p className="text-[11px] text-etyme-faint mt-1">
+                <p className="text-[12px] text-etyme-faint mt-1">
                   {masters != null && masters.length === 0
                     ? 'You have not opened one yet. Open one on Profitability and it appears here.'
                     : 'What it has already posted stays where it posted. Nothing is restated.'}
@@ -871,7 +871,7 @@ function ContractDetailDrawer({
             <p className="text-sm text-etyme-muted mb-3">
               Give a reason to go ahead. It is recorded with the start, beside each warning above.
             </p>
-            <textarea
+            <textarea aria-label="Reason to go ahead"
               value={overrideReason}
               onChange={(e) => setOverrideReason(e.target.value)}
               placeholder="Why it should go ahead (required)…"
@@ -1179,10 +1179,10 @@ export default function ContractsPage() {
         <div>
           <span className="text-etyme-muted">{row.counterpartyName ?? '—'}</span>
           {row.viaName && (
-            <div className="text-[11px] text-etyme-faint">via {row.viaName}</div>
+            <div className="text-[12px] text-etyme-faint">via {row.viaName}</div>
           )}
           {row.workLocationLabel && (
-            <div className="text-[11px] text-etyme-faint">{row.workLocationLabel}</div>
+            <div className="text-[12px] text-etyme-faint">{row.workLocationLabel}</div>
           )}
         </div>
       ),
@@ -1227,7 +1227,7 @@ export default function ContractsPage() {
               {new Date(row.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
             </span>
             {isRolloff && (
-              <div className="text-[11px] text-etyme-attention">
+              <div className="text-[12px] text-etyme-attention">
                 {row.daysUntilEnd === 0 ? 'Today' : `${row.daysUntilEnd}d left`}
               </div>
             )}

@@ -7,6 +7,7 @@ import { readJson, isRefusal } from '@/lib/read-response'
 import { PlanPanel } from '@/components/settings/plan-panel'
 import { BillingPanel } from '@/components/settings/billing-panel'
 import { AbsorbPanel } from '@/components/settings/absorb-panel'
+import { LifetimePanel } from '@/components/settings/lifetime-panel'
 import { centsWords, type BillingView } from '@/lib/money/pricing-flow'
 import { formatDay } from '@/lib/format-date'
 import { invoiceToPay } from '@/lib/money/billing-status'
@@ -56,6 +57,7 @@ export default function PlanAndBillingPage() {
       <PageHead eyebrow={eyebrow} title={<>Plan &amp; billing{d ? ` · ${d.invoices.length} invoices` : ''}</>}
         actions={<div className="flex gap-2"><Chip tone="passive">USD</Chip>{open.length > 0 && <Chip tone="attention">{open.length} to pay</Chip>}</div>} />
       {d?.mayBuy !== false && <PlanPanel />}
+      <LifetimePanel />
       {error ? <ErrorState says={error} /> : !d ? <LoadingState /> : (
         <>
           <div className="overflow-x-auto rounded-lg border border-etyme-rule bg-etyme-raised" data-statements>

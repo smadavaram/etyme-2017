@@ -11,7 +11,13 @@ type Item = { id: string; title: string; href: string; assignedOn: string; compl
 export function AssignedToYou({ tenant }: { tenant: string }) {
   const [items, setItems] = useState<Item[] | null>(null)
   useEffect(() => {
-    void fetch(`/api/learn/${tenant}/assignments`).then(async (r) => { if (r.ok) setItems((await r.json()).data.mine) })
+    void fetch(`/api/learn/${tenant}/assignments`).then(async (r) => {
+      if (!r.ok) return
+      const d = (await r.json()).data
+      // Live paths sit beside assignments: both are training named for her.
+      const paths: Item[] = (d.paths ?? []).filter((p: any) => p.href).map((p: any) => ({ id: p.id, title: p.title, href: p.href, assignedOn: p.assignedOn ?? '', completedOn: p.completedOn }))
+      setItems([...d.mine, ...paths])
+    })
   }, [tenant])
   if (!items || items.length === 0) return null
   return (

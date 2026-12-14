@@ -52,9 +52,14 @@ describe('decision 211 addition 2 item 2: what was read is confirmed on a card b
     expect(parseReading('I could not read it')).toEqual({})
     expect(parseReading('{"rate": 90, "ssn": "x"}')).toEqual({})
   })
-  it('only the three profile lines may be proposed, each with its screen label', () => {
-    expect([...READ_FIELDS]).toEqual(['headline', 'location', 'skills'])
-    expect(READ_FIELD_LABELS).toEqual({ headline: 'Title', location: 'Location', skills: 'Skills' })
+  // Decision 212 (2026-12-11) adds search terms, NAICS codes and industries
+  // served to the reading; the list stays exact, so nothing else is proposed.
+  it('only the three profile lines and decision 212’s three may be proposed, each with its screen label', () => {
+    expect([...READ_FIELDS]).toEqual(['headline', 'location', 'skills', 'searchTerms', 'naicsCodes', 'industriesServed'])
+    expect(READ_FIELD_LABELS).toEqual({
+      headline: 'Title', location: 'Location', skills: 'Skills',
+      searchTerms: 'Search terms', naicsCodes: 'NAICS code', industriesServed: 'Industries served',
+    })
   })
   it('nothing is saved unless a person ticked at least one line', () => {
     expect(confirmedBody({ confirmed: {} }).ok).toBe(false)

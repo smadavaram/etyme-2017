@@ -56,6 +56,11 @@ export interface BenchPerson {
    * on the MARKETING tier). Kept to us, or no listing at all, is false.
    */
   shown: boolean
+  /**
+   * What she holds and shows (Trainings integration piece 4): "certified:
+   * title" and "completed: title". No name, no date, no score.
+   */
+  proof?: readonly string[]
 }
 
 /**
@@ -68,7 +73,7 @@ export function benchLines(people: readonly BenchPerson[], today: Date): { lines
   const shown = people.filter((p) => p.shown && p.skills.length > 0)
   const iso = today.toISOString().slice(0, 10)
   return {
-    lines: suggestHotList(shown.map((p) => ({ skills: p.skills, daysUntilFree: 0, freeOn: iso }))),
+    lines: suggestHotList(shown.map((p) => ({ skills: p.proof?.length ? [p.skills.slice(0, 3).join(', ') + `; ${p.proof.join('; ')}`] : p.skills, daysUntilFree: 0, freeOn: iso }))),
     shown: shown.length,
     kept: people.length - shown.length,
   }

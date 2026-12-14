@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { namesFor, nonSolicitOpen, nonSolicitTerms } from '@/lib/non-solicit'
 import { prisma } from '@/lib/db'
 import { reportingErrors } from '@/lib/alerts'
 import { getCallerContext } from '@/lib/api-context'
@@ -33,7 +34,8 @@ export const GET = reportingErrors('submissions/[id] GET', async (request: NextR
   const s = await prisma.submission.findFirst({
     where: { id, OR: [{ fromCompanyId: companyId }, { toCompanyId: companyId }], AND: narrowed },
     select: {
-      id: true, status: true, personId: true, fromCompanyId: true, submittedAt: true,
+      id: true, status: true, personId: true, fromCompanyId: true, toCompanyId: true, submittedAt: true,
+      nonSolicitRequired: true, nonSolicitAcceptedAt: true, nonSolicitMonths: true,
       person: { select: { name: true } },
       requirement: { select: { id: true, title: true } },
       fromCompany: { select: { name: true } },
@@ -44,12 +46,19 @@ export const GET = reportingErrors('submissions/[id] GET', async (request: NextR
 
   logAccess({ subjectId: s.personId, ...accessActor(caller), action: 'PROFILE_VIEW', allowed: true, reason: `Opened her submission to "${s.requirement.title}"` })
   const profile = profileFromSubmission(s, companyId)
+  const nameOf = await namesFor(companyId, [s])
   return NextResponse.json({
     data: {
       id: s.id,
       status: s.status,
       submittedAt: s.submittedAt,
-      person: { id: s.personId, name: s.person.name },
+      // Masked to the firm she was sent up to until it accepts the
+      // non-solicit protecting the firm that sent her, and again once the
+      // chain ends (decision 215; `namesFor`).
+      person: { id: s.personId, name: nameOf(s, s.person.name, s.fromCompany.name) },
+      nonSolicit: s.toCompanyId === companyId && s.nonSolicitRequired
+        ? { open: nonSolicitOpen(s), terms: nonSolicitTerms(s.fromCompany.name, s.nonSolicitMonths) }
+        : null,
       job: s.requirement,
       from: s.fromCompany.name,
       to: s.toCompany.name,

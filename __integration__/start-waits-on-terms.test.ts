@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, herYes } from './harness'
 import { day } from '@/lib/seed-days'
 
 import { POST as raiseRequisition } from '@/app/api/requisitions/route'
@@ -70,6 +70,7 @@ describe('the start waits on the person’s own terms', () => {
     expect(sent.body?.error, JSON.stringify(sent.body)).toBeUndefined()
 
     as(BRIGHTMOOR)
+    await herYes({ personIds: [it_.marisol], fromCompanyId: co['world-brightmoor'], requirementId: it_.requisition })
     const put = await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.requisition, personIds: [it_.marisol], rate: 14_000, fromCompanyId: co['world-brightmoor'],
     })))

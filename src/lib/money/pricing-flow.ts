@@ -96,17 +96,26 @@ export interface SeatRow {
   holdsWork: boolean
   /** The role's name: a Viewer reads and is never a seat (Pax, 2026-12-07). */
   roleName?: string | null
+  /** The person's email is on one of the firm's own domains (`seat-rows`). */
+  onCompanyEmail?: boolean
+  /** The role holds only the reads of the person's own work: a placed worker's seat. */
+  workerOnly?: boolean
 }
 
 /** The read-only role that is never a seat, on a firm's side and a client's. */
 export const VIEWER_ROLE = 'Viewer'
 
-/** A seat is a team member (an admin or a user) at work today. Workers and consultants never are. */
+/** A seat is a team member (an admin or a user) at work today, or an employee on a company email. Workers, consultants, clients and viewers never are. */
 export function isBillableSeat(r: SeatRow, on: Date): boolean {
   if (r.type === 'CONSULTANT' || r.type === 'CLIENT_CONTACT') return false
   if (r.roleName === VIEWER_ROLE) return false
   if (r.revokedAt && r.revokedAt.getTime() <= on.getTime()) return false
-  return r.holdsWork
+  if (r.holdsWork) return true
+  // Owner ruling, 2026-12-13 (Sharath, through Pax): "If employees use
+  // company emails — they will be billed like staff." An employee on one of
+  // the firm's own email domains is a seat even with no desk. A placed
+  // worker (own-work reads only) stays free, as do clients and viewers.
+  return r.type === 'EMPLOYEE' && r.onCompanyEmail === true && r.workerOnly !== true
 }
 
 export const countSeats = (rows: readonly SeatRow[], on: Date): number => rows.filter((r) => isBillableSeat(r, on)).length
@@ -117,18 +126,20 @@ export function freeUntil(startedAt: Date): Date {
 }
 
 /**
- * One month of the tier. Nothing is owed for a month that starts inside the
- * 60 free days, for a firm with no team seats, or for a lifetime buyer, whose
- * purchase covers seats and access (decision 210). Otherwise the tier's price
- * for the seat count, never a per-seat sum.
+ * One month of the tier. Nothing is owed by a lifetime buyer, whose purchase
+ * covers seats and access (decision 210; an AppSumo code, Pax 2026-12-13),
+ * for a month that starts inside the 60 free days, or for a firm with no
+ * team seats. Otherwise the tier's price for the seat count, never a
+ * per-seat sum.
  */
 export function seatMonthCharge(i: { startedAt: Date; monthStart: Date; seats: number; shape?: PaymentShape }):
   { owed: false; why: string } | { owed: true; amountCents: number; seats: number; tier: SeatTier } {
+  // First: a lifetime buyer's seats and access are bought, so the free days (a direct-sale term) are never their reason.
+  if (i.shape === 'LIFETIME') return { owed: false, why: 'Seats and access are covered by the lifetime purchase.' }
   const t = tierForSeats(i.seats)
   if (!t.ok) return { owed: false, why: t.says }
   if (i.monthStart.getTime() < freeUntil(i.startedAt).getTime()) return { owed: false, why: 'Inside the 60 free days.' }
   if (i.seats === 0) return { owed: false, why: 'No team seats this month.' }
-  if (i.shape === 'LIFETIME') return { owed: false, why: 'Seats and access are covered by the lifetime purchase.' }
   return { owed: true, amountCents: t.tier.priceCents, seats: i.seats, tier: t.tier }
 }
 
@@ -354,5 +365,7 @@ export interface BillingView {
   /** Flow fees charged, by side and rate (3/1 on owned flow, 2/2 on originated). */
   flowByRate: { kind: string; rateBp: number; cents: number; count: number }[]
   seatsToday: number
+  /** A lifetime plan bought on AppSumo, or null: its seats are bought, so no free days are shown for it. */
+  lifetime?: { tierKey: string; maxSeats: number } | null
   caps: { trial: boolean; day: string; tz: string; tenantDay: CapBar; people: { personId: string; name: string; day: CapBar; week: CapBar; liftedToday: boolean }[] }
 }

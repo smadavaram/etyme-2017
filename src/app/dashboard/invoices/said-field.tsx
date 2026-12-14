@@ -95,7 +95,7 @@ export function SaidField({
         placeholder={placeholder}
         autoFocus
       />
-      {short && minSays && state.text.length > 0 && <p className="text-[11px] text-etyme-faint">{minSays}</p>}
+      {short && minSays && state.text.length > 0 && <p className="text-[12px] text-etyme-faint">{minSays}</p>}
       {state.refused && <p className="text-[12px] leading-snug text-etyme-danger" role="alert">{state.refused}</p>}
       <div className="flex gap-2 justify-end">
         <button type="button" onClick={onCancel} className="btn-secondary px-3 py-1 text-[12px]">Cancel</button>

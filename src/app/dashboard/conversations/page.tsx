@@ -578,9 +578,9 @@ export default function ConversationsPage() {
                   >
                     <span className="flex items-center gap-2">
                       <span className="truncate text-[13px] flex-1">{c.title}</span>
-                      <span className="shrink-0 text-[11px] tabular-nums text-etyme-faint">{timeAgo(c.updatedAt)}</span>
+                      <span className="shrink-0 text-[12px] tabular-nums text-etyme-faint">{timeAgo(c.updatedAt)}</span>
                     </span>
-                    <span className="block truncate text-[11px] text-etyme-faint">
+                    <span className="block truncate text-[12px] text-etyme-faint">
                       {c.otherCompany ? `with ${c.otherCompany.name}` : 'own people'} · {topicLabel(c.topic)}
                     </span>
                   </button>
@@ -668,9 +668,9 @@ export default function ConversationsPage() {
                   {activeConvo.otherCompany
                     ? <Chip tone="action">with {activeConvo.otherCompany.name}</Chip>
                     : <Chip tone="passive">own people</Chip>}
-                  <span className="text-[11px] text-etyme-faint">{topicLabel(activeConvo.topic)}</span>
+                  <span className="text-[12px] text-etyme-faint">{topicLabel(activeConvo.topic)}</span>
                   {activeConvo.participants.length > 0 && (
-                    <span className="text-[11px] text-etyme-faint">
+                    <span className="text-[12px] text-etyme-faint">
                       {activeConvo.participants.length} on the thread
                     </span>
                   )}
@@ -692,8 +692,8 @@ export default function ConversationsPage() {
                   return (
                     <div key={msg.id} className="flex justify-center">
                       <div className="px-3 py-1.5 bg-etyme-canvas rounded-full">
-                        <p className="text-[11px] text-etyme-faint italic">{msg.body}</p>
-                        <p className="text-[11px] text-etyme-faint text-center mt-0.5">{messageTime(msg.createdAt)}</p>
+                        <p className="text-[12px] text-etyme-faint italic">{msg.body}</p>
+                        <p className="text-[12px] text-etyme-faint text-center mt-0.5">{messageTime(msg.createdAt)}</p>
                       </div>
                     </div>
                   )
@@ -703,7 +703,7 @@ export default function ConversationsPage() {
                   <div key={msg.id} className="flex gap-3">
                     {/* Avatar */}
                     <div className="w-7 h-7 rounded-full bg-etyme-action/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <span className="text-[11px] font-semibold text-etyme-action">
+                      <span className="text-[12px] font-semibold text-etyme-action">
                         {(msg.authorName ?? '?')[0].toUpperCase()}
                       </span>
                     </div>
@@ -714,12 +714,12 @@ export default function ConversationsPage() {
                           {msg.authorName ?? 'Somebody'}
                         </span>
                         {activeConvo.otherCompany && msg.authorCompany && (
-                          <span className="text-[11px] text-etyme-muted">· {msg.authorCompany}</span>
+                          <span className="text-[12px] text-etyme-muted">· {msg.authorCompany}</span>
                         )}
                         {msg.type !== 'TEXT' && (
                           <span className="chip chip--passive text-[8px]">{msg.type.replace(/_/g, ' ')}</span>
                         )}
-                        <span className="text-[11px] text-etyme-faint tabular-nums">
+                        <span className="text-[12px] text-etyme-faint tabular-nums">
                           {messageTime(msg.createdAt)}
                         </span>
                       </div>

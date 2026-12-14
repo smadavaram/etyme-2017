@@ -130,7 +130,7 @@ function cell(key: (typeof JOURNAL_COLUMNS)[number]['key'], row: JournalRow) {
       return <span className="flex gap-1"><Chip tone="passive">{SOURCE_WORD[row.source] ?? row.source}</Chip>{row.reverses && <Chip tone="attention">Reversal</Chip>}</span>
     case 'lines':
       return (
-        <ul className="space-y-0.5 font-mono text-[11.5px]">
+        <ul className="space-y-0.5 font-mono text-[12px]">
           {row.lines.map((l, i) => (
             <li key={i} title={l.memo ?? undefined}>
               {l.debitCents > 0 ? 'Dr' : 'Cr'} {l.code} {l.account} {amount(l.debitCents || l.creditCents, l.currency)}

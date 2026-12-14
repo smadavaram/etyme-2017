@@ -336,7 +336,7 @@ describe('round seven: the door names the page, opens a worker’s own signed pa
     expect(desklessDoor({ ...KARTHIK, path: '/api/documents/d1/send', method: 'POST' }).open).toBe(false)
   })
 
-  it('every refusal the round-seven walk read as "What you opened" names its page: Leads, What is coming, Import records, Our scorecard, Supplier scorecards, Training and Paperwork', () => {
+  it('every refusal the round-seven walk read as "What you opened" names its page: Leads, What is coming, Import records, Our scorecard, Supplier scorecards, Trainings and Paperwork', () => {
     // Problem 10.
     const pages: [string, string, string][] = [
       ['VENDOR', '/api/openings', 'Leads'],
@@ -348,7 +348,7 @@ describe('round seven: the door names the page, opens a worker’s own signed pa
       ['VENDOR', '/api/me/scorecard', 'Our scorecard'],
       ['CLIENT', '/api/vendors/scorecards', 'Supplier scorecards'],
       ['CLIENT', '/api/vendors/risk', 'Supplier scorecards'],
-      ['VENDOR', '/api/training', 'Training'],
+      ['VENDOR', '/api/training', 'Trainings'],
       ['VENDOR', '/api/documents', 'Paperwork'],
     ]
     for (const [kind, path, page] of pages) {

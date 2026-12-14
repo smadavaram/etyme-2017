@@ -177,6 +177,11 @@ const UNPROMPTED: Record<string, { rung: Rung; basis: Basis; says: string }> = {
     basis: 'RULE',
     says: 'Every night it marks a held certification lapsed the day after its expiry date, so it is never claimed past it. The Owner records it as held again with a new certificate.',
   },
+  NON_SOLICIT_STATE_SUGGESTED: {
+    rung: 'L1',
+    basis: 'RULE',
+    says: 'A firm’s non-solicit covers work in a state where a court may not enforce a promise not to hire, so it suggested the firm check its terms there. It changed nothing; the firm decides whether and when to act.',
+  },
   PROACTIVE_MATCH: {
     rung: 'L1',
     basis: 'RECORDED',
@@ -787,6 +792,10 @@ ATTRIBUTED.COURSE_ADOPTED = { basis: 'RECORDED' }
 ATTRIBUTED.COURSE_MADE_FROM_SOURCE = { basis: 'RECORDED' }
 ATTRIBUTED.LEARNER_ASKED_TO_JOIN = { basis: 'RECORDED' }
 ATTRIBUTED.LEARNING_COMPLETED = { basis: 'RECORDED' }
+// Trainings search and adopt-a-course (Pax, 2026-12-12): a learner joining a course she found, or choosing a paid one (her intent; nothing is charged), and a firm assigning its own people to a course it adopted. Each is a person's act.
+ATTRIBUTED.COURSE_ENROLLED = { basis: 'RECORDED' }
+ATTRIBUTED.PAID_COURSE_INTENT = { basis: 'RECORDED' }
+ATTRIBUTED.ADOPTED_COURSE_ASSIGNED = { basis: 'RECORDED' }
 // A learner submitting her own project for a grade (decision 168): her act; a person confirms the grade.
 ATTRIBUTED.LEARNING_PROJECT_SUBMITTED = { basis: 'RECORDED' }
 ATTRIBUTED.CREDENTIAL_SHARED = { basis: 'RECORDED' }

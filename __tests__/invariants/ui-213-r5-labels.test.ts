@@ -39,3 +39,40 @@ describe('anchors that links point at', () => {
     expect(read('src/components/settings/payroll-panel.tsx')).toContain("FIRST_PAY_DAY_ID = 'first-pay-day'")
   })
 })
+
+// Decision 213, round-5 defect: 26 tap targets under 24px.
+describe('tap targets, round 5', () => {
+  it('every button is at least 24px each way, set once in the shared styles', () => {
+    expect(read('src/app/globals.css')).toMatch(/\n  button \{\s*min-width: 24px;\s*min-height: 24px;\s*\}/)
+  })
+  it('no button is given a fixed height under 24px that the shared rule would fight', () => {
+    const { globSync } = require('glob') as typeof import('glob')
+    const small = /<button\b[^>]*?className=(?:"[^"]*(?<![-\w])h-(?:\[(?:1\d|2[0-3])px\]|[1-5](?:\.5)?)\b[^"]*"|\{`[^`]*(?<![-\w])h-(?:\[(?:1\d|2[0-3])px\]|[1-5](?:\.5)?)\b[^`]*`\})/
+    const bad = globSync('src/**/*.tsx').filter((f) => small.test(read(f)))
+    expect(bad).toEqual([])
+  })
+  it('a small text link that stands alone as an action is at least 24px tall', () => {
+    const links: Array<[string, string]> = [
+      ['src/app/dashboard/invoices/invoice-money.tsx', 'coding?format=csv'],
+      ['src/app/dashboard/my-data/page.tsx', 'href={r.downloadUrl}'],
+      ['src/app/dashboard/my-work/page.tsx', 'href={t.door.href}'],
+      ['src/app/dashboard/suppliers/page.tsx', 'href={r.link}'],
+      ['src/app/dashboard/bench/page.tsx', 'href={row.publicPage}'],
+    ]
+    for (const [f, mark] of links) {
+      const s = read(f)
+      const at = s.indexOf(mark)
+      expect(at, `${f} ${mark}`).toBeGreaterThan(-1)
+      expect(s.slice(at, at + 200)).toContain('min-h-[24px]')
+    }
+  })
+  it('no standalone small link is left without the 24px hit area', () => {
+    const { globSync } = require('glob') as typeof import('glob')
+    const tiny = /<(?:a|Link)\b[^>]*?className="(?![^"]*(?:min-h-|btn-|py-[1-9]|\bp-[1-9]))[^"]*text-(?:\[1[012]px\]|xs)\b[^"]*"/g
+    const bad: string[] = []
+    for (const f of globSync('src/app/dashboard/**/*.tsx')) {
+      for (const m of read(f).matchAll(tiny)) bad.push(`${f}: ${m[0].slice(0, 80)}`)
+    }
+    expect(bad).toEqual([])
+  })
+})

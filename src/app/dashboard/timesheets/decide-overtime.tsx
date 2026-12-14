@@ -280,7 +280,7 @@ export function DecideOvertime({
                 {a.treatment === 'PREMIUM' && (
                   <div className="mt-3">
                     <label className="stat-label block mb-1">How much more</label>
-                    <select
+                    <select aria-label="How much more"
                       value={a.multiplierBps}
                       onChange={(e) => set(w.weekOf, { multiplierBps: Number(e.target.value) })}
                       className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg bg-white"
@@ -302,7 +302,7 @@ export function DecideOvertime({
                         ? 'Why the hours are being banked rather than paid'
                         : 'Why this week is different from the contract'}
                     </label>
-                    <textarea
+                    <textarea aria-label={a.treatment === 'TIME_OFF' ? 'Why the hours are banked' : 'Why this week is different'}
                       value={a.reason}
                       onChange={(e) => set(w.weekOf, { reason: e.target.value })}
                       rows={2}

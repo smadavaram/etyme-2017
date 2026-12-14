@@ -26,7 +26,7 @@ interface Proposal {
 }
 
 const field = 'rounded-md border border-etyme-rule bg-etyme-raised px-2 py-1.5 text-sm text-etyme-ink w-full'
-const label = 'block text-[11px] text-etyme-muted mb-1'
+const label = 'block text-[12px] text-etyme-muted mb-1'
 
 export default function ProposalsPage() {
   const tenant = String(useParams<{ tenant: string }>().tenant)

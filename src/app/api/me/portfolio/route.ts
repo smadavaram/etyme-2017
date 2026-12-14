@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db'
 import { checkSlug, checkBioEdit, bioModelAvailable, buildPortfolio } from '@/lib/consultant-portfolio'
 import { factsFor, addressTaken, suggestFreeAddress, ownPageFor, ensureOwnPage } from '@/lib/portfolio-data'
 import { readOwnSkills } from '@/lib/bench-filter'
+import { NAICS_LIST, naicsSays, readTermsEdit, termsSavedSays } from '@/lib/naics'
 import {
   correctEducation, educationEmptySays, educationShown, readEducationCorrection,
 } from '@/lib/consultant-portfolio/education'
@@ -70,6 +71,9 @@ export async function GET(_request: NextRequest) {
     bioWrittenBy: null as string | null,
     availableFrom: null as Date | null,
     education: null as unknown,
+    searchTerms: [] as string[],
+    naicsCodes: [] as string[],
+    industriesServed: [] as string[],
   }
 
   // What a stranger would see. Shown whether the page is on or off,
@@ -100,6 +104,11 @@ export async function GET(_request: NextRequest) {
       // line it was read from, and theirs to correct. Never a verdict.
       education: educationShown(p.education, 'PERSON'),
       educationNote: educationEmptySays(educationShown(p.education, 'PERSON'), 'PERSON'),
+      // Decision 212: her own search terms, codes (with their titles) and industries.
+      searchTerms: p.searchTerms,
+      naicsCodes: p.naicsCodes.map((code) => ({ code, says: naicsSays(code) ?? code })),
+      industriesServed: p.industriesServed,
+      naicsList: NAICS_LIST,
       // Their own words win over anything written for them, here exactly
       // as they do on the page itself.
       preview: preview && {
@@ -223,6 +232,16 @@ export async function PATCH(request: NextRequest) {
     data.skills = skills.skills
     said.push(skills.skills.length ? `Your skills read: ${skills.skills.join(', ')}.` : 'Your skills are cleared.')
   }
+
+  // ── Their search terms, NAICS codes and industries served ──────────
+  // Decision 212: her own words, kept apart from any firm's. Saving a
+  // code here is her confirming it; a code off the list is refused.
+  const terms = readTermsEdit(body)
+  if (!terms.ok) {
+    return NextResponse.json({ error: { code: 'VALIDATION', message: terms.says, field: terms.field } }, { status: 422 })
+  }
+  Object.assign(data, terms.data)
+  said.push(...termsSavedSays(terms.data))
 
   // ── Their education ────────────────────────────────────────────────
   // The person corrects a line the résumé got wrong, or adds one it

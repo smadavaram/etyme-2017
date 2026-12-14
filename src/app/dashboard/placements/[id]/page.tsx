@@ -392,7 +392,7 @@ function Station({
       <div className="absolute left-[11px] top-7 bottom-0 w-px bg-etyme-rule" aria-hidden="true" />
       <div
         className="absolute left-0 top-1 flex h-6 w-6 items-center justify-center rounded-full
-                   border border-etyme-rule bg-etyme-raised text-[11px] tabular-nums text-etyme-muted"
+                   border border-etyme-rule bg-etyme-raised text-[12px] tabular-nums text-etyme-muted"
         aria-hidden="true"
       >
         {n}
