@@ -74,3 +74,52 @@ export function mayMoveLink(o: {
 export function chainEndedSays(sender: string): string {
   return `This submission has ended, so the link to the résumé closed with it. Ask ${sender} if you want to see it again.`
 }
+
+export interface LinkView {
+  /** OPEN: the firm it went to opens it now. TAKEN_BACK and RAN_OUT: it does not. */
+  state: 'OPEN' | 'TAKEN_BACK' | 'RAN_OUT'
+  says: string
+  /** Draw "Take back". */
+  mayTakeBack: boolean
+  /** Draw "Send again": the firm that sent her only, never after she took it back. */
+  maySendAgain: boolean
+}
+
+/**
+ * How a sent résumé link reads to her, or to the firm that sent her, and
+ * which buttons it draws. The same rules the route moves by (`mayMoveLink`):
+ * she may take it back; the sender may take it back or send it again,
+ * unless she took it back herself. Pure.
+ */
+export function resumeLinkView(
+  s: ResumeLink & { resumeLinkRevokedById: string | null; personId: string },
+  now: Date,
+  reader: 'HER' | 'SENDER',
+  names: { to: string; sender: string },
+  senderMayMove = true,
+): LinkView {
+  const byHer = !!s.resumeLinkRevokedAt && s.resumeLinkRevokedById === s.personId
+  if (s.resumeLinkRevokedAt) {
+    const who = byHer ? (reader === 'HER' ? 'You' : 'They') : reader === 'HER' ? names.sender : 'Your firm'
+    return {
+      state: 'TAKEN_BACK',
+      says: `${who} took the résumé link back on ${formatDay(s.resumeLinkRevokedAt)}. ${names.to} cannot open it.`,
+      mayTakeBack: false,
+      maySendAgain: reader === 'SENDER' && senderMayMove && !byHer,
+    }
+  }
+  if (!resumeLinkLive(s, now)) {
+    return {
+      state: 'RAN_OUT',
+      says: `The résumé link ran out on ${formatDay(resumeLinkEnds(s))}. ${names.to} cannot open it.`,
+      mayTakeBack: false,
+      maySendAgain: reader === 'SENDER' && senderMayMove,
+    }
+  }
+  return {
+    state: 'OPEN',
+    says: `${names.to} can open ${reader === 'HER' ? 'your' : 'the'} résumé until ${formatDay(resumeLinkEnds(s))}.`,
+    mayTakeBack: reader === 'HER' || senderMayMove,
+    maySendAgain: false,
+  }
+}

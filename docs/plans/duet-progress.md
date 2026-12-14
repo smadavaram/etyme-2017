@@ -242,3 +242,10 @@ Per the owner's usage cuts (2026-12-13): not attempted on this seat.
 - Old/new screenshot pairs at 1440 and 390 (decision 219 gate) for every screen change above.
 - Jammed login button at 390.
 - LearnAI look (track and lesson pages): a visual pass that needs to be seen.
+
+## Take back and Send again for a sent résumé link (Dec 14)
+
+- The firm that sent a résumé link now sees, on its sent submissions list, whether the link is open, taken back or ran out, with a Take back or Send again button when it may press one (needs the right to send submissions).
+- The candidate sees the same on her own page under "Where your résumé is open", and may take any open link back. Only the firm can send it again, and not after she took it back.
+- The receiving firm never sees these buttons.
+- Tests: 4 unit tests on how the link reads, 1 integration walk (firm takes back, she reads it, firm sends again, she reads it open).

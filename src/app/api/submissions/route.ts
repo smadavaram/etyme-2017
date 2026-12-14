@@ -2,7 +2,7 @@ import { lineFor as lineForReader } from './line-for'
 import { reachFor, submissionsWhere, jobInReach, outsideReachSays } from '@/app/api/requisitions/grant-reach'
 import { mayNameJob, jobNamed } from './job-heading'
 import { NextRequest, NextResponse } from 'next/server'
-import { resumeLinkUntilFrom } from '@/lib/resume-link'
+import { resumeLinkUntilFrom, resumeLinkView } from '@/lib/resume-link'
 import { nonSolicitOnCreate, nonSolicitOpen, namesFor, nonSolicitTerms, workStateCode, nonSolicitStateSuggestion, logStateSuggestionShown } from '@/lib/non-solicit'
 import { placeOf } from '@/lib/job-site'
 import { whyNotOpen, listedStatus, offerForRow, OFFER_OUT_STATES } from './words'
@@ -1948,6 +1948,11 @@ export async function GET(request: NextRequest) {
       submissions: submissions.map((s) => ({
         id: s.id,
         nonSolicitSuggestion: nonSolicitStateSuggestion(stateCodeOf(s)),
+        // The private résumé link this firm sent, and its Take back / Send
+        // again buttons (decision 215, release 2). The firm that sent her only.
+        resumeLink: s.fromCompanyId === deskId && s.resumeId
+          ? resumeLinkView(s, new Date(), 'SENDER', { to: s.toCompany.name, sender: s.fromCompany.name }, hasPermission(caller.permissions, 'submissions.create'))
+          : null,
         // The firm she was sent up to across a layer reads her masked
         // until it accepts the non-solicit, and again once that chain
         // ends (decision 215, release 2; `namesFor`).
