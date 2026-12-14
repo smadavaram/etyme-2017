@@ -6,13 +6,12 @@ import { writePageAsk } from '@/lib/page-asks'
 import { publicSite } from '@/lib/public-site'
 import { looksScripted, normalEmail, tidy } from '@/lib/public-site/leads'
 import { joinLetterLead, joinProblems, tooManyAsks, TOO_MANY_SAYS } from '@/lib/public-site/join-bench'
-import { applyReply, applicationWords, readApplyFacts, BOARD_COPY } from '@/lib/public-site/board'
+import { applyReply, BOARD_COPY } from '@/lib/public-site/board'
 import { mailLeaves } from '@/lib/notify/mail-leaves'
 import { askOntoBench } from '@/lib/consultant-portfolio/bench-ask'
 
 /**
- * POST /api/site/:slug/apply   { requirementId, name, email, consent: true,
- *                                availableFrom?, expectedRate?, currency?, years?, workType? }
+ * POST /api/site/:slug/apply   { requirementId, name, email, consent: true }
  *
  * Apply, from a job on a staffing firm's public board (record 157).
  *
@@ -44,11 +43,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const wrong = joinProblems({ name: str('name'), email: str('email') }, mailLeaves())
   if (wrong.length > 0) {
     return NextResponse.json({ error: { code: 'VALIDATION', message: wrong[0].says, field: wrong[0].field } }, { status: 422 })
-  }
-  // What she may add (parity B8): optional, and a wrong one is named, never dropped.
-  const facts = readApplyFacts(body)
-  if (!facts.ok) {
-    return NextResponse.json({ error: { code: 'VALIDATION', message: facts.says, field: facts.field } }, { status: 422 })
   }
   if (body.consent !== true) {
     return NextResponse.json({ error: { code: 'VALIDATION', message: BOARD_COPY.consentMissing, field: 'consent' } }, { status: 422 })
@@ -82,7 +76,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     // The application is kept first; where it cannot be, nothing else is done.
     const kept = await writePageAsk({
       companyId: firm.id,
-      asked: applicationWords(job.title, facts.facts),
+      asked: `Applied for ${job.title}`,
       replyTo: email,
       name,
       requirementId: job.id,
