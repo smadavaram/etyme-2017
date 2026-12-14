@@ -11,6 +11,7 @@ import { isDoorSkin, SKIN_NAMES } from '@/lib/public-site/door-skin'
 import { tenantDoorPath, ETYME_ONLY_PATHS } from '@/lib/public-site/tenant-paths'
 import { SITE_LAYOUTS, SITE_TEMPLATE_NAMES, SITE_LAYOUT_SAYS } from '@/lib/site-settings'
 import type { PublicSite } from '@/lib/public-site'
+import { NoPageHere, isFirmAddress } from '@/app/site/no-page-here'
 
 /**
  * The Websites module (Pax, 2026-12-12): five door layouts a firm chooses
@@ -190,5 +191,40 @@ describe('a firm’s address always serves its own door', () => {
     const dir = join(process.cwd(), 'src/app/(site)')
     const folders = readdirSync(dir).filter((f) => statSync(join(dir, f)).isDirectory() && !f.startsWith('_') && !f.startsWith('('))
     for (const f of folders) expect(ETYME_ONLY_PATHS as readonly string[], f).toContain(f)
+  })
+})
+
+describe('a page that is not there, on a firm’s address, is the firm’s own neutral page', () => {
+  it('the neutral page names no Etyme and links only to the firm’s own door', () => {
+    const html = renderToStaticMarkup(createElement(NoPageHere))
+    expect(html).toContain('There is no page at this address.')
+    expect(html).not.toMatch(/etyme/i)
+    expect(html.match(/href="[^"]*"/g)).toEqual(['href="/"'])
+  })
+
+  it('a firm’s subdomain or own domain counts as its address, Etyme’s own host does not', () => {
+    expect(isFirmAddress('SUBDOMAIN')).toBe(true)
+    expect(isFirmAddress('CUSTOM')).toBe(true)
+    expect(isFirmAddress('PLATFORM')).toBe(false)
+    expect(isFirmAddress(null)).toBe(false)
+  })
+
+  it('the app’s not-found page draws it on a firm’s address, before any Etyme logo or app link', () => {
+    const src = readFileSync(join(process.cwd(), 'src/app/not-found.tsx'), 'utf8')
+    const body = src.slice(src.indexOf('export default function NotFound'))
+    const guard = body.indexOf("isFirmAddress(headers().get('x-etyme-host-kind'))) return <NoPageHere />")
+    expect(guard).toBeGreaterThan(-1)
+    expect(guard).toBeLessThan(body.indexOf('<EtymeLogo'))
+    expect(guard).toBeLessThan(body.indexOf('/dashboard'))
+  })
+
+  it('the middleware sets the host kind the not-found page reads', () => {
+    const mw = readFileSync(join(process.cwd(), 'src/middleware.ts'), 'utf8')
+    expect(mw).toContain("headers.set('x-etyme-host-kind', kind)")
+  })
+
+  it('the door’s own "no page here" is the same neutral page', () => {
+    const src = readFileSync(join(process.cwd(), 'src/app/site/[slug]/p/[page]/not-found.tsx'), 'utf8')
+    expect(src).toContain('<NoPageHere />')
   })
 })
