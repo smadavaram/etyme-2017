@@ -215,6 +215,8 @@ export const DELETE_ORDER = [
   // answer came from, the addresses and the people in charge, all before
   // the company they belong to.
   'SetupItem', 'SetupAnswer', 'CompanyAddress', 'CompanyInCharge',
+  // A worker's dated home addresses (package 4, 2026-12-14), before the person.
+  'PersonHomeAddress',
   // Identity (2026-11-11): a seat names the directory identity it came
   // from, so the identities go after the seats and before their provider;
   // the provider, the SCIM tokens, the directory read and the sign-in
@@ -574,6 +576,7 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'SetupItem.answeredById': { as: 'RECORD' },
   'SetupAnswer.answeredById': { as: 'RECORD' },
   'CompanyAddress.recordedById': { as: 'RECORD' },
+  'PersonHomeAddress.recordedById': { as: 'RECORD' },
   'CompanyInCharge.recordedById': { as: 'RECORD' },
   'RemitTo.enteredById': { as: 'RECORD' },
   // Layer 7 (record 86): who checked, called back, entered, disowned or

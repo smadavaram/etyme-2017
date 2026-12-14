@@ -337,6 +337,7 @@ model Person {
   vendorBillOverridesSeconded  VendorBillMatchOverride[] @relation("vendorBillOverrideSecond")
   invoiceOverridesSeconded     InvoiceMatchOverride[]    @relation("invoiceOverrideSecond")
   payStubs                     PayStub[]                 @relation("payStubPerson")
+  homeAddresses                PersonHomeAddress[]
 
   @@index([name])
   @@index([createdAt])
@@ -9434,6 +9435,30 @@ model SetupAnswer {
   answeredAt   DateTime    @default(now())
 
   @@unique([companyId, field])
+}
+
+/// A worker's home address with its dated history (duet package 4, parity
+/// A1; decision 220 hand-off). Rows are never edited: a move adds a new row
+/// from the day it takes effect, and the address in force on a day is the
+/// latest row that took effect on or before it. The payroll file reads only
+/// the state, never the street. Written by the person on their own page.
+model PersonHomeAddress {
+  id            String   @id @default(cuid())
+  personId      String
+  person        Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  street        String?
+  street2       String?
+  city          String?
+  /// For the US, the two-letter state code.
+  state         String?
+  postalCode    String?
+  country       String   @default("US")
+  /// The day this became home.
+  effectiveFrom DateTime
+  recordedById  String?
+  recordedAt    DateTime @default(now())
+
+  @@index([personId, effectiveFrom])
 }
 
 /// The company's legal and billing address. Every bill names them; no bill

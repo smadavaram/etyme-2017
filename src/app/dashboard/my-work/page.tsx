@@ -14,6 +14,7 @@ import { formatDay } from '@/lib/format-date'
 import { momentFor, readerZone } from '@/lib/when'
 import { askedWeek, openingWeek, allFiledSays } from './asked-week'
 import { YourTrainings } from './your-trainings'
+import { YourHomeAddress } from './your-home-address'
 
 /**
  * A consultant's own page.
@@ -1365,6 +1366,8 @@ export default function MyWorkPage() {
           page expires. */}
       <YourInterviews />
       <YourTrainings />
+
+      <YourHomeAddress />
 
       <section className="mb-8">
         <h2 className="font-serif text-lg text-etyme-ink mb-3">Where you work</h2>

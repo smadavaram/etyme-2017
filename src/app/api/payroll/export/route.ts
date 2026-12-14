@@ -1,5 +1,6 @@
 import { hasPermission } from '@/lib/permissions'
 import { NextRequest, NextResponse } from 'next/server'
+import { homeAddressOn, homeStateRows, payrollWorkState } from '@/lib/home-address'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { staffOnly } from '@/lib/seat'
@@ -137,7 +138,7 @@ export async function GET(request: NextRequest) {
           overtimeAfterHours: true, overtimeMultiplierBps: true,
           // Where the work is done: one of the facts that decides whether
           // the US forty-hour line reaches a worker no contract drew one for.
-          workLocation: { select: { country: true } },
+          workLocation: { select: { country: true, state: true, isRemote: true } },
           company: { select: { name: true } },
           clientCompany: { select: { name: true } },
           // No cost center and no internal order. Those codes are the
@@ -220,7 +221,12 @@ export async function GET(request: NextRequest) {
   // (the founder, 2026-10-19; lib/money/client-overtime).
   const tops = await topLegsOver(inFile.map((s) => s.sellContractId))
 
+  // The state of home, by the dated address in force on each period's last
+  // day (package 4). Only the state is read; the street never leaves.
+  const homes = await homeStateRows(inFile.map((s) => s.personId))
   const rows: SheetToPay[] = inFile.map((s) => {
+    const home = homeAddressOn(homes.get(s.personId) ?? [], s.periodEnd)
+    const homeState = home && home.country === 'US' ? home.state : null
     // The buy contract in force over this work, and this person on it.
     // Null all the way down where nothing on the buy side describes
     // them, which `buildExport` refuses rather than filling in from the
@@ -462,6 +468,8 @@ export async function GET(request: NextRequest) {
       orderNumber: s.sellContract.workOrder?.number ?? null,
       employerName: s.sellContract.company?.name ?? null,
       clientName: s.sellContract.clientCompany?.name ?? null,
+      homeState,
+      workState: payrollWorkState(s.sellContract.workLocation ?? null, homeState),
     }
   })
 
