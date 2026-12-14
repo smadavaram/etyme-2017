@@ -109,6 +109,24 @@ export const IMPORTABLE: EntitySpec[] = [
     ],
   },
   {
+    // The same three boxes as the company record on Companies (Edit):
+    // name, domain, entity type. Each row goes through the screen's own
+    // door (api/imports/sheets/company-row), so a sheet can do nothing
+    // Add a company cannot.
+    key: 'COMPANIES',
+    label: 'Companies',
+    owner: 'Supplier management',
+    permission: 'vendors.manage',
+    naturalKey: 'name',
+    blurb:
+      'Companies you trade with, or may. Each one lands on your Companies list as not classified yet: nobody is emailed and nobody is seated. A company already on your list is never recorded twice.',
+    fields: [
+      { key: 'name', label: 'Company name', aliases: ['name', 'company', 'company name', 'firm', 'firm name', 'business name', 'organization', 'organization name', 'account', 'account name', 'legal name'], required: true, kind: 'string' },
+      { key: 'domain', label: 'Domain', aliases: ['domain', 'web domain', 'company domain', 'email domain', 'website', 'web site', 'url'], required: false, kind: 'string', hint: 'Their web domain, like northwind-staffing.example. An email address gives its domain.' },
+      { key: 'entityType', label: 'Entity type', aliases: ['entity type', 'entity', 'legal form', 'legal entity type', 'company type'], required: false, kind: 'string', hint: 'Such as LLC, Inc. or LLP.' },
+    ],
+  },
+  {
     key: 'PURCHASE_ORDERS',
     label: 'Purchase orders',
     owner: 'Accounts payable',

@@ -4,6 +4,7 @@ import type { CallerContext } from '@/lib/api-context'
 import { createCompany, findFirm, workTogether, type FoundFirm } from '@/lib/company-create'
 import { recordRefusal } from '@/lib/access-log'
 import { twinFor, keepNote } from './twins'
+import { twinOnOwnList, type OwnRecord, type TwinRead } from '@/lib/counterparty'
 
 /**
  * Recording a company not classified yet on the caller's own list, as one
@@ -108,6 +109,30 @@ export async function lookBeforeRecording(
 ): Promise<BeforeRecording> {
   const mine = caller.company!
   const read = await twinFor(mine.id, { name: typed.name, domain: typed.domain })
+  return lookPastOwnList(caller, typed, read)
+}
+
+/**
+ * The same look, for a door that already read the caller's own records: a
+ * sheet of companies reads its list once for every row, not once per row
+ * (api/imports/sheets/company-row). The same twin rule (`twinOnOwnList`,
+ * the one `twinFor` asks) and the same look at Etyme after it.
+ */
+export async function lookBeforeRecordingAmong(
+  caller: CallerContext,
+  typed: { name: string; domain: string | null | undefined; address?: string | null },
+  own: readonly OwnRecord[],
+): Promise<BeforeRecording> {
+  return lookPastOwnList(caller, typed, twinOnOwnList({ name: typed.name, domain: typed.domain }, own))
+}
+
+/** After the caller's own list was asked: Etyme, by `findFirm`, then a bare name a firm on Etyme holds. */
+async function lookPastOwnList(
+  caller: CallerContext,
+  typed: { name: string; domain: string | null | undefined; address?: string | null },
+  read: TwinRead<OwnRecord>,
+): Promise<BeforeRecording> {
+  const mine = caller.company!
   if (read.twin) return { found: 'TWIN', twin: read.twin, by: read.by }
   const firm = await findFirm({
     emailDomain: typed.domain ?? null,

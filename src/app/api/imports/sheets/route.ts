@@ -19,6 +19,10 @@ import { consultantRowPlan } from './consultant-row'
 import { hasOwnAccount } from '@/lib/consultant-portfolio/firm-view'
 import { recordRefusal } from '@/lib/access-log'
 import { orderSellerCandidates, orderSellerFor } from './order-seller'
+import { readCompanyRows, writeCompanyRow } from './company-row'
+import { ownRecordsOf } from '@/app/api/companies/twins'
+import type { CallerContext } from '@/lib/api-context'
+import type { OwnRecord } from '@/lib/counterparty'
 
 /**
  * GET  /api/imports/sheets — what this person may load
@@ -28,7 +32,8 @@ import { orderSellerCandidates, orderSellerFor } from './order-seller'
  * stages rows for review and correction before anything is written, which
  * is right for people because a wrong name matters. Reference data — cost
  * centers, work sites, purchase orders — does not need a staging table. It
- * needs the file checked, shown, and written.
+ * needs the file checked, shown, and written. Companies load here too:
+ * each row goes through the door Add a company uses (./company-row).
  *
  * One engine, many sheets, each gated by whoever owns that data. Finance
  * cannot load people; recruiting cannot load GL accounts. The permission
@@ -218,7 +223,9 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const parsed = parseRows(spec, mapping, rows)
+  // A Companies row is read again by the Companies screen's own readers,
+  // so the preview refuses what the screen would refuse (./company-row).
+  const parsed = spec.key === 'COMPANIES' ? readCompanyRows(parseRows(spec, mapping, rows)) : parseRows(spec, mapping, rows)
   const existingKeys = await keysAlreadyHere(spec, caller.company.id)
   const preview = previewOf(spec, parsed, existingKeys)
 
@@ -248,7 +255,7 @@ export async function POST(request: NextRequest) {
 
   // ── Commit ──────────────────────────────────────────────────────────
   const good = parsed.filter((r) => r.ok)
-  const written = await writeRows(spec, caller.company.id, good, realPersonId(caller), caller.company.name, caller.isService ? undefined : caller.person.id)
+  const written = await writeRows(spec, caller.company.id, good, realPersonId(caller), caller.company.name, caller.isService ? undefined : caller.person.id, caller)
 
   await prisma.automationLog.create({
     data: {
@@ -330,6 +337,12 @@ async function keysAlreadyHere(spec: EntitySpec, companyId: string): Promise<Set
       })
       return lower(rows.map((r) => r.primaryEmail))
     }
+    case 'COMPANIES': {
+      // Only the companies this firm recorded itself: never a firm on
+      // Etyme, and never another firm's record.
+      const rows = await ownRecordsOf(companyId)
+      return lower(rows.map((r) => r.name))
+    }
     case 'PURCHASE_ORDERS': {
       const rows = await prisma.workOrder.findMany({ where: { issuedById: companyId }, select: { number: true } })
       return lower(rows.map((r) => r.number))
@@ -347,7 +360,10 @@ interface WriteResult {
   created: number
   updated: number
   failures: { row: number; reason: string }[]
-  /** Rows about somebody whose record is theirs: what was kept, said per row. */
+  /**
+   * What a row that was not refused has to say: somebody whose record is
+   * theirs and what was kept, or a company that was on the list already.
+   */
   kept: { row: number; says: string }[]
 }
 
@@ -366,6 +382,7 @@ async function writeRows(
   byId: string | null,
   firmName: string,
   actorPersonId?: string,
+  caller?: CallerContext,
 ): Promise<WriteResult> {
   let created = 0
   let updated = 0
@@ -376,6 +393,10 @@ async function writeRows(
   const buyer = spec.key === 'PURCHASE_ORDERS'
     ? await prisma.company.findUniqueOrThrow({ where: { id: companyId }, select: { id: true, name: true, claimedAt: true } })
     : null
+
+  // The firm's own Companies list, read once for the whole sheet and kept
+  // current row by row (./company-row).
+  const ownCompanies: OwnRecord[] | null = spec.key === 'COMPANIES' ? await ownRecordsOf(companyId) : null
 
   for (const r of rows) {
     try {
@@ -500,6 +521,21 @@ async function writeRows(
           })
           if (had) updated++
           else created++
+          break
+        }
+
+        case 'COMPANIES': {
+          // The Companies screen's own door, row by row: the same look
+          // before recording, the same write, the same sentences. A row
+          // already on the list makes no second record.
+          const done = await writeCompanyRow(caller!, v, ownCompanies!)
+          if (done.failure) {
+            failures.push({ row: r.rowNumber, reason: done.failure })
+            continue
+          }
+          if (done.wrote === 'CREATED') created++
+          else if (done.wrote === 'UPDATED') updated++
+          for (const says of done.says) kept.push({ row: r.rowNumber, says })
           break
         }
 

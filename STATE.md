@@ -278,7 +278,7 @@ payment run, the pay-card cases) is not yet answerable.
 | One person across several addresses (D3/D4) | NOT STARTED | Scouted: no merge code exists; nothing merges silently. The existing route is passing ownership. A staff merge tool would be new. |
 | Company profile fields (A6) | NOT STARTED | Scouted: website exists; description, industry, specialty, markets served do not. Needs the schema. |
 | Entity types (B3) | NOT STARTED | Scouted: asked only in a skippable setup step. |
-| Companies import (G7) | NOT STARTED | Scouted: reuse the import pipeline. |
+| Companies import (G7) | BUILT on duet/candidate-job-pieces-2026-12-13, awaiting Forge | A Companies sheet on Import records, on the candidate import's engine: name, domain, entity type. Each row goes through Add a company's own door, lands not classified yet, and is never recorded twice. Notes in docs/plans/duet-progress.md. |
 | Invitation resend, the provider's 403 (D1) | BLOCKED | On the owner or tester confirming the sending domain is verified at the mail provider. The code already says "Not sent" on a refusal. |
 | Mail outbox with visible retries | NOT STARTED | |
 | The second firm's 21 invitations | NOT TO BE TRIGGERED | Only after the tester verifies one test invitation end to end. |

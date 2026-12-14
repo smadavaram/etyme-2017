@@ -108,14 +108,16 @@ export const SAY_WHY_FIRST = 'Say why in the box above first. It is kept with yo
 /** Beside Change type, for the Owner, while the kind chosen is the one the company is now. */
 export const TYPE_UNCHANGED = 'This is what you are now. Choose another kind above to change it.'
 
-// ── Import records (G7, a pointer only) ──────────────────────────────
+// ── Import records (G7: a pointer to Suppliers, and the Companies sheet) ──────────────────────────────
 
 export const SUPPLIERS_HREF = '/dashboard/suppliers'
 /** The words of the link, for a seat that may paste suppliers. */
 export const PASTE_SUPPLIERS_LINK = 'pasting them on Suppliers'
 /** Said whole where the reader may not paste them: the role, with no link. */
 export const PASTE_SUPPLIERS_WHO = 'by whoever manages who you trade with'
-export const NO_COMPANIES_IMPORT = 'A Companies import is not built yet.'
+/** A sheet of companies loads on the same page (Pax, 2026-12-14): said to a seat that may, and to one that may not. */
+export const COMPANIES_SHEET_YOURS = 'Any company loads from a sheet below, under Companies, each one not classified yet.'
+export const COMPANIES_SHEET_WHO = 'A sheet of companies loads here too, for whoever manages who you trade with.'
 
 // ── Settings → Sign-in (fix list G2, 2026-11-15) ─────────────────────
 

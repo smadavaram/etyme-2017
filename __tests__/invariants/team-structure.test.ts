@@ -319,7 +319,7 @@ describe('a company with no teams opens as a plain list of its people', () => {
 
 describe('two verbs for two doors, each pointing at the other', () => {
   it('Import records says what it really loads, read off the kinds list, and promises no supplier or team', () => {
-    expect(importRecordsLoads()).toBe('candidates, sites, purchase orders, cost centers and holidays')
+    expect(importRecordsLoads()).toBe('candidates, companies, sites, purchase orders, cost centers and holidays')
     expect(importRecordsLoads(IMPORTABLE).split(/, | and /).length).toBe(IMPORTABLE.length)
     expect(importRecordsSubtitle()).not.toMatch(/supplier|team|contractor/i)
   })
@@ -334,7 +334,7 @@ describe('two verbs for two doors, each pointing at the other', () => {
 
   it('Read teams from your directory says what it reads and links to Import records', () => {
     expect(READ_TEAMS_LABEL).toBe('Read teams from your directory')
-    expect(READ_TEAMS_SAYS).toBe('This reads teams, leads and staff. Candidates, sites, purchase orders, cost centers and holidays come in under')
+    expect(READ_TEAMS_SAYS).toBe('This reads teams, leads and staff. Candidates, companies, sites, purchase orders, cost centers and holidays come in under')
     expect(IMPORT_RECORDS_HREF).toBe('/dashboard/data')
     const page = readScreen('src/app/dashboard/settings/team-structure/page.tsx', 'utf8')
     expect(page).toMatch(/\{READ_TEAMS_LABEL\}<\/button>/)

@@ -8,7 +8,7 @@ import { SubmitButton, Check } from '@/components/ui/form'
 import {
   MODEL_PANEL_SUBTITLE, MODEL_CARD_SUBTITLE, modelStateSays, WALLED_READERS, wallSays, wallCovers,
   ASSURANCE_SAYS, RESIDENCY_SAYS, TYPE_UNCHANGED, ONLY_OWNER_OR_ADMIN,
-  PASTE_SUPPLIERS_LINK, PASTE_SUPPLIERS_WHO, NO_COMPANIES_IMPORT,
+  PASTE_SUPPLIERS_LINK, PASTE_SUPPLIERS_WHO, COMPANIES_SHEET_YOURS, COMPANIES_SHEET_WHO,
 } from '@/components/settings/settings-says'
 import { holidayOffersStanding } from '@/lib/pay-dates'
 import { logUndoesAnything, reversalRowReads, UNDONE_BY_THE_LOG } from '@/lib/autonomy'
@@ -313,11 +313,15 @@ describe('the Company tab and Import records say where a thing is typed', () => 
     expect(read('src/app/api/settings/route.ts')).toContain('website: true,')
   })
 
-  it('Import records says many suppliers can be pasted on Suppliers, links there only for a seat that may, and says a Companies import is not built', () => {
+  it('Import records says many suppliers can be pasted on Suppliers, links there only for a seat that may, and says a sheet of companies loads on the same page', () => {
     const data = read('src/app/dashboard/data/page.tsx')
     expect(PASTE_SUPPLIERS_LINK).toBe('pasting them on Suppliers')
     expect(PASTE_SUPPLIERS_WHO).toBe('by whoever manages who you trade with')
-    expect(NO_COMPANIES_IMPORT).toBe('A Companies import is not built yet.')
+    // The Companies sheet is built (2026-12-14), so the page no longer says it is not.
+    expect(COMPANIES_SHEET_YOURS).toBe('Any company loads from a sheet below, under Companies, each one not classified yet.')
+    expect(COMPANIES_SHEET_WHO).toBe('A sheet of companies loads here too, for whoever manages who you trade with.')
+    expect(data).toContain("{hasPermission(seat.permissions ?? [], 'vendors.manage') ? COMPANIES_SHEET_YOURS : COMPANIES_SHEET_WHO}")
+    expect(data).not.toContain('not built yet')
     expect(data).toContain("mayOpen(SUPPLIERS_HREF, seat.permissions) && hasPermission(seat.permissions ?? [], 'vendors.manage')")
     expect(data).toContain('<Link href={SUPPLIERS_HREF as Route}')
     // The Suppliers paste is refused without vendors.manage, which is why the link asks for it.

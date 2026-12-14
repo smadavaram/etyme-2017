@@ -21,6 +21,7 @@ export const READ_TEAMS_LABEL = 'Read teams from your directory'
 /** Each kind of sheet the records import loads, as a person says it, in the order it is listed. */
 const KIND_WORD: Record<string, string> = {
   CONSULTANTS: 'candidates',
+  COMPANIES: 'companies',
   LOCATIONS: 'sites',
   PURCHASE_ORDERS: 'purchase orders',
   COST_CENTERS: 'cost centers',
@@ -30,8 +31,8 @@ const ORDER = Object.keys(KIND_WORD)
 
 /**
  * What Import records really loads, read off the kinds list
- * (lib/importable), never promised beyond it: "candidates, sites,
- * purchase orders, cost centers and holidays". A kind added to the list
+ * (lib/importable), never promised beyond it: "candidates, companies,
+ * sites, purchase orders, cost centers and holidays". A kind added to the list
  * and not named here is said by its own label.
  */
 export function importRecordsLoads(kinds: readonly { key: string; label: string }[] = IMPORTABLE): string {
