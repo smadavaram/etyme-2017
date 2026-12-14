@@ -149,6 +149,24 @@ describe('the job board', () => {
     expect(listing?.state).toBe('INVITED')
   })
 
+  it('Apply carries her start day, rate, years and work type, and a wrong one is named (parity B8)', async () => {
+    const base = { requirementId: s.publicJob, name: 'Kim Applicant', email: 'kim@apply.example', consent: true }
+    const bad = await apply(post(`/api/site/${SLUG}/apply`, { ...base, years: '7.5' }), params)
+    expect(bad.status).toBe(422)
+    expect((await bad.json()).error.field).toBe('years')
+    expect(await prisma.pageAsk.count({ where: { replyTo: 'kim@apply.example' } })).toBe(0)
+
+    const res = await apply(post(`/api/site/${SLUG}/apply`, {
+      ...base, availableFrom: '2027-01-04', expectedRate: '85', currency: 'usd', years: '7', workType: 'REMOTE',
+    }), params)
+    expect(res.status, JSON.stringify(await res.clone().json())).toBe(200)
+    const row = await prisma.pageAsk.findFirst({ where: { replyTo: 'kim@apply.example' } })
+    expect(row!.asked).toContain('Available from 2027-01-04.')
+    expect(row!.asked).toContain('Expects 85 USD an hour.')
+    expect(row!.asked).toContain('7 years of experience.')
+    expect(row!.asked).toContain('Wants remote work.')
+  })
+
   it('an unflagged job cannot be applied to', async () => {
     const res = await apply(post(`/api/site/${SLUG}/apply`, { requirementId: s.privateJob, name: 'Lee Applicant', email: 'lee@apply.example', consent: true }), params)
     expect(res.status).toBe(404)
