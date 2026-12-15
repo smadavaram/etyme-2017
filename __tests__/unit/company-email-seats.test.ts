@@ -61,3 +61,27 @@ describe('a seat is own domain plus an internal role', () => {
     expect(isWorkerOnlyRole(['assignments.read', 'consultants.read'])).toBe(false)
   })
 })
+
+describe('a firm that has proved no domain yet (Pax, 2026-12-14)', () => {
+  const NONE = new Set<string>()
+  const seatNone = (type: string, permissions: string[] | null, email: string, name = 'Member') =>
+    isBillableSeat(seatRowOf({ type, revokedAt: null, role: permissions === null ? null : { permissions, name }, email }, NONE), NOW)
+
+  it('staff with an internal role are seats whatever their address', () => {
+    expect(seatNone('EMPLOYEE', ['company.manage'], 'owner@gmail.com', 'Owner')).toBe(true)
+    expect(seatNone('EMPLOYEE', ['consultants.read'], 'ravi@northwind.example', 'Recruiter')).toBe(true)
+  })
+  it('a placed worker stays free: no address is the company’s own yet', () => {
+    expect(seatNone('CONSULTANT', WORKER, 'kai@gmail.com', 'Worker')).toBe(false)
+    expect(seatNone('EMPLOYEE', WORKER, 'kai@northwind.example', 'Worker')).toBe(false)
+  })
+  it('viewers, client contacts, no role and revoked seats stay free', () => {
+    expect(seatNone('EMPLOYEE', ['consultants.read'], 'v@gmail.com', 'Viewer')).toBe(false)
+    expect(seatNone('CLIENT_CONTACT', ['consultants.read'], 'cc@gmail.com')).toBe(false)
+    expect(seatNone('EMPLOYEE', null, 'a@gmail.com')).toBe(false)
+    expect(isBillableSeat(seatRowOf({ type: 'EMPLOYEE', revokedAt: new Date('2026-12-01'), role: { permissions: ['consultants.read'], name: 'Recruiter' }, email: 'a@gmail.com' }, NONE), NOW)).toBe(false)
+  })
+  it('once a domain is proved, the two-part test applies again', () => {
+    expect(seat('EMPLOYEE', ['consultants.read'], 'ravi@gmail.com', 'Recruiter')).toBe(false)
+  })
+})
