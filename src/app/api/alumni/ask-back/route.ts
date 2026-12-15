@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { endClientFilter } from '@/lib/resolve-end-client'
+import { onePersonAt } from '@/lib/same-person'
 import { resolveClientCompany } from '@/lib/resolve-client-company'
 import { askGoesTo } from '@/lib/chain-top'
 import { notifyBulk, type NotifyParams } from '@/lib/notify'
@@ -110,7 +111,19 @@ export async function POST(request: NextRequest) {
     action: 'TENURE_VIEW', reason: `Ask back at ${client.name}`,
   })
 
-  if (contracts.some((c) => c.state === 'IN_PROGRESS' || c.state === 'PAUSED')) {
+  // Their time here, across every record this client confirmed as this
+  // person (lib/same-person). The standing below is read from it, so a
+  // second record is not a way round the limit or the break. Which
+  // supplier hears the ask still goes by this record's own contracts.
+  const records = (await onePersonAt(client.id)).recordsOf(personId)
+  const timeHere = records.length === 1
+    ? contracts
+    : await prisma.sellContract.findMany({
+        where: { personId: { in: records }, ...endClientFilter(client.id), state: { in: ['IN_PROGRESS', 'ENDED', 'PAUSED'] } },
+        select: { id: true, personId: true, companyId: true, clientCompanyId: true, startDate: true, endDate: true, state: true },
+      })
+
+  if (timeHere.some((c) => c.state === 'IN_PROGRESS' || c.state === 'PAUSED')) {
     return NextResponse.json(
       { error: { code: 'CONFLICT', message: `${person.name} is already on contract at ${client.name}.` } },
       { status: 409 }
@@ -130,7 +143,7 @@ export async function POST(request: NextRequest) {
     warnWithinDays: warnWindowFrom((await ruleSetFor(client.id)).tenureWarnAtDays),
   }
   const verdict = askBack(
-    contracts.map((c) => ({ startDate: c.startDate, endDate: c.endDate, live: c.state !== 'ENDED' })),
+    timeHere.map((c) => ({ startDate: c.startDate, endDate: c.endDate, live: c.state !== 'ENDED' })),
     limitRules,
     now
   )
@@ -204,7 +217,7 @@ export async function POST(request: NextRequest) {
         clientCompanyId: client.id,
         toCompanyIds: route.toCompanyIds,
         routedBy: route.reason,
-        totalDays: daysOnSite(contracts, now),
+        totalDays: daysOnSite(timeHere, now),
         tenureCapMonths: limitRules.capMonths,
         ledgerStatus: verdict.ledgerStatus,
       },

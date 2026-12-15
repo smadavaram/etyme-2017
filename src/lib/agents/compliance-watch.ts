@@ -27,6 +27,7 @@
 import { prisma } from '@/lib/db'
 import { dayAround } from '@/lib/decision-queue'
 import { endClientFilter } from '@/lib/resolve-end-client'
+import { byOnePerson, onePersonAt } from '@/lib/same-person'
 import { ruleSetFor } from '@/lib/twin/rule-set'
 import { daysOffFor } from '@/lib/days-off'
 import { loadCompanyHolidays } from '@/lib/holidays'
@@ -89,8 +90,9 @@ export async function tenureWarnings(companyId: string, now: Date): Promise<Tenu
     orderBy: { id: 'asc' },
   })
   const client = (await prisma.company.findUnique({ where: { id: companyId }, select: { name: true } }))?.name ?? 'the client'
-  const byPerson = new Map<string, typeof lines>()
-  for (const l of lines) byPerson.set(l.personId, [...(byPerson.get(l.personId) ?? []), l])
+  // By person, not by record: two records this client confirmed as one
+  // person (lib/same-person) are watched once, across all their lines.
+  const byPerson = byOnePerson(lines, await onePersonAt(companyId))
 
   const out: TenureWarning[] = []
   for (const [personId, own] of byPerson) {

@@ -153,6 +153,8 @@ describe('the job twin’s time-limit rule', () => {
           person: { name: 'Tobias Lindqvist' }, company: { name: 'Pinnacle Resourcing' } },
       ]) },
       masterAgreement: { findMany: vi.fn(async () => []) },
+      // No two records are confirmed as one person here (lib/same-person, 2026-12-15).
+      identityMatch: { findMany: vi.fn(async () => []) },
       accessLog: { create: vi.fn(), createMany },
     })
     try {

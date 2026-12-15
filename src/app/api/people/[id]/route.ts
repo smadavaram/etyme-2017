@@ -8,6 +8,7 @@ import { seatTrail } from '@/lib/program-seat'
 import { endClientFilter } from '@/lib/resolve-end-client'
 import { chainTop, askGoesTo } from '@/lib/chain-top'
 import { firmsOnARow, mayNameSubVendors, namesForClient } from '@/lib/chain-names'
+import { onePersonAt, countedAcrossSays } from '@/lib/same-person'
 import { daysFor, daysOnSite, monthsOf, standingAgainstLimit, ledgerStatus, linesCounted, bookedLimitDay, contractsPastLimit, runsPastSentence } from '@/lib/tenure-days'
 import { plainDate } from '@/lib/plain-date'
 import { ruleSetFor } from '@/lib/twin/rule-set'
@@ -49,8 +50,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   // own rather than beside the submissions, because the chain has to be
   // in hand before the name on each rung can be decided, and a name
   // decided after the row is built is a name that was already sent.
+  //
+  // And every record this company confirmed as this person (the Identity
+  // screen, lib/same-person): their time here is one tenure, so the
+  // lines of all those records are read together and the count, the
+  // standing and the limit day below span every placement.
+  const records = (await onePersonAt(companyId)).recordsOf(id)
   const everyRung = await prisma.sellContract.findMany({
-    where: { ...endClientFilter(companyId), personId: id, state: { in: ['IN_PROGRESS', 'ENDED', 'PAUSED', 'DRAFT', 'VERIFIED', 'PENDING_VERIFICATION'] } },
+    where: { ...endClientFilter(companyId), personId: { in: records }, state: { in: ['IN_PROGRESS', 'ENDED', 'PAUSED', 'DRAFT', 'VERIFIED', 'PENDING_VERIFICATION'] } },
     select: { id: true, personId: true, companyId: true, clientCompanyId: true, state: true, startDate: true, endDate: true, billRate: true, company: { select: { id: true, name: true } } },
     orderBy: { startDate: 'desc' },
   })
@@ -71,6 +78,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return NextResponse.json({ error: { code: 'NOT_FOUND', message: 'That person has not been put in front of you, so there is nothing here to read.' } }, { status: 404 })
   }
   logAccess({ subjectId: id, actorPersonId: caller.person.id, actorCompanyId: caller.company!.id, action: 'PROFILE_VIEW', reason: registerSays(true) })
+  // A page counted across two records is a read of both.
+  for (const other of new Set(everyRung.map((c) => c.personId))) {
+    if (other !== id) logAccess({ subjectId: other, actorPersonId: caller.person.id, actorCompanyId: caller.company!.id, action: 'PROFILE_VIEW', reason: `${registerSays(true)} (counted with a record confirmed as the same person)` })
+  }
 
   const [person, profile, favorite, block, tenureRule, breakRule, papers, listings] = await Promise.all([
     prisma.person.findUniqueOrThrow({ where: { id }, select: { id: true, name: true } }),
@@ -302,7 +313,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       blocked: block ? { reason: block.reason, at: block.blockedAt.toISOString() } : null,
       onSite,
       says,
-      tenure: { months, capMonths, headroomMonths: capDays ? (standing.countedDays >= capDays ? 0 : monthsOf(capDays - standing.countedDays)) : null, status, eligibleDate, runsPast: runsPastSays },
+      tenure: { months, capMonths, headroomMonths: capDays ? (standing.countedDays >= capDays ? 0 : monthsOf(capDays - standing.countedDays)) : null, status, eligibleDate, runsPast: runsPastSays, countedAcross: countedAcrossSays(new Set([id, ...everyRung.map((c) => c.personId)]).size) },
       engagements,
       /** Every firm they have been here through, folded to one line. */
       firms,

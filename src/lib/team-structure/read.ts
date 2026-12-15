@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db'
 import { endClientFilter } from '@/lib/resolve-end-client'
 import { standingAgainstLimit } from '@/lib/tenure-days'
+import { onePersonAt } from '@/lib/same-person'
 import { boxLine, childrenOf, kindWord, rollUp, type UnitFacts } from './tree'
 import type { BoxRead, SeatName, TreeRead } from './types'
 import { readCompanySeats, peopleOf, countSeats, peopleWords } from '@/lib/company-seats'
@@ -75,12 +76,19 @@ export async function readTree(companyId: string, viewerPersonId: string, now = 
   const daysLeft = new Map<string, number | null>()
   const onSite = lines.filter((l) => l.state === 'IN_PROGRESS')
   if (limitMonths !== null && onSite.length) {
+    // Per person, not per record: every record this company confirmed as
+    // the same person (lib/same-person) counts toward the one limit.
+    const sameHere = await onePersonAt(companyId)
     const history = await prisma.sellContract.findMany({
-      where: { AND: [endClientFilter(companyId), { personId: { in: [...new Set(onSite.map((l) => l.personId))] }, state: { in: ['IN_PROGRESS', 'ENDED', 'PAUSED'] } }] },
+      where: { AND: [endClientFilter(companyId), { personId: { in: sameHere.widen(onSite.map((l) => l.personId)) }, state: { in: ['IN_PROGRESS', 'ENDED', 'PAUSED'] } }] },
       select: { personId: true, startDate: true, endDate: true, state: true },
     })
-    const by = new Map<string, typeof history>()
-    for (const h of history) by.set(h.personId, [...(by.get(h.personId) ?? []), h])
+    const byKey = new Map<string, typeof history>()
+    for (const h of history) {
+      const key = sameHere.keyOf(h.personId)
+      byKey.set(key, [...(byKey.get(key) ?? []), h])
+    }
+    const by = { get: (personId: string) => byKey.get(sameHere.keyOf(personId)) }
     for (const personId of new Set(onSite.map((l) => l.personId))) {
       const s = standingAgainstLimit(
         (by.get(personId) ?? []).map((l) => ({ startDate: l.startDate, endDate: l.endDate, live: l.state !== 'ENDED' })),

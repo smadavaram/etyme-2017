@@ -10,6 +10,7 @@ import { logBulkAccess } from '@/lib/access-log'
 import { seatTrail } from '@/lib/program-seat'
 import { hasAnyPermission } from '@/lib/permissions'
 import { standingAgainstLimit, monthsOf } from '@/lib/tenure-days'
+import { EVERY_RECORD_APART, onePersonAt } from '@/lib/same-person'
 import { matchInvoices, payGate } from '@/lib/invoice-match'
 import { regionContracts, regionRequirements, regionReceipts } from '@/lib/region-scope'
 import { shownAt, type ShownRow } from '@/lib/document-stages/countries'
@@ -377,14 +378,21 @@ async function readFacts(
   const limitMonths = cap ? Number((cap.parameters as Record<string, unknown>)?.maxMonths ?? 18) : null
   const breakDays = brk ? Number((brk.parameters as Record<string, unknown>)?.breakDays ?? 30) : null
   const onSiteTops = tops.filter((c) => c.state === 'IN_PROGRESS')
+  // Read per person, not per record: the lines of every record this
+  // client confirmed as the same person (lib/same-person) count together.
+  const sameHere = onSiteTops.length ? await onePersonAt(client.id) : EVERY_RECORD_APART
   const history = onSiteTops.length
     ? await prisma.sellContract.findMany({
-        where: andAll(endClientFilter(client.id), { personId: { in: onSiteTops.map((c) => c.personId) }, state: { in: ['IN_PROGRESS', 'ENDED', 'PAUSED'] } }),
+        where: andAll(endClientFilter(client.id), { personId: { in: sameHere.widen(onSiteTops.map((c) => c.personId)) }, state: { in: ['IN_PROGRESS', 'ENDED', 'PAUSED'] } }),
         select: { personId: true, startDate: true, endDate: true, state: true },
       })
     : []
-  const linesOf = new Map<string, typeof history>()
-  for (const l of history) linesOf.set(l.personId, [...(linesOf.get(l.personId) ?? []), l])
+  const linesByKey = new Map<string, typeof history>()
+  for (const l of history) {
+    const key = sameHere.keyOf(l.personId)
+    linesByKey.set(key, [...(linesByKey.get(key) ?? []), l])
+  }
+  const linesOf = { get: (personId: string) => linesByKey.get(sameHere.keyOf(personId)) }
 
   const onSite: OnSite[] = onSiteTops.map((c) => {
     const lines = (linesOf.get(c.personId) ?? []).map((l) => ({ startDate: l.startDate, endDate: l.endDate, live: l.state !== 'ENDED' }))

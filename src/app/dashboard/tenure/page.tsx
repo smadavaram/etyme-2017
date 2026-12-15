@@ -43,6 +43,8 @@ interface TenureData {
 interface TenurePerson {
   personId: string
   name: string
+  /** Said where the row is counted across records confirmed as one person. */
+  countedAcross?: string | null
   /**
    * The firms on this row, folded so a chain reads as one firm and a
    * count rather than as the same name twice. `parts` is one label per
@@ -150,6 +152,9 @@ export default function TenurePage() {
       render: (row) => (
         <div>
           <div className="font-medium text-etyme-ink">{row.name}</div>
+          {/* Two records confirmed as one person on the Identity screen:
+              this row's days are counted across both. */}
+          {row.countedAcross && <div className="mt-0.5 text-[12px] text-etyme-muted">{row.countedAcross}</div>}
           {row.hasActive && (
             <span className="chip chip--verified mt-0.5">
               <span className="evidence-dot" style={{ width: 5, height: 5 }} />

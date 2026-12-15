@@ -300,7 +300,7 @@ payment run, the pay-card cases) is not yet answerable.
 |---|---|---|
 | Approvals screen | NOT STARTED | |
 | Payment-run screen with a maker and a checker | NOT STARTED | |
-| Tenure display | BUILT on duet/candidate-job-pieces-2026-12-13, awaiting Forge | Computed from contract dates everywhere; three readers that summed or took a typed figure fixed 2026-12-14. Open: a confirmed same-person link is not read by the ledger (see duet-progress, For Pax (tenure)). |
+| Tenure display | BUILT on duet/candidate-job-pieces-2026-12-13, awaiting Forge | Computed from contract dates everywhere; three readers that summed or took a typed figure fixed 2026-12-14. Two records a client confirmed as one person read as one tenure across both sets of placements, at the Tenure page and every gate (2026-12-15, lib/same-person). The two rows are read as one, not fused (see duet-progress, For Pax (one person, one tenure)). |
 | Demo-seat gaps | NOT STARTED | |
 | The overclaiming screens reworded | BLOCKED | On the tester's list of screen names (START HERE 4). |
 

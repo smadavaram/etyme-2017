@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { endClientFilter } from '@/lib/resolve-end-client'
+import { onePersonAt, countedAcrossSays } from '@/lib/same-person'
 import { resolveClientCompany } from '@/lib/resolve-client-company'
 import { seatUnits } from '@/lib/account-walls'
 import { seatTrail } from '@/lib/program-seat'
@@ -229,8 +230,19 @@ export async function GET(request: NextRequest) {
   // page names the same people (2026-11-09).
   const warnWithinDays = Math.max(0, ...(await ruleSetFor(clientCompany.id)).tenureWarnAtDays) || null
 
-  // Group contracts by person
+  // Group contracts by person.
+  //
+  // By person, not by record. Two records this client confirmed as the
+  // same person (the Identity screen) are one row, holding the lines of
+  // both, so the days, the standing and the limit day below are worked
+  // out across all of that person's placements (lib/same-person; ruled
+  // by Pax, 2026-12-14). Nothing is added up and nothing is stored: the
+  // one calculation is handed more lines. The row goes by the record on
+  // the earliest line.
+  const sameHere = await onePersonAt(clientCompany.id)
   const personMap = new Map<string, {
+    personId: string
+    records: Set<string>
     name: string
     vendors: Map<string, string> // id → name
     contracts: typeof contracts
@@ -240,10 +252,12 @@ export async function GET(request: NextRequest) {
   }>()
 
   for (const c of contracts) {
-    const existing = personMap.get(c.personId)
+    const key = sameHere.keyOf(c.personId)
+    const existing = personMap.get(key)
     const isActive = c.state === 'IN_PROGRESS' || c.state === 'PAUSED'
 
     if (existing) {
+      existing.records.add(c.personId)
       existing.vendors.set(c.company.id, c.company.name)
       existing.contracts.push(c)
       if (isActive) existing.hasActive = true
@@ -253,7 +267,9 @@ export async function GET(request: NextRequest) {
     } else {
       const vendorMap = new Map<string, string>()
       vendorMap.set(c.company.id, c.company.name)
-      personMap.set(c.personId, {
+      personMap.set(key, {
+        personId: c.personId,
+        records: new Set([c.personId]),
         name: c.person.name,
         vendors: vendorMap,
         contracts: [c],
@@ -275,7 +291,8 @@ export async function GET(request: NextRequest) {
   // (`standingAgainstLimit`), so this page and those doors cannot
   // disagree. A served break resets the count against the limit; the
   // days on site, every one, stay on the row as the record.
-  const people = Array.from(personMap.entries()).map(([personId, data]) => {
+  const people = Array.from(personMap.values()).map((data) => {
+    const personId = data.personId
     const cumulativeMonths = monthsOf(data.totalDays)
     const standing = standingAgainstLimit(
       data.contracts.map((c) => ({ startDate: c.startDate, endDate: c.endDate, live: c.state !== 'ENDED' })),
@@ -319,6 +336,10 @@ export async function GET(request: NextRequest) {
     return {
       personId,
       name: data.name,
+      // More than one where this client confirmed two records as this
+      // person: the row's days are counted across all of them.
+      records: data.records.size,
+      countedAcross: countedAcrossSays(data.records.size),
       limitReachedOn: reachedOn ? reachedOn.toISOString() : null,
       // A chain's rungs share one end date and, masked, one name: one line.
       runsPast: runsPast.filter((r, i, all) =>
@@ -382,7 +403,9 @@ export async function GET(request: NextRequest) {
   // who looked at my workforce, and on whose authority — is one query
   // rather than a grep. `Tenure view at Cavanaugh Glassworks` named
   // neither the office nor the desk it sat at.
-  const personIds = people.map((p) => p.personId)
+  // Every record read, not one per row: a row counted across two
+  // records is a read of both.
+  const personIds = [...new Set(contracts.map((c) => c.personId))]
   if (personIds.length > 0) {
     logBulkAccess(personIds, {
       actorPersonId: caller.person.id,

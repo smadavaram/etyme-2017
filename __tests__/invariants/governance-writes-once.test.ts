@@ -20,6 +20,8 @@ vi.mock('@/lib/db', () => ({
       ]),
     },
     sellContract: { findMany: vi.fn(async () => []) },
+    // No two records are confirmed as one person here (lib/same-person, 2026-12-15).
+    identityMatch: { findMany: vi.fn(async () => []) },
     person: { findUnique: vi.fn(async () => ({ name: 'Ravi Kumar' })) },
     company: { findUnique: vi.fn(async () => ({ name: 'Northbend Athletic' })) },
     governanceEvaluation: { create: DB.create, createMany: DB.createMany },

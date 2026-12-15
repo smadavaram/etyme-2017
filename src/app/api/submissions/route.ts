@@ -27,6 +27,7 @@ import { awardDoor } from '@/lib/award'
 import { maySeeOutside } from '@/lib/walls'
 import { stayOver, refusedSays as stayRefusedSays } from '@/lib/bench-stay'
 import { endClientFilter } from '@/lib/resolve-end-client'
+import { EVERY_RECORD_APART, onePersonAt } from '@/lib/same-person'
 import { timeLimitAtSubmission, reasonGiven, type Mode } from './time-limit'
 import { sponsorshipAtSubmission, workAuthAtSubmission } from './work-authorization'
 import { jobWorkCountry } from '@/lib/work-country'
@@ -528,6 +529,9 @@ export async function POST(request: NextRequest) {
     breakDays: breakRule ? (numberIn(breakRule.parameters, 'breakDays') ?? 30) : null,
     breakMode: modeOf(breakRule?.enforcementMode),
   }
+  // Which records this client confirmed as one person. Read once for the
+  // batch, and only where there is a limit or a break to hold them to.
+  const sameHere = capRule || breakRule ? await onePersonAt(clientCompanyId) : EVERY_RECORD_APART
 
   // ── The licenses this job asks for, once for the batch ───────────
   //
@@ -927,9 +931,11 @@ export async function POST(request: NextRequest) {
       // no consent ask and no row. A BLOCK is refused with the day they
       // are eligible again; a WARN goes ahead only with a reason, and the
       // reason is written down beside the submission's own access row.
+      // Read across every record this client confirmed as this person
+      // (lib/same-person), so a second record is not a way past the limit.
       const onSite = await prisma.sellContract.findMany({
         where: {
-          personId,
+          personId: { in: sameHere.recordsOf(personId) },
           ...endClientFilter(clientCompanyId),
           state: { in: ['IN_PROGRESS', 'ENDED', 'PAUSED'] },
         },

@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db'
 import { meets as tierMeets } from '@/lib/supplier-tier'
 import { endClientFilter } from '@/lib/resolve-end-client'
+import { onePersonAt } from '@/lib/same-person'
 import { bookedPastLimit, monthsOf, standingAgainstLimit, type PastLimitRefusal, type SiteLine, type Standing } from '@/lib/tenure-days'
 import { plainDate } from '@/lib/plain-date'
 import { possessive } from '@/lib/requisition-approval'
@@ -145,10 +146,15 @@ export async function evaluateGovernance(params: {
     breakDays: breakRule ? Number((breakRule.parameters as Record<string, any>).breakDays ?? 30) : null,
   }
   if (capRule || breakRule) {
+    // Two records this client confirmed as one person are one person at
+    // this gate too: the lines of every such record are read together
+    // (lib/same-person), so the award cannot pass somebody the Tenure
+    // page holds at the limit.
+    const records = (await onePersonAt(endClientCompanyId)).recordsOf(personId)
     const [lines, person, client] = await Promise.all([
       prisma.sellContract.findMany({
         where: {
-          personId,
+          personId: { in: records },
           ...endClientFilter(endClientCompanyId),
           state: { in: ['IN_PROGRESS', 'ENDED', 'PAUSED'] },
         },
@@ -309,10 +315,13 @@ export async function endsPastLimit(input: {
   }
   if (!startDate) return null
 
+  // Every record this client confirmed as this person (lib/same-person):
+  // an extension is measured against all of the person's time here.
+  const records = (await onePersonAt(input.clientId)).recordsOf(input.personId)
   const [lines, person, client] = await Promise.all([
     prisma.sellContract.findMany({
       where: {
-        personId: input.personId,
+        personId: { in: records },
         ...endClientFilter(input.clientId),
         state: { in: ['IN_PROGRESS', 'ENDED', 'PAUSED'] },
         ...(input.contractId ? { id: { not: input.contractId } } : {}),

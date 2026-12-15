@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { endClientFilter } from '@/lib/resolve-end-client'
+import { onePersonAt } from '@/lib/same-person'
 import { resolveClientCompany } from '@/lib/resolve-client-company'
 import { seatUnits } from '@/lib/account-walls'
 import { seatTrail } from '@/lib/program-seat'
@@ -84,17 +85,23 @@ export async function GET(request: NextRequest) {
   // break nobody required would be a reset the client never agreed to.
   const breakRuleDays = ruleOf('BREAK_IN_SERVICE') ? breakDays : null
 
-  const byPerson = new Map<string, { name: string; lines: HorizonContract[]; live: boolean; lastEnd: Date | null }>()
+  // By person, not by record. Two records this client confirmed as one
+  // person (lib/same-person) are one line of the forecast, worked out
+  // from the contracts of both. It goes by the record seen first.
+  const sameHere = await onePersonAt(client.id)
+  const byPerson = new Map<string, { personId: string; name: string; lines: HorizonContract[]; live: boolean; lastEnd: Date | null }>()
   for (const c of contracts) {
     const live = c.state === 'IN_PROGRESS' || c.state === 'VERIFIED'
 
-    const prev = byPerson.get(c.person.id)
+    const key = sameHere.keyOf(c.person.id)
+    const prev = byPerson.get(key)
     // Every contract from every supplier, kept as dates. The months are
     // worked out from them below, once, by the ledger's own calculation;
     // this used to add one figure per contract, which counted a prime's
     // rung and its sub-vendor's rung over the same months twice.
-    byPerson.set(c.person.id, {
-      name: c.person.name,
+    byPerson.set(key, {
+      personId: prev?.personId ?? c.person.id,
+      name: prev?.name ?? c.person.name,
       lines: [...(prev?.lines ?? []), { startDate: c.startDate, endDate: c.endDate, state: c.state }],
       live: (prev?.live ?? false) || live,
       lastEnd: live
@@ -103,7 +110,8 @@ export async function GET(request: NextRequest) {
     })
   }
 
-  for (const [personId, f] of byPerson) {
+  for (const f of byPerson.values()) {
+    const personId = f.personId
     const tenure = projectTenure(
       tenureFactFrom(
         { personId, personName: f.name },

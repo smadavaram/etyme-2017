@@ -7,6 +7,7 @@ import { seatedDesk } from '@/lib/resolve-client-company'
 import { seatTrail } from '@/lib/program-seat'
 import { logBulkAccess } from '@/lib/access-log'
 import { endClientFilter } from '@/lib/resolve-end-client'
+import { onePersonAt } from '@/lib/same-person'
 import { firmsOnARow, mayNameSubVendors, namesForClient } from '@/lib/chain-names'
 import { merge, order, summarize, type Person, type Offer } from '@/lib/one-person'
 import { placementStatus } from '@/lib/award/placement-status'
@@ -102,8 +103,14 @@ export async function GET(request: NextRequest) {
   // chain has to be in hand before the name on each rung can be
   // decided, and a name decided after the row is built is a name that
   // was already sent.
+  //
+  // Read for every record this company confirmed as one of these people
+  // too (the Identity screen, lib/same-person): time here is counted
+  // against the person, so a row's stints are those of every record
+  // that is that person. A row's own placement stays its own record's.
+  const sameHere = await onePersonAt(companyId)
   const contracts = await prisma.sellContract.findMany({
-    where: { ...endClientFilter(companyId), personId: { in: personIds } },
+    where: { ...endClientFilter(companyId), personId: { in: sameHere.widen(personIds) } },
     select: {
       id: true, personId: true, companyId: true, clientCompanyId: true,
       startDate: true, endDate: true, state: true,
@@ -209,7 +216,7 @@ export async function GET(request: NextRequest) {
    */
   const SERVED = ['IN_PROGRESS', 'ENDED', 'PAUSED']
   const servedBy = (personId: string) =>
-    contractsFor(personId).filter((c) => SERVED.includes(c.state))
+    sameHere.recordsOf(personId).flatMap((record) => contractsFor(record)).filter((c) => SERVED.includes(c.state))
 
   /**
    * The day somebody arrives, where they have not arrived.

@@ -9,6 +9,7 @@ import { readSkillEvidence, noteUnverified, type SkillRead } from '@/lib/checks/
 import { evaluateGovernance } from '@/lib/governance'
 import { assessFit } from '@/lib/candidate-fit'
 import { endClientFilter } from '@/lib/resolve-end-client'
+import { onePersonAt } from '@/lib/same-person'
 import { daysOnSite, monthsOf } from '@/lib/tenure-days'
 import {
   screenRules, shortlist, notesFrom, MAX_ATTEMPTS,
@@ -105,6 +106,7 @@ export async function POST(
   }
 
   const personIds = arrivals.map((a) => a.personId)
+  const sameHere = await onePersonAt(companyId)
 
   const [barred, invitations, agreements, priorWork, matches] =
     await Promise.all([
@@ -137,10 +139,14 @@ export async function POST(
       // Time already served here, across every vendor and every
       // assignment. The industry tracks this per assignment, which is
       // exactly how a twenty-four month exposure reads as two twelves.
+      //
+      // And across every record this company confirmed as the same
+      // person (lib/same-person), so a second record does not read as
+      // somebody who has never been here.
       prisma.sellContract.findMany({
         where: {
           ...endClientFilter(companyId),
-          personId: { in: personIds },
+          personId: { in: sameHere.widen(personIds) },
           endDate: { lt: now },
         },
         select: { personId: true, startDate: true, endDate: true },
@@ -301,7 +307,7 @@ export async function POST(
       barred: barredBy.has(s.personId)
         ? { at: barredBy.get(s.personId)!.blockedAt, reason: barredBy.get(s.personId)!.reason }
         : null,
-      workedHereBefore: monthsHere(priorWork.filter((c) => c.personId === s.personId)),
+      workedHereBefore: monthsHere(priorWork.filter((c) => sameHere.keyOf(c.personId) === sameHere.keyOf(s.personId))),
     }
 
     const cvText = s.resume?.textExtract ?? null

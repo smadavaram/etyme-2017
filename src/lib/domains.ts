@@ -296,7 +296,7 @@ export const DOMAINS: Domain[] = [
       'lib/resolve-client-company', 'lib/resolve-end-client',
       'lib/timesheet-authority', 'lib/timesheet-reversal', 'lib/work-ledger',
       'lib/auto-approval', 'lib/buyer-reputation', 'lib/one-person',
-      'lib/join-companies', 'lib/identity-resolution', 'lib/supplier-list',
+      'lib/join-companies', 'lib/identity-resolution', 'lib/same-person', 'lib/supplier-list',
       'app/dashboard/requirements', 'app/dashboard/submissions', 'lib/interview-proposal', 'lib/requisition-change', 'app/dashboard/suppliers',
       'app/dashboard/timesheets', 'app/dashboard/people', 'app/dashboard/identity',
       'app/api/requirements', 'app/api/submissions', 'app/api/suppliers',

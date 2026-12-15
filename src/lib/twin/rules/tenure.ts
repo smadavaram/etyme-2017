@@ -30,6 +30,7 @@
 
 import { prisma } from '@/lib/db'
 import { endClientFilter } from '@/lib/resolve-end-client'
+import { EVERY_RECORD_APART, byOnePerson, onePersonAt, type OnePerson } from '@/lib/same-person'
 import { recordAccess } from '@/lib/access-log'
 import { formatDay } from '@/lib/format-date'
 import { mayNameSubVendors, namesForClient } from '@/lib/chain-names'
@@ -174,7 +175,9 @@ export function tierFor(daysToLimit: number, warnAtDays: readonly number[]): Ten
 export function tenureWarningsFor(
   lines: TenureLine[],
   rules: { capMonths: number | null; breakDays: number | null; warnAtDays: readonly number[]; limitIsDefault?: boolean },
-  now: Date = new Date()
+  now: Date = new Date(),
+  /** Which records the client confirmed as one person (lib/same-person). */
+  sameHere: OnePerson = EVERY_RECORD_APART
 ): TenureWarning[] {
   if (rules.capMonths == null || !(rules.capMonths > 0)) return []
   const capMonths = rules.capMonths
@@ -182,8 +185,9 @@ export function tenureWarningsFor(
   const limitRules = { capMonths, breakDays: rules.breakDays, warnWithinDays: Math.max(0, ...rules.warnAtDays) || null }
   const today = now.getTime()
 
-  const byPerson = new Map<string, TenureLine[]>()
-  for (const l of lines) byPerson.set(l.personId, [...(byPerson.get(l.personId) ?? []), l])
+  // By person, not by record: two records the client confirmed as one
+  // person are warned about once, on all of their lines together.
+  const byPerson = byOnePerson(lines, sameHere)
 
   const out: TenureWarning[] = []
   for (const [personId, own] of byPerson) {
@@ -322,6 +326,7 @@ export async function tenureWarnings(
       live: r.state !== 'ENDED',
     })),
     { capMonths, breakDays, warnAtDays: rules.warnAtDays, limitIsDefault },
-    now
+    now,
+    await onePersonAt(companyId)
   )
 }

@@ -28,7 +28,7 @@ interface Person {
   blocked: { reason: string; at: string } | null
   onSite: boolean
   says: string
-  tenure: { months: number; capMonths: number | null; headroomMonths: number | null; status: string; eligibleDate: string | null; runsPast?: string[] }
+  tenure: { months: number; capMonths: number | null; headroomMonths: number | null; status: string; eligibleDate: string | null; runsPast?: string[]; countedAcross?: string | null }
   engagements: { contractId: string; supplier: { id: string | null; name: string }; state: string; startDate: string; endDate: string | null; rateCents: number | null }[]
   /** Every firm they have been here through, on one line. */
   firms?: { parts: string[]; says: string; withheld: number }
@@ -204,6 +204,9 @@ export default function PersonPage() {
           {(tenure.runsPast ?? []).map((line) => (
             <p key={line} className="mt-2 text-[13px] text-etyme-attention">{line}</p>
           ))}
+          {/* Two records confirmed as one person on the Identity screen:
+              the months above are counted across both. */}
+          {tenure.countedAcross && <p className="mt-2 text-[12px] text-etyme-muted">{tenure.countedAcross}</p>}
           <Link href={{ pathname: '/dashboard/tenure' }} className="mt-2 inline-block text-[12px] text-etyme-action hover:underline">Everybody’s tenure</Link>
         </section>
 

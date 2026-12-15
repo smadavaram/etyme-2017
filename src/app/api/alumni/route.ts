@@ -4,6 +4,7 @@ import { readsOnlyOwnWork } from '@/lib/console-home'
 import { notYoursToRead } from '@/lib/releasing-soon'
 import { prisma } from '@/lib/db'
 import { endClientFilter } from '@/lib/resolve-end-client'
+import { onePersonAt } from '@/lib/same-person'
 import { resolveClientCompany } from '@/lib/resolve-client-company'
 import { logBulkAccess } from '@/lib/access-log'
 import { daysOnSite, monthsOf } from '@/lib/tenure-days'
@@ -178,10 +179,18 @@ export async function GET(request: NextRequest) {
 
   // Days on site per person, overlaps counted once — a prime's contract
   // and its sub's are the same weeks, and summed per row they doubled.
-  const periodsByPerson = new Map<string, { startDate: Date; endDate: Date | null; state: string }[]>()
+  //
+  // Kept per person, not per record: two records this client confirmed
+  // as one person (lib/same-person) share one set of periods, so each of
+  // their rows reads the whole of that person's time here, and the
+  // ask-back standing below is the person's.
+  const sameHere = await onePersonAt(clientCompany.id)
+  const periodsByKey = new Map<string, { startDate: Date; endDate: Date | null; state: string }[]>()
   for (const c of contracts) {
-    periodsByPerson.set(c.personId, [...(periodsByPerson.get(c.personId) ?? []), c])
+    const key = sameHere.keyOf(c.personId)
+    periodsByKey.set(key, [...(periodsByKey.get(key) ?? []), c])
   }
+  const periodsByPerson = { get: (personId: string) => periodsByKey.get(sameHere.keyOf(personId)) }
 
   for (const c of contracts) {
     const days = daysOnSite(periodsByPerson.get(c.personId) ?? [], now)
