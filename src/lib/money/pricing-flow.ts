@@ -118,6 +118,8 @@ export interface SeatRow {
   onCompanyEmail?: boolean
   /** The role holds only the reads of the person's own work: a placed worker's seat. */
   workerOnly?: boolean
+  /** The firm has at least one proved own domain (`seat-rows`). False when it has none yet. */
+  firmHasOwnDomain?: boolean
 }
 
 /** The read-only role that is never a seat, on a firm's side and a client's. */
@@ -133,12 +135,20 @@ export const VIEWER_ROLE = 'Viewer'
  * placed is a billed seat when they are on the firm's own domain too.
  * Anyone on a personal address, on a client's domain or on another firm's
  * domain is free and in the network; clients and viewers are never seats.
+ *
+ * Pax, 2026-12-14: a firm that has proved no domain yet still pays for its
+ * staff. An internal role is the firm's own act of making someone staff, so
+ * it is a seat whatever the address; the domain test only decides which
+ * email is the company's own, and never un-makes a staff member. With no
+ * own domain, no address is the company's, so a placed worker stays free.
  */
 export function isBillableSeat(r: SeatRow, on: Date): boolean {
   if (r.type === 'CLIENT_CONTACT') return false
   if (r.roleName === VIEWER_ROLE) return false
   if (r.revokedAt && r.revokedAt.getTime() <= on.getTime()) return false
-  if (r.onCompanyEmail !== true) return false
+  if (r.onCompanyEmail !== true) {
+    return r.firmHasOwnDomain === false && r.holdsWork && r.workerOnly !== true && r.type !== 'CONSULTANT'
+  }
   // Internal role, or a worker this firm placed: both bill on the own domain.
   return r.holdsWork || r.workerOnly === true || r.type === 'CONSULTANT'
 }

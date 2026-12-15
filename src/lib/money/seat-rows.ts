@@ -8,6 +8,8 @@
  * worker the firm placed on its own domain is a seat too. The firm's own
  * domain is one it claimed and proved (verified); an unproved claim, a free
  * mail provider, a client's domain or Etyme's own domain never counts.
+ * Pax, 2026-12-14: a firm that has proved no domain yet still pays for staff
+ * with an internal role, whatever their address (`isBillableSeat`).
  */
 import type { PrismaClient, Prisma } from '@prisma/client'
 import { prisma as defaultDb } from '@/lib/db'
@@ -50,6 +52,7 @@ export function seatRowOf(
     roleName: c.role?.name ?? null,
     onCompanyEmail: isCompanyEmail(c.email, domains),
     workerOnly: isWorkerOnlyRole(perms),
+    firmHasOwnDomain: domains.size > 0,
   }
 }
 

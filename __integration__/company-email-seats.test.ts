@@ -64,3 +64,34 @@ describe('a seat is own domain plus internal role', () => {
     expect((await lifetimeSeatRoom({ companyId: it_.firm, type: 'EMPLOYEE', role: recruiter, email: 'asha@northwind.example', already: true })).ok).toBe(true)
   })
 })
+
+describe('a firm that has proved no domain yet (Pax, 2026-12-14)', () => {
+  const g: Record<string, any> = {}
+  beforeAll(async () => {
+    g.firm = (await prisma.company.create({ data: { name: 'Gmail Staffing', slug: 'gmail-staffing-seat-ruling', kind: 'VENDOR', claimedAt: new Date() } })).id
+    const role = async (name: string, permissions: string[]) => (await prisma.role.create({ data: { companyId: g.firm, name, permissions } })).id
+    const recruiter = await role('Recruiter', ['consultants.read'])
+    const worker = await role('Worker', ['assignments.read', 'timesheets.read'])
+    const viewer = await role('Viewer', ['consultants.read'])
+    // Only a claim it never proved: no address is the company's own yet.
+    await prisma.companyDomain.create({ data: { companyId: g.firm, domain: 'gmail-staffing.example' } })
+    const add = async (email: string, type: string, roleId: string) => {
+      const p = await prisma.person.create({ data: { primaryEmail: email, name: email.split('@')[0] }, select: { id: true } })
+      await prisma.context.create({ data: { personId: p.id, companyId: g.firm, type: type as any, roleId, grantReason: 'seat ruling test' } })
+    }
+    await add('owner.gs@gmail.com', 'EMPLOYEE', recruiter)          // staff: seat
+    await add('rec@gmail-staffing.example', 'EMPLOYEE', recruiter) // staff on the unproved domain: seat
+    await add('placed.gs@gmail.com', 'CONSULTANT', worker)         // placed worker: free
+    await add('view.gs@gmail.com', 'EMPLOYEE', viewer)             // viewer: free
+  })
+
+  it('its staff with an internal role pay as seats; placed workers and viewers stay free', async () => {
+    expect(await readSeatCount(g.firm, new Date(), { db: prisma })).toBe(2)
+  })
+
+  it('the lifetime cap reads the same rule', async () => {
+    await prisma.lifetimeGrant.create({ data: { tenantCompanyId: g.firm, tierKey: 'TIER_1', maxSeats: 2, source: 'APPSUMO', appSumoCodeId: 'seat-ruling-test-code-2', grantedByPersonId: 'seat-ruling-test' } })
+    expect((await lifetimeSeatRoom({ companyId: g.firm, type: 'EMPLOYEE', role: { permissions: ['consultants.read'], name: 'Recruiter' }, email: 'new.gs@gmail.com' })).ok).toBe(false)
+    expect((await lifetimeSeatRoom({ companyId: g.firm, type: 'CONSULTANT', role: { permissions: ['assignments.read', 'timesheets.read'], name: 'Worker' }, email: 'new.gs@gmail.com' })).ok).toBe(true)
+  })
+})
