@@ -20,7 +20,7 @@
  *
  * Kept free of imports beyond the tiers, so a screen may read it.
  */
-import { SEAT_TIERS, type SeatTier } from './pricing-flow'
+import { SEAT_TIERS, SEATS_PAST_TOP, type SeatTier } from './pricing-flow'
 
 /** Where a lifetime plan came from. AppSumo is the only way one is bought today. */
 export const LIFETIME_SOURCE = 'APPSUMO' as const
@@ -79,7 +79,7 @@ export function seatCapSays(i: { tierKey: string; maxSeats: number }): string {
   // The monthly price past 25 (owner, 2026-12-13): $8 a month for each seat
   // a person takes past 25. Whether a lifetime firm also pays the $199 for
   // the 25 it already owns is still open, so the screen names only the $8.
-  const price = i.maxSeats >= 25 ? ', where each team seat past 25 is $8 a month' : ''
+  const price = i.maxSeats >= SEATS_PAST_TOP.from ? `, where each team seat past ${SEATS_PAST_TOP.from} is $${SEATS_PAST_TOP.centsEach / 100} a month` : ''
   return `${plan} covers up to ${i.maxSeats} team seats, and all ${i.maxSeats} are in use. To add more, your firm moves to a monthly subscription${price}. Ask Etyme to set it up.`
 }
 
