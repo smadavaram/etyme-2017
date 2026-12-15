@@ -162,7 +162,7 @@ export const DELETE_ORDER = [
   'Credential', 'EmailToken', 'SignInFailure', 'Context', 'ProgramSeat', 'ProgramSeatRequest', 'TradeLinkRequest', 'AccessLog', 'Interview', 'IdentityMatch', 'SupplierInvite',
   'Counterparty', 'CompanyContact', 'OnboardingAsk', 'BenchListing', 'BenchWant', 'BenchHolidaySwitch', 'VisaDocument', 'VisaEvent', 'MasterAgreementVersion',
   'AgreementSignature', 'EarlyPaymentDiscount', 'HeadcountPlan', 'ApprovalRuleVersion', 'RequirementApproval',
-  'RequirementInvitation', 'Match', 'Lead', 'HopApproval', 'Representation', 'DoNotSubmit', 'BuyContractCandidate',
+  'RequirementInvitation', 'Match', 'Lead', 'HopSignoff', 'HopApproval', 'Representation', 'DoNotSubmit', 'BuyContractCandidate',
   // A commission row (2026-11-08) names a sell or buy line and the people
   // who earn and set it, so it goes before them.
   'ContractCommission',
@@ -604,6 +604,11 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'Interview.requestedById': { as: 'RECORD' },
   // Decision 215: the seat that asked her to approve a hop: history, kept.
   'HopApproval.askedById': { as: 'RECORD' },
+  // Who approved each hop, and her yes it rests on (Pax, 2026-12-14): history, kept.
+  'HopSignoff.approvedById': { as: 'RECORD' },
+  'HopSignoff.hopApprovalId': { as: 'RECORD' },
+  'HopSignoff.companyId': { as: 'RECORD' },
+  'HopSignoff.toCompanyId': { as: 'RECORD' },
   // Who took a résumé link back: her or someone at the firm that sent her (decision 215).
   'Submission.resumeLinkRevokedById': { as: 'RECORD' },
   // Who clicked the non-solicit at the receiving firm (decision 215).

@@ -255,3 +255,14 @@ Per the owner's usage cuts (2026-12-13): not attempted on this seat.
 ## Completion list, Dec 14 pass: stood down on B8, B11, B12
 
 Items #29 (B8 apply fields), #30 (B11 contract timeline) and #31 (B12 job feed) were built on this branch on Dec 14, then reverted here: `duet/candidate-job-pieces-2026-12-13` already holds fuller versions (a68b15e B8 to B10 and B15, 0f650cd B11, ac5d3a2 B12, plus 0fe76e6 B13 and 43a5004 B14) that touch the same files. Two versions would only give Forge a conflict to settle. Forge's gate takes those from that branch. Still on this branch from Dec 14: seats past 25 at $8 a seat (8e5b9f3), the MSP-only client fee proof (2b29265), ADP and Paychex with both states, and the two-part seat test.
+
+## Each hop in the submission chain approves on the record (Dec 14, Pax)
+
+- New record, `HopSignoff`, one row per approval per hop: who approved, when, at which hop (1 = the first firm sending her). Rows are only ever added.
+- Three parties can approve a hop: the sending firm (the seat that pressed send; a supplier's standing network offer; a key), the candidate (her yes to that one hop; her employer where her employer sent her; her yes to being put forward, for an email to a client off Etyme) and the receiving firm (its non-solicit click-accept, where the hop carries one).
+- Written on all six ways a hop is made: put forward, send on, email to a client off Etyme, non-solicit accept, answering a job signed in, answering a job from its emailed link.
+- `GET /api/submissions/:id/chain` reads the chain back from that record alone, hop by hop, in plain words, naming any approval that is not on the record and any non-solicit still to be accepted. She reads her whole chain; each firm reads only the hops it sent or received.
+- Fixed on the way: when a prime adopted a supplier's person, her yes to the lower hop was written on the upper hop. Each yes now sits on its own hop.
+- Flag for Pax: answering a job (signed in, or from its emailed link) sends her without asking her own yes to that hop; the firm asserts her consent. The record shows those hops with "the candidate's yes" as not on the record. Not changed here.
+- Submissions made before this read with their approvals named as not on the record; no backfill.
+- Tests: 8 unit, 7 new integration checks across hop-approval, prime-to-client and candidate-to-client.

@@ -8,6 +8,8 @@ import { POST as distribute } from '@/app/api/requisitions/[id]/distribute/route
 import { POST as recordRole } from '@/app/api/requirements/route'
 import { POST as submitCandidates } from '@/app/api/submissions/route'
 import { POST as forward } from '@/app/api/submissions/[id]/forward/route'
+import { GET as chainOf } from '@/app/api/submissions/[id]/chain/route'
+import { chainRecord } from '@/lib/hop-record'
 import { POST as award } from '@/app/api/submissions/[id]/award/route'
 
 /**
@@ -155,6 +157,24 @@ describe('a prime’s candidate reaches the client’s requisition', () => {
     expect(child.parentSubmissionId).toBe(it_.subSubmission)
     // Nothing new was written onto Northbend's books.
     expect(await prisma.requirement.count({ where: { companyId: co['world-northbend'] } })).toBe(it_.rolesAtNorthbend)
+  })
+
+  it('each hop of the chain is on the record with who approved it, when and at which hop, and each firm reads only its own hops', async () => {
+    const chain = (await chainRecord(it_.primeSubmission))!
+    expect(chain.hops.map((h) => [h.hop, h.fromCompanyId, h.toCompanyId, h.sender?.via, h.candidate?.via])).toEqual([
+      [1, co['world-tecwyn'], co['world-computer-systems'], 'PERSON', 'HER_YES'],
+      [2, co['world-computer-systems'], co['world-northbend'], 'PERSON', 'HER_YES'],
+    ])
+    for (const h of chain.hops) expect(h.missing).toEqual([])
+    const primeSeat = await prisma.person.findUniqueOrThrow({ where: { primaryEmail: PRIME } })
+    expect(chain.hops[1].sender!.byId).toBe(primeSeat.id)
+    const read = async () => json(await chainOf(req('GET', `/api/submissions/${it_.primeSubmission}/chain`), { params: Promise.resolve({ id: it_.primeSubmission }) }))
+    as(PRIME)
+    expect((await read()).body.data.hops.map((h: any) => h.hop)).toEqual([1, 2])
+    as(NORTHBEND.programme)
+    expect((await read()).body.data.hops.map((h: any) => h.hop)).toEqual([2])
+    as(SUB)
+    expect((await read()).body.data.hops.map((h: any) => h.hop)).toEqual([1])
   })
 
   it('Northbend’s requisition shows both candidates, the prime’s under the prime’s name and never the sub-vendor’s', async () => {

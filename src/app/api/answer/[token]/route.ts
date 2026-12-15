@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { resumeLinkUntilFrom } from '@/lib/resume-link'
 import { nonSolicitOnCreate } from '@/lib/non-solicit'
+import { recordHop } from '@/lib/hop-record'
 import { mayClaimRecorded } from '@/lib/counterparty'
 import { prisma } from '@/lib/db'
 import { readCv, cvSentence } from '@/lib/cv-reader'
@@ -348,6 +349,14 @@ export async function POST(
     },
     select: { id: true },
   })
+
+  // The hop approves on the record (Pax, 2026-12-14): the firm that sent
+  // her. Her own yes to this hop is not asked on this path, so none is
+  // written; the chain's record names it as missing. `lib/hop-record`.
+  await recordHop([{
+    submissionId: submission.id, hop: 1, party: 'SENDER', via: 'SIGNED_LINK',
+    companyId: invite.companyId, approvedById: null, toCompanyId: clientId, approvedAt: now,
+  }])
 
   if (invitation.status === 'SENT') {
     await prisma.requirementInvitation.update({
