@@ -16,6 +16,7 @@ import { clientOf, maySubmit, askFor, takeHold } from '@/lib/holds'
 import { missingNote } from '@/lib/resumes'
 import { tellThem } from '@/lib/representation'
 import { hopGate, hopUsed } from '@/lib/hop-approval'
+import { hopNumber, recordHop, candidateSignoff, type Signoff } from '@/lib/hop-record'
 import { consentText, mayMessage } from '@/lib/texts'
 import { mayMarket, type State } from '@/lib/bench-consent'
 import { send as sendMessage } from '@/lib/messages'
@@ -1079,6 +1080,8 @@ export async function POST(request: NextRequest) {
       // and nothing is sent. Her own employer staffing her is not a hop
       // she approves: the employment is that consent. `lib/hop-approval`.
       const hopIds: string[] = []
+      // Which yes is for which hop, so each is written on its own hop.
+      const hopYes: { below: string | null; ours: string | null } = { below: null, ours: null }
       if (!employedByUs) {
         const hops = adopted
           ? [
@@ -1087,14 +1090,17 @@ export async function POST(request: NextRequest) {
             ]
           : [{ from: fromCompanyId, fromName: vendorName, to: toCompanyId, toName: nextFirmName }]
         let stopped: { code: string; message: string } | null = null
-        for (const h of hops) {
+        for (const [i, h] of hops.entries()) {
           const gate = await hopGate({
             personId, fromCompanyId: h.from, toCompanyId: h.to, requirementId,
             askedById: submitter?.id ?? null,
             names: { person: person.name, fromFirm: h.fromName, nextFirm: h.toName, job: requirement.title },
           })
-          if (gate.ok) hopIds.push(gate.id)
-          else if (!stopped) stopped = gate
+          if (gate.ok) {
+            hopIds.push(gate.id)
+            if (adopted && i === 0) hopYes.below = gate.id
+            else hopYes.ours = gate.id
+          } else if (!stopped) stopped = gate
         }
         if (stopped) {
           item.status = 'error'
@@ -1218,7 +1224,7 @@ export async function POST(request: NextRequest) {
             data: { forwardedAt: new Date(), forwardedVia: 'ONWARD', forwardedById: submitter?.id ?? null },
           })
         }
-        return tx.submission.create({
+        const ours = await tx.submission.create({
           data: {
             requirementId,
             personId,
@@ -1239,10 +1245,28 @@ export async function POST(request: NextRequest) {
             submittedById: (caller.isService ? null : caller.person.id) ?? submitter?.id ?? null,
           },
         })
+
+        // Each hop approves on the record, in the same write as the hop
+        // (Pax, 2026-12-14): who approved, when, at which hop. `lib/hop-record`.
+        const signoffs: Signoff[] = []
+        if (parentSubmissionId && adopted) {
+          const at = { submissionId: parentSubmissionId, hop: await hopNumber(parentSubmissionId, tx), fromCompanyId: adopted.supplierId, toCompanyId: fromCompanyId }
+          signoffs.push({ ...at, party: 'SENDER', via: 'NETWORK_OFFER', companyId: adopted.supplierId })
+          const hers = await candidateSignoff(at, hopYes.below, false, tx)
+          if (hers) signoffs.push(hers)
+        }
+        const here = { submissionId: ours.id, hop: await hopNumber(ours.id, tx), fromCompanyId, toCompanyId }
+        const sentBy = caller.isService ? (submitter?.id ?? null) : caller.person.id
+        signoffs.push({ ...here, party: 'SENDER', via: sentBy ? 'PERSON' : 'SERVICE', companyId: fromCompanyId, approvedById: sentBy })
+        const hersHere = await candidateSignoff(here, hopYes.ours, employedByUs, tx)
+        if (hersHere) signoffs.push(hersHere)
+        await recordHop(signoffs, tx)
+        return ours
       })
 
-      // Her yes is written with the hop it let through.
-      await hopUsed(hopIds, submission.id)
+      // Her yes is written with the hop it let through: each on its own.
+      if (hopYes.below && submission.parentSubmissionId) await hopUsed([hopYes.below], submission.parentSubmissionId)
+      await hopUsed(hopIds.filter((id) => id !== hopYes.below || !submission.parentSubmissionId), submission.id)
 
       // Putting somebody forward is the answer to the invitation. The
       // single-candidate route said so; this one did not, and the client's

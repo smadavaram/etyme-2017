@@ -4282,6 +4282,7 @@ model Match {
 // One record, two views. Sent for the origin, received for the destination.
 model Submission {
   hopApprovals  HopApproval[]            @relation("hopApprovals")
+  hopSignoffs   HopSignoff[]             @relation("hopSignoffs")
   confirmations SubmissionConfirmation[]
   offers        Offer[]
   id            String                   @id @default(cuid())
@@ -4625,6 +4626,36 @@ model HopApproval {
   @@index([requirementId])
   @@index([submissionId])
   @@index([toCompanyId])
+}
+
+/// Each hop in a submission chain approves on the record (decision 215,
+/// release 2; Pax 2026-12-14): who approved, when, at which hop. Rows are
+/// only ever added, one per party per hop; the chain's history is read
+/// from them alone (`lib/hop-record`). An email forward to a client off
+/// Etyme is a hop of its own, written on the submission it went out from.
+model HopSignoff {
+  id            String     @id @default(cuid())
+  /// The submission the hop is (or, for an email forward, went out from).
+  submissionId  String
+  submission    Submission @relation("hopSignoffs", fields: [submissionId], references: [id], onDelete: Cascade)
+  /// 1 for the first firm sending her, counting up the chain.
+  hop           Int
+  /// SENDER · CANDIDATE · RECEIVER
+  party         String
+  /// PERSON · SERVICE · NETWORK_OFFER · HER_YES · EMPLOYMENT · REPRESENTATION · CLICK_ACCEPT
+  via           String
+  /// The firm acting, where a firm approved.
+  companyId     String?
+  /// The person who approved (record, no key).
+  approvedById  String?
+  /// Her yes to this hop, where it was her yes (record, no key).
+  hopApprovalId String?
+  toCompanyId   String?
+  toEmail       String?
+  approvedAt    DateTime   @default(now())
+
+  @@unique([submissionId, hop, party])
+  @@index([approvedById])
 }
 
 /// One vendor representing one person at one client.

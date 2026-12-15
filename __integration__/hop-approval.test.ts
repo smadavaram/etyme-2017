@@ -10,6 +10,9 @@ import { POST as answerOnPage } from '@/app/api/me/hop-approvals/[id]/route'
 import { GET as readLink, POST as answerByLink } from '@/app/api/hop-approval/[token]/route'
 import { signHop } from '@/lib/hop-approval'
 import { signInvite } from '@/lib/bench-invite'
+import { recordHop } from '@/lib/hop-record'
+import { POST as acceptNonSolicit } from '@/app/api/submissions/[id]/non-solicit/route'
+import { GET as chainOf } from '@/app/api/submissions/[id]/chain/route'
 
 vi.mock('next-auth/next', () => ({ getServerSession: async () => null }))
 
@@ -193,5 +196,62 @@ describe('each hop is approved by her, on the record', () => {
     const r = await put(it_.employee)
     expect(r.body.data.results[0].status, JSON.stringify(r.body.data.results[0])).toBe('created')
     expect(await prisma.hopApproval.count({ where: { personId: it_.employee } })).toBe(0)
+  })
+
+  it('each hop carries who approved it, when, and at which hop: the sending seat and her yes', async () => {
+    const sub = await prisma.submission.findFirstOrThrow({ where: { requirementId: it_.requisition, personId: it_.worker } })
+    const seat = await prisma.person.findUniqueOrThrow({ where: { primaryEmail: PINNACLE } })
+    const rows = await prisma.hopSignoff.findMany({ where: { submissionId: sub.id }, orderBy: { party: 'asc' } })
+    expect(rows.map((r) => [r.hop, r.party, r.via])).toEqual([[1, 'CANDIDATE', 'HER_YES'], [1, 'SENDER', 'PERSON']])
+    const her = rows.find((r) => r.party === 'CANDIDATE')!
+    const yes = await prisma.hopApproval.findUniqueOrThrow({ where: { id: it_.ask } })
+    expect(her).toMatchObject({ approvedById: it_.worker, hopApprovalId: it_.ask, toCompanyId: co['world-northbend'] })
+    expect(her.approvedAt.getTime()).toBe(yes.decidedAt!.getTime())
+    expect(rows.find((r) => r.party === 'SENDER')).toMatchObject({ approvedById: seat.id, companyId: co['world-pinnacle'] })
+  })
+
+  it('the chain is read back from the record, and the firms see only their own hop', async () => {
+    const sub = await prisma.submission.findFirstOrThrow({ where: { requirementId: it_.requisition, personId: it_.worker } })
+    const read = async () => json(await chainOf(req('GET', `/api/submissions/${sub.id}/chain`), { params: Promise.resolve({ id: sub.id }) }))
+    as(WREN)
+    const hers = await read()
+    expect(hers.status).toBe(200)
+    expect(hers.body.data.hops).toHaveLength(1)
+    const pinnacle = await prisma.company.findUniqueOrThrow({ where: { id: co['world-pinnacle'] } })
+    expect(hers.body.data.hops[0]).toMatchObject({ hop: 1, from: pinnacle.name, missing: [], waiting: ['RECEIVER'] })
+    expect(hers.body.data.hops[0].says).toContain('The candidate said yes on')
+    expect(hers.body.data.hops[0].says).not.toContain('Wren')
+    as(NORTHBEND.programme)
+    expect((await read()).body.data.hops).toHaveLength(1)
+    as(PAT)
+    const stranger = await read()
+    expect([403, 404]).toContain(stranger.status)
+    expect(stranger.body.data).toBeUndefined()
+  })
+
+  it('the receiving firm accepts the non-solicit, and its approval joins the hop on the record', async () => {
+    const sub = await prisma.submission.findFirstOrThrow({ where: { requirementId: it_.requisition, personId: it_.worker } })
+    as(NORTHBEND.programme)
+    const r = await json(await acceptNonSolicit(req('POST', `/api/submissions/${sub.id}/non-solicit`, { accept: true }), { params: Promise.resolve({ id: sub.id }) }))
+    expect(r.status, JSON.stringify(r.body)).toBe(200)
+    const clicker = await prisma.person.findUniqueOrThrow({ where: { primaryEmail: NORTHBEND.programme } })
+    const row = await prisma.hopSignoff.findUniqueOrThrow({ where: { submissionId_hop_party: { submissionId: sub.id, hop: 1, party: 'RECEIVER' } } })
+    expect(row).toMatchObject({ via: 'CLICK_ACCEPT', approvedById: clicker.id, companyId: co['world-northbend'] })
+    const read = await json(await chainOf(req('GET', `/api/submissions/${sub.id}/chain`), { params: Promise.resolve({ id: sub.id }) }))
+    expect(read.body.data.hops[0]).toMatchObject({ missing: [], waiting: [] })
+    expect(read.body.data.hops[0].says).toContain('accepted the non-solicit')
+  })
+
+  it('the employee hop records the employment as her consent, never a yes she did not give', async () => {
+    const sub = await prisma.submission.findFirstOrThrow({ where: { requirementId: it_.requisition, personId: it_.employee } })
+    const her = await prisma.hopSignoff.findUniqueOrThrow({ where: { submissionId_hop_party: { submissionId: sub.id, hop: 1, party: 'CANDIDATE' } } })
+    expect(her).toMatchObject({ via: 'EMPLOYMENT', approvedById: null, companyId: co['world-pinnacle'] })
+  })
+
+  it('the record only grows: a second write of the same approval changes nothing', async () => {
+    const sub = await prisma.submission.findFirstOrThrow({ where: { requirementId: it_.requisition, personId: it_.worker } })
+    const before = await prisma.hopSignoff.findMany({ where: { submissionId: sub.id }, orderBy: { id: 'asc' } })
+    await recordHop([{ submissionId: sub.id, hop: 1, party: 'SENDER', via: 'SERVICE', approvedById: null }])
+    expect(await prisma.hopSignoff.findMany({ where: { submissionId: sub.id }, orderBy: { id: 'asc' } })).toEqual(before)
   })
 })

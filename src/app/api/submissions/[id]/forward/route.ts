@@ -1,4 +1,5 @@
 import { hopGate, hopUsed } from '@/lib/hop-approval'
+import { hopNumber, recordHop, candidateSignoff } from '@/lib/hop-record'
 import { NextRequest, NextResponse } from 'next/server'
 import { nonSolicitOnCreate } from '@/lib/non-solicit'
 import { getCallerContext } from '@/lib/api-context'
@@ -117,6 +118,7 @@ export async function POST(
   // otherwise go, so she is never asked about a send that is refused
   // for another reason. `lib/hop-approval`.
   let hopId: string | null = null
+  let herEmployer = false
   const herYesToThisHop = async (next: { id: string | null; name: string }): Promise<NextResponse | null> => {
     const employsHer = await prisma.context.findFirst({
       where: {
@@ -125,7 +127,7 @@ export async function POST(
       },
       select: { id: true },
     })
-    if (employsHer) return null
+    if (employsHer) { herEmployer = true; return null }
     const gate = await hopGate({
       personId: submission.personId,
       fromCompanyId: desk!.companyId,
@@ -456,6 +458,20 @@ export async function POST(
 
   // Her yes is written with the hop it let through.
   if (hopId) await hopUsed([hopId], childId ?? submission.id, now)
+
+  // The hop approves on the record (Pax, 2026-12-14): the seat that sent it,
+  // and her yes or her employer. An email forward is a hop of its own,
+  // written on the submission it went out from. `lib/hop-record`.
+  {
+    const at = childId
+      ? { submissionId: childId, hop: await hopNumber(childId), fromCompanyId: desk!.companyId, toCompanyId: body.toCompanyId as string }
+      : { submissionId: submission.id, hop: (await hopNumber(submission.id)) + 1, fromCompanyId: desk!.companyId, toEmail: via === 'EMAIL' ? String(body.email ?? '') : null }
+    const hers = await candidateSignoff(at, hopId, herEmployer)
+    await recordHop([
+      { ...at, party: 'SENDER', via: 'PERSON', companyId: desk!.companyId, approvedById: caller.person.id, approvedAt: now },
+      ...(hers ? [hers] : []),
+    ])
+  }
 
   await prisma.submission.update({
     where: { id: submission.id },
