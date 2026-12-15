@@ -1156,6 +1156,8 @@ model Company {
   cohorts                    Cohort[]
   enrollmentsHere            Enrollment[]
   courseAdoptions            CourseAdoption[]
+  /// The firm's own Terms and Privacy for its door, every version kept (Sharath, 2026-12-15).
+  siteLegalTexts             SiteLegalText[]
   learningPaths              LearningPath[]
   trainingAssignments        TrainingAssignment[]
   lessonVideos               LessonVideo[]
@@ -8320,6 +8322,34 @@ model Enrollment {
 /// A company takes another's course and assigns it to its own teams
 /// (record 133). Progress rides on the adopter's enrollments. The creator
 /// reads completion counts only, unless grantsNamedEvidence.
+/// A firm's own Terms or Privacy page for its door (Sharath, 2026-12-15).
+/// Every door has both from day one: with no row, the door shows the
+/// platform's standard text. The Owner edits or replaces it in Settings; it
+/// is the firm's text, and Etyme writes none of it for them. Every save is a
+/// new version, so who changed it, when, and every earlier text are kept.
+/// A version with no body puts the door back on the standard text.
+enum SiteLegalKind {
+  TERMS
+  PRIVACY
+}
+
+model SiteLegalText {
+  id          String        @id @default(cuid())
+  companyId   String
+  company     Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  kind        SiteLegalKind
+  /// 1, 2, 3 per firm and kind; the highest is the one the door shows.
+  version     Int
+  /// The firm's own words. Null means "back to the platform's standard text".
+  body        String?
+  /// The Person who saved this version (an Owner).
+  writtenById String
+  writtenAt   DateTime      @default(now())
+
+  @@unique([companyId, kind, version])
+  @@index([companyId, kind])
+}
+
 model CourseAdoption {
   id                  String       @id @default(cuid())
   courseId            String

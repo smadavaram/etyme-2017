@@ -260,7 +260,7 @@ function StepPage({ step, track, progress, complete, href, Nav, tenant, firm, si
         : <div className="mt-4" data-on-record="no"><p className="font-semibold">Sign in to finish the track.</p><p className="mt-1">Lessons, projects and your completion are kept on your own record. Lessons you finished in this browser are kept when you sign in. <a className="underline" href="/login">Sign in</a>.</p></div>)}
       {complete && signedIn && <CredentialPanel tenant={tenant} track={track.key} />}
       {complete && signedIn && <ReviewPanel tenant={tenant} track={track.key} />}
-      {complete && <JoinPanel tenant={tenant} firm={firm} signedIn={signedIn} />}
+      {complete && <JoinPanel tenant={tenant} firm={firm} signedIn={signedIn} back={href(step.key)} />}
     </div>
   )
 }

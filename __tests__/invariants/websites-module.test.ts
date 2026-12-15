@@ -182,7 +182,8 @@ describe('a firm’s address always serves its own door', () => {
     expect(tenantDoorPath('sample-firm', '/site/other-firm/p/about')).toBe('/site/sample-firm/p/about')
     expect(tenantDoorPath('sample-firm', '/p/about')).toBe('/site/sample-firm/p/about')
     expect(tenantDoorPath('sample-firm', '/pricing')).toBe('/site/sample-firm/p/pricing')
-    expect(tenantDoorPath('talent.firm.example', '/terms')).toBe('/site/talent.firm.example/p/terms')
+    // Never Etyme's terms: since 2026-12-15 every door has its own Terms page (site-legal.test.ts).
+    expect(tenantDoorPath('talent.firm.example', '/terms')).toBe('/site/talent.firm.example/terms')
     expect(tenantDoorPath('sample-firm', '/api/site/sample-firm/ask')).toBeNull()
     expect(tenantDoorPath('sample-firm', '/learn')).toBeNull()
   })

@@ -12,6 +12,7 @@ import { BOARD_COPY, POOL_SAYS, BENCH_EMPTY, FEED_EMPTY, benchHeading, JOIN_BENC
 import { mailLeaves } from '@/lib/notify/mail-leaves'
 import { Ask } from '../ask'
 import type { FeaturedCourse } from '@/lib/public-site/door-proof'
+import { DEMO_TAG } from '@/lib/public-site/door'
 import { LearnDoor } from '@/app/learn/_components/learn-door'
 import { CONTAINER, SECTION_Y, TYPE } from '@/lib/public-site/grid'
 import { DoorView, DoorPageView } from './door-view'
@@ -540,6 +541,7 @@ function Featured({ site, courses }: { site: PublicSite; courses: FeaturedCourse
             >
               <span className="block font-serif text-[17px] text-etyme-ink" style={styleOf(site.look).heading}>{c.title}</span>
               {c.hours != null && <span className="block text-[13px] text-etyme-muted tabular-nums mt-0.5">{c.hours} hours</span>}
+              {c.adopted && <span className="block text-[13px] text-etyme-muted mt-0.5" data-adopted>Adopted course</span>}
               <span aria-hidden="true" className="block mt-3 h-0.5 bg-etyme-rule">
                 <span
                   className={`block h-full w-0 transition-[width] duration-500 ease-out group-hover:w-full group-focus-visible:w-full motion-reduce:w-full motion-reduce:transition-none ${accent ? '' : 'bg-etyme-verified'}`}
@@ -633,7 +635,7 @@ function Proof({ site, lines }: { site: PublicSite; lines: string[] }) {
     <>
       <H2 look={site.look}>{site.headings.proof ?? 'What people finished here'}</H2>
       <ul className="mt-3 space-y-1.5 text-[15px] text-etyme-ink max-w-xl">
-        {lines.map((l) => <li key={l}>{l}</li>)}
+        {lines.map((l) => <li key={l}>{l}{site.demo && <em className="d-demo-tag" data-demo-tag>{DEMO_TAG}</em>}</li>)}
       </ul>
       <p className="text-[13px] text-etyme-muted mt-2">Counted from the learning record. No names.</p>
     </>

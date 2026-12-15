@@ -38,7 +38,8 @@ export type HeroShape =
   | 'portal'         // the client's ask to suppliers, its open jobs counted
 
 /** The company layer's own slots; every other slot is a record section key. */
-export type CompanySlot = 'hero' | 'evidence' | 'lanes' | 'about' | 'process' | 'reach'
+/** 'trainings' is the firm's courses, the free course's entry and their proof: first among the content sections on every layout (Sharath, 2026-12-15). */
+export type CompanySlot = 'hero' | 'evidence' | 'trainings' | 'lanes' | 'about' | 'process' | 'reach'
 export type DoorSlot = CompanySlot | SectionKey
 
 export type TemplateShape = {
@@ -54,23 +55,23 @@ export type TemplateShape = {
 export const TEMPLATE_SHAPES: Record<DoorTemplate, TemplateShape> = {
   ESTABLISHED: {
     hero: 'split-record', proofInHero: true, rail: false,
-    slots: ['hero', 'evidence', 'lanes', 'board', 'openPositions', 'comingFree', 'pods', 'process', 'reputation', 'about', 'feed', 'joinBench', 'ask', 'reach'],
+    slots: ['hero', 'evidence', 'trainings', 'lanes', 'board', 'openPositions', 'comingFree', 'pods', 'process', 'reputation', 'about', 'feed', 'joinBench', 'ask', 'reach'],
   },
   LAUNCH: {
     hero: 'center', proofInHero: true, rail: false,
-    slots: ['hero', 'evidence', 'process', 'lanes', 'ask', 'board', 'openPositions', 'comingFree', 'pods', 'joinBench', 'about', 'feed', 'reach'],
+    slots: ['hero', 'evidence', 'trainings', 'process', 'lanes', 'ask', 'board', 'openPositions', 'comingFree', 'pods', 'joinBench', 'about', 'feed', 'reach'],
   },
   JOB_BOARD: {
     hero: 'job-list', proofInHero: false, rail: false,
-    slots: ['hero', 'evidence', 'board', 'openPositions', 'joinBench', 'comingFree', 'lanes', 'process', 'pods', 'about', 'feed', 'ask', 'reach'],
+    slots: ['hero', 'evidence', 'trainings', 'board', 'openPositions', 'joinBench', 'comingFree', 'lanes', 'process', 'pods', 'about', 'feed', 'ask', 'reach'],
   },
   BENCH: {
     hero: 'skill-grid', proofInHero: false, rail: false,
-    slots: ['hero', 'evidence', 'comingFree', 'ask', 'lanes', 'board', 'openPositions', 'pods', 'joinBench', 'process', 'about', 'feed', 'reach'],
+    slots: ['hero', 'evidence', 'trainings', 'comingFree', 'ask', 'lanes', 'board', 'openPositions', 'pods', 'joinBench', 'process', 'about', 'feed', 'reach'],
   },
   COMMUNITY: {
     hero: 'compact', proofInHero: false, rail: true,
-    slots: ['hero', 'evidence', 'feed', 'comingFree', 'joinBench', 'pods', 'board', 'openPositions', 'lanes', 'about', 'ask', 'reach'],
+    slots: ['hero', 'evidence', 'trainings', 'feed', 'comingFree', 'joinBench', 'pods', 'board', 'openPositions', 'lanes', 'about', 'ask', 'reach'],
   },
 }
 

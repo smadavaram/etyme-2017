@@ -110,6 +110,7 @@ export const PLUGIN_REGISTRY: readonly PluginDecl[] = [
     routes: [
       { prefix: '/api/settings/site', by: 'GATE' },
       { prefix: '/api/settings/site-branding', by: 'OPEN', why: 'It records the Owner’s branding yes, which is one of the three checks the switch needs before it may turn on, so it cannot wait for the switch.' },
+      { prefix: '/api/settings/site-legal', by: 'OPEN', why: 'Every door has its own Terms and Privacy from day one, whether or not the site is public yet, so the Owner can write them before the switch turns on.' },
       { prefix: '/api/settings/website-checks', by: 'OPEN', why: 'It reads and records the three checks the switch needs before it may turn on, so it cannot wait for the switch.' },
     ],
     agents: [], actions: [], actKinds: [],

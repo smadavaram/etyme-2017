@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { SiteLayoutPanel } from './site-layout-panel'
+import { SiteLegalPanel } from './site-legal-panel'
 import { readJson } from '@/lib/read-response'
 import { FormMessage } from '@/components/ui/form'
 import { Panel } from './panel-bits'
@@ -92,6 +93,7 @@ export function PluginsPanel() {
         </ul>
       )}
       {data?.plugins.some((p) => p.key === 'WEBSITE') && <SiteLayoutPanel onChanged={load} />}
+      {data?.plugins.some((p) => p.key === 'WEBSITE') && <SiteLegalPanel />}
       {data?.plugins.some((p) => p.key === 'WEBSITE') && <WebsiteChecks canSet={data.canSwitch} onChanged={load} />}
       {err && <FormMessage tone="error">{err}</FormMessage>}
     </Panel>

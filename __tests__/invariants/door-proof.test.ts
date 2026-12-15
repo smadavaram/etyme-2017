@@ -17,6 +17,7 @@ const h = vi.hoisted(() => ({
   done: [] as Row[],
   badges: 0,
   reads: [] as string[],
+  adopted: [] as Row[],
 }))
 vi.mock('@/lib/db', () => ({
   prisma: {
@@ -27,6 +28,7 @@ vi.mock('@/lib/db', () => ({
     consultantProfile: { findMany: async () => [] },
     verification: { findMany: async () => [] },
     course: { findMany: async (a: Row) => { h.reads.push('course'); return a.where.isPublic ? h.courses : [] } },
+    courseAdoption: { findMany: async () => { h.reads.push('courseAdoption'); return h.adopted ?? [] } },
     enrollment: { findMany: async () => [], groupBy: async () => { h.reads.push('enrollment'); return h.done } },
     learnBadge: { count: async () => { h.reads.push('badge'); return h.badges } },
     requirement: { findMany: async () => [] },
@@ -102,6 +104,14 @@ describe('the door reads the record', () => {
     const d = await readDoorLearn({ id: 'co1', featuredCourseIds: ['c2'] })
     expect(d.proof).toEqual(['Fewer than 5 people finished Working with AI on Etyme', '12 people finished Spark basics on Etyme', '20 badges earned on Etyme'])
     expect(d.featured.map((c) => c.title)).toEqual(['Spark basics'])
+  })
+  it('a course the firm adopted can be featured and counted on its door, and says it was adopted', async () => {
+    h.courses = COURSES; h.adopted = [{ course: { id: 'a1', title: 'Adopted sample course', duration: 4 } }]
+    h.done = [{ courseId: 'a1', _count: { _all: 7 } }]; h.badges = 0
+    const d = await readDoorLearn({ id: 'co1', featuredCourseIds: ['a1', 'c2'] })
+    expect(d.featured).toEqual([{ id: 'a1', title: 'Adopted sample course', hours: 4, adopted: true }, { id: 'c2', title: 'Spark basics', hours: 12 }])
+    expect(d.proof).toContain('7 people finished Adopted sample course on Etyme')
+    h.adopted = []
   })
   it('no person is read, so no name can reach the page', async () => {
     h.courses = COURSES; h.done = [{ courseId: 'c2', _count: { _all: 12 } }]; h.badges = 6

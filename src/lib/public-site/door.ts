@@ -15,6 +15,8 @@
  * Pure: no database.
  */
 import type { PublicSite } from '../public-site'
+import { OPENING_CARDS, OPENING_QUESTION, routeFor } from '@/lib/training/courses/opening'
+import { entryPath } from '@/lib/training/credential'
 import type { SectionKey } from './site-look'
 import { DOOR_TEMPLATES, templateFor, shapeOf, type DoorTemplate, type DoorKind, type DoorSlot, type HeroShape } from './door-template'
 import { DOOR_SKINS, skinFor, type DoorSkin } from './door-skin'
@@ -58,7 +60,35 @@ export type DoorModel = {
   skills: SkillTile[]
   about: string[]
   process: { title: string; line: string }[]
+  /** The Trainings section, or null where the firm's learning site is off. */
+  trainings: Trainings | null
   slots: DoorSlot[]
+}
+
+/**
+ * Trainings (Sharath, 2026-12-15): the candidate-attraction surface, first
+ * among the door's content sections. The firm's featured courses (its own
+ * and adopted), the free courses' entry ("What are you?", one tap, no
+ * sign-in to look) and the record's completions and badges as proof. Every
+ * link stays on the firm's own learning site, so a finished course lands
+ * on the firm's bench offer, never on a generic sign-up.
+ */
+export type Trainings = {
+  entry: Action
+  question: string
+  free: { label: string; line: string; href: string }[]
+  offer: string | null
+}
+
+export function trainingsOf(site: PublicSite): Trainings | null {
+  if (!site.learnOpen) return null
+  const home = entryPath(site.slug)
+  return {
+    entry: { label: `${OPENING_QUESTION} Start a free course`, href: home },
+    question: OPENING_QUESTION,
+    free: OPENING_CARDS.filter((c) => c.live).map((c) => ({ label: c.label, line: c.line, href: routeFor(site.slug, c.track) ?? home })),
+    offer: site.doorLearn?.offer ?? null,
+  }
 }
 
 /** The label a figure carries on a demo door, so a sample count is never read as a real one. */
@@ -176,11 +206,15 @@ function jobsOf(site: PublicSite): { rows: JobRow[]; total: number } {
   }
 }
 
-function slotsOf(kind: DoorKind, lanes: Lane[], present: SectionKey[]): DoorSlot[] {
+/** The record sections the Trainings slot draws in one place; never drawn again lower down. */
+export const TRAINING_SECTIONS: SectionKey[] = ['learn', 'featured', 'proof', 'courses']
+
+function slotsOf(kind: DoorKind, lanes: Lane[], present: SectionKey[], trains: boolean): DoorSlot[] {
   const named = shapeOf(kind).slots
-  const has = new Set(present.filter((k) => !ABSORBED.includes(k)))
+  const has = new Set(present.filter((k) => !ABSORBED.includes(k) && !(trains && TRAINING_SECTIONS.includes(k))))
   const company = new Set<DoorSlot>(['hero', 'evidence', 'about', 'process', 'reach'])
   if (lanes.length > 0) company.add('lanes')
+  if (trains) company.add('trainings')
   const slots = named.filter((s) => company.has(s) || has.has(s as SectionKey))
   const rest = [...has].filter((k) => !slots.includes(k))
   slots.splice(slots.indexOf('reach'), 0, ...rest)
@@ -206,7 +240,8 @@ function modelOf(site: PublicSite, present: SectionKey[], kind: DoorKind, templa
     skills: site.skills.filter((s) => s.count > 0).slice(0, 8).map((s) => ({ skill: s.skill, count: s.count })),
     about: aboutOf(site),
     process: processOf(site, kind),
-    slots: slotsOf(kind, lanes, present),
+    trainings: kind === 'PORTAL' ? null : trainingsOf(site),
+    slots: slotsOf(kind, lanes, present, kind !== 'PORTAL' && site.learnOpen),
   }
 }
 

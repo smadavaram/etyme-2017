@@ -106,6 +106,7 @@ export const EVENT_TYPES = [
   'site.compliance_pass_required_set',
   'site.compliance_pass_recorded',
   'site.settings_saved',
+  'site.legal_saved',
   'site.change_asked',
 
   // Pricing, the complete flow (decision 169): a charge recorded, paid, and a person's live switch

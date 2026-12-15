@@ -180,3 +180,20 @@ img.d-mark{background:transparent}
 .d-page{max-width:760px}
 .d-page-title{font-size:var(--h2);line-height:1.12;font-weight:750;margin-top:10px!important}
 .d-page-body{margin-top:22px;display:grid;gap:16px;font-size:17px;line-height:1.65}
+
+/* Trainings: first content section (2026-12-15). Cards share the lanes' card look. */
+.d-train-go{margin-top:18px}
+/* An outlined link, never a second filled button: the hero keeps the door's one filled action. */
+.d-train-entry{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:var(--r-btn);border:1.5px solid currentColor;font:600 15px/1 var(--f-body);text-decoration:none}
+.d-train-entry:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.d-train-h{margin-top:28px;font-size:15px;letter-spacing:.02em}
+.d-train{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:12px!important}
+.d-train li a{display:block;height:100%;background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);text-decoration:none}
+.d-train li a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.d-train-t{display:block;color:var(--card-ink);font-weight:600}
+.d-train-m{display:block;color:var(--card-muted);font-size:14px;margin-top:6px}
+.d-train-proof{margin-top:22px!important;display:grid;gap:6px}
+
+/* The firm's Terms and Privacy links, on every door's footer (2026-12-15). */
+.d-legal a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.d-train-part{margin-top:22px}

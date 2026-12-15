@@ -20,7 +20,8 @@ export type DoorCounts = {
   badges: number
 }
 
-export type FeaturedCourse = { id: string; title: string; hours: number | null }
+/** `adopted`: a course the firm adopted from another firm (record 133); the creator keeps it, the learners are this firm's. */
+export type FeaturedCourse = { id: string; title: string; hours: number | null; adopted?: boolean }
 
 export type DoorLearn = {
   featured: FeaturedCourse[]

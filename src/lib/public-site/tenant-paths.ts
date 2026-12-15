@@ -25,6 +25,7 @@ export const ETYME_ONLY_PATHS = [
  *   /portal, /portal/x     the firm's own vendor portal, whatever x says
  *   /site/x/rest           the firm's own door, whatever x says
  *   /p/page                one of the firm's own saved pages
+ *   /terms, /privacy       the firm's own Terms and Privacy pages, which every door has
  *   an Etyme-only page     looked up among the firm's own saved pages; where it
  *                          has none of that name, its door's "no page here"
  */
@@ -36,6 +37,8 @@ export function tenantDoorPath(value: string, path: string): string | null {
   if (head === 'portal') return parts.length <= 2 ? `/portal/${own}` : `/portal/${own}/${parts.slice(2).join('/')}`
   if (head === 'site') return parts.length <= 2 ? `/site/${own}` : `/site/${own}/${parts.slice(2).join('/')}`
   if (head === 'p' && parts.length >= 2) return `/site/${own}/p/${parts.slice(1).join('/')}`
+  // Every door has its own Terms and Privacy (2026-12-15); Etyme's own never shows on a firm's address.
+  if (parts.length === 1 && (head === 'terms' || head === 'privacy')) return `/site/${own}/${head}`
   if ((ETYME_ONLY_PATHS as readonly string[]).includes(head)) return `/site/${own}/p/${parts.join('/')}`
   return null
 }

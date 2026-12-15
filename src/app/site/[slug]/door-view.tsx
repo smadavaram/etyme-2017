@@ -4,6 +4,7 @@ import type { SectionKey } from '@/lib/public-site/site-look'
 import { doorModel, portalModel, DEMO_BAND, DEMO_TAG, type DoorModel, type DoorSlot, type ProofFact } from '@/lib/public-site/door'
 import { doorBranding, type DoorBranding } from '@/lib/public-site/door-branding'
 import { formatDayLong } from '@/lib/format-date'
+import { legalHref, LEGAL_TITLES, STANDARD_TEXT_SAYS, OWN_TEXT_SAYS } from '@/lib/public-site/site-legal'
 import './door.css'
 import './door-skins.css'
 
@@ -191,6 +192,44 @@ function Reach({ site, m, nodes }: { site: PublicSite; m: DoorModel; nodes: Node
   )
 }
 
+/**
+ * Trainings (Sharath, 2026-12-15): first among the content sections. The
+ * free course's opening is one tap away and needs no sign-in to look; every
+ * link stays on this firm's learning site, so finishing a course lands on
+ * this firm's bench offer. The featured courses and the proof are the record's
+ * own sections (`sectionsOf`), drawn here instead of lower down, so the
+ * Owner's pick, the tenant color and the count floor hold unchanged. The
+ * firm's full course list, where it shows one, sits under them.
+ */
+function Trainings({ m, nodes }: { m: DoorModel; nodes: Nodes }) {
+  const t = m.trainings
+  if (!t) return null
+  // The record's own sections, each still marked as itself, drawn here instead of lower down.
+  const part = (k: SectionKey) => nodes[k] ? <div data-section={k} className={`d-train-part d-train-${k}`}>{nodes[k]}</div> : null
+  return (
+    <>
+      <h2>Trainings</h2>
+      <p className="d-line">Free courses that get you ready for work, from {m.name}. Start without an account.</p>
+      <p className="d-train-go"><a className="d-train-entry" href={t.entry.href} data-trainings-entry>{t.entry.label}</a></p>
+      {part('learn')}
+      {part('featured')}
+      {t.free.length > 0 && (
+        <>
+          <h3 className="d-train-h">Free courses, by where you are now</h3>
+          <ul className="d-train" data-trainings-free>
+            {t.free.map((c) => (
+              <li key={c.href}><a href={c.href}><span className="d-train-t">{c.label}</span><span className="d-train-m">{c.line}</span></a></li>
+            ))}
+          </ul>
+        </>
+      )}
+      {part('proof')}
+      {!nodes.learn && t.offer && <p className="d-source">{t.offer}</p>}
+      {part('courses')}
+    </>
+  )
+}
+
 /** A side rail on wide screens (COMMUNITY): the proof beside the reading column, and a plain link to the one action. */
 function Rail({ m }: { m: DoorModel }) {
   return (
@@ -236,6 +275,7 @@ function DoorFoot({ site, b, honesty }: { site: PublicSite; b: DoorBranding; hon
       <div className="d-in">
         <p>{b.name} · on the record since {formatDayLong(site.liveSince)}.</p>
         <p>{honesty}</p>
+        <p className="d-legal" data-legal-links=""><a href={legalHref(site.slug, 'TERMS')}>{LEGAL_TITLES.TERMS}</a><span aria-hidden="true"> · </span><a href={legalHref(site.slug, 'PRIVACY')}>{LEGAL_TITLES.PRIVACY}</a></p>
         {site.runsOnEtyme === true && <p><a href="https://etyme.com" data-runs-on="">Runs on Etyme</a></p>}
       </div>
     </footer>
@@ -281,6 +321,7 @@ function drawCompany(site: PublicSite, m: DoorModel, nodes: Nodes) {
   return (s: DoorSlot): ReactNode => {
     switch (s) {
       case 'evidence': return <Evidence m={m} />
+      case 'trainings': return <Trainings m={m} nodes={nodes} />
       case 'lanes': return <Lanes m={m} />
       case 'about': return <About site={site} m={m} />
       case 'process': return <Process m={m} />
@@ -294,6 +335,7 @@ function drawCompany(site: PublicSite, m: DoorModel, nodes: Nodes) {
 export function DoorView({ site, nodes }: { site: PublicSite; nodes: Nodes }) {
   const m = doorModel(site, Object.keys(nodes) as SectionKey[])
   const nav: DoorNav[] = [
+    ...(m.slots.includes('trainings') ? [{ href: '#trainings', label: 'Trainings' }] : []),
     ...(m.slots.includes('lanes') ? [{ href: '#lanes', label: 'Services' }] : []),
     ...(m.slots.includes('board') ? [{ href: '#board', label: 'Jobs' }] : []),
     ...(m.slots.includes('comingFree') ? [{ href: '#comingFree', label: 'Bench' }] : []),
@@ -337,7 +379,7 @@ export function PortalDoorView({ site, parts }: { site: PublicSite; parts: { boo
  * and branding as its door, never Etyme's palette (Websites module,
  * 2026-12-12). The title and words are the Owner's, shown as saved.
  */
-export function DoorPageView({ site, page }: { site: PublicSite; page: { title: string; body: string } }) {
+export function DoorPageView({ site, page, honesty, legal }: { site: PublicSite; page: { title: string; body: string }; honesty?: string; legal?: 'TERMS' | 'PRIVACY' }) {
   const m = doorModel(site, [])
   const b = doorBranding(site.look, site.name)
   const home = `/site/${encodeURIComponent(site.slug)}`
@@ -354,7 +396,7 @@ export function DoorPageView({ site, page }: { site: PublicSite; page: { title: 
     >
       <DoorTop b={b} demo={m.demo} home={home} nav={[{ href: home, label: 'Home' }]} />
       <main id="main">
-        <section data-door-section="page" data-public-section="page" className="d-sec d-s-page">
+        <section data-door-section="page" data-public-section="page" data-legal={legal} className="d-sec d-s-page">
           <div data-grid-container="" className="d-in d-page">
             <p className="d-eyebrow"><a href={home}>{b.name}</a></p>
             <h1 data-grid-heading="" className="d-page-title">{page.title}</h1>
@@ -364,7 +406,16 @@ export function DoorPageView({ site, page }: { site: PublicSite; page: { title: 
           </div>
         </section>
       </main>
-      <DoorFoot site={site} b={b} honesty="Everything on this page is written by the firm itself. Nothing on it is a recommendation." />
+      <DoorFoot site={site} b={b} honesty={honesty ?? 'Everything on this page is written by the firm itself. Nothing on it is a recommendation.'} />
     </div>
   )
+}
+
+/**
+ * The firm's Terms or Privacy page (Sharath, 2026-12-15), in its door's
+ * look. The firm's own text says so; the platform's standard text says it is
+ * the standard text, so nobody reads it as the firm's own words.
+ */
+export function DoorLegalView({ site, legal }: { site: PublicSite; legal: { kind: 'TERMS' | 'PRIVACY'; title: string; body: string; isStandard: boolean } }) {
+  return <DoorPageView site={site} page={{ title: legal.title, body: legal.body }} legal={legal.kind} honesty={legal.isStandard ? STANDARD_TEXT_SAYS : OWN_TEXT_SAYS} />
 }

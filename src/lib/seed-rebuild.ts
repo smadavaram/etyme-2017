@@ -158,7 +158,7 @@ export const DELETE_ORDER = [
   // line and the payer; the payer's coding settings name the payer.
   'BillFeedMessage', 'CompanyCoding',
   'Credential', 'EmailToken', 'SignInFailure', 'Context', 'ProgramSeat', 'ProgramSeatRequest', 'TradeLinkRequest', 'AccessLog', 'Interview', 'IdentityMatch', 'SupplierInvite',
-  'Counterparty', 'CompanyContact', 'OnboardingAsk', 'BenchListing', 'BenchWant', 'BenchHolidaySwitch', 'VisaDocument', 'VisaEvent', 'MasterAgreementVersion',
+  'Counterparty', 'CompanyContact', 'SiteLegalText', 'OnboardingAsk', 'BenchListing', 'BenchWant', 'BenchHolidaySwitch', 'VisaDocument', 'VisaEvent', 'MasterAgreementVersion',
   'AgreementSignature', 'EarlyPaymentDiscount', 'HeadcountPlan', 'ApprovalRuleVersion', 'RequirementApproval',
   'RequirementInvitation', 'Match', 'Lead', 'Representation', 'DoNotSubmit', 'BuyContractCandidate',
   // A commission row (2026-11-08) names a sell or buy line and the people
@@ -396,6 +396,8 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'Course.sourceCourseId': { as: 'RECORD' },
   'Course.sourceCompanyId': { as: 'RECORD' },
   'CourseAdoption.adoptedByPersonId': { as: 'RECORD' },
+  // Who saved a version of a firm's Terms or Privacy (2026-12-15): kept as history, like who adopted a course.
+  'SiteLegalText.writtenById': { as: 'RECORD' },
   'LearningPath.mentorPersonId': { as: 'RECORD' },
   'LearningPath.approvedByPersonId': { as: 'RECORD' },
   // The Owner who assigned a track (record 137 correction), kept as history.
