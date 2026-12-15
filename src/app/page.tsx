@@ -58,7 +58,7 @@ const CARD = 'rounded-[18px] border border-etyme-rule bg-etyme-raised'
 // Decision 213 (item 1): the violet fill is the primary buy button's alone, so the hero is ink and its Start free is the one filled violet button.
 const HERO_PRIMARY = PRIMARY
 const HERO_SECONDARY = 'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-white/70 px-6 py-3 text-[16px] font-semibold text-white hover:bg-white/10'
-const LINK = 'inline-flex min-h-11 items-center font-semibold text-etyme-action-press underline underline-offset-4'
+const LINK = 'inline-flex min-h-11 items-center font-semibold text-etyme-ink underline underline-offset-4'
 
 const ROLE_ICONS = [
   <path key="a" d="M20 6 9 17l-5-5" />,

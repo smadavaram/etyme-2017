@@ -42,3 +42,42 @@ describe('Pax, 2026-12-13: the demo video slot', () => {
     expect(on).toContain('poster="/walk.png"')
   })
 })
+
+describe('Pax, 2026-12-15: the home page keeps the accent for the buy button', () => {
+  it('an ordinary link on the home page is ink, never the action color', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const home = readFileSync(join(process.cwd(), 'src/app/page.tsx'), 'utf8')
+    const link = home.match(/^const LINK = '([^']*)'/m)?.[1] ?? ''
+    expect(link).toContain('text-etyme-ink')
+    expect(link).not.toMatch(/etyme-action/)
+  })
+})
+
+describe('Pax, 2026-12-15: the returning sign-in button reads "Continue as <email>"', () => {
+  it('the button says "Continue as", with a space before the address', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const login = readFileSync(join(process.cwd(), 'src/app/(auth)/login/page.tsx'), 'utf8')
+    expect(login).toMatch(/\{CONTINUE\} as<\/span>\{' '\}/)
+  })
+})
+
+describe('Pax, 2026-12-15: the firm dashboard', () => {
+  const read = async () => {
+    const { readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    return readFileSync(join(process.cwd(), 'src/app/dashboard/page.tsx'), 'utf8')
+  }
+  it('draws no explainer paragraph under the headline: the welcome line is behind the "?"', async () => {
+    const page = await read()
+    expect(page).not.toMatch(/<p[^>]*>\{queue\.welcome\}<\/p>/)
+    expect(page).toMatch(/<HelpTip label="About Today">[\s\S]*queue\.welcome[\s\S]*<\/HelpTip>/)
+  })
+  it('has a Trainings door, where the firm has Trainings on and the seat may open it', async () => {
+    const page = await read()
+    expect(page).toContain('data-door="trainings"')
+    expect(page).toContain('href="/dashboard/training"')
+    expect(page).toMatch(/includes\('TRAIN_TO_BENCH'\) && mayOpen\('\/dashboard\/training', permissions\)/)
+  })
+})

@@ -219,7 +219,7 @@ export default function LoginPage() {
     screen = (
       <div data-signed-in className="space-y-3">
         <a href={afterSignInHref(from, next)} aria-label={`${CONTINUE} as ${signedIn}`} className={`${doorButton} block text-center`}>
-          <span className="block">{CONTINUE}</span>
+          <span className="block">{CONTINUE} as</span>{' '}
           <span className="block text-xs font-normal text-white/80 [overflow-wrap:anywhere]">{signedIn}</span>
         </a>
         <button type="button" data-door="another-account" onClick={switching.run} disabled={switching.busy} className={doorOutline}>
