@@ -70,8 +70,9 @@ function FounderCoursePage({ tenant }: { tenant: string }) {
       <ul className="list-disc pl-5 space-y-1">{t.goodAt.map((g) => <li key={g}>{g}</li>)}</ul>
       {first && (
         <div data-grid-cta="" className={CTA_ROW} data-furniture="start">
-          <a className="btn-primary inline-flex items-center" href={`/learn/${tenant}/${t.key}/${first.lesson.key}`}>Sign in and start</a>
-          <a className="underline" href="/dashboard/founder">Open your workbook</a>
+          {/* Pax, 2026-12-15: lessons open signed out, so the start asks for no account; the workbook link says sign-in only keeps the work. */}
+          <a className="btn-primary inline-flex items-center" href={`/learn/${tenant}/${t.key}/${first.lesson.key}`}>Start the first lesson</a>
+          <a className="underline" href={`/login?from=${encodeURIComponent(tenant)}&next=${encodeURIComponent('/dashboard/founder')}`}>Sign in to keep your workbook</a>
         </div>
       )}
       <Curriculum tenant={tenant} track={t} />

@@ -141,11 +141,11 @@ const PART_1: Level = {
           },
           tryIt: {
             prompt: 'Write your positioning line: who you help, and with what. One sentence.',
-            starter: 'I ',
+            starter: '',
             rules: [
               { kind: 'minWords', value: 5, says: 'It has at least five words.' },
               { kind: 'maxWords', value: 20, says: 'It has twenty words or fewer.' },
-              { kind: 'containsAny', values: ['for', 'help', 'helps'], also: ['serve', 'support', 'assist', 'on behalf of'], says: 'It says who you help, for example with "for".', missed: 'Your line does not say who you help. Add the buyer, such as "for banks".' },
+              { kind: 'containsAny', values: ['for', 'help', 'helps'], also: ['serve', 'support', 'assist', 'on behalf of'], says: 'It says who you help, for example with "for".' },
             ],
             expected: 'Yes. A buyer can repeat a short line like that.',
           },
@@ -221,7 +221,7 @@ const PART_1: Level = {
             prompt: 'How many open job requests are in your lanes? Write the number you counted.',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20'], also: ['none', 'nothing', 'no job', 'no open', 'no request'], says: 'It gives a count, even if it is 0 or none.', missed: 'Your text has no number in it. If you counted none, write 0.' },
+              { kind: 'containsAny', values: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20'], also: ['none', 'nothing', 'no job', 'no open', 'no request'], says: 'It gives a count, even if it is 0 or none.' },
             ],
             expected: 'Yes. A count from the record is evidence; zero is evidence too.',
           },
@@ -237,7 +237,7 @@ const PART_1: Level = {
           key: 'founder-1-2-3',
           title: 'Talk to three buyers',
           intro:
-            'Your record shows what buyers did. A short call shows why. ' +
+            'A short call with a buyer shows why they buy; your record only shows what they did. ' +
             'Ask three buyers two questions, and write the answers down word for word. ' +
             'What was hardest last month? What would you pay to stop it? ' +
             'Do not pitch. Listen, and write.',
@@ -478,7 +478,7 @@ const PART_2: Level = {
           key: 'founder-2-4-1',
           title: 'What a buy signal is',
           intro:
-            'A buy signal is a signal that is close to money: a job request, a lead asking for a firm like yours, a question about a start date. ' +
+            'A buy signal is something a person says or does that shows they may soon pay you for people: a job request, a lead asking for a firm like yours, a question about a start date. ' +
             'Name each one by its kind. ' +
             'A kind tells you the next step: a job request needs candidates; a lead needs a call.',
           introduces: ['buy signal'],
@@ -577,7 +577,7 @@ const PART_2: Level = {
             expected: 'Yes. Bill rate minus pay rate.',
           },
           exercise: {
-            question: 'Example: bill 80, dollars pay 65 dollars. What is the margin per hour?',
+            question: 'Example: bill 80 dollars, pay 65 dollars. What is the margin per hour?',
             choices: ['145 dollars', '15 dollars', '65 dollars'],
             correctIndex: 1,
             reason: '80 dollars minus 65 dollars is 15 dollars.',
@@ -591,7 +591,7 @@ const PART_2: Level = {
             'Margin is not profit until every cost comes off. ' +
             'Etyme’s own costs are lines too: team seats, the flow charge, and AI credits. ' +
             'The flow charge is the same wherever the work came from. ' +
-            'Your client pays 1% of each contractor’s bill, capped by the bill rate. Your firm, as the supplier, pays 2%.',
+            'Your client pays 1% of each contractor’s monthly bill, up to a monthly cap set by that contractor’s bill rate: 25 dollars under 30 dollars an hour, 49 dollars under 60, 99 dollars at 60 or more. Your firm, as the supplier, pays 2%.',
           introduces: ['cost line', 'flow charge'],
           uses: ['margin'],
           example: {
@@ -599,7 +599,7 @@ const PART_2: Level = {
             text:
               'Section 5, How you profit (example numbers)\n' +
               '  Team seats       a monthly charge for each seat, after 60 free days\n' +
-              '  Flow charge      your client: 1% of each bill, capped by the rate\n' +
+              '  Flow charge      your client: 1% of each bill, up to its monthly cap\n' +
               '                   your firm, as the supplier: 2%\n' +
               '  AI credits       what your agent used\n' +
               'Every line is shown. None is hidden in the margin.',
@@ -619,7 +619,7 @@ const PART_2: Level = {
             choices: ['1%', '2%', 'Nothing'],
             correctIndex: 1,
             reason: 'The supplier pays a flat 2%, whoever brought the work.',
-            whyNot: ['1% is what her client pays, capped by the bill rate.', '', 'Money through Etyme always carries a flow charge.'],
+            whyNot: ['1% is what her client pays, up to its monthly cap.', '', 'Money through Etyme always carries a flow charge.'],
           },
         }),
         lesson({
@@ -709,7 +709,7 @@ const PART_3: Level = {
             prompt: 'Name three of the five covers.',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['errors and omissions', 'e&o', 'general liability', 'cyber', 'workers compensation', 'umbrella'], also: ['errors', 'omissions', 'liability', 'workers', 'compensation'], says: 'It names one of the five covers, such as cyber or umbrella.', missed: 'Your text names none of the five covers. Read the list in the lesson again.' },
+              { kind: 'containsAny', values: ['errors and omissions', 'e&o', 'general liability', 'cyber', 'workers compensation', 'umbrella'], also: ['errors', 'omissions', 'liability', 'workers', 'compensation'], says: 'It names one of the five covers, such as cyber or umbrella.' },
               { kind: 'minWords', value: 3, says: 'It has at least three words.' },
             ],
             expected: 'Yes. Tick each one off in section 6 once a broker has confirmed it.',
@@ -743,7 +743,7 @@ const PART_3: Level = {
             prompt: 'When must your certificate of insurance be ready?',
             starter: '',
             rules: [
-              { kind: 'containsAny', values: ['before'], also: ['ahead of', 'prior to', 'in advance', 'by day one', 'during setup', 'during portal setup'], says: 'It says before, or in advance.', missed: 'Your text does not say before. A client asks for the certificate before your first person starts.' },
+              { kind: 'containsAny', values: ['before'], also: ['ahead of', 'prior to', 'in advance', 'by day one', 'during setup', 'during portal setup'], says: 'It says before, or in advance.' },
             ],
             expected: 'Yes. Before your first person starts.',
           },

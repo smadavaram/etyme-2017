@@ -89,14 +89,14 @@ export function LessonShell({ tenant, firm, version, track, lessonKey, video = n
           </div>
         )}
         {kept !== null && <p className="learn-ok learn-prose mb-3" role="status" data-kept="">We kept {kept} {kept === 1 ? 'lesson' : 'lessons'} you finished before you signed in. They are on your record now.</p>}
-        {cur && step?.kind === 'lesson' && <Lesson key={cur.l.key} video={video} lesson={cur.l} label={positionOf(track, step)} Nav={Nav} onMove={(part) => onMove(cur.l.key, part)} done={lessonDone(progress, cur.l.key)} parts={partsOf(progress, cur.l.key)} moment={moment} workbook={track.key === 'founder' ? '/dashboard/founder' : null} />}
+        {cur && step?.kind === 'lesson' && <Lesson key={cur.l.key} video={video} lesson={cur.l} label={positionOf(track, step)} Nav={Nav} onMove={(part) => onMove(cur.l.key, part)} done={lessonDone(progress, cur.l.key)} parts={partsOf(progress, cur.l.key)} moment={moment} workbook={track.key === 'founder' ? (signedIn ? '/dashboard/founder' : lessonSignInHref(tenant, href(cur.l.key))) : null} signedIn={signedIn} />}
         {step && step.kind !== 'lesson' && <StepPage step={step} track={track} progress={progress} complete={complete} href={href} Nav={Nav} tenant={tenant} firm={firm} signedIn={signedIn} passed={passed} submissions={submissions} />}
       </article>
     </div>
   )
 }
 
-function Lesson({ lesson: l, label, Nav, onMove, done, parts, video, moment, workbook }: { workbook?: string | null; video: LessonVideoView | null; lesson: Track['levels'][0]['chapters'][0]['lessons'][0]; label: string; Nav: (p: { pos: string }) => JSX.Element; onMove: (part: LessonPart | 'mark') => void; done: boolean; parts: LessonPart[]; moment: { says: string; recap: string } | null }) {
+function Lesson({ lesson: l, label, Nav, onMove, done, parts, video, moment, workbook, signedIn = false }: { workbook?: string | null; signedIn?: boolean; video: LessonVideoView | null; lesson: Track['levels'][0]['chapters'][0]['lessons'][0]; label: string; Nav: (p: { pos: string }) => JSX.Element; onMove: (part: LessonPart | 'mark') => void; done: boolean; parts: LessonPart[]; moment: { says: string; recap: string } | null }) {
   const [input, setInput] = useState(l.tryIt.starter)
   const [result, setResult] = useState<TryResult | null>(null)
   const [picked, setPicked] = useState<number | null>(null)
@@ -109,7 +109,10 @@ function Lesson({ lesson: l, label, Nav, onMove, done, parts, video, moment, wor
       <h1 className="text-2xl mb-2 font-serif">{l.title}</h1>
       {VISUALS[l.key] && <Flowchart chart={VISUALS[l.key]} />}
       <p className="learn-prose mt-3">{l.intro}</p>
-      {workbook && <p className="learn-prose mt-2" data-workbook-link><a className="underline" href={workbook}>Open your workbook</a>: this chapter&rsquo;s work is written there.</p>}
+      {/* Pax, 2026-12-15: the free course's exercises never sit behind a sign-in wall. Signed out, the work is Your turn on this page; signing in only keeps it, and comes back here. */}
+      {workbook && (signedIn
+        ? <p className="learn-prose mt-2" data-workbook-link><a className="underline" href={workbook}>Open your workbook</a>: this chapter&rsquo;s work is written there.</p>
+        : <p className="learn-prose mt-2" data-workbook-link="signed-out">Do this chapter&rsquo;s work in Your turn below; it needs no account. <a className="underline" href={workbook}>Sign in to keep it in your workbook</a>.</p>)}
       <VideoSlot video={video} />
       <h2 className="text-lg font-semibold mt-6 mb-2">Example</h2>
       <Example example={l.example} />
@@ -234,7 +237,13 @@ function StepPage({ step, track, progress, complete, href, Nav, tenant, firm, si
         <p className="text-sm text-etyme-muted">{lv.title} · Wrap-up</p>
         <Nav pos="top" />
         <h1 className="text-2xl mb-2 font-serif">{lv.title} level: wrap-up</h1>
-        {(() => { const nx = track.levels[track.levels.indexOf(lv) + 1]; return <p className="mb-2" data-bridge>{nx ? `You finished the ${lv.title} level. Next comes the ${nx.title} level, which builds on these words.` : 'You finished the last level. Next is the end of the track.'}</p> })()}
+        {/* Pax, 2026-12-15: "You finished" only when every lesson is done; never beside "0 of 6 done". */}
+        {(() => {
+          const nx = track.levels[track.levels.indexOf(lv) + 1]
+          const all = done === lessonKeys.length
+          const here = all ? `You finished the ${lv.title} level.` : `This is the end of the ${lv.title} level.`
+          return <p className="mb-2" data-bridge>{nx ? `${here} Next comes the ${nx.title} level, which builds on these words.` : `${all ? 'You finished the last level.' : 'This is the end of the last level.'} Next is the end of the track.`}</p>
+        })()}
         <p className="tabular-nums">{done} of {lessonKeys.length} lessons done. Project {passed.has(lv.project.key) ? 'passed' : 'not passed yet'}.</p>
         <h2 className="text-lg font-semibold mt-4 mb-1">The chapters</h2>
         <ul className="list-disc pl-5">{lv.chapters.map((c) => <li key={c.key}><a className="underline" href={href(`${c.key}-recap`)}>{c.title}</a></li>)}</ul>
