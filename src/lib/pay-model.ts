@@ -412,7 +412,7 @@ export const OFF_CYCLE_LABEL: Record<OffCycleReason, string> = {
   CORRECTION_UNDERPAID: 'Underpaid, being made up',
   RATE_AMENDMENT_LATE: 'A rate change that landed after the cut-off',
   FINAL_SETTLEMENT: 'Final settlement on leaving',
-  ADVANCE: 'An advance against a future run',
+  ADVANCE: 'An advance against wages earned and not yet paid',
   COURT_ORDER: 'Required by a court or an authority',
   BONUS: 'A one-off bonus',
 }
@@ -461,7 +461,7 @@ export function checkOffCycle(p: OffCyclePayment): OffCycleVerdict {
   }
   if (reason === 'ADVANCE' && (!p.note || p.note.trim().length < 10)) {
     problems.push(
-      'An advance is money paid before it is earned, so say what it is against. ' +
+      'An advance is wages already earned, paid before the run, so say which wages it is against. ' +
         'Without that it is indistinguishable from an overpayment, and it will be ' +
         'recovered from somebody who did not expect it.'
     )
