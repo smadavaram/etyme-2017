@@ -150,7 +150,8 @@ describe('The homepage says what the approved design says', () => {
     expect(read('src/app/(auth)/signup/page.tsx')).toContain('export default')
     const signUpLinks = [...HTML.matchAll(/href="(\/signup[^"]*)"/g)].map((m) => m[1])
     // Seven since 2026-12-02: the doors' own call went when they joined the Ask section.
-    expect(signUpLinks.length).toBe(7)
+    // Thirteen since the homepage rebuild (as decision 213, item 6, on the shared branch): each of the six tier cards in the two paying tabs carries Start free.
+    expect(signUpLinks.length).toBe(13)
     expect(new Set(signUpLinks)).toEqual(new Set(['/signup']))
   })
 

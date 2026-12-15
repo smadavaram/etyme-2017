@@ -58,7 +58,7 @@ export function ComplianceCheckForm() {
         <input type="checkbox" checked={yes} onChange={(e) => setYes(e.target.checked)} className="mt-1 h-5 w-5 flex-none" />
         <span>{CAPTURE.consent}</span>
       </label>
-      <div><button type="submit" disabled={busy} className={`${CTA_LINK} text-etyme-action-press`}>{CAPTURE.send}</button></div>
+      <div><button type="submit" disabled={busy} className={`${CTA_LINK} text-etyme-ink`}>{CAPTURE.send}</button></div>
       {said && !said.ok && <p role="alert" className="text-[15px] text-etyme-danger">{said.t}</p>}
       <p className="text-[14px] text-etyme-muted">{CAPTURE.later}</p>
     </form>

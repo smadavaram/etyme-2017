@@ -59,7 +59,7 @@ export const SERIF = { fontFamily: 'var(--font-gelasio), Georgia, serif' } as co
 
 /** The one filled action: the hero's Start free pill. */
 export const CTA_PRIMARY =
-  'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-etyme-action px-6 py-3 text-[16px] font-semibold text-white shadow-[0_6px_20px_rgba(82,40,255,.22)] hover:opacity-90'
+  'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-etyme-action px-6 py-3 text-[16px] font-semibold text-white hover:opacity-90'
 
 /** Every other action: a plain underlined link. */
 export const CTA_LINK = 'inline-flex min-h-11 items-center text-[16px] font-semibold underline underline-offset-4 hover:opacity-90'
@@ -73,11 +73,13 @@ export const CTA_ROW = 'mt-7 flex flex-wrap items-center gap-4'
 /**
  * The backgrounds a section may take: brand tokens only
  * (tailwind.config.ts etyme-*). Sections alternate canvas and surface;
- * ink is the one dark band.
+ * ink is the one dark band. Since the homepage rebuild (Pax, 2026-12-14),
+ * the accent color is the buy button's alone: eyebrows are muted and
+ * ordinary links are ink.
  */
 export const TONES = {
-  canvas: { bg: 'bg-etyme-canvas', text: 'text-etyme-ink', eyebrow: 'text-etyme-action-press', link: 'text-etyme-action-press', muted: 'text-etyme-muted' },
-  surface: { bg: 'bg-etyme-surface', text: 'text-etyme-ink', eyebrow: 'text-etyme-action-press', link: 'text-etyme-action-press', muted: 'text-etyme-muted' },
+  canvas: { bg: 'bg-etyme-canvas', text: 'text-etyme-ink', eyebrow: 'text-etyme-muted', link: 'text-etyme-ink', muted: 'text-etyme-muted' },
+  surface: { bg: 'bg-etyme-surface', text: 'text-etyme-ink', eyebrow: 'text-etyme-muted', link: 'text-etyme-ink', muted: 'text-etyme-muted' },
   ink: { bg: 'bg-etyme-ink', text: 'text-etyme-canvas', eyebrow: 'text-etyme-canvas/75', link: 'text-etyme-canvas', muted: 'text-etyme-canvas/75' },
 } as const
 export type Tone = keyof typeof TONES

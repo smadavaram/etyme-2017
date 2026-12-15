@@ -41,7 +41,7 @@ export function HomeAsk({ sample, startOn = 'pay' }: { sample: HomeSample; start
             data-q={x.key}
             aria-pressed={x.key === q.key}
             onClick={() => setKey(x.key)}
-            className={`min-h-11 rounded-full border px-4 py-2 text-left text-[14.5px] font-semibold ${x.key === q.key ? 'border-etyme-ink bg-etyme-ink text-etyme-canvas' : 'border-etyme-rule bg-etyme-canvas text-etyme-ink hover:border-etyme-action'}`}
+            className={`min-h-11 rounded-full border px-4 py-2 text-left text-[14.5px] font-semibold ${x.key === q.key ? 'border-etyme-ink bg-etyme-ink text-etyme-canvas' : 'border-etyme-rule bg-etyme-canvas text-etyme-ink hover:border-etyme-ink'}`}
           >
             {x.question}
           </button>
@@ -76,7 +76,7 @@ export function HomeAsk({ sample, startOn = 'pay' }: { sample: HomeSample; start
           aria-expanded={cfo}
           aria-controls="cfoPanel"
           onClick={() => setCfo(!cfo)}
-          className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-etyme-action-press"
+          className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-etyme-ink"
         >
           {ASK.cfoShow}
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ transform: cfo ? 'rotate(180deg)' : undefined, transition: 'transform .2s' }}><path d="m6 9 6 6 6-6" /></svg>
@@ -115,7 +115,7 @@ export function RoleLink({ label, ask, href = '#ask' }: { label: string; ask: st
       href={href}
       data-ask={onPage ? ask : undefined}
       onClick={onPage ? () => window.dispatchEvent(new CustomEvent('etyme:ask', { detail: ask })) : undefined}
-      className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-etyme-action-press hover:underline"
+      className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-etyme-ink underline underline-offset-4"
     >
       {label} <span aria-hidden="true">→</span>
     </a>
