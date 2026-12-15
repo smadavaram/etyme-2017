@@ -5,7 +5,7 @@
  * (money-rules-27-28-pay-additions-advances-2026-12-14.md):
  *
  * #27 Additions and deductions
- * - Each one is its own labelled line on the pay record. It is never blended
+ * - Each one is its own labeled line on the pay record. It is never blended
  *   into the rate. A rate change goes through a new PO, never a pay line.
  * - A deduction is one of three kinds, and only these three:
  *   statutory: computed by the payroll rail, never typed by a person;
@@ -18,7 +18,7 @@
  *   the earned-to-date amount.
  * - Approved maker-checker: the person who asks is never the person who
  *   approves.
- * - Recovered automatically from the next pay runs, as a labelled line.
+ * - Recovered automatically from the next pay runs, as a labeled line.
  * - Never written off silently when an engagement ends: what is left stays
  *   open until a named person decides it.
  *
@@ -51,7 +51,7 @@ export interface PayAddition {
   amountCents: number
 }
 
-/** An addition is a positive, labelled line of its own; never a rate change in disguise. */
+/** An addition is a positive, labeled line of its own; never a rate change in disguise. */
 export function checkAddition(a: PayAddition): Verdict {
   if (!hasWords(a.label)) return { ok: false, says: 'Give the addition a label, so the worker can see what it is for.' }
   if (!isWholeCents(a.amountCents)) return { ok: false, says: 'An addition is a whole number of cents, more than zero.' }
@@ -97,7 +97,7 @@ export function checkDeduction(d: PayDeduction): Verdict {
     return { ok: false, says: 'A deduction required by law comes from the payroll provider\'s figures. Nobody types it.' }
   }
   if (kind !== 'STATUTORY' && d.source === 'PAYROLL_RAIL') {
-    // The rail only computes statutory lines; anything else from it is mislabelled.
+    // The rail only computes statutory lines; anything else from it is mislabeled.
     return { ok: false, says: 'The payroll provider only works out deductions required by law. Mark this one as what it is.' }
   }
   if (kind === 'COURT_ORDERED' && !d.courtOrderDocumentId) {
@@ -219,7 +219,7 @@ export function checkAdvanceAtEnd(a: AdvanceAtEnd): { open: boolean; says: strin
   return {
     open: false,
     says: a.decision === 'RECOVER_FROM_FINAL_PAY'
-      ? `${left} comes out of the final pay, as a labelled line.`
+      ? `${left} comes out of the final pay, as a labeled line.`
       : `${left} is to be repaid by the worker.`,
   }
 }
