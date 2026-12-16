@@ -14,7 +14,7 @@ import { hatsFor } from '@/lib/nav-table'
 const twoFirms = hatsFor({
   seats: [
     { contextId: 'c-tapin', companyName: 'Tapin', roleName: 'Owner', type: 'EMPLOYEE', companyKind: 'VENDOR' },
-    { contextId: 'c-cloudepa', companyName: 'CloudEPA', roleName: 'Owner', type: 'EMPLOYEE', companyKind: 'VENDOR' },
+    { contextId: 'c-tecwyn', companyName: 'Tecwyn Inc.', roleName: 'Owner', type: 'EMPLOYEE', companyKind: 'VENDOR' },
   ],
   activeContextId: 'c-tapin', personName: 'Sharath M', isConsultant: false, youOffered: false, hat: 'firm',
 })
@@ -22,7 +22,7 @@ const twoFirms = hatsFor({
 describe('the switcher follows the person’s seats, not the staff list', () => {
   it('an owner at two firms, not on the staff list, gets the switcher with both firms and no Superadmin line', () => {
     const entries = switcherEntries(twoFirms, false)
-    expect(entries.map((e) => e.label.split(' · ')[0])).toEqual(['Tapin', 'CloudEPA'])
+    expect(entries.map((e) => e.label.split(' · ')[0])).toEqual(['Tapin', 'Tecwyn Inc.'])
     expect(entries.some((e) => e.label === 'Superadmin')).toBe(false)
     expect(switcherOpens(entries)).toBe(true)
   })
