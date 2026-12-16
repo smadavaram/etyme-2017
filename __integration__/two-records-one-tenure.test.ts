@@ -46,7 +46,12 @@ let aVarma = ''
 
 async function person(name: string) {
   const slug = name.toLowerCase().replace(/[^a-z]+/g, '-')
-  return (await prisma.person.create({ data: { name, primaryEmail: `${slug}@one-tenure.test` } })).id
+  // Each of these people signs in (a password is set). Since the owner's
+  // "Fuse with undo" ruling (2026-12-15), a confirmed pair nobody signs
+  // in to is joined into one record; a pair somebody signs in to stays
+  // two records read as one, which is what this file walks. The join
+  // and the split are walked in two-records-fuse-and-split.test.ts.
+  return (await prisma.person.create({ data: { name, primaryEmail: `${slug}@one-tenure.test`, passwordHash: 'set' } })).id
 }
 
 async function line(personId: string, vendor: number, startDate: Date, endDate: Date | null, state: string) {

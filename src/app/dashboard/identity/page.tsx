@@ -16,10 +16,13 @@ import { PageHead, Field, Input, FormMessage, RefusedState, LoadingState, ErrorS
  * one this product sells on, and a confidently wrong one is worse than
  * none.
  *
- * A decision surface, and a careful one. Nothing merges — confirming
- * records that these are one person, and the records stay separate.
- * Merging two different contractors blocks one on a cap they never
- * earned and pays the other at somebody else's rate.
+ * A decision surface, and a careful one. Confirming joins the two
+ * records into one and keeps a copy of both (the owner's ruling,
+ * 2026-12-15, "Fuse with undo"), because joining two different
+ * contractors blocks one on a cap they never earned and pays the other
+ * at somebody else's rate, so a wrong match has to be splittable from
+ * this same page. A pair somebody signs in to stays two records until
+ * that person says yes.
  */
 
 interface Signal { says: string; weight: number; decisive?: boolean }
@@ -36,6 +39,9 @@ interface Match {
   ifConfirmed: { months: number; overCap: boolean; says: string }
 }
 
+/** Two records this company joined into one, which it can still split. */
+interface Joined { aId: string; bId: string; name: string; otherName: string; says: string }
+
 const TONE: Record<string, string> = {
   CERTAIN: 'chip--verified',
   LIKELY: 'chip--action',
@@ -47,6 +53,7 @@ export default function IdentityPage() {
   // nothing while that is not known yet — never a word typed by hand.
   const section = usePageSection('/dashboard/identity')
   const [matches, setMatches] = useState<Match[]>([])
+  const [joined, setJoined] = useState<Joined[]>([])
   const [summary, setSummary] = useState('')
   const [note, setNote] = useState('')
   const [dismissing, setDismissing] = useState<string | null>(null)
@@ -68,6 +75,7 @@ export default function IdentityPage() {
       if (no) { setRefused(no); return }
       const body = await readJson(res)
       setMatches(body.data.matches)
+      setJoined(body.data.joined ?? [])
       setSummary(body.data.summary)
       setError(null)
     } catch (e: any) {
@@ -79,6 +87,28 @@ export default function IdentityPage() {
   }, [])
 
   useEffect(() => { load() }, [load])
+
+  /** Split a join: the same decision as "No, two people", sent with a reason. */
+  async function split(j: Joined) {
+    setBusy(true)
+    setError(null)
+    try {
+      const res = await fetch('/api/identity', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ aId: j.aId, bId: j.bId, same: false, note }),
+      })
+      const body = await readJson(res)
+      setDone(body.data.says)
+      setNote('')
+      setDismissing(null)
+      load()
+    } catch (e: any) {
+      setError(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   async function decide(m: Match, same: boolean) {
     setBusy(true)
@@ -224,8 +254,62 @@ export default function IdentityPage() {
 
       {matches.length > 0 && (
         <p className="border-t border-etyme-rule pt-4 text-[12px] leading-relaxed text-etyme-faint">
-          Nothing is merged. Confirming links these as one person; both records stay, and tenure reads the link.
+          Confirming joins the two records into one and keeps a copy, so a wrong match can be split below.
         </p>
+      )}
+
+      {joined.length > 0 && (
+        <section className="space-y-3 border-t border-etyme-rule pt-4">
+          <h2 className="text-[14px] font-semibold text-etyme-ink">Joined records</h2>
+          {joined.map((j) => (
+            <article key={`joined:${j.aId}:${j.bId}`} className="panel">
+              <p className="text-[15px] font-semibold text-etyme-ink">{j.name}</p>
+              <p className="mt-1 text-[13px] text-etyme-muted">
+                {j.says} The second record was {j.otherName}.
+              </p>
+              {dismissing !== `joined:${j.aId}:${j.bId}` ? (
+                <div className="mt-3">
+                  <button
+                    onClick={() => { setNote(''); setDismissing(`joined:${j.aId}:${j.bId}`) }}
+                    disabled={busy}
+                    className="btn-secondary"
+                  >
+                    Split into two records
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-3 space-y-2">
+                  <Field
+                    label="Why are they not the same person?"
+                    help="Everything that moved goes back to the record it came from. Anything written since the join stays where it was written."
+                  >
+                    <Input
+                      autoFocus
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      placeholder="Why are they not the same person?"
+                    />
+                  </Field>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => split(j)}
+                      disabled={busy || note.trim().length < 3}
+                      className="rounded border border-etyme-rule px-4 py-2 text-[12px] text-etyme-ink disabled:opacity-40"
+                    >
+                      Split and record as two people
+                    </button>
+                    <button
+                      onClick={() => { setDismissing(null); setNote('') }}
+                      className="px-2 text-[12px] text-etyme-faint underline"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </article>
+          ))}
+        </section>
       )}
     </div>
   )

@@ -326,3 +326,37 @@ Checks: 33 unit checks in `__tests__/unit/two-records-one-person.test.ts`, 22 en
 7. The row on the Tenure page goes by the record with the earliest placement, so its name is that record's name. The access log records a read of both records.
 8. Overlap: I edited files that belong to other domains: `src/lib/governance.ts`, `src/app/api/submissions/route.ts`, `src/app/api/tenure/route.ts`, `src/app/api/people/route.ts`, `src/app/api/people/[id]/route.ts`, `src/app/api/governance/horizon/route.ts`, `src/lib/agents/compliance-watch.ts`, `src/lib/twin/rules/tenure.ts`, `src/app/api/alumni/route.ts`, `src/app/api/alumni/ask-back/route.ts`, `src/app/api/program/regions/read.ts`, `src/lib/team-structure/read.ts`, `src/app/api/requirements/[id]/screen/route.ts`, and the two screens `src/app/dashboard/tenure/page.tsx` and `src/app/dashboard/people/[id]/page.tsx`. No schema change and no new route file.
 9. Two screens gained one line of text each. There is no screenshot pair, because this machine has no test browser.
+
+## Fuse with undo (owner's ruling, 2026-12-15; built 2026-12-16)
+
+The owner chose "Fuse with undo" over leaving two records read as one. Until this, the product's rule was "the decision is recorded rather than the merge performed; nothing merges". That rule is now reversed for one case, and kept for the other.
+
+What happens when a client confirms two records as one person on the Duplicate check:
+
+- **Nobody signs in to either record.** The two are joined into one record, in one transaction. The older record stands. Every row in every table that names the newer record is moved to name the older one (read from the data model, so a table added later is covered without a change here). The newer record is not deleted. It is emptied, its address is parked on `fused.invalid`, and it stays as the hidden copy.
+- **Somebody signs in to either record.** Nothing is joined. The pair stays two records, read as one for tenure exactly as built on 2026-12-15, and the page says the join waits for that person's own yes.
+
+The undo: the Duplicate check now lists "Joined records". "Split into two records" asks for a reason, moves every row the join moved back to the record it came from, puts the address back, and records the pair as two people. Rows written after the join stay on the record they were written to.
+
+Nothing is blended. A fact is never copied from one record onto the other. Where both records hold something only one may hold (a profile, a submission to the same job), the standing record's stays and the copy keeps its own, listed in the hidden copy.
+
+Never moved: the link rows themselves, the access log and the event log.
+
+Files: `src/lib/person-fuse.ts` (new), `src/app/api/identity/route.ts`, `src/app/dashboard/identity/page.tsx`, `src/lib/same-person.ts` (a joined pair reads as one record, not two read as one), `prisma/schema.prisma` (one proposed table). Checks: `__integration__/two-records-fuse-and-split.test.ts` (27), `__tests__/unit/two-records-fuse.test.ts` (16).
+
+## For Pax (fuse with undo)
+
+1. **One new table, proposed, not agreed: `PersonFusion`.** The schema is the architect's and I did not have a ruling for it. The hidden copy has to live somewhere that is not caller-supplied (`IdentityMatch.signals`), not delivered to tenants (`Event`) and not refused on update (`SecurityEvent`). It is one self-contained table with plain id columns, no relations, and no change to any other model. It is marked PROPOSED in the schema. If the architect wants it shaped differently, only `src/lib/person-fuse.ts` reads it.
+2. **A client's click alone joins only records nobody signs in to.** A record somebody signs in to shows that person its pay and papers. Joining it on a wrong match would show one person another person's record, and a split cannot un-show it. Your 2026-11-28 rule (`lib/identity/linked-address`) says a sign-in joins a record only with the person's own yes. So that pair waits. **The screen where the person says yes is not built.** It needs your ruling: who is asked (either, or both), what they are shown first, and what a no does.
+3. **A join is global.** There is one person record, so one client's confirmation changes what every other firm and client sees: the name and address of the record that stands, and one row where another client's Tenure page had two. The earlier build kept one client's decision at that client. The owner's ruling was put to him with this risk stated. Say if a join should need more than one client's confirmation.
+4. **The copy's profile facts are hidden, not merged.** If both records had a profile, the standing record's headline, skills, phone and work authorization stay, and the copy's are not shown anywhere. Rates do not travel and firm notes stay with the firm that wrote them: the rows move to the one record, still owned by the same firm.
+5. **Two submissions to one job stay two.** One job takes one submission a person, so the copy's submission stays on the copy and the client still sees both suppliers' submissions, the second under the copy's name. That is true history, and the existing first-timestamp rule already ranks them.
+6. **Plain id columns that are not relations still name the copy** (for example who granted a seat, or team arrays of person ids). The join moves what the data model declares as a link to a person. I did not hunt loose id columns in 167 places.
+7. **Logs stay where they were written.** The access log and event log still name the record that was read or acted on at the time.
+8. **The parked address.** If a firm adds the copy's old address again, that makes a third record. The join does not make the old address a sign-in for the standing record, because that would be linking an address without the person's proof.
+9. **Erasure.** The hidden copy stores the copy's old address so a split can put it back. Erasing a joined person should scrub it there too. That is `etyme-regulatory`'s file and I did not touch it.
+10. **First sign-in after a join.** If a joined person later signs in for the first time, they see both histories. On a wrong match that is the remaining risk. The split is still available and puts the rows back.
+11. **No screenshot pair.** There is no test browser on this machine, so the Duplicate check's new "Joined records" section has no before-and-after picture. It is parked with the other browser-only checks.
+12. **Files of other owners that I edited:** `prisma/schema.prisma` (one table appended, and four lines added to the comment on `IdentityMatch`), `src/lib/domains.ts` (one line), `src/lib/seed-rebuild.ts` (the new table named in the delete order and its six id columns declared, as its own check demands of whoever adds a table), `__integration__/seed-covers-the-matrix.test.ts` (the new table named as written only when a person acts), the Duplicate check's route and page, and one earlier check of mine (`two-records-one-tenure`) whose people now sign in so that it still walks the read-as-one case.
+13. **A public profile page on the copy.** If the copy had a public page switched on, its address still opens the copy's own profile. Records nobody signs in to should not have one, and I did not find a case, but nothing in the join switches it off.
+

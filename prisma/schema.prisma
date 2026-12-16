@@ -1791,6 +1791,11 @@ model OrderCharge {
 /// different contractors blocks one on a cap they never earned and pays
 /// the other at somebody else's rate — so the rows stay separate and a
 /// confirmed link is read by anything that aggregates.
+///
+/// Since the owner's ruling of 2026-12-15 ("Fuse with undo") a confirmed
+/// pair nobody signs in to IS joined into one record, with a copy kept
+/// so it can be split: see PersonFusion (proposed). The paragraph above
+/// still holds for a pair somebody signs in to.
 model IdentityMatch {
   id String @id @default(cuid())
 
@@ -14156,4 +14161,39 @@ model LifetimeGrant {
   grantedAt         DateTime @default(now())
 
   @@index([affiliateId])
+}
+
+/// PROPOSED by the Duet build (2026-12-16), for the architect and Forge to accept: one new table, no change to any other.
+///
+/// Two records joined into one, and the copy that lets them be split again (owner, 2026-12-15: "Fuse with undo").
+///
+/// When a client confirms two records as one person, every row of the newer record moves to the older one
+/// (lib/person-fuse). This row is the hidden copy: which rows moved, by table and column, which stayed because
+/// the older record already had one of its own, and the newer record's own address. Splitting reads it and puts
+/// each row back. Nothing reads `manifest` but lib/person-fuse, and no screen or API returns it.
+///
+/// The ids are plain columns with an index each and no relation, so no other model changes: a person row is
+/// never deleted (erasure anonymizes it), and neither is a company's.
+model PersonFusion {
+  id              String    @id @default(cuid())
+  /// The company whose confirmation this was, and the IdentityMatch row that recorded it.
+  companyId       String
+  identityMatchId String
+  /// The record that carries everything now, and the one emptied into it (kept, with a tombstone address).
+  survivorId      String
+  absorbedId      String
+  manifest        Json
+  fusedById       String
+  fusedAt         DateTime  @default(now())
+  /// Set when the two were split again, with who and why.
+  splitById       String?
+  splitAt         DateTime?
+  splitNote       String?
+
+  @@index([companyId, splitAt])
+  @@index([identityMatchId])
+  @@index([survivorId])
+  @@index([absorbedId])
+  @@index([fusedById])
+  @@index([splitById])
 }

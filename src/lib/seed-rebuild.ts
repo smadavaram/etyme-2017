@@ -159,6 +159,10 @@ export const DELETE_ORDER = [
   // Layer 9 (record 87): a line's message names the run, the receipt, its
   // line and the payer; the payer's coding settings name the payer.
   'BillFeedMessage', 'CompanyCoding',
+  // Two records joined into one (owner, 2026-12-15, proposed table): the
+  // copy names the firm, both people and the link by id alone, so it
+  // goes before all of them.
+  'PersonFusion',
   'Credential', 'EmailToken', 'SignInFailure', 'Context', 'ProgramSeat', 'ProgramSeatRequest', 'TradeLinkRequest', 'AccessLog', 'Interview', 'IdentityMatch', 'SupplierInvite',
   'Counterparty', 'CompanyContact', 'OnboardingAsk', 'CandidateGroupMember', 'CandidateGroup', 'BenchListing', 'BenchWant', 'BenchHolidaySwitch', 'VisaDocument', 'VisaEvent', 'MasterAgreementVersion',
   'AgreementSignature', 'EarlyPaymentDiscount', 'HeadcountPlan', 'ApprovalRuleVersion', 'RequirementApproval',
@@ -270,6 +274,16 @@ export const ORPHANED_WITH_THE_WORLD = ['Engagement'] as const
  */
 export type LooseRole = 'OWNED' | 'LINK' | 'RECORD'
 export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
+  // Two records joined into one (owner, 2026-12-15): the hidden copy
+  // belongs to the firm that confirmed the join and to both records, and
+  // goes when any of them does; who joined, who split and which link
+  // row it was are history.
+  'PersonFusion.companyId': { as: 'OWNED', to: ['Company'] },
+  'PersonFusion.survivorId': { as: 'OWNED', to: ['Person'] },
+  'PersonFusion.absorbedId': { as: 'OWNED', to: ['Person'] },
+  'PersonFusion.identityMatchId': { as: 'RECORD' },
+  'PersonFusion.fusedById': { as: 'RECORD' },
+  'PersonFusion.splitById': { as: 'RECORD' },
   // Decision 205: who set the accounting settings, released a payment
   // block, took an item off a run, or closed a month: history, kept.
   'Company.accountingSettingsSetById': { as: 'RECORD' },

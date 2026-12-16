@@ -129,13 +129,32 @@ export const EVERY_RECORD_APART: OnePerson = onePersonFrom([])
  */
 export async function onePersonAt(
   clientCompanyId: string,
-  db: Pick<typeof prisma, 'identityMatch'> = prisma
+  db: Pick<typeof prisma, 'identityMatch' | 'personFusion'> = prisma
 ): Promise<OnePerson> {
   const pairs = await db.identityMatch.findMany({
     where: { companyId: clientCompanyId, state: 'CONFIRMED' },
     select: { personAId: true, personBId: true },
   })
-  return pairs.length === 0 ? EVERY_RECORD_APART : onePersonFrom(pairs)
+  if (pairs.length === 0) return EVERY_RECORD_APART
+
+  // A confirmed pair that was joined into one record (lib/person-fuse)
+  // is one record now, not two read as one: the second is an emptied
+  // copy, kept only so the join can be split. Each link is read as
+  // naming the record the copy was joined into, so the joined pair
+  // drops out and a chain through the copy still holds.
+  const named = [...new Set(pairs.flatMap((p) => [p.personAId, p.personBId]))]
+  const joins = await db.personFusion.findMany({
+    where: { absorbedId: { in: named }, splitAt: null },
+    select: { absorbedId: true, survivorId: true },
+  })
+  if (joins.length === 0) return onePersonFrom(pairs)
+  const into = new Map(joins.map((j) => [j.absorbedId, j.survivorId]))
+  const standing = (id: string) => {
+    let at = id
+    for (let hops = 0; into.has(at) && hops < 8; hops++) at = into.get(at)!
+    return at
+  }
+  return onePersonFrom(pairs.map((p) => ({ personAId: standing(p.personAId), personBId: standing(p.personBId) })))
 }
 
 /** "Counted across 2 records confirmed as one person." For a row whose tenure reads more than one record. */

@@ -7,6 +7,8 @@ import { mayNameSubVendors, namesForClient } from '@/lib/chain-names'
 import {
   compare, monthsTogether, worthAsking, summarize, ifConfirmed, type Candidate,
 } from '@/lib/identity-resolution'
+import { fuseRecords, splitRecords, liveFusionFor } from '@/lib/person-fuse'
+import { formatDay } from '@/lib/format-date'
 
 /**
  * GET  /api/identity — who might be the same person
@@ -17,10 +19,17 @@ import {
  * offline, it counts one human twice and reports a confidently wrong
  * answer. A wrong number is worse than no number.
  *
- * Nothing merges. The rows stay separate and a confirmed link is read by
- * whatever aggregates — because merging two different contractors blocks
- * one on a cap they never earned and pays the other at somebody else's
- * rate, and both are found late by the person affected.
+ * This used to say "nothing merges": the rows stayed separate and a
+ * confirmed link was read by whatever aggregates, because merging two
+ * different contractors blocks one on a cap they never earned and pays
+ * the other at somebody else's rate.
+ *
+ * The owner ruled otherwise on 2026-12-15: "Fuse with undo". A confirmed
+ * pair is joined into one record and a copy of both is kept, so a wrong
+ * match is split again from the same page (lib/person-fuse). The one
+ * pair still left as two rows is one where somebody signs in to either
+ * record: that join waits for the person's own yes, and until then the
+ * link is read for tenure as before (lib/same-person).
  */
 
 
@@ -167,6 +176,31 @@ export async function GET(request: NextRequest) {
 
   const open = asking.filter((m) => !decidedOn.has([m.aId, m.bId].sort().join(':')))
 
+  // What this company joined and can still split. Named by the two
+  // names it was shown when it decided: the copy keeps the second one.
+  const fusions = await prisma.personFusion.findMany({
+    where: { companyId, splitAt: null },
+    select: { id: true, survivorId: true, absorbedId: true, fusedAt: true },
+    orderBy: { fusedAt: 'desc' },
+    take: 200,
+  })
+  const joinedNames = new Map(
+    (fusions.length
+      ? await prisma.person.findMany({
+          where: { id: { in: fusions.flatMap((f) => [f.survivorId, f.absorbedId]) } },
+          select: { id: true, name: true },
+        })
+      : []
+    ).map((p) => [p.id, p.name])
+  )
+  const joined = fusions.map((f) => ({
+    aId: f.survivorId,
+    bId: f.absorbedId,
+    name: joinedNames.get(f.survivorId) ?? '',
+    otherName: joinedNames.get(f.absorbedId) ?? '',
+    says: `Joined into one record on ${formatDay(f.fusedAt)}.`,
+  }))
+
   return NextResponse.json({
     data: {
       matches: open.map((m) => ({
@@ -176,9 +210,10 @@ export async function GET(request: NextRequest) {
       settled: decided.length,
       capMonths,
       summary: summarize(open, capMonths),
+      joined,
       note:
-        'Nothing is merged. Confirming records that these are one person; the ' +
-        'records stay separate and tenure reads the link.',
+        'Confirming joins the two records into one and keeps a copy of both, so a wrong match can be split again here. ' +
+        'Where somebody signs in to either record, the two stay apart until that person says yes, and tenure reads the link.',
     },
   })
 }
@@ -210,6 +245,15 @@ export async function POST(request: NextRequest) {
     )
   }
 
+  // A pair this company itself joined is always its own to split: after
+  // a join every row is on one record, so the "shown both" count below
+  // is not the test for it.
+  const before = await prisma.identityMatch.findUnique({
+    where: { companyId_personAId_personBId: { companyId, personAId: aId, personBId: bId } },
+    select: { id: true },
+  })
+  const live = before ? await liveFusionFor(prisma, companyId, before.id) : null
+
   // Both must be people this company has already been shown, or a caller
   // could confirm a link between two strangers and read the result.
   const mine = await prisma.submission.count({
@@ -218,7 +262,7 @@ export async function POST(request: NextRequest) {
   const mineToo = await prisma.sellContract.count({
     where: { ...endClientFilter(companyId), personId: { in: [aId, bId] } },
   })
-  if (mine + mineToo < 2) {
+  if (!live && mine + mineToo < 2) {
     return NextResponse.json(
       { error: { code: 'NOT_FOUND', message: 'Those are not both people you have records for.' } },
       { status: 404 }
@@ -267,6 +311,24 @@ export async function POST(request: NextRequest) {
   const decidedAt = new Date()
   const monthsIfSame = monthsTogether(asOne(aId), asOne(bId), decidedAt)
 
+  // "Not the same person" about a pair this company joined is the undo:
+  // the join is split first, every row back on the record it came from,
+  // and only then is the pair recorded as two people. If the split is
+  // refused, nothing is recorded and the reason is said.
+  let splitSays: string | null = null
+  if (!same) {
+    if (live) {
+      const answer = await prisma.$transaction(
+        (tx) => splitRecords(tx, { fusionId: live.id, actorPersonId: caller.person.id, note, now: decidedAt }),
+        { timeout: 120_000, maxWait: 10_000 }
+      )
+      if (!answer.split) {
+        return NextResponse.json({ error: { code: 'CONFLICT', message: answer.says } }, { status: 409 })
+      }
+      splitSays = answer.says
+    }
+  }
+
   const saved = await prisma.identityMatch.upsert({
     where: { companyId_personAId_personBId: { companyId, personAId: aId, personBId: bId } },
     create: {
@@ -293,12 +355,33 @@ export async function POST(request: NextRequest) {
     },
   })
 
+  // The join itself. One transaction: every row moves or none does.
+  // A pair somebody signs in to is not joined on a company's word (see
+  // lib/person-fuse); it stays recorded as one person and says why.
+  let joined = false
+  let joinSays = ''
+  if (same) {
+    const already = await liveFusionFor(prisma, companyId, saved.id)
+    if (already) {
+      joined = true
+      joinSays = 'These two are already joined into one record.'
+    } else {
+      const answer = await prisma.$transaction(
+        (tx) => fuseRecords(tx, { companyId, identityMatchId: saved.id, aId, bId, actorPersonId: caller.person.id, now: decidedAt }),
+        { timeout: 120_000, maxWait: 10_000 }
+      )
+      joined = answer.fused
+      joinSays = answer.says
+    }
+  }
+
   return NextResponse.json({
     data: {
       state: saved.state,
+      joined,
       says: same
-        ? `Recorded as one person. Counted together from their contract dates, that is ${saved.monthsIfSame} months here across every supplier.`
-        : 'Recorded as two people. This pair will not be offered again.',
+        ? `Recorded as one person. Counted together from their contract dates, that is ${saved.monthsIfSame} months here across every supplier. ${joinSays}`
+        : `${splitSays ? `${splitSays} ` : ''}Recorded as two people. This pair will not be offered again.`,
     },
   })
 }

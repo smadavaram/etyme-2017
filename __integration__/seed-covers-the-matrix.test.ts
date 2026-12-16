@@ -267,6 +267,7 @@ const RUNTIME: Record<string, string> = {
   fxRate: 'fetched from a rate source, not invented',
   governanceEvaluation: 'written at the moment a decision is evaluated',
   identityMatch: 'written when cross-vendor resolution actually runs',
+  personFusion: 'written when a client confirms two records nobody signs in to as one person',
   import: 'a real file somebody imported; /ready proves this edge',
   importRow: 'the rows of a real import',
   incident: 'written when something actually breaks',
