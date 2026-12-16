@@ -115,8 +115,8 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
               {page.certifications.map((c) => (
                 <li key={c.name} className="card flex items-center justify-between gap-3">
                   <b>{c.name}</b>
-                  {/* Pax's ruling 2: Verified only after a person examined the paper. */}
-                  <span className={`chip ${c.standing === 'Verified' ? 'chip--verified' : 'chip--passive'}`} data-cert-standing={c.standing}>{c.standing}</span>
+                  {/* Pax, 2026-12-15: Proven (Etyme issued it, or a person examined her paper), Evidenced (paper sent, not yet examined), Claimed (no paper). */}
+                  <span className={`chip ${c.standing === 'Proven' ? 'chip--verified' : 'chip--passive'}`} data-cert-standing={c.standing}>{c.standing}</span>
                 </li>
               ))}
             </ul>
