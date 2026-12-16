@@ -44,8 +44,9 @@ describe('Add expense: + Add beside Consultant (D-007 row 5)', () => {
   it('a placement recorded from Add expense is never chosen, and the form says an expense is filed once it starts', () => {
     expect(RECORDED_NOT_STARTED).toBe('Recorded. An expense is filed once the placement starts.')
     expect(expensesPage).toContain('onCreated={() => { setRecording(false); setRecorded(RECORDED_NOT_STARTED) }}')
-    // The picker offers only placements that have started.
-    expect(expensesPage).toContain("/api/contracts?side=sell&state=IN_PROGRESS&limit=100&books=own")
+    // The picker offers only placements that have started: live, or ended within the grace days. Never a draft.
+    expect(expensesPage).toContain("for (const state of ['IN_PROGRESS', 'ENDED'])")
+    expect(expensesPage).not.toMatch(/state=DRAFT/)
   })
 
   it('an expense on a placement that has not started is refused in a sentence naming her', () => {
