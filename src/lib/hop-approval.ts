@@ -248,3 +248,37 @@ export async function answerHop(id: string, personId: string, yes: boolean, now:
       : `Declined: ${row.fromCompany.name} will not send you to ${nextFirm} for ${row.requirement.title}.`,
   }
 }
+
+/** Said when a firm answers a job with nobody to ask her: she must be asked first. */
+export const NEED_HER_EMAIL_SAYS = (name: string) =>
+  `Give ${name}'s email address. They are asked to say yes before anything is sent in their name, and the email is how they are asked.`
+
+/**
+ * A firm answering a job with a candidate (Pax, 2026-12-15): she is asked
+ * first, the same as every other hop. Nothing goes out under her name
+ * without her yes, and her no means the answer does not go. Her own
+ * employer is the exception: the employment is that consent.
+ */
+export async function askHerFirst(a: {
+  personId: string
+  fromCompanyId: string
+  toCompanyId: string
+  requirementId: string
+  askedById: string | null
+  names: { person: string; fromFirm: string; nextFirm: string; job: string }
+}): Promise<{ ok: true; hopApprovalId: string | null; employed: boolean } | { ok: false; code: HopRefusal; message: string }> {
+  const employs = await prisma.context.findFirst({
+    where: {
+      personId: a.personId, companyId: a.fromCompanyId, type: 'EMPLOYEE', revokedAt: null, suspendedAt: null,
+      OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+    },
+    select: { id: true },
+  })
+  if (employs) return { ok: true, hopApprovalId: null, employed: true }
+  const gate = await hopGate({
+    personId: a.personId, fromCompanyId: a.fromCompanyId, toCompanyId: a.toCompanyId,
+    requirementId: a.requirementId, askedById: a.askedById, names: a.names,
+  })
+  if (gate.ok) return { ok: true, hopApprovalId: gate.id, employed: false }
+  return { ok: false, code: gate.code, message: gate.message }
+}
