@@ -263,6 +263,14 @@ Items #29 (B8 apply fields), #30 (B11 contract timeline) and #31 (B12 job feed) 
 - Written on all six ways a hop is made: put forward, send on, email to a client off Etyme, non-solicit accept, answering a job signed in, answering a job from its emailed link.
 - `GET /api/submissions/:id/chain` reads the chain back from that record alone, hop by hop, in plain words, naming any approval that is not on the record and any non-solicit still to be accepted. She reads her whole chain; each firm reads only the hops it sent or received.
 - Fixed on the way: when a prime adopted a supplier's person, her yes to the lower hop was written on the upper hop. Each yes now sits on its own hop.
-- Flag for Pax: answering a job (signed in, or from its emailed link) sends her without asking her own yes to that hop; the firm asserts her consent. The record shows those hops with "the candidate's yes" as not on the record. Not changed here.
+- Flag for Pax: answering a job (signed in, or from its emailed link) sends her without asking her own yes to that hop; the firm asserts her consent. The record shows those hops with "the candidate's yes" as not on the record. Pax ruled 2026-12-15: ask her first (below).
+
+### Answering a job asks her first (Dec 15, Pax)
+- Pax: "Nothing goes out under a candidate's name without their yes; it's the same consent rule as the masked profile. If they say no, the answer doesn't go."
+- Both doors (signed in, and the emailed link) now ask her for this firm, this client and this job before the submission is made: 409 HOP_ASKED until she says yes, 409 HOP_DECLINED on her no. Her own employer is the exception, as on every other hop.
+- Her email is now required on an answer (422 NEED_HER_EMAIL), because it is how she is asked.
+- On her yes the submission goes, her yes is tied to it, and hop 1 records HER_YES beside the sender (PERSON signed in, SIGNED_LINK by link).
+- Known gap: her person, profile and resume made on the first, asked attempt stay on the firm's side while she decides.
+- Tests: __integration__/answer-asks-her-first.test.ts (7), unit NEED_HER_EMAIL_SAYS.
 - Submissions made before this read with their approvals named as not on the record; no backfill.
 - Tests: 8 unit, 7 new integration checks across hop-approval, prime-to-client and candidate-to-client.

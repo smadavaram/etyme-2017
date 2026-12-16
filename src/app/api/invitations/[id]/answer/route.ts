@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { resumeLinkUntilFrom } from '@/lib/resume-link'
 import { nonSolicitOnCreate } from '@/lib/non-solicit'
-import { recordHop } from '@/lib/hop-record'
+import { recordHop, candidateSignoff } from '@/lib/hop-record'
+import { askHerFirst, hopUsed, NEED_HER_EMAIL_SAYS } from '@/lib/hop-approval'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { staffOnly } from '@/lib/seat'
@@ -167,6 +168,15 @@ export async function POST(
       { status: 422 }
     )
   }
+  // She is asked before anything goes in her name (Pax, 2026-12-15), and
+  // her email is how she is asked: without it, nothing can go.
+  if (!email) {
+    return NextResponse.json(
+      { error: { code: 'NEED_HER_EMAIL', message: NEED_HER_EMAIL_SAYS(name), field: 'email' } },
+      { status: 422 }
+    )
+  }
+
 
   // ── The person ──────────────────────────────────────────────────────
   //
@@ -179,6 +189,23 @@ export async function POST(
     : await prisma.person.create({
         data: { name, primaryEmail: `${slugOf(name)}.${Date.now().toString(36)}@no-email.local` },
       })
+
+  // ── Her yes to this hop, first (Pax, 2026-12-15) ─────────────────────
+  //
+  // The firm saying it may represent her is not her yes. She is asked, by
+  // email and on her own page, for this firm, this client and this job;
+  // nothing is sent until she says yes, and her no means it never goes.
+  // Her own employer is the exception. `lib/hop-approval`.
+  const answerClientId = invitation.requirement.payerCompanyId ?? invitation.requirement.companyId
+  const answerClient = await prisma.company.findUnique({ where: { id: answerClientId }, select: { name: true } })
+  const herYes = await askHerFirst({
+    personId: person.id, fromCompanyId: companyId, toCompanyId: answerClientId,
+    requirementId: invitation.requirementId, askedById: caller.person.id,
+    names: { person: person.name, fromFirm: caller.company!.name, nextFirm: answerClient?.name ?? 'the client', job: invitation.requirement.title },
+  })
+  if (!herYes.ok) {
+    return NextResponse.json({ error: { code: herYes.code, message: herYes.message } }, { status: 409 })
+  }
 
   const profile =
     (await prisma.consultantProfile.findFirst({
@@ -319,9 +346,13 @@ export async function POST(
   })
 
   // The hop approves on the record (Pax, 2026-12-14): the firm that sent
-  // her. Her own yes to this hop is not asked on this path, so none is
-  // written; the chain's record names it as missing. `lib/hop-record`.
-  await recordHop([{
+  // her, and her yes (or her employer). `lib/hop-record`.
+  if (herYes.hopApprovalId) await hopUsed([herYes.hopApprovalId], submission.id, now)
+  const hersHere = await candidateSignoff(
+    { submissionId: submission.id, hop: 1, fromCompanyId: companyId, toCompanyId: clientId },
+    herYes.hopApprovalId, herYes.employed,
+  )
+  await recordHop([...(hersHere ? [hersHere] : []), {
     submissionId: submission.id, hop: 1, party: 'SENDER', via: 'PERSON',
     companyId: companyId, approvedById: caller.person.id, toCompanyId: clientId, approvedAt: now,
   }])

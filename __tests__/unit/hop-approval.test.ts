@@ -105,3 +105,13 @@ describe('her link stands in for a sign-in, for one ask only', () => {
     expect(hopUrl('ask-1')).toBe('')
   })
 })
+
+describe('NEED_HER_EMAIL_SAYS (answering a job asks her first, Pax 2026-12-15)', () => {
+  it('names her and says her email is how she is asked before anything goes', async () => {
+    const { NEED_HER_EMAIL_SAYS } = await import('@/lib/hop-approval')
+    const says = NEED_HER_EMAIL_SAYS('Rowan Vale')
+    expect(says).toContain('Rowan Vale')
+    expect(says).toMatch(/say yes before anything is sent in their name/)
+    expect(says).toMatch(/email is how they are asked/)
+  })
+})
