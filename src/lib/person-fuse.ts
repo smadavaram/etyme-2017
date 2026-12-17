@@ -39,6 +39,23 @@ import { Prisma } from '@prisma/client'
  * person and a company". So such a pair stays two records, read as one
  * for tenure (lib/same-person), until the person says yes.
  *
+ * ── The person's own yes (owner, 2026-12-16: "Build it") ──────────────
+ *
+ * When a company confirms such a pair, each record somebody signs in to
+ * is asked (PersonJoinAsk), on that person's own account page. They are
+ * shown the company that asked and the other record's name, and nothing
+ * else of it: no address, no pay, no papers before the yes. The join
+ * runs when every record somebody signs in to has said yes. One no
+ * keeps the two apart, and the no stands: the company cannot ask the
+ * same question again by confirming again.
+ *
+ * Where one record is signed in to and the other is not, the one the
+ * person signs in to stands, so their sign-in, their address and their
+ * password are untouched. Where both are, the older stands and the
+ * other's address is linked to it as a second sign-in address, the way
+ * lib/identity/linked-address does on a person's own confirmation: both
+ * said yes, which is that confirmation.
+ *
  * ── What is never moved ───────────────────────────────────────────────
  *
  * The link rows themselves (IdentityMatch names both records on
@@ -71,6 +88,8 @@ export interface FuseManifest {
   profiles: { from: string; to: string } | null
   moved: MovedRows[]
   held: HeldRows[]
+  /** Somebody signed in to the absorbed record and said yes: its address was linked to the survivor. Taken off on a split. */
+  linkedAddressId?: string | null
 }
 
 /** Every column, in every table, that points at a row of `target`. Read from the data model, so a new table is covered the day it is added. */
@@ -168,6 +187,19 @@ export function survivorOf<T extends { id: string; createdAt: Date }>(a: T, b: T
   return aFirst ? [a, b] : [b, a]
 }
 
+/**
+ * Which record stands. Where exactly one of the two is signed in to, it
+ * is that one: the person keeps the address and password they use.
+ * Otherwise the older.
+ */
+export function standingOf<T extends { id: string; createdAt: Date; passwordHash: string | null; credentials: number; linked: number }>(
+  a: T, b: T
+): [survivor: T, absorbed: T] {
+  const [sa, sb] = [signsIn(a), signsIn(b)]
+  if (sa !== sb) return sa ? [a, b] : [b, a]
+  return survivorOf(a, b)
+}
+
 export const WAITS_FOR_THE_PERSON =
   'The two records stay apart for now, because somebody signs in to one of them, and joining a record somebody signs in to needs that person’s own yes. Tenure already counts them as one person here.'
 
@@ -198,9 +230,18 @@ export async function fuseRecords(
   if (isTombstone(a.primaryEmail) || isTombstone(b.primaryEmail)) {
     return { fused: false, why: 'ALREADY_JOINED', says: 'One of these records is already joined into another.' }
   }
-  if (signsIn(a) || signsIn(b)) return { fused: false, why: 'SIGNS_IN', says: WAITS_FOR_THE_PERSON }
+  // A record somebody signs in to is joined only on that person's own
+  // yes to this very question. Read here, at the join, and not handed in
+  // by the caller: no door can join such a pair by saying it asked.
+  const signing = [a, b].filter(signsIn)
+  if (signing.length) {
+    const yes = await tx.personJoinAsk.count({
+      where: { identityMatchId: input.identityMatchId, personId: { in: signing.map((r) => r.id) }, answer: 'YES' },
+    })
+    if (yes < signing.length) return { fused: false, why: 'SIGNS_IN', says: WAITS_FOR_THE_PERSON }
+  }
 
-  const [survivor, absorbed] = survivorOf(a, b)
+  const [survivor, absorbed] = standingOf(a, b)
   const manifest: FuseManifest = {
     version: 1, survivorId: survivor.id, absorbedId: absorbed.id, absorbedEmail: absorbed.primaryEmail,
     profiles: null, moved: [], held: [],
@@ -218,6 +259,19 @@ export async function fuseRecords(
   }
 
   await tx.person.update({ where: { id: absorbed.id }, data: { primaryEmail: tombstoneFor(absorbed.id) } })
+
+  // Somebody signed in to the absorbed record, and said yes. Their
+  // address becomes a second sign-in address of the record that stands,
+  // so the sign-in they already use opens it.
+  if (signsIn(absorbed)) {
+    const linkId = `fuse_${absorbed.id}`
+    const linked = await attempt(tx, () =>
+      tx.linkedSignInAddress.create({
+        data: { id: linkId, personId: survivor.id, email: absorbed.primaryEmail, verifiedAt: now },
+      })
+    )
+    manifest.linkedAddressId = linked ? linkId : null
+  }
 
   const row = await tx.personFusion.create({
     data: {
@@ -289,6 +343,14 @@ export async function splitRecords(
     leftBehind += m.ids.length - went.length
   }
 
+  // The second sign-in address the join made comes off first, so the
+  // address is free to go back where it was.
+  if (manifest.linkedAddressId) {
+    await tx.linkedSignInAddress.deleteMany({
+      where: { id: manifest.linkedAddressId, personId: manifest.survivorId, email: manifest.absorbedEmail },
+    })
+  }
+
   // The address goes back unless somebody has taken it since.
   const taken =
     (await tx.person.findUnique({ where: { primaryEmail: manifest.absorbedEmail }, select: { id: true } })) ??
@@ -323,4 +385,222 @@ export async function liveFusionFor(
     select: { id: true, survivorId: true, absorbedId: true },
     orderBy: { fusedAt: 'desc' },
   })
+}
+
+
+// ── The person's own yes ──────────────────────────────────────────────
+
+/** What the company is shown about a pair that waits on a person. */
+export interface AskState {
+  /** Everybody asked about this pair, with what they said. */
+  asked: { personId: string; name: string; answer: 'YES' | 'NO' | null }[]
+  /** Asked just now, for the caller to tell (a notice is not written inside a transaction). */
+  newlyAsked: string[]
+  says: string
+}
+
+const list = (names: string[]) =>
+  names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+
+function saysFor(asked: AskState['asked']): string {
+  const no = asked.filter((a) => a.answer === 'NO').map((a) => a.name)
+  if (no.length) return `${list(no)} said no to the join, so the two records stay apart.`
+  const open = asked.filter((a) => a.answer === null).map((a) => a.name)
+  if (open.length) return `Waiting for ${list(open)} to say yes. The question is on their account page.`
+  return ''
+}
+
+/**
+ * Put the question to every record of the pair somebody signs in to.
+ * A question already put is left as it is, answered or not: a no stands.
+ * Call inside a transaction.
+ */
+export async function askThePeople(
+  tx: Tx,
+  input: { companyId: string; identityMatchId: string; aId: string; bId: string; actorPersonId: string; now?: Date }
+): Promise<AskState> {
+  const now = input.now ?? new Date()
+  const [a, b] = [await readRecord(tx, input.aId), await readRecord(tx, input.bId)]
+  if (!a || !b) return { asked: [], newlyAsked: [], says: '' }
+
+  const newlyAsked: string[] = []
+  for (const [me, other] of [[a, b], [b, a]] as const) {
+    if (!signsIn(me)) continue
+    const already = await tx.personJoinAsk.findUnique({
+      where: { identityMatchId_personId: { identityMatchId: input.identityMatchId, personId: me.id } },
+      select: { id: true },
+    })
+    if (already) continue
+    // Tried, because two people can confirm the same pair at once.
+    const made = await attempt(tx, () =>
+      tx.personJoinAsk.create({
+        data: {
+          companyId: input.companyId, identityMatchId: input.identityMatchId,
+          personId: me.id, otherId: other.id, askedById: input.actorPersonId, askedAt: now,
+        },
+      })
+    )
+    if (made) newlyAsked.push(me.id)
+  }
+
+  const rows = await tx.personJoinAsk.findMany({
+    where: { identityMatchId: input.identityMatchId },
+    select: { personId: true, answer: true },
+    orderBy: { askedAt: 'asc' },
+  })
+  const nameOf = new Map([[a.id, a.name], [b.id, b.name]])
+  const asked = rows.map((r) => ({
+    personId: r.personId, name: nameOf.get(r.personId) ?? '', answer: (r.answer as 'YES' | 'NO' | null) ?? null,
+  }))
+  return { asked, newlyAsked, says: saysFor(asked) }
+}
+
+/**
+ * The company took its confirmation back. Questions nobody answered and
+ * yeses to a join that is no longer asked for go; a no is kept, so
+ * confirming the pair again does not put the same question a second time.
+ */
+export async function withdrawAsks(db: Pick<Tx, 'personJoinAsk'>, identityMatchId: string) {
+  await db.personJoinAsk.deleteMany({ where: { identityMatchId, OR: [{ answer: null }, { answer: 'YES' }] } })
+}
+
+export interface OpenAsk { id: string; company: string; otherName: string; askedAt: Date }
+
+/**
+ * The questions waiting for this person. Each names the company that
+ * asked and the other record's name. Nothing else of the other record
+ * is read here.
+ */
+export async function openAsksFor(
+  db: Pick<Tx, 'personJoinAsk' | 'identityMatch' | 'person' | 'company'>,
+  personId: string
+): Promise<OpenAsk[]> {
+  const asks = await db.personJoinAsk.findMany({
+    where: { personId, answer: null },
+    select: { id: true, companyId: true, identityMatchId: true, otherId: true, askedAt: true },
+    orderBy: { askedAt: 'asc' },
+    take: 50,
+  })
+  if (asks.length === 0) return []
+  const [stillAsked, others, companies] = await Promise.all([
+    db.identityMatch.findMany({
+      where: { id: { in: asks.map((a) => a.identityMatchId) }, state: 'CONFIRMED' },
+      select: { id: true },
+    }),
+    db.person.findMany({
+      where: { id: { in: asks.map((a) => a.otherId) }, erasedAt: null },
+      select: { id: true, name: true, primaryEmail: true },
+    }),
+    db.company.findMany({ where: { id: { in: asks.map((a) => a.companyId) } }, select: { id: true, name: true } }),
+  ])
+  const live = new Set(stillAsked.map((m) => m.id))
+  const other = new Map(others.filter((p) => !isTombstone(p.primaryEmail)).map((p) => [p.id, p.name]))
+  const company = new Map(companies.map((c) => [c.id, c.name]))
+  return asks
+    .filter((a) => live.has(a.identityMatchId) && other.has(a.otherId))
+    .map((a) => ({ id: a.id, company: company.get(a.companyId) ?? 'A company', otherName: other.get(a.otherId)!, askedAt: a.askedAt }))
+}
+
+export type AskAnswer =
+  | {
+      answered: true
+      joined: boolean
+      /** The record the person was signed in to is now part of the other one: this session no longer opens anything. */
+      signInAgain: boolean
+      says: string
+      /** For the caller to tell, after the transaction. */
+      tell: { companyId: string; askedById: string; personName: string; newlyAsked: string[] }
+    }
+  | { answered: false; why: 'NOT_FOUND' | 'ALREADY_ANSWERED' | 'WITHDRAWN'; says: string }
+
+/**
+ * The person answers. `personId` is the signed-in person, read from the
+ * session by the caller: a question is answered only by the record it
+ * was put to. Call inside a transaction.
+ */
+export async function answerAsk(
+  tx: Tx,
+  input: { askId: string; personId: string; yes: boolean; now?: Date }
+): Promise<AskAnswer> {
+  const now = input.now ?? new Date()
+  const ask = await tx.personJoinAsk.findUnique({ where: { id: input.askId } })
+  // Somebody else's question reads exactly as no question.
+  if (!ask || ask.personId !== input.personId) {
+    return { answered: false, why: 'NOT_FOUND', says: 'There is no question here to answer.' }
+  }
+  if (ask.answer) return { answered: false, why: 'ALREADY_ANSWERED', says: 'You already answered this.' }
+
+  const match = await tx.identityMatch.findUnique({
+    where: { id: ask.identityMatchId },
+    select: { id: true, state: true, personAId: true, personBId: true },
+  })
+  if (!match || match.state !== 'CONFIRMED') {
+    return { answered: false, why: 'WITHDRAWN', says: 'The company took this question back, so there is nothing to answer.' }
+  }
+
+  await tx.personJoinAsk.update({ where: { id: ask.id }, data: { answer: input.yes ? 'YES' : 'NO', answeredAt: now } })
+  const me = await tx.person.findUnique({ where: { id: ask.personId }, select: { name: true } })
+  const tell = { companyId: ask.companyId, askedById: ask.askedById, personName: me?.name ?? '', newlyAsked: [] as string[] }
+
+  if (!input.yes) {
+    return { answered: true, joined: false, signInAgain: false, tell, says: 'Recorded. The two records stay apart.' }
+  }
+
+  const pair = { companyId: ask.companyId, identityMatchId: match.id, aId: match.personAId, bId: match.personBId, now }
+  const answer = await fuseRecords(tx, { ...pair, actorPersonId: ask.personId })
+  if (answer.fused) {
+    const absorbedMe = answer.absorbedId === ask.personId
+    return {
+      answered: true, joined: true, signInAgain: absorbedMe, tell,
+      says: absorbedMe
+        ? 'Joined. This record is now part of your other record. Sign in again to open it. With a password, use your other record’s address.'
+        : 'Joined. Everything from the other record is now on this one.',
+    }
+  }
+  if (answer.why === 'SIGNS_IN') {
+    // The other record is signed in to as well. If that began after the
+    // company confirmed, nobody has put the question to it yet.
+    const state = await askThePeople(tx, { ...pair, actorPersonId: ask.askedById })
+    tell.newlyAsked = state.newlyAsked
+    return {
+      answered: true, joined: false, signInAgain: false, tell,
+      says: 'Recorded. The other record is signed in to as well, so the join happens when its yes comes in too.',
+    }
+  }
+  return { answered: true, joined: false, signInAgain: false, tell, says: `Recorded. ${answer.says}` }
+}
+
+/** Every pair this company confirmed that waits on a person, or that a person said no to. */
+export async function waitingFor(
+  db: Pick<Tx, 'personJoinAsk' | 'identityMatch' | 'person' | 'personFusion'>,
+  companyId: string
+): Promise<{ aId: string; bId: string; name: string; otherName: string; says: string; refused: boolean }[]> {
+  const asks = await db.personJoinAsk.findMany({
+    where: { companyId },
+    select: { identityMatchId: true, personId: true, otherId: true, answer: true },
+    orderBy: { askedAt: 'desc' },
+    take: 400,
+  })
+  if (asks.length === 0) return []
+  const matchIds = [...new Set(asks.map((a) => a.identityMatchId))]
+  const [confirmed, joined, people] = await Promise.all([
+    db.identityMatch.findMany({ where: { id: { in: matchIds }, companyId, state: 'CONFIRMED' }, select: { id: true, personAId: true, personBId: true } }),
+    db.personFusion.findMany({ where: { identityMatchId: { in: matchIds }, splitAt: null }, select: { identityMatchId: true } }),
+    db.person.findMany({ where: { id: { in: asks.flatMap((a) => [a.personId, a.otherId]) } }, select: { id: true, name: true } }),
+  ])
+  const done = new Set(joined.map((j) => j.identityMatchId))
+  const nameOf = new Map(people.map((p) => [p.id, p.name]))
+  return confirmed
+    .filter((m) => !done.has(m.id))
+    .map((m) => {
+      const asked = asks
+        .filter((a) => a.identityMatchId === m.id)
+        .map((a) => ({ personId: a.personId, name: nameOf.get(a.personId) ?? '', answer: (a.answer as 'YES' | 'NO' | null) ?? null }))
+      return {
+        aId: m.personAId, bId: m.personBId,
+        name: nameOf.get(m.personAId) ?? '', otherName: nameOf.get(m.personBId) ?? '',
+        says: saysFor(asked), refused: asked.some((a) => a.answer === 'NO'),
+      }
+    })
+    .filter((w) => w.says)
 }

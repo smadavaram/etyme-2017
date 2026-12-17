@@ -14197,3 +14197,33 @@ model PersonFusion {
   @@index([fusedById])
   @@index([splitById])
 }
+
+/// PROPOSED by the Duet build (2026-12-16), for the architect and Forge
+/// to accept: one new table, no change to any other.
+///
+/// The question put to a person when a company confirms that a second
+/// record is also them and somebody signs in to one of the two (owner,
+/// 2026-12-16: "Build it"). One row for each record somebody signs in
+/// to. The two records are joined only when every row for the pair says
+/// YES; one NO keeps them apart. Plain id columns, no relations, read
+/// only by lib/person-fuse.
+model PersonJoinAsk {
+  id              String    @id @default(cuid())
+  /// The company whose confirmation raised the question, and the IdentityMatch row that recorded it.
+  companyId       String
+  identityMatchId String
+  /// The record whose owner is asked, and the record it would be joined with.
+  personId        String
+  otherId         String
+  askedById       String
+  askedAt         DateTime  @default(now())
+  /// YES · NO · null while nobody has answered
+  answer          String?
+  answeredAt      DateTime?
+
+  @@unique([identityMatchId, personId])
+  @@index([personId, answeredAt])
+  @@index([companyId])
+  @@index([otherId])
+  @@index([askedById])
+}

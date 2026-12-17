@@ -7,7 +7,8 @@ import { mayNameSubVendors, namesForClient } from '@/lib/chain-names'
 import {
   compare, monthsTogether, worthAsking, summarize, ifConfirmed, type Candidate,
 } from '@/lib/identity-resolution'
-import { fuseRecords, splitRecords, liveFusionFor } from '@/lib/person-fuse'
+import { fuseRecords, splitRecords, liveFusionFor, askThePeople, withdrawAsks, waitingFor } from '@/lib/person-fuse'
+import { notify } from '@/lib/notify'
 import { formatDay } from '@/lib/format-date'
 
 /**
@@ -30,6 +31,12 @@ import { formatDay } from '@/lib/format-date'
  * pair still left as two rows is one where somebody signs in to either
  * record: that join waits for the person's own yes, and until then the
  * link is read for tenure as before (lib/same-person).
+ *
+ * The owner ruled on that too (2026-12-16, "Build it"): confirming such
+ * a pair puts the question to the person, on their own account page
+ * (/api/account/record-joins). Every record somebody signs in to must
+ * say yes; one no keeps the two apart, and this page says who it waits
+ * on and who said no.
  */
 
 
@@ -201,6 +208,8 @@ export async function GET(request: NextRequest) {
     says: `Joined into one record on ${formatDay(f.fusedAt)}.`,
   }))
 
+  const waiting = await waitingFor(prisma, companyId)
+
   return NextResponse.json({
     data: {
       matches: open.map((m) => ({
@@ -211,9 +220,10 @@ export async function GET(request: NextRequest) {
       capMonths,
       summary: summarize(open, capMonths),
       joined,
+      waiting,
       note:
         'Confirming joins the two records into one and keeps a copy of both, so a wrong match can be split again here. ' +
-        'Where somebody signs in to either record, the two stay apart until that person says yes, and tenure reads the link.',
+        'Where somebody signs in to either record, that person is asked on their own account page, and the two stay apart until they say yes.',
     },
   })
 }
@@ -355,9 +365,14 @@ export async function POST(request: NextRequest) {
     },
   })
 
+  // The company no longer says they are one person, so nobody is asked
+  // any more. A no somebody already gave is kept.
+  if (!same) await withdrawAsks(prisma, saved.id)
+
   // The join itself. One transaction: every row moves or none does.
   // A pair somebody signs in to is not joined on a company's word (see
-  // lib/person-fuse); it stays recorded as one person and says why.
+  // lib/person-fuse); it stays recorded as one person, the person is
+  // asked, and the answer here says who it waits on.
   let joined = false
   let joinSays = ''
   if (same) {
@@ -372,6 +387,23 @@ export async function POST(request: NextRequest) {
       )
       joined = answer.fused
       joinSays = answer.says
+      if (!answer.fused && answer.why === 'SIGNS_IN') {
+        const asks = await prisma.$transaction((tx) =>
+          askThePeople(tx, { companyId, identityMatchId: saved.id, aId, bId, actorPersonId: caller.person.id, now: decidedAt })
+        )
+        if (asks.says) joinSays = `${answer.says} ${asks.says}`
+        // In the app only. The notice names the company and nothing of
+        // the other record; the question itself is on the account page.
+        for (const personId of asks.newlyAsked) {
+          void notify({
+            personId,
+            type: 'SYSTEM',
+            title: 'Is a second record also you?',
+            body: `${caller.company!.name} says it holds a second record that is also you. Say yes or no on your account page.`,
+            data: { href: '/dashboard/settings/password' },
+          })
+        }
+      }
     }
   }
 

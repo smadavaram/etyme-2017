@@ -11,6 +11,7 @@ import { mayOpen } from '@/lib/nav-table'
 import { HatList } from '@/components/shell/hat-list'
 import { LimitedSeatLine, SuperadminLine } from '@/components/shell/superadmin-line'
 import { PasswordLine } from '@/components/shell/password-line'
+import { JoinAskLine } from '@/components/shell/join-ask'
 import { SecondCheckLine } from '@/components/shell/second-check-line'
 import { PUBLIC_SITE_URL } from '@/lib/public-site/public-site-url'
 
@@ -205,6 +206,7 @@ function Account({
       {/* Etyme's own platform tools, staff list only (founder, 2026-11-11). */}
       <SuperadminLine roomy />
       <LimitedSeatLine roomy />
+      <JoinAskLine roomy />
       <PasswordLine roomy />
       <SecondCheckLine roomy />
       {/* The way back to the public site (decision 213). */}

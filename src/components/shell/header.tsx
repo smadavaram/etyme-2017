@@ -56,6 +56,7 @@ import { HatList } from '@/components/shell/hat-list'
 import { ActivityBell } from '@/components/shell/activity-bell'
 import { LimitedSeatLine, SuperadminLine } from '@/components/shell/superadmin-line'
 import { PasswordLine } from '@/components/shell/password-line'
+import { JoinAskLine } from '@/components/shell/join-ask'
 import { SecondCheckLine } from '@/components/shell/second-check-line'
 import { PUBLIC_SITE_URL } from '@/lib/public-site/public-site-url'
 import { DemoChip } from '@/components/shell/demo-chip'
@@ -864,6 +865,7 @@ export function Header({ title }: HeaderProps) {
               <SuperadminLine onPicked={() => setAccountOpen(false)} />
               <LimitedSeatLine />
               {/* The person's own password (fault 5, 2026-11-12). */}
+              <JoinAskLine onPicked={() => setAccountOpen(false)} />
               <PasswordLine onPicked={() => setAccountOpen(false)} />
               {/* The person's own passkeys and authenticator app (Layer 7, slice S1). */}
               <SecondCheckLine onPicked={() => setAccountOpen(false)} />

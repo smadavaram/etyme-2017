@@ -6,6 +6,7 @@ import { PageHead, Panel, Field, Input, SubmitButton, FormMessage, LoadingState 
 import { readJson } from '@/lib/read-response'
 import { MIN_PASSWORD } from '@/lib/password-words'
 import { passwordLineLabel, PASSWORD_HREF } from '@/components/shell/password-line'
+import { JoinAsks } from '@/components/shell/join-ask'
 
 /**
  * Set a password, or change it, from the account menu (fault 5,
@@ -121,6 +122,8 @@ export default function PasswordPage() {
         title={title}
         subtitle="A password of your own lets you sign in with your email even when Google or Microsoft cannot."
       />
+      {/* A company's question about a second record (2026-12-16). Drawn only while one waits. */}
+      <JoinAsks />
       <Panel>
         {readSays ? (
           <FormMessage tone="error">{readSays}</FormMessage>

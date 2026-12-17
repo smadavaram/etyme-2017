@@ -32,6 +32,7 @@ const VERBS = /^(GET|POST|PUT|PATCH|DELETE)$/
  */
 const NO_SEAT_NEEDED: Readonly<Record<string, string>> = {
   'account/sign-in-addresses': 'A signed-in person asking to link a second sign-in address to their own record: the person is read from the session, never the request, and no company is read.',
+  'account/record-joins': 'A signed-in person answering a company’s question about a second record of their own: the person is read from the session, never the request, and a question is answered only by the record it was put to.',
   'account/sign-in-addresses/confirm': 'The one-time link mailed to the new address; the token names the one pending link and dies in an hour.',
   'auth/**': 'Signing in, signing up, confirming an email and resetting a password happen before there is a seat.',
   'answer/[token]': 'A one-time link mailed to the person asked; the token is the credential and names the one question.',

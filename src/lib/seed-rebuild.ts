@@ -162,7 +162,7 @@ export const DELETE_ORDER = [
   // Two records joined into one (owner, 2026-12-15, proposed table): the
   // copy names the firm, both people and the link by id alone, so it
   // goes before all of them.
-  'PersonFusion',
+  'PersonFusion', 'PersonJoinAsk',
   'Credential', 'EmailToken', 'SignInFailure', 'Context', 'ProgramSeat', 'ProgramSeatRequest', 'TradeLinkRequest', 'AccessLog', 'Interview', 'IdentityMatch', 'SupplierInvite',
   'Counterparty', 'CompanyContact', 'OnboardingAsk', 'CandidateGroupMember', 'CandidateGroup', 'BenchListing', 'BenchWant', 'BenchHolidaySwitch', 'VisaDocument', 'VisaEvent', 'MasterAgreementVersion',
   'AgreementSignature', 'EarlyPaymentDiscount', 'HeadcountPlan', 'ApprovalRuleVersion', 'RequirementApproval',
@@ -284,6 +284,14 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'PersonFusion.identityMatchId': { as: 'RECORD' },
   'PersonFusion.fusedById': { as: 'RECORD' },
   'PersonFusion.splitById': { as: 'RECORD' },
+  // The question put to a person before a join (owner, 2026-12-16): it
+  // belongs to the firm that asked and to both records; who asked and
+  // which link row it was are history.
+  'PersonJoinAsk.companyId': { as: 'OWNED', to: ['Company'] },
+  'PersonJoinAsk.personId': { as: 'OWNED', to: ['Person'] },
+  'PersonJoinAsk.otherId': { as: 'OWNED', to: ['Person'] },
+  'PersonJoinAsk.identityMatchId': { as: 'RECORD' },
+  'PersonJoinAsk.askedById': { as: 'RECORD' },
   // Decision 205: who set the accounting settings, released a payment
   // block, took an item off a run, or closed a month: history, kept.
   'Company.accountingSettingsSetById': { as: 'RECORD' },
