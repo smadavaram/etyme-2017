@@ -87,6 +87,8 @@ export async function POST(
           // every door, and a silent contract's overtime line is the
           // role's hours (`lineFor`).
           endDate: true,
+          approverPersonId: true,
+          approver: { select: { name: true } },
           requirement: { select: { hoursPerWeek: true } },
           company: { select: { name: true } },
           clientCompany: { select: { name: true } },
@@ -120,6 +122,9 @@ export async function POST(
     vendorCompanyId: timesheet.sellContract.companyId,
     clientCompanyId: timesheet.sellContract.clientCompanyId,
     endClientCompanyId: timesheet.sellContract.endClientCompanyId,
+    // Only the approver the contract names accepts the week (Dec 17 ruling).
+    namedApproverPersonId: timesheet.sellContract.approverPersonId,
+    namedApproverName: timesheet.sellContract.approver?.name ?? null,
   }
 
   // ── The desk this signature is made from ────────────────────────────
@@ -204,7 +209,7 @@ export async function POST(
     signers.some((x) => x.companyId === onBehalfOf) &&
     hasPermission(signingAs.permissions, 'timesheets.approve')
   const verdict = mayApprove(signingAs, parties)
-  const allowed = verdict.ok || !onTheChain ? verdict : { ok: true, reason: 'Accepting what it pays, in its turn down the chain.' }
+  const allowed = verdict.ok || !onTheChain || verdict.notTheNamedApprover ? verdict : { ok: true, reason: 'Accepting what it pays, in its turn down the chain.' }
   if (!allowed.ok) {
     // The client never reads a member line of outcome work: not a refusal that
     // says the week exists, but the same answer as a week that is not there.

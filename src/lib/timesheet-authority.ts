@@ -39,6 +39,16 @@ export interface Parties {
   clientCompanyId: string
   /** Where the work happens, when that differs. */
   endClientCompanyId: string | null
+  /**
+   * The approver named on the contract (`SellContract.approverPersonId`).
+   * Ruled Dec 17: the approved timesheet is the acceptance event, and only
+   * the approver named on the contract accepts it. Where a contract names
+   * one, nobody else at the firm receiving the work signs. Where it names none, the
+   * buyer's side signs as before, until the contract is given a name.
+   */
+  namedApproverPersonId?: string | null
+  /** Their name, for the refusal. */
+  namedApproverName?: string | null
 }
 
 export interface Actor {
@@ -65,6 +75,12 @@ export interface Actor {
 export interface Verdict {
   ok: boolean
   reason: string
+  /**
+   * Refused because the contract names someone else as its approver. No
+   * other door (a turn down the chain, a desk signing for the client)
+   * may lift this: only the named approver accepts the week.
+   */
+  notTheNamedApprover?: boolean
 }
 
 function holds(a: Actor, p: string): boolean {
@@ -114,7 +130,20 @@ export function mayApprove(a: Actor, t: Parties): Verdict {
     a.companyId === t.clientCompanyId ||
     (t.endClientCompanyId !== null && a.companyId === t.endClientCompanyId)
 
-  if (buyerSide) return { ok: true, reason: 'The buyer approving work done for them.' }
+  if (buyerSide) {
+    // The name binds the firm that receives the work (the end client where
+    // there is one). A firm in the middle of the chain is billed on this
+    // leg too, and still signs its own turn as before.
+    const receiver = t.endClientCompanyId ?? t.clientCompanyId
+    if (t.namedApproverPersonId && a.companyId === receiver && a.personId !== t.namedApproverPersonId) {
+      return {
+        ok: false,
+        reason: `Only ${t.namedApproverName ?? 'the approver named on the contract'} can approve this week, because the contract names them as its approver.`,
+        notTheNamedApprover: true,
+      }
+    }
+    return { ok: true, reason: 'The buyer approving work done for them.' }
+  }
 
   // A vendor with no client on the platform still has to be able to close
   // their own week, and refusing would stop billing altogether. Allowed,

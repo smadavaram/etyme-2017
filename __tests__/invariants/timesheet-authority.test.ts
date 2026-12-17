@@ -122,3 +122,38 @@ describe('a seat on a public address is told its address is why it may not sign 
     }
   })
 })
+
+describe('the approver named on the contract (ruled 2026-12-17)', () => {
+  const NAMED = { ...CONTRACT, namedApproverPersonId: 'priya', namedApproverName: 'Priya Shah' }
+
+  it('lets the named approver approve', () => {
+    expect(mayApprove(actor({ personId: 'priya' }), NAMED).ok).toBe(true)
+  })
+
+  it('refuses anyone else at the client, however senior, and says who may', () => {
+    const v = mayApprove(actor({ personId: 'cfo', permissions: ['*'] }), NAMED)
+    expect(v.ok).toBe(false)
+    expect(v.notTheNamedApprover).toBe(true)
+    expect(v.reason).toBe('Only Priya Shah can approve this week, because the contract names them as its approver.')
+  })
+
+  it('leaves the client side as before where the contract names nobody', () => {
+    expect(mayApprove(actor(), { ...CONTRACT, namedApproverPersonId: null }).ok).toBe(true)
+  })
+
+  it('does not change the agency closing its own week when the buyer is not on Etyme', () => {
+    expect(mayApprove(actor({ companyId: 'tecwyn' }), NAMED).ok).toBe(true)
+  })
+})
+
+describe('the named approver binds only the firm receiving the work', () => {
+  const CHAIN = { ...THREE_PARTY, namedApproverPersonId: 'priya', namedApproverName: 'Priya Shah' }
+
+  it('refuses another seat at the end client', () => {
+    expect(mayApprove(actor({ personId: 'cfo', companyId: 'talvern' }), CHAIN).ok).toBe(false)
+  })
+
+  it('leaves the firm in the middle signing its own turn', () => {
+    expect(mayApprove(actor({ personId: 'msp-desk', companyId: 'globalstaff-msp' }), CHAIN).ok).toBe(true)
+  })
+})
