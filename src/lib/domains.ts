@@ -332,7 +332,7 @@ export const DOMAINS: Domain[] = [
       // Project teams (record 120, pods): a plugin, off by default.
       'lib/pods', 'app/api/pods', 'app/dashboard/pods', 'app/pods',
       'app/api/alumni', 'app/api/releasing-soon', 'app/api/benchmark',
-      'lib/match-engine', 'lib/candidate-fit', 'lib/bench-filter', 'lib/why',
+      'lib/match-engine', 'lib/end-date-watch', 'lib/candidate-fit', 'lib/bench-filter', 'lib/why',
       // Who a job request is matched against and what each viewer sees
       // (2026-09-30), and how long a person chose to stay on a bench.
       'lib/match-pool', 'lib/bench-stay', 'lib/bench-stay-record',

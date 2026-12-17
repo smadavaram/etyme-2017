@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { hasPermission } from '@/lib/permissions'
+import { reportingErrors } from '@/lib/alerts'
 
 /**
  * GET  /api/contracts/:id/approver — who the contract names as the person
@@ -48,10 +49,10 @@ function receiverOf(c: { clientCompanyId: string; endClientCompanyId: string | n
   return c.endClientCompanyId ?? c.clientCompanyId
 }
 
-export async function GET(
+export const GET = reportingErrors('Contract approver', async (
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
-) {
+) => {
   const { caller, error } = await getCallerContext(request)
   if (error) return error
   const { id } = await params
@@ -71,12 +72,12 @@ export async function GET(
         : 'No approver is named yet, so anyone at the client who may approve hours can approve these weeks. Name one to make it theirs alone.',
     },
   })
-}
+})
 
-export async function POST(
+export const POST = reportingErrors('Naming the contract approver', async (
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
-) {
+) => {
   const { caller, error } = await getCallerContext(request)
   if (error) return error
   const { id } = await params
@@ -137,4 +138,5 @@ export async function POST(
   }).catch(() => {})
 
   return NextResponse.json({ data: { contractId: c.id, approverPersonId: personId, approverName: seat.person.name, changed: true } })
-}
+})
+

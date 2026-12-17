@@ -343,7 +343,7 @@ export async function runMatchEngine(
 /**
  * The rule the whole engine is shaped around: a hard filter runs before any
  * score, and a score never lifts a block. Whoever the rules drop (skills,
- * rate, dates, work authorisation, a block, a hold) is never sent to be
+ * rate, dates, work authorization, a block, a hold) is never sent to be
  * scored, and whatever comes back is read only against the people who were
  * sent. A model that names somebody else, or ranks a dropped person highly,
  * is ignored rather than obeyed.

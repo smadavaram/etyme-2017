@@ -1,3 +1,4 @@
+import { reportingErrors } from '@/lib/alerts'
 import { NextRequest, NextResponse } from 'next/server'
 import { cronAuthorized } from '@/lib/cron-auth'
 import { prisma } from '@/lib/db'
@@ -44,7 +45,7 @@ import { weekFlag } from '@/lib/timesheet-flag'
  * the week cover the same days there is no single order to read, and
  * silence approves nothing.
  */
-export async function GET(request: NextRequest) {
+export const GET = reportingErrors('Nightly approval chase', async (request: NextRequest) => {
   if (!cronAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
@@ -204,4 +205,5 @@ export async function GET(request: NextRequest) {
       says: summary.says,
     },
   })
-}
+})
+
