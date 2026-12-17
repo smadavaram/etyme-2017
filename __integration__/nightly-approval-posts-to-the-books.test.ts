@@ -84,24 +84,20 @@ afterAll(() => {
   else process.env.CRON_SECRET = secretBefore
 })
 
-describe('a week the nightly job approves reaches the books', () => {
-  it('a week the nightly job approves is posted to the books once', async () => {
-    const [approval] = await approvals(quiet.id)
-    expect(approval.auto).toBe(true)
-    const posted = await revenue(approval.id)
-    expect(posted).toHaveLength(1)
-    // Forty hours at the client's $125.00, in cents.
-    expect(posted[0].txAmountCents).toBe(500_000)
-    // Nobody signed it, so nobody is named as having posted it.
-    expect(posted[0].createdById).toBeNull()
+describe('the nightly job never approves a week, so it never posts one (Dec 17)', () => {
+  // Sharath, Dec 17 2026: silence never approves a timesheet, so the
+  // nightly job posts nothing to the books. Only a person's approval does.
+  it('a quiet week past its window is neither signed nor posted by the nightly job', async () => {
+    expect(await approvals(quiet.id)).toEqual([])
+    const sheet = await prisma.timesheet.findUniqueOrThrow({ where: { id: quiet.id } })
+    expect(sheet.status).toBe('SUBMITTED')
+    expect(sheet.clientApprovedAt).toBeNull()
   })
 
-  it('running the nightly job twice posts nothing twice', async () => {
+  it('running the nightly job twice still posts nothing', async () => {
     await run()
-    const live = await approvals(quiet.id)
-    expect(live).toHaveLength(1)
-    expect(await revenue(live[0].id)).toHaveLength(1)
-    expect(await prisma.orderPosting.count({ where: { source: 'TIMESHEET', sourceId: live[0].id } })).toBe(1)
+    expect(await approvals(quiet.id)).toEqual([])
+    expect(await prisma.orderPosting.count({ where: { source: 'TIMESHEET', sourceId: quiet.id } })).toBe(0)
   })
 
   it('a week flagged when it was filed is neither signed nor posted by the nightly job', async () => {

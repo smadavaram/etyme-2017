@@ -216,7 +216,7 @@ describe('the approval window counts from when the week was sent', () => {
     })).toBe(0)
   })
 
-  it('the approval window counts from when the week was sent', async () => {
+  it('the approval window counts from when the week was sent, and its end chases rather than signs', async () => {
     const fifthDay = new Date(the.cav.sent.getTime() + 5 * DAY + 60_000)
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(fifthDay)
@@ -224,18 +224,19 @@ describe('the approval window counts from when the week was sent', () => {
     vi.useRealTimers()
 
     const row = await prisma.timesheet.findUniqueOrThrow({ where: { id: the.cav.sheet } })
-    // Signed by silence, on the fifth day after it was sent, naming nobody.
-    expect(row.autoApproved).toBe(true)
-    expect(row.clientApprovedById).toBeNull()
-    expect(row.clientApprovedAt?.toISOString()).toBe(fifthDay.toISOString())
+    // Silence never approves (Dec 17): on the fifth day after it was sent
+    // the week is chased, and still nobody has signed it.
+    expect(row.status).toBe('SUBMITTED')
+    expect(row.clientApprovedAt).toBeNull()
+    expect(row.autoApproved).toBe(false)
 
     const log = await prisma.automationLog.findFirstOrThrow({
-      where: { action: 'TIMESHEET_AUTO_APPROVED', payload: { path: ['timesheetId'], equals: the.cav.sheet } },
+      where: { action: 'TIMESHEET_APPROVAL_CHASED', payload: { path: ['timesheetId'], equals: the.cav.sheet } },
     })
     expect((log.payload as any).waitedDays).toBe(5)
     expect(log.reason).toBe(
-      `Approved automatically. ${the.cav.name} submitted 16 hours 5 days ago and ` +
-      'Cavanaugh Glassworks agreed to a 5 day window. Nobody looked at it.'
+      `${the.cav.name} sent 16 hours 5 days ago and Cavanaugh Glassworks has not answered. ` +
+      'Silence never approves a timesheet, so the approver is being chased.'
     )
   })
 })

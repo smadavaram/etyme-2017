@@ -64,13 +64,13 @@ describe('the approval window counts from when the week was sent', () => {
     expect(d.says).toBe('Cavanaugh Glassworks has 3 more days to approve this.')
   })
 
-  it('a week sent five days ago is approved by silence on the fifth day, naming nobody', () => {
+  it('a week sent five days ago is chased on the fifth day, and silence approves nothing', () => {
     const d = decide(sheet(at('2026-09-24T15:00:00Z')), NOW)
-    expect(d.verdict).toBe('APPROVE')
+    expect(d.verdict).toBe('CHASE')
     expect(d.waitedDays).toBe(5)
     expect(d.says).toBe(
-      'Approved automatically. Helena Marsh submitted 8 hours 5 days ago and ' +
-      'Cavanaugh Glassworks agreed to a 5 day window. Nobody looked at it.'
+      'Helena Marsh sent 8 hours 5 days ago and Cavanaugh Glassworks has not answered. ' +
+      'Silence never approves a timesheet, so the approver is being chased.'
     )
   })
 })
