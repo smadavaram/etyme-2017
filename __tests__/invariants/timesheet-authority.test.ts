@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { mayEnter, mayApprove, approvingOwnHours } from '@/lib/timesheet-authority'
+import { mayEnter, mayApprove, approvingOwnHours, acceptingOwnSubmission, sameFirmBothSides, NO_SELF_ACCEPTANCE } from '@/lib/timesheet-authority'
 
 /**
  * An approved timesheet is the goods receipt. The invoice, the three-way
@@ -155,5 +155,30 @@ describe('the named approver binds only the firm receiving the work', () => {
 
   it('leaves the firm in the middle signing its own turn', () => {
     expect(mayApprove(actor({ personId: 'msp-desk', companyId: 'globalstaff-msp' }), CHAIN).ok).toBe(true)
+  })
+})
+
+describe('no self-acceptance (ruled 2026-12-17): the check is on the person, never the hat', () => {
+  it('refuses the submitter accepting from any company seat', () => {
+    for (const companyId of ['talvern', 'tecwyn', 'globalstaff-msp', 'somewhere-else']) {
+      expect(approvingOwnHours(actor({ personId: 'anita', companyId, permissions: ['*'] }), CONTRACT)).toBe(true)
+    }
+  })
+
+  it('compares people, so a missing person never counts as a match', () => {
+    expect(acceptingOwnSubmission('anita', 'anita')).toBe(true)
+    expect(acceptingOwnSubmission('priya', 'anita')).toBe(false)
+    expect(acceptingOwnSubmission(null, null)).toBe(false)
+    expect(acceptingOwnSubmission(undefined, 'anita')).toBe(false)
+  })
+
+  it('says why in one sentence, without naming a hat', () => {
+    expect(NO_SELF_ACCEPTANCE).toBe('Nobody accepts work they submitted themselves, whichever company they are signed in as. Someone else has to accept it.')
+  })
+
+  it('knows a hop with one firm on both sides', () => {
+    expect(sameFirmBothSides('tecwyn', 'tecwyn')).toBe(true)
+    expect(sameFirmBothSides('tecwyn', 'talvern')).toBe(false)
+    expect(sameFirmBothSides(null, null)).toBe(false)
   })
 })

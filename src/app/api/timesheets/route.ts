@@ -17,7 +17,7 @@ import { TIMESHEETS_NOT_AT_A_COMPANY } from '@/app/api/people/not-at-a-company'
 import { nameIfKnown } from '@/app/api/submissions/name-if-known'
 import { reportError } from '@/lib/alerts'
 import { recordAccess, recordRefusal } from '@/lib/access-log'
-import { mayEnter, mayApprove, approvingOwnHours } from '@/lib/timesheet-authority'
+import { mayEnter, mayApprove, approvingOwnHours, NO_SELF_ACCEPTANCE } from '@/lib/timesheet-authority'
 import { mayFile, rungVerdict } from './filing'
 import { weekFlag, flaggedFirst, flagAsksReason } from '@/lib/timesheet-flag'
 import { weekTurn, weekTurns, ladderAbove } from './ladder'
@@ -480,7 +480,7 @@ export async function GET(request: NextRequest) {
         // was drawn for: the hours are theirs and the decision is not.
         const own = approvingOwnHours(actor, parties)
         const entitled = own
-          ? { ok: false, reason: 'Nobody approves their own hours.' }
+          ? { ok: false, reason: NO_SELF_ACCEPTANCE }
           : mayApprove(actor, parties)
         const enter = mayEnter(actor, parties)
 

@@ -310,7 +310,7 @@ describe('the desks, in tandem: one placement, and at every station the wrong de
     as(WORKER)
     const own = await call(approveTimesheet, 'POST', `/api/timesheets/${it_.timesheet}/approve`, it_.timesheet, {})
     expect(own.status, JSON.stringify(own.body)).toBe(403)
-    expect(String(own.body?.error?.message)).toContain('Nobody approves their own hours')
+    expect(String(own.body?.error?.message)).toContain('Nobody accepts work they submitted themselves')
 
     as(NORTHBEND.hiring)
     const ok = await call(approveTimesheet, 'POST', `/api/timesheets/${it_.timesheet}/approve`, it_.timesheet, {})

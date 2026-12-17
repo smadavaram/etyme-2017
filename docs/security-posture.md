@@ -494,10 +494,10 @@ Recomputed from the module on 2026-12-10:
 
 | | Count |
 |---|---|
-| Actions named in the automation log | **295** |
+| Actions named in the automation log | **296** |
 | Unprompted — the system did it and nobody asked | **48** |
 | Enforcement — the system decided what a person was allowed to do | **18** |
-| Attributed — a person did it and the row is the record | **229** |
+| Attributed — a person did it and the row is the record | **230** |
 
 **The finding is the last row.** Most of what sits in an automation log
 is an audit trail of human acts, not automation. Giving those a rung

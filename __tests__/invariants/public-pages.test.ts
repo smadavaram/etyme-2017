@@ -417,7 +417,7 @@ describe('Every product page and party door is the home page’s shape, opened a
     }
     const at = (phrase: string) => quoted.find((r) => r.phrase === phrase)?.at
     expect(at('cannot start without')).toBe('candidates')
-    expect(at('Nobody approves their own hours.')).toBe('timesheets')
+    expect(at('Nobody accepts work they submitted themselves')).toBe('timesheets')
     expect(at('No line on this invoice is backed by an approved timesheet or expense')).toBe('invoices')
     expect(at('not among the suppliers Procurement cleared for this requirement')).toBe('job')
     expect(at('months tenure (time limit: ')).toBe('when-work-ends')

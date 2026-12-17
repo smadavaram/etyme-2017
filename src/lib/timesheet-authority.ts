@@ -160,5 +160,33 @@ export function mayApprove(a: Actor, t: Parties): Verdict {
 
 /** Nobody may approve their own hours, whatever else they hold. */
 export function approvingOwnHours(a: Actor, t: Parties): boolean {
-  return a.personId === t.personId
+  return acceptingOwnSubmission(a.personId, t.personId)
 }
+
+/**
+ * No self-acceptance (ruled 2026-12-17). The person who submits work (a
+ * week, a milestone deliverable, a pod submission) never accepts it, in
+ * any hat, in any company, on any hop. The check is on the person, never
+ * the seat: switching company in the switcher changes the seat and never
+ * the person, so it never makes a submitter their own acceptor. Extends
+ * the Dec 13 no-self-confirmation rule on payments to the acceptance
+ * hinge, and is the one test every acceptance door calls.
+ */
+export function acceptingOwnSubmission(acceptorPersonId: string | null | undefined, submitterPersonId: string | null | undefined): boolean {
+  return !!acceptorPersonId && !!submitterPersonId && acceptorPersonId === submitterPersonId
+}
+
+export const NO_SELF_ACCEPTANCE =
+  'Nobody accepts work they submitted themselves, whichever company they are signed in as. Someone else has to accept it.'
+
+/**
+ * The same firm on both sides of one hop: the seller and the buyer of that
+ * leg are one company. Allowed, but a different named person accepts
+ * (`acceptingOwnSubmission`), and the acceptance is flagged on the ledger.
+ */
+export function sameFirmBothSides(sellerCompanyId: string | null | undefined, buyerCompanyId: string | null | undefined): boolean {
+  return !!sellerCompanyId && sellerCompanyId === buyerCompanyId
+}
+
+export const SAME_FIRM_BOTH_SIDES =
+  'One firm sits on both sides of this hop, so the work was accepted by a named person other than the one who submitted it.'

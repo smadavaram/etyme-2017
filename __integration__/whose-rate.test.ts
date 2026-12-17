@@ -1,3 +1,4 @@
+import { NO_SELF_ACCEPTANCE } from '@/lib/timesheet-authority'
 import { describe, it, expect, beforeAll } from 'vitest'
 import { as, req, json, prisma, freshWorld } from './harness'
 import { daysOnSite, monthsOf } from '@/lib/tenure-days'
@@ -181,7 +182,7 @@ describe('nobody is shown a button the server will refuse them', () => {
     const { body } = await json(await timesheets(req('GET', '/api/timesheets?limit=50')))
     for (const row of body.data.timesheets) {
       expect(row.mayApprove).toBe(false)
-      expect(row.mayApproveWhyNot).toBe('Nobody approves their own hours.')
+      expect(row.mayApproveWhyNot).toBe(NO_SELF_ACCEPTANCE)
     }
   })
 

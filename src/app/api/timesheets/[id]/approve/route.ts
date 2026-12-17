@@ -5,7 +5,7 @@ import { notSignableSays } from '../../not-signable'
 import { getCallerContext } from '@/lib/api-context'
 import { hasPermission } from '@/lib/permissions'
 import { mayReadBillRate } from '@/lib/money/pay-visibility'
-import { mayApprove, approvingOwnHours } from '@/lib/timesheet-authority'
+import { mayApprove, approvingOwnHours, NO_SELF_ACCEPTANCE, SAME_FIRM_BOTH_SIDES } from '@/lib/timesheet-authority'
 import { prisma } from '@/lib/db'
 import { seatFor, actingInSeat } from '@/lib/program-seat'
 import { completeCycle } from '@/lib/cycle-complete'
@@ -169,7 +169,7 @@ export async function POST(
 
   if (approvingOwnHours({ personId: caller.person.id, companyId: caller.company?.id, permissions: caller.permissions }, parties)) {
     return NextResponse.json(
-      { error: { code: 'FORBIDDEN', message: 'Nobody approves their own hours.' } },
+      { error: { code: 'SELF_ACCEPTANCE', message: NO_SELF_ACCEPTANCE } },
       { status: 403 }
     )
   }
@@ -835,10 +835,24 @@ export async function POST(
         state: 'LIVE',
         byId: person.id,
         auto: false,
-        note: null,
+        // The employer and the client are one firm here: flagged on the
+        // ledger itself (no self-acceptance, ruled 2026-12-17).
+        note: SAME_FIRM_BOTH_SIDES,
       },
       select: { id: true },
     }).catch(() => null)
+    if (directAcceptance) {
+      await prisma.automationLog.create({
+        data: {
+          companyId: onBehalfOf,
+          action: 'HOP_SAME_FIRM_BOTH_SIDES',
+          summary: `${timesheet.person.name}'s week was accepted by ${person.name}, with one firm on both sides`,
+          reason: SAME_FIRM_BOTH_SIDES,
+          payload: { timesheetId: id, assertionId: directAcceptance.id, acceptedById: person.id, submittedById: timesheet.personId },
+          reversible: false,
+        },
+      }).catch(() => {})
+    }
   }
 
   // The one-person firm's own row on the ledger: its acceptance, made by
