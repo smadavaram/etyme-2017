@@ -4,7 +4,7 @@ import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { recordAccess } from '@/lib/access-log'
 import { runMatchEngine } from '@/lib/match-engine'
-import { saidYesTo, maskedName } from '@/lib/masked-profile'
+import { saidYesTo, maskedName, withoutName } from '@/lib/masked-profile'
 import { poolFor, ranked, shownTo, actionFor, REACH_WORD, type Factor } from '@/lib/match-pool'
 import { mayRecommend } from '@/lib/supplier-onboarding'
 import { hasPermission } from '@/lib/permissions'
@@ -295,6 +295,24 @@ export async function POST(
       : null
     const result = employed ? { ...ran, matches: ran.matches.filter((m) => employed.has(m.personId)) } : ran
 
+    // The scorer's own sentences name the person. A buyer reads another
+    // firm's person masked until she says yes to it (decision 215), the
+    // same as on GET, so her name comes out of every sentence here too.
+    const maskFor = new Map<string, { name: string; mask: string }>()
+    if (viewer.buyer && result.matches.length > 0) {
+      const pool = await poolFor(requirement, viewer.companyId, { suggest: viewer.suggest })
+      const byPerson = new Map(pool.entries.map((e) => [e.personId, e]))
+      const others = result.matches
+        .map((m) => byPerson.get(m.personId))
+        .filter((e): e is NonNullable<typeof e> => !!e && (e.reach === 'PANEL' || e.reach === 'TRADING'))
+      const yes = await saidYesTo(viewer.companyId, others.map((e) => e.personId))
+      for (const e of others) if (!yes.has(e.personId)) maskFor.set(e.personId, { name: e.name, mask: maskedName(e.firmName) })
+    }
+    const told = <T,>(personId: string, v: T): T => {
+      const m = maskFor.get(personId)
+      return m ? withoutName(v, m.name, m.mask) : v
+    }
+
     // ── Was this a model or was it arithmetic ─────────────────────────
     //
     // The founder is asked by buyers how much of this product is AI, and
@@ -382,9 +400,9 @@ export async function POST(
           personId: viewer.buyer ? null : m.personId,
           score: m.score,
           confidence: m.confidence,
-          factors: m.factors,
-          basis: m.basis,
-          unknowns: m.unknowns,
+          factors: told(m.personId, m.factors),
+          basis: told(m.personId, m.basis),
+          unknowns: told(m.personId, m.unknowns),
         })),
         message: matchesFoundSays(result.matches.length, result.matches[0]?.score ?? null),
       },

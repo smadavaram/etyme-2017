@@ -54,6 +54,35 @@ export function titleWithoutName(headline: string | null, name: string): string 
   return h
 }
 
+/**
+ * A sentence about her with her name taken out: the whole name first, then
+ * each part of it, as whole words, each put as `mask`. For the scorer's own
+ * sentences, which a buyer reads before she has said yes (decision 215).
+ * Pure.
+ */
+export function sentenceWithoutName(text: string, name: string, mask: string): string {
+  const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  // A placeholder first, so a firm name that shares a word with hers is never cut.
+  const hold = '\u0000'
+  let out = text
+  const whole = name.trim()
+  if (whole) out = out.replace(new RegExp(`\\b${esc(whole)}\\b`, 'gi'), hold)
+  for (const w of whole.split(/\s+/).filter((x) => x.length > 1)) {
+    out = out.replace(new RegExp(`\\b${esc(w)}\\b`, 'gi'), hold)
+  }
+  return out.split(hold).join(mask)
+}
+
+/** Every sentence inside a value (a string, a list, an object) with her name taken out. Pure. */
+export function withoutName<T>(value: T, name: string, mask: string): T {
+  if (typeof value === 'string') return sentenceWithoutName(value, name, mask) as T
+  if (Array.isArray(value)) return value.map((v) => withoutName(v, name, mask)) as T
+  if (value && typeof value === 'object' && !(value instanceof Date)) {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, withoutName(v, name, mask)])) as T
+  }
+  return value
+}
+
 /** The hop statuses that end a chain's run. Placed is not one: she works there. */
 export const CHAIN_ENDED = ['REJECTED', 'WITHDRAWN', 'NOT_SELECTED'] as const
 

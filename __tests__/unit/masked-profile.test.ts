@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 vi.mock('@/lib/db', () => ({ prisma: {} }))
-import { maskedName, maskedProfile, titleWithoutName, revealStands, chainsOpen } from '@/lib/masked-profile'
+import { maskedName, maskedProfile, titleWithoutName, revealStands, chainsOpen, sentenceWithoutName, withoutName } from '@/lib/masked-profile'
 import { shownTo, type PoolEntry } from '@/lib/match-pool'
 
 const her = { name: 'Rhea Calloway', headline: 'SAP SuccessFactors consultant', skills: ['SuccessFactors', 'Payroll'], location: 'Austin, TX', workAuth: 'H1B' }
@@ -110,5 +110,23 @@ describe('the reveal lasts for the life of the submission chain', () => {
     }
     const open = await chainsOpen(['b', 'x'], db)
     expect([...open].sort()).toEqual(['x'])
+  })
+})
+
+describe('the scorer’s sentences, read by a buyer before her yes', () => {
+  const mask = maskedName('Pinnacle Resourcing')
+  it('takes her whole name and each part of it out', () => {
+    expect(sentenceWithoutName('Tamsin Okoro knows Workday; Okoro was free in May; tamsin has led two rollouts', 'Tamsin Okoro', mask))
+      .toBe(`${mask} knows Workday; ${mask} was free in May; ${mask} has led two rollouts`)
+  })
+  it('leaves words that only contain her name alone', () => {
+    expect(sentenceWithoutName('Tamsinate skills', 'Tamsin Okoro', mask)).toBe('Tamsinate skills')
+  })
+  it('never cuts the firm name it puts in her place', () => {
+    expect(sentenceWithoutName('Ada Pinnacle fits', 'Ada Pinnacle', mask)).toBe(`${mask} fits`)
+  })
+  it('reaches every sentence in a list of factors', () => {
+    const f = [{ label: 'Skills', says: 'Tamsin covers 4 of 5' }, { label: 'Rate', score: 3 }]
+    expect(withoutName(f, 'Tamsin Okoro', mask)).toEqual([{ label: 'Skills', says: `${mask} covers 4 of 5` }, { label: 'Rate', score: 3 }])
   })
 })
