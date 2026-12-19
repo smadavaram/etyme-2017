@@ -71,7 +71,7 @@ The Plan & billing statement and Etyme's bill read one price book (`lib/money/pr
 
 | Row | What it says |
 |---|---|
-| Team seats | Your billable seats today. Workers, clients and viewers are never seats. |
+| Team seats | Your billable seats today: people on your firm's own email domain who hold a role at your firm, and workers you placed there. People on personal email or a client's domain, clients and viewers are never seats. |
 | Tiers | $49.00 up to 3 team seats, $99.00 up to 10, $199.00 up to 25, a month, after 60 free days. No per-seat charge. |
 | Flow | The client pays 1% of each active contractor's billed month, capped by bill rate, at least $199 a month. The supplier pays 2% of each payment settled through Etyme. Billed once a cycle. |
 | Seat charge this month | Your tier's price. Nothing inside the 60 free days. |
@@ -122,6 +122,7 @@ Which month a change starts from is **Not live yet**. A change made on or after 
    A bank debit is marked Paid only when the provider says the money arrived, never when the checkout is completed. This holds for a credits package too.
 3. Anything else stays "Reported, waiting for Etyme" until Etyme's staff confirm it against the bank's proof.
 4. The person who reported a payment never confirms it.
+5. Nobody who holds a seat at the invoiced firm confirms its payment, whatever the role (decision 218). The refusal is recorded.
 
 A screen for your firm to report a bank payment is **Not live yet**.
 
@@ -131,7 +132,7 @@ A screen for your firm to report a bank payment is **Not live yet**.
 - A refund is asked for by one Etyme staff member and approved by a second.
 - The person who recorded the payment never approves its refund.
 - A refund after a cycle is invoiced comes back as a credit note.
-- Credits: "Credits never expire and are not refunded, except where the law requires it. (Owner to confirm.)"
+- Credits: "Credits never expire and are not refunded, except where the law requires it."
 
 ## What stops you
 
@@ -142,6 +143,7 @@ A screen for your firm to report a bank payment is **Not live yet**.
 | "Give a reason for the change. It is kept on the record." | Fill the reason. |
 | "You can pay the fee only for a client you bill on a contract." | Pick a client you bill. |
 | "The payer cannot mark its own payment paid. Report it with its reference, and Etyme confirms it against the bank." | Wait for Etyme's confirmation. |
+| "You hold a seat at <firm>, so someone outside it confirms its payment." | Ask a staff member with no seat at that firm to confirm it. |
 | "The amount that arrived differs from the amount asked, so staff check it before it is marked paid." | Wait for staff to check it. |
 | "This contractor has no bill rate recorded, so the cap cannot be chosen." | Record the bill rate on the contract. |
 
@@ -152,4 +154,4 @@ A screen for your firm to report a bank payment is **Not live yet**.
 | See the plan panel | The firm's Owner |
 | Read Plan & billing | The Owner and seats that read bills (Finance); never an Admin |
 | Pay a client's fee | The firm's Owner |
-| Confirm a payment, refuse a report, ask for or decide a refund | Etyme's Superadmin staff only, two different people for a refund |
+| Confirm a payment, refuse a report, ask for or decide a refund | Etyme's Superadmin staff only, never one seated at the invoiced firm, two different people for a refund |

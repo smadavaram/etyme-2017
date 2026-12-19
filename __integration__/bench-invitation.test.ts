@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest'
-import { as, req, json, resetDatabase, prisma } from './harness'
+import { as, req, json, resetDatabase, prisma, herYes } from './harness'
 import { POST as createListing } from '@/app/api/bench/listings/route'
 import { GET as readInviteRoute, POST as answerInvite } from '@/app/api/bench-invite/[token]/route'
 import { POST as submit } from '@/app/api/submissions/route'
@@ -187,6 +187,7 @@ describe('and the consultant answers without an account', () => {
 
   it('and now the submission goes through', async () => {
     as(VENDOR)
+    await herYes({ personIds: [personId], fromCompanyId: companyId, requirementId })
     const r = await json(
       await submit(req('POST', '/api/submissions', {
         requirementId, personIds: [personId], rate: 9000, fromCompanyId: companyId,

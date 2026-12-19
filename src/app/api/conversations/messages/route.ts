@@ -6,6 +6,7 @@ import { canRead, isOnThread, readsOnlyOwnThreads, holdsNoThreadDesk, writesFor,
 import { seatFor } from '@/lib/program-seat'
 import { noDeskYet } from '@/lib/no-desk'
 import { tellThread } from '@/lib/thread-notices'
+import { rateMoveRefusal } from '@/lib/rate-move-door'
 import { regionScopeFor } from '@/lib/region-scope'
 import { threadsInRegion } from '../region-threads'
 import { programSideFor, noteSeatThreadRead } from '../program-side'
@@ -211,6 +212,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const opened = await open(request, conversationId)
   if (!opened.ok) return opened.error
   const { caller, conversation } = opened
+
+  // A rate move on a submission's thread is held to the same rule as the
+  // candidate's own door: once agreed, neither side reopens it.
+  const rateRefused = await rateMoveRefusal({ conversation, authorId: caller.person.id, type: String(type), metadata })
+  if (rateRefused) {
+    return NextResponse.json({ error: { code: 'INVALID_STATE', message: rateRefused } }, { status: 409 })
+  }
 
   const [message] = await prisma.$transaction([
     prisma.message.create({

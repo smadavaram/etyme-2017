@@ -71,12 +71,12 @@ export function HolidaySwitchCell({
   const [busy, setBusy] = useState(false)
   // Nobody answered for this row: somebody whose listing is not granted,
   // who is not on this firm's bench for holiday pay.
-  if (!answer) return <span className="text-[11px] text-etyme-faint">—</span>
+  if (!answer) return <span className="text-[12px] text-etyme-faint">—</span>
   const v = holidaySwitchView(answer)
   return (
     <div className="min-w-[150px]">
       <div className="flex items-center gap-2">
-        <span className={`chip ${TONE[v.tone]} text-[9px]`} title={v.says}>{v.label}</span>
+        <span className={`chip ${TONE[v.tone]} text-[12px]`} title={v.says}>{v.label}</span>
         <button
           disabled={busy}
           onClick={async (e) => {
@@ -86,12 +86,12 @@ export function HolidaySwitchCell({
             setBusy(false)
             onTurned(said)
           }}
-          className="text-[11px] text-etyme-action hover:underline disabled:opacity-40 whitespace-nowrap"
+          className="text-[12px] text-etyme-action hover:underline disabled:opacity-40 whitespace-nowrap"
         >
           {busy ? 'Saving…' : v.button}
         </button>
       </div>
-      <p className="text-[10px] text-etyme-muted mt-1">{v.says}</p>
+      <p className="text-[12px] text-etyme-muted mt-1">{v.says}</p>
     </div>
   )
 }

@@ -87,7 +87,7 @@ import { FIRM_NAMES } from './door-map-seed'
  * an empty choice that lists Client first.
  */
 
-export type PartySlug = 'suppliers' | 'program-offices' | 'integrators' | 'contractors'
+export type PartySlug = 'clients' | 'suppliers' | 'program-offices' | 'integrators' | 'contractors'
 
 /** One tab on a door: its own headline, the line under it, three lines and, where it differs, its own sign-up. */
 export interface DoorTab {
@@ -382,8 +382,37 @@ export const CONTRACTORS: PartyPage = withTabs({
   },
 ])
 
-/** The four doors, in the order the footer lists them. */
-export const PARTY_PAGES: PartyPage[] = [SUPPLIERS, PROGRAM_OFFICES, INTEGRATORS, CONTRACTORS]
+/**
+ * The client's own door (decision 213, item 5: "Clients" gets a page or
+ * leaves). The home page is written to the client; this door says the same
+ * in the door pattern, at a plain address the footer can link to. Its panel
+ * plays Northbend's program (the default story), and its band is the
+ * client's own sign-up, word for word the home page's free story.
+ */
+export const CLIENTS: PartyPage = {
+  slug: 'clients',
+  route: '/for/clients',
+  eyebrow: 'For clients',
+  headline: 'Know every contractor you pay, and every supplier who sends them.',
+  purpose: 'One record from the job request to the paid bill.',
+  step: 'source',
+  story: 'northbend',
+  label: watching('Marcus Oyelaran, hiring manager', 'at Northbend Athletic'),
+  lines: [
+    'Send a job to your approved suppliers and compare who applied.',
+    'Your hiring manager approves each week. Your AP clerk pays the bill that matches it.',
+    'Nobody starts without the papers that let them.',
+  ],
+  signUp: { t: 'Start free', href: '/signup?type=client' },
+  bandSays: {
+    heading: 'Seen enough? Start with your own contractors.',
+    line: 'Free for 60 days. No card, no contract.',
+  },
+  demo: { target: { as: 'world-northbend', desk: 'hiring', screen: '/dashboard/requisitions', seat: 'the hiring manager' } },
+}
+
+/** The five doors, in the order the footer lists them. */
+export const PARTY_PAGES: PartyPage[] = [CLIENTS, SUPPLIERS, PROGRAM_OFFICES, INTEGRATORS, CONTRACTORS]
 
 export function partyAt(slug: string): PartyPage | null {
   return PARTY_PAGES.find((p) => p.slug === slug) ?? null

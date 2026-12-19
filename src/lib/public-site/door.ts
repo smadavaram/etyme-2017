@@ -20,6 +20,7 @@ import { entryPath } from '@/lib/training/credential'
 import type { SectionKey } from './site-look'
 import { DOOR_TEMPLATES, templateFor, shapeOf, type DoorTemplate, type DoorKind, type DoorSlot, type HeroShape } from './door-template'
 import { DOOR_SKINS, skinFor, type DoorSkin } from './door-skin'
+import { feedRows } from './board'
 
 export { DOOR_TEMPLATES, templateFor, DOOR_SKINS, skinFor }
 export type { DoorTemplate, DoorKind, DoorSkin, DoorSlot }
@@ -124,7 +125,10 @@ function promiseOf(site: PublicSite, kind: DoorKind): string {
 function primaryOf(site: PublicSite, kind: DoorKind): Action {
   if (kind === 'PORTAL') return { label: 'Become a supplier', href: '#become' }
   if (site.audience === 'SUPPLIERS') return { label: 'See open jobs', href: '#openPositions' }
-  const jobs: Action | null = site.board.length > 0 ? { label: 'See open jobs', href: '#board' } : null
+  // The board is drawn only for a firm that takes people onto its bench; the
+  // button never points at a section the page does not draw (UI defect R5,
+  // "two dead anchors", 2026-12-13).
+  const jobs: Action | null = site.board.length > 0 && site.joinBench ? { label: 'See open jobs', href: '#board' } : null
   const ask: Action | null = site.askBox ? { label: 'Ask for a consultant', href: '#ask' } : null
   const join: Action | null = site.joinBench ? { label: 'Join the bench', href: '#join-bench' } : null
   const order: (Action | null)[] = kind === 'JOB_BOARD' ? [jobs, join, ask]
@@ -143,8 +147,9 @@ export function proofOf(site: PublicSite): ProofFact[] {
   if (site.comingFree.length > 0) out.push({ value: String(site.comingFree.length), label: 'on the bench' })
   if (site.board.length > 0) out.push({ value: String(site.board.length), label: site.board.length === 1 ? 'open job' : 'open jobs' })
   if (site.openPositions.length > 0) out.push({ value: String(site.openPositions.length), label: 'open to suppliers' })
-  if (site.feed.length > 0) out.push({ value: String(site.feed.length), label: site.feed.length === 1 ? 'update' : 'updates' })
-  out.push({ value: site.liveSince, label: 'on the record since' })
+  const updates = feedRows(site.feed)
+  if (updates > 0) out.push({ value: String(updates), label: updates === 1 ? 'update' : 'updates' })
+  out.push({ value: site.recordSince ?? site.liveSince, label: 'on the record since' })
   return out
 }
 
@@ -155,7 +160,7 @@ export function portalProofOf(site: PublicSite): ProofFact[] {
   if (open > 0) out.push({ value: String(open), label: open === 1 ? 'job open to suppliers' : 'jobs open to suppliers' })
   const suppliers = site.reputation?.suppliers ?? 0
   if (suppliers > 0) out.push({ value: String(suppliers), label: suppliers === 1 ? 'supplier with people here' : 'suppliers with people here' })
-  out.push({ value: site.liveSince, label: 'on the record since' })
+  out.push({ value: site.recordSince ?? site.liveSince, label: 'on the record since' })
   return out
 }
 
@@ -187,8 +192,9 @@ function processOf(site: PublicSite, kind: DoorKind): DoorModel['process'] {
 }
 
 /** The first jobs, as rows a hero can list: the firm's public board, else what a client opened to suppliers. */
-function jobsOf(site: PublicSite): { rows: JobRow[]; total: number } {
-  if (site.board.length > 0) {
+function jobsOf(site: PublicSite, present: SectionKey[]): { rows: JobRow[]; total: number } {
+  // A row links to the board only where the page draws it (UI defect R5, dead anchors).
+  if (site.board.length > 0 && present.includes('board')) {
     return {
       total: site.board.length,
       rows: site.board.slice(0, 4).map((j) => ({
@@ -224,7 +230,7 @@ function slotsOf(kind: DoorKind, lanes: Lane[], present: SectionKey[], trains: b
 function modelOf(site: PublicSite, present: SectionKey[], kind: DoorKind, template: DoorTemplate | null): DoorModel {
   const shape = shapeOf(kind)
   const lanes = lanesOf(site)
-  const jobs = jobsOf(site)
+  const jobs = jobsOf(site, present)
   return {
     kind, template,
     skin: skinFor(site.look.skin, kind),

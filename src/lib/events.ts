@@ -57,6 +57,7 @@ export const EVENT_TYPES = [
   'submission.rejected',
   'submission.forwarded',
   'resume.uploaded',
+  'person.home_address_added',
 
   // Representation — who may put a person in front of a client
   'representation.requested',

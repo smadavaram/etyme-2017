@@ -77,13 +77,15 @@ describe('The Ask Etyme sample on the home page is the seed’s', () => {
 const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8')
 
 describe('Corvane is the home page’s demo company, labeled and never a customer', () => {
-  it('the Ask Etyme panel is tagged "Demo — not a customer" and the CFO view’s note says demo figures, not a customer', () => {
+  it('the Ask Etyme panel is tagged "Demo — not a customer", once, and the CFO view does not say it again', () => {
+    // Decision 213 (item 4): demo is said once per section, on the panel's badge; the CFO view and the panel line do not repeat it.
     expect(ASK.tag).toBe('Demo — not a customer')
-    expect(ASK.cfoNote).toContain('Demo figures — not a customer')
+    expect(ASK.cfoNote).not.toContain('not a customer')
   })
 
-  it('the sample’s opening line says Corvane is a demo company and not a customer, before any figure', () => {
-    expect(S.context).toBe('Corvane Packaging, a demo company, not a customer.')
+  it('the sample’s opening line names Corvane, under the panel’s demo badge, before any figure', () => {
+    // Decision 213 (item 4): demo is said once per section, on the panel's badge; the CFO view and the panel line do not repeat it.
+    expect(S.context).toBe('Corvane Packaging')
   })
 
   it('the record set is the earlier one: 359 contractors through 25 suppliers, $3,615,443.20 this month at sample rates, all read from the seed', () => {

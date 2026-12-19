@@ -57,12 +57,12 @@ export function AskForSeat() {
       <form onSubmit={ask} className="space-y-3 max-w-xl">
         <div>
           <Lbl>The client</Lbl>
-          <input value={client} onChange={(e) => setClient(e.target.value)} required
+          <input aria-label="The client" value={client} onChange={(e) => setClient(e.target.value)} required
             placeholder="Its name, or its Etyme address" className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg" />
         </div>
         <div>
           <Lbl>What you would run for them (optional)</Lbl>
-          <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300}
+          <input aria-label="What you would run for them" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300}
             placeholder="Their contractor program, from January" className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg" />
         </div>
         {error && <FormMessage tone="error">{error}</FormMessage>}

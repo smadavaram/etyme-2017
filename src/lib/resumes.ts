@@ -218,3 +218,22 @@ export function missingNote(personName: string): string {
 export function lastOne(versions: Version[], deletingId: string): boolean {
   return visibleTo(versions).filter((v) => v.deletedAt === null && v.id !== deletingId).length === 0
 }
+
+/**
+ * Which version becomes current when one is deleted (legacy parity, rule
+ * 3 of the three-rule check; Pax 2026-12-13).
+ *
+ * Deleting the current CV left the person with versions on file and none
+ * of them current, so the next submission went out as if there were no
+ * CV at all. The newest version still on the list takes its place.
+ * Deleting one that was not current changes nothing, and deleting the
+ * last leaves none, which `lastOne` says before it happens.
+ */
+export function nextCurrent(versions: Version[], deletingId: string): string | null {
+  const going = versions.find((v) => v.id === deletingId)
+  if (!going || !going.isCurrent) return null
+  const left = versions
+    .filter((v) => v.deletedAt === null && v.id !== deletingId)
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+  return left[0]?.id ?? null
+}

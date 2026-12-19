@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { EtymeMark } from '@/components/logo'
+import { PillIcon } from './pill-icon'
 import {
   STORIES, DEFAULT_STORY, ASK_ETYME, STORY_DONE, STORY_NOT_NOW, STORY_STEPS_LABEL, STORY_STEP_MS,
   STORY, cellText, startOf, type Cell, type Pill, type PillCell, type StoryStep, type StoryKey,
@@ -55,12 +56,17 @@ const PILL: Record<Pill, string> = {
   ok: 'bg-etyme-verified-wash text-etyme-verified',
   wait: 'bg-etyme-action-wash text-etyme-action-press',
   att: 'bg-etyme-attention-wash text-etyme-attention',
-  mute: 'bg-etyme-sunk text-etyme-muted',
+  mute: 'bg-etyme-sunk text-etyme-ink',
 }
 
 function PillView({ c, pressed }: { c: PillCell; pressed: boolean }) {
   const p = pressed && c.then ? c.then : c
-  return <span className={`inline-block whitespace-nowrap rounded-full px-2 py-px text-[11px] font-semibold transition-colors ${PILL[p.pill]}`}>{p.t}</span>
+  return (
+    <span data-pill={p.pill} className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-px text-[12px] font-semibold transition-colors ${PILL[p.pill]}`}>
+      <PillIcon tone={p.pill} />
+      {p.t}
+    </span>
+  )
 }
 
 function CellView({ c, pressed, today }: { c: Cell; pressed: boolean; today: string | null }) {
@@ -82,7 +88,7 @@ function StepBody({ s, book, played, lit, today }: { s: StoryStep; book: string;
     <div className="grid md:min-h-[300px] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       {/* The conversation. */}
       <div aria-live="polite" className="flex flex-col gap-2.5 border-b border-etyme-rule bg-etyme-surface p-3.5 md:border-b-0 md:border-r">
-        <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.06em] text-etyme-faint">
+        <p className="flex items-center gap-1.5 text-[12px] uppercase tracking-[0.06em] text-etyme-faint">
           <EtymeMark size={14} />
           {ASK_ETYME}
         </p>
@@ -90,11 +96,11 @@ function StepBody({ s, book, played, lit, today }: { s: StoryStep; book: string;
           <div
             key={i}
             data-story-message=""
-            className={`max-w-[92%] rounded-xl px-3 py-2 text-[14px] leading-snug transition-[opacity,transform] duration-300 motion-reduce:transition-none ${
+            className={`max-w-[92%] rounded-xl px-3 py-2 text-[14px] leading-snug transition-transform duration-300 motion-reduce:transition-none ${
               m.who === 'me'
                 ? 'self-end rounded-br-sm bg-etyme-ink text-etyme-canvas'
                 : 'self-start rounded-bl-sm border border-etyme-rule bg-etyme-raised text-etyme-ink'
-            } ${i < played.shown ? 'opacity-100' : 'translate-y-1.5 opacity-0'}`}
+            } ${i < played.shown ? 'visible' : 'invisible translate-y-1.5'}`}
           >
             {m.text}
             {m.status && (
@@ -108,8 +114,8 @@ function StepBody({ s, book, played, lit, today }: { s: StoryStep; book: string;
                 <p className="text-[12px] text-etyme-muted">{m.card.s}</p>
                 <div className="mt-2 flex gap-1.5">
                   <span
-                    className={`rounded-md px-3 py-1 text-[13px] font-semibold text-white transition-colors ${
-                      played.pressed ? 'bg-etyme-verified' : 'bg-etyme-action'
+                    className={`rounded-md px-3 py-1 text-[13px] font-semibold transition-colors ${
+                      played.pressed ? 'bg-etyme-verified text-white' : 'border border-etyme-ink bg-etyme-raised text-etyme-ink'
                     }`}
                   >
                     {played.pressed ? STORY_DONE : m.card.yes}
@@ -126,11 +132,11 @@ function StepBody({ s, book, played, lit, today }: { s: StoryStep; book: string;
 
       {/* The table the answer changes. */}
       <div className="min-w-0 bg-etyme-surface p-3.5">
-        <p className="mb-1.5 flex justify-between gap-2 text-[11px] uppercase tracking-[0.06em] text-etyme-faint">
+        <p className="mb-1.5 flex justify-between gap-2 text-[12px] uppercase tracking-[0.06em] text-etyme-faint">
           <span>{s.table.title}</span>
           <span className="hidden sm:inline">{book}</span>
         </p>
-        <table className="w-full border-collapse text-[12.5px] tabular-nums sm:text-[13px]">
+        <div className="overflow-scroll-x"><table className="w-full border-collapse text-[12.5px] tabular-nums sm:text-[13px]">
           <thead>
             <tr>
               {s.table.head.map((h) => (
@@ -165,7 +171,7 @@ function StepBody({ s, book, played, lit, today }: { s: StoryStep; book: string;
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </div>
     </div>
   )

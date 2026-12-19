@@ -69,9 +69,11 @@ describe('five layouts a firm chooses from, plus the vendor portal as a sixth do
     expect(m.problem).toBe('Looking for your next Data Engineering contract?')
     expect(m.primary).toEqual({ label: 'See open jobs', href: '#board' })
     expect(m.jobs).toHaveLength(4)
-    const html = draw(s)
+    // The hero lists the jobs only where the page draws the board they link to (UI defect R5, dead anchors).
+    const html = renderToStaticMarkup(createElement(DoorView, { site: s, nodes: { board: createElement('div') } }))
     expect(html).toContain('data-hero-jobs')
     expect(html).toContain('and 2 more open jobs')
+    expect(draw(s)).not.toContain('data-hero-jobs')
   })
 
   it('the bench layout shows consented skill counts in the hero, names nobody, and asks first', () => {
@@ -215,7 +217,8 @@ describe('a page that is not there, on a firm’s address, is the firm’s own n
     const body = src.slice(src.indexOf('export default function NotFound'))
     const guard = body.indexOf("isFirmAddress(headers().get('x-etyme-host-kind'))) return <NoPageHere />")
     expect(guard).toBeGreaterThan(-1)
-    expect(guard).toBeLessThan(body.indexOf('<EtymeLogo'))
+    // Decision 213: Etyme's not-found page draws the one public header (SiteHeader) and the footer.
+    expect(guard).toBeLessThan(body.indexOf('<SiteHeader'))
     expect(guard).toBeLessThan(body.indexOf('/dashboard'))
   })
 

@@ -115,7 +115,7 @@ export default function TextsPage() {
 
       {f && (
         <>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Stat
               label="Not confirmed"
               value={<>{f.bench.unconfirmed}<span className="text-[16px] text-etyme-faint">/{f.bench.total}</span></>}

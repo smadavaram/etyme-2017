@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { CLIENT_DESKS, type ClientDesk, type ClientProgram, type Program } from './seats'
 import { visitId } from '@/lib/public-site/count'
-import type { WorkerFirm } from '@/lib/demo-desks'
+import { DEMO_NOT_READY, type WorkerFirm } from '@/lib/demo-desks'
 
 /**
  * The doors on /demo, drawn two ways since 2026-10-15.
@@ -61,10 +61,9 @@ function useSeat() {
 function Refusal({ error }: { error: string | null }) {
   if (!error) return null
   return (
-    <p className="mt-4 text-sm leading-relaxed text-etyme-danger">
+    <p role="alert" className="mt-4 text-sm leading-relaxed text-etyme-danger">
       {error}
-      {/seed-world/.test(error) &&
-        ' The shared programs have to be seeded once by whoever runs this deployment.'}
+      {error === DEMO_NOT_READY && <> <a href="/contact" className="text-etyme-action-press underline">Contact us</a></>}
     </p>
   )
 }
@@ -80,7 +79,7 @@ function RoleChip({ label, busy, locked, onClick, title }: { label: string; busy
       onClick={onClick}
       disabled={locked}
       title={title}
-      className="rounded-md border border-etyme-rule bg-etyme-raised px-3 py-1.5 text-[12px]
+      className="inline-flex min-h-11 items-center rounded-md border border-etyme-rule bg-etyme-raised px-3 py-1.5 text-[13px]
                  font-medium transition-colors hover:border-etyme-action
                  hover:text-etyme-action disabled:opacity-50"
     >
@@ -138,7 +137,7 @@ export function ProgramDoors({ programs }: { programs: ClientProgram[] }) {
                   <button
                     type="button"
                     onClick={() => setOpened({ ...opened, [p.slug]: true })}
-                    className="rounded-md px-2 py-1.5 text-[12px] font-medium text-etyme-action hover:underline"
+                    className="inline-flex min-h-11 items-center rounded-md px-2 py-1.5 text-[13px] font-medium text-etyme-action-press hover:underline"
                   >
                     More roles
                   </button>
@@ -179,18 +178,18 @@ export function DoorRows({ firms = [], people = [] }: { firms?: Program[]; peopl
     <div>
       <ul className="divide-y divide-etyme-rule border-y border-etyme-rule">
         {rows.map(({ door: d, open }) => (
-          <li key={d.slug} className="py-3 sm:grid sm:grid-cols-[minmax(0,15rem)_1fr_auto] sm:items-baseline sm:gap-4">
+          <li key={d.slug} className="py-3 sm:grid sm:grid-cols-[minmax(0,15rem)_1fr_auto] sm:items-center sm:gap-4">
             <div>
               <p title={more(d)} className="text-[14px] font-semibold">{d.name}</p>
               <p className="text-[12.5px] text-etyme-muted">{d.where} · {d.industry}</p>
             </div>
             <p className="mt-1 text-[13.5px] leading-relaxed sm:mt-0">{d.waiting}</p>
-            <div className="mt-2 flex flex-wrap items-baseline gap-3 sm:mt-0 sm:justify-end">
+            <div className="mt-2 flex flex-wrap items-center gap-2 sm:mt-0 sm:justify-end">
               {d.desks && (
                 <button
                   type="button"
                   onClick={() => setRoles(roles === d.slug ? null : d.slug)}
-                  className="text-[13px] text-etyme-muted hover:text-etyme-action"
+                  className="inline-flex min-h-11 items-center rounded-md border border-etyme-rule bg-etyme-raised px-3 text-[13px] font-medium hover:border-etyme-action"
                 >
                   Roles
                 </button>
@@ -199,9 +198,9 @@ export function DoorRows({ firms = [], people = [] }: { firms?: Program[]; peopl
                 type="button"
                 onClick={() => { if (!busy) sit(d.slug, open) }}
                 disabled={busy !== null}
-                className="text-[13px] font-medium text-etyme-action transition-opacity hover:opacity-70 disabled:opacity-50"
+                className="inline-flex min-h-11 items-center rounded-md border border-etyme-rule bg-etyme-raised px-3 text-[13px] font-medium transition-colors hover:border-etyme-action disabled:opacity-50"
               >
-                {busy === d.slug ? 'Opening…' : 'Open →'}
+                {busy === d.slug ? 'Opening…' : 'Open'}
               </button>
             </div>
             {d.desks && roles === d.slug && (
@@ -244,7 +243,7 @@ export function WorkerDoorList({ firms }: { firms: WorkerFirm[] }) {
         {firms.map((f) => (
           <li key={f.slug} className="py-2">
             <details>
-              <summary className="cursor-pointer py-1 text-[14px]">
+              <summary className="flex min-h-11 cursor-pointer items-center py-1 text-[14px]">
                 <span className="font-semibold">{f.name}</span>
                 <span className="text-etyme-muted"> · {f.workers.length === 1 ? '1 worker' : `${f.workers.length} workers`}</span>
               </summary>

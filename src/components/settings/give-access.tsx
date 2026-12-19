@@ -136,7 +136,7 @@ export function GiveAccess() {
         <form onSubmit={give} className="space-y-3 max-w-xl mb-6">
           <div>
             <Lbl>What they may do</Lbl>
-            <select value={v.permission} onChange={(e) => {
+            <select aria-label="What they may do" value={v.permission} onChange={(e) => {
               const p = options.find((x) => x.key === e.target.value)
               set({ permission: e.target.value, ...reachWithTeam(p?.scopes ?? [], presetUnit) })
             }} className={input}>
@@ -153,7 +153,7 @@ export function GiveAccess() {
           </div>
           <div>
             <Lbl>Who</Lbl>
-            <select value={v.who} onChange={(e) => set({ who: e.target.value })} className={input}>
+            <select aria-label="Who" value={v.who} onChange={(e) => set({ who: e.target.value })} className={input}>
               <option value="">Choose a role or a person</option>
               {!chosen?.personOnly && (
                 <optgroup label="A role: everybody in it">
@@ -169,14 +169,14 @@ export function GiveAccess() {
           </div>
           <div>
             <Lbl>How far</Lbl>
-            <select value={v.scope} onChange={(e) => set({ scope: e.target.value, orgUnitId: '' })} className={input}>
+            <select aria-label="How far" value={v.scope} onChange={(e) => set({ scope: e.target.value, orgUnitId: '' })} className={input}>
               {scopes.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
             </select>
           </div>
           {drawn.includes('orgUnitId') && (
             <div>
               <Lbl>The team</Lbl>
-              <select value={v.orgUnitId} onChange={(e) => set({ orgUnitId: e.target.value })} className={input}>
+              <select aria-label="The team" value={v.orgUnitId} onChange={(e) => set({ orgUnitId: e.target.value })} className={input}>
                 <option value="">Choose a team</option>
                 {data.units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
               </select>
@@ -184,7 +184,7 @@ export function GiveAccess() {
           )}
           <div>
             <Lbl>Why</Lbl>
-            <input value={v.reason} onChange={(e) => set({ reason: e.target.value })} placeholder="She runs the Dayton account and reviews its margin monthly" className={input} />
+            <input aria-label="Why" value={v.reason} onChange={(e) => set({ reason: e.target.value })} placeholder="She runs the Dayton account and reviews its margin monthly" className={input} />
           </div>
           {error && <FormMessage tone="error">{error}</FormMessage>}
           {done && <FormMessage tone="ok">{done}</FormMessage>}

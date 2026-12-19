@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db'
+import { notify } from '@/lib/notify'
 import { trackOf, lessonsOf, course } from './courses/index'
 import { readProgress } from './learn-progress'
 import { assignmentDone, lessonsAssigned, mayAssignTo, type Standing } from './assignment'
@@ -10,7 +11,7 @@ import { assignmentDone, lessonsAssigned, mayAssignTo, type Standing } from './a
  */
 
 /** Where a person stands with the firm: a seat here, or a listing she granted here. */
-async function standingAt(companyId: string, personId: string): Promise<Standing | null> {
+export async function standingAt(companyId: string, personId: string): Promise<Standing | null> {
   const p = await prisma.person.findUnique({
     where: { id: personId },
     select: {
@@ -121,6 +122,12 @@ export async function completeAssignments(o: { companyId: string; personId: stri
         reason: 'She finished every lesson the assignment names, so it is complete on the firm’s record.',
         payload: { assignmentId: a.id, personId: o.personId, trackKey: a.trackKey, lessonKey: a.lessonKey }, reversible: false,
       },
+    })
+    // The core notifies, never embeds (decision 181): whoever assigned it hears it is finished.
+    await notify({
+      personId: a.assignedById, companyId: o.companyId, type: 'SYSTEM',
+      title: 'Trainings: an assignment is finished', body: `${o.personName} finished ${what.title}.`,
+      entityId: a.id, data: { kind: 'TRAINING_COMPLETED', personId: o.personId, href: '/dashboard/training' },
     })
   }
   return n

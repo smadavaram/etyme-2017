@@ -94,7 +94,7 @@ function Frame({ item, place, read, onDone, save, children, saveLabel = 'Save an
   return (
     <section className="max-w-[620px] space-y-5">
       <div>
-        <p className="text-[10px] uppercase tracking-[0.09em] text-etyme-muted">{place}</p>
+        <p className="text-[12px] uppercase tracking-[0.09em] text-etyme-muted">{place}</p>
         <h2 className="mt-1.5 font-serif text-[24px] tracking-[-0.02em] text-etyme-ink">{w.label}</h2>
         <p className="mt-1 text-[13.5px] text-etyme-muted">{doneLine == null ? w.sub : doneLine}</p>
       </div>
@@ -114,11 +114,11 @@ function Frame({ item, place, read, onDone, save, children, saveLabel = 'Save an
 }
 
 function Lbl({ children }: { children: ReactNode }) {
-  return <p className="text-[10px] uppercase tracking-[0.09em] text-etyme-muted">{children}</p>
+  return <p className="text-[12px] uppercase tracking-[0.09em] text-etyme-muted">{children}</p>
 }
 
 function From({ says }: { says?: string | null }) {
-  return says ? <span className="text-[11.5px] text-etyme-faint">{says}</span> : null
+  return says ? <span className="text-[12px] text-etyme-faint">{says}</span> : null
 }
 
 export function ItemBody(p: Props) {
@@ -280,7 +280,7 @@ function PaperReader({ onUse }: { onUse: (values: { field: string; value: string
           {read.values.map((v: any) => (
             <p key={v.field} className="text-[13px] text-etyme-ink">
               {v.label}: <span className="font-medium">{v.value}</span>
-              <span className="block text-[11.5px] text-etyme-faint">Read from “{v.quote}”{v.readBy === 'MODEL' ? ', by the document reader' : ''}</span>
+              <span className="block text-[12px] text-etyme-faint">Read from “{v.quote}”{v.readBy === 'MODEL' ? ', by the document reader' : ''}</span>
             </p>
           ))}
           {read.missing?.length > 0 && <p className="text-[12px] text-etyme-faint">Not found: {read.missing.join(', ')}. Type them.</p>}

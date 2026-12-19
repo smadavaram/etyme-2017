@@ -72,8 +72,8 @@ describe('silence never signs a flagged week', () => {
     )
   })
 
-  it('a plain week past its window is still approved by silence where the agreement allows it', () => {
-    expect(decide({ ...sheet, totalHours: 40, flag: null }, now).verdict).toBe('APPROVE')
+  it('a plain week past its window is chased, never approved by silence (Dec 17)', () => {
+    expect(decide({ ...sheet, totalHours: 40, flag: null }, now).verdict).toBe('CHASE')
   })
 })
 

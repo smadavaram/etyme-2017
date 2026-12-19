@@ -316,6 +316,18 @@ export async function offRecord(
 export const CLARIFY_FIX = 'Fix what: a timesheet, a bill or a contract?'
 /** One short question for any other vague ask. */
 export const CLARIFY_WHAT = 'Which one: a job, a timesheet, a bill or a contract?'
+/** One short question for an ask with nothing to hold on to (decision 213's governing principle). */
+export const CLARIFY_TOPIC = 'What would you like to know: people, hours, bills or papers?'
+
+/** A word with no vowel of four letters or more ("asdf", "qwrt"): keyboard noise, not a question. */
+function noise(t: string): boolean {
+  return t.split(/\s+/).some((w) => /^[a-z]{4,}$/.test(w) && !/[aeiouy]/.test(w))
+}
+/** A vague pointer at nothing named: "what about the thing", "and the stuff". */
+function vague(t: string): boolean {
+  return /^(and |so )?(what about|how about|what of) (the|this|that) (thing|stuff|one)$/.test(t.replace(/^\S+ (?=what about)/, ''))
+}
+
 /** A how-to ask: the guide, never an explanation of how Etyme works. */
 export const HOW_TO_SAYS = 'The guide has the steps.'
 
@@ -334,6 +346,7 @@ export function shortAsk(raw: string): ShortAsk | null {
   if (/^(hi|hello|hey|hiya|good (morning|afternoon|evening)|thanks|thank you)( there| etyme)?$/.test(t)) return { kind: 'GREETING' }
   if (/^(please )?(fix|sort|handle) (it|this|that)( please)?$/.test(t)) return { kind: 'CLARIFY', says: CLARIFY_FIX }
   if (/^(please )?(do|change|update|check) (it|this|that)( please)?$/.test(t)) return { kind: 'CLARIFY', says: CLARIFY_WHAT }
+  if (noise(t) || vague(t)) return { kind: 'CLARIFY', says: CLARIFY_TOPIC }
   if (/^how (does|do|is) .+ (work|done|run)( here| in etyme)?$/.test(t)) return { kind: 'HOW_TO', says: HOW_TO_SAYS, href: '/docs' }
   return null
 }

@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db'
+import { notify } from '@/lib/notify'
 import { trackOf, lessonsOf, course, COURSE_SLUG } from './courses/index'
 import { readProgress, markDone, markPart, setTick, mergeProgress, type LearnProgress, type LessonPart } from './learn-progress'
 import { pathNext } from './paths/state'
@@ -66,24 +67,34 @@ export async function saveProgress(o: { tenantId: string; tenantName: string; tr
     })
   }
   // Her path: the mentor's yes already made it hers. Starting and finishing follow the lessons.
-  const path = await prisma.learningPath.findFirst({ where: { personId: o.personId, companyId: o.tenantId, OR: [{ courseId: c.id }, { course: { trackKey: o.trackKey } }], state: { in: ['APPROVED', 'ACTIVE'] } }, orderBy: { createdAt: 'desc' } })
+  // An adopted course's path lives at the adopter, tied to this enrollment, so it is found by the enrollment too.
+  const path = await prisma.learningPath.findFirst({ where: { personId: o.personId, state: { in: ['APPROVED', 'ACTIVE'] }, OR: [{ companyId: o.tenantId, courseId: c.id }, { companyId: o.tenantId, course: { trackKey: o.trackKey } }, ...(existing ? [{ enrollmentId: existing.id }] : [])] }, orderBy: { createdAt: 'desc' } })
   if (path) {
     const move = complete ? (path.state === 'APPROVED' ? 'start' : 'complete') : 'start'
     const n = pathNext(path.state, move)
-    if (n.ok) await prisma.learningPath.update({ where: { id: path.id }, data: { state: n.state } })
+    if (n.ok) await prisma.learningPath.update({ where: { id: path.id }, data: { state: n.state, ...(n.state === 'COMPLETE' ? { completedAt: now } : {}) } })
     if (complete) {
       const cur = await prisma.learningPath.findUniqueOrThrow({ where: { id: path.id }, select: { state: true } })
-      const fin = pathNext(cur.state, 'complete')
-      if (fin.ok) await prisma.learningPath.update({ where: { id: path.id }, data: { state: fin.state, completedAt: now } })
+      const fin = cur.state === 'COMPLETE' ? null : pathNext(cur.state, 'complete')
+      if (fin?.ok) await prisma.learningPath.update({ where: { id: path.id }, data: { state: fin.state, completedAt: now } })
+      // Her mentor hears the path is finished (decision 181: notified, not a queue card), once, whichever step finished it.
+      const done = (await prisma.learningPath.findUniqueOrThrow({ where: { id: path.id }, select: { state: true } })).state === 'COMPLETE'
+      if (done && path.mentorPersonId) await notify({ personId: path.mentorPersonId, companyId: path.companyId, type: 'SYSTEM', title: 'Trainings: a path is finished', body: `${o.personName} finished the path ${path.sourceLabel ?? c.title}.`, entityId: path.id, data: { kind: 'TRAINING_COMPLETED', personId: o.personId, href: '/dashboard/training' } })
     }
   }
   // Training an Owner assigned to her here: finished lessons close it on the firm's record (record 137 correction).
   await completeAssignments({ companyId: o.tenantId, personId: o.personId, personName: o.personName, trackKey: o.trackKey, done: progress.done })
   if (complete && !wasComplete) {
+    // An adopted course's completion lives on the adopter's record, and its adopter hears of it.
+    const adopted = existing?.adoptionId ? await prisma.courseAdoption.findUnique({ where: { id: existing.adoptionId }, select: { adopterCompanyId: true, adoptedByPersonId: true } }) : null
+    if (adopted) await notify({ personId: adopted.adoptedByPersonId, companyId: adopted.adopterCompanyId, type: 'SYSTEM', title: 'Trainings: an adopted course is finished', body: `${o.personName} finished ${c.title}.`, entityId: row.id, data: { kind: 'TRAINING_COMPLETED', personId: o.personId, href: '/dashboard/training' } })
+    // The ledger line goes where the record is: the adopter's for an adopted course, so its creator never reads her name.
+    const recordFirm = adopted ? adopted.adopterCompanyId : o.tenantId
+    const recordName = adopted ? (await prisma.company.findUnique({ where: { id: recordFirm }, select: { name: true } }))?.name ?? o.tenantName : o.tenantName
     await prisma.automationLog.create({
       data: {
-        companyId: o.tenantId, action: 'LEARNING_COMPLETED',
-        summary: `${o.personName} finished ${c.title}. It is on her record at ${o.tenantName}.`,
+        companyId: recordFirm, action: 'LEARNING_COMPLETED',
+        summary: `${o.personName} finished ${c.title}. It is on her record at ${recordName}.`,
         reason: 'A signed-in worker finished every lesson of a track and a person confirmed a passing grade on every project, so the completion is written to her own enrollment.',
         payload: { enrollmentId: row.id, personId: o.personId, trackKey: o.trackKey }, reversible: false,
       },

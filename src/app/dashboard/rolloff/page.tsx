@@ -204,7 +204,7 @@ function ClientChoices({
     <div className="flex flex-col items-end gap-1.5">
       {asking ? (
         <div className="flex flex-col gap-2 w-full max-w-[320px] text-left">
-          <label className="text-[11px] text-etyme-muted">
+          <label className="text-[12px] text-etyme-muted">
             New last day
             <input
               type="date"
@@ -214,7 +214,7 @@ function ClientChoices({
               className="mt-1 block w-full border border-etyme-rule rounded px-2 py-1 text-[12px] bg-etyme-raised text-etyme-ink"
             />
           </label>
-          <label className="text-[11px] text-etyme-muted">
+          <label className="text-[12px] text-etyme-muted">
             Why extend
             <textarea
               value={why}
@@ -226,7 +226,7 @@ function ClientChoices({
             />
           </label>
           {askedFor.map((a) => (
-            <label key={a.field} className="text-[11px] text-etyme-attention">
+            <label key={a.field} className="text-[12px] text-etyme-attention">
               {a.says}
               <textarea
                 value={answers[a.field] ?? ''}
@@ -238,28 +238,28 @@ function ClientChoices({
               />
             </label>
           ))}
-          {refused && <p role="alert" className="text-[11px] text-etyme-attention">{refused}</p>}
-          {unready && <p className="text-[11px] text-etyme-attention">{unready}</p>}
+          {refused && <p role="alert" className="text-[12px] text-etyme-attention">{refused}</p>}
+          {unready && <p className="text-[12px] text-etyme-attention">{unready}</p>}
           <div className="flex items-center gap-1.5 justify-end">
-            <button onClick={doExtend} disabled={busy} className="text-[11px] px-2.5 py-1 rounded bg-etyme-action text-white disabled:opacity-50">
+            <button onClick={doExtend} disabled={busy} className="text-[12px] px-2.5 py-1 rounded bg-etyme-action text-white disabled:opacity-50">
               {busy ? 'Extending…' : 'Extend'}
             </button>
-            <button onClick={close} className="text-[11px] px-2.5 py-1 rounded border border-etyme-rule text-etyme-muted">
+            <button onClick={close} className="text-[12px] px-2.5 py-1 rounded border border-etyme-rule text-etyme-muted">
               Cancel
             </button>
           </div>
         </div>
       ) : (
         <div className="flex items-center gap-1.5">
-          <button onClick={() => setAsking(true)} className="text-[11px] px-2.5 py-1 rounded bg-etyme-action text-white">
+          <button onClick={() => setAsking(true)} className="text-[12px] px-2.5 py-1 rounded bg-etyme-action text-white">
             {extend.label}
           </button>
-          <a href={backfill.href!} className="text-[11px] px-2.5 py-1 rounded border border-etyme-rule text-etyme-action hover:bg-etyme-canvas">
+          <a href={backfill.href!} className="text-[12px] px-2.5 py-1 rounded border border-etyme-rule text-etyme-action hover:bg-etyme-canvas">
             {backfill.label}
           </a>
         </div>
       )}
-      <p className="text-[10px] text-etyme-faint">{letEnd.label}</p>
+      <p className="text-[12px] text-etyme-faint">{letEnd.label}</p>
     </div>
   )
 }
@@ -604,7 +604,7 @@ export default function RolloffPage() {
                       <p className="text-sm font-medium tabular-nums">
                         {endDay(c.endDate)}
                       </p>
-                      <p className="text-[10px] text-etyme-muted">Last day</p>
+                      <p className="text-[12px] text-etyme-muted">Last day</p>
                     </div>
                   </div>
                 </div>
@@ -623,7 +623,7 @@ export default function RolloffPage() {
             <h2 className="text-sm font-semibold text-etyme-ink">
               {isClient ? 'Ending — the supplier is offboarding' : 'Tracked rolloff events'}
             </h2>
-            <span className="pill text-[10px] bg-etyme-verified-wash text-etyme-verified">
+            <span className="pill text-[12px] bg-etyme-verified-wash text-etyme-verified">
               {isClient ? tracked.length : `${tracked.length} tracked`}
             </span>
           </div>
@@ -645,7 +645,7 @@ export default function RolloffPage() {
                         <h3 className="text-sm font-semibold">{event.person?.name ?? 'Unknown'}</h3>
                         <UrgencyBadge daysUntilEnd={event.daysLeft} />
                         {event.outcome && (
-                          <span className={`pill text-[10px] ${
+                          <span className={`pill text-[12px] ${
                             event.outcome === 'REDEPLOYED' ? 'bg-etyme-verified-wash text-etyme-verified' :
                             event.outcome === 'BENCH' ? 'bg-etyme-attention-wash text-etyme-attention' :
                             'bg-etyme-canvas text-etyme-muted'
@@ -654,7 +654,7 @@ export default function RolloffPage() {
                           </span>
                         )}
                         {event.claimedById && (
-                          <span className="pill text-[10px] bg-etyme-action/10 text-etyme-action">Claimed</span>
+                          <span className="pill text-[12px] bg-etyme-action/10 text-etyme-action">Claimed</span>
                         )}
                       </div>
                       <p className="text-xs text-etyme-muted">
@@ -683,12 +683,12 @@ export default function RolloffPage() {
                           forced two clicks to record the same decision. */}
                       {!isClient && !event.outcome && (
                         <div className="flex flex-col items-end gap-1">
-                          <p className="text-[10px] text-etyme-faint">What happened?</p>
+                          <p className="text-[12px] text-etyme-faint">What happened?</p>
                           <div className="flex items-center gap-1.5">
                             <button
                               onClick={() => handleResolve(event.id, 'REDEPLOYED')}
                               disabled={resolving === event.id}
-                              className="text-[11px] px-2.5 py-1 rounded border border-etyme-rule
+                              className="text-[12px] px-2.5 py-1 rounded border border-etyme-rule
                                          text-etyme-verified hover:bg-etyme-verified-wash transition-colors
                                          disabled:opacity-50"
                             >
@@ -697,7 +697,7 @@ export default function RolloffPage() {
                             <button
                               onClick={() => handleResolve(event.id, 'BENCH')}
                               disabled={resolving === event.id}
-                              className="text-[11px] px-2.5 py-1 rounded border border-etyme-rule
+                              className="text-[12px] px-2.5 py-1 rounded border border-etyme-rule
                                          text-etyme-attention hover:bg-etyme-attention-wash transition-colors
                                          disabled:opacity-50"
                             >
@@ -706,7 +706,7 @@ export default function RolloffPage() {
                             <button
                               onClick={() => handleResolve(event.id, 'LOST')}
                               disabled={resolving === event.id}
-                              className="text-[11px] px-2.5 py-1 rounded border border-etyme-rule
+                              className="text-[12px] px-2.5 py-1 rounded border border-etyme-rule
                                          text-etyme-muted hover:bg-etyme-canvas transition-colors
                                          disabled:opacity-50"
                             >
@@ -719,7 +719,7 @@ export default function RolloffPage() {
                         <p className="text-sm font-medium tabular-nums">
                           {endDay(event.endDate)}
                         </p>
-                        <p className="text-[10px] text-etyme-muted">Last day</p>
+                        <p className="text-[12px] text-etyme-muted">Last day</p>
                       </div>
                     </div>
                   </div>
@@ -728,10 +728,10 @@ export default function RolloffPage() {
                   {event.checklist && (
                     <div className="border-t border-etyme-rule pt-3">
                       <div className="flex items-center justify-between mb-3">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+                        <p className="text-[12px] font-semibold uppercase tracking-wider text-etyme-muted">
                           {isClient && event.supplier ? `${event.supplier.name}’s offboarding checklist` : 'Offboarding checklist'}
                         </p>
-                        <span className={`pill text-[10px] ${
+                        <span className={`pill text-[12px] ${
                           progress === 4
                             ? 'bg-etyme-verified-wash text-etyme-verified'
                             : 'bg-etyme-canvas text-etyme-muted'

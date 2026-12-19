@@ -4,12 +4,14 @@ import Link from 'next/link'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { EtymeLogo, EtymeMark } from '@/components/logo'
-import { DemoChip } from '@/components/shell/demo-chip'
 import { useOwedCount } from '@/components/shell/ask-etyme-mark'
 import { consoleHome } from '@/lib/console-home'
 import { getNavForKind, activeHref, menuFor, menuLinks, viewOf, ASK_ETYME_HREF, ETYME_MARK_ICON, type CompanyKind, type Hat, type MenuGroup, type MenuLink } from '@/lib/nav-table'
 import { ViewSwitch } from '@/components/shell/view-switch'
 import { RailSlotOutlet } from '@/components/shell/rail-slots'
+import { WorkspaceSwitcher } from '@/components/shell/workspace-switcher'
+import { kitIconFor } from '@/components/shell/nav-icon-kit'
+import { KIT_ICONS } from '@/components/ui/kit-icons'
 
 /**
  * Sidebar navigation — from CLAUDE.md design system.
@@ -218,33 +220,18 @@ export function Sidebar({
         )}
       </nav>
 
-      {/* Bottom — company info */}
-      <div className="px-5 py-3 border-t border-etyme-rule">
-        {pending ? (
-          <>
-            <div className="h-3 w-24 rounded bg-etyme-sunk motion-safe:animate-pulse" />
-            <div className="h-2.5 w-16 rounded bg-etyme-sunk/70 motion-safe:animate-pulse mt-1.5" />
-          </>
-        ) : (
-          <>
-            <div className="flex items-center gap-1.5 min-w-0">
-              {/* In front of a made-up company's name, never a person's. */}
-              {demo && companyName && <DemoChip />}
-              <div className="text-[12px] font-medium text-etyme-ink truncate">
-                {/* A company, or the person themselves. This said
-                    "Tecwyn Inc." for anybody with no firm — a design
-                    placeholder that survived into production and named a
-                    bench vendor from the seeded world under the page of a
-                    consultant who has never heard of it. */}
-                {companyName ?? personName ?? 'Your workspace'}
-              </div>
-            </div>
-            <div className="text-[11px] text-etyme-faint truncate">
-              {companyLabel ?? (companyKind === 'CLIENT' ? 'Client · Enterprise' : 'Vendor · US IT')}
-            </div>
-          </>
-        )}
-      </div>
+      {/* Bottom — the workspace switcher (decision 213): the current
+          workspace with its logo and a chevron; every other seat this
+          identity holds, and Superadmin for a staff address, one click
+          away. The account menu keeps the same list. */}
+      <WorkspaceSwitcher
+        pending={pending}
+        demo={demo}
+        companyName={companyName}
+        personName={personName}
+        companyLabel={companyLabel ?? (companyKind === 'CLIENT' ? 'Client · Enterprise' : 'Vendor · US IT')}
+        roomy={sheet}
+      />
 
       {footer}
     </aside>
@@ -253,7 +240,15 @@ export function Sidebar({
 
 
 /** A menu icon: the Etyme mark where the table names it, else the glyph. */
-function NavIcon({ icon, active }: { icon: string; active: boolean }) {
+function NavIcon({ icon, active, href }: { icon: string; active: boolean; href?: string }) {
+  const kit = href && icon !== ETYME_MARK_ICON ? kitIconFor(href) : null
+  if (kit) {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 24" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={1.6}
+        strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${active ? 'opacity-90' : 'opacity-75'}`}
+        dangerouslySetInnerHTML={{ __html: KIT_ICONS[kit] }} />
+    )
+  }
   if (icon === ETYME_MARK_ICON) {
     return (
       <span aria-hidden="true" className="w-4 flex items-center justify-center">
@@ -262,7 +257,7 @@ function NavIcon({ icon, active }: { icon: string; active: boolean }) {
     )
   }
   return (
-    <span aria-hidden="true" className={`w-4 text-center text-[11px] ${active ? 'opacity-90' : 'opacity-50'}`}>
+    <span aria-hidden="true" className={`w-4 text-center text-[12px] ${active ? 'opacity-90' : 'opacity-75'}`}>
       {icon}
     </span>
   )
@@ -315,10 +310,10 @@ function NavLink({ item, active, sheet, onDismiss }: { item: Pick<MenuLink, 'lab
       {active && (
         <span aria-hidden="true" className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-pill bg-etyme-action" />
       )}
-      <NavIcon icon={item.icon} active={active} />
+      <NavIcon icon={item.icon} active={active} href={item.href} />
       <span className="truncate">{item.label}</span>
       {item.badge !== undefined && (
-        <span className="ml-auto text-[10px] font-semibold text-etyme-attention
+        <span className="ml-auto text-[12px] font-semibold text-etyme-attention
                          bg-etyme-attention-wash px-1.5 py-0.5 rounded-pill tabular-nums">
           {item.badge}
         </span>

@@ -19,6 +19,8 @@ import { CTA_PRIMARY, TYPE } from '@/lib/public-site/grid'
 
 interface Ask {
   name: string
+  /** The firm's onboarding course while she has not answered, or null. */
+  learnHref?: string | null
   vendor: string
   awaiting: boolean
   state: string
@@ -248,6 +250,11 @@ export default function BenchInvitePage({ params }: { params: { token: string } 
         Sent by {ask.vendor}. No password and no account — this link only
         answers this one question.
       </p>
+      {ask.learnHref ? (
+        <p className="mt-4 text-[13px] text-etyme-ink">
+          While you decide: <a className="text-etyme-accent underline" href={ask.learnHref}>{ask.vendor}&apos;s onboarding course</a>, free.
+        </p>
+      ) : null}
     </TokenPageFrame>
   )
 }

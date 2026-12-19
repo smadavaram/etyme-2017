@@ -29,7 +29,11 @@ export interface Proof {
   scores: { skill: string; latest: number; attempts: { attempt: number; score: number; on: string }[] }[]
   certifications: { title: string; issued: string; expires: string | null; standing: CertificationStanding }[]
   /** Present only while her listing is GRANTED. The method is null where no ask recorded the door. */
-  consent: { yesOn: string; method: string | null } | null
+  consent: { yesOn: string; method: string | null } | null  /**
+   * Finished tracks she chose to show (her yes on each credential), from any
+   * firm (Trainings integration piece 4). Absent where there are none.
+   */
+  completions?: { title: string; finished: string | null; from: string }[]
 }
 
 const iso = (d: Date) => d.toISOString().slice(0, 10)
@@ -100,6 +104,7 @@ export function proofLines(p: Proof): string[] {
   for (const c of p.certifications) {
     out.push(`Certified: ${c.title}, issued ${c.issued}, ${c.expires ? `expires ${c.expires}` : 'does not expire'}${c.standing === 'EXPIRED' ? ' (lapsed)' : ''}`)
   }
+  for (const c of p.completions ?? []) out.push(`Finished: ${c.title}${c.finished ? `, ${c.finished}` : ''}, at ${c.from}`)
   if (p.consent) {
     const door = p.consent.method ? DOOR_WORDS[p.consent.method] : null
     out.push(`Said yes on ${p.consent.yesOn}${door ? `, ${door}` : ''}`)

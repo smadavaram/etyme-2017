@@ -104,9 +104,11 @@ function stageChip(r: Requisition) {
  * A manager whose requisition cleared does not need the arithmetic; one
  * whose requisition routed needs exactly it.
  */
-function Why({ approvals, state, desks }: {
+function Why({ approvals, state, desks, published }: {
   approvals: Approval[]
   state: string
+  /** Decision 213: a published job shows one badge and the suppliers asked. */
+  published?: boolean
   desks?: { hrPersonId?: string | null; procurementPersonId?: string | null }
 }) {
   const [open, setOpen] = useState(false)
@@ -126,6 +128,9 @@ function Why({ approvals, state, desks }: {
         </p>
       )
     }
+    // Decision 213: a published job shows its one badge; the suppliers asked
+    // are counted on the row's footer line, so nothing more is said here.
+    if (published) return null
     return (
       <p className="mt-3 text-sm text-etyme-faint">
         Not sent for approval yet. Nobody has been asked to look at this.
@@ -347,7 +352,7 @@ function RaiseModal({ onClose, onRaised, team, me }: {
     }
   }
 
-  const field = 'w-full px-3 py-2 border border-etyme-rule rounded bg-etyme-raised text-sm text-etyme-ink placeholder:text-etyme-faint focus:outline-none focus:border-etyme-action'
+  const field = 'w-full px-3 py-2 border border-etyme-rule rounded bg-etyme-raised text-sm text-etyme-ink placeholder:text-etyme-muted focus:outline-none focus:border-etyme-action'
 
   return (
     <div className="fixed inset-0 bg-etyme-ink/30 flex items-start justify-center p-6 z-50 overflow-y-auto">
@@ -933,7 +938,7 @@ export default function RequisitionsPage() {
       {decision && <DecisionPanel decision={decision} onDismiss={() => setDecision(null)} />}
 
       {summary && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-8">
           <Stat label="Open" value={summary.open} />
           <Stat label="Cleared automatically" value={summary.autoCleared} tone="verified"
             sub="no human needed" />
@@ -1035,7 +1040,7 @@ export default function RequisitionsPage() {
                   <p className="mt-2 text-sm text-etyme-muted line-clamp-2">{r.description}</p>
                 )}
 
-                <Why approvals={r.approvals} state={r.approvalState} desks={desksFor(r)} />
+                <Why approvals={r.approvals} state={r.approvalState} desks={desksFor(r)} published={r.status === 'OPEN'} />
 
                 <div className="mt-4 pt-4 border-t border-etyme-rule flex items-center justify-between gap-4">
                   <div className="text-xs text-etyme-muted">

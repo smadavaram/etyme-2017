@@ -55,7 +55,7 @@ export const dynamic = 'force-dynamic'
 
 const SAMPLE = homeSample()
 
-const GELASIO = { fontFamily: 'var(--font-gelasio), Georgia, serif' } as const
+const GELASIO = { fontFamily: 'var(--serif)' /* decision 213: the brand kit's one headline stack */ } as const
 const WRAP = 'mx-auto max-w-6xl px-4 sm:px-6'
 const PRIMARY = 'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-etyme-action px-6 py-3 text-[16px] font-semibold text-white hover:opacity-90' // homepage rebuild: no violet glow, the fill alone marks the buy button
 const SECONDARY = 'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-etyme-rule px-6 py-3 text-[16px] font-semibold text-etyme-ink hover:border-etyme-ink'
@@ -160,6 +160,8 @@ export default function LandingPage() {
               </article>
             ))}
           </div>
+          {/* Decision 213 (item 6): the three doors, linked from where the reader picks a role */}
+          <p className="mt-6"><a href="/get-started" data-get-started="" className={LINK}>See the three ways to start</a></p>
         </PublicSection>
 
         {/* The pain, in the buyer's words; the plain incumbent; the fix in one line (2026-12-04) */}
@@ -202,7 +204,7 @@ export default function LandingPage() {
             <p className="mt-3 text-[16px] text-etyme-canvas/85">{SAMPLE.company}</p>
             <ul className="mt-3 grid gap-4 sm:grid-cols-3">
               {[SAMPLE.proof.contractors, SAMPLE.proof.suppliers, ...(SAMPLE.proof.spend ? [SAMPLE.proof.spend] : [])].map((f) => (
-                <li key={f} data-proof-figure="" className="text-[26px] font-semibold leading-[1.15]" style={GELASIO}>{f}</li>
+                <li key={f} data-proof-figure="" className="text-[26px] font-semibold leading-[1.15]" style={GELASIO}>{f}{f === SAMPLE.proof.spend && <span data-proof-label="" className="block text-[14px] font-normal text-etyme-canvas/85" style={{ fontFamily: 'inherit' }}>{PREVIEW.spendLabel}</span>}</li>
               ))}
             </ul>
           </div>

@@ -14,6 +14,8 @@ import { prisma } from '@/lib/db'
 import { benchAt } from '@/app/api/today/reads'
 import { draftOffer } from './offer-rules'
 import { audienceOf, createBatch, previewBatch, type Refusal } from './batch'
+import { pluginOn } from '@/lib/plugins'
+import { letterProof, shownTraining } from '@/lib/training/shown-completions'
 import { benchAudienceRefusal, benchLines, benchWordsRefusal, emptyBenchSays, personInAudience, type BenchPerson } from './bench-letter-rules'
 import type { Audience } from './audience-rules'
 
@@ -33,7 +35,9 @@ export async function benchPeople(companyId: string, now: Date): Promise<BenchPe
   ])
   const skills = new Map(profiles.map((p) => [p.personId, p.skills]))
   const shown = new Set(listings.map((l) => l.consultant.personId))
-  return bench.map((b) => ({ personId: b.personId, name: b.name, skills: skills.get(b.personId) ?? [], shown: shown.has(b.personId) }))
+  // Her shown completions and this firm's current certificates, only for people shown to partners and only while Training is on.
+  const trained = shown.size && (await pluginOn(companyId, 'TRAIN_TO_BENCH')) ? await shownTraining(companyId, [...shown], now) : new Map()
+  return bench.map((b) => ({ personId: b.personId, name: b.name, skills: skills.get(b.personId) ?? [], shown: shown.has(b.personId), proof: shown.has(b.personId) ? letterProof(trained.get(b.personId)) : [] }))
 }
 
 /** The letter drafted from today's bench: lines, subject and body, and how many people it could and could not name. */

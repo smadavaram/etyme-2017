@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import { readJson } from '@/lib/read-response'
 import { Lbl, Chip, LoadingState, ErrorState, FormMessage } from '@/components/ui'
 
@@ -12,6 +13,8 @@ import { workStops, type PaperRow, type RunningOut } from './paperwork-rows'
 import { formatDay } from '@/lib/format-date'
 import { momentFor, readerZone } from '@/lib/when'
 import { askedWeek, openingWeek, allFiledSays } from './asked-week'
+import { YourTrainings } from './your-trainings'
+import { YourHomeAddress } from './your-home-address'
 
 /**
  * A consultant's own page.
@@ -510,11 +513,11 @@ function YourCV() {
   return (
     <section className="mt-10 pt-8 border-t border-etyme-rule">
       <h2 className="font-serif text-xl text-etyme-ink tracking-[-0.02em]">Your CV</h2>
-      <p className="text-[13px] text-etyme-muted mt-1 max-w-prose">{data.note}</p>
+      <div className="mt-1"><HelpTip label="About your CV">{data.note}</HelpTip></div>
 
       <label className="inline-block mt-4">
         <span
-          className={`px-3 py-1.5 rounded text-[13px] font-medium bg-etyme-action text-white cursor-pointer ${busy ? 'opacity-40' : ''}`}
+          className={`px-3 py-1.5 rounded text-[13px] font-medium border border-etyme-action text-etyme-action bg-transparent cursor-pointer ${busy ? 'opacity-40' : ''}`}
         >
           {busy ? 'Uploading…' : data.versions.length > 0 ? 'Upload a newer one' : 'Upload your CV'}
         </span>
@@ -654,7 +657,6 @@ function NothingYet({ says, listedBy = null, ownFirm = null }: {
             <li>What is approved</li>
             <li>What you are owed</li>
           </ul>
-          <p className="text-[13px] text-etyme-muted mt-3">Until then, this page stays empty.</p>
         </section>
 
         <section className="bg-etyme-surface border border-etyme-rule rounded-lg p-5">
@@ -683,9 +685,7 @@ function NothingYet({ says, listedBy = null, ownFirm = null }: {
           depends on their standing, and the page says that part
           (OWN_MAKING: through their page; a bench: the firm that lists
           them, in the line above). */}
-      <p className="text-[13px] text-etyme-muted mt-4">
-        Only a firm you have said yes to can put you forward.
-      </p>
+      <div className="mt-4"><HelpTip label="Who puts you forward">Only a firm you have said yes to can put you forward. Until then, this page stays empty.</HelpTip></div>
 
       {/* The one-person firm is a sign-up type, and the line is its door:
           the sign-up form opens on that type (`/signup?type=solo`). Not
@@ -880,10 +880,7 @@ function FileYourWeek({ filing, asked, onSent }: { filing: Filing[]; asked?: str
 
   return (
     <section className="mb-8">
-      <h2 className="font-serif text-lg text-etyme-ink mb-1">File your hours</h2>
-      <p className="text-xs text-etyme-muted mb-3">
-        Only you can file your hours. {current.signs ?? `After you send, they go for approval. Then ${current.payer} pays them.`}
-      </p>
+      <h2 className="mb-3 flex items-center gap-2 font-serif text-lg text-etyme-ink">File your hours <HelpTip label="About filing hours">Only you can file your hours. {current.signs ?? `After you send, they go for approval. Then ${current.payer} pays them.`}</HelpTip></h2>
       <div className="bg-etyme-surface border border-etyme-rule rounded-lg p-4 space-y-4">
         <div className="flex flex-wrap gap-3">
           {filing.length > 1 && (
@@ -1197,6 +1194,7 @@ export default function MyWorkPage() {
             "Answer interview" lands here: the answer comes first (the
             Tapin walk's dead end). It draws nothing when none is open. */}
         <YourInterviews />
+        <YourTrainings />
         <NothingYet says={data.empty.says} listedBy={data.empty.listedBy} ownFirm={data.empty.ownFirm} />
         {foundByPage && (
           <p className="text-[13px] text-etyme-muted mt-1">
@@ -1314,7 +1312,7 @@ export default function MyWorkPage() {
                     <div className="text-xs text-etyme-muted tabular-nums">{t.hours} hours</div>
                   </div>
                   <button onClick={() => submitTimesheet(t.id)} disabled={sending === t.id}
-                    className="px-4 py-2 bg-etyme-action text-white rounded text-sm font-medium hover:opacity-90 disabled:opacity-60 shrink-0">
+                    className="px-4 py-2 border border-etyme-action text-etyme-action bg-transparent rounded text-sm font-medium hover:bg-etyme-action/5 disabled:opacity-60 shrink-0">
                     {sending === t.id ? 'Sending…' : 'Send for approval'}
                   </button>
                 </div>
@@ -1344,9 +1342,9 @@ export default function MyWorkPage() {
                 {t.approvedBy && <div className="text-xs text-etyme-muted">{t.approvedBy}</div>}
                 {t.door && (
                   <div className="flex flex-col items-start gap-0.5">
-                    <a href={t.door.href} className="text-xs text-etyme-action hover:underline break-words max-w-full">{t.door.says}</a>
+                    <a href={t.door.href} className="inline-flex min-h-[24px] items-center text-xs text-etyme-action hover:underline break-words max-w-full">{t.door.says}</a>
                     {t.door.also && (
-                      <a href={t.door.also.href} className="text-xs text-etyme-action hover:underline break-words max-w-full">{t.door.also.says}</a>
+                      <a href={t.door.also.href} className="inline-flex min-h-[24px] items-center text-xs text-etyme-action hover:underline break-words max-w-full">{t.door.also.says}</a>
                     )}
                   </div>
                 )}
@@ -1367,6 +1365,9 @@ export default function MyWorkPage() {
       {/* Somebody is waiting on them to answer. Nothing else on this
           page expires. */}
       <YourInterviews />
+      <YourTrainings />
+
+      <YourHomeAddress />
 
       <section className="mb-8">
         <h2 className="font-serif text-lg text-etyme-ink mb-3">Where you work</h2>
@@ -1431,7 +1432,7 @@ export default function MyWorkPage() {
               <div key={i} className="p-4">
                 <div className="text-etyme-ink">{m.title}</div>
                 <p className="text-sm text-etyme-muted mt-1">{m.body}</p>
-                {m.cityChange && <span className="chip chip--attention text-[10px] mt-2 inline-block">New city</span>}
+                {m.cityChange && <span className="chip chip--attention text-[12px] mt-2 inline-block">New city</span>}
               </div>
             ))}
           </div>

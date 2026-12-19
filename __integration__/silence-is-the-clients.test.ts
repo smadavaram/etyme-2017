@@ -114,7 +114,7 @@ afterAll(() => {
 const approvals = (timesheetId: string) =>
   prisma.workAssertion.findMany({ where: { timesheetId, role: 'CLIENT_APPROVAL', state: 'LIVE' } })
 
-describe('approval by silence is the client’s term, on the order the client issued', () => {
+describe('silence never approves a week, even on the order the client issued (Dec 17)', () => {
   it('a prime’s silence setting on its sub’s order never approves a week for the end client', async () => {
     expect(await approvals(primeOnly.sheet.id)).toEqual([])
     const sheet = await prisma.timesheet.findUniqueOrThrow({ where: { id: primeOnly.sheet.id } })
@@ -122,29 +122,25 @@ describe('approval by silence is the client’s term, on the order the client is
     expect(sheet.clientApprovedAt).toBeNull()
   })
 
-  it('the client’s own silence term, on the order it issued to the top of the chain, approves a chain week once its window has passed', async () => {
-    const [approval] = await approvals(clientsTerm.sheet.id)
-    expect(approval.companyId).toBe(clientsTerm.client.id)
-    expect(approval.auto).toBe(true)
-    expect(approval.byId).toBeNull()
+  // Sharath, Dec 17 2026: silence never approves a timesheet. Even the
+  // client's own term on the order it issued no longer signs a week: the
+  // week is chased instead, and the chase is written down against the
+  // supplier the client's order is to.
+  it('the client’s own silence term no longer approves a chain week: it is chased, and nothing is signed', async () => {
+    expect(await approvals(clientsTerm.sheet.id)).toEqual([])
     const sheet = await prisma.timesheet.findUniqueOrThrow({ where: { id: clientsTerm.sheet.id } })
-    expect(sheet.clientApprovedAt).not.toBeNull()
-    expect(sheet.autoApproved).toBe(true)
-    expect(sheet.clientApprovedById).toBeNull()
+    expect(sheet.status).toBe('SUBMITTED')
+    expect(sheet.clientApprovedAt).toBeNull()
+    expect(sheet.autoApproved).toBe(false)
   })
 
-  it('an approval by silence carries the rate the client is billed, never the rate a sub-supplier bills its prime', async () => {
-    const [approval] = await approvals(clientsTerm.sheet.id)
-    expect(approval.rateCents).toBe(clientsTerm.top.billRate)
-    expect(approval.rateCents).not.toBe(clientsTerm.bottom.billRate)
-  })
-
-  it('the approval by silence is written down against the supplier the client’s order is to', async () => {
+  it('the chase is written down against the supplier the client’s order is to', async () => {
     const log = await prisma.automationLog.findFirstOrThrow({
-      where: { action: 'TIMESHEET_AUTO_APPROVED', payload: { path: ['timesheetId'], equals: clientsTerm.sheet.id } },
+      where: { action: 'TIMESHEET_APPROVAL_CHASED', payload: { path: ['timesheetId'], equals: clientsTerm.sheet.id } },
     })
     expect(log.companyId).toBe(clientsTerm.prime.id)
-    expect(log.reversible).toBe(true)
+    expect(log.reason).toContain('Silence never approves a timesheet')
+    expect(await prisma.automationLog.count({ where: { action: 'TIMESHEET_AUTO_APPROVED', payload: { path: ['timesheetId'], equals: clientsTerm.sheet.id } } })).toBe(0)
   })
 
   it('where two contracts above the week cover the same days, silence approves nothing, because no single order is the client’s term', async () => {
@@ -155,10 +151,9 @@ describe('approval by silence is the client’s term, on the order the client is
     expect(await approvals(notTheClients.sheet.id)).toEqual([])
   })
 
-  it('on a direct placement the client’s order on the week’s own contract is still the term', async () => {
-    const [approval] = await approvals(direct.sheet.id)
-    expect(approval.companyId).toBe(direct.client.id)
-    expect(approval.rateCents).toBe(12_500)
-    expect(approval.auto).toBe(true)
+  it('on a direct placement the client’s order is no longer a silence term either', async () => {
+    expect(await approvals(direct.sheet.id)).toEqual([])
+    const sheet = await prisma.timesheet.findUniqueOrThrow({ where: { id: direct.sheet.id } })
+    expect(sheet.clientApprovedAt).toBeNull()
   })
 })

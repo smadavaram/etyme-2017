@@ -32,10 +32,10 @@ export function Frame({ title, children }: { title: string; children: ReactNode 
     <main className="min-h-screen overflow-x-hidden bg-etyme-canvas p-3 font-sans text-etyme-ink sm:p-5">
       <header className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[10px] font-medium uppercase tracking-wider text-etyme-faint">Northbend Athletic · Program manager</p>
+          <p className="text-[12px] font-medium uppercase tracking-wider text-etyme-faint">Northbend Athletic · Program manager</p>
           <h1 className="font-serif text-xl tracking-tight sm:text-2xl">{title}</h1>
         </div>
-        <span className="rounded-full border border-etyme-rule bg-etyme-surface px-2 py-0.5 text-[11px] text-etyme-muted">
+        <span className="rounded-full border border-etyme-rule bg-etyme-surface px-2 py-0.5 text-[12px] text-etyme-muted">
           Sample company · read-only
         </span>
       </header>
@@ -57,9 +57,9 @@ function Panel({ title, sub, children }: { title: string; sub?: ReactNode; child
 function Stat({ label, value, sub, tone }: { label: string; value: ReactNode; sub?: ReactNode; tone?: 'attention' }) {
   return (
     <div className="min-w-0 rounded-lg border border-etyme-rule bg-etyme-surface p-2.5">
-      <p className="text-[10px] uppercase tracking-wider text-etyme-faint">{label}</p>
+      <p className="text-[12px] uppercase tracking-wider text-etyme-faint">{label}</p>
       <p className={`font-serif text-2xl tabular-nums ${tone === 'attention' ? 'text-etyme-attention' : ''}`}>{value}</p>
-      {sub && <p className="text-[11px] text-etyme-muted">{sub}</p>}
+      {sub && <p className="text-[12px] text-etyme-muted">{sub}</p>}
     </div>
   )
 }
@@ -80,7 +80,7 @@ function Rows<T>({ cols, rows, rowKey, empty }: { cols: Col<T>[]; rows: T[]; row
       <div className="hidden overflow-x-auto sm:block">
         <table className="w-full text-sm tabular-nums">
           <thead>
-            <tr className="border-b border-etyme-rule text-left text-[10px] uppercase tracking-wider text-etyme-faint">
+            <tr className="border-b border-etyme-rule text-left text-[12px] uppercase tracking-wider text-etyme-faint">
               {cols.map((c) => (
                 <th key={c.label} className={`py-1.5 pr-3 font-medium ${c.num ? 'text-right' : ''}`}>{c.label}</th>
               ))}

@@ -3,7 +3,11 @@ import { SiteFrame } from './frame'
 import { COMPANY_PAGES, type CompanyPage } from './company'
 import { PublicSection } from './public-section'
 import { BLOCK_GAP, TYPE, SERIF } from './grid'
-import { PricingTierCards } from './pricing-cards'
+import { PricingTierCards, PricingClose } from './pricing-cards'
+import { START_FREE } from './home-page-words'
+
+/** Decision 213 (item 6): the pages that end on the one ask, filled, in the same words. */
+const ENDS_ON_START_FREE: readonly string[] = ['/about', '/security']
 
 /**
  * About, Contact and the security position share one shape: a title, a
@@ -14,15 +18,20 @@ import { PricingTierCards } from './pricing-cards'
  * (`lib/public-site/leads`: no consent, no row; nothing bought).
  */
 
+/** Decision 213: the three tier cards span the full column; text blocks keep the reading measure. */
+const wideBlock = (p: CompanyPage, b: { id: string }) => p.route === '/pricing' && b.id === 'tiers'
+
 export function CompanyPageView({ p }: { p: CompanyPage }) {
   return (
-    <SiteFrame>
+    // /pricing ends on its own one ask (decision 213, item 6), so it draws no second ask band.
+    <SiteFrame closeBand={p.route !== '/pricing'}>
       {/* On the one public grid (Item 0, 2026-12-03): the title is a section like any
           other, then one section holds the blocks; the close band follows on surface. */}
-      <PublicSection id="top" tone="surface" level={1} eyebrow={p.eyebrow !== p.title ? p.eyebrow : undefined} heading={p.title} lead={p.lede} />
-      <PublicSection id="body" tone="canvas">
+      <PublicSection id="top" tone="surface" level={1} eyebrow={p.eyebrow !== p.title ? p.eyebrow : undefined} heading={p.title} lead={p.lede}
+        primary={p.route === '/pricing' ? START_FREE : undefined} />{/* decision 213: /pricing's filled ask in the first viewport */}
+      <PublicSection id="body" tone="canvas" primary={ENDS_ON_START_FREE.includes(p.route) ? START_FREE : undefined}>
         {p.blocks.map((b) => (
-          <div key={b.id} id={b.id} data-block="" className={`${BLOCK_GAP} scroll-mt-20 ${TYPE.measure}`}>
+          <div key={b.id} id={b.id} data-block="" data-wide={wideBlock(p, b) ? '' : undefined} className={`${BLOCK_GAP} scroll-mt-20 ${wideBlock(p, b) ? '' : TYPE.measure}`}>
             {b.title && <h2 className={`${TYPE.subheading} text-etyme-ink`} style={SERIF}>{b.title}</h2>}
             {b.lines && (
               <ul className={`${b.title ? 'mt-4' : ''} space-y-3`}>
@@ -63,6 +72,7 @@ export function CompanyPageView({ p }: { p: CompanyPage }) {
               </ul>
             )}
             {b.note && <p className="mt-3 text-[15px] leading-relaxed text-etyme-muted">{b.note}</p>}
+            {b.link && <p className="mt-4 text-[15px]"><a href={b.link.href} className="font-semibold text-etyme-action-press underline underline-offset-4">{b.link.t}</a></p>}
             {p.route === '/contact' && b.id === 'ask' && (
               <div className="mt-6 max-w-xl">
                 <Ask source="HOME_PAGE" />
@@ -70,6 +80,7 @@ export function CompanyPageView({ p }: { p: CompanyPage }) {
             )}
           </div>
         ))}
+        {p.route === '/pricing' && <PricingClose />}
       </PublicSection>
     </SiteFrame>
   )

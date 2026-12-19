@@ -149,7 +149,7 @@ export default function BudgetPage() {
       render: (c) => (
         <div>
           <p className="text-etyme-ink">{c.code}</p>
-          <p className="text-[11px] text-etyme-faint">{c.name}{c.owner ? ` · ${c.owner}` : ''}</p>
+          <p className="text-[12px] text-etyme-faint">{c.name}{c.owner ? ` · ${c.owner}` : ''}</p>
         </div>
       ),
     },
@@ -163,9 +163,9 @@ export default function BudgetPage() {
         <span className="tabular-nums" title={c.otherCurrencies.length ? `Lines in ${c.otherCurrencies.join(', ')} are not in this figure.` : undefined}>
           {cash(c.billedCents, c.currency)}
           {c.signedNotBilledCents == null
-            ? <span className="block text-[10px] text-etyme-attention" title={c.signedNotBilledSays ?? undefined}>signed, not billed yet: no total</span>
-            : c.signedNotBilledCents > 0 && <span className="block text-[10px] text-etyme-muted">{cash(c.signedNotBilledCents, c.currency)} signed, not billed yet</span>}
-          {c.billedOverSignedCents > 0 && <span className="block text-[10px] text-etyme-attention">{cash(c.billedOverSignedCents, c.currency)} billed past signed hours</span>}
+            ? <span className="block text-[12px] text-etyme-attention" title={c.signedNotBilledSays ?? undefined}>signed, not billed yet: no total</span>
+            : c.signedNotBilledCents > 0 && <span className="block text-[12px] text-etyme-muted">{cash(c.signedNotBilledCents, c.currency)} signed, not billed yet</span>}
+          {c.billedOverSignedCents > 0 && <span className="block text-[12px] text-etyme-attention">{cash(c.billedOverSignedCents, c.currency)} billed past signed hours</span>}
         </span>
       ),
       hideOnMobile: true,
@@ -187,7 +187,7 @@ export default function BudgetPage() {
       key: 'set', label: '', align: 'right',
       render: (c) => mayBudget(c)
         ? <button onClick={(e) => { e.stopPropagation(); setEditing(c.costCenterId); setAmount(c.budgetCents != null ? String(wholeFromMinor(c.budgetCents, c.currency)) : ''); setView('feed') }}
-            className="text-[11px] text-etyme-action hover:underline">
+            className="text-[12px] text-etyme-action hover:underline">
             {c.budgetCents == null ? 'Set budget' : 'Change'}
           </button>
         : null,
@@ -214,7 +214,7 @@ export default function BudgetPage() {
       {(summary?.byCurrency ?? []).map((t: any) => (
         <div key={t.currency} className="space-y-2">
           {summary.byCurrency.length > 1 && (
-            <p className="text-[11px] uppercase tracking-wider text-etyme-muted">
+            <p className="text-[12px] uppercase tracking-wider text-etyme-muted">
               In {t.currency}, {t.centers} cost {t.centers === 1 ? 'center' : 'centers'}
             </p>
           )}
@@ -300,8 +300,8 @@ export default function BudgetPage() {
                       <input autoFocus inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)}
                         placeholder="250000" className="w-28 rounded border border-etyme-rule px-2 py-1 text-[12px]" />
                     </label>
-                    <button type="submit" disabled={busy || !amount.trim()} className="rounded bg-etyme-action px-2 py-1 text-[11px] font-semibold text-white disabled:opacity-40">Set</button>
-                    <button type="button" onClick={() => setEditing(null)} className="text-[11px] text-etyme-muted">Not now</button>
+                    <button type="submit" disabled={busy || !amount.trim()} className="rounded bg-etyme-action px-2 py-1 text-[12px] font-semibold text-white disabled:opacity-40">Set</button>
+                    <button type="button" onClick={() => setEditing(null)} className="text-[12px] text-etyme-muted">Not now</button>
                   </form>
                 ) : (
                   <button onClick={() => { setEditing(c.costCenterId); setAmount(c.budgetCents != null ? String(wholeFromMinor(c.budgetCents, c.currency)) : '') }}
@@ -331,7 +331,7 @@ export default function BudgetPage() {
               )}
 
               {c.unknowns.length > 0 && (
-                <ul className="mt-3 space-y-0.5 text-[11.5px] text-etyme-faint">
+                <ul className="mt-3 space-y-0.5 text-[12px] text-etyme-faint">
                   {c.unknowns.map((u) => <li key={u}>{u}</li>)}
                 </ul>
               )}

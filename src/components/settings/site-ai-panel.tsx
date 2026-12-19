@@ -38,7 +38,7 @@ function Swatch({ label, firm, look }: { label: string; firm: string; look: Look
     <figure className="m-0 overflow-hidden rounded-[12px] border border-etyme-rule bg-etyme-raised" data-swatch={label}>
       {f && <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${encodeURIComponent(f.head).replace(/%20/g, '+')}:wght@600&family=${encodeURIComponent(f.body).replace(/%20/g, '+')}:wght@400&display=swap`} />}
       <div className="px-4 py-5 text-white" style={{ background: `linear-gradient(150deg, ${primary}, ${accent})` }}>
-        <p className="m-0 font-mono text-[10.5px] uppercase tracking-[0.12em] opacity-80">{label} · {LAYOUT_NAME[look.template ?? ''] ?? look.template}</p>
+        <p className="m-0 font-mono text-[12px] uppercase tracking-[0.12em] opacity-80">{label} · {LAYOUT_NAME[look.template ?? ''] ?? look.template}</p>
         <p className="m-0 mt-2 text-[22px] font-semibold leading-tight" style={f ? { fontFamily: `'${f.head}', Georgia, serif` } : { fontFamily: 'var(--font-gelasio), Georgia, serif' }}>{b.displayName || firm}</p>
         <p className="m-0 mt-1 text-[13.5px] opacity-90" style={f ? { fontFamily: `'${f.body}', system-ui, sans-serif` } : undefined}>{look.tagline || 'No tagline yet'}</p>
       </div>
@@ -92,7 +92,7 @@ export function SiteAiPanel({ canSet, empty, onApplied }: { canSet: boolean; emp
     <section className="mt-4 rounded-[12px] border border-etyme-rule bg-etyme-surface p-4" aria-label="Ask Etyme to change your site" data-site-ai>
       <div className="flex items-center justify-between gap-3">
         <h3 className="m-0 text-[15px] font-semibold text-etyme-ink">Ask Etyme to change your site</h3>
-        <span className="rounded-full bg-etyme-sunk px-2.5 py-0.5 text-[12px] text-etyme-muted" data-ai-edits={off ? 'off' : 'on'}>{off ? 'AI edits off' : 'Nothing saves without your yes'}</span>
+        <span className="rounded-full bg-etyme-sunk px-2.5 py-0.5 text-[12px] text-etyme-ink" data-ai-edits={off ? 'off' : 'on'}>{off ? 'AI edits off' : 'Nothing saves without your yes'}</span>
       </div>
       {edits && <p className="mt-2 text-[13px] text-etyme-muted" data-ai-edits-says>{edits.says}{edits.topUp && <> <a className="underline" href={edits.topUp} data-top-up>Buy credits</a></>}</p>}
       <form className="mt-3 flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); send(false) }}>

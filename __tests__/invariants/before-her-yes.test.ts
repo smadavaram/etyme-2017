@@ -69,7 +69,9 @@ describe('what a firm reads about somebody before she says yes', () => {
     expect(src('src/lib/consultant-portfolio/bench-ask.ts')).toContain('firmName: name || null')
     // Add to bench writes the name it asks under (`nameAskedUnder`, layer five, a), never her record's.
     expect(src('src/app/api/bench/listings/route.ts').match(/firmName: asked\.firmName/g)?.length).toBe(2)
-    expect(src('src/app/api/bench/share/route.ts').match(/firmName: source\.consultant\.person\.name/g)?.length).toBe(2)
+    // Share to a partner's bench writes her masked profile, never her name (decision 215).
+    expect(src('src/app/api/bench/share/route.ts').match(/\.\.\.maskedForShare\(source\.consultant, /g)?.length).toBe(2)
+    expect(src('src/app/api/bench/share/route.ts')).not.toMatch(/firmName: source\.consultant\.person\.name/)
     expect(src('src/app/api/rolloff/[id]/resolve/route.ts').match(/firmName: personName/g)?.length).toBe(2)
   })
 

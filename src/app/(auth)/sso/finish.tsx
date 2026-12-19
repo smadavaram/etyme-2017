@@ -23,7 +23,7 @@ export function FinishDirectorySignIn({ next }: { next: string }) {
   return (
     <>
       <h1 className={`${doorHeading} mb-3`}>This sign-in did not go through</h1>
-      <p role="alert" className="text-sm text-etyme-attention">{refusal}</p>
+      <p role="alert" className="text-sm text-etyme-attention"><svg aria-hidden="true" data-status-icon="attention" viewBox="0 0 12 12" className="mr-1 inline h-3 w-3 -translate-y-px" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 1.8 10.6 10H1.4z" /><path d="M6 5v2.2M6 8.6v.1" /></svg>{refusal}</p>
       <p className="text-sm mt-6"><a href="/login" className="text-etyme-action-press hover:underline">Back to sign in</a></p>
     </>
   )

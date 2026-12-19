@@ -109,7 +109,8 @@ describe('the header fits a phone', () => {
     expect((HEADER.match(/\$\{DROPDOWN\}/g) ?? []).length).toBeGreaterThanOrEqual(2)
     // Positioned wrappers only from md up — on a phone the row positions.
     expect(HEADER).toContain('className="hidden md:block md:relative" ref={plusRef}')
-    expect(HEADER).toContain('className="hidden md:block md:relative" ref={accountRef}')
+    // Decision 213: the account initials show at every width, still positioned only from md up.
+    expect(HEADER).toContain('className="block md:relative" ref={accountRef}')
   })
 
   it('on a phone the header says no words: no company, no role and no demo chip beside the logo', () => {
@@ -231,9 +232,10 @@ describe('the phone header has no words: the logo and the menu, on every page', 
     expect(HEADER.indexOf('ref={accountRef}')).toBeLessThan(HEADER.indexOf('<MobileNav />'))
   })
 
-  it('the + button and the account initials are gone from the phone header, and stay from md up', () => {
+  // Decision 213: the account menu, the seat switcher and Sign out are reachable from the phone's top bar.
+  it('the + button is gone from the phone header and stays from md up; the account initials show at every width', () => {
     expect(HEADER).toContain('className="hidden md:block md:relative" ref={plusRef}')
-    expect(HEADER).toContain('className="hidden md:block md:relative" ref={accountRef}')
+    expect(HEADER).toContain('className="block md:relative" ref={accountRef}')
   })
 
   it('every list a + item opened carries its own add, so nothing the phone header lost is out of reach', () => {

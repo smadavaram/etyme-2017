@@ -140,6 +140,19 @@ function yearsPerSkill(engagements: Engagement[], now: Date): Map<string, number
   return years
 }
 
+/** Decision 213: a date a reader reads, "Feb 10, 2027", never the machine's 2027-02-10. */
+export function readableDate(d: Date): string {
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+}
+
+/**
+ * Decision 213: a skill typed in raw capitals reads in title case ("INTEGRATION"
+ * is "Integration"); a short acronym (SQL, AWS, SAP) keeps its capitals.
+ */
+export function readableSkill(skill: string): string {
+  return skill.replace(/\b[A-Z]{5,}\b/g, (w) => w[0] + w.slice(1).toLowerCase())
+}
+
 /**
  * When they are free, said the way somebody would ask it.
  *
@@ -155,7 +168,7 @@ export function availabilityOf(
   if (current?.endedAt) {
     const days = Math.ceil((current.endedAt.getTime() - now.getTime()) / 86_400_000)
     if (days <= 0) return 'Available now.'
-    return `On an engagement until ${current.endedAt.toISOString().slice(0, 10)} — free in ${days} day${days === 1 ? '' : 's'}.`
+    return `On an engagement until ${readableDate(current.endedAt)} — free in ${days} day${days === 1 ? '' : 's'}.`
   }
   if (current) {
     // Working with no end date. Saying "available now" would be a lie a
@@ -163,7 +176,7 @@ export function availabilityOf(
     return 'Currently on an engagement with no set end date.'
   }
   if (availableFrom && availableFrom > now) {
-    return `Available from ${availableFrom.toISOString().slice(0, 10)}.`
+    return `Available from ${readableDate(availableFrom)}.`
   }
   return 'Available now.'
 }

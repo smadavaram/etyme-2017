@@ -140,13 +140,13 @@ export default function MyDataPage() {
       {said && (
         <div className="mt-4 px-4 py-3 rounded-lg bg-etyme-verified/10 text-sm text-etyme-verified flex justify-between gap-4">
           <span>{said}</span>
-          <button onClick={() => setSaid(null)} className="text-etyme-verified/70 shrink-0">Close</button>
+          <button onClick={() => setSaid(null)} className="text-etyme-verified shrink-0">Close</button>
         </div>
       )}
       {error && (
         <div className="mt-4 px-4 py-3 rounded-lg bg-etyme-attention/10 text-sm text-etyme-attention flex justify-between gap-4">
           <span>{error}</span>
-          <button onClick={() => setError(null)} className="text-etyme-attention/70 shrink-0">Close</button>
+          <button onClick={() => setError(null)} className="text-etyme-attention shrink-0">Close</button>
         </div>
       )}
 
@@ -258,7 +258,7 @@ export default function MyDataPage() {
 
               {r.keptBecause.length > 0 && (
                 <div className="mt-3">
-                  <p className="text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium">
+                  <p className="text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium">
                     What is kept, and why
                   </p>
                   <ul className="mt-1 space-y-1">
@@ -275,7 +275,7 @@ export default function MyDataPage() {
 
               <div className="mt-3 flex gap-3">
                 {r.downloadUrl && (
-                  <a href={r.downloadUrl} className="text-xs text-etyme-action hover:underline">
+                  <a href={r.downloadUrl} className="inline-flex min-h-[24px] items-center text-xs text-etyme-action hover:underline">
                     Download the file
                   </a>
                 )}

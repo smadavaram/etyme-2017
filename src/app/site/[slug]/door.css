@@ -44,14 +44,14 @@
 .d-demo-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;background:var(--tag-bg);color:var(--tag-ink);font:700 10px/1.6 var(--f-body);letter-spacing:.08em;font-style:normal;vertical-align:middle}
 
 /* Bar */
-.d-bar{background:var(--bar-bg);color:var(--bar-ink)}
+.d-bar{position:sticky;top:0;z-index:30;background:var(--bar-bg);color:var(--bar-ink)}
 .d-bar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1160px;margin-inline:auto;padding:14px 16px}
 @media (min-width:640px){.d-bar-in{padding-inline:24px}}
 .d-brand{display:flex;align-items:center;gap:10px;font:750 17px/1 var(--f-head);text-decoration:none;color:var(--bar-ink)}
 .d-mark{width:36px;height:36px;border-radius:10px;display:inline-grid;place-items:center;background:var(--c-primary);color:var(--c-on);font-weight:800;object-fit:contain}
 img.d-mark{background:transparent}
 .d-nav{display:none;gap:22px;font-size:14px;opacity:.8}
-.d-nav a{text-decoration:none}.d-nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.d-nav a{text-decoration:none;display:inline-flex;align-items:center;min-height:24px}.d-nav a:hover{text-decoration:underline;text-underline-offset:4px}
 @media (min-width:760px){.d-nav{display:flex}}
 
 /* Hero: the problem, the promise, one action. */
@@ -140,7 +140,8 @@ img.d-mark{background:transparent}
 .door .bg-etyme-verified-wash{background:#e8f6ee}
 .door .font-serif{font-family:var(--f-head)}
 .door button[type=submit]{background:var(--btn-bg)!important;color:var(--btn-ink)!important;border-radius:var(--r-btn)!important;min-height:46px;padding-inline:22px;font-weight:650}
-.door input,.door textarea,.door select{border-color:var(--line)!important;border-radius:10px!important}
+/* Decision 213: a field's edge is drawn in the muted ink, 3:1 on the page (WCAG 1.4.11), never the divider. */
+.door input,.door textarea,.door select{border-color:var(--muted)!important;border-radius:10px!important}
 .door .empty-state{border-color:var(--line);background:var(--soft)}
 
 /* The client's signed-in book inside the portal door (book-view.tsx). */
@@ -197,3 +198,7 @@ img.d-mark{background:transparent}
 /* The firm's Terms and Privacy links, on every door's footer (2026-12-15). */
 .d-legal a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .d-train-part{margin-top:22px}
+
+/* Decision 213: the sticky bar's ask, compact so the bar stays one row on a phone */
+.d-bar-ask{min-height:44px;padding-inline:16px;font-size:14px;white-space:nowrap;margin-left:auto}
+.d-bar .d-nav{margin-left:auto}

@@ -117,7 +117,7 @@ function Why({ fit }: { fit: Fit }) {
     <div className="text-right">
       <button onClick={() => setOpen(o => !o)} className="group">
         <div className={`font-serif text-2xl tabular-nums ${tone}`}>{fit.score}</div>
-        <div className="text-[10px] uppercase tracking-[0.1em] text-etyme-faint group-hover:text-etyme-action">
+        <div className="text-[12px] uppercase tracking-[0.1em] text-etyme-faint group-hover:text-etyme-action">
           {conf} · why
         </div>
       </button>
@@ -847,7 +847,7 @@ export default function RequisitionDetail() {
                     </Chip>
                     {c.contractId ? (
                       <Link href={`/dashboard/placements/${c.contractId}` as any}
-                        className="text-xs text-etyme-action hover:underline">
+                        className="inline-flex min-h-[24px] items-center text-xs text-etyme-action hover:underline">
                         Placement →
                       </Link>
                     ) : c.award?.open && s.remaining > 0 ? (

@@ -71,7 +71,7 @@ export function audienceOf(t: {
   signedIn: boolean
   learnerOnly?: boolean
   hasOwnRoute?: boolean
-  company?: { edition: 'USER' | 'STARTER' | 'ENTERPRISE'; activatedAt: Date | null; paidThrough: Date | null; billingExempt: boolean } | null
+  company?: { edition: 'USER' | 'STARTER' | 'ENTERPRISE'; activatedAt: Date | null; paidThrough: Date | null; billingExempt: boolean; lifetime?: boolean } | null
   now: Date
 }): Audience | null {
   if (!t.signedIn) return 'SIGNED_OUT'
@@ -79,7 +79,7 @@ export function audienceOf(t: {
   if (t.hasOwnRoute) return 'OWN_KEY'
   const s = trialOf({ ...t.company, now: t.now })
   switch (s.state) {
-    case 'EXEMPT': case 'PAID': return 'PAID'
+    case 'EXEMPT': case 'PAID': case 'LIFETIME': return 'PAID'
     case 'TRIAL': case 'NO_CLOCK': return 'TRIAL'
     case 'FREE_USER': return 'FREE_LEARNER'
     default: return null // UNPAID: read-only, agents stopped, nothing is sent

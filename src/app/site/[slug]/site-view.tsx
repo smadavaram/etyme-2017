@@ -8,7 +8,7 @@ import { formatDay } from '@/lib/format-date'
 import { layoutOf, styleOf, type SectionKey, type SiteLook } from '@/lib/public-site/site-look'
 import { JoinBench } from './join-bench'
 import { ApplyForm, AskAboutForm } from './board-forms'
-import { BOARD_COPY, POOL_SAYS, BENCH_EMPTY, FEED_EMPTY, benchHeading, JOIN_BENCH_LINK, NO_SKILLS, availabilityBadge, groupByArea, AREA_OTHER, type AreaGroup } from '@/lib/public-site/board'
+import { BOARD_COPY, POOL_SAYS, BENCH_EMPTY, FEED_EMPTY, feedSaysMany, benchHeading, JOIN_BENCH_LINK, NO_SKILLS, availabilityBadge, groupByArea, AREA_OTHER, type AreaGroup } from '@/lib/public-site/board'
 import { mailLeaves } from '@/lib/notify/mail-leaves'
 import { Ask } from '../ask'
 import type { FeaturedCourse } from '@/lib/public-site/door-proof'
@@ -33,7 +33,7 @@ import { DoorView, DoorPageView } from './door-view'
 
 function Lbl({ children }: { children: ReactNode }) {
   return (
-    <p className="text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium">
+    <p className="text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium">
       {children}
     </p>
   )
@@ -190,7 +190,7 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
         <>
           <H2 look={look}>{site.headings.board ?? BOARD_COPY.heading}</H2>
           {site.board.length === 0 ? (
-            <EmptyState icon="jobs" title="No open jobs today" line={BOARD_COPY.empty(site.name)} href="#ask" act="Ask what is coming" />
+            <EmptyState icon="jobs" title="No open jobs today" line={BOARD_COPY.empty(site.name)} href={site.askBox ? '#ask' : undefined} act={site.askBox ? 'Ask what is coming' : undefined} />
           ) : (
             <AreaGroups groups={groupByArea(site.board, site.areas, (j) => j.skills)} other={AREA_OTHER.board} kind="board" render={(j) => (
                 <div key={j.id} data-job={j.id} data-job-kind={j.kind} className="bg-etyme-surface border border-etyme-rule rounded-lg p-4">
@@ -296,8 +296,10 @@ function sectionsOf(site: PublicSite): Partial<Record<SectionKey, ReactNode>> {
                   data-source-id={f.source.id}
                   className="flex items-baseline justify-between gap-4 py-2.5"
                 >
-                  <span className="text-[15px] text-etyme-ink">{f.says}</span>
-                  <span className="text-[13px] text-etyme-muted tabular-nums shrink-0">{formatDayLong(f.on)}</span>
+                  <span className="text-[15px] text-etyme-ink">{feedSaysMany(f.kind, f.says, f.count ?? 1)}</span>
+                  <span className="text-[13px] text-etyme-muted tabular-nums shrink-0">
+                    {f.since && f.since !== f.on ? `${formatDayLong(f.since)} to ${formatDayLong(f.on)}` : formatDayLong(f.on)}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -503,15 +505,11 @@ export function EmptyState({ icon, title, line, href, act }: { icon: 'jobs' | 'b
     feed: 'M5 6h14M5 11h14M5 16h9',
   } as const
   return (
-    <div data-empty={icon} className="empty-state mt-4 flex items-start gap-4 rounded-[12px] border border-dashed p-5">
-      <span aria-hidden className="empty-icon grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-white">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={paths[icon]} /></svg>
-      </span>
-      <div className="min-w-0">
-        <p className="m-0 text-[15.5px] font-semibold text-etyme-ink">{title}</p>
-        <p className="m-0 mt-1 max-w-xl text-[14px] leading-relaxed text-etyme-muted">{line}</p>
-        {href && act && <a href={href} className="empty-act mt-2 inline-flex items-center gap-1 text-[13.5px] font-semibold">{act} →</a>}
-      </div>
+    // Decision 213: an empty shelf is one line, its title and the next step; the record's sentence is the hover text.
+    <div data-empty={icon} title={line} className="empty-state mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] border border-dashed px-4 py-2">
+      <svg aria-hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="empty-icon shrink-0"><path d={paths[icon]} /></svg>
+      <p className="m-0 text-[15px] font-semibold text-etyme-ink">{title}</p>
+      {href && act && <a href={href} className="empty-act inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold">{act} →</a>}
     </div>
   )
 }
@@ -679,7 +677,7 @@ function Contact({ site, contact }: { site: PublicSite; contact: NonNullable<Pub
 function Credentials({ site }: { site: PublicSite }) {
   return (
     <>
-      <H2 look={site.look}>{site.headings.credentials ?? 'What they hold'}</H2>
+      <H2 look={site.look}>{site.headings.credentials ?? 'What we hold'}</H2>
       <div className="mt-5 space-y-2">
         {site.credentials.map((c) => (
           <div key={c.what} className="flex items-baseline justify-between gap-4 max-w-md">
@@ -687,7 +685,7 @@ function Credentials({ site }: { site: PublicSite }) {
             {/* A date, so this is a fact with a shelf life rather than a
                 badge that never comes off. */}
             <span className="text-[13px] text-etyme-muted tabular-nums shrink-0">
-              {c.until ? `to ${c.until}` : 'held'}
+              {c.until ? `to ${formatDayLong(c.until)}` : 'held'}
             </span>
           </div>
         ))}

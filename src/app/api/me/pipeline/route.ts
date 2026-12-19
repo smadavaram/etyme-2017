@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { pipelineSays } from '@/lib/consultant-portfolio'
+import { resumeLinkView } from '@/lib/resume-link'
 
 /**
  * GET /api/me/pipeline
@@ -78,6 +79,9 @@ export async function GET(request: NextRequest) {
     submittedTo: s.toCompany.name,
     submittedOn: s.submittedAt.toISOString().slice(0, 10),
     status: s.status,
+    // Where her résumé went as a private link, and her Take back button
+    // (decision 215, release 2).
+    resumeLink: s.resumeId ? resumeLinkView(s, now, 'HER', { to: s.toCompany.name, sender: s.fromCompany.name }) : null,
     says: pipelineSays(s.status, s.interviews.length, {
       client: s.requirement.endClientCompany?.name ?? s.requirement.company.name,
       supplier: s.fromCompany.name,

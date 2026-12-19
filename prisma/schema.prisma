@@ -21,10 +21,11 @@ datasource db {
 // ─────────────────────────────────────────────
 
 model Person {
-  id           String   @id @default(cuid())
+  hopApprovals HopApproval[] @relation("hopApprovals")
+  id           String        @id @default(cuid())
   name         String
-  primaryEmail String   @unique
-  createdAt    DateTime @default(now())
+  primaryEmail String        @unique
+  createdAt    DateTime      @default(now())
 
   credentials              Credential[]
   linkedSignInAddresses    LinkedSignInAddress[]
@@ -336,6 +337,7 @@ model Person {
   vendorBillOverridesSeconded  VendorBillMatchOverride[] @relation("vendorBillOverrideSecond")
   invoiceOverridesSeconded     InvoiceMatchOverride[]    @relation("invoiceOverrideSecond")
   payStubs                     PayStub[]                 @relation("payStubPerson")
+  homeAddresses                PersonHomeAddress[]
 
   @@index([name])
   @@index([createdAt])
@@ -724,6 +726,8 @@ enum Edition {
 }
 
 model Company {
+  hopApprovalsFrom        HopApproval[]            @relation("hopApprovalsFrom")
+  hopApprovalsTo          HopApproval[]            @relation("hopApprovalsTo")
   /// Jobs whose source partner is this company (decision 211, ruling 4).
   requirementsSourced     Requirement[]            @relation("requirementSourcePartner")
   onboardingAsks          OnboardingAsk[]
@@ -753,14 +757,15 @@ model Company {
   // a reduced holding rate; or hold back a slice of each share into the
   // consultant's own pot and pay the bench from that. This is a software
   // product, not one staffing firm, so these are settings.
-  benchPolicy    BenchPolicy   @default(NO_PAY)
+  benchPolicy      BenchPolicy   @default(NO_PAY)
   /// Basis points of their billing pay, where the policy is a reduced rate.
-  benchRateBps   Int?
+  benchRateBps     Int?
   /// How long somebody is carried before being released. Null = no limit.
-  benchCarryDays Int?
+  benchCarryDays   Int?
   /// Basis points of each share held back, where the bench is reserve funded.
-  reserveBps     Int?
-  reserveOnExit  ReserveOnExit @default(PAY_OUT)
+  reserveBps       Int?
+  reserveOnExit    ReserveOnExit @default(PAY_OUT)
+  nonSolicitMonths Int?          @default(12)
   // Whether a public holiday on the bench is paid is not a column here:
   // it is the latest BenchHolidaySwitch row with no person (decided
   // 2026-10-03), so who turned it and when is the record itself.
@@ -3762,13 +3767,14 @@ model EarlyPaymentDiscount {
 }
 
 model Requirement {
-  id        String           @id @default(cuid())
-  companyId String // whoever owns the demand
-  company   Company          @relation(fields: [companyId], references: [id])
-  msaId     String?
-  msa       MasterAgreement? @relation(fields: [msaId], references: [id])
-  title     String
-  skills    String[]
+  hopApprovals HopApproval[]    @relation("hopApprovals")
+  id           String           @id @default(cuid())
+  companyId    String // whoever owns the demand
+  company      Company          @relation(fields: [companyId], references: [id])
+  msaId        String?
+  msa          MasterAgreement? @relation(fields: [msaId], references: [id])
+  title        String
+  skills       String[]
 
   /// The role as a human would describe it, in their own words.
   ///
@@ -4279,6 +4285,8 @@ model Match {
 
 // One record, two views. Sent for the origin, received for the destination.
 model Submission {
+  hopApprovals  HopApproval[]            @relation("hopApprovals")
+  hopSignoffs   HopSignoff[]             @relation("hopSignoffs")
   confirmations SubmissionConfirmation[]
   offers        Offer[]
   id            String                   @id @default(cuid())
@@ -4310,8 +4318,26 @@ model Submission {
   /// The version, not the person's current one. A client acted on the
   /// document they were sent, and a consultant who rewrites their CV next
   /// month does not retroactively change what a client read.
-  resumeId String?
-  resume   Resume? @relation(fields: [resumeId], references: [id])
+  resumeId               String?
+  resume                 Resume?   @relation(fields: [resumeId], references: [id])
+  /// The résumé leaves only as a private link (decision 215, release 2):
+  /// the firm it was sent to opens it, signed in, until this moment.
+  /// Null on a send before the rule: seven days from the send.
+  resumeLinkUntil        DateTime?
+  /// Taken back: the firm it was sent to opens nothing from then.
+  resumeLinkRevokedAt    DateTime?
+  /// Who took it back: her, or someone at the firm that sent her.
+  resumeLinkRevokedById  String?
+  /// The non-solicit on a hop across business layers (decision 215,
+  /// release 2; trigger ruled by the owner 2026-12-13): true when the firm
+  /// it went to had no relationship of its own with her, so the firm that
+  /// sent her is protected. Never on a hop where the relationship exists.
+  nonSolicitRequired     Boolean   @default(false)
+  /// The receiving firm's click-accept, recorded on the hop.
+  nonSolicitAcceptedAt   DateTime?
+  /// Who clicked it, at the receiving firm.
+  nonSolicitAcceptedById String?
+  nonSolicitMonths       Int?
 
   // ── How it ended, and why ──────────────────────────────────────────
   //
@@ -4565,6 +4591,75 @@ model Lead {
   @@index([openingId])
   @@index([likeOpeningId])
   @@index([postedByCompanyId])
+}
+
+/// Her yes to one upward hop (decision 215, release 2): one named next
+/// firm, one job, until a day. A submission or a forward of somebody off
+/// a bench goes only on an APPROVED row that has not run out; the firm
+/// sending can ask (ASKED), and only she answers. Nothing passes silently:
+/// the hop it let through is written on the row.
+model HopApproval {
+  id            String      @id @default(cuid())
+  personId      String
+  person        Person      @relation("hopApprovals", fields: [personId], references: [id], onDelete: Cascade)
+  /// The firm sending her on.
+  fromCompanyId String
+  fromCompany   Company     @relation("hopApprovalsFrom", fields: [fromCompanyId], references: [id], onDelete: Cascade)
+  /// The one named next firm, where it is on Etyme.
+  toCompanyId   String?
+  toCompany     Company?    @relation("hopApprovalsTo", fields: [toCompanyId], references: [id], onDelete: Cascade)
+  /// The next firm's address, where it is not on Etyme (a forward by email).
+  toEmail       String?
+  /// The one job: the role she is being put forward for.
+  requirementId String
+  requirement   Requirement @relation("hopApprovals", fields: [requirementId], references: [id], onDelete: Cascade)
+  /// ASKED · APPROVED · DECLINED
+  state         String      @default("ASKED")
+  askedAt       DateTime    @default(now())
+  askedById     String?
+  decidedAt     DateTime?
+  /// Her yes lasts until here; after it, the firm asks again.
+  expiresAt     DateTime?
+  /// The hop her yes let through, once it went.
+  submissionId  String?
+  submission    Submission? @relation("hopApprovals", fields: [submissionId], references: [id], onDelete: SetNull)
+  usedAt        DateTime?
+
+  @@index([personId, state])
+  @@index([fromCompanyId, state])
+  @@index([requirementId])
+  @@index([submissionId])
+  @@index([toCompanyId])
+}
+
+/// Each hop in a submission chain approves on the record (decision 215,
+/// release 2; Pax 2026-12-14): who approved, when, at which hop. Rows are
+/// only ever added, one per party per hop; the chain's history is read
+/// from them alone (`lib/hop-record`). An email forward to a client off
+/// Etyme is a hop of its own, written on the submission it went out from.
+model HopSignoff {
+  id            String     @id @default(cuid())
+  /// The submission the hop is (or, for an email forward, went out from).
+  submissionId  String
+  submission    Submission @relation("hopSignoffs", fields: [submissionId], references: [id], onDelete: Cascade)
+  /// 1 for the first firm sending her, counting up the chain.
+  hop           Int
+  /// SENDER · CANDIDATE · RECEIVER
+  party         String
+  /// PERSON · SERVICE · NETWORK_OFFER · HER_YES · EMPLOYMENT · REPRESENTATION · CLICK_ACCEPT
+  via           String
+  /// The firm acting, where a firm approved.
+  companyId     String?
+  /// The person who approved (record, no key).
+  approvedById  String?
+  /// Her yes to this hop, where it was her yes (record, no key).
+  hopApprovalId String?
+  toCompanyId   String?
+  toEmail       String?
+  approvedAt    DateTime   @default(now())
+
+  @@unique([submissionId, hop, party])
+  @@index([approvedById])
 }
 
 /// One vendor representing one person at one client.
@@ -9405,6 +9500,30 @@ model SetupAnswer {
   @@unique([companyId, field])
 }
 
+/// A worker's home address with its dated history (duet package 4, parity
+/// A1; decision 220 hand-off). Rows are never edited: a move adds a new row
+/// from the day it takes effect, and the address in force on a day is the
+/// latest row that took effect on or before it. The payroll file reads only
+/// the state, never the street. Written by the person on their own page.
+model PersonHomeAddress {
+  id            String   @id @default(cuid())
+  personId      String
+  person        Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  street        String?
+  street2       String?
+  city          String?
+  /// For the US, the two-letter state code.
+  state         String?
+  postalCode    String?
+  country       String   @default("US")
+  /// The day this became home.
+  effectiveFrom DateTime
+  recordedById  String?
+  recordedAt    DateTime @default(now())
+
+  @@index([personId, effectiveFrom])
+}
+
 /// The company's legal and billing address. Every bill names them; no bill
 /// is sent without a billing address (`mayIssueBill` in lib/setup-gates).
 model CompanyAddress {
@@ -13316,7 +13435,7 @@ model AffiliateAttribution {
   tenantCompanyId     String       @unique
   /// Null: the tenant belongs to the house.
   affiliateId         String?
-  /// CODE, LINK, STAFF or HOUSE.
+  /// CODE, LINK, STAFF, APPSUMO (a lifetime code sold through a partner) or HOUSE.
   source              String
   activatedAt         DateTime
   recordedByPersonId  String
@@ -14021,4 +14140,73 @@ model PayStub {
   @@index([companyId])
   @@index([personId])
   @@index([buyContractId])
+}
+
+/// An AppSumo licence code (Pax, 2026-12-13). Etyme staff load AppSumo's code list in batches; one firm redeems a code once. The redemption fields are written once, under the code's lock, and never cleared.
+model AppSumoCode {
+  id                  String    @id @default(cuid())
+  /// The code as AppSumo issued it, kept in capitals so a buyer's typing in either case finds it.
+  code                String    @unique
+  /// TIER_1, TIER_2 or TIER_3: the key of the seat tier the code buys for life (lib/money/pricing-flow SEAT_TIERS).
+  tierKey             String
+  /// The list it came in, as staff named it when loading.
+  batch               String
+  /// What Etyme receives for this code, in cents, where known when loaded. A partner earns on this net; the payout is settled elsewhere.
+  netCents            Int?
+  /// The partner who sold this code, where one did.
+  affiliateId         String?
+  loadedByPersonId    String
+  loadedAt            DateTime  @default(now())
+  redeemedAt          DateTime?
+  /// One code per firm: AppSumo codes do not stack.
+  redeemedByCompanyId String?   @unique
+  redeemedByPersonId  String?
+
+  @@index([batch])
+  @@index([affiliateId])
+}
+
+/// A firm's lifetime plan: its seat tier for life, bought once (decision 210: seats and access only, never AI or implementation). Written once at redemption and never edited.
+model LifetimeGrant {
+  id                String   @id @default(cuid())
+  tenantCompanyId   String   @unique
+  /// TIER_1, TIER_2 or TIER_3.
+  tierKey           String
+  /// The tier's seat limit when granted, kept so a later change to the tiers never moves a buyer's limit.
+  maxSeats          Int
+  /// APPSUMO: the only way a lifetime plan is bought today.
+  source            String
+  appSumoCodeId     String   @unique
+  /// The partner the sale came through, where one did, as carried on the code or typed by the buyer.
+  affiliateId       String?
+  /// What Etyme receives for the sale, in cents, copied from the code. Partners earn on the net Etyme receives.
+  netCents          Int?
+  /// Why the partner is or is not on the firm's attribution, in a sentence, where that needs saying.
+  partnerNote       String?
+  grantedByPersonId String
+  grantedAt         DateTime @default(now())
+
+  @@index([affiliateId])
+}
+
+/// Every order one contract has run on (decision 213, "contracts structure"; Pax 2026-12-13). A sell contract is the parent of its sales orders and a buy contract of its purchase orders. A rate or terms change puts the contract on a new order: the row for the old order gets its toDate, the new one opens. The contract's own workOrderId is still the order it bills or pays on now; this table only keeps the ones before it, so a replaced order keeps its parent contract. Written once by POST /api/contracts/:id/order (replace); never edited after its toDate is set.
+model ContractOrderLink {
+  id           String    @id @default(cuid())
+  /// SELL or BUY, like RateHistory.
+  contractType String
+  /// sellContractId or buyContractId.
+  contractId   String
+  workOrderId  String
+  fromDate     DateTime
+  /// The day before the next order took over; null while this is the contract's order.
+  toDate       DateTime?
+  /// RATE or TERMS: what changed, when this order was replaced.
+  changeKind   String?
+  /// Why, in the words of the person who replaced it.
+  endedReason  String?
+  createdById  String
+  createdAt    DateTime  @default(now())
+
+  @@unique([contractType, contractId, workOrderId])
+  @@index([workOrderId])
 }

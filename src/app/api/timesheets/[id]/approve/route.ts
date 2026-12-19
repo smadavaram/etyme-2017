@@ -5,7 +5,7 @@ import { notSignableSays } from '../../not-signable'
 import { getCallerContext } from '@/lib/api-context'
 import { hasPermission } from '@/lib/permissions'
 import { mayReadBillRate } from '@/lib/money/pay-visibility'
-import { mayApprove, approvingOwnHours } from '@/lib/timesheet-authority'
+import { mayApprove, approvingOwnHours, NO_SELF_ACCEPTANCE, SAME_FIRM_BOTH_SIDES } from '@/lib/timesheet-authority'
 import { prisma } from '@/lib/db'
 import { seatFor, actingInSeat } from '@/lib/program-seat'
 import { completeCycle } from '@/lib/cycle-complete'
@@ -87,6 +87,8 @@ export async function POST(
           // every door, and a silent contract's overtime line is the
           // role's hours (`lineFor`).
           endDate: true,
+          approverPersonId: true,
+          approver: { select: { name: true } },
           requirement: { select: { hoursPerWeek: true } },
           company: { select: { name: true } },
           clientCompany: { select: { name: true } },
@@ -120,6 +122,9 @@ export async function POST(
     vendorCompanyId: timesheet.sellContract.companyId,
     clientCompanyId: timesheet.sellContract.clientCompanyId,
     endClientCompanyId: timesheet.sellContract.endClientCompanyId,
+    // Only the approver the contract names accepts the week (Dec 17 ruling).
+    namedApproverPersonId: timesheet.sellContract.approverPersonId,
+    namedApproverName: timesheet.sellContract.approver?.name ?? null,
   }
 
   // ── The desk this signature is made from ────────────────────────────
@@ -164,7 +169,7 @@ export async function POST(
 
   if (approvingOwnHours({ personId: caller.person.id, companyId: caller.company?.id, permissions: caller.permissions }, parties)) {
     return NextResponse.json(
-      { error: { code: 'FORBIDDEN', message: 'Nobody approves their own hours.' } },
+      { error: { code: 'SELF_ACCEPTANCE', message: NO_SELF_ACCEPTANCE } },
       { status: 403 }
     )
   }
@@ -204,7 +209,7 @@ export async function POST(
     signers.some((x) => x.companyId === onBehalfOf) &&
     hasPermission(signingAs.permissions, 'timesheets.approve')
   const verdict = mayApprove(signingAs, parties)
-  const allowed = verdict.ok || !onTheChain ? verdict : { ok: true, reason: 'Accepting what it pays, in its turn down the chain.' }
+  const allowed = verdict.ok || !onTheChain || verdict.notTheNamedApprover ? verdict : { ok: true, reason: 'Accepting what it pays, in its turn down the chain.' }
   if (!allowed.ok) {
     // The client never reads a member line of outcome work: not a refusal that
     // says the week exists, but the same answer as a week that is not there.
@@ -830,10 +835,24 @@ export async function POST(
         state: 'LIVE',
         byId: person.id,
         auto: false,
-        note: null,
+        // The employer and the client are one firm here: flagged on the
+        // ledger itself (no self-acceptance, ruled 2026-12-17).
+        note: SAME_FIRM_BOTH_SIDES,
       },
       select: { id: true },
     }).catch(() => null)
+    if (directAcceptance) {
+      await prisma.automationLog.create({
+        data: {
+          companyId: onBehalfOf,
+          action: 'HOP_SAME_FIRM_BOTH_SIDES',
+          summary: `${timesheet.person.name}'s week was accepted by ${person.name}, with one firm on both sides`,
+          reason: SAME_FIRM_BOTH_SIDES,
+          payload: { timesheetId: id, assertionId: directAcceptance.id, acceptedById: person.id, submittedById: timesheet.personId },
+          reversible: false,
+        },
+      }).catch(() => {})
+    }
   }
 
   // The one-person firm's own row on the ledger: its acceptance, made by

@@ -241,9 +241,19 @@ export function signUpGuesses(email: string, companyName: string): SignUpGuesses
 
 /** Said on the sign-up page, above the form, where no email can leave this deployment. */
 export const NO_EMAIL_HERE =
-  'We cannot send email right now. Etyme staff will pass your confirmation link to you.'
+  'Email is not set up yet. Etyme staff will pass your confirmation link to you.'
 
 /** The answer after signing up where no email could be sent. */
 export function linkWithStaff(email: string): string {
   return `No email could be sent from here, so the link for ${email} is kept with Etyme staff. They pass it on to you; it works for 24 hours.`
 }
+
+/**
+ * Decision 213: the sign-up card carries the free line and one security fact
+ * beside the ask. The free line is the home page's, word for word; the
+ * security fact is the access-log invariant (CLAUDE.md, "Invariants").
+ */
+export const SIGNUP_TRUST = [
+  'Free for 60 days. No card, no contract.',
+  'Every read of your records is logged.',
+] as const

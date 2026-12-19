@@ -143,7 +143,7 @@ export async function issueClientCycle(i: { clientId: string; cycleIndex: number
   if (!activatedAt) return { ok: false as const, says: 'The 60 free days have not started, so nothing is billed.' }
   const n = i.cycleIndex
   const c = cycle(activatedAt, n)
-  if (c.end.getTime() >= now.getTime()) return { ok: false as const, says: 'This cycle is still running. Its statement is issued the day after it ends.' }
+  if (c.end.getTime() + 86_400_000 > now.getTime()) return { ok: false as const, says: 'This cycle is still running. Its statement is issued the day after it ends.' }
   const key = clientStatementKey(i.clientId, n)
   const found = await db.etymeInvoice.findUnique({ where: { sourceKey: key } })
   if (found) return { ok: true as const, already: true, invoiceId: found.id }
@@ -164,7 +164,7 @@ export async function issueClientCycle(i: { clientId: string; cycleIndex: number
   const r = clientCycleStatement({
     clientActivatedAt: activatedAt, cycleIndex: n, settlements: facts.settlements, rates: ratesAt(facts.lines as SellLineFact[], c.end),
     consultants: facts.consultants, agencyOf: facts.agencyOf, agencyIds, absorbOf,
-    seats: { count: await readSeatCount(i.clientId, c.start, { db }) },
+    seats: { count: await readSeatCount(i.clientId, c.start, { db }), lifetime: !!(await db.lifetimeGrant.findUnique({ where: { tenantCompanyId: i.clientId }, select: { id: true } })) },
     earlier: await earlierCycles(i.clientId, n, activatedAt, facts.lines as SellLineFact[], db),
   })
   if (!r.ok) return r

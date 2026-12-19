@@ -65,6 +65,8 @@ const prisma: any = {
   },
   automationLog: { create: vi.fn(async () => ({})), update: vi.fn(async () => ({})), findMany: vi.fn(async () => []), findFirst: vi.fn(async () => null), count: vi.fn(async () => 0) },
   notification: { create: vi.fn(async () => ({})) },
+  // No lifetime plan here, so the AppSumo seat limit (2026-12-13) never refuses.
+  lifetimeGrant: { findUnique: vi.fn(async () => null) },
   $transaction: vi.fn(async (fn: (tx: any) => unknown) => fn(prisma)),
   // The invitation's one-company-at-a-time lock (security review, 2026-11-12).
   $executeRaw: vi.fn(async () => 0),

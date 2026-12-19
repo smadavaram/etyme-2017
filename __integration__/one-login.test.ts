@@ -8,6 +8,8 @@ vi.mock('@/lib/api-context', async (orig) => ({
 }))
 
 import { GET as DOORS } from '@/app/api/auth/doors/route'
+import { POST as SWITCH } from '@/app/api/me/context/route'
+import { readFileSync } from 'fs'
 import { brandingFingerprint } from '@/lib/site-settings'
 
 /**
@@ -99,5 +101,41 @@ describe('one login on two firms', () => {
     h.email = null
     const j = await (await DOORS(req('http://localhost/api/auth/doors?seats=1'))).json()
     expect(j.data).toEqual({ signedIn: false, seats: [], staff: false, seatHere: null })
+  })
+})
+
+/** Decision 216, review of the switcher: every switch is on the record, and so is every refused one. */
+describe('every switch between companies is logged', () => {
+  const ask = (contextId: string) => SWITCH({ json: async () => ({ contextId }) } as any)
+  const rows = (where: object) => prisma.accessLog.findMany({ where: { action: 'CONTEXT_SWITCH', ...where } })
+
+  it('a switch to her own seat is on that firm’s access log when the answer comes back', async () => {
+    h.email = 'robin@alder-demo.example'
+    expect((await ask(s.seatB)).status).toBe(200)
+    expect(await rows({ actorPersonId: s.both, actorCompanyId: s.birch, allowed: true })).toHaveLength(1)
+  })
+
+  it('a switch to another person’s seat is refused, and the refusal is on the access log', async () => {
+    h.email = 'casey@plain-demo.example'
+    expect((await ask(s.seatB)).status).toBe(403)
+    const refused = await rows({ actorPersonId: s.one, allowed: false })
+    expect(refused).toHaveLength(1)
+    expect(refused[0].subjectId).toBe(s.both)
+  })
+
+  it('a switch to a paused seat is refused and logged, never recorded as a switch', async () => {
+    await prisma.context.update({ where: { id: s.seatA }, data: { suspendedAt: new Date() } })
+    h.email = 'robin@alder-demo.example'
+    expect((await ask(s.seatA)).status).toBe(403)
+    await prisma.context.update({ where: { id: s.seatA }, data: { suspendedAt: null } })
+    expect(await rows({ actorPersonId: s.both, actorCompanyId: s.alder, allowed: true })).toHaveLength(0)
+    expect(await rows({ actorPersonId: s.both, allowed: false })).toHaveLength(1)
+  })
+
+  it('the switch route waits for its log row, so a serverless host cannot drop it', () => {
+    const src = readFileSync('src/app/api/me/context/route.ts', 'utf8')
+    expect(src).toContain('await recordAccess(')
+    expect(src).toContain('await recordRefusal(')
+    expect(src).not.toContain('logAccess(')
   })
 })

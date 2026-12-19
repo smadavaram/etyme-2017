@@ -100,7 +100,7 @@ export function SubscriptionsPanel() {
           </Field>
         ))}
         {said && (said.tone === 'ok' || !said.field) && <FormMessage tone={said.tone}>{said.text}</FormMessage>}
-        <SubmitButton pending={saving} pendingLabel="Recording…">Record the payment</SubmitButton>
+        <SubmitButton tone="secondary" pending={saving} pendingLabel="Recording…">Record the payment</SubmitButton>
       </form>
     </Panel>
   )

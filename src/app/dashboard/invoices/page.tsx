@@ -337,7 +337,7 @@ function GenerateInvoiceModal({
             {loadingEngagements ? (
               <LoadingState compact says="Reading who can be billed…" />
             ) : engagements.length > 0 ? (
-              <select
+              <select aria-label="Who and which weeks"
                 required
                 value={engagementId}
                 onChange={(e) => setEngagementId(e.target.value)}
@@ -385,25 +385,25 @@ function GenerateInvoiceModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-etyme-muted mb-1">Period start</label>
-              <input
+              <input aria-label="Period start"
                 type="date"
                 value={periodStart}
                 onChange={(e) => setPeriodStart(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg
                            focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action"
               />
-              <p className="text-[10px] text-etyme-faint mt-1">Optional — bills only weeks inside these dates</p>
+              <p className="text-[12px] text-etyme-faint mt-1">Optional — bills only weeks inside these dates</p>
             </div>
             <div>
               <label className="block text-xs font-semibold text-etyme-muted mb-1">Period end</label>
-              <input
+              <input aria-label="Period end"
                 type="date"
                 value={periodEnd}
                 onChange={(e) => setPeriodEnd(e.target.value)}
                 className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg
                            focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action"
               />
-              <p className="text-[10px] text-etyme-faint mt-1">Optional — bills only weeks inside these dates</p>
+              <p className="text-[12px] text-etyme-faint mt-1">Optional — bills only weeks inside these dates</p>
             </div>
           </div>
 
@@ -493,19 +493,19 @@ function PayerAction({ row, mayPay, books }: { row: Invoice; mayPay: boolean; bo
     <div className="flex flex-col items-end gap-1.5" onClick={(e) => e.stopPropagation()}>
       <div className="flex items-center gap-2 justify-end">
         {payable && mayPay && (
-          <a href={`${invoiceHref(row.id, books)}#pay`} className="btn-primary text-[11px] px-3 py-1">
+          <a href={`${invoiceHref(row.id, books)}#pay`} className="btn-secondary text-[12px] px-3 py-1">
             Pay
           </a>
         )}
         {r.requirementId && r.supplierId && !asking && (
-          <button type="button" onClick={() => setAsking(true)} className="text-[11px] text-etyme-action hover:underline whitespace-nowrap">
+          <button type="button" onClick={() => setAsking(true)} className="text-[12px] text-etyme-action hover:underline whitespace-nowrap">
             Ask the supplier
           </button>
         )}
       </div>
       {asking && (
         <form onSubmit={send} className="w-[260px] space-y-1.5 text-left">
-          <label className="block text-[11px] font-semibold text-etyme-muted" htmlFor={`ask-${row.id}`}>
+          <label className="block text-[12px] font-semibold text-etyme-muted" htmlFor={`ask-${row.id}`}>
             Your question to {who} about invoice {row.number}
           </label>
           <textarea
@@ -517,12 +517,12 @@ function PayerAction({ row, mayPay, books }: { row: Invoice; mayPay: boolean; bo
             placeholder="Which week are the 41.5 hours from?"
             autoFocus
           />
-          {refused && <p className="text-[11px] leading-snug text-etyme-danger" role="alert">{refused}</p>}
+          {refused && <p className="text-[12px] leading-snug text-etyme-danger" role="alert">{refused}</p>}
           <div className="flex gap-2 justify-end">
-            <button type="button" onClick={() => { setAsking(false); setRefused(null) }} className="btn-secondary px-3 py-1 text-[11px]">
+            <button type="button" onClick={() => { setAsking(false); setRefused(null) }} className="btn-secondary px-3 py-1 text-[12px]">
               Cancel
             </button>
-            <button type="submit" disabled={sending || !question.trim()} className="btn-primary px-3 py-1 text-[11px] disabled:opacity-50">
+            <button type="submit" disabled={sending || !question.trim()} className="btn-secondary px-3 py-1 text-[12px] disabled:opacity-50">
               {sending ? 'Sending…' : 'Send'}
             </button>
           </div>
@@ -866,7 +866,7 @@ export default function InvoicesPage() {
             className="font-medium text-etyme-ink font-mono text-[12px] hover:text-etyme-action">
             {row.number}
           </a>
-          <p className="text-[11px] text-etyme-faint truncate max-w-[140px]">
+          <p className="text-[12px] text-etyme-faint line-clamp-2 max-w-[240px]">
             {row.engagement.title}
           </p>
         </div>
@@ -941,7 +941,7 @@ export default function InvoicesPage() {
               {formatDay(row.dueAt, { year: false })}
             </span>
             {row.daysOverdue > 0 && row.status !== 'PAID' && (
-              <p className={`text-[10px] tabular-nums ${agingColor(row.aging)}`}>
+              <p className={`text-[12px] tabular-nums ${agingColor(row.aging)}`}>
                 {row.daysOverdue}d overdue
               </p>
             )}
@@ -962,7 +962,7 @@ export default function InvoicesPage() {
             {billStateWord(row.status, row.direction === 'PAYABLE' ? 'PAYER' : 'SENDER')}
           </span>
           {row.deliverySays && (
-            <p className={`text-[11px] mt-0.5 max-w-[220px] ${/\bNot (sent|emailed)\b/.test(row.deliverySays) ? 'text-etyme-attention' : 'text-etyme-muted'}`}>
+            <p className={`text-[12px] mt-0.5 max-w-[220px] ${/\bNot (sent|emailed)\b/.test(row.deliverySays) ? 'text-etyme-attention' : 'text-etyme-muted'}`}>
               {row.deliverySays}
             </p>
           )}
@@ -989,7 +989,7 @@ export default function InvoicesPage() {
             className="font-medium text-etyme-ink font-mono text-[12px] hover:text-etyme-action">
             {row.number}
           </a>
-          <p className="text-[11px] text-etyme-muted truncate max-w-[180px]">from {counterpartyName(row)}</p>
+          <p className="text-[12px] text-etyme-muted line-clamp-2 max-w-[260px]">from {counterpartyName(row)}</p>
         </div>
       ),
       sortValue: (row) => row.number,
@@ -1000,13 +1000,13 @@ export default function InvoicesPage() {
       label: 'Who and what',
       render: (row) => (
         <div className="min-w-0">
-          <p className="text-[13px] text-etyme-ink truncate max-w-[220px]">
+          <p className="text-[13px] text-etyme-ink line-clamp-2 max-w-[280px]">
             {row.receipt?.people.join(', ') || 'Nobody named on it'}
           </p>
-          <p className="text-[11px] text-etyme-muted truncate max-w-[220px]">
+          <p className="text-[12px] text-etyme-muted line-clamp-2 max-w-[280px]">
             {(row.receipt?.jobs.join(', ') || row.engagement.title)} · {row.receipt?.row ?? ''}
           </p>
-          <p className="text-[11px] text-etyme-faint tabular-nums">
+          <p className="text-[12px] text-etyme-faint tabular-nums">
             {formatDay(row.periodStart, { year: false })}
             {' – '}
             {formatDay(row.periodEnd, { year: false })}
@@ -1038,7 +1038,7 @@ export default function InvoicesPage() {
             {row.receipt?.verdict ?? 'Not checked'}
           </p>
           {row.receipt?.po && (
-            <p className="text-[11px] text-etyme-faint tabular-nums">
+            <p className="text-[12px] text-etyme-faint tabular-nums">
               {row.receipt.po.number}
               {row.receipt.po.leftMinor != null && ` · ${fmtMinor(row.receipt.po.leftMinor, row.currency)} left`}
             </p>
@@ -1055,7 +1055,7 @@ export default function InvoicesPage() {
           <span className="tabular-nums font-medium">
             {row.outstandingMinor > 0 ? fmtMinor(row.outstandingMinor, row.currency) : 'Paid'}
           </span>
-          <p className="text-[10px] text-etyme-faint tabular-nums">of {fmtMinor(row.totalMinor, row.currency)}</p>
+          <p className="text-[12px] text-etyme-faint tabular-nums">of {fmtMinor(row.totalMinor, row.currency)}</p>
         </div>
       ),
       sortValue: (row) => row.outstandingMinor,
@@ -1069,7 +1069,7 @@ export default function InvoicesPage() {
           <span className="text-[12px] tabular-nums">
             {formatDay(row.dueAt, { year: false })}
           </span>
-          <p className="text-[10px] text-etyme-faint">{payableStatusWords(row.status)}</p>
+          <p className="text-[12px] text-etyme-faint">{payableStatusWords(row.status)}</p>
         </div>
       ),
       sortValue: (row) => new Date(row.dueAt).getTime(),
@@ -1208,14 +1208,14 @@ export default function InvoicesPage() {
               {b.currency}
             </button>
           ))}
-          <span className="text-[11px] text-etyme-faint">
+          <span className="text-[12px] text-etyme-faint">
             What we are owed and what we owe are never added, and neither are two currencies.
           </span>
         </div>
       )}
 
       {/* Stats row — prototype Stat component pattern */}
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
           label="Outstanding"
           value={fmtMinor(outstandingMinor, bookCcy)}
@@ -1265,7 +1265,7 @@ export default function InvoicesPage() {
           </div>
           <div className="flex gap-4 mt-2 flex-wrap">
             {agingBuckets.map((bucket) => (
-              <div key={bucket.key} className="flex items-center gap-1.5 text-[11px]">
+              <div key={bucket.key} className="flex items-center gap-1.5 text-[12px]">
                 <span className="w-2 h-2 rounded-full" style={{ background: bucket.color }} />
                 <span className="text-etyme-muted">{bucket.label}</span>
                 <span className="tabular-nums font-medium text-etyme-ink">
@@ -1346,7 +1346,7 @@ export default function InvoicesPage() {
             <button
               onClick={() => handleBulkSubmit(selected, clearSelection)}
               disabled={submittingBulk}
-              className="px-3 py-1.5 text-[11px] font-medium rounded-md
+              className="px-3 py-1.5 text-[12px] font-medium rounded-md
                                bg-etyme-action text-white hover:bg-etyme-action/90
                                transition-colors disabled:opacity-50">
               {submittingBulk ? 'Submitting…' : `Submit (${selected.size})`}
@@ -1354,7 +1354,7 @@ export default function InvoicesPage() {
             )}
             <button
               onClick={() => handleExportSelected(selected)}
-              className="px-3 py-1.5 text-[11px] font-medium rounded-md
+              className="px-3 py-1.5 text-[12px] font-medium rounded-md
                                border border-etyme-rule text-etyme-muted
                                hover:bg-etyme-canvas transition-colors">
               Export selected

@@ -19,6 +19,7 @@ import { TEAMS_NOT_CONFIRMED } from '@/lib/team-structure/directory/words'
 // The week and payroll panels are one component each, drawn here and on
 // the setup's "How you work" step, so the two can never ask differently.
 import { WeekPanel } from '@/components/settings/week-panel'
+import { NonSolicitPanel } from '@/components/settings/non-solicit-panel'
 import { PayrollPanel, goToFirstPayDay } from '@/components/settings/payroll-panel'
 import { AskEtymePanel } from '@/components/settings/ask-etyme-panel'
 import { HomePagePanel } from '@/components/settings/home-page-panel'
@@ -66,6 +67,8 @@ interface Company {
   networkVerifiedAt: string | null
   /** Who last changed the type, and when; null until anybody did. */
   typeSet: { by: string | null; at: string } | null
+  /** Whether the public site editor is open to this firm (r3 defect 13). */
+  siteEditorOpen?: boolean
   /** The website the firm typed in Setup → Your company, or null. */
   website?: string | null
   /** Whether the public page prints the Owner, HR and billing contacts by name. */
@@ -471,7 +474,7 @@ function CompanyTab({ data, send, busy, openModel }: { data: Settings; send: Sen
         </Panel>
       )}
       <HomePagePanel />
-      <CoursesOnPagePanel />
+      {c.siteEditorOpen && <CoursesOnPagePanel />}
       <JobBoardPanel />
       <Panel
         title="Who you are"
@@ -750,7 +753,7 @@ function RolesTab({ data, send, busy }: { data: Settings; send: SendFn; busy: bo
             {open === r.id && r.canDo.count > 0 && (
               <div className="mt-2 flex flex-wrap gap-1">
                 {r.canDo.list.slice().sort().map((p) => (
-                  <span key={p} className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-etyme-canvas text-etyme-muted">
+                  <span key={p} className="text-[12px] font-mono px-1.5 py-0.5 rounded bg-etyme-canvas text-etyme-muted">
                     {p}
                   </span>
                 ))}
@@ -816,7 +819,7 @@ function HolidaysTab({ data, send, busy }: { data: Settings; send: SendFn; busy:
                   <button
                     onClick={() => send(`/api/settings/holidays?id=${h.id}`, 'DELETE')}
                     disabled={busy}
-                    className="text-[11px] text-etyme-attention"
+                    className="text-[12px] text-etyme-attention"
                   >
                     ×
                   </button>
@@ -831,9 +834,9 @@ function HolidaysTab({ data, send, busy }: { data: Settings; send: SendFn; busy:
         <div className="border-t border-etyme-rule pt-4 mt-4">
           <Lbl>Add a day of your own</Lbl>
           <div className="grid sm:grid-cols-2 gap-2 mt-2">
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
+            <input aria-label="Date of the day off" type="date" value={date} onChange={(e) => setDate(e.target.value)}
               className="px-3 py-2 border border-etyme-rule rounded bg-etyme-raised text-sm" />
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Company shutdown"
+            <input aria-label="Name of the day off" value={name} onChange={(e) => setName(e.target.value)} placeholder="Company shutdown"
               className="px-3 py-2 border border-etyme-rule rounded bg-etyme-raised text-sm" />
           </div>
           <SubmitButton
@@ -946,11 +949,11 @@ function CostCentersTab({ data, send, busy, openTab }: { data: Settings; send: S
         <div className="border-t border-etyme-rule pt-4">
           <Lbl>Add a cost center</Lbl>
           <div className="grid sm:grid-cols-3 gap-2 mt-2">
-            <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="MFG-FIN-4100"
+            <input aria-label="Cost center code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="MFG-FIN-4100"
               className="px-3 py-2 border border-etyme-rule rounded bg-etyme-raised text-sm font-mono" />
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Manufacturing Finance"
+            <input aria-label="Cost center name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Manufacturing Finance"
               className="px-3 py-2 border border-etyme-rule rounded bg-etyme-raised text-sm" />
-            <input value={gl} onChange={(e) => setGl(e.target.value)} placeholder="GL 6120"
+            <input aria-label="GL account" value={gl} onChange={(e) => setGl(e.target.value)} placeholder="GL 6120"
               className="px-3 py-2 border border-etyme-rule rounded bg-etyme-raised text-sm font-mono" />
             {data.canEditCodes && (
               <input value={pc} onChange={(e) => setPc(e.target.value)} placeholder="Profit center (optional)" aria-label="Profit center"
@@ -1031,7 +1034,7 @@ function CyclesTab({ data, send, busy }: { data: Settings; send: SendFn; busy: b
             {pack.cycles.map((c) => (
               <div key={c.kind} className="py-1.5 flex items-baseline justify-between gap-3 border-b border-etyme-rule/60">
                 <span className="text-[13px] text-etyme-ink">{c.label}</span>
-                <span className="text-[11px] text-etyme-muted shrink-0">{c.frequency.toLowerCase()}</span>
+                <span className="text-[12px] text-etyme-muted shrink-0">{c.frequency.toLowerCase()}</span>
               </div>
             ))}
           </div>
@@ -1039,6 +1042,7 @@ function CyclesTab({ data, send, busy }: { data: Settings; send: SendFn; busy: b
       )}
     </Panel>
     <WeekPanel canEdit={data.canEdit} />
+    <NonSolicitPanel canEdit={data.canEdit} />
     <PayrollPanel canEdit={data.canEdit} />
     <WeekendShiftPanel data={data} send={send} busy={busy} />
     </>
@@ -1252,7 +1256,7 @@ function ApprovalsTab({ send, busy, openTab }: { send: SendFn; busy: boolean; op
                       </p>
                       {h.reason && <p className="text-[12px] text-etyme-muted">{h.reason}</p>}
                       {h.notes.map((n, i) => (
-                        <p key={i} className="text-[11px] text-etyme-attention">{n}</p>
+                        <p key={i} className="text-[12px] text-etyme-attention">{n}</p>
                       ))}
                     </div>
                   ))}
@@ -1349,7 +1353,7 @@ function AddressTab({ send, busy }: { send: SendFn; busy: boolean }) {
         subtitle="The address your company signed up with. Changing it is safe — the old address keeps working and sends people to the new one, so nothing you have already sent breaks."
       >
         <div className="flex items-center gap-2">
-          <input
+          <input aria-label="Your Etyme address"
             value={sub}
             onChange={(e) => setSub(e.target.value.toLowerCase())}
             disabled={!data.canEdit}
@@ -1406,7 +1410,7 @@ function AddressTab({ send, busy }: { send: SendFn; busy: boolean }) {
                 <div className="flex items-baseline justify-between gap-3">
                   <div>
                     <span className="text-[14px] font-mono text-etyme-ink">{d.domain}</span>
-                    {d.isPrimary && <span className="ml-2 text-[11px] text-etyme-verified">serving</span>}
+                    {d.isPrimary && <span className="ml-2 text-[12px] text-etyme-verified">serving</span>}
                   </div>
                   <span className={`text-[12px] shrink-0 ${
                     d.state === 'VERIFIED' ? 'text-etyme-verified' : 'text-etyme-attention'
@@ -1454,7 +1458,7 @@ function AddressTab({ send, busy }: { send: SendFn; busy: boolean }) {
           <div className="border-t border-etyme-rule pt-4">
             <Lbl>Add a domain</Lbl>
             <div className="flex flex-wrap items-start gap-2 mt-2">
-              <input
+              <input aria-label="Domain"
                 value={domain}
                 onChange={(e) => setDomain(e.target.value)}
                 placeholder="talent.company.example"

@@ -3,7 +3,7 @@
 import { CTA_PRIMARY } from '@/lib/public-site/grid'
 import { useRef, useState } from 'react'
 import { problems, ASK_COPY } from '@/lib/public-site/leads'
-import { firmAskProblems, firmAskThanks, FIRM_ASK_COPY } from '@/lib/public-site/firm-page'
+import { firmAskProblems, firmAskThanks, FIRM_ASK_COPY, SUPPLIER_ASK_COPY } from '@/lib/public-site/firm-page'
 
 /**
  * The ask box.
@@ -49,13 +49,16 @@ type State = 'idle' | 'sending' | 'sent'
 export function Ask({
   source = 'HOME_PAGE',
   firm,
+  asSupplier = false,
 }: {
   source?: 'HOME_PAGE' | 'GENERATED_SITE'
+  /** Decision 213: on a client's supplier portal the reader is a supplier, so the form asks what it supplies. */
+  asSupplier?: boolean
   /** The firm whose page this is; its question goes to the firm, never to us. */
   firm?: { slug: string; name: string }
 }) {
   const copy = firm
-    ? { ...ASK_COPY, ...FIRM_ASK_COPY, emailHint: null, askHint: null, after: null }
+    ? { ...ASK_COPY, ...FIRM_ASK_COPY, ...(asSupplier ? SUPPLIER_ASK_COPY : {}), emailHint: null, askHint: null, after: null }
     : { ...ASK_COPY }
   // When the form appeared. A submission that beats a human typing speed
   // never rendered this page.
@@ -154,7 +157,7 @@ export function Ask({
         onChange={(e) => setEmail(e.target.value)}
         placeholder="you@company.example"
         className="mt-2 w-full rounded-lg border border-etyme-rule bg-etyme-raised px-4 py-3
-                   text-[16px] text-etyme-ink placeholder:text-etyme-faint
+                   text-[16px] text-etyme-ink placeholder:text-etyme-muted
                    focus:border-etyme-ink focus:outline-none"
       />
       {copy.emailHint && <p className="mt-1.5 text-[13px] text-etyme-muted">{copy.emailHint}</p>}
@@ -169,7 +172,7 @@ export function Ask({
         onChange={(e) => setAsked(e.target.value)}
         placeholder={copy.askPlaceholder}
         className="mt-2 w-full rounded-lg border border-etyme-rule bg-etyme-raised px-4 py-3
-                   text-[16px] leading-relaxed text-etyme-ink placeholder:text-etyme-faint
+                   text-[16px] leading-relaxed text-etyme-ink placeholder:text-etyme-muted
                    focus:border-etyme-ink focus:outline-none"
       />
       {copy.askHint && <p className="mt-1.5 text-[13px] text-etyme-muted">{copy.askHint}</p>}
@@ -177,29 +180,34 @@ export function Ask({
       {/* Stacked at every width. Two boxes side by side on a phone read
           as first name and last name, which is how a surname ended up in
           an email field on another screen. */}
+      {/* Decision 213: every field carries a visible label, in the same style as the two above. */}
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        <div>
+        <label htmlFor="ask-name" className="stat-label block">{copy.namePlaceholder}</label>
         <input
+          id="ask-name"
           type="text"
           autoComplete="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder={copy.namePlaceholder}
-          aria-label={copy.namePlaceholder}
-          className="w-full rounded-lg border border-etyme-rule bg-etyme-raised px-4 py-3
-                     text-[16px] text-etyme-ink placeholder:text-etyme-faint
+          className="mt-2 w-full rounded-lg border border-etyme-rule bg-etyme-raised px-4 py-3
+                     text-[16px] text-etyme-ink placeholder:text-etyme-muted
                      focus:border-etyme-ink focus:outline-none"
         />
+        </div>
+        <div>
+        <label htmlFor="ask-company" className="stat-label block">{copy.companyPlaceholder}</label>
         <input
+          id="ask-company"
           type="text"
           autoComplete="organization"
           value={companyName}
           onChange={(e) => setCompanyName(e.target.value)}
-          placeholder={copy.companyPlaceholder}
-          aria-label={copy.companyPlaceholder}
-          className="w-full rounded-lg border border-etyme-rule bg-etyme-raised px-4 py-3
-                     text-[16px] text-etyme-ink placeholder:text-etyme-faint
+          className="mt-2 w-full rounded-lg border border-etyme-rule bg-etyme-raised px-4 py-3
+                     text-[16px] text-etyme-ink placeholder:text-etyme-muted
                      focus:border-etyme-ink focus:outline-none"
         />
+        </div>
       </div>
 
       {says && (

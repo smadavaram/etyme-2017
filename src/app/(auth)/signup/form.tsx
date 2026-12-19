@@ -5,7 +5,7 @@ import { readJson } from '@/lib/read-response'
 import { COMPANY_TYPES, classifyEmail } from '@/lib/onboarding'
 import { DoorFrame, doorHeading, DoorLabel, DoorError, DoorDivider, DoorWho, doorField, doorButton } from '../door-frame'
 import { AccountButtons, useKnownDoors } from '../account-doors'
-import { PASSWORD_HINT_COMPANY, PASSWORD_HINT_PERSON, underHeading, signUpGuesses } from '@/lib/password-words'
+import { PASSWORD_HINT_COMPANY, PASSWORD_HINT_PERSON, underHeading, signUpGuesses, SIGNUP_TRUST } from '@/lib/password-words'
 import { looksLikeEmail, accountButtons, CONTINUE, OR_USE_YOUR_EMAIL, TYPE_YOUR_EMAIL } from '@/lib/login-doors'
 import { keepArrivalCode } from '../arrival-code'
 import { signUpHeading, DETAILS_HEADING } from './heading'
@@ -202,6 +202,11 @@ export function SignUpForm({ claimToken, initialType = null, initialTab = 'compa
         <h1 className={`${doorHeading} mb-1`}>
           {signUpHeading({ claim: Boolean(claimToken), openedOn: initialType, openedTab: initialTab, type, tab })}
         </h1>
+        {!claimToken && tab === 'company' && (
+          <ul data-signup-trust="" className="mb-3 space-y-1 text-sm text-etyme-ink">
+            {SIGNUP_TRUST.map((t) => <li key={t} className="flex items-center gap-2"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-etyme-verified"><path d="M20 6 9 17l-5-5" /></svg>{t}</li>)}
+          </ul>
+        )}
         <p className="text-sm text-etyme-muted mb-6">
           Already have an account?{' '}
           <a href={signInHref} className="text-etyme-action-press hover:underline">Sign in</a>

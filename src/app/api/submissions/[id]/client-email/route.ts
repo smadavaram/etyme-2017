@@ -3,6 +3,7 @@ import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { hasPermission } from '@/lib/permissions'
 import { recordAccess, recordRefusal } from '@/lib/access-log'
+import { hopNumber, recordHop } from '@/lib/hop-record'
 import { reportingErrors } from '@/lib/alerts'
 import { appUrl } from '@/lib/app-url'
 import { clientOf } from '@/lib/holds'
@@ -86,14 +87,6 @@ export const POST = reportingErrors('Candidate to a client off Etyme', async fun
   })
   if (!consentStands(rep, now)) return fail(409, 'NO_CONSENT', NO_CONSENT_SAYS(sub.person.name, client.name))
 
-  const expiresAt = new Date(now.getTime() + CLIENT_LINK_DAYS * 86_400_000)
-  const words = {
-    candidateName: sub.person.name,
-    jobTitle: sub.requirement.title,
-    firmName: sub.fromCompany.name,
-    senderName: caller.person.name,
-    expiresAt,
-  }
   const c = sub.person.consultant
   const profile = profileForClient({
     name: sub.person.name,
@@ -103,6 +96,17 @@ export const POST = reportingErrors('Candidate to a client off Etyme', async fun
     education: c?.education ?? null,
     certifications: c?.certifications ?? null,
   })
+
+  const expiresAt = new Date(now.getTime() + CLIENT_LINK_DAYS * 86_400_000)
+  const words = {
+    candidateName: sub.person.name,
+    title: profile.title,
+    jobTitle: sub.requirement.title,
+    clientName: client.name,
+    firmName: sub.fromCompany.name,
+    senderName: caller.person.name,
+    expiresAt,
+  }
 
   if (action === 'draft') {
     return NextResponse.json({
@@ -168,6 +172,14 @@ export const POST = reportingErrors('Candidate to a client off Etyme', async fun
     where: { id: sub.id },
     data: { forwardedAt: now, forwardedVia: 'EMAIL', forwardedToEmail: to, forwardedById: caller.person.id },
   })
+
+  // The hop to the client approves on the record (Pax, 2026-12-14): the
+  // seat that sent it and her yes to being put forward there. `lib/hop-record`.
+  const at = { submissionId: sub.id, hop: (await hopNumber(sub.id)) + 1, toEmail: to }
+  await recordHop([
+    { ...at, party: 'SENDER', via: 'PERSON', companyId: caller.company.id, approvedById: caller.person.id, approvedAt: now },
+    { ...at, party: 'CANDIDATE', via: 'REPRESENTATION', approvedById: sub.personId, approvedAt: rep!.consentedAt ?? now },
+  ])
 
   return NextResponse.json({
     data: {

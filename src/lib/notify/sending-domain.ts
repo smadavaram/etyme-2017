@@ -92,7 +92,7 @@ export function checkSays(record: DomainCheck['record'], state: RecordState, dom
   return `Ask Etyme support to add ${WHAT_IT_IS[record]}, to the DNS of ${domain}.`
 }
 
-export const NO_SENDER_SAYS = 'No sender address is set on this deployment, so no email leaves and there is no domain to check.'
+export const NO_SENDER_SAYS = 'Email is not set up yet, so no email leaves and there is no domain to check.'
 
 /** What the panel says over the three, from their states. Pure. */
 export function healthSays(domain: string, checks: Pick<DomainCheck, 'state'>[]): string {

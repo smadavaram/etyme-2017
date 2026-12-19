@@ -297,7 +297,40 @@ export function extensionPlan(stored: readonly StoredCycle[], full: readonly Pla
       else widen.push({ id: r.id, periodEnd: now.periodEnd })
     }
   }
-  const write = added.filter((c) => !covered.has(keyOf(lineOf(c as never), c.kind, c.periodStart)))
+  // A company that changed its pay rhythm since the line was written: the
+  // first period of the new series can start before the last stored one
+  // ends. No day sits in two periods. The open stored period runs to the
+  // end of that straddling period, which is not written again; a stored
+  // period that already ran keeps its days, and the new one starts after.
+  const lastBy = new Map<string, StoredCycle>()
+  for (const r of stored) {
+    if (!r.periodStart || !r.periodEnd) continue
+    const lk = `${lineOf(r)}|${r.kind}`
+    const was = lastBy.get(lk)
+    if (!was || r.periodEnd.getTime() > was.periodEnd!.getTime()) lastBy.set(lk, r)
+  }
+  const reach = new Map<string, number>()
+  for (const [lk, r] of lastBy) {
+    let end = (widen.find((w) => w.id === r.id)?.periodEnd ?? r.periodEnd!).getTime()
+    const straddle = full.find(
+      (c) => `${lineOf(c as never)}|${c.kind}` === lk &&
+        c.periodStart.getTime() <= end && c.periodEnd.getTime() > end &&
+        !covered.has(keyOf(lk.split('|')[0], c.kind, c.periodStart))
+    )
+    if (straddle && !r.completedAt) {
+      end = straddle.periodEnd.getTime()
+      widen.push({ id: r.id, periodEnd: straddle.periodEnd })
+    }
+    reach.set(lk, end)
+  }
+  const write: PlannedCycle[] = []
+  for (const c of added) {
+    if (covered.has(keyOf(lineOf(c as never), c.kind, c.periodStart))) continue
+    const end = reach.get(`${lineOf(c as never)}|${c.kind}`)
+    if (end === undefined || c.periodStart.getTime() > end) { write.push(c); continue }
+    if (c.periodEnd.getTime() <= end) continue
+    write.push({ ...c, periodStart: new Date(end + 86_400_000) })
+  }
   return { widen, write, kept }
 }
 

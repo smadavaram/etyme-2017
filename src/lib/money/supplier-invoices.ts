@@ -34,7 +34,7 @@
  */
 
 import { amount } from '@/lib/money-display'
-import { DRAWS_NOTHING } from '@/lib/money/bill-state'
+import { DRAWS_NOTHING, billStage, billStateWord } from '@/lib/money/bill-state'
 
 /** A supplier's invoice, as this file needs to read it. Minor units. */
 export interface SupplierInvoiceRow {
@@ -60,10 +60,22 @@ export interface PayableBook {
   openCount: number
 }
 
+/**
+ * One line of the list, as the tile counts it (R5-6, Sharath's yes
+ * 2026-12-13): the tile and the line read one test of open, so a line
+ * that says it is owed is a line the tile counted.
+ */
+export interface SupplierInvoiceLine extends SupplierInvoiceRow {
+  /** Counted in the tile: owed, and more than a cent left on it. */
+  open: boolean
+  /** What the line says, from the same test as the tile. */
+  stateWord: string
+}
+
 export interface SupplierInvoiceLedger {
   books: PayableBook[]
-  /** Every recorded invoice, soonest due first. */
-  rows: SupplierInvoiceRow[]
+  /** Every recorded invoice, soonest due first, each with the tile's own test. */
+  rows: SupplierInvoiceLine[]
   /** How many of them are still open. */
   openCount: number
   /** What this says, as somebody would say it. */
@@ -86,6 +98,29 @@ function outstanding(row: SupplierInvoiceRow): number {
 
 function open(row: SupplierInvoiceRow): boolean {
   return !NOT_OWED.includes(row.status) && outstanding(row) > SETTLED_TOLERANCE_MINOR
+}
+
+/**
+ * The word a line shows, read from the tile's test of open. An owed bill
+ * says its stage to the payer (Submitted, Part paid, On hold, Disputed).
+ * A bill that draws nothing says so (Cancelled, Void, Not submitted yet).
+ * One stored as paid with more than a cent left says Part paid.
+ * A sent bill with nothing left on it is closed whatever its stored status
+ * still says: "Paid" where money cleared it, "Settled by credit" where a
+ * credit note did. It used to print the stored status, so a bill a credit
+ * note had cleared read "Submitted" on a line the tile did not count.
+ */
+export function payableLineWord(row: SupplierInvoiceRow): string {
+  if (NOT_OWED.includes(row.status)) return billStateWord(row.status, 'PAYER')
+  // Money decides, never the stored word: a bill marked paid with more
+  // than a cent still owed is counted open, so its line says part paid.
+  if (open(row)) return billStage(row.status) === 'PAID' ? 'Part paid' : billStateWord(row.status, 'PAYER')
+  return row.paidMinor > 0 ? 'Paid' : 'Settled by credit'
+}
+
+/** A row with the tile's test and its word on it. */
+export function payableLine(row: SupplierInvoiceRow): SupplierInvoiceLine {
+  return { ...row, open: open(row), stateWord: payableLineWord(row) }
 }
 
 /**
@@ -129,7 +164,7 @@ export function supplierInvoicesOwed(
 
   return {
     books,
-    rows: sorted,
+    rows: sorted.map(payableLine),
     openCount: openRows.length,
     says: sentence(books, sorted.length, openRows.length),
   }

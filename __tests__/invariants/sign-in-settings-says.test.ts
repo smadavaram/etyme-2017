@@ -93,7 +93,7 @@ describe('the SCIM address is the deployment’s lasting one, given only where i
 
   it('the SCIM address is not shown before a token is issued, and the line says to issue one', () => {
     expect(scimSays({ base: 'https://app.northwind-staffing.example/scim/v2', hasToken: false, on: false }))
-      .toBe('Your directory adds and removes people by SCIM. Issue a token to get the address to give it. Off: turn it on above.')
+      .toBe('Your directory adds and removes people by SCIM. Make a directory key to get the address to give it. Off: turn it on above.')
     expect(scimSays({ base: 'https://app.northwind-staffing.example/scim/v2', hasToken: true, on: true }))
       .toBe('Your directory adds and removes people at https://app.northwind-staffing.example/scim/v2. On.')
   })
@@ -101,14 +101,29 @@ describe('the SCIM address is the deployment’s lasting one, given only where i
   it('a deployment with no lasting address says so in a sentence, and offers no token it cannot give an address for', () => {
     expect(scimSays({ base: null, hasToken: false, on: false }))
       .toBe('This deployment has no lasting public address yet, so no SCIM address can be given here. Off: turn it on above.')
-    expect(noScimTokenSays(true, false)).toBe('No token issued. A token can be issued once this deployment has a lasting public address.')
+    expect(noScimTokenSays(true, false)).toBe('No directory key yet. One can be made once this deployment has a lasting public address.')
     expect(page).toContain('{can && (o.scimBase || o.scimToken) && (')
   })
 
-  it('No token issued says what to do next for the Owner, and who does it for an Admin', () => {
-    expect(noScimTokenSays(true, true)).toBe('No token issued. Press Issue a token, then give the token and the address to your directory.')
-    expect(noScimTokenSays(false, true)).toBe('No token issued. An Owner issues one on this page.')
+  it('No directory key yet says what to do next for the Owner, and who does it for an Admin', () => {
+    expect(noScimTokenSays(true, true)).toBe('No directory key yet. Press Make a directory key, then give the key and the address to your directory, where it may be called the API token.')
+    expect(noScimTokenSays(false, true)).toBe('No directory key yet. An Owner makes one on this page.')
     expect(page).toContain('noScimTokenSays(can, Boolean(o.scimBase))')
-    expect(page).not.toContain("'No token issued.'")
+    expect(page).not.toContain("'No directory key yet.'")
+  })
+})
+
+describe('the sign-in page says directory key, never token (UI defect R5, 2026-12-13)', () => {
+  it('no word the Owner reads on the SCIM panel, its lines or its answers says token, except to name what the directory calls it', () => {
+    const route = readFileSync('src/app/api/settings/sign-in/scim/route.ts', 'utf8')
+    const says = readFileSync('src/components/settings/settings-says.ts', 'utf8')
+    const shown = [
+      ...(page.match(/>[^<>{}]*</g) ?? []),
+      ...(page.match(/'[^'\n]*'|`[^`\n]*`/g) ?? []),
+      ...(route.match(/says: (?:'[^']*'|`[^`]*`|n \? '[^']*' : '[^']*')/g) ?? []),
+      ...(says.slice(says.indexOf('export function scimSays')).match(/'[^'\n]*'|`[^`\n]*`/g) ?? []),
+    ].filter((w) => /\btoken\b/i.test(w) && !/[a-z]Token|token\b[.:]|Token\./.test(w.replace(/API token/g, '')))
+    expect(shown.filter((w) => !/API token/.test(w))).toEqual([])
+    expect(page).toContain('Your directory may call it the API token.')
   })
 })

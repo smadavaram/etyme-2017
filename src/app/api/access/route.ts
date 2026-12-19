@@ -26,6 +26,9 @@ import { copyTextFor, latestInviteMails } from './invite/one'
 import type { EffectiveMode } from '@/lib/identity/policy'
 import { readCompanySeats, peopleOf, countSeats, peopleWords, personNameFor, seatStateOf, type CompanySeat, type SeatState } from '@/lib/company-seats'
 import { joinSentenceFor } from '@/lib/join-words'
+import { lifetimeSeatRoom } from '@/lib/money/appsumo-db'
+import { isBillableSeat } from '@/lib/money/pricing-flow'
+import { companyEmailDomains, seatRowOf } from '@/lib/money/seat-rows'
 
 /** An invitation's newest email that did not leave: refused, not set up, or a demo address. Never one on its way, and never a seat with no email. */
 const didNotGo = (m: { state: string } | undefined): boolean => Boolean(m) && m!.state !== 'SENT' && m!.state !== 'PENDING'
@@ -590,7 +593,7 @@ export async function POST(request: NextRequest) {
   const target = await prisma.context.findFirst({
     where: { id: contextId, companyId: caller.company.id, revokedAt: null },
     include: {
-      person: { select: { id: true, name: true } },
+      person: { select: { id: true, name: true, primaryEmail: true } },
       role: { select: { name: true, permissions: true } },
     },
   })
@@ -716,6 +719,21 @@ export async function POST(request: NextRequest) {
       },
       { status: 422 }
     )
+  }
+
+  // A lifetime plan covers a set number of team seats. Seat 26 on the top
+  // lifetime tier (or the 4th on Tier 1, the 11th on Tier 2) can't start;
+  // a seat that already counts can change role freely.
+  const room = await lifetimeSeatRoom({
+    companyId: caller.company.id,
+    type: target.type,
+    role: { permissions: role.permissions, name: role.name },
+    email: target.person.primaryEmail,
+    already: isBillableSeat(seatRowOf({ type: target.type, revokedAt: null, role: target.role, email: target.person.primaryEmail }, await companyEmailDomains(caller.company.id)), new Date()),
+  })
+  if (!room.ok) {
+    await recordRefusal([target.personId], { actorPersonId: caller.person.id, actorCompanyId: caller.company.id, action: 'DESK_CHANGE', reason: room.says })
+    return NextResponse.json({ error: { code: 'LIFETIME_SEATS_FULL', message: room.says } }, { status: 422 })
   }
 
   const expiresAt = decision.expiresInDays === null

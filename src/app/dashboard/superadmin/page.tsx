@@ -5,7 +5,7 @@ import Link from 'next/link'
 import type { Route } from 'next'
 import { readJson } from '@/lib/read-response'
 import { PageHead, Panel, LoadingState, RefusedState, ErrorState, Chip, IconAction } from '@/components/ui'
-import { Field, Input, SubmitButton, FormMessage } from '@/components/ui/form'
+import { Field, Input, Select, SubmitButton, FormMessage } from '@/components/ui/form'
 import { PLUGIN_REGISTRY } from '@/lib/plugin-registry'
 import { formatDay } from '@/lib/format-date'
 import { SubscriptionsPanel } from './subscriptions-panel'
@@ -131,10 +131,16 @@ export default function SuperadminPage() {
       <PageHead
         eyebrow="Superadmin"
         title="Ask Etyme limits"
-        subtitle="How much free-text answers may use, and how long each person's free trial lasts. Set for every company on this deployment. A company cannot change them."
+        subtitle="Platform limits and the firms on Etyme."
       />
 
-      <Panel title="The limits now" subtitle={data.note}>
+      {/* Decision 213: the firms table first, not under screens of prose. */}
+      <PluginListPanel />
+
+      <PluginSwitchPanel />
+
+      {/* Decision 213: the long note sits behind the "?" beside the title, not above the content. */}
+      <Panel title={<span>The limits now <abbr title={data.note} aria-label={data.note} className="ml-1 cursor-help rounded-full border border-etyme-rule px-1.5 text-[12px] text-etyme-muted no-underline">?</abbr></span>}>
         <ul className="space-y-3">
           {data.limits.map((l) => (
             <li key={l.key} className="text-[14px] text-etyme-ink">
@@ -147,13 +153,13 @@ export default function SuperadminPage() {
         </ul>
       </Panel>
 
-      <Panel title="Change the limits" subtitle="Whole numbers. Leave a box empty to use the deployment's own setting, or for the trial its default.">
+      <Panel title="Change the limits" subtitle="Whole numbers. An empty box uses the default.">
         <form onSubmit={save} className="space-y-4 max-w-md">
           {data.limits.map((l) => (
             <Field
               key={l.field}
-              label={`${l.name}, in ${l.unit}`}
-              help={`From ${n(l.floor)} to ${n(l.ceiling)}.`}
+              label={l.unit === 'days' ? `${l.name}, in days` : l.name}
+              help={l.unit === 'days' ? `From ${n(l.floor)} to ${n(l.ceiling)}.` : `A count of model text, not credits. From ${n(l.floor)} to ${n(l.ceiling)}.`}
               error={fieldErr?.field === l.field ? fieldErr.says : undefined}
             >
               <Input
@@ -201,10 +207,6 @@ export default function SuperadminPage() {
       <BooksPanel />
 
       <EtymePaymentsQueue embedded />
-
-      <PluginListPanel />
-
-      <PluginSwitchPanel />
 
       <IdentityCheckPanel />
     </div>
@@ -311,21 +313,20 @@ function PluginSwitchPanel() {
     if (!res.ok) { setSaid({ tone: 'error', text: body.error?.message ?? 'Not switched. Try again.' }); return }
     setSaid({ tone: 'ok', text: `${PLUGIN_REGISTRY.find((p) => p.key === body.data.plugin)?.label ?? 'The plugin'} is now ${body.data.on ? 'on' : 'off'}. The firm’s Owner sees this as Etyme staff.` })
   }
-  const pick = 'w-full rounded-[8px] border border-etyme-rule bg-etyme-raised px-3 py-2 text-[14px] text-etyme-ink'
   return (
     <Panel title="Switch a plugin for one firm" subtitle="Only the switch. Nothing of the firm’s is read. The firm’s Owner sees who switched it, when, and why.">
       <form onSubmit={send} className="max-w-[520px] space-y-3">
         <Field label="Company’s Etyme address (before .etyme.com)"><Input value={f.slug} onChange={set('slug')} /></Field>
         <Field label="Plugin">
-          <select value={f.plugin} onChange={set('plugin')} className={pick}>
+          <Select value={f.plugin} onChange={set('plugin')}>
             {[...PLUGIN_REGISTRY].sort((a, b) => a.order - b.order).map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label="Switch it">
-          <select value={f.on} onChange={set('on')} className={pick}>
+          <Select value={f.on} onChange={set('on')}>
             <option value="on">On</option>
             <option value="off">Off</option>
-          </select>
+          </Select>
         </Field>
         <Field label="Why"><Input value={f.reason} onChange={set('reason')} /></Field>
         {said && <FormMessage tone={said.tone}>{said.text}</FormMessage>}
@@ -370,14 +371,14 @@ function IdentityCheckPanel() {
         <Field label="Date on the result"><Input type="date" value={f.checkedOn} onChange={set('checkedOn')} /></Field>
         <Field label="The provider’s result, word for word"><Input value={f.result} onChange={set('result')} /></Field>
         <Field label="Did the provider confirm the person is who they say?">
-          <select value={f.confirmed} onChange={set('confirmed')} className="w-full rounded-[8px] border border-etyme-rule bg-etyme-raised px-3 py-2 text-[14px] text-etyme-ink">
+          <Select value={f.confirmed} onChange={set('confirmed')}>
             <option value="">Choose</option>
             <option value="yes">Yes, the provider confirmed it</option>
             <option value="no">No, the provider did not</option>
-          </select>
+          </Select>
         </Field>
         {said && <FormMessage tone={said.tone}>{said.text}</FormMessage>}
-        <SubmitButton pending={busy} pendingLabel="Recording…">Record the check</SubmitButton>
+        <SubmitButton tone="secondary" pending={busy} pendingLabel="Recording…">Record the check</SubmitButton>
       </form>
     </Panel>
   )

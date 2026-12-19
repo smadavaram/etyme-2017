@@ -97,12 +97,15 @@ export function DecisionRows() {
       {leftOut && <p className="text-[12.5px] text-etyme-muted">{leftOut}</p>}
       {batchSaid && <p role="status" className="text-[12.5px] text-etyme-muted">{batchSaid}</p>}
       <ul className="divide-y divide-etyme-rule overflow-hidden rounded-[12px] border border-etyme-rule bg-etyme-raised">
-        {rows.map((card) => {
+        {rows.map((card, n) => {
           const said = done[card.key]
+          // One filled action per section (decision 213): the first card's; the rest are outlined.
+          const act = n === 0 ? 'btn-primary' : 'btn-secondary'
           const settledRow = said && said.state !== 'ERROR'
           return (
-            <li key={card.key} className="flex flex-wrap items-start gap-3 px-3.5 py-3">
-              <div className="min-w-0 flex-1">
+            <li key={card.key} className="flex flex-wrap items-start gap-3 px-3.5 py-3" data-needs-you-row>
+              {/* At phone width the sentence takes the full row and the buttons sit on their own line (decision 213). */}
+              <div className="min-w-0 flex-1 basis-full sm:basis-0">
                 <p className="font-medium text-etyme-ink">{card.title}</p>
                 {card.fact && <p className="mt-0.5 text-[12.5px] text-etyme-muted">{card.fact}</p>}
                 {said?.state === 'ERROR' && <div className="mt-1"><FormMessage tone="error">{said.says}</FormMessage></div>}
@@ -116,11 +119,11 @@ export function DecisionRows() {
               {!settledRow && (
                 <div className="flex shrink-0 flex-wrap gap-2">
                   {card.act ? (
-                    <button type="button" className="btn-primary text-[13px]" disabled={busy !== null} onClick={() => void one(card)}>
+                    <button type="button" className={`${act} text-[13px]`} disabled={busy !== null} onClick={() => void one(card)}>
                       {busy === card.key ? 'Recording…' : card.act.label}
                     </button>
                   ) : (
-                    <Link href={card.href as Route} className="btn-primary text-[13px]">{card.open ?? 'Open'}</Link>
+                    <Link href={card.href as Route} className={`${act} text-[13px]`}>{card.open ?? 'Open'}</Link>
                   )}
                   {card.no && (
                     <button type="button" className="btn-secondary text-[13px]" disabled={busy !== null} onClick={() => void one(card, card.no ?? null)}>

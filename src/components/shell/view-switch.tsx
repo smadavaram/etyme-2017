@@ -44,6 +44,20 @@ function stored(get: () => string | null): string | null {
   try { return get() } catch { return null }
 }
 
+const DOOR_MARK = 'etyme_door_landing'
+
+/** Called by the sign-in door (/choose, /setup) as it opens: the next landing in this tab is the door's. */
+export function markDoorLanding(): void {
+  stored(() => { window.sessionStorage.setItem(DOOR_MARK, '1'); return null })
+}
+
+/** Whether the door marked this landing; the mark is cleared as it is read, so it counts once. */
+function takeDoorMark(): boolean {
+  const marked = stored(() => window.sessionStorage.getItem(DOOR_MARK)) === '1'
+  stored(() => { window.sessionStorage.removeItem(DOOR_MARK); return null })
+  return marked
+}
+
 /**
  * The two tabs. `dashboardHref` is the first link of the seat's own
  * Dashboard menu; `owed` the seat's number.
@@ -66,7 +80,7 @@ export function ViewSwitch({
      transition-colors duration-fast
      ${here ? 'bg-etyme-raised text-etyme-ink font-medium shadow-lift' : 'text-etyme-muted hover:text-etyme-ink'}`
   return (
-    <nav aria-label="Ask Etyme or Dashboard" data-view-switch className={`flex gap-1 p-1 rounded-nav bg-etyme-sunk ${className}`}>
+    <nav aria-label="Ask Etyme or Dashboard" data-view-switch className={`flex gap-1 p-1 rounded-nav bg-etyme-canvas ${className}`}>
       <Link
         href={ASK_ETYME_HREF as any}
         aria-current={view === 'ask' ? 'page' : undefined}
@@ -108,7 +122,7 @@ export function useRememberedTab(dashboardHref: string, enabled: boolean): void 
       // Only where the door landed them and they have not pressed a link
       // yet: a link to a page opens that page, and a press made while the
       // session was loading is never replaced (landsOnFirstTab).
-      if (landsOnFirstTab({ first, path: window.location.pathname, search: window.location.search, pressedALink })) {
+      if (landsOnFirstTab({ first, path: window.location.pathname, search: window.location.search, pressedALink, fromDoor: takeDoorMark() })) {
         router.replace(dashboardHref as any)
         return
       }

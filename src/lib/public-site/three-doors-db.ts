@@ -78,7 +78,7 @@ export type Resume = {
   completions: { title: string }[]
   /** Decision 211 addition 3: education lines and certification titles, never the résumé quote or the file. */
   education: string[]
-  /** Each with "Verified" or "Self-reported" (Pax's ruling 2). */
+  /** Each with its grade: Proven, Evidenced or Claimed (Pax, 2026-12-15). */
   certifications: PublicCertification[]
 }
 

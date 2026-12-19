@@ -184,7 +184,7 @@ export const NO_PERSON_SAYS = 'An API key has no Ask Etyme conversation. Only a 
  * the sign-up every public page carries. The same words and address as
  * the public site's (`CLIENT_SIGN_UP`); a test holds them together.
  */
-export const KEEP_ONE_AT = { label: 'Sign up', href: '/signup' } as const
+export const KEEP_ONE_AT = { label: 'Sign up', href: '/signup?type=client' } as const
 export const NOT_KEPT_IN_DEMO =
   `This conversation is not kept after you leave the page, because other visitors use this demo seat too. ${KEEP_ONE_AT.label} to keep yours.`
 export const NOT_KEPT_IN_SAMPLE =

@@ -293,7 +293,7 @@ export function ReceiptForm({ books, onSaved, onClose }: {
               disabled={options.milestones.length === 0}>Add a milestone</button>
           </div>
           {options.weeks.length === 0 && (
-            <p className="text-[11px] text-etyme-faint">No week on this buy line has been accepted in the last six months.</p>
+            <p className="text-[12px] text-etyme-faint">No week on this buy line has been accepted in the last six months.</p>
           )}
         </div>
       )}
@@ -343,7 +343,7 @@ export function ReceiptForm({ books, onSaved, onClose }: {
         <button type="button" className="btn-primary" disabled={!ready || busy || !result || (!result.wouldBe)} onClick={() => send(false)}>
           {result?.wouldBe === 'DISPUTED' ? 'Record it as held' : 'Record it'}
         </button>
-        <span className="text-[11px] text-etyme-faint">Check it first; saving runs the same check again.</span>
+        <span className="text-[12px] text-etyme-faint">Check it first; saving runs the same check again.</span>
       </div>
     </section>
   )

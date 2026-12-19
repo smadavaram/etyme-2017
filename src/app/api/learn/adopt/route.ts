@@ -34,12 +34,14 @@ export async function POST(request: NextRequest) {
     : null
   if (!course) return NextResponse.json({ error: { code: 'NOT_FOUND', message: 'That course is not offered right now.' } }, { status: 404 })
   const already = await prisma.courseAdoption.findUnique({ where: { courseId_adopterCompanyId: { courseId: course.id, adopterCompanyId: adopter } }, select: { id: true } })
-  const may = mayAdopt({ creatorCompanyId: course.companyId, adopterCompanyId: adopter, alreadyAdopted: !!already, creatorPluginOn: isOn(course.company.pluginsOn, 'TRAIN_TO_BENCH') })
+  const ids: string[] = Array.isArray(body.personIds) ? body.personIds.filter((x: unknown): x is string => typeof x === 'string') : []
+  // Adopted already, with people named: they are assigned under the same adoption (Pax, 2026-12-12: adopt, then assign to its own people).
+  const more = !!already && ids.length > 0
+  const may = mayAdopt({ creatorCompanyId: course.companyId, adopterCompanyId: adopter, alreadyAdopted: !!already && !more, creatorPluginOn: isOn(course.company.pluginsOn, 'TRAIN_TO_BENCH') })
   if (!may.ok) return NextResponse.json({ error: { code: 'CANNOT_ADOPT', message: may.message } }, { status: 409 })
 
-  const ids: string[] = Array.isArray(body.personIds) ? body.personIds.filter((x: unknown): x is string => typeof x === 'string') : []
   const people = ids.length
-    ? await prisma.person.findMany({ where: { id: { in: ids }, OR: [{ contexts: { some: { companyId: adopter, revokedAt: null } } }, { consultant: { listings: { some: { companyId: adopter, revokedAt: null } } } }] }, select: { id: true } })
+    ? await prisma.person.findMany({ where: { id: { in: ids }, OR: [{ contexts: { some: { companyId: adopter, revokedAt: null } } }, { consultant: { listings: { some: { companyId: adopter, state: 'GRANTED', revokedAt: null } } } }] }, select: { id: true } })
     : []
   // The path each person is assigned: the whole track in reading order, under a mentor who holds a seat here.
   const track = course.trackKey ? trackOf(course.trackKey) : null
@@ -49,7 +51,7 @@ export async function POST(request: NextRequest) {
   const mentorId = typeof body.mentorPersonId === 'string' ? body.mentorPersonId : caller.person.id
   const mentorSeat = await prisma.context.findFirst({ where: { personId: mentorId, companyId: adopter, revokedAt: null, type: { not: 'CONSULTANT' } }, select: { id: true } })
   if (track && people.length && !mentorSeat) return NextResponse.json({ error: { code: 'NO_MENTOR', message: 'A mentor holds a seat at your firm. Name one.', field: 'mentorPersonId' } }, { status: 422 })
-  const adoption = await prisma.courseAdoption.create({
+  const adoption = more ? already! : await prisma.courseAdoption.create({
     data: { courseId: course.id, adopterCompanyId: adopter, adoptedByPersonId: caller.person.id, teamRef: typeof body.teamRef === 'string' ? body.teamRef.slice(0, 80) : null, grantsNamedEvidence: body.grantsNamedEvidence === true },
     select: { id: true },
   })
@@ -74,11 +76,13 @@ export async function POST(request: NextRequest) {
   }
   await prisma.automationLog.create({
     data: {
-      companyId: adopter, action: 'COURSE_ADOPTED',
-      summary: `${caller.company!.name} adopted ${course.title} and assigned it to ${people.length} ${people.length === 1 ? 'person' : 'people'}.`,
+      companyId: adopter, action: more ? 'ADOPTED_COURSE_ASSIGNED' : 'COURSE_ADOPTED',
+      summary: more
+        ? `${caller.company!.name} assigned its adopted course ${course.title} to ${people.length} more ${people.length === 1 ? 'person' : 'people'}.`
+        : `${caller.company!.name} adopted ${course.title} and assigned it to ${people.length} ${people.length === 1 ? 'person' : 'people'}.`,
       reason: 'A course stays its creator’s; an adopter assigns it to its own people and holds their progress.',
       payload: { adoptionId: adoption.id, courseId: course.id, namedEvidence: body.grantsNamedEvidence === true }, reversible: false,
     },
   })
-  return NextResponse.json({ data: { id: adoption.id, assigned: people.length, paths: pathsMade, skipped: ids.length - people.length } }, { status: 201 })
+  return NextResponse.json({ data: { id: adoption.id, assigned: people.length, paths: pathsMade, skipped: ids.length - people.length } }, { status: more ? 200 : 201 })
 }

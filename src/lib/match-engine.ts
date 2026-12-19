@@ -340,6 +340,16 @@ export async function runMatchEngine(
 }
 
 /** The purpose a matching prompt is logged under. */
+/**
+ * The rule the whole engine is shaped around: a hard filter runs before any
+ * score, and a score never lifts a block. Whoever the rules drop (skills,
+ * rate, dates, work authorization, a block, a hold) is never sent to be
+ * scored, and whatever comes back is read only against the people who were
+ * sent. A model that names somebody else, or ranks a dropped person highly,
+ * is ignored rather than obeyed.
+ */
+export const SCORE_NEVER_LIFTS_A_BLOCK = 'A hard filter runs before any score, and a score never lifts a block.'
+
 export const MATCH_PURPOSE = 'MATCH'
 
 /** What one model call returns, as far as matching reads it. */
@@ -701,6 +711,8 @@ export function scoreDeterministic(
 
     // Decision 212: a job's NAICS code matches the people who hold it. Only
     // where the job names codes, so a job without them scores as before.
+    // Here only: the model score never reads the codes, so the signal counts
+    // once (Pax, 2026-12-12).
     const jobCodes = req.naicsCodes ?? []
     if (jobCodes.length > 0) {
       const held = c.naicsCodes ?? []

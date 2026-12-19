@@ -72,7 +72,7 @@ export function BooksTab() {
       ) : r.data.currencies.map((c) => (
         <Panel key={c.currency} title={r.data!.currencies.length > 1 ? `${r.data!.month}, in ${c.currency}` : r.data!.month}
           action={c.flags.length ? <span className="flex gap-1">{c.flags.map((f) => <Chip key={f} tone="attention">{f}</Chip>)}</span> : <Chip tone="verified">Balanced</Chip>}>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {BOOKS_STATS.map((s) => (
               <Stat key={s.key} label={s.label}
                 value={amount(c[s.key], c.currency)}
@@ -104,7 +104,7 @@ export function JournalTab() {
         <ErrorState says={r.error} action={{ label: 'Try again', onClick: r.load }} />
       ) : !r.data ? null : (
         <>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Stat label="Entries" value={String(r.data.entries.length)} />
             {(r.data.grir.length ? r.data.grir : [{ currency: 'USD', cents: 0 }]).map((g) => (
               <Stat key={g.currency} label={`GR/IR at month end${r.data!.grir.length > 1 ? `, ${g.currency}` : ''}`} value={amount(g.cents, g.currency)} tone={g.cents < 0 ? 'attention' : 'default'} />
@@ -130,7 +130,7 @@ function cell(key: (typeof JOURNAL_COLUMNS)[number]['key'], row: JournalRow) {
       return <span className="flex gap-1"><Chip tone="passive">{SOURCE_WORD[row.source] ?? row.source}</Chip>{row.reverses && <Chip tone="attention">Reversal</Chip>}</span>
     case 'lines':
       return (
-        <ul className="space-y-0.5 font-mono text-[11.5px]">
+        <ul className="space-y-0.5 font-mono text-[12px]">
           {row.lines.map((l, i) => (
             <li key={i} title={l.memo ?? undefined}>
               {l.debitCents > 0 ? 'Dr' : 'Cr'} {l.code} {l.account} {amount(l.debitCents || l.creditCents, l.currency)}

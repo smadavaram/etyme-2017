@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext, realPersonId } from '@/lib/api-context'
 import { accessActor, recordAccess, recordRefusal, type AccessAction } from '@/lib/access-log'
-import { closeMonth, enterProviderInvoice, issueCreditNote, issueEtymeInvoice, markEtymeInvoicePaid, readPlatformMonth, withParts } from '@/lib/money/etyme-books-db'
+import { closeMonth, enterProviderInvoice, issueCreditNote, issueEtymeInvoice, readPlatformMonth, withParts } from '@/lib/money/etyme-books-db'
 import { marginReview } from '@/lib/money/billing-db'
 import { monthInvoiceLines, monthKey, recognitionCsv, recognitionEvents, SERVICE_RATES, TAX_NOT_CALCULATED } from '@/lib/money/billing-module'
 import { prisma } from '@/lib/db'
 import { issueFlowStatement } from '@/lib/money/flow-fee-db'
+import { confirmReportedPayment } from '@/lib/money/staff-payments-db'
 
 /**
  * GET  /api/superadmin/platform-books?month=YYYY-MM — Etyme's own books for
@@ -78,13 +79,14 @@ export async function POST(request: NextRequest) {
     case 'MATCH_WIRE': {
       const inv = await prisma.etymeInvoice.findUnique({ where: { number: str('number').trim() }, select: { id: true } })
       if (!inv) return bad('No invoice has that number. Read the number off the wire’s reference.')
-      r = await markEtymeInvoicePaid({ invoiceId: inv.id, reference: str('reference'), byPersonId: by }); break
+      r = await confirmReportedPayment({ invoiceId: inv.id, bankProof: str('reference'), byPersonId: by }); break
     }
     case 'CLOSE_FLOW_CYCLE': {
       if (!str('companyId')) return bad('Name the firm whose cycle to close.')
       r = await issueFlowStatement({ companyId: str('companyId'), closeNow: true, byPersonId: by }); break
     }
-    case 'MARK_PAID': r = await markEtymeInvoicePaid({ invoiceId: str('invoiceId'), reference: str('reference'), byPersonId: by }); break
+    // Decision 219 item 7: one locked confirmation (the 218 seat check inside it); an invoice already paid is refused, never a success.
+    case 'MARK_PAID': r = await confirmReportedPayment({ invoiceId: str('invoiceId'), bankProof: str('reference'), byPersonId: by }); break
     case 'ISSUE_SERVICE': {
       const rate = Number(body.ratePerHourCents)
       if (rate !== SERVICE_RATES.CLIENT_HOURLY_CENTS && rate !== SERVICE_RATES.PARTNER_HOURLY_CENTS) return bad('Services bill at $200 an hour to a client or $150 an hour to a partner.')
@@ -97,7 +99,11 @@ export async function POST(request: NextRequest) {
     }
     default: return bad('Say what to do: CLOSE, PROVIDER_INVOICE, CREDIT_NOTE, MARK_PAID, MATCH_WIRE, ISSUE_SERVICE or CLOSE_FLOW_CYCLE.')
   }
-  if (!r.ok) return NextResponse.json({ error: { code: 'REFUSED', message: r.says } }, { status: 409 })
+  if (!r.ok) {
+    // A refused payment confirmation is written before it is sent (decision 218).
+    if (body.act === 'MARK_PAID' || body.act === 'MATCH_WIRE') await recordRefusal([caller.person.id], { ...accessActor(caller), action: WRITE, reason: `Etyme’s books refused ${String(body.act)}: ${r.says}` })
+    return NextResponse.json({ error: { code: 'REFUSED', message: r.says } }, { status: 409 })
+  }
   await recordAccess([caller.person.id], { ...accessActor(caller), action: WRITE, reason: `Etyme’s books: ${String(body.act)}${body.act === 'CLOSE_FLOW_CYCLE' ? ` for ${str('companyId')}, closed early by staff` : ''}.` })
   return NextResponse.json({ data: r })
 }

@@ -130,6 +130,6 @@ describe('the picker asks the same question the button will be refused on', () =
     // and refuses every row on it. The picker asks for the book the
     // route will take.
     const EXPENSES = readFileSync(join(process.cwd(), 'src/app/dashboard/expenses/page.tsx'), 'utf8')
-    expect(EXPENSES).toContain("side=sell&state=IN_PROGRESS&limit=100&books=own")
+    expect(EXPENSES).toContain("/api/contracts?side=sell&state=${state}&limit=${PICKER_PAGE_SIZE}&page=${page}&books=own")
   })
 })

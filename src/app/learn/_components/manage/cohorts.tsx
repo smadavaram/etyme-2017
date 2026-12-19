@@ -120,13 +120,13 @@ export function Cohorts() {
   }
 
   const field = 'border border-etyme-rule rounded px-2 py-2 text-sm bg-etyme-raised'
-  const label = 'block text-[11px] text-etyme-muted mb-1'
+  const label = 'block text-[12px] text-etyme-muted mb-1'
 
   return (
     <div className="panel mb-6">
       <div className="flex items-baseline justify-between gap-3 mb-3">
         <p className="stat-label">Cohorts</p>
-        <span className="text-[11px] text-etyme-faint tabular-nums">{cohorts.length}</span>
+        <span className="text-[12px] text-etyme-faint tabular-nums">{cohorts.length}</span>
       </div>
       {said && <p className="mb-3 text-sm text-etyme-verified">{said}</p>}
       {err && <p className="mb-3 text-sm text-etyme-attention">{err}</p>}
@@ -137,7 +137,7 @@ export function Cohorts() {
           <div key={c.id} className="py-3">
             <div className="flex flex-wrap items-baseline gap-2">
               <span className="text-sm text-etyme-ink">{c.name}</span>
-              <span className="chip text-[9px] chip--passive">{c.word}</span>
+              <span className="chip text-[12px] chip--passive">{c.word}</span>
               <span className="text-xs text-etyme-muted">{c.course.title} · {c.startsOn}{c.endsOn ? ` to ${c.endsOn}` : ''} · {c.seatsSays}{c.trainer ? ` · trainer ${c.trainer.name ?? 'named'}` : ' · no trainer yet'}</span>
               <span className="ml-auto flex gap-3">
                 {c.moves.map((m) => (
@@ -162,7 +162,7 @@ export function Cohorts() {
                   <div key={t.enrollmentId} className="border border-etyme-rule rounded-lg p-3">
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                       <span className="text-etyme-ink">{t.person.name}</span>
-                      <span className={`chip text-[9px] ${t.status === 'COMPLETED' ? 'chip--verified' : 'chip--passive'}`}>{t.word}</span>
+                      <span className={`chip text-[12px] ${t.status === 'COMPLETED' ? 'chip--verified' : 'chip--passive'}`}>{t.word}</span>
                       {t.can.finish && (
                         <button onClick={() => send('POST', `/api/training/enrollments/${t.enrollmentId}`, { move: 'complete' })} className="text-xs text-etyme-action hover:underline">Finish her course</button>
                       )}
@@ -233,7 +233,7 @@ export function Cohorts() {
         }}
         className="border border-etyme-rule rounded-lg p-3 flex flex-wrap gap-2 items-end"
       >
-        <p className="w-full text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium">Plan a cohort</p>
+        <p className="w-full text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium">Plan a cohort</p>
         <label className="flex-1 min-w-[140px]"><span className={label}>Cohort name</span>
           <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required className={`${field} w-full`} /></label>
         <label><span className={label}>Course</span>

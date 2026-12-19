@@ -225,7 +225,7 @@ export default function AgreementsPage() {
         render: (r) => (
           <div>
             <div className="font-medium text-etyme-ink">{r.counterparty.name}</div>
-            <div className="mt-0.5 text-[11px] text-etyme-muted">
+            <div className="mt-0.5 text-[12px] text-etyme-muted">
               {r.role === 'VENDOR' ? 'We supply them' : 'They supply us'}
             </div>
           </div>
@@ -343,16 +343,17 @@ export default function AgreementsPage() {
             </p>
           ) : (
             <ul className="mt-4 space-y-2">
-              {queue.slice(0, 12).map((t, i) => (
+              {/* Three above the table, the rest on its rows, so the table starts on the first screen (decision 213). */}
+              {queue.slice(0, 3).map((t, i) => (
                 <QueueRow
                   key={`${t.agreementId}-${t.code}-${i}`}
                   task={t}
                   onOpen={() => setOpen(t.agreementId)}
                 />
               ))}
-              {queue.length > 12 && (
+              {queue.length > 3 && (
                 <li className="pt-1 text-[12px] text-etyme-faint">
-                  And {queue.length - 12} more, on the rows below.
+                  And {queue.length - 3} more, on the rows below.
                 </li>
               )}
             </ul>
@@ -577,7 +578,7 @@ function Detail({
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[11px] text-etyme-faint">
+          <p className="mt-2 text-[12px] text-etyme-faint">
             Each carries a reason code, so it can be counted. None stops work: an expired agreement is not a reason to block.
           </p>
         </div>
@@ -595,9 +596,9 @@ function Detail({
       {agreement.contracts.length > 0 && (
         <div className="mt-6 border-t border-etyme-rule pt-6">
           <p className="eyebrow mb-2">People under it</p>
-          <table className="w-full text-sm">
+          <div className="overflow-scroll-x"><table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-[10px] uppercase tracking-wider text-etyme-muted">
+              <tr className="text-left text-[12px] uppercase tracking-wider text-etyme-muted">
                 <th className="pb-2">Person</th>
                 <th className="pb-2 text-right">Bill rate</th>
                 <th className="pb-2 text-right">Margin</th>
@@ -636,8 +637,8 @@ function Detail({
                 </tr>
               ))}
             </tbody>
-          </table>
-          <p className="mt-2 text-[11px] text-etyme-faint">
+          </table></div>
+          <p className="mt-2 text-[12px] text-etyme-faint">
             A table on purpose: it is read against the agreement above it. Every list that stands alone also offers a feed.
           </p>
         </div>
@@ -649,7 +650,7 @@ function Detail({
         <EndIt agreement={agreement} onChanged={onChanged} onFailed={onFailed} />
       )}
 
-      <p className="mt-6 text-[11px] text-etyme-faint">
+      <p className="mt-6 text-[12px] text-etyme-faint">
         Deliverables and their acceptance live on{' '}
         <Link
           href={{ pathname: '/dashboard/program/milestones' }}
@@ -706,7 +707,7 @@ function Signing({
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+                <p className="text-[12px] font-semibold uppercase tracking-wider text-etyme-muted">
                   {partyWord(party)}
                 </p>
                 {sig ? (
@@ -758,7 +759,7 @@ function Signing({
         })}
       </div>
 
-      <p className="mt-2 text-[11px] text-etyme-faint">
+      <p className="mt-2 text-[12px] text-etyme-faint">
         Not an e-signature. Somebody here checked the signed paper and attested to it; the attestor and the time are kept.
       </p>
     </div>
@@ -822,7 +823,7 @@ function SignForm({
       />
       <Field label="Date on the paper" value={when} onChange={setWhen} placeholder="yyyy-mm-dd" />
       <label className="block">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+        <span className="text-[12px] font-semibold uppercase tracking-wider text-etyme-muted">
           How it was signed
         </span>
         <select
@@ -1007,7 +1008,7 @@ function TermPanel({
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
         {lines.map((l) => (
           <div key={l.label}>
-            <dt className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+            <dt className="text-[12px] font-semibold uppercase tracking-wider text-etyme-muted">
               {l.label}
             </dt>
             <dd className="mt-0.5 text-sm tabular-nums text-etyme-ink">{l.value}</dd>
@@ -1150,7 +1151,7 @@ function AmendForm({
           hint="Leave blank only if nothing on the paper says."
         />
         <label className="block">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+          <span className="text-[12px] font-semibold uppercase tracking-wider text-etyme-muted">
             How it renews
           </span>
           <select
@@ -1164,7 +1165,7 @@ function AmendForm({
               </option>
             ))}
           </select>
-          <span className="mt-0.5 block text-[10px] text-etyme-faint">
+          <span className="mt-0.5 block text-[12px] text-etyme-faint">
             {RENEWAL_CHOICES.find((c) => c.value === renewal)?.hint}
           </span>
         </label>
@@ -1196,7 +1197,7 @@ function AmendForm({
                   ? 'Every firm behind a placement is named to the client, on compliance, on tenure and on the alumni list.'
                   : 'The client sees the rung it pays and \u201cSupplied through us\u201d below it. A sub-vendor\u2019s name is ours to keep.'}
               </span>
-              <span className="mt-0.5 block text-[11px] text-etyme-faint">
+              <span className="mt-0.5 block text-[12px] text-etyme-faint">
                 Tick this only where the signed agreement requires it. Recording is not
                 granting, and what you record here is on the trail with your reason.
               </span>
@@ -1206,7 +1207,7 @@ function AmendForm({
       </div>
 
       <label className="mt-4 block">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+        <span className="text-[12px] font-semibold uppercase tracking-wider text-etyme-muted">
           Why it changed
         </span>
         <input
@@ -1215,7 +1216,7 @@ function AmendForm({
           placeholder="Amendment 2, signed 14 March — payment days moved to 45."
           className="mt-1 w-full rounded border border-etyme-rule bg-etyme-surface px-2.5 py-1.5 text-sm"
         />
-        <span className="mt-0.5 block text-[10px] text-etyme-faint">
+        <span className="mt-0.5 block text-[12px] text-etyme-faint">
           Goes on the amendment trail beside what moved, so somebody reading it in two years
           knows what this was.
         </span>
@@ -1230,7 +1231,7 @@ function AmendForm({
       >
         {busy ? 'Recording…' : 'Record the amendment'}
       </button>
-      <p className="mt-2 text-[11px] text-etyme-faint">
+      <p className="mt-2 text-[12px] text-etyme-faint">
         A signature is not on this form. It is who signed, on which side, with what title —
         recorded on Signatures above.
       </p>
@@ -1291,7 +1292,7 @@ function Trail({ agreement }: { agreement: Agreement }) {
 
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <label className="block">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+          <span className="text-[12px] font-semibold uppercase tracking-wider text-etyme-muted">
             What were the terms on
           </span>
           <input
@@ -1369,7 +1370,7 @@ function Trail({ agreement }: { agreement: Agreement }) {
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[11px] text-etyme-faint">
+          <p className="mt-2 text-[12px] text-etyme-faint">
             Nothing here verified a signature. Somebody read the paper and said what it says.
           </p>
         </div>
@@ -1389,7 +1390,7 @@ function TermGrid({
     <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
       {termLines(terms, role).map((l) => (
         <div key={l.label}>
-          <dt className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+          <dt className="text-[12px] font-semibold uppercase tracking-wider text-etyme-muted">
             {l.label}
           </dt>
           <dd className="mt-0.5 text-[13px] tabular-nums text-etyme-ink">{l.value}</dd>
@@ -1453,7 +1454,7 @@ function EndIt({
               : 'nobody is working under it today.'}
           </p>
           <label className="mt-3 block">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+            <span className="text-[12px] font-semibold uppercase tracking-wider text-etyme-muted">
               Why it is ending
             </span>
             <input
@@ -1462,7 +1463,7 @@ function EndIt({
               placeholder="Replaced by the 2027 master agreement, signed 2 January."
               className="mt-1 w-full rounded border border-etyme-rule bg-etyme-surface px-2.5 py-1.5 text-sm"
             />
-            <span className="mt-0.5 block text-[10px] text-etyme-faint">
+            <span className="mt-0.5 block text-[12px] text-etyme-faint">
               An agreement torn up for no recorded reason is the one nobody can explain two
               years later.
             </span>
@@ -1542,7 +1543,7 @@ function Engagements({
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <p className="text-sm font-medium text-etyme-ink">{e.title}</p>
-                <p className="mt-0.5 text-[11px] text-etyme-muted">
+                <p className="mt-0.5 text-[12px] text-etyme-muted">
                   {e.invoiceCycle.toLowerCase()} billing · {e.liveContracts}{' '}
                   {e.liveContracts === 1 ? 'person' : 'people'} working
                 </p>
@@ -1630,7 +1631,7 @@ function Sow({
   return (
     <div className="mt-4 border-t border-etyme-rule pt-4">
       <label className="block">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+        <span className="text-[12px] font-semibold uppercase tracking-wider text-etyme-muted">
           Statement of work
         </span>
         <textarea
@@ -1652,7 +1653,7 @@ function Sow({
         </button>
       </div>
       {refusal && <p className="mt-2 text-[12px] text-etyme-attention">{refusal}</p>}
-      <p className="mt-2 text-[11px] text-etyme-faint">
+      <p className="mt-2 text-[12px] text-etyme-faint">
         A signature over an empty scope is refused: every later check would read it as done and nobody would chase it.
       </p>
     </div>
@@ -1695,7 +1696,7 @@ function NewEngagement({
     <div className="mb-4 rounded-lg border border-etyme-rule bg-etyme-canvas/40 p-4">
       <Field label="Title" value={title} onChange={setTitle} placeholder="Data platform — phase two" />
       <label className="mt-3 block">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+        <span className="text-[12px] font-semibold uppercase tracking-wider text-etyme-muted">
           Scope (optional now, chased later)
         </span>
         <textarea
@@ -1734,7 +1735,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-etyme-muted">
+      <span className="text-[12px] font-semibold uppercase tracking-wider text-etyme-muted">
         {label}
       </span>
       <input
@@ -1743,7 +1744,7 @@ function Field({
         placeholder={placeholder}
         className="mt-1 w-full rounded border border-etyme-rule bg-etyme-surface px-2.5 py-1.5 text-sm tabular-nums"
       />
-      {hint && <span className="mt-0.5 block text-[10px] text-etyme-faint">{hint}</span>}
+      {hint && <span className="mt-0.5 block text-[12px] text-etyme-faint">{hint}</span>}
     </label>
   )
 }

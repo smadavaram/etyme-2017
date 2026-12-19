@@ -169,7 +169,7 @@ export default function AnswerPage() {
             </div>
 
             {r.skills.length > 0 && (
-              <p className="mt-2 font-mono text-[11px] text-etyme-muted">
+              <p className="mt-2 font-mono text-[12px] text-etyme-muted">
                 {r.skills.join(' · ')}
               </p>
             )}
@@ -189,26 +189,26 @@ export default function AnswerPage() {
               </button>
             ) : (
               <div className="mt-4 space-y-2 border-t border-etyme-rule pt-4">
-                <textarea
+                <textarea aria-label="The CV"
                   value={cv}
                   onChange={(e) => setCv(e.target.value)}
                   rows={7}
                   placeholder="Paste the CV here"
                   className="w-full rounded border border-etyme-rule bg-etyme-raised p-3
                              font-mono text-[12px] leading-relaxed text-etyme-ink
-                             placeholder:text-etyme-faint"
+                             placeholder:text-etyme-muted"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:grid-cols-4">
-                  <input value={name} onChange={(e) => setName(e.target.value)}
+                  <input aria-label="Name" value={name} onChange={(e) => setName(e.target.value)}
                     placeholder="Name (read from CV)"
                     className="rounded border border-etyme-rule bg-etyme-raised px-2 py-1.5 text-[12px]" />
-                  <input value={email} onChange={(e) => setEmail(e.target.value)}
+                  <input aria-label="Email" value={email} onChange={(e) => setEmail(e.target.value)}
                     placeholder="Email (read from CV)"
                     className="rounded border border-etyme-rule bg-etyme-raised px-2 py-1.5 text-[12px]" />
-                  <input value={rate} onChange={(e) => setRate(e.target.value)} inputMode="decimal"
+                  <input aria-label="Rate per hour" value={rate} onChange={(e) => setRate(e.target.value)} inputMode="decimal"
                     placeholder={r.band.max ? `Rate — up to ${money(r.band.max)}` : 'Rate per hour'}
                     className="rounded border border-etyme-rule bg-etyme-raised px-2 py-1.5 text-[12px] tabular-nums" />
-                  <select value={workAuth} onChange={(e) => setWorkAuth(e.target.value)}
+                  <select aria-label="Work authorization" value={workAuth} onChange={(e) => setWorkAuth(e.target.value)}
                     className="rounded border border-etyme-rule bg-etyme-raised px-2 py-1.5 text-[12px]">
                     <option value="">Work permit…</option>
                     <option value="US_CITIZEN">US Citizen</option>
@@ -219,7 +219,7 @@ export default function AnswerPage() {
                     <option value="TN">TN</option>
                   </select>
                 </div>
-                <p className="text-[11px] text-etyme-faint">
+                <p className="text-[12px] text-etyme-faint">
                   The permit is never read from a CV — say what they hold.
                 </p>
 

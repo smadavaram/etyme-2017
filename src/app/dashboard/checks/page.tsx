@@ -163,7 +163,7 @@ export default function ChecksPage() {
       />
 
       {q && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Stat
             label="This week"
             tone={q.week.behind ? 'attention' : 'default'}
@@ -244,7 +244,7 @@ export default function ChecksPage() {
             <Chip tone={item.verdict === 'PASS' ? 'verified' : 'attention'}>
               {item.code.replace(/_/g, ' ').toLowerCase()}
             </Chip>
-            <span className="text-[11px] text-etyme-faint">
+            <span className="text-[12px] text-etyme-faint">
               {at + 1} of {q!.sample.length}
             </span>
           </div>

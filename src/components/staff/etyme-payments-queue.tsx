@@ -6,10 +6,10 @@ import { readJson } from '@/lib/read-response'
 import { centsWords } from '@/lib/money/pricing-flow'
 import { formatDay } from '@/lib/format-date'
 
-type Head = { id: string; number: string; firm: string; totalCents: number; currency: string }
+type Head = { id: string; number: string; firm: string; totalCents: number; currency: string; kind: string }
 type Reported = Head & { reportReference: string | null; reportedAt: string | null; reportedByPersonId: string | null }
 type Paid = Head & { paidAt: string | null; confirmedByPersonId: string | null }
-type Refund = { id: string; status: 'REQUESTED' | 'APPROVED' | 'REFUSED'; amountCents: number; reason: string; at: string; requestedByPersonId: string; approvedByPersonId: string | null; invoice: Head | null }
+type Refund = { id: string; status: 'REQUESTED' | 'APPROVED' | 'REFUSED'; amountCents: number; reason: string; at: string; requestedByPersonId: string; approvedByPersonId: string | null; invoice: (Head & { confirmedByPersonId?: string | null }) | null }
 type Queue = { reported: Reported[]; paid: Paid[]; refunds: Refund[]; me: string }
 
 const input = 'rounded-md border border-etyme-rule bg-etyme-raised px-2 py-1 text-[13px]'
@@ -20,7 +20,8 @@ const WORD = { REQUESTED: 'Waiting', APPROVED: 'Approved', REFUSED: 'Refused' } 
 /**
  * Etyme staff: payments firms reported on Etyme's invoices, confirmed
  * against the bank's proof or refused, and refunds asked for by one person
- * and decided by another (decision 189 rule 6). Approval waits on a ruling.
+ * and decided by another (decision 189 rule 6). An approval is a credit note
+ * against the original invoice; a month invoice's approval waits on a ruling.
  * Nothing here moves money. Drawn on its own page and on the Superadmin
  * page, where the staff walks open it (`embedded` drops the page heading).
  */
@@ -60,8 +61,11 @@ export function EtymePaymentsQueue({ embedded = false }: { embedded?: boolean })
         {!actions ? null
           : r.invoice == null ? <Chip tone="danger">Invoice missing</Chip>
           : r.requestedByPersonId === q.me ? <Chip tone="passive">You asked</Chip>
+          : r.invoice.confirmedByPersonId === q.me ? <Chip tone="passive">You recorded this payment</Chip>
           : <>
-            <Chip tone="passive" title="How a refunded Etyme invoice is corrected on the books is not ruled yet, so no refund is approved.">Approval waits on a ruling</Chip>
+            {r.invoice.kind === 'SERVICE'
+              ? <IconAction icon="check" label="Approve refund" onClick={() => void act({ act: 'APPROVE_REFUND', refundId: r.id }, `Refund approved. A credit note against ${r.invoice!.number} is issued.`)} />
+              : <Chip tone="passive" title="A month invoice’s refund also moves the partner’s share and the paid-through month, which is not ruled yet.">Approval waits on a ruling</Chip>}
             <IconAction icon="close" tone="danger" label="Refuse refund" onClick={() => void act({ act: 'REFUSE_REFUND', refundId: r.id }, 'Refund refused.')} />
           </>}
       </td>
@@ -76,7 +80,7 @@ export function EtymePaymentsQueue({ embedded = false }: { embedded?: boolean })
       {failed && <p role="alert" className="text-[13px] text-etyme-danger" data-refused>{failed}</p>}
 
       <Panel title={`Reported payments · ${q.reported.length}`}>
-        <table className="w-full text-[14px] tabular-nums" data-reported>
+        <div className="overflow-scroll-x"><table className="w-full text-[14px] tabular-nums" data-reported>
           <thead><tr className="text-left text-[12px] text-etyme-muted"><th className="px-3 py-1 font-medium">Invoice</th><th className="px-3 py-1 font-medium">Firm</th><th className="px-3 py-1 text-right font-medium">Amount</th><th className="px-3 py-1 font-medium">Their reference</th><th className="px-3 py-1 font-medium">Bank proof</th><th className="px-3 py-1 font-medium">Reason to refuse</th><th className="px-3 py-1" /></tr></thead>
           <tbody>{q.reported.length === 0 && none(7, 'No payment reported')}{q.reported.map((x) => {
             const mine = x.reportedByPersonId === q.me
@@ -96,27 +100,27 @@ export function EtymePaymentsQueue({ embedded = false }: { embedded?: boolean })
               </tr>
             )
           })}</tbody>
-        </table>
+        </table></div>
       </Panel>
 
       <Panel title={`Refunds waiting · ${waiting.length}`}>
-        <table className="w-full text-[14px] tabular-nums" data-refunds>
+        <div className="overflow-scroll-x"><table className="w-full text-[14px] tabular-nums" data-refunds>
           <thead><tr className="text-left text-[12px] text-etyme-muted"><th className="px-3 py-1 font-medium">Invoice</th><th className="px-3 py-1 font-medium">Firm</th><th className="px-3 py-1 text-right font-medium">Refund</th><th className="px-3 py-1 font-medium">Reason</th><th className="px-3 py-1 font-medium">Status</th><th className="px-3 py-1" /></tr></thead>
           <tbody>{waiting.length === 0 && none(6, 'No refund waiting')}{waiting.map((r) => refundRow(r, true))}</tbody>
-        </table>
+        </table></div>
       </Panel>
 
       {decided.length > 0 && (
         <Panel title={`Refunds decided · ${decided.length}`}>
-          <table className="w-full text-[14px] tabular-nums" data-refunds-decided>
+          <div className="overflow-scroll-x"><table className="w-full text-[14px] tabular-nums" data-refunds-decided>
             <thead><tr className="text-left text-[12px] text-etyme-muted"><th className="px-3 py-1 font-medium">Invoice</th><th className="px-3 py-1 font-medium">Firm</th><th className="px-3 py-1 text-right font-medium">Refund</th><th className="px-3 py-1 font-medium">Reason</th><th className="px-3 py-1 font-medium">Status</th><th className="px-3 py-1" /></tr></thead>
             <tbody>{decided.map((r) => refundRow(r, false))}</tbody>
-          </table>
+          </table></div>
         </Panel>
       )}
 
       <Panel title={`Paid invoices · ${q.paid.length}`}>
-        <table className="w-full text-[14px] tabular-nums" data-paid>
+        <div className="overflow-scroll-x"><table className="w-full text-[14px] tabular-nums" data-paid>
           <thead><tr className="text-left text-[12px] text-etyme-muted"><th className="px-3 py-1 font-medium">Invoice</th><th className="px-3 py-1 font-medium">Firm</th><th className="px-3 py-1 text-right font-medium">Paid</th><th className="px-3 py-1 font-medium">Refund ($)</th><th className="px-3 py-1 font-medium">Reason</th><th className="px-3 py-1" /></tr></thead>
           <tbody>{q.paid.length === 0 && none(6, 'No paid invoice')}{q.paid.map((x) => (
             <tr key={x.id} className="border-t border-etyme-rule" data-paid-row={x.number}>
@@ -130,7 +134,7 @@ export function EtymePaymentsQueue({ embedded = false }: { embedded?: boolean })
               }} /></td>
             </tr>
           ))}</tbody>
-        </table>
+        </table></div>
       </Panel>
     </div>
   )

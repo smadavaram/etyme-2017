@@ -3,6 +3,7 @@
 import { useState, type MouseEvent } from 'react'
 import { EtymeMark } from '@/components/logo'
 import { DemoLink } from './demo-link'
+import { PillIcon } from './pill-icon'
 import type { MapCell, RoleMap, Tone } from './corvane-map'
 
 /**
@@ -47,12 +48,12 @@ const CHIP: Record<Tone, string> = {
 
 function Cell({ c }: { c: MapCell }) {
   const words = c.chip
-    ? <span className={`inline-block whitespace-nowrap rounded-full px-2 py-px text-[11px] font-semibold ${CHIP[c.chip]}`}>{c.t}</span>
+    ? <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-px text-[12px] font-semibold ${CHIP[c.chip]}`}><PillIcon tone={c.chip} />{c.t}</span>
     : <span className={`${c.strong ? 'font-semibold text-etyme-ink' : ''} ${c.att ? 'text-etyme-attention' : ''}`}>{c.t}</span>
   return (
     <>
       {words}
-      {c.sub && <span className="block text-[11px] font-normal text-etyme-muted">{c.sub}</span>}
+      {c.sub && <span className="block text-[12px] font-normal text-etyme-muted">{c.sub}</span>}
     </>
   )
 }
@@ -99,8 +100,8 @@ export function CorvaneMapView({ map, seat, hrefs, doorsOpen, inPage = false }: 
               aria-current={v.key === cur ? (inPage ? 'true' : 'page') : undefined}
               className={`whitespace-nowrap rounded-full border px-3 py-1 text-[13px] transition-colors ${FOCUS} ${
                 v.key === cur
-                  ? 'border-etyme-action bg-etyme-action text-white'
-                  : 'border-etyme-rule bg-etyme-canvas text-etyme-ink hover:border-etyme-action'
+                  ? 'border-etyme-ink bg-etyme-ink text-etyme-canvas'
+                  : 'border-etyme-rule bg-etyme-canvas text-etyme-ink hover:border-etyme-ink'
               }`}
             >
               {v.tab}
@@ -118,9 +119,9 @@ export function CorvaneMapView({ map, seat, hrefs, doorsOpen, inPage = false }: 
           <dl className="mt-3 grid grid-cols-1 gap-px border-t border-etyme-rule bg-etyme-rule min-[340px]:grid-cols-2 lg:grid-cols-5">
             {v.stats.map((s) => (
               <div key={s.label} className="bg-etyme-surface px-3.5 py-2.5 min-[340px]:last:odd:col-span-2 lg:last:odd:col-span-1">
-                <dt className="text-[10px] uppercase tracking-[0.06em] text-etyme-muted">{s.label}</dt>
+                <dt className="text-[12px] uppercase tracking-[0.06em] text-etyme-muted">{s.label}</dt>
                 <dd className={`font-serif text-[22px] leading-tight tracking-[-0.02em] tabular-nums ${s.att ? 'text-etyme-attention' : 'text-etyme-ink'}`}>{s.value}</dd>
-                {s.sub && <dd className="text-[11px] text-etyme-muted">{s.sub}</dd>}
+                {s.sub && <dd className="text-[12px] text-etyme-muted">{s.sub}</dd>}
               </div>
             ))}
           </dl>
@@ -130,7 +131,7 @@ export function CorvaneMapView({ map, seat, hrefs, doorsOpen, inPage = false }: 
               <thead>
                 <tr>
                   {v.columns.map((c) => (
-                    <th key={c.t} scope="col" className={`${c === v.columns[0] ? STICKY : ''} whitespace-nowrap border-b border-etyme-rule px-3 py-2 text-[10px] font-medium uppercase tracking-[0.06em] text-etyme-muted ${c.right ? 'text-right' : 'text-left'}`}>
+                    <th key={c.t} scope="col" className={`${c === v.columns[0] ? STICKY : ''} whitespace-nowrap border-b border-etyme-rule px-3 py-2 text-[12px] font-medium uppercase tracking-[0.06em] text-etyme-muted ${c.right ? 'text-right' : 'text-left'}`}>
                       {c.t}
                     </th>
                   ))}
@@ -157,7 +158,7 @@ export function CorvaneMapView({ map, seat, hrefs, doorsOpen, inPage = false }: 
                 <DemoLink
                   target={v.demo.target}
                   label={v.demo.label}
-                  className={`font-semibold text-etyme-action-press underline-offset-4 hover:underline ${FOCUS} rounded-sm`}
+                  className={`tap font-semibold text-etyme-action-press underline-offset-4 hover:underline ${FOCUS} rounded-sm`}
                 />
               </span>
             ) : (

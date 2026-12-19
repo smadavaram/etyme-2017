@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { acceptingOwnSubmission, sameFirmBothSides, NO_SELF_ACCEPTANCE, SAME_FIRM_BOTH_SIDES } from '@/lib/timesheet-authority'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { staffOnly } from '@/lib/seat'
@@ -357,6 +358,15 @@ export async function POST(
     )
   }
 
+  // No self-acceptance (ruled 2026-12-17): the person whose week this is
+  // never answers it, from any firm's seat, and never corrects an answer.
+  if (acceptingOwnSubmission(caller.person.id, t.personId)) {
+    return NextResponse.json(
+      { error: { code: 'SELF_ACCEPTANCE', message: NO_SELF_ACCEPTANCE } },
+      { status: 403 }
+    )
+  }
+
   // ── Correcting what we already said ─────────────────────────────────
   if (body?.supersedes) {
     const old = all.find((a) => a.id === body.supersedes && a.companyId === companyId)
@@ -490,6 +500,21 @@ export async function POST(
   // accepts. Posted to the month the work was done rather than the month
   // somebody got round to signing it.
   await postAssertion(created.id, caller.person.id)
+
+  // One firm on both sides of the hop this week is filed on: flagged.
+  const buyer = walked.sell.endClientCompanyId ?? walked.sell.clientCompanyId
+  if (sameFirmBothSides(walked.sell.companyId, buyer) && companyId === buyer) {
+    await prisma.automationLog.create({
+      data: {
+        companyId,
+        action: 'HOP_SAME_FIRM_BOTH_SIDES',
+        summary: `${t.person.name}'s week was answered by ${caller.person.name ?? 'a named person'}, with one firm on both sides`,
+        reason: SAME_FIRM_BOTH_SIDES,
+        payload: { timesheetId: t.id, assertionId: created.id, acceptedById: caller.person.id, submittedById: t.personId },
+        reversible: false,
+      },
+    }).catch(() => {})
+  }
 
   const after = chain(record, walked.legs, [...all, toAssertion(created, names)])
   const reader = readerOf(caller, t.personId)

@@ -193,7 +193,7 @@ export default function MilestonesPage() {
 
       {data && orders.length > 0 && (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-4">
             <Stat
               label="Ready to bill"
               value={acrossCurrencies(data, 'billableCents')}
@@ -299,7 +299,7 @@ export default function MilestonesPage() {
                         </p>
                       )}
                       {m.waited.unknowns.length > 0 && (
-                        <p className="text-[11px] text-etyme-faint mt-1">
+                        <p className="text-[12px] text-etyme-faint mt-1">
                           {m.waited.unknowns[0]}
                         </p>
                       )}
@@ -354,7 +354,7 @@ export default function MilestonesPage() {
                           </button>
                         ))}
                       </div>
-                      <p className="text-[11px] text-etyme-faint mt-2">
+                      <p className="text-[12px] text-etyme-faint mt-2">
                         One of these, not a sentence. A reason nobody can count is a reason
                         nobody keeps.
                       </p>

@@ -123,24 +123,51 @@ export function publicProfileOf(i: PublicProfileInput): PublicProfile {
  * name such as a naturalization certificate or a driver's license would put
  * her work authorization or her identity on a public page.
  *
- * Pax's ruling 2 (2026-12-11): a certification reads "Verified" on the
- * public page only after a person examined the paper; before that it
- * reads "Self-reported". A certificate Etyme issued was confirmed by a
- * person before it was issued (decisions 168, 181: a person confirms every
- * certificate), so it is Verified. A name she typed has no paper a person
- * examined behind it, so it is Self-reported. One name is listed once,
- * the Verified reading winning. Pure.
+Pax's paperwork rulings (2026-12-15, closing the Dec 11 hold), on the
+ * converged design's three fact grades:
+ *
+ * - Proven: a certificate Etyme issued (a person graded it before it was
+ *   issued, decisions 168 and 181), or a typed one whose uploaded paper a
+ *   person has examined.
+ * - Evidenced: she typed it and uploaded the paper; nobody has examined it yet.
+ * - Claimed: she typed it and sent no paper.
+ *
+ * A typed line names its paper by `documentId`; only her own papers are
+ * passed in, so a line cannot point at somebody else's. One name is listed
+ * once, the higher grade winning. Pure.
  */
-export type CertStanding = 'Verified' | 'Self-reported'
+export type CertStanding = 'Proven' | 'Evidenced' | 'Claimed'
 export type PublicCertification = { name: string; standing: CertStanding }
 
-export function publicCertifications(i: { issued: string[]; typedByHer: unknown }): PublicCertification[] {
+/** Her own uploaded paper, as the record holds it: sent, and whether a person examined it. */
+export type CertPaper = { status: string; examinedAt: Date | string | null }
+
+/** One certification's grade. Etyme's own issue is proven; a typed one is graded by its paper. */
+export function certificationGrade(i: { issuedByEtyme: boolean; paper?: CertPaper | null }): CertStanding {
+  if (i.issuedByEtyme) return 'Proven'
+  const p = i.paper
+  if (!p || !['UPLOADED', 'SIGNED'].includes(p.status)) return 'Claimed'
+  return p.examinedAt ? 'Proven' : 'Evidenced'
+}
+
+const RANK: Record<CertStanding, number> = { Claimed: 0, Evidenced: 1, Proven: 2 }
+
+export function publicCertifications(i: { issued: string[]; typedByHer: unknown; papers?: Readonly<Record<string, CertPaper>> }): PublicCertification[] {
   const typed = (Array.isArray(i.typedByHer) ? i.typedByHer : [])
-    .map((r) => (r && typeof r === 'object' ? (r as Record<string, unknown>).name : null))
-    .filter((v): v is string => typeof v === 'string')
+    .map((r) => (r && typeof r === 'object' ? r as Record<string, unknown> : null))
+    .filter((r): r is Record<string, unknown> => !!r && typeof r.name === 'string')
   const out = new Map<string, PublicCertification>()
-  for (const n of i.issued.map((c) => c.trim()).filter(Boolean)) out.set(n, { name: n, standing: 'Verified' })
-  for (const n of typed.map((c) => c.trim()).filter(Boolean)) if (!out.has(n)) out.set(n, { name: n, standing: 'Self-reported' })
+  const put = (name: string, standing: CertStanding) => {
+    const had = out.get(name)
+    if (!had || RANK[standing] > RANK[had.standing]) out.set(name, { name, standing })
+  }
+  for (const n of i.issued.map((c) => c.trim()).filter(Boolean)) put(n, certificationGrade({ issuedByEtyme: true }))
+  for (const r of typed) {
+    const n = (r.name as string).trim()
+    if (!n) continue
+    const paper = typeof r.documentId === 'string' ? i.papers?.[r.documentId] ?? null : null
+    put(n, certificationGrade({ issuedByEtyme: false, paper }))
+  }
   return [...out.values()]
 }
 
@@ -201,4 +228,57 @@ export function publicLinkOnCard(
     : p
   const state = publicLinkState(facts)
   return { state, badge: PUBLIC_LINK_BADGE[state].label, url: publicLinkPath(facts), canAsk: !typed }
+}
+
+// ── The public page itself (Pax, 2026-12-13) ──────────────────────────
+
+/**
+ * Everything the public page and its data address may carry: the six safe
+ * fields and nothing else. Pax's build note of 2026-12-13: "shows ONLY the
+ * safe fields: name, title, skills, experience, education, certifications".
+ * So her own free-text intro, her location, her availability, her photo and
+ * the separate list of courses are not on it: free text can carry a phone
+ * number or an email address, and the others are not on the list. A course
+ * a person confirmed already shows as a Verified certification.
+ *
+ * Each section still shows only while she shows it (decision 170). Pure.
+ */
+export const PUBLIC_PAGE_FIELDS = ['name', 'title', 'skills', 'experience', 'education', 'certifications'] as const
+
+export type PublicPageInput = {
+  portfolio: {
+    name: string
+    headline: string
+    skills: { skill: string; years: number | null }[]
+    engagements: { role: string; skills: string[]; lasted: string; sector: string | null; location: string | null; current: boolean }[]
+    totalYears: number | null
+  }
+  shown: readonly string[]
+  education: string[]
+  certifications: PublicCertification[]
+}
+
+export type PublicPage = {
+  name: string
+  title: string | null
+  skills: { skill: string; years: number | null }[] | null
+  experience: { totalYears: number | null; engagements: { role: string; lasted: string; current: boolean; sector: string | null; skills: string[] }[] } | null
+  education: string[] | null
+  certifications: PublicCertification[] | null
+}
+
+export function publicPageOf(r: PublicPageInput): PublicPage {
+  const show = (s: string) => r.shown.includes(s)
+  const p = r.portfolio
+  return {
+    name: p.name,
+    title: p.headline?.trim() ? p.headline : null,
+    skills: show('skills') ? p.skills.map((s) => ({ skill: s.skill, years: s.years })) : null,
+    // By sector, never the client and never where the work was done.
+    experience: show('placements')
+      ? { totalYears: p.totalYears, engagements: p.engagements.map((e) => ({ role: e.role, lasted: e.lasted, current: e.current, sector: e.sector, skills: [...e.skills] })) }
+      : null,
+    education: show('education') ? [...r.education] : null,
+    certifications: show('certifications') ? r.certifications.map((c) => ({ name: c.name, standing: c.standing })) : null,
+  }
 }

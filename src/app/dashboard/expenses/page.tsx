@@ -12,6 +12,8 @@ import { sidebarPropsFrom } from '@/components/shell/sidebar-props'
 import { WhereItStands } from './where-it-stands'
 import { RecordPlacementModal } from '../contracts/record-placement-modal'
 import { RECORDED_NOT_STARTED, mayRecordPlacementInline } from '@/lib/money/inline-placement'
+import { formatDay } from '@/lib/format-date'
+import { offersExpense, PICKER_PAGE_SIZE, PICKER_MAX_PAGES } from '@/lib/money/expense-on-draft'
 
 /**
  * Expenses working surface — reimbursable and company expenses.
@@ -92,12 +94,12 @@ function statusChipClass(status: string): string {
 
 function categoryLabel(cat: string): string {
   const map: Record<string, string> = {
-    TRAVEL:     '✈ Travel',
-    EQUIPMENT:  '🖥 Equipment',
-    TRAINING:   '📚 Training',
-    RELOCATION: '🏠 Relocation',
-    MEALS:      '🍽 Meals',
-    OTHER:      '📋 Other',
+    TRAVEL:     'Travel',
+    EQUIPMENT:  'Equipment',
+    TRAINING:   'Training',
+    RELOCATION: 'Relocation',
+    MEALS:      'Meals',
+    OTHER:      'Other',
   }
   return map[cat] ?? cat
 }
@@ -133,7 +135,7 @@ function timeAgo(dateStr: string): string {
   if (hours < 24) return `${hours}h ago`
   const days = Math.floor(hours / 24)
   if (days < 7) return `${days}d ago`
-  return d.toLocaleDateString()
+  return formatDay(d)
 }
 
 // ── Contract option for the consultant dropdown ─────
@@ -196,19 +198,29 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
   useEffect(() => {
     async function load() {
       try {
-        const res = await fetch('/api/contracts?side=sell&state=IN_PROGRESS&limit=100&books=own')
-        if (res.ok) {
-          const body = await res.json()
-          const raw = body.data?.contracts ?? []
-          setContracts(
-            raw.map((c: any) => ({
-              id: c.id,
-              personId: c.person?.id ?? c.personId,
-              personName: c.person?.name ?? 'Unknown',
-              clientName: c.clientCompany?.name ?? c.clientName ?? 'Unknown',
-            }))
-          )
+        // Every page, live and recently ended (2026-12-15): the list caps a
+        // page at 50, so asking for 100 silently dropped every placement
+        // past the 50th, and an ended placement's last expense had no line.
+        const today = new Date().toISOString().slice(0, 10)
+        const raw: any[] = []
+        for (const state of ['IN_PROGRESS', 'ENDED']) {
+          for (let page = 1; page <= PICKER_MAX_PAGES; page++) {
+            const res = await fetch(`/api/contracts?side=sell&state=${state}&limit=${PICKER_PAGE_SIZE}&page=${page}&books=own`)
+            if (!res.ok) break
+            const body = await res.json()
+            const rows: any[] = body.data?.contracts ?? []
+            raw.push(...rows.filter((c) => offersExpense({ state: c.state ?? state, endDate: c.endDate ?? null }, today)))
+            if (page >= (body.data?.pagination?.totalPages ?? 1)) break
+          }
         }
+        setContracts(
+          raw.map((c: any) => ({
+            id: c.id,
+            personId: c.person?.id ?? c.personId,
+            personName: c.person?.name ?? 'Unknown',
+            clientName: c.clientCompany?.name ?? c.clientName ?? 'Unknown',
+          }))
+        )
       } catch {
         // Non-fatal — the dropdown will just be empty
       } finally {
@@ -330,7 +342,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
                 </button>
               )}
             </div>
-            <select
+            <select aria-label="Consultant"
               required
               value={sellContractId}
               onChange={(e) => handleContractChange(e.target.value)}
@@ -352,7 +364,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>Category *</label>
-              <select
+              <select aria-label="Category"
                 required
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
@@ -376,7 +388,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
                 />
                 <span>
                   <span className="text-sm font-medium text-etyme-ink">Client-billable</span>
-                  <span className="block text-[11px] text-etyme-faint">(appears on bills)</span>
+                  <span className="block text-[12px] text-etyme-faint">(appears on bills)</span>
                 </span>
               </label>
             </div>
@@ -385,7 +397,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
           {/* Description */}
           <div>
             <label className={labelClass}>Description *</label>
-            <input
+            <input aria-label="Description"
               type="text"
               required
               value={description}
@@ -399,7 +411,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>Start date *</label>
-              <input
+              <input aria-label="Start date"
                 type="date"
                 required
                 value={periodStart}
@@ -409,7 +421,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
             </div>
             <div>
               <label className={labelClass}>End date *</label>
-              <input
+              <input aria-label="End date"
                 type="date"
                 required
                 value={periodEnd}
@@ -425,7 +437,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
             <div className="space-y-2">
               {items.map((item, idx) => (
                 <div key={idx} className="flex items-start gap-2">
-                  <input
+                  <input aria-label="Item description"
                     type="text"
                     required
                     value={item.description}
@@ -433,7 +445,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
                     className={`${inputClass} flex-[3]`}
                     placeholder="Description"
                   />
-                  <input
+                  <input aria-label="Quantity"
                     type="number"
                     required
                     min={1}
@@ -442,7 +454,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
                     className={`${inputClass} flex-[1] tabular-nums`}
                     placeholder="Qty"
                   />
-                  <input
+                  <input aria-label="Unit price"
                     type="number"
                     required
                     min={0}
@@ -486,7 +498,7 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
           {/* Receipt URL */}
           <div>
             <label className={labelClass}>Receipt URL</label>
-            <input
+            <input aria-label="Receipt URL"
               type="url"
               value={receiptUrl}
               onChange={(e) => setReceiptUrl(e.target.value)}
@@ -701,7 +713,7 @@ export default function ExpensesPage() {
       render: (row) => (
         <div>
           <p className="font-medium text-etyme-ink">{row.person.name}</p>
-          <p className="text-[11px] text-etyme-faint truncate max-w-[180px]">{row.description}</p>
+          <p className="text-[12px] text-etyme-faint line-clamp-2 max-w-[260px]">{row.description}</p>
         </div>
       ),
       sortValue: (row) => row.person.name,
@@ -716,7 +728,7 @@ export default function ExpensesPage() {
         <span className="text-etyme-ink">
           {row.client.name}
           {!isClient && (
-            <span className="block text-[11px] text-etyme-faint">{row.client.role === 'CLIENT' ? 'your client' : 'your supplier'}</span>
+            <span className="block text-[12px] text-etyme-faint">{row.client.role === 'CLIENT' ? 'your client' : 'your supplier'}</span>
           )}
         </span>
       ) : <span className="text-etyme-faint">—</span>,
@@ -895,7 +907,7 @@ export default function ExpensesPage() {
       )}
 
       {/* Stats row — prototype Stat component pattern */}
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {/* No figure the route would not add up: one currency, every row read. */}
         <Stat label="Total expenses" value={totals ? formatUSD(totals.grand, totals.currency) : '—'} sub={totals ? `${stats.total} reports` : totalsSay ?? ''} />
         <Stat label="Billable" value={totals ? formatUSD(totals.billable, totals.currency) : '—'} sub={totals ? `${totals.billableCount} reports` : ''} />
@@ -924,7 +936,7 @@ export default function ExpensesPage() {
             <button
               onClick={() => handleBatchAction('approve')}
               disabled={actionLoading}
-              className="btn-primary text-[13px] disabled:opacity-50"
+              className="btn-secondary text-[13px] disabled:opacity-50"
             >
               {actionLoading ? 'Processing…' : `Approve all submitted (${stats.pending})`}
             </button>

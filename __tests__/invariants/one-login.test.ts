@@ -108,10 +108,12 @@ describe('the account menu switches between companies by logo and name', () => {
     const list = read('src/components/shell/hat-list.tsx')
     expect(list).toContain('<FirmMark')
     expect(list).toContain('useSeatBrands()')
-    // One switch for the menu and the chooser: it pins the seat and opens /setup, which reads the firm's own home.
+    // One switch for the menu and the chooser: it pins the seat and opens the workspace, which reads the firm's own home.
+    // Decision 213: a switch never detours through /setup.
     const provider = read('src/components/session-provider.tsx')
     expect(provider).toMatch(/void putOnHat\(line/)
-    expect(provider).toMatch(/window\.location\.assign\(line\.hat === 'firm' \? START_HREF : ASK_ETYME_HREF\)/)
+    expect(provider).toMatch(/window\.location\.assign\(switchLandsOn\(line\)\)/)
+    expect(provider).toMatch(/line\.hat === 'firm' \? FIRM_SWITCH_HREF : ASK_ETYME_HREF/)
     expect(read('src/app/(auth)/choose/page.tsx')).toContain('putOnHat(')
   })
 

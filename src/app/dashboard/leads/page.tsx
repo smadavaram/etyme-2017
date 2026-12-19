@@ -113,7 +113,7 @@ function PasteBox({ onRead }: { onRead: (summary: string) => void }) {
         aria-label="Job advert or forwarded email"
         spellCheck={false}
         placeholder={`Senior Cost Accountant\nLocation: Denver, CO (Hybrid)\nRate: $62 - $68/hr C2C\nSkills: Cost accounting, General ledger\nPosted by: Harborline Tech`}
-        className="w-full rounded-md border border-etyme-rule bg-etyme-raised p-3 font-mono text-[12px] leading-relaxed text-etyme-ink placeholder:text-etyme-faint focus:border-etyme-action focus:outline-none"
+        className="w-full rounded-md border border-etyme-rule bg-etyme-raised p-3 font-mono text-[12px] leading-relaxed text-etyme-ink placeholder:text-etyme-muted focus:border-etyme-action focus:outline-none"
       />
 
       <div className="mt-3 flex items-center gap-3">
@@ -257,7 +257,7 @@ function Seat({ seat, onWrittenUp }: { seat: Opening; onWrittenUp: (note: string
                 </span>
                 <span className="text-etyme-faint"> · {l.source.toLowerCase()} · {when(l.seenAt)}</span>
                 {l.matchBecause.length > 0 && (
-                  <p className="mt-0.5 text-[11px] text-etyme-muted">
+                  <p className="mt-0.5 text-[12px] text-etyme-muted">
                     Same seat because {l.matchBecause.join(', ')}.
                   </p>
                 )}
@@ -345,7 +345,7 @@ export default function LeadsPage() {
       )}
 
       {seats.length > 0 && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Stat label="Seats" value={seats.length} />
           <Stat label="Seen more than once" value={multiRoute} tone={multiRoute > 0 ? 'attention' : 'default'} />
           <Stat label="Not written up" value={unwritten} />

@@ -141,6 +141,11 @@ function Evidence({ m }: { m: DoorModel }) {
   return <ProofList m={m} className="d-proof" />
 }
 
+/** The lane's skills, without the one the lane is named after. */
+export function laneSkills(l: { name: string; skills: readonly string[] }): string[] {
+  return l.skills.filter((s) => s.trim().toLowerCase() !== l.name.trim().toLowerCase()).slice(0, 5)
+}
+
 function Lanes({ m }: { m: DoorModel }) {
   return (
     <>
@@ -149,7 +154,8 @@ function Lanes({ m }: { m: DoorModel }) {
         {m.lanes.map((l) => (
           <li key={l.name} data-lane={l.name}>
             <h3>{l.name}</h3>
-            {l.skills.length > 0 && <p>{l.skills.slice(0, 5).join(' · ')}</p>}
+            {/* Decision 213: a skill that is the lane's own name is not said twice. */}
+            {laneSkills(l).length > 0 && <p>{laneSkills(l).join(' · ')}</p>}
           </li>
         ))}
       </ul>
@@ -185,9 +191,11 @@ function Process({ m }: { m: DoorModel }) {
 function Reach({ site, m, nodes }: { site: PublicSite; m: DoorModel; nodes: Nodes }) {
   return (
     <>
-      {nodes.contact ?? (<><h2>Talk to {m.name}</h2>{site.askBox
-        ? <p className="d-line"><a href="#ask">Send {m.name} a question</a>. It goes to the people who put consultants forward.</p>
-        : <p className="d-line">{site.does}</p>}</>)}
+      {/* Decision 213: no heading without a control under it. With an Ask box the section points at it; without one it is not drawn.
+          The link stands only where the page draws the box: a suppliers' door has none (UI defect R5, "two dead anchors"). */}
+      {nodes.contact ?? (site.askBox && nodes.ask
+        ? <><h2>Talk to {m.name}</h2><p className="d-line"><a href="#ask">Ask {m.name} a question</a></p></>
+        : null)}
     </>
   )
 }
@@ -250,7 +258,7 @@ export type DoorNav = { href: string; label: string }
  * the firm turned it on in Settings (decision 164); it is never required.
  */
 /** The bar every door page opens with: the DEMO band where it applies, the firm's mark and name, its sections. */
-function DoorTop({ b, demo, home, nav }: { b: DoorBranding; demo: boolean; home: string; nav: DoorNav[] }) {
+function DoorTop({ b, demo, home, nav, ask }: { b: DoorBranding; demo: boolean; home: string; nav: DoorNav[]; ask?: { href: string; label: string } }) {
   return (
     <>
       {b.fontHref && <link rel="stylesheet" href={b.fontHref} data-tenant-fonts />}
@@ -262,6 +270,8 @@ function DoorTop({ b, demo, home, nav }: { b: DoorBranding; demo: boolean; home:
           <nav aria-label="Sections" className="d-nav">
             {nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
           </nav>
+          {/* Decision 213: the one ask stays reachable after a scroll, on the sticky bar */}
+          {ask && <a className="d-btn d-bar-ask" data-bar-ask="" href={ask.href}>{ask.label}</a>}
         </div>
       </header>
     </>
@@ -273,7 +283,7 @@ function DoorFoot({ site, b, honesty }: { site: PublicSite; b: DoorBranding; hon
   return (
     <footer className="d-foot">
       <div className="d-in">
-        <p>{b.name} · on the record since {formatDayLong(site.liveSince)}.</p>
+        <p>{b.name} · on the record since {formatDayLong(site.recordSince ?? site.liveSince)}.</p>
         <p>{honesty}</p>
         <p className="d-legal" data-legal-links=""><a href={legalHref(site.slug, 'TERMS')}>{LEGAL_TITLES.TERMS}</a><span aria-hidden="true"> · </span><a href={legalHref(site.slug, 'PRIVACY')}>{LEGAL_TITLES.PRIVACY}</a></p>
         {site.runsOnEtyme === true && <p><a href="https://etyme.com" data-runs-on="">Runs on Etyme</a></p>}
@@ -304,7 +314,7 @@ export function DoorFrame({
       data-demo={m.demo ? '' : undefined}
       style={b.vars as CSSProperties}
     >
-      <DoorTop b={b} demo={m.demo} home="#main" nav={nav} />
+      <DoorTop b={b} demo={m.demo} home="#main" nav={nav} ask={m.primary} />
       <main id="main">
         {section(first)}
         <div className={m.rail ? 'd-body d-has-rail' : 'd-body'}>
@@ -368,7 +378,7 @@ export function PortalDoorView({ site, parts }: { site: PublicSite; parts: { boo
   return (
     <DoorFrame
       site={site} m={m} draw={draw}
-      nav={[{ href: '#openPositions', label: 'Open jobs' }, { href: '#process', label: 'How it works' }, { href: '#become', label: 'Become a supplier' }]}
+      nav={[{ href: '#openPositions', label: 'Open jobs' }, { href: '#process', label: 'How it works' }]}  // Become a supplier is the bar's one ask, never also a menu link (decision 213)
       honesty="Counts on this page are read from work recorded here. Rates are agreed with each supplier and are not published."
     />
   )

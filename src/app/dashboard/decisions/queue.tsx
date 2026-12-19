@@ -82,7 +82,7 @@ export function DecisionQueue({ onAnswered }: { onAnswered?: (refused: string | 
         </p>
       )}
       {data && data.items.length > 0 && (
-        <table className="w-full text-[14px] tabular-nums">
+        <div className="overflow-scroll-x"><table className="w-full text-[14px] tabular-nums">
           <thead>
             <tr className="text-left text-[12px] text-etyme-muted border-b border-etyme-rule">
               <th className="py-2 pr-3 font-normal">Question</th>
@@ -109,7 +109,7 @@ export function DecisionQueue({ onAnswered }: { onAnswered?: (refused: string | 
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
       {data?.mayOpen && <OpenDecisionForm data={data} onOpened={load} />}
     </section>

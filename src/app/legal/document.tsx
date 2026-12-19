@@ -177,8 +177,8 @@ export function LegalDocument({ docKey }: { docKey: LegalKey }) {
                 aria-current={p.key === docKey ? 'page' : undefined}
                 className={
                   p.key === docKey
-                    ? 'eyebrow text-etyme-ink underline underline-offset-4'
-                    : 'eyebrow text-etyme-faint hover:text-etyme-action'
+                    ? 'eyebrow inline-flex min-h-[24px] items-center py-1 text-etyme-ink underline underline-offset-4'
+                    : 'eyebrow inline-flex min-h-[24px] items-center py-1 text-etyme-faint hover:text-etyme-action'
                 }
               >
                 {p.short}

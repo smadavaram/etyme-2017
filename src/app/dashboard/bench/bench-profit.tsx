@@ -10,6 +10,7 @@ import { useSession } from '@/components/session-provider'
 import { mayChangeBenchPay } from '@/lib/bench-holiday-switch'
 import type { HolidayAnswerRow } from '@/lib/bench-profit'
 import { HolidaySwitchCell } from './holiday-switch'
+import { HelpTip } from '@/components/help-tip'
 
 /**
  * Bench profit — what the bench cost, and whether the work paid it back
@@ -149,7 +150,7 @@ export function BenchProfit() {
       render: (r) => (
         <div>
           <div className="text-[13px] font-medium text-etyme-ink">{r.name}</div>
-          <div className="text-[11px] text-etyme-muted">
+          <div className="text-[12px] text-etyme-muted">
             {r.placedAt ? `Placed at ${r.placedAt}` : r.spell === 'NOW' ? 'On the bench now' : '—'}
             {r.course ? ` · ${r.course}` : ''}
           </div>
@@ -173,7 +174,7 @@ export function BenchProfit() {
       render: (r) => (
         <div className="text-right">
           <span className="tabular-nums" title={r.costSays}>{money(r.costCents, r.currency)}</span>
-          {r.costCounted && <p className="text-[11px] text-etyme-muted">{r.costCounted}</p>}
+          {r.costCounted && <p className="text-[12px] text-etyme-muted">{r.costCounted}</p>}
         </div>
       ),
     },
@@ -196,7 +197,7 @@ export function BenchProfit() {
       render: (r) => (
         <div className="text-right">
           <span className="tabular-nums">{r.afterCommissionCents == null ? '—' : money(r.afterCommissionCents, r.marginCurrency ?? r.currency)}</span>
-          {r.commissionSays && <p className="text-[11px] text-etyme-muted">{r.commissionSays}</p>}
+          {r.commissionSays && <p className="text-[12px] text-etyme-muted">{r.commissionSays}</p>}
         </div>
       ),
     },
@@ -257,10 +258,13 @@ export function BenchProfit() {
   return (
     <div className="space-y-8 mb-8">
       <section>
-        <h2 className="headline-serif text-[20px] text-etyme-ink mb-1">Bench to bill</h2>
-        <p className="text-[13px] text-etyme-muted mb-1">
-          What each person’s days on the bench cost, against the margin earned since they were placed.
-        </p>
+        {/* The explainer sits behind the "?" (decision 213), not above the table. */}
+        <div className="mb-1 flex items-center gap-2">
+          <h2 className="headline-serif text-[20px] text-etyme-ink">Bench to bill</h2>
+          <HelpTip label="About bench to bill">
+            What each person’s days on the bench cost, against the margin earned since they were placed.
+          </HelpTip>
+        </div>
         {data && <p className="text-[12px] text-etyme-muted mb-3">Your bench pay policy: {data.policySays}</p>}
         {data?.reach?.says && (
           <p role="note" className="text-[13px] rounded border border-etyme-rule bg-etyme-surface px-3 py-2 mb-3 text-etyme-ink">
@@ -329,7 +333,7 @@ export function BenchProfit() {
         <section>
           <h2 className="headline-serif text-[20px] text-etyme-ink mb-1">Utilization</h2>
           <p className="text-[13px] text-etyme-ink mb-3">{data.utilization.says}</p>
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
             <Stat label="Billing" value={data.utilization.billingPct == null ? '—' : `${data.utilization.billingPct}%`} tone="verified" />
             <Stat label="On the bench" value={data.utilization.benchPct == null ? '—' : `${data.utilization.benchPct}%`} tone="attention" />
             <Stat label="Starting soon" value={String(data.utilization.startingSoon)} />
@@ -359,7 +363,7 @@ export function BenchProfit() {
 
       {data && (
         <section className="text-[12px] text-etyme-muted space-y-1">
-          <p className="stat-label text-[10px]">How these figures are worked out</p>
+          <p className="stat-label text-[12px]">How these figures are worked out</p>
           {data.basis.map((b) => <p key={b}>{b}</p>)}
         </section>
       )}

@@ -5,6 +5,7 @@ import { prisma } from '@/lib/db'
 import { staffOnly } from '@/lib/seat'
 import { hasPermission } from '@/lib/permissions'
 import { awardDoor } from '@/lib/award'
+import { namesFor } from '@/lib/non-solicit'
 import {
   headline, waitingOn, placeFromRound, shapeRow as shape, rowToInterview as asInterview, readerZone,
 } from '@/lib/interviews'
@@ -50,7 +51,7 @@ export async function GET(request: NextRequest) {
       submission: {
         select: {
           id: true, rate: true, status: true, personId: true, requirementId: true,
-          fromCompanyId: true, toCompanyId: true,
+          fromCompanyId: true, toCompanyId: true, nonSolicitRequired: true, nonSolicitAcceptedAt: true,
           person: { select: { name: true } },
           requirement: { select: { id: true, title: true, interviewers: true, companyId: true } },
           fromCompany: { select: { name: true } },
@@ -83,12 +84,15 @@ export async function GET(request: NextRequest) {
   const placedOn = new Map(lines.map((l) => [`${l.requirementId}:${l.personId}`, l.id]))
   const mayHire = hasPermission(caller.permissions, 'requirements.write')
   const zone = readerZone(caller.person.timezone, browserZone)
+  // The firm she was sent up to across a layer reads her masked until it
+  // accepts the non-solicit, and again once the chain ends (decision 215).
+  const nameOf = await namesFor(companyId, rows.map((r) => r.submission))
 
   const items = rows.map((row) => {
     const names = {
       vendor: row.submission.fromCompany.name,
       client: row.submission.toCompany?.name ?? 'the client',
-      consultant: row.submission.person.name,
+      consultant: nameOf(row.submission, row.submission.person.name, row.submission.fromCompany.name),
     }
     const i = asInterview(row)
     const w = waitingOn(i, now, names)
@@ -130,7 +134,7 @@ export async function GET(request: NextRequest) {
           fromCompanyName: s.fromCompany.name,
           toCompanyId: s.toCompanyId,
           toCompanyName: s.toCompany.name,
-          personName: s.person.name,
+          personName: names.consultant,
           status: s.status,
           contractId: placed,
         })

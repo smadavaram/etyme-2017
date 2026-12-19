@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import { readJson } from '@/lib/read-response'
 
 import { useEffect, useState, useCallback } from 'react'
@@ -21,6 +22,7 @@ import { RecordOrder, type RecordedOrder } from './record-order'
 import { Agreements } from './agreements'
 import { afterHeader, type FirstLineSide } from '@/lib/money/order-first-line'
 import { hasPermission } from '@/lib/permissions'
+import { formatDay } from '@/lib/format-date'
 
 /**
  * What has been authorized, and how much of it is left.
@@ -60,6 +62,8 @@ interface POLine {
 interface PO {
   id: string
   number: string
+  /** This firm's contracts moved off this order on a rate or terms change (decision 213). */
+  pastContracts?: { id: string; side: 'SELL' | 'BUY'; personName: string; nowOn: string | null }[]
   /** What this reader calls it: "purchase order" or "sales order". */
   noun: string
   /** PO · SO. One row, read from whichever end you stand at. */
@@ -471,7 +475,7 @@ function OrderRef({
   return (
     <>
       {label.prefix && (
-        <span className={`text-etyme-faint mr-1.5 ${sizeClass}`}>{label.prefix}</span>
+        <><span className={`chip mr-1.5 ${sizeClass}`}>{label.prefix}</span>{' '}</>
       )}
       {label.reference}
     </>
@@ -490,7 +494,8 @@ function orderShown(po: PO, f: OrderFilter): boolean {
 
 /** The contracts an order sits under: each line is one contract, opened on its own page. */
 function ParentContracts({ po }: { po: PO }) {
-  if (po.lines.length === 0) return <span className="text-etyme-faint">No contract yet</span>
+  const past = po.pastContracts ?? []
+  if (po.lines.length === 0 && past.length === 0) return <span className="text-etyme-faint">No contract yet</span>
   return (
     <span className="text-etyme-muted">
       {po.lines.map((l, i) => (
@@ -502,6 +507,19 @@ function ParentContracts({ po }: { po: PO }) {
           >
             {l.personName}
           </a>
+        </span>
+      ))}
+      {/* A contract moved to a new order on a rate or terms change still names this one as its old order. */}
+      {past.map((l, i) => (
+        <span key={`past-${l.id}`}>
+          {(po.lines.length > 0 || i > 0) && ', '}
+          <a
+            className="text-etyme-action underline"
+            href={`/dashboard/contracts?side=${l.side === 'SELL' ? 'sell' : 'buy'}&open=${l.id}`}
+          >
+            {l.personName}
+          </a>
+          <span className="text-etyme-faint"> (now on {l.nowOn ?? 'another order'})</span>
         </span>
       ))}
     </span>
@@ -524,7 +542,7 @@ const PO_COLUMNS: Column<PO>[] = [
     <span className="tabular-nums">
       {money(po.invoiced, po.currency)}
       {/* A bill not sent draws nothing; said apart, never added in. */}
-      {(po.notSent ?? 0) > 0 && <span className="block text-[11px] text-etyme-faint">{money(po.notSent!, po.currency)} not sent</span>}
+      {(po.notSent ?? 0) > 0 && <span className="block text-[12px] text-etyme-faint">{money(po.notSent!, po.currency)} not sent</span>}
     </span>
   ), hideOnMobile: true },
   { key: 'remaining', label: 'Left', align: 'right', render: (po) => <span className={`tabular-nums ${po.overdrawn ? 'text-etyme-attention' : ''}`}>{money(po.remaining, po.currency)}</span> },
@@ -566,9 +584,9 @@ function Lines({ po }: { po: PO }) {
         {po.lines.map((l, i) => (
           <li key={l.id} className="flex items-baseline justify-between gap-3">
             <span className="text-[13px] text-etyme-ink">
-              <span className="text-etyme-faint text-[11px] mr-1.5 tabular-nums">{i + 1}</span>
+              <span className="text-etyme-faint text-[12px] mr-1.5 tabular-nums">{i + 1}</span>
               {lineName({ side: l.side, personName: l.personName, siteName: l.siteName })}
-              <span className="text-[11px] text-etyme-muted ml-2">
+              <span className="text-[12px] text-etyme-muted ml-2">
                 {lineDoesForReader(
                   { side: l.side, personName: l.personName, paidToName: l.paidToName },
                   po.side,
@@ -597,18 +615,23 @@ function Lines({ po }: { po: PO }) {
 
 function Row({ po, onAddLine }: { po: PO; onAddLine: (() => void) | null }) {
   return (
+    <div id={`order-${po.id}`} className="scroll-mt-20">
     <Panel as="article">
-      {po.offSystem && (
-        <p className="text-[12px] text-etyme-muted mb-2">{po.offSystem}</p>
-      )}
       <div className="flex items-baseline justify-between gap-4 mb-2">
         <div>
           <span className="text-[14px] font-mono text-etyme-ink">
             <OrderRef reference={po.reference} short={po.short} sizeClass="text-[12px]" />
-          </span>
+          </span>{' '}
           <span className="ml-3 text-[13px] text-etyme-muted">
             {po.direction === 'issued' ? 'to' : 'from'} {po.counterparty.name}
           </span>
+          {/* A firm not on Etyme is a badge; the sentence is behind the "?" (decision 213). */}
+          {po.offSystem && (
+            <span className="ml-2 inline-flex items-center gap-1 align-middle">
+              <span className="chip chip--passive">Not on Etyme</span>
+              <HelpTip label={`About ${po.counterparty.name}`}>{po.offSystem}</HelpTip>
+            </span>
+          )}{' '}
           {po.contractsAgainst > 0 && (
             <span className="ml-2 text-[12px] text-etyme-faint tabular-nums">
               · {po.contractsAgainst} contract{po.contractsAgainst === 1 ? '' : 's'}
@@ -626,7 +649,7 @@ function Row({ po, onAddLine }: { po: PO; onAddLine: (() => void) | null }) {
 
       <p className={`text-[12px] mt-2 ${po.canInvoice ? 'text-etyme-muted' : 'text-etyme-attention'}`}>
         {po.reason}
-        {po.endDate && <span className="text-etyme-faint"> · runs to {po.endDate}</span>}
+        {po.endDate && <span className="text-etyme-faint"> · runs to {formatDay(po.endDate)}</span>}
       </p>
       {(po.notSent ?? 0) > 0 && (
         <p className="text-[12px] mt-1 text-etyme-muted">
@@ -649,5 +672,6 @@ function Row({ po, onAddLine }: { po: PO; onAddLine: (() => void) | null }) {
         title={`Papers this ${po.noun} asks for`}
       />
     </Panel>
+    </div>
   )
 }

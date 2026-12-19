@@ -15,6 +15,7 @@ import type { ReceiptRow } from '@/lib/money/receipts-read'
 import type { ReaderRole } from '@/lib/money/receipt-screen'
 import { ReceiptForm } from './receipt-form'
 import { NO_RECEIPTS, RECEIPT_COMES_FROM, PAID_FROM_ITS_OWN_PAGE, type ReceiptsEmpty } from '@/lib/money/receipts-empty'
+import { HelpTip } from '@/components/help-tip'
 
 /**
  * Invoice receipts — what suppliers sent, typed in by the firm that pays
@@ -107,9 +108,13 @@ export function Receipts({ books, focus }: { books: Books; focus?: string | null
   return (
     <section className="space-y-4">
       <div className="panel flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-[70ch] text-[13px] text-etyme-muted">
-          What your suppliers sent. Each is checked against the order, the accepted hours and their other invoice receipts.
-        </p>
+        {/* The explainer sits behind the "?" (decision 213), not above the list. */}
+        <div className="inline-flex items-center gap-2 text-[13px] font-medium text-etyme-ink">
+          Supplier invoices
+          <HelpTip label="About supplier invoices">
+            What your suppliers sent. Each is checked against the order, the accepted hours and their other invoice receipts.
+          </HelpTip>
+        </div>
         {role.mayRecord
           ? !recording && (
               <button type="button" className="btn-primary" onClick={() => { setRecording(true); setSaid(null) }}>

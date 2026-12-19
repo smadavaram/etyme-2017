@@ -244,7 +244,8 @@ export function PayrollPanel({ canEdit, shiftSection = true }: { canEdit: boolea
           </Field>
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 gap-4 mb-4">
+        // A monthly schedule has no first Sunday: the link to #first-pay-day lands on its pay days (decision 213).
+        <div id={FIRST_PAY_DAY_ID} className="grid sm:grid-cols-2 gap-4 mb-4">
           {draft.payDaysOfMonth.map((d, i) => (
             <Field key={i} label={draft.payDaysOfMonth.length > 1 ? `Pay day ${i + 1}` : 'Pay day'}>
               <Select value={d} disabled={!canEdit || busy}

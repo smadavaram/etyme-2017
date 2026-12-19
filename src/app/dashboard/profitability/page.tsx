@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import { readJson } from '@/lib/read-response'
 import { useSession } from '@/components/session-provider'
 import { usePageSection } from '@/components/page-section'
@@ -159,10 +160,7 @@ export default function ProfitabilityPage() {
           quarter. The views under it are the detail behind the same figures. */}
       <CutTable />
 
-      <h2 className="pt-2 text-[14px] font-medium text-etyme-ink">The detail</h2>
-      <p className="-mt-4 text-[12.5px] text-etyme-muted">
-        Every placement to date, counting employer burden, commission and expenses, and the bench on the candidate view.
-      </p>
+      <h2 className="flex items-center gap-2 pt-2 text-[14px] font-medium text-etyme-ink">The detail <HelpTip label="About the detail">Every placement to date, counting employer burden, commission and expenses, and the bench on the candidate view.</HelpTip></h2>
 
       <FilterChips<By>
         label="Profitability by"
@@ -194,7 +192,7 @@ export default function ProfitabilityPage() {
           how this page said nothing while Reports said 10.1%. */}
       {data?.agreed && (
         <div className="panel">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Stat
               label="Agreed spread"
               value={data.agreed.pct == null ? null : `${data.agreed.pct}%`}
@@ -255,7 +253,7 @@ export default function ProfitabilityPage() {
               sub={<>
                 hours signed on both sides
                 {data.billing && (
-                  <ul className="mt-1 space-y-0.5 text-[11px] tabular-nums text-etyme-muted">
+                  <ul className="mt-1 space-y-0.5 text-[12px] tabular-nums text-etyme-muted">
                     <li>{money(data.billing.acceptedNotBilledCents, data.billing.currency)} accepted, not yet billed</li>
                     <li>{money(data.billing.billedCents, data.billing.currency)} billed</li>
                     <li>{money(data.billing.collectedCents, data.billing.currency)} collected</li>
@@ -319,9 +317,9 @@ export default function ProfitabilityPage() {
               <div>
                 <p className="text-[15px] font-semibold text-etyme-ink">{r.name}</p>
                 {r.code ? (
-                  <p className="font-mono text-[11px] text-etyme-faint">{r.code}</p>
+                  <p className="font-mono text-[12px] text-etyme-faint">{r.code}</p>
                 ) : (
-                  <p className="text-[11px] text-etyme-faint">
+                  <p className="text-[12px] text-etyme-faint">
                     {r.placements.length} placement{r.placements.length === 1 ? '' : 's'} · not on a
                     master contract, which is nobody's problem
                   </p>
@@ -359,7 +357,7 @@ export default function ProfitabilityPage() {
                     {/* A placement with no buy line says so on its own row
                         rather than being dropped from the list. */}
                     <p
-                      className={`mt-0.5 text-[11px] ${
+                      className={`mt-0.5 text-[12px] ${
                         pl.agreed.refusedBecause ? 'text-etyme-attention' : 'text-etyme-faint'
                       }`}
                     >
@@ -382,7 +380,7 @@ export default function ProfitabilityPage() {
             <div className="flex items-baseline justify-between gap-4">
               <div>
                 <p className="text-[15px] font-semibold text-etyme-ink">{r.name}</p>
-                <p className="font-mono text-[11px] text-etyme-faint">{r.code}</p>
+                <p className="font-mono text-[12px] text-etyme-faint">{r.code}</p>
               </div>
               {r.standing?.overBudget && (
                 <Chip tone="attention">over budget</Chip>
@@ -531,7 +529,7 @@ export default function ProfitabilityPage() {
           {(r.profit?.assumptions ?? r.assumptions ?? []).length > 0 && (
             <ul className="mt-3 space-y-1 border-t border-etyme-rule pt-3">
               {(r.profit?.assumptions ?? r.assumptions).map((a: string, j: number) => (
-                <li key={j} className="text-[11px] text-etyme-faint">{a}</li>
+                <li key={j} className="text-[12px] text-etyme-faint">{a}</li>
               ))}
             </ul>
           )}
@@ -608,11 +606,11 @@ function CloseOrder({ row, onDone }: { row: any; onDone: () => void }) {
           {status.toLowerCase()}
         </Chip>
         {row.settlesTo ? (
-          <span className="text-[11px] text-etyme-faint">
+          <span className="text-[12px] text-etyme-faint">
             settles to {row.settlesTo.code} · {row.settlesTo.name}
           </span>
         ) : (
-          <span className="text-[11px] text-etyme-attention">
+          <span className="text-[12px] text-etyme-attention">
             no cost center — this order cannot be settled until one is set
           </span>
         )}
@@ -620,7 +618,7 @@ function CloseOrder({ row, onDone }: { row: any; onDone: () => void }) {
         {!settled && (
           <>
             <button
-              className="text-[11px] underline"
+              className="text-[12px] underline"
               style={{ color: 'var(--color-action)' }}
               disabled={busy}
               onClick={async () => {
@@ -636,7 +634,7 @@ function CloseOrder({ row, onDone }: { row: any; onDone: () => void }) {
 
             {row.settlesTo && (
               <button
-                className="text-[11px] underline"
+                className="text-[12px] underline"
                 style={{ color: 'var(--color-action)' }}
                 disabled={busy}
                 onClick={async () => {
@@ -651,7 +649,7 @@ function CloseOrder({ row, onDone }: { row: any; onDone: () => void }) {
         )}
 
         {settled && row.settledAt && (
-          <span className="text-[11px] text-etyme-faint tabular-nums">
+          <span className="text-[12px] text-etyme-faint tabular-nums">
             settled {String(row.settledAt).slice(0, 10)}
           </span>
         )}
@@ -685,12 +683,12 @@ function CloseOrder({ row, onDone }: { row: any; onDone: () => void }) {
               Settle it
             </button>
             <button
-              className="text-[11px] underline text-etyme-muted"
+              className="text-[12px] underline text-etyme-muted"
               onClick={() => setPreview(null)}
             >
               Not yet
             </button>
-            <span className="text-[11px] text-etyme-faint">
+            <span className="text-[12px] text-etyme-faint">
               Nothing posts here afterwards. A correction goes to an open order rather
               than changing a period that has already been reported.
             </span>
@@ -698,8 +696,8 @@ function CloseOrder({ row, onDone }: { row: any; onDone: () => void }) {
         </div>
       )}
 
-      {said && <p className="mt-2 text-[11px] text-etyme-muted">{said}</p>}
-      {failed && <p className="mt-2 text-[11px] text-etyme-attention">{failed}</p>}
+      {said && <p className="mt-2 text-[12px] text-etyme-muted">{said}</p>}
+      {failed && <p className="mt-2 text-[12px] text-etyme-attention">{failed}</p>}
     </div>
   )
 }

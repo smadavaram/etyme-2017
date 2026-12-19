@@ -2,6 +2,8 @@ import { lineFor as lineForReader } from './line-for'
 import { reachFor, submissionsWhere, jobInReach, outsideReachSays } from '@/app/api/requisitions/grant-reach'
 import { mayNameJob, jobNamed } from './job-heading'
 import { NextRequest, NextResponse } from 'next/server'
+import { resumeLinkUntilFrom, resumeLinkView } from '@/lib/resume-link'
+import { nonSolicitOnCreate, nonSolicitOpen, namesFor, nonSolicitTerms, workStateCode, nonSolicitStateSuggestion, logStateSuggestionShown } from '@/lib/non-solicit'
 import { placeOf } from '@/lib/job-site'
 import { whyNotOpen, listedStatus, offerForRow, OFFER_OUT_STATES } from './words'
 import { reportError } from '@/lib/alerts'
@@ -13,6 +15,8 @@ import { notify, notifyBulk, type NotifyParams } from '@/lib/notify'
 import { clientOf, maySubmit, askFor, takeHold } from '@/lib/holds'
 import { missingNote } from '@/lib/resumes'
 import { tellThem } from '@/lib/representation'
+import { hopGate, hopUsed } from '@/lib/hop-approval'
+import { hopNumber, recordHop, candidateSignoff, type Signoff } from '@/lib/hop-record'
 import { consentText, mayMessage } from '@/lib/texts'
 import { mayMarket, type State } from '@/lib/bench-consent'
 import { send as sendMessage } from '@/lib/messages'
@@ -34,7 +38,7 @@ import { licenseAtSubmission } from './license'
 import { licenseAsksFor } from './license-asks'
 import { credentialDetail } from '@/lib/contract-clearance'
 import { actingDesk } from '@/lib/program-seat'
-import { sendOnActor, sendOnDoor, messageDoor } from './row-doors'
+import { sendOnActor, sendOnDoor, messageDoor, clientEmailDoor } from './row-doors'
 import { recordAccess, recordRefusal } from '@/lib/access-log'
 import { submissionReach, othersSubmissionsRefused, ownSubmissionsSays, clientSubmissionsRefused } from './own-only'
 import { notAtACompany } from '@/app/api/people/not-at-a-company'
@@ -379,6 +383,10 @@ export async function POST(request: NextRequest) {
     select: { name: true },
   })
   const vendorName = fromCompany?.name ?? 'An agency'
+  // The one named next firm her yes is asked for (decision 215, release 2).
+  const nextFirmName = toCompanyId === requirement.companyId
+    ? requirement.company.name
+    : (await prisma.company.findUnique({ where: { id: toCompanyId }, select: { name: true } }))?.name ?? clientName
   // The band this vendor was given, if any. Read once for the whole batch.
   //
   // Addendum E lists rate band under WARN, not BLOCK: "WARN, capture a
@@ -1066,6 +1074,44 @@ export async function POST(request: NextRequest) {
         }
       }
 
+      // 3e. Her yes to this hop (decision 215, release 2): one named next
+      // firm, one job, not run out. Somebody off a bench, or a supplier's
+      // person a prime adopts, goes only on it; without it she is asked
+      // and nothing is sent. Her own employer staffing her is not a hop
+      // she approves: the employment is that consent. `lib/hop-approval`.
+      const hopIds: string[] = []
+      // Which yes is for which hop, so each is written on its own hop.
+      const hopYes: { below: string | null; ours: string | null } = { below: null, ours: null }
+      if (!employedByUs) {
+        const hops = adopted
+          ? [
+              { from: adopted.supplierId, fromName: adopted.supplierName, to: fromCompanyId, toName: vendorName },
+              { from: fromCompanyId, fromName: vendorName, to: toCompanyId, toName: nextFirmName },
+            ]
+          : [{ from: fromCompanyId, fromName: vendorName, to: toCompanyId, toName: nextFirmName }]
+        let stopped: { code: string; message: string } | null = null
+        for (const [i, h] of hops.entries()) {
+          const gate = await hopGate({
+            personId, fromCompanyId: h.from, toCompanyId: h.to, requirementId,
+            askedById: submitter?.id ?? null,
+            names: { person: person.name, fromFirm: h.fromName, nextFirm: h.toName, job: requirement.title },
+          })
+          if (gate.ok) {
+            hopIds.push(gate.id)
+            if (adopted && i === 0) hopYes.below = gate.id
+            else hopYes.ours = gate.id
+          } else if (!stopped) stopped = gate
+        }
+        if (stopped) {
+          item.status = 'error'
+          item.code = stopped.code
+          item.error = stopped.message
+          await refused(stopped.message)
+          results.push(item)
+          continue
+        }
+      }
+
       // 4. Compute SubmissionKind from ownership (never accepted from client)
       //
       // This used to read `fromCompanyId === toCompanyId` for INTERNAL,
@@ -1143,6 +1189,12 @@ export async function POST(request: NextRequest) {
         select: { id: true, label: true },
       })
 
+      // The non-solicit on a hop across business layers (decision 215,
+      // release 2): only where the receiving firm does not already hold her.
+      const ourNonSolicit = await nonSolicitOnCreate(prisma, { fromCompanyId, toCompanyId, personId })
+      const belowNonSolicit = adopted && ourRole
+        ? await nonSolicitOnCreate(prisma, { fromCompanyId: adopted.supplierId, toCompanyId: fromCompanyId, personId })
+        : { nonSolicitRequired: false, nonSolicitMonths: null }
       const submission = await prisma.$transaction(async (tx) => {
         // The hop below and ours, together or not at all: a hop below
         // with nothing above it is a supplier's submission nobody made.
@@ -1161,6 +1213,8 @@ export async function POST(request: NextRequest) {
                   rate: adopted.payRate,
                   status: 'SUBMITTED',
                   resumeId: cv?.id ?? null,
+                  resumeLinkUntil: cv ? resumeLinkUntilFrom(new Date()) : null,
+                  ...belowNonSolicit,
                 },
                 select: { id: true },
               })
@@ -1170,7 +1224,7 @@ export async function POST(request: NextRequest) {
             data: { forwardedAt: new Date(), forwardedVia: 'ONWARD', forwardedById: submitter?.id ?? null },
           })
         }
-        return tx.submission.create({
+        const ours = await tx.submission.create({
           data: {
             requirementId,
             personId,
@@ -1180,6 +1234,9 @@ export async function POST(request: NextRequest) {
             rate,
             status: 'SUBMITTED',
             resumeId: cv?.id ?? null,
+            // The résumé goes as a private link for seven days (decision 215).
+            resumeLinkUntil: cv ? resumeLinkUntilFrom(new Date()) : null,
+            ...ourNonSolicit,
             parentSubmissionId,
             // The seat that put the person forward (2026-11-08): the
             // recruiter a recruiting commission is earned by at the award.
@@ -1188,7 +1245,28 @@ export async function POST(request: NextRequest) {
             submittedById: (caller.isService ? null : caller.person.id) ?? submitter?.id ?? null,
           },
         })
+
+        // Each hop approves on the record, in the same write as the hop
+        // (Pax, 2026-12-14): who approved, when, at which hop. `lib/hop-record`.
+        const signoffs: Signoff[] = []
+        if (parentSubmissionId && adopted) {
+          const at = { submissionId: parentSubmissionId, hop: await hopNumber(parentSubmissionId, tx), fromCompanyId: adopted.supplierId, toCompanyId: fromCompanyId }
+          signoffs.push({ ...at, party: 'SENDER', via: 'NETWORK_OFFER', companyId: adopted.supplierId })
+          const hers = await candidateSignoff(at, hopYes.below, false, tx)
+          if (hers) signoffs.push(hers)
+        }
+        const here = { submissionId: ours.id, hop: await hopNumber(ours.id, tx), fromCompanyId, toCompanyId }
+        const sentBy = caller.isService ? (submitter?.id ?? null) : caller.person.id
+        signoffs.push({ ...here, party: 'SENDER', via: sentBy ? 'PERSON' : 'SERVICE', companyId: fromCompanyId, approvedById: sentBy })
+        const hersHere = await candidateSignoff(here, hopYes.ours, employedByUs, tx)
+        if (hersHere) signoffs.push(hersHere)
+        await recordHop(signoffs, tx)
+        return ours
       })
+
+      // Her yes is written with the hop it let through: each on its own.
+      if (hopYes.below && submission.parentSubmissionId) await hopUsed([hopYes.below], submission.parentSubmissionId)
+      await hopUsed(hopIds.filter((id) => id !== hopYes.below || !submission.parentSubmissionId), submission.id)
 
       // Putting somebody forward is the answer to the invitation. The
       // single-candidate route said so; this one did not, and the client's
@@ -1797,13 +1875,16 @@ export async function GET(request: NextRequest) {
     prisma.submission.findMany({
       where,
       include: {
-        person: { select: { id: true, name: true } },
+        // Her home place only decides the non-solicit suggestion for a
+        // remote job; it is never sent to the screen.
+        person: { select: { id: true, name: true, consultant: { select: { location: true } } } },
         // companyId and the panel come back so the client's own side of
         // this list can open an interview form with the room already in
         // it. Neither is sent to a supplier — see the mapping below.
-        requirement: { select: { id: true, title: true, skills: true, companyId: true, interviewers: true, location: true, site: { select: { name: true } } } },
+        requirement: { select: { id: true, title: true, skills: true, companyId: true, interviewers: true, location: true, site: { select: { name: true, state: true } } } },
         fromCompany: { select: { id: true, name: true } },
-        toCompany: { select: { id: true, name: true } },
+        // claimedAt only decides "Email to client" (a client not on Etyme); it is never sent to the screen.
+        toCompany: { select: { id: true, name: true, claimedAt: true } },
         // The hop this row came up, so "how they came" is read off the
         // chain rather than off the stored kind (`submissionKindWord`).
         parentSubmission: { select: { fromCompany: { select: { name: true } } } },
@@ -1878,11 +1959,31 @@ export async function GET(request: NextRequest) {
     job = { id: filterRequirementId, named }
   }
 
+  // To the firm that sent her: a suggestion where the work's state may not
+  // enforce the non-solicit (Sharath, 2026-12-13). Never a block.
+  const stateCodeOf = (s: (typeof submissions)[number]) =>
+    s.fromCompanyId === deskId && s.nonSolicitRequired ? workStateCode(s.requirement.site?.state, s.requirement.location, s.person.consultant?.location) : null
+  const suggested = submissions.map(stateCodeOf).filter((c): c is string => !!c && !!nonSolicitStateSuggestion(c))
+  if (suggested.length && deskId) await logStateSuggestionShown(prisma, deskId, suggested, 'submissions list')
+  const nameOf = await namesFor(deskId, submissions)
+
   return NextResponse.json({
     data: {
       submissions: submissions.map((s) => ({
         id: s.id,
-        person: s.person,
+        nonSolicitSuggestion: nonSolicitStateSuggestion(stateCodeOf(s)),
+        // The private résumé link this firm sent, and its Take back / Send
+        // again buttons (decision 215, release 2). The firm that sent her only.
+        resumeLink: s.fromCompanyId === deskId && s.resumeId
+          ? resumeLinkView(s, new Date(), 'SENDER', { to: s.toCompany.name, sender: s.fromCompany.name }, hasPermission(caller.permissions, 'submissions.create'))
+          : null,
+        // The firm she was sent up to across a layer reads her masked
+        // until it accepts the non-solicit, and again once that chain
+        // ends (decision 215, release 2; `namesFor`).
+        person: { id: s.person.id, name: nameOf(s, s.person.name, s.fromCompany.name) },
+        nonSolicit: s.toCompanyId === deskId && s.nonSolicitRequired
+          ? { open: nonSolicitOpen(s), terms: nonSolicitTerms(s.fromCompany.name, s.nonSolicitMonths) }
+          : null,
         requirement: {
           id: s.requirement.id,
           title: s.requirement.title,
@@ -1898,7 +1999,7 @@ export async function GET(request: NextRequest) {
           site: placeOf(s.requirement),
         },
         fromCompany: s.fromCompany,
-        toCompany: s.toCompany,
+        toCompany: { id: s.toCompany.id, name: s.toCompany.name },
         kind: s.kind,
         // Whether it came up from another firm's submission, and that
         // firm's name only to the firm that bought from it — a client never
@@ -1950,7 +2051,7 @@ export async function GET(request: NextRequest) {
             fromCompanyName: s.fromCompany.name,
             toCompanyId: s.toCompanyId,
             toCompanyName: s.toCompany.name,
-            personName: s.person.name,
+            personName: nameOf(s, s.person.name, s.fromCompany.name),
             status: s.status,
             contractId: placedOn.get(`${s.requirementId}:${s.personId}`) ?? null,
           })
@@ -1960,6 +2061,11 @@ export async function GET(request: NextRequest) {
         // answers the forward and conversations routes give on the press.
         sendOn: sendOnDoor(sendOnBy, s),
         message: messageDoor(messageBy, s),
+        // "Email to client" (duet package 2): the client-email route's own first checks.
+        clientEmail: clientEmailDoor(
+          { companyId: caller.company?.id ?? null, permissions: caller.permissions },
+          { fromCompanyId: s.fromCompanyId, toCompanyClaimed: s.toCompany.claimedAt !== null },
+        ),
       })),
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
       // The one job this list was opened on, where it was (`job-heading`).

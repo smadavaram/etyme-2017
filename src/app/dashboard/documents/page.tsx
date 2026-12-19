@@ -201,14 +201,14 @@ export default function DocumentsPage() {
       {said && (
         <div className="mb-4 px-4 py-3 rounded-lg bg-etyme-verified/10 text-sm text-etyme-verified flex justify-between">
           <span>{said}</span>
-          <button onClick={() => setSaid(null)} className="text-etyme-verified/70">Close</button>
+          <button onClick={() => setSaid(null)} className="text-etyme-verified">Close</button>
         </div>
       )}
       {error && <div className="mb-4"><FormMessage tone="error">{error}</FormMessage></div>}
 
       {waiting?.says && (
         <p className="mb-4 text-sm text-etyme-attention">
-          <span className="text-[10px] uppercase tracking-[0.12em] font-medium mr-2">Waiting on you <span className="tabular-nums">{waiting.count}</span></span>
+          <span className="text-[12px] uppercase tracking-[0.12em] font-medium mr-2">Waiting on you <span className="tabular-nums">{waiting.count}</span></span>
           {waiting.says}
         </p>
       )}
@@ -223,7 +223,7 @@ export default function DocumentsPage() {
         <h2 className="font-serif text-lg text-etyme-ink mb-3">Ask somebody for a document</h2>
         <form onSubmit={askFor} className="bg-etyme-surface border border-etyme-rule rounded-lg p-4 flex flex-wrap gap-3 items-end">
           <label className="flex-1 min-w-[200px]">
-            <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Which document</span>
+            <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Which document</span>
             <select value={ask.templateId} onChange={(e) => setAsk({ ...ask, templateId: e.target.value })} required
               className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised">
               <option value="">Choose from the library</option>
@@ -231,7 +231,7 @@ export default function DocumentsPage() {
             </select>
           </label>
           <label className="flex-1 min-w-[200px]">
-            <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">From whom</span>
+            <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">From whom</span>
             <select value={ask.personId} onChange={(e) => setAsk({ ...ask, personId: e.target.value })} required
               disabled={books.people.length === 0}
               className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised disabled:opacity-50">
@@ -333,12 +333,12 @@ export default function DocumentsPage() {
           <form onSubmit={saveRecord} onClick={(e) => e.stopPropagation()} className="w-full max-w-lg bg-etyme-surface border border-etyme-rule rounded-lg p-5 space-y-4">
             <h2 className="font-serif text-lg text-etyme-ink">{record.kind === 'sign' ? 'The signed copy you received' : 'The file you received'}</h2>
             <label className="block">
-              <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Where the file is</span>
+              <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Where the file is</span>
               <input value={record.fileUrl} onChange={(e) => setRecord({ ...record, fileUrl: e.target.value })} required placeholder="https://…"
                 className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
             </label>
             <label className="block">
-              <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">A note, if any</span>
+              <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">A note, if any</span>
               <input value={record.note} onChange={(e) => setRecord({ ...record, note: e.target.value })} placeholder="Came by email on the 12th"
                 className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
             </label>
@@ -364,12 +364,12 @@ export default function DocumentsPage() {
         </div>
         <form onSubmit={addTemplate} className="bg-etyme-surface border border-etyme-rule rounded-lg p-4 flex flex-wrap gap-3 items-end">
           <label className="flex-1 min-w-[200px]">
-            <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Add to the library</span>
+            <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Add to the library</span>
             <input value={newTemplate.name} onChange={(e) => setNewTemplate({ ...newTemplate, name: e.target.value })} required placeholder="W-9"
               className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
           </label>
           <label>
-            <span className="block text-[10px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Asked of</span>
+            <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Asked of</span>
             <select value={newTemplate.audience} onChange={(e) => setNewTemplate({ ...newTemplate, audience: e.target.value })}
               className="border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised">
               {AUDIENCES.map((a) => <option key={a} value={a}>{audienceWord(a)}</option>)}

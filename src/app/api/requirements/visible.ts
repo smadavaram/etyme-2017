@@ -1,3 +1,4 @@
+import { stageOf } from '@/lib/requisition-stage'
 /**
  * What each reader of the roles list is allowed to be told.
  *
@@ -181,4 +182,36 @@ export function requirementForReader(r: RequirementRow, mineId: string): Require
     },
     createdAt: r.createdAt.toISOString(),
   }
+}
+
+/**
+ * The page's tiles, counted over every job the reader may see, never
+ * over the one tab of at most twenty rows the list happened to fetch
+ * (Pax's jobs-count report, 2026-12-13). Each row is staged as the
+ * reader reads it: a supplier never sees another firm's approval state,
+ * so it is not counted from it either.
+ */
+export type JobCountRow = {
+  companyId: string
+  status: string
+  approvalState: string
+  archivedAt: Date | null
+  _count: { matches: number }
+}
+
+export type JobCounts = { total: number; open: number; archived: number; matches: number }
+
+export function jobCountsFor(rows: JobCountRow[], mineId: string): JobCounts {
+  let open = 0, archived = 0, matches = 0
+  for (const r of rows) {
+    const stage = stageOf({
+      status: r.status,
+      approvalState: r.companyId === mineId ? r.approvalState : '',
+      archivedAt: r.archivedAt,
+    })
+    if (stage === 'OPEN') open++
+    else if (stage === 'ARCHIVED') archived++
+    matches += r._count.matches
+  }
+  return { total: rows.length, open, archived, matches }
 }

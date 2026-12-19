@@ -12,7 +12,7 @@ import type { HomeSample } from './home-sample'
  * `etyme:ask` event. Nothing here calls the network.
  */
 
-const GELASIO = { fontFamily: 'var(--font-gelasio), Georgia, serif' } as const
+const GELASIO = { fontFamily: 'var(--serif)' /* decision 213: the brand kit's one headline stack */ } as const
 
 export function HomeAsk({ sample, startOn = 'pay' }: { sample: HomeSample; startOn?: string }) {
   const [key, setKey] = useState(startOn)

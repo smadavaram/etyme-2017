@@ -235,7 +235,7 @@ function DocumentChip({ row, viewerId }: { row: Contract; viewerId: string | nul
   }
   return (
     <span className="font-mono text-[12px] text-etyme-ink">
-      {label.prefix && <span className="text-etyme-faint mr-1.5">{label.prefix}</span>}
+      {label.prefix && <><span className="chip mr-1.5">{label.prefix}</span>{' '}</>}
       {label.reference}
     </span>
   )
@@ -252,7 +252,7 @@ function LineCard({ row, viewerId }: { row: Contract; viewerId: string | null })
   })
   return (
     <div className="bg-etyme-surface border border-etyme-rule rounded-lg p-4">
-      <p className="text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium">
+      <p className="text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium">
         {line.heading}
       </p>
       <div className="flex items-baseline justify-between gap-4 mt-1">
@@ -265,7 +265,7 @@ function LineCard({ row, viewerId }: { row: Contract; viewerId: string | null })
           )}
         </span>
       </div>
-      <p className="text-[12px] text-etyme-muted mt-1">{line.does}</p>
+      <span className="chip chip--passive mt-1 inline-block" title={line.does}>{line.does.startsWith('You pay') ? 'You pay' : line.does.startsWith('You bill') ? 'You bill' : 'Supplier bills'}</span>
       <p className="text-[12px] text-etyme-muted">
         {row.pairedWith ? pair : row.pairedWithHidden ? '' : 'No line on the other side of this one yet.'}
       </p>
@@ -274,7 +274,7 @@ function LineCard({ row, viewerId }: { row: Contract; viewerId: string | null })
       </p>
       <div className="flex items-center gap-2 mt-2">
         <span className={`chip ${stateChipClass(row.state)}`}>{stateLabel(row.state)}</span>
-        <span className="text-[11px] tabular-nums text-etyme-faint">
+        <span className="text-[12px] tabular-nums text-etyme-faint">
           {new Date(row.startDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
           {' – '}
           {row.endDate
@@ -385,7 +385,7 @@ function ContractDetailDrawer({
   const canComplete = isActive && extend?.mayEnd === true
   const isRolloff = contract.daysUntilEnd != null && contract.daysUntilEnd >= 0 && contract.daysUntilEnd <= 28
   const drawerRateLabel = tab === 'sell' ? 'Bill rate' : 'Pay rate'
-  const drawerCounterpartyLabel = tab === 'sell' ? 'Client' : 'Vendor'
+  const drawerCounterpartyLabel = tab === 'sell' ? 'Client' : 'Supplier'
 
   // Three-party: the line names an end client other than the company
   // billed. `viaName` is that billed company, set only where they differ.
@@ -497,7 +497,6 @@ function ContractDetailDrawer({
                 {stateLabel(contract.state)}
               </span>
             </div>
-            <p className="text-[11px] text-etyme-faint font-mono mt-1">{contract.id.slice(0, 12)}…</p>
             {/* The placed person's one-time sign-in link, for a seat that manages the team, where they have no account. */}
             {contract.personId && <SignInLink personId={contract.personId} className="mt-2" />}
           </div>
@@ -546,7 +545,7 @@ function ContractDetailDrawer({
                   ) : (
                     <>
                       {compact(contract.rate)}/hr
-                      <span className="text-etyme-faint text-[11px] ml-1">{contract.currency}</span>
+                      <span className="text-etyme-faint text-[12px] ml-1">{contract.currency}</span>
                     </>
                   )}
                 </p>
@@ -644,7 +643,7 @@ function ContractDetailDrawer({
             </p>
             {mayTag && (
               <div className="mt-2">
-                <select
+                <select aria-label="Master contract"
                   disabled={tagging || masters == null}
                   value={contract.masterContract?.id ?? ''}
                   onChange={(e) => moveToMaster(e.target.value || null)}
@@ -658,7 +657,7 @@ function ContractDetailDrawer({
                       <option key={m.id} value={m.id}>{m.code} — {m.name}</option>
                     ))}
                 </select>
-                <p className="text-[11px] text-etyme-faint mt-1">
+                <p className="text-[12px] text-etyme-faint mt-1">
                   {masters != null && masters.length === 0
                     ? 'You have not opened one yet. Open one on Profitability and it appears here.'
                     : 'What it has already posted stays where it posted. Nothing is restated.'}
@@ -872,7 +871,7 @@ function ContractDetailDrawer({
             <p className="text-sm text-etyme-muted mb-3">
               Give a reason to go ahead. It is recorded with the start, beside each warning above.
             </p>
-            <textarea
+            <textarea aria-label="Reason to go ahead"
               value={overrideReason}
               onChange={(e) => setOverrideReason(e.target.value)}
               placeholder="Why it should go ahead (required)…"
@@ -1130,7 +1129,10 @@ export default function ContractsPage() {
   )
 
   const rateLabel = tab === 'sell' ? 'Bill rate' : 'Pay rate'
-  const counterpartyLabel = tab === 'sell' ? 'Client' : 'Vendor'
+  const counterpartyLabel = tab === 'sell' ? 'Client' : 'Supplier'
+
+  // Decision 213: a column that reads "Not tagged" on every row is noise.
+  const anyMasterTagged = contracts.some((c) => c.masterContract)
 
   // ── Column definitions ──
   const columns: Column<Contract>[] = [
@@ -1177,10 +1179,10 @@ export default function ContractsPage() {
         <div>
           <span className="text-etyme-muted">{row.counterpartyName ?? '—'}</span>
           {row.viaName && (
-            <div className="text-[10px] text-etyme-faint">via {row.viaName}</div>
+            <div className="text-[12px] text-etyme-faint">via {row.viaName}</div>
           )}
           {row.workLocationLabel && (
-            <div className="text-[10px] text-etyme-faint">{row.workLocationLabel}</div>
+            <div className="text-[12px] text-etyme-faint">{row.workLocationLabel}</div>
           )}
         </div>
       ),
@@ -1225,7 +1227,7 @@ export default function ContractsPage() {
               {new Date(row.endDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
             </span>
             {isRolloff && (
-              <div className="text-[10px] text-etyme-attention">
+              <div className="text-[12px] text-etyme-attention">
                 {row.daysUntilEnd === 0 ? 'Today' : `${row.daysUntilEnd}d left`}
               </div>
             )}
@@ -1323,7 +1325,8 @@ export default function ContractsPage() {
       {framing && (
         <PageHead
           eyebrow={framing.eyebrow}
-          title={framing.title}
+          // A one-line heading with its count (decision 213): "Sell contracts · 7".
+          title={`${framing.title.charAt(0)}${framing.title.slice(1).toLowerCase()}${loading ? '' : ` · ${contracts.length}`}`}
           /* "Everyone working at your sites" is the firm's book; a
              narrowed reader is told whose lines these are instead. */
           subtitle={scope === 'own' ? 'Contract lines that name you.' : framing.subtitle}
@@ -1379,7 +1382,7 @@ export default function ContractsPage() {
 
       {ownEmpty ? null : (<>
       {/* Stats row */}
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat label="Active" value={activeCount} sub="contracts" />
         <Stat
           label="Rolloffs"
@@ -1389,18 +1392,18 @@ export default function ContractsPage() {
         />
         {tab === 'sell' && (
           activeTotals.refusedBecause ? (
-            <Stat label="Active bill rates" value={null} sub={activeTotals.refusedBecause} />
+            <Stat label="Average bill rate" value={null} sub={activeTotals.refusedBecause} />
           ) : activeTotals.byCurrency.length === 0 ? (
-            <Stat label="Active bill rates" value={null} sub="Nothing is running" />
+            <Stat label="Average bill rate" value={null} sub="Nothing is running" />
           ) : (
             /* One line per currency: two currencies are never added. */
             <Stat
-              label="Active bill rates"
+              label="Average bill rate"
               tone="verified"
-              value={activeTotals.byCurrency.map((t) => (
+              value={activeTotals.averageByCurrency.map((t) => (
                 <span key={t.currency} className="block">{rateText(t.cents, t.currency)}</span>
               ))}
-              sub={`added per hour${activeTotals.byCurrency.length > 1 ? ', one total per currency' : ''}`}
+              sub={`across ${activeTotals.lines} running line${activeTotals.lines === 1 ? '' : 's'}${activeTotals.averageByCurrency.length > 1 ? ', per currency' : ''}`}
             />
           )
         )}
@@ -1436,12 +1439,12 @@ export default function ContractsPage() {
 
       {/* DataTable with state filter tabs */}
       <ListSurface
-        columns={columns}
+        columns={anyMasterTagged ? columns : columns.filter((c) => c.key !== 'masterContract')}
         data={filtered}
         rowKey={(row) => row.id}
         loading={loading}
         error={error}
-        searchPlaceholder={`Search by consultant, order number${tab === 'sell' ? ', client' : ', vendor'}…`}
+        searchPlaceholder={`Search by consultant, order number${tab === 'sell' ? ', client' : ', supplier'}…`}
         searchFilter={(row, q) =>
           row.personName.toLowerCase().includes(q) ||
           (row.counterpartyName?.toLowerCase().includes(q) ?? false) ||

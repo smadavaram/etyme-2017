@@ -18,7 +18,7 @@ interface Data { i9: Doc; consent: Doc; message?: string }
 const primary = 'px-3 py-1.5 rounded text-[13px] font-medium bg-etyme-action text-white hover:opacity-90 disabled:opacity-40'
 const field =
   'w-full mt-1 px-3 py-2 rounded border border-etyme-rule bg-etyme-raised text-[14px] text-etyme-ink ' +
-  'placeholder:text-etyme-faint focus:outline-none focus:border-etyme-action'
+  'placeholder:text-etyme-muted focus:outline-none focus:border-etyme-action'
 const label = (k: string, list: readonly { key: string; label: string }[]) => list.find((f) => f.key === k)!.label
 
 type S1 = Record<Exclude<Section1Key, 'attest'>, string> & { attest: boolean }

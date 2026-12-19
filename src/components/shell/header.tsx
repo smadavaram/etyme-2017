@@ -53,9 +53,11 @@ import { signOutEverywhere } from '@/components/shell/sign-out'
 import { useSession } from '@/components/session-provider'
 import { getNavForKind, mayOpen, pinnedOn, offersYouHat, menuFor, menuLinks, type Hat } from '@/lib/nav-table'
 import { HatList } from '@/components/shell/hat-list'
+import { ActivityBell } from '@/components/shell/activity-bell'
 import { LimitedSeatLine, SuperadminLine } from '@/components/shell/superadmin-line'
 import { PasswordLine } from '@/components/shell/password-line'
 import { SecondCheckLine } from '@/components/shell/second-check-line'
+import { PUBLIC_SITE_URL } from '@/lib/public-site/public-site-url'
 import { DemoChip } from '@/components/shell/demo-chip'
 import { deskOf, seatCrumb } from '@/components/shell/sidebar-props'
 import { consoleHome } from '@/lib/console-home'
@@ -649,7 +651,7 @@ export function Header({ title }: HeaderProps) {
         </p>
       ) : (
         <div className="py-1">
-          <div className="px-3 py-1.5 text-[10px] uppercase tracking-wider text-etyme-faint font-medium">
+          <div className="px-3 py-1.5 text-[12px] uppercase tracking-wider text-etyme-faint font-medium">
             Pages
           </div>
           {searchResults.map((r) => (
@@ -668,7 +670,7 @@ export function Header({ title }: HeaderProps) {
           ))}
         </div>
       )}
-      <div className="border-t border-etyme-rule px-3 py-2 text-[11px] text-etyme-faint">
+      <div className="border-t border-etyme-rule px-3 py-2 text-[12px] text-etyme-faint">
         ↵ to navigate · esc to close
       </div>
     </div>
@@ -701,7 +703,7 @@ export function Header({ title }: HeaderProps) {
           </span>
           {crumb && (
             <>
-              <span aria-hidden="true" className="text-etyme-rule">/</span>
+              <span aria-hidden="true" className="text-etyme-faint">/</span>
               <span className="text-etyme-muted truncate max-w-[18rem]">{crumb}</span>
             </>
           )}
@@ -730,7 +732,7 @@ export function Header({ title }: HeaderProps) {
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-56 lg:w-64 h-8 pl-8 pr-10 rounded-nav text-[13px]
                        bg-etyme-surface border border-etyme-rule
-                       text-etyme-ink placeholder:text-etyme-faint
+                       text-etyme-ink placeholder:text-etyme-muted
                        focus:outline-none focus:bg-etyme-raised focus:border-etyme-action
                        focus:shadow-[0_0_0_3px_var(--violet-wash)] transition-all"
             onFocus={() => setSearchFocused(true)}
@@ -740,7 +742,7 @@ export function Header({ title }: HeaderProps) {
             {searchIcon}
           </span>
           <kbd aria-hidden="true" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2
-                         rounded-box border border-etyme-rule bg-etyme-raised px-1 text-[10.5px] leading-[16px] text-etyme-faint">
+                         rounded-box border border-etyme-rule bg-etyme-raised px-1 text-[12px] leading-[16px] text-etyme-faint">
             ⌘K
           </kbd>
 
@@ -761,10 +763,10 @@ export function Header({ title }: HeaderProps) {
           <button
             onClick={() => setPlusOpen(!plusOpen)}
             className={`h-9 w-9 sm:h-8 sm:w-auto sm:px-3 shrink-0 rounded-nav text-[13px] font-medium
-                       bg-etyme-action text-white
-                       hover:bg-etyme-action-hover active:bg-etyme-action-down transition-colors
+                       border border-etyme-action text-etyme-action-press bg-etyme-raised
+                       hover:bg-etyme-sunk/70 transition-colors
                        flex items-center justify-center gap-1.5
-                       ${plusOpen ? 'bg-etyme-action-hover' : ''}`}
+                       ${plusOpen ? 'bg-etyme-sunk/70' : ''}`}
             title="Add new"
             aria-label="Add new"
             aria-haspopup="menu"
@@ -783,7 +785,7 @@ export function Header({ title }: HeaderProps) {
               {plusMenu.map((section, si) => (
                 <div key={section.label}>
                   {si > 0 && <div className="border-t border-etyme-rule" />}
-                  <div className="px-3 py-1.5 mt-1 text-[10px] uppercase tracking-wider text-etyme-faint font-medium">
+                  <div className="px-3 py-1.5 mt-1 text-[12px] uppercase tracking-wider text-etyme-faint font-medium">
                     {section.label}
                   </div>
                   {section.items.map((item) => (
@@ -800,7 +802,7 @@ export function Header({ title }: HeaderProps) {
                           {item.label}
                         </span>
                       </div>
-                      <p className="text-[11px] text-etyme-faint ml-6 mt-0.5">
+                      <p className="text-[12px] text-etyme-faint ml-6 mt-0.5">
                         {item.description}
                       </p>
                     </button>
@@ -817,14 +819,18 @@ export function Header({ title }: HeaderProps) {
             meant there was no way to sign out anywhere in the product —
             somebody on a shared machine simply stayed signed in. From md
             up; on a phone the account is at the foot of the menu drawer. */}
-        <div className="hidden md:block md:relative" ref={accountRef}>
+        {asks && <ActivityBell owed={owed} permissions={permissions} />}
+
+        {/* Shown at every width (decision 213): on a phone the account
+            menu, the seat switcher and Sign out are one tap away too. */}
+        <div className="block md:relative" ref={accountRef}>
           <button
             onClick={() => setAccountOpen(!accountOpen)}
             aria-haspopup="menu"
             aria-expanded={accountOpen}
             aria-label="Account"
             className="w-9 h-9 sm:w-8 sm:h-8 shrink-0 rounded-full bg-etyme-action-wash text-etyme-action-press
-                       border border-etyme-action-line text-[11px] font-semibold flex items-center justify-center
+                       border border-etyme-action-line text-[12px] font-semibold flex items-center justify-center
                        hover:bg-etyme-action-line/60 transition-colors"
             title={person?.name ? `${person.name}${company ? ` · ${company.name}` : ''}` : undefined}
           >
@@ -883,6 +889,11 @@ export function Header({ title }: HeaderProps) {
                   Users &amp; permissions
                 </button>
               )}
+
+              {/* The way back to the public site (decision 213). */}
+              <a href={PUBLIC_SITE_URL} data-public-site-link="" className={`${MENU_ROW} block px-4 py-2.5`}>
+                etyme.com
+              </a>
 
               <button
                 onClick={() => { setAccountOpen(false); void signOutEverywhere() }}

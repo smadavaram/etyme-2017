@@ -176,7 +176,7 @@ export function ImportDialog({ onClose, onApplied, opening }: { onClose: () => v
                 >
                   <b className="text-[13.5px] font-medium text-etyme-ink">{s.label}</b>
                   {s.says}
-                  {tileStatus(s) && <span className="text-[11.5px] text-etyme-muted">{tileStatus(s)}</span>}
+                  {tileStatus(s) && <span className="text-[12px] text-etyme-muted">{tileStatus(s)}</span>}
                 </button>
               ))}
             </div>
@@ -256,7 +256,7 @@ export function ImportDialog({ onClose, onApplied, opening }: { onClose: () => v
                       disabled={!c.tickable || busy}
                       onChange={(e) => { const s = new Set(ticked); e.target.checked ? s.add(c.key) : s.delete(c.key); setTicked(s) }}
                     />
-                    <span className={`min-w-[52px] text-[10px] font-semibold uppercase tracking-[0.07em] ${TAG[c.tag].tone}`}>{TAG[c.tag].word}</span>
+                    <span className={`min-w-[52px] text-[12px] font-semibold uppercase tracking-[0.07em] ${TAG[c.tag].tone}`}>{TAG[c.tag].word}</span>
                     <label htmlFor={`d-${c.key}`} className="text-etyme-ink">{c.says}</label>
                   </li>
                 ))}

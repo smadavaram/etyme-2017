@@ -4,6 +4,7 @@ import { publicSite } from '@/lib/public-site'
 import { PortalDoorView } from '../../site/[slug]/door-view'
 import { Ask } from '../../site/ask'
 import { PortalBookView } from './book-view'
+import { getSessionIdentity } from '@/lib/api-context'
 
 /**
  * A client's vendor portal (decision 170): the client-branded door for its
@@ -35,6 +36,10 @@ export default async function VendorPortal({ params }: { params: Promise<{ slug:
   const [site, held] = await Promise.all([publicSite(slug), doorsHeld(slug)])
   if (!site || !held?.doors.includes('vendorPortal')) notFound()
   const name = site.look.displayName ?? site.name
+  // A visitor (a supplier, most often) reads the jobs and the ask first; the
+  // team's own book is drawn up top only for someone signed in (UI defect R5,
+  // "portal 401 and empty Your book", 2026-12-13).
+  const signedIn = Boolean(await getSessionIdentity().catch(() => null))
   const open = site.openPositions.length === 0 ? (
     <div className="empty-state flex items-start gap-4 rounded-[12px] border border-dashed p-5" data-empty="jobs">
       <div><b>No job is open to any supplier today</b><p className="d-line">{name} invites its suppliers to each job directly.</p></div>
@@ -54,9 +59,9 @@ export default async function VendorPortal({ params }: { params: Promise<{ slug:
     <PortalDoorView
       site={site}
       parts={{
-        book: <PortalBookView slug={slug} />,
+        book: signedIn ? <PortalBookView slug={slug} firm={name} signedIn /> : null,
         open,
-        become: <><h2>Become a supplier</h2><Ask source="GENERATED_SITE" firm={{ slug, name: site.name }} /></>,
+        become: <><h2>Become a supplier</h2><Ask source="GENERATED_SITE" firm={{ slug, name: site.name }} asSupplier />{!signedIn && <PortalBookView slug={slug} firm={name} signedIn={false} />}</>,
       }}
     />
   )

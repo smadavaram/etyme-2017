@@ -41,8 +41,8 @@ describe('the nightly job never signs a week that does not fit its contract', ()
     expect(decide(sheet(flag), NOW).verdict).toBe('HELD')
   })
 
-  it('an ordinary week past its window is still signed where the client’s order allows it', () => {
-    expect(decide(sheet(null), NOW).verdict).toBe('APPROVE')
+  it('an ordinary week past its window is chased, never signed (silence never approves, Dec 17)', () => {
+    expect(decide(sheet(null), NOW).verdict).toBe('CHASE')
   })
 
   it('the route hands every week’s flag to the decision, read against the job’s hours and the line’s last day', () => {

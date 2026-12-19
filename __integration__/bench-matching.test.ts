@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, herYes, herYesAdopted } from './harness'
 import { GET as readMatches, POST as runMatches } from '@/app/api/requirements/[id]/matches/route'
 import { POST as askForThem } from '@/app/api/requirements/[id]/matches/ask/route'
 import { GET as addFirmChoices, POST as addFirm } from '@/app/api/requirements/[id]/matches/add-firm/route'
@@ -57,7 +57,13 @@ async function rematch(email: string, requirementId: string) {
   expect(r.status, JSON.stringify(r.body)).toBe(200)
   return r.body.data
 }
-const rowFor = (data: any, name: string) => data.matches.find((m: any) => m.consultant.name === name)
+// A row by the person it is about. Another firm's person reads masked to
+// a firm she has not said yes to (decision 215), so the row is found by its
+// match, never by her name.
+async function rowFor(data: any, name: string) {
+  const m = await prisma.match.findFirst({ where: { requirementId: data.requirementId, consultant: { person: { name } } }, select: { id: true } })
+  return m ? data.matches.find((x: any) => x.id === m.id) : undefined
+}
 const listingOf = (email: string, slug: string) =>
   prisma.benchListing.findFirstOrThrow({ where: { consultant: { person: { primaryEmail: email } }, company: { slug } } })
 const cron = async () => {
@@ -89,8 +95,14 @@ describe('a client’s job request is matched with bench, suppliers first', () =
     const order = { OWN: 0, PANEL: 1, TRADING: 2, SUGGESTION: 3 } as Record<string, number>
     for (let i = 1; i < reaches.length; i++) expect(order[reaches[i]]).toBeGreaterThanOrEqual(order[reaches[i - 1]])
     expect(reaches[0]).toBe('PANEL')
-    expect(rowFor(data, 'Tamsin Okoro')).toMatchObject({ reach: 'PANEL', firm: { name: 'Pinnacle Resourcing' } })
-    expect(rowFor(data, 'Jonas Whitaker')).toMatchObject({ reach: 'PANEL', firm: { name: 'Brightmoor Staffing' } })
+    expect((await rowFor(data, 'Tamsin Okoro'))).toMatchObject({ reach: 'PANEL', firm: { name: 'Pinnacle Resourcing' } })
+    expect((await rowFor(data, 'Jonas Whitaker'))).toMatchObject({ reach: 'PANEL', firm: { name: 'Brightmoor Staffing' } })
+    // Masked until each says yes to the client (decision 215): title,
+    // skills and free date only, and no handle to reach them by.
+    const tamsin = await rowFor(data, 'Tamsin Okoro')
+    expect(tamsin.consultant).toMatchObject({ name: null, location: null, workAuth: null, personId: null, id: null, masked: true })
+    expect(tamsin.consultant.skills.length).toBeGreaterThan(0)
+    expect(JSON.stringify(data)).not.toContain("Tamsin")
     // Every match carries its reasons. A bare number is a bug.
     for (const m of data.matches) {
       expect(m.factors.length).toBeGreaterThan(0)
@@ -100,9 +112,34 @@ describe('a client’s job request is matched with bench, suppliers first', () =
     }
   })
 
+  it('a client who reruns the match reads the same people masked: no name in any sentence the scorer wrote', async () => {
+    const data = await rematch(HIRING, s.job)
+    expect(data.matches.length).toBeGreaterThan(0)
+    const said = JSON.stringify(data)
+    expect(said).not.toContain('Tamsin')
+    expect(said).not.toContain('Okoro')
+    for (const m of data.matches) {
+      expect(m.personId).toBeNull()
+      expect(m.basis.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('once she approves being sent from her supplier to the client, the client reads her name on the match', async () => {
+    const pinnacle = (await prisma.company.findFirstOrThrow({ where: { name: 'Pinnacle Resourcing' }, select: { id: true } })).id
+    const tamsin = await prisma.person.findFirstOrThrow({ where: { name: 'Tamsin Okoro' }, select: { id: true } })
+    await herYes({ personIds: [tamsin.id], fromCompanyId: pinnacle, toCompanyId: s.northbend, requirementId: s.job })
+    const row = await rowFor(await matchesAs(HIRING, s.job), 'Tamsin Okoro')
+    expect(row.consultant).toMatchObject({ name: 'Tamsin Okoro', personId: tamsin.id, masked: false })
+    // A declined ask is no yes: masked again.
+    await prisma.hopApproval.updateMany({ where: { personId: tamsin.id, fromCompanyId: pinnacle }, data: { state: 'DECLINED' } })
+    const again = await rowFor(await matchesAs(HIRING, s.job), 'Tamsin Okoro')
+    expect(again.consultant).toMatchObject({ name: null, personId: null, masked: true })
+    await prisma.hopApproval.deleteMany({ where: { personId: tamsin.id, fromCompanyId: pinnacle } })
+  })
+
   it('a firm the client works with but does not buy from brings its bench, below its suppliers', async () => {
     const data = await matchesAs(HIRING, s.job)
-    expect(rowFor(data, 'Priscilla Adeyemi')).toMatchObject({ reach: 'TRADING', firm: { name: 'Halcyon Talent' } })
+    expect((await rowFor(data, 'Priscilla Adeyemi'))).toMatchObject({ reach: 'TRADING', firm: { name: 'Halcyon Talent' } })
   })
 
   it('a person from a firm the client does not use appears only as a suggestion, without their name or rate, and only if they agreed to be shown in matches', async () => {
@@ -168,12 +205,14 @@ describe('a client’s job request is matched with bench, suppliers first', () =
 
   it('a client asks its supplier to put a matched person forward, on the supplier’s thread for this job', async () => {
     const data = await matchesAs(HIRING, s.job)
-    const m = rowFor(data, 'Tamsin Okoro')
+    const m = (await rowFor(data, 'Tamsin Okoro'))
     expect(m.action).toMatchObject({ kind: 'ASK', toName: 'Pinnacle Resourcing' })
     as(HIRING)
     const r = await json(await askForThem(req('POST', `/api/requirements/${s.job}/matches/ask`, { matchId: m.id }), withId(s.job)))
     expect(r.status, JSON.stringify(r.body)).toBe(201)
-    expect(r.body.data.says).toContain('Pinnacle Resourcing has been asked to put Tamsin Okoro forward')
+    // She has not said yes to the client yet: the ask names her masked.
+    expect(r.body.data.says).toContain('Pinnacle Resourcing has been asked to put A consultant at Pinnacle Resourcing forward')
+    expect(JSON.stringify(r.body)).not.toContain('Tamsin')
     const msg = await prisma.message.findFirstOrThrow({ where: { conversationId: r.body.data.threadId }, orderBy: { createdAt: 'desc' } })
     expect(msg.type).toBe('ASK')
     expect((msg.metadata as any).via).toBe('MATCH')
@@ -202,7 +241,7 @@ describe('a supplier the job was sent to matches its own pool', () => {
     expect(run.matchCount).toBeGreaterThan(0)
     const data = await matchesAs(CS, s.job)
     expect(data.viewer).toMatchObject({ buyer: false, raiser: false, suggests: false })
-    const m = rowFor(data, s.tecwynPerson)
+    const m = (await rowFor(data, s.tecwynPerson))
     expect(m).toMatchObject({ reach: 'PANEL', firm: { name: 'Tecwyn' } })
     expect(m.action).toMatchObject({ kind: 'SUBMIT', fromCompanyId: s.cs, offeredBy: s.tecwyn, payRate: 11_200, rate: null })
     // Its own supplier's rate is its own deal.
@@ -211,7 +250,7 @@ describe('a supplier the job was sent to matches its own pool', () => {
     expect(data.matches.some((x: any) => x.reach === 'SUGGESTION')).toBe(false)
     s.csRow = m
     // And the client's own view is untouched by the supplier's run.
-    expect(rowFor(await matchesAs(HIRING, s.job), 'Tamsin Okoro')).toBeTruthy()
+    expect((await rowFor(await matchesAs(HIRING, s.job), 'Tamsin Okoro'))).toBeTruthy()
   })
 
   it('adding a match to the application sends the supplier’s real rate, never a placeholder', async () => {
@@ -219,6 +258,7 @@ describe('a supplier the job was sent to matches its own pool', () => {
     // its own rate, buying them from Tecwyn at what Tecwyn asked.
     const person = await prisma.person.findFirstOrThrow({ where: { name: s.tecwynPerson } })
     as(CS)
+    await herYesAdopted({ personId: person.id, primeId: s.csRow.action.fromCompanyId, requirementId: s.job })
     const r = await json(await submit(req('POST', '/api/submissions', {
       requirementId: s.job, personIds: [person.id], rate: 13_000,
       fromCompanyId: s.csRow.action.fromCompanyId, offeredBy: s.csRow.action.offeredBy, payRate: s.csRow.action.payRate,
@@ -234,10 +274,11 @@ describe('a supplier the job was sent to matches its own pool', () => {
 
     // Pinnacle, asked a moment ago, answers from its own matches: its own
     // listing's rate, its own firm.
-    const own = rowFor(await matchesAs(PINNACLE, s.job), 'Tamsin Okoro')
+    const own = (await rowFor(await matchesAs(PINNACLE, s.job), 'Tamsin Okoro'))
     expect(own.action).toMatchObject({ kind: 'SUBMIT', as: 'OWN_BENCH', rate: 12_900 })
     const tamsin = await prisma.person.findUniqueOrThrow({ where: { primaryEmail: TAMSIN } })
     as(PINNACLE)
+    await herYes({ personIds: [tamsin.id], fromCompanyId: own.action.fromCompanyId, requirementId: s.job })
     const p = await json(await submit(req('POST', '/api/submissions', {
       requirementId: s.job, personIds: [tamsin.id], rate: own.action.rate, fromCompanyId: own.action.fromCompanyId,
     })))
@@ -259,11 +300,12 @@ describe('a supplier the job was sent to matches its own pool', () => {
       select: { id: true },
     })
     await rematch(TELLISFORD, avionics.id)
-    const m = rowFor(await matchesAs(TELLISFORD, avionics.id), 'Karthik Menon')
+    const m = (await rowFor(await matchesAs(TELLISFORD, avionics.id), 'Karthik Menon'))
     expect(m).toMatchObject({ reach: 'OWN', employee: true })
     expect(m.standing).toContain('between projects')
     expect(m.action).toMatchObject({ kind: 'SUBMIT', as: 'INTERNAL' })
     as(TELLISFORD)
+    await herYes({ personIds: [karthik.id], fromCompanyId: m.action.fromCompanyId, requirementId: avionics.id })
     const r = await json(await submit(req('POST', '/api/submissions', {
       requirementId: avionics.id, personIds: [karthik.id], rate: m.action.rate ?? 14_100, fromCompanyId: m.action.fromCompanyId,
     })))
@@ -387,7 +429,7 @@ describe('asking to add the firm behind a suggestion', () => {
     expect(yes.status, JSON.stringify(yes.body)).toBe(200)
     expect(await prisma.counterparty.count({ where: { companyId: s.northbend, otherCompanyId: s.orchid, relationship: 'SUPPLIER' } })).toBe(1)
 
-    const m = rowFor(await matchesAs(HIRING, s.job), 'Mateo Villanueva')
+    const m = (await rowFor(await matchesAs(HIRING, s.job), 'Mateo Villanueva'))
     expect(m).toMatchObject({ reach: 'PANEL', firm: { name: 'Orchid Systems' } })
     expect(m.action).toMatchObject({ kind: 'ASK', toName: 'Orchid Systems' })
   }, 120_000)
@@ -434,16 +476,17 @@ describe('a person chooses how long they stay on a bench', () => {
 
   it('a person who chose seven days is out of every match on the eighth', async () => {
     const jonas = await listingOf(`jonas.whitaker${SEED}`, 'world-brightmoor')
-    expect(rowFor(await matchesAs(HIRING, s.job), 'Jonas Whitaker')).toBeTruthy()
+    expect((await rowFor(await matchesAs(HIRING, s.job), 'Jonas Whitaker'))).toBeTruthy()
     // The eighth day: the stay ran out an hour ago, and the nightly job
     // has not run yet.
     await prisma.benchListing.update({ where: { id: jonas.id }, data: { stayDays: 7, staysUntil: new Date(Date.now() - HOUR) } })
-    expect(rowFor(await matchesAs(HIRING, s.job), 'Jonas Whitaker')).toBeUndefined()
-    expect(rowFor(await matchesAs(BRIGHTMOOR, s.job), 'Jonas Whitaker')).toBeUndefined()
+    expect((await rowFor(await matchesAs(HIRING, s.job), 'Jonas Whitaker'))).toBeUndefined()
+    expect((await rowFor(await matchesAs(BRIGHTMOOR, s.job), 'Jonas Whitaker'))).toBeUndefined()
     // And nobody can put him forward through it, in a sentence.
     const person = await prisma.person.findUniqueOrThrow({ where: { primaryEmail: `jonas.whitaker${SEED}` } })
     const brightmoor = await prisma.company.findFirstOrThrow({ where: { slug: 'world-brightmoor' } })
     as(BRIGHTMOOR)
+    await herYes({ personIds: [person.id], fromCompanyId: brightmoor.id, requirementId: s.job })
     const r = await json(await submit(req('POST', '/api/submissions', {
       requirementId: s.job, personIds: [person.id], rate: 12_500, fromCompanyId: brightmoor.id,
     })))

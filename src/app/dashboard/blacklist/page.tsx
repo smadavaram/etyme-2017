@@ -121,12 +121,12 @@ function SubjectPicker({
       <div className="flex items-center justify-between gap-3 rounded-lg border border-etyme-rule bg-etyme-canvas px-3 py-2">
         <div className="min-w-0">
           <p className="text-sm font-medium text-etyme-ink truncate">{chosen.name}</p>
-          <p className="text-[11px] text-etyme-muted truncate">{chosen.note}</p>
+          <p className="text-[12px] text-etyme-muted truncate">{chosen.note}</p>
         </div>
         <button
           type="button"
           onClick={() => onChoose(null)}
-          className="text-[11px] text-etyme-action hover:underline shrink-0"
+          className="text-[12px] text-etyme-action hover:underline shrink-0"
         >
           Change
         </button>
@@ -136,7 +136,7 @@ function SubjectPicker({
 
   return (
     <div>
-      <input
+      <input aria-label={targetType === 'PERSON' ? 'The person to block' : 'The firm to block'}
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -168,7 +168,7 @@ function SubjectPicker({
             className="w-full text-left px-3 py-2 hover:bg-etyme-canvas"
           >
             <p className="text-sm text-etyme-ink">{s.name}</p>
-            <p className="text-[11px] text-etyme-muted">{s.note}</p>
+            <p className="text-[12px] text-etyme-muted">{s.note}</p>
           </button>
         ))}
       </div>
@@ -252,7 +252,7 @@ function AddBlacklistModal({
           {/* Subject type */}
           <div>
             <label className="block text-xs font-semibold text-etyme-muted mb-1">Subject type *</label>
-            <select
+            <select aria-label="Subject type"
               value={targetType}
               onChange={(e) => { setTargetType(e.target.value as 'PERSON' | 'COMPANY'); setChosen(null); setError(null) }}
               className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg bg-white
@@ -278,7 +278,7 @@ function AddBlacklistModal({
           {/* Reason */}
           <div>
             <label className="block text-xs font-semibold text-etyme-muted mb-1">Reason *</label>
-            <textarea
+            <textarea aria-label="Reason"
               value={reason}
               onChange={(e) => { setReason(e.target.value); setError(null) }}
               rows={3}
@@ -293,7 +293,7 @@ function AddBlacklistModal({
             <label className="block text-xs font-semibold text-etyme-muted mb-1">
               Expiry date <span className="text-etyme-faint font-normal">(optional — leave blank for permanent)</span>
             </label>
-            <input
+            <input aria-label="Expiry date"
               type="date"
               value={expiresAt}
               onChange={(e) => setExpiresAt(e.target.value)}
@@ -408,7 +408,7 @@ export default function BlacklistPage() {
       render: (row) => (
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <div className={`w-7 h-7 rounded-full text-[10px] font-bold flex items-center justify-center flex-shrink-0 ${
+            <div className={`w-7 h-7 rounded-full text-[12px] font-bold flex items-center justify-center flex-shrink-0 ${
               row.targetType === 'PERSON'
                 ? 'bg-etyme-action/10 text-etyme-action'
                 : 'bg-etyme-attention/10 text-etyme-attention'
@@ -430,7 +430,7 @@ export default function BlacklistPage() {
       key: 'targetType',
       label: 'Type',
       render: (row) => (
-        <span className={`chip text-[9px] ${
+        <span className={`chip text-[12px] ${
           row.targetType === 'PERSON' ? 'chip--action' : 'chip--attention'
         }`}>
           {row.targetType === 'PERSON' ? 'Person' : 'Company'}
@@ -541,7 +541,7 @@ export default function BlacklistPage() {
 
       {/* Stats row */}
       {!loading && entries.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-5 gap-3 mb-6">
           <Stat label="Total Entries" value={stats.total} />
           <Stat label="Active" value={stats.active} tone="attention" />
           <Stat label="Expired" value={stats.expired} />

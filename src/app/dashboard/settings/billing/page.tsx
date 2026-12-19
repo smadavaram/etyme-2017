@@ -7,15 +7,17 @@ import { readJson, isRefusal } from '@/lib/read-response'
 import { PlanPanel } from '@/components/settings/plan-panel'
 import { BillingPanel } from '@/components/settings/billing-panel'
 import { AbsorbPanel } from '@/components/settings/absorb-panel'
+import { LifetimePanel } from '@/components/settings/lifetime-panel'
 import { centsWords, type BillingView } from '@/lib/money/pricing-flow'
 import { formatDay } from '@/lib/format-date'
+import { invoiceToPay } from '@/lib/money/billing-status'
 import type { FirmStatement, StatementBadge } from '@/lib/money/etyme-statement'
 
 type Line = { id: string; description: string; amountCents: number }
 type Note = { id: string; number: string; reason: string; amountCents: number; issuedAt: string }
-type Inv = { id: string; number: string; periodStart: string; status: 'ISSUED' | 'PAID'; totalCents: number; dueAt: string; paidAt: string | null; payLinkUrl?: string | null; lines: Line[]; creditNotes: Note[] }
+type Inv = { id: string; number: string; periodStart: string; status: 'ISSUED' | 'REPORTED' | 'PAID'; totalCents: number; dueAt: string; paidAt: string | null; payLinkUrl?: string | null; lines: Line[]; creditNotes: Note[] }
 type Stmt = FirmStatement
-type Data = { billing: BillingView; invoices: Inv[]; statements: Stmt[]; mayBuy: boolean; taxNote: string; refundRule: string }
+type Data = { billing: BillingView; invoices: Inv[]; statements: Stmt[]; mayBuy: boolean; taxNote: string; refundRule: string | null }
 
 /** A statement's badge as a chip tone: paid is verified, owed is attention. */
 const BADGE_TONE: Record<StatementBadge, 'verified' | 'attention' | 'passive'> = {
@@ -48,12 +50,14 @@ export default function PlanAndBillingPage() {
   }, [tick])
 
   if (refused) return <RefusedState says={refused} />
-  const open = d?.invoices.filter((i) => i.status === 'ISSUED') ?? []
+  const amountDueOf = (st?: Stmt) => (st?.ok ? st.amountDueCents : null)
+  const open = d?.invoices.filter((i, n) => invoiceToPay(i.status, amountDueOf(d.statements?.[n]))) ?? []
   return (
     <div className="space-y-4" data-plan-billing>
       <PageHead eyebrow={eyebrow} title={<>Plan &amp; billing{d ? ` · ${d.invoices.length} invoices` : ''}</>}
         actions={<div className="flex gap-2"><Chip tone="passive">USD</Chip>{open.length > 0 && <Chip tone="attention">{open.length} to pay</Chip>}</div>} />
       {d?.mayBuy !== false && <PlanPanel />}
+      <LifetimePanel />
       {error ? <ErrorState says={error} /> : !d ? <LoadingState /> : (
         <>
           <div className="overflow-x-auto rounded-lg border border-etyme-rule bg-etyme-raised" data-statements>
@@ -121,10 +125,10 @@ export default function PlanAndBillingPage() {
                 })}
               </table>
             )}
-            <div className="border-t border-etyme-rule px-4 py-2 text-[12px] text-etyme-muted">{d.taxNote} · {d.refundRule}</div>
+            <div className="border-t border-etyme-rule px-4 py-2 text-[12px] text-etyme-muted">{d.taxNote}{d.refundRule ? ` · ${d.refundRule}` : ''}</div>
           </div>
           <BillingPanel b={d.billing} part="billing" onChange={() => setTick((t) => t + 1)} />
-          <AbsorbPanel />
+          {d.mayBuy && <AbsorbPanel />}
         </>
       )}
     </div>

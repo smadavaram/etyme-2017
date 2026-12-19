@@ -5,9 +5,11 @@ export const ROUTES = ['/']
 import { args, browser, report, scrollsSideways, WIDTHS } from './lib.mjs'
 
 // Locked words (CLAUDE.md "The home page"; home-page-words.ts line1; decision 150).
-const LOCKED = ['Every contractor. Every supplier.', 'Enterprise contingent workforce management', 'AI from Zero in 3 Hours. Free.', 'Tier 1', 'What Etyme doesn\'t do yet']
+// Decision 213 §4: no surviving "Enterprise" on the home page (hero eyebrow removed), so the
+// badge phrase is no longer locked; the never-list holds the word out instead.
+const LOCKED = ['Every contractor. Every supplier.', 'AI from Zero in 3 Hours. Free.', 'Tier 1', 'What Etyme doesn\'t do yet']
 // Decision 210: no internal-state tile, no per-seat price; the tiers are on the page.
-const NEVER = [/SOC 2 certified/i, /vendor management system/i, /\bprogram office\b/i, /\bdesk\b/i, /Ready, not yet in use/, /Not live yet/, /per seat a month/i]
+const NEVER = [/SOC 2 certified/i, /vendor management system/i, /\bprogram office\b/i, /\bdesk\b/i, /Ready, not yet in use/, /Not live yet/, /per seat a month/i, /\bEnterprise\b/]
 
 const a = args()
 const r = report('home')

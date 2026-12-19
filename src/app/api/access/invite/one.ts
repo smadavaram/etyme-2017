@@ -13,7 +13,7 @@
  * (lib/notify/account-mail): never in a reply, a log, a copied message.
  */
 import { prisma } from '@/lib/db'
-import { signedInHere } from '@/lib/access-log'
+import { recordRefusal, signedInHere } from '@/lib/access-log'
 import { hasPermission, inWords } from '@/lib/permissions'
 import { emit } from '@/lib/events'
 import { checkInvite } from '@/lib/account-lifecycle'
@@ -29,6 +29,7 @@ import { checkDoor, companyPolicy } from '@/lib/identity/read'
 import { recordIdentityEvent } from '@/lib/identity/ledger'
 import { reportError } from '@/lib/alerts'
 import type { EffectiveMode } from '@/lib/identity/policy'
+import { lifetimeSeatRoom } from '@/lib/money/appsumo-db'
 import {
   alreadyInvitedSays, copyInvitation, seatHasSignedIn, invitedAs, inviteLetter, inviteSays, INVITE_LINK_HOURS, OWNER_DESK,
   type InviteDoor, type InviteMail, type InviteMailState,
@@ -376,6 +377,15 @@ export async function inviteOne(inviter: Inviter, input: { email: string; name?:
   })
   if (!policyDoor.allowed) {
     return { ok: false, email, status: 403, code: 'DIRECTORY_ONLY', message: policyDoor.says, field: 'email' }
+  }
+
+  // A lifetime plan covers a set number of team seats: an invitation that
+  // would seat one more than the plan covers is refused before anybody is
+  // created, in the plan's own words.
+  const room = await lifetimeSeatRoom({ companyId, type: 'EMPLOYEE', role: role ? { permissions: role.permissions, name: role.name } : null, email })
+  if (!room.ok) {
+    await recordRefusal([existing ? existing.id : { companyId }], { actorPersonId: inviter.personId, actorCompanyId: companyId, action: 'DESK_CHANGE', reason: room.says })
+    return { ok: false, email, status: 422, code: 'LIFETIME_SEATS_FULL', message: room.says, field: 'email' }
   }
 
   const now = new Date()

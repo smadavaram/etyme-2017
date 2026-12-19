@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, herYes } from './harness'
 import { verifiedExperience } from './start-rule-fixture'
 import { day } from '@/lib/seed-days'
 import { billingWindowFor } from './billing-window'
@@ -190,6 +190,7 @@ describe('the desks, in tandem: one placement, and at every station the wrong de
     as(BRIGHTMOOR.hr)
     refused(await json(await submitCandidates(req('POST', '/api/submissions', put))))
 
+    await herYes({ personIds: [it_.worker], fromCompanyId: co['world-brightmoor'], requirementId: it_.requisition })
     as(BRIGHTMOOR.recruiter)
     const ok = await json(await submitCandidates(req('POST', '/api/submissions', put)))
     expect(ok.body?.error, JSON.stringify(ok.body)).toBeUndefined()
@@ -198,6 +199,7 @@ describe('the desks, in tandem: one placement, and at every station the wrong de
 
   it('nor can the desk that will bill for her, which has never met her', async () => {
     as(BRIGHTMOOR.ar)
+    await herYes({ personIds: [it_.worker], fromCompanyId: co['world-brightmoor'], requirementId: it_.requisition })
     refused(await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.requisition, personIds: [it_.worker], rate: 3800, fromCompanyId: co['world-brightmoor'],
     }))))
@@ -308,7 +310,7 @@ describe('the desks, in tandem: one placement, and at every station the wrong de
     as(WORKER)
     const own = await call(approveTimesheet, 'POST', `/api/timesheets/${it_.timesheet}/approve`, it_.timesheet, {})
     expect(own.status, JSON.stringify(own.body)).toBe(403)
-    expect(String(own.body?.error?.message)).toContain('Nobody approves their own hours')
+    expect(String(own.body?.error?.message)).toContain('Nobody accepts work they submitted themselves')
 
     as(NORTHBEND.hiring)
     const ok = await call(approveTimesheet, 'POST', `/api/timesheets/${it_.timesheet}/approve`, it_.timesheet, {})

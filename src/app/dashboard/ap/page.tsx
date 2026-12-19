@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip, gapBadge } from '@/components/help-tip'
 import { stillToPay } from '@/lib/money/paid-beyond-total'
 import { OwnerGateLine } from '@/components/owner-gate-line'
 import { readJson } from '@/lib/read-response'
@@ -213,22 +214,21 @@ export default function ApPage() {
           for a firm that buys from nobody (the founder's walk, 2026-11-15),
           so they are printed only where that list is not drawn. */}
       {!loading && !error && !denied && data?.source === 'NONE' && book && (
-        <div className="panel">
-          <p className="text-[13px] text-etyme-ink">
-            {data.supplierInvoices?.says ?? data.note}
-          </p>
-          <p className="mt-2 text-[13px] text-etyme-muted">{data.note}</p>
+        <div className="panel flex items-center gap-2">
+          <p className="text-[13px] text-etyme-ink">No invoice receipts yet.</p>
+          <HelpTip label="Where invoice receipts come from">
+            {data.supplierInvoices?.says ?? data.note} {data.supplierInvoices?.says ? data.note : null}
+          </HelpTip>
         </div>
       )}
 
+      {/* One badge; the gaps behind the "?" (decision 213). */}
       {!loading && data?.gaps?.length > 0 && data.source !== 'NONE' && (
-        <div className="panel" style={{ borderColor: 'var(--color-attention)' }}>
-          <Lbl>What this screen cannot see</Lbl>
-          <ul className="mt-2 space-y-1">
-            {data.gaps.map((g: string, i: number) => (
-              <li key={i} className="text-[13px] text-etyme-muted">— {g}</li>
-            ))}
-          </ul>
+        <div className="flex items-center gap-2">
+          <span className="chip chip--attention">{gapBadge(data.gaps.length)}</span>
+          <HelpTip label="What this screen cannot see">
+            {data.gaps.map((g: string, i: number) => <span key={i} className="block">— {g}</span>)}
+          </HelpTip>
         </div>
       )}
 
@@ -244,7 +244,7 @@ export default function ApPage() {
               {c.currency} · {compact(c.payableMinor, c.currency)}
             </button>
           ))}
-          <span className="text-[11px] text-etyme-faint">
+          <span className="text-[12px] text-etyme-faint">
             Never added together — one book per currency.
           </span>
         </div>
@@ -255,7 +255,7 @@ export default function ApPage() {
           exceptions and payment runs. The views that read a book wait. */}
       {!loading && !error && !denied && data && (
         <>
-          {book && <Mirror book={book} />}
+          {book && <Mirror book={book} buyerOnly={company?.kind === 'CLIENT'} />}
 
           {/* Bills sent through Etyme are listed beside typed-in receipts, never
               only when none are typed (hire-to-pay walk, 2026-12-10, step 11).
@@ -384,19 +384,26 @@ function SupplierInvoices({ owed, note, link }: { owed: any; note: string; link:
       key: 'status',
       label: 'Status',
       render: (r) => (
-        <span className="chip chip--passive">
-          {r.status.charAt(0) + r.status.slice(1).toLowerCase().replace('_', ' ')}
+        // The word comes with the row from the tile's own test of open
+        // (lib/money/supplier-invoices), so a line that reads owed is one
+        // the "We owe" tile counted, and one it did not count reads closed.
+        <span data-line-open={r.open ? '' : undefined} className={`chip ${r.open ? 'chip--attention' : 'chip--passive'}`}>
+          {r.stateWord}
         </span>
       ),
-      sortValue: (r) => r.status,
+      sortValue: (r) => `${r.open ? 0 : 1}${r.stateWord}`,
     },
   ]
 
   return (
     <section className="space-y-4">
       <div className="panel">
-        <p className="text-[13px] text-etyme-ink">{owed?.says}</p>
-        <p className="mt-2 text-[13px] text-etyme-muted">{note}</p>
+        {/* The note on why no days-to-pay figure shows sits behind the "?",
+            not as a paragraph above the table (decision 213). */}
+        <div className="flex items-start gap-2">
+          <p className="text-[13px] text-etyme-ink">{owed?.says}</p>
+          {note && <HelpTip label="About this list">{note}</HelpTip>}
+        </div>
         {link && (
           <a href={link.href} className="mt-3 inline-block text-[13px] text-etyme-action">
             {link.says} →
@@ -415,7 +422,7 @@ function SupplierInvoices({ owed, note, link }: { owed: any; note: string; link:
             />
           ))}
           {owed.books.length > 1 && (
-            <span className="text-[11px] text-etyme-faint">
+            <span className="text-[12px] text-etyme-faint">
               Never added together — one book per currency.
             </span>
           )}
@@ -440,24 +447,25 @@ function SupplierInvoices({ owed, note, link }: { owed: any; note: string; link:
 
 // ── The comparison that makes the numbers mean something ─────────────
 
-function Mirror({ book }: { book: any }) {
+function Mirror({ book, buyerOnly = false }: { book: any; buyerOnly?: boolean }) {
   const ccy = book.currency
   const m = book.mirror
   // Null where the reader may not put cost beside revenue. Not zero —
-  // zero would be a claim about the receivable book.
-  const bothSides = m != null
+  // zero would be a claim about the receivable book. A client only buys:
+  // its page never reads "Owed to us" (decision 213, client's words only).
+  const bothSides = m != null && !buyerOnly
 
   return (
     <section className="space-y-4 border-b border-etyme-rule pb-5">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {bothSides && (
           <Stat
             label="Days to get paid"
             value={book.dso?.days ?? null}
-            sub={book.dso?.says ?? 'Nothing on the receivable side to count back through.'}
+            sub={<HelpTip label="How days to get paid is counted">{book.dso?.says ?? 'Nothing on the receivable side to count back through.'}</HelpTip>}
           />
         )}
-        <Stat label="Days to pay" value={book.dpo.days ?? null} sub={book.dpo.says} />
+        <Stat label="Days to pay" value={book.dpo.days ?? null} sub={book.dpo.days == null ? book.dpo.says : <HelpTip label="How days to pay is counted">{book.dpo.says} Days to pay counts back through real months, so growth does not move it. The simple ratio reads {book.dpo.naiveDays ?? '—'} days.</HelpTip>} />
         <Stat
           label="We owe"
           value={compact(book.payableMinor, ccy)}
@@ -483,10 +491,6 @@ function Mirror({ book }: { book: any }) {
         </p>
       )}
 
-      <p className="max-w-[72ch] text-[11px] text-etyme-faint">
-        Days to pay counts back through real months, so growth does not move it. The simple ratio reads{' '}
-        {book.dpo.naiveDays ?? '—'} days.
-      </p>
     </section>
   )
 }
@@ -499,9 +503,7 @@ function Chains({ data }: { data: any; book: any }) {
   if (chains.length === 0 && data.bothSides === false) {
     return (
       <div className="panel">
-        <p className="text-[13px] text-etyme-muted">
-          A chain shows the margin on a placement, so your role does not see chains. What the firm owes, and when, is above.
-        </p>
+        <p className="flex items-center gap-2 text-[13px] text-etyme-muted">Chains are not shown to your role. <HelpTip label="About chains">A chain shows a placement's margin. What the firm owes, and when, is above.</HelpTip></p>
       </div>
     )
   }
@@ -509,18 +511,16 @@ function Chains({ data }: { data: any; book: any }) {
   if (chains.length === 0) {
     return (
       <div className="panel">
-        <p className="text-[13px] text-etyme-muted">
-          No invoice receipt here traces to a client bill. A chain needs a buy contract linked to a sell contract.
-        </p>
+        <p className="flex items-center gap-2 text-[13px] text-etyme-muted">No chains yet. <HelpTip label="About chains">No invoice receipt here traces to a client bill. A chain needs a buy contract linked to a sell contract.</HelpTip></p>
       </div>
     )
   }
 
   return (
     <div className="space-y-4">
-      <p className="max-w-[72ch] text-[13px] text-etyme-muted">
+      <HelpTip label="About chains">
         One chain per invoice receipt traced to the client bill that funds it, with the days between paying out and being paid.
-      </p>
+      </HelpTip>
 
       {chains.map((c: any) => (
         <article key={c.billId} className="panel space-y-3">
@@ -567,16 +567,16 @@ function Chains({ data }: { data: any; book: any }) {
           {c.float.gaps?.length > 0 && (
             <ul className="space-y-1 border-t border-etyme-rule pt-3">
               {c.float.gaps.map((g: string, i: number) => (
-                <li key={i} className="text-[11px] text-etyme-muted">— {g}</li>
+                <li key={i} className="text-[12px] text-etyme-muted">— {g}</li>
               ))}
             </ul>
           )}
 
           <div className="border-t border-etyme-rule pt-3 space-y-1">
             {c.pairingInferred && (
-              <p className="text-[11px] text-etyme-attention">{c.pairingSays}</p>
+              <p className="text-[12px] text-etyme-attention">{c.pairingSays}</p>
             )}
-            <p className="text-[11px] text-etyme-faint">{c.beyond.says}</p>
+            <p className="text-[12px] text-etyme-faint">{c.beyond.says}</p>
           </div>
         </article>
       ))}
@@ -711,18 +711,14 @@ function Clause({ data }: { data: any; book: any }) {
   if (flags.length === 0) {
     return (
       <div className="panel">
-        <p className="text-[13px] text-etyme-muted">
-          No obligation here waits on somebody else paying first, so no wait passes down the chain.
-        </p>
+        <p className="flex items-center gap-2 text-[13px] text-etyme-muted">No pay-when-paid terms. <HelpTip label="About pay-when-paid">No obligation here waits on somebody else paying first, so no wait passes down the chain.</HelpTip></p>
       </div>
     )
   }
 
   return (
     <div className="space-y-3">
-      <p className="max-w-[72ch] text-[13px] text-etyme-muted">
-        Pay-when-paid is ordinary between companies. Against a worker it is generally unenforceable, so those are listed apart.
-      </p>
+      <HelpTip label="About pay-when-paid">Pay-when-paid is ordinary between companies. Against a worker it is generally unenforceable, so those are listed apart.</HelpTip>
       {flags.map((f: any) => (
         <article
           key={f.hopId}
@@ -850,14 +846,14 @@ function Exceptions({ books, onOpen }: { books: Books; onOpen: (id: string) => v
             {e.checks
               .filter((c: any) => c.outcome !== 'PASS')
               .map((c: any) => (
-                <li key={c.code} className="text-[11px] text-etyme-muted">
+                <li key={c.code} className="text-[12px] text-etyme-muted">
                   <span className="text-etyme-ink">{title(c)}</span> — {c.reason}
                 </li>
               ))}
           </ul>
 
           <div className="mt-2 flex flex-wrap items-baseline justify-between gap-3">
-            <p className="text-[11px] text-etyme-faint tabular-nums">
+            <p className="text-[12px] text-etyme-faint tabular-nums">
               arrived {e.ageDays}d ago
               {e.poAfter && ` · ${compact(e.poAfter.remainingCents, e.currency)} left on the PO after it`}
             </p>
@@ -1012,7 +1008,7 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
         >
           {busy ? 'Working…' : 'Assemble a draft run'}
         </button>
-        <span className="text-[11px] text-etyme-faint">
+        <span className="text-[12px] text-etyme-faint">
           It releases nothing. Somebody other than you has to approve it.
         </span>
       </div>
@@ -1069,7 +1065,7 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[11px] text-etyme-faint">
+          <p className="mt-2 text-[12px] text-etyme-faint">
             An invoice receipt that silently misses a run is a supplier who calls. &ldquo;Not picked up&rdquo; is no answer.
           </p>
         </div>
@@ -1081,7 +1077,7 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
           {advice.map((a: any) => (
             <pre
               key={a.vendorCompanyId}
-              className="mt-3 overflow-x-auto whitespace-pre-wrap border-t border-etyme-rule pt-3 text-[11px] text-etyme-muted"
+              className="mt-3 overflow-x-auto whitespace-pre-wrap border-t border-etyme-rule pt-3 text-[12px] text-etyme-muted"
               style={{ fontFamily: 'IBM Plex Mono, monospace' }}
             >
               {a.text}
@@ -1114,7 +1110,7 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
                   {r.status.toLowerCase()}
                 </span>
               </div>
-              <div className="mt-2 flex flex-wrap gap-4 text-[11px] text-etyme-faint">
+              <div className="mt-2 flex flex-wrap gap-4 text-[12px] text-etyme-faint">
                 {r.status !== 'PAID' && (
                   <span className="tabular-nums">scheduled for {formatDay(r.scheduledFor)}</span>
                 )}
@@ -1138,7 +1134,7 @@ function PaymentRuns({ currency, desk, onOpenReceipts }: { currency: string; des
                   {r.advice.map((a: any) => (
                     <pre
                       key={a.vendorCompanyId}
-                      className="mt-2 overflow-x-auto whitespace-pre-wrap border-t border-etyme-rule pt-2 text-[11px] text-etyme-muted"
+                      className="mt-2 overflow-x-auto whitespace-pre-wrap border-t border-etyme-rule pt-2 text-[12px] text-etyme-muted"
                       style={{ fontFamily: 'IBM Plex Mono, monospace' }}
                     >
                       {a.text}

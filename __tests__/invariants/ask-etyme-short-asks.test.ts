@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { shortAsk, CLARIFY_FIX, HOW_TO_SAYS } from '@/app/api/conversations/twin/transaction'
+import { shortAsk, CLARIFY_FIX, CLARIFY_TOPIC, HOW_TO_SAYS } from '@/app/api/conversations/twin/transaction'
 
 describe('Ask Etyme meets a greeting, an unclear ask and a how-to ask in one short line (decision 213)', () => {
   it('a greeting is answered with what needs the person, not the scope sentence', () => {
@@ -9,6 +9,12 @@ describe('Ask Etyme meets a greeting, an unclear ask and a how-to ask in one sho
   it('an unclear ask gets one short clarifying question', () => {
     expect(shortAsk('fix it')).toEqual({ kind: 'CLARIFY', says: CLARIFY_FIX })
     expect(CLARIFY_FIX).toBe('Fix what: a timesheet, a bill or a contract?')
+  })
+  it('a garbled or vague ask ("asdf what about the thing") gets one short question naming four topics, never the scope sentence', () => {
+    expect(shortAsk('asdf what about the thing')).toEqual({ kind: 'CLARIFY', says: CLARIFY_TOPIC })
+    expect(shortAsk('what about the thing')).toEqual({ kind: 'CLARIFY', says: CLARIFY_TOPIC })
+    expect(shortAsk('qwrt')).toEqual({ kind: 'CLARIFY', says: CLARIFY_TOPIC })
+    expect(CLARIFY_TOPIC).toBe('What would you like to know: people, hours, bills or papers?')
   })
   it('a how-to ask links the guide instead of explaining how Etyme works', () => {
     expect(shortAsk('How does payroll work here?')).toEqual({ kind: 'HOW_TO', says: HOW_TO_SAYS, href: '/docs' })

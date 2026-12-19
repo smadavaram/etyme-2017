@@ -17,15 +17,27 @@ export interface LineageOrderIn {
   startDate: string
 }
 
+/** A ContractOrderLink row: when this contract was on the order, and what ended it. */
+export interface LineageLinkIn {
+  workOrderId: string
+  fromDate: string
+  toDate: string | null
+  endedBy: string | null
+}
+
 export interface LineageRow {
   id: string
   number: string
   short: 'SO' | 'PO'
   startDate: string
   state: 'Current' | 'Closed'
-  /** The current order's number, on an order it replaced. */
+  /** The number of the order that took over from this one on this contract. */
   replacedBy: string | null
+  /** Why it was replaced, where the contract was moved on purpose. */
+  endedBy: 'Rate change' | 'Terms change' | null
 }
+
+const ENDED_BY: Record<string, LineageRow['endedBy']> = { RATE: 'Rate change', TERMS: 'Terms change' }
 
 const ENDED = new Set(['CLOSED', 'CANCELLED'])
 
@@ -33,23 +45,38 @@ export function orderLineage(args: {
   side: 'sell' | 'buy'
   currentId: string | null
   orders: readonly LineageOrderIn[]
+  /** The contract's own record of its orders, where it was moved from one to the next. */
+  links?: readonly LineageLinkIn[]
 }): LineageRow[] {
   const short = args.side === 'sell' ? 'SO' : 'PO'
   const seen = new Map<string, LineageOrderIn>()
   for (const o of args.orders) if (!seen.has(o.id)) seen.set(o.id, o)
+  const link = new Map<string, LineageLinkIn>()
+  for (const l of args.links ?? []) link.set(l.workOrderId, l)
+  // The day this contract started on the order: its own record where it has
+  // one, the order's start otherwise.
+  const from = (o: LineageOrderIn) => link.get(o.id)?.fromDate ?? o.startDate
   const current = args.currentId ? seen.get(args.currentId) ?? null : null
   const others = [...seen.values()]
     .filter((o) => o.id !== args.currentId)
-    .sort((a, b) => b.startDate.localeCompare(a.startDate))
+    .sort((a, b) => from(b).localeCompare(from(a)))
+  // In time order, oldest first: each order was replaced by the one after it.
+  const inTime = [...others].reverse()
+  if (current) inTime.push(current)
   const rows: LineageRow[] = []
   if (current) {
     rows.push({
-      id: current.id, number: current.number, short, startDate: current.startDate,
-      state: ENDED.has(current.status) ? 'Closed' : 'Current', replacedBy: null,
+      id: current.id, number: current.number, short, startDate: from(current),
+      state: ENDED.has(current.status) ? 'Closed' : 'Current', replacedBy: null, endedBy: null,
     })
   }
   for (const o of others) {
-    rows.push({ id: o.id, number: o.number, short, startDate: o.startDate, state: 'Closed', replacedBy: current?.number ?? null })
+    const next = inTime[inTime.indexOf(o) + 1] ?? current
+    const ended = link.get(o.id)?.endedBy ?? null
+    rows.push({
+      id: o.id, number: o.number, short, startDate: from(o), state: 'Closed',
+      replacedBy: next?.number ?? null, endedBy: ended ? ENDED_BY[ended] ?? null : null,
+    })
   }
   return rows
 }

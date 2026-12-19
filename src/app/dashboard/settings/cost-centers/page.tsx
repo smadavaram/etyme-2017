@@ -61,8 +61,9 @@ export default function CostCentersPage() {
     }
   }
 
-  if (refused) return <RefusedState says={refused} />
-  if (!rows) return error ? <ErrorState says={error} /> : <LoadingState says="Opening your codes…" />
+  // One h1 in every state (decision 213, audit item 17): a refused seat reads the heading and the sentence.
+  if (refused) return <><PageHead eyebrow={section} title="Cost centers" /><RefusedState says={refused} /></>
+  if (!rows) return <><PageHead eyebrow={section} title="Cost centers" />{error ? <ErrorState says={error} /> : <LoadingState says="Opening your codes…" />}</>
 
   return (
     <>

@@ -33,7 +33,7 @@ export function Curriculum({ tenant, track }: { tenant: string; track: Track }) 
               <span className="flex min-w-0 items-center gap-3">
                 <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-md bg-etyme-action text-[13px] font-semibold text-white group-open:bg-etyme-ink">{i + 1}</span>
                 <span className="text-[16px] font-semibold">{lv.title}</span>
-                {split && i >= THREE_HOUR_LEVELS && <span className="hidden rounded bg-etyme-sunk px-1.5 py-0.5 font-mono text-[10.5px] uppercase tracking-wider text-etyme-muted sm:inline" data-advanced-badge>{ADVANCED_LABEL}</span>}
+                {split && i >= THREE_HOUR_LEVELS && <span className="hidden rounded bg-etyme-sunk px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-wider text-etyme-ink sm:inline" data-advanced-badge>{ADVANCED_LABEL}</span>}
               </span>
               <span className="shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-etyme-muted" data-level-minutes={levelMinutes(lv)}>{aboutTime(levelMinutes(lv))}</span>
             </summary>
@@ -42,21 +42,21 @@ export function Curriculum({ tenant, track }: { tenant: string; track: Track }) 
                 <div key={c.key} className="mt-4" data-curriculum-chapter={c.key}>
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                     <h3 className="min-w-0 text-[14.5px] font-semibold">{c.title}</h3>
-                    <span className="whitespace-nowrap font-mono text-[11.5px] tabular-nums text-etyme-faint" data-chapter-minutes={chapterMinutes(c)}>{c.lessons.length} lessons · {aboutTime(chapterMinutes(c))}</span>
+                    <span className="whitespace-nowrap font-mono text-[12px] tabular-nums text-etyme-faint" data-chapter-minutes={chapterMinutes(c)}>{c.lessons.length} lessons · {aboutTime(chapterMinutes(c))}</span>
                   </div>
                   <ol className="mt-1.5 divide-y divide-etyme-rule rounded-lg border border-etyme-rule">
                     {c.lessons.map((l) => (
                       <li key={l.key} data-curriculum-lesson={l.key} className="flex items-center justify-between gap-3 px-3 py-2 text-[14px]">
                         <a className="min-w-0 flex-1 hover:underline" href={`/learn/${tenant}/${track.key}/${l.key}`}>{l.title}</a>
-                        <span className="shrink-0 font-mono text-[11.5px] tabular-nums text-etyme-muted" data-lesson-minutes={lessonMinutes(l)}>{lessonMinutes(l)} min</span>
+                        <span className="shrink-0 font-mono text-[12px] tabular-nums text-etyme-muted" data-lesson-minutes={lessonMinutes(l)}>{lessonMinutes(l)} min</span>
                       </li>
                     ))}
                   </ol>
                 </div>
               ))}
               <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-etyme-sunk px-3 py-2.5 text-[14px]" data-curriculum-project={lv.project.key}>
-                <span className="min-w-0"><span className="mr-2 rounded bg-etyme-raised px-1.5 py-0.5 font-mono text-[10.5px] uppercase tracking-wider text-etyme-muted">Project</span>{lv.project.title}</span>
-                <span className="shrink-0 font-mono text-[11.5px] text-etyme-muted">{lv.project.checklist.length} steps</span>
+                <span className="min-w-0"><span className="mr-2 rounded bg-etyme-raised px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-wider text-etyme-muted">Project</span>{lv.project.title}</span>
+                <span className="shrink-0 font-mono text-[12px] text-etyme-muted">{lv.project.checklist.length} steps</span>
               </div>
             </div>
           </details>

@@ -8,7 +8,7 @@ import { PLANS, type PlanCard } from './home-page-words'
  * are in the page, so a reader without script and every guard read the
  * same words; a tab only shows one and hides the others.
  */
-const SERIF = { fontFamily: 'var(--font-gelasio), Georgia, serif' } as const
+const SERIF = { fontFamily: 'var(--serif)' /* decision 213: the brand kit's one headline stack */ } as const
 
 function Card({ c }: { c: PlanCard }) {
   return (
@@ -39,7 +39,7 @@ export function HomePlans() {
         {PLANS.tabs.map((t) => (
           <button key={t.key} type="button" role="tab" id={`plan-tab-${t.key}`} aria-controls={`plan-${t.key}`} aria-selected={on === t.key}
             onClick={() => setOn(t.key)}
-            className={`min-h-11 rounded-full px-4 text-[14.5px] font-semibold ${on === t.key ? 'bg-etyme-ink text-etyme-canvas' : 'text-etyme-muted hover:text-etyme-ink'}`}>
+            className={`min-h-11 rounded-full px-4 text-[14.5px] font-semibold ${on === t.key ? 'bg-etyme-ink text-etyme-canvas' : 'text-etyme-ink hover:bg-etyme-raised'}`}>
             {t.t}
           </button>
         ))}

@@ -91,8 +91,8 @@ export function ProposeInterview({
     }
   }
 
-  const field = 'w-full h-9 rounded-md border border-etyme-rule bg-etyme-raised px-3 text-[13px] text-etyme-ink placeholder:text-etyme-faint focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action/40'
-  const label = 'block text-[10px] font-semibold uppercase tracking-[0.14em] text-etyme-faint mb-1.5'
+  const field = 'w-full h-9 rounded-md border border-etyme-rule bg-etyme-raised px-3 text-[13px] text-etyme-ink placeholder:text-etyme-muted focus:outline-none focus:ring-2 focus:ring-etyme-action/20 focus:border-etyme-action/40'
+  const label = 'block text-[12px] font-semibold uppercase tracking-[0.14em] text-etyme-faint mb-1.5'
 
   return (
     <div className="panel !p-5" role="form" aria-label={`Propose round ${round} for ${candidate}`}>
@@ -231,7 +231,7 @@ export function ProposeInterview({
         {form.interviewers.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1.5">
             {form.interviewers.map((n) => (
-              <span key={n} className="chip chip--passive !text-[11px] !normal-case !tracking-normal !py-1">
+              <span key={n} className="chip chip--passive !text-[12px] !normal-case !tracking-normal !py-1">
                 {n}
                 <button
                   type="button"
@@ -245,7 +245,7 @@ export function ProposeInterview({
             ))}
           </div>
         )}
-        <p className="mt-1.5 text-[11px] text-etyme-faint">Names are fine — they need no account here.</p>
+        <p className="mt-1.5 text-[12px] text-etyme-faint">Names are fine — they need no account here.</p>
       </div>
 
       {problem && (

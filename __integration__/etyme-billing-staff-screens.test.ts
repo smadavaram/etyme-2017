@@ -8,7 +8,8 @@ import { GET as staffGet, POST as staffPost } from '@/app/api/billing/staff-paym
  * Etyme-billing screens' saves, in the order their walks press them, through
  * the real routes on the seeded world. The Owner changes who pays one client's
  * fee and changes it back; staff confirm a payment the Owner reported; staff
- * ask for a refund, and the one who asked cannot decide it.
+ * ask for a refund, the one who asked cannot decide it, and another person's
+ * approval issues a credit note against the original invoice.
  */
 
 type Seat = { id: string; companyId: string; personId: string; person: { primaryEmail: string } }
@@ -101,13 +102,16 @@ describe('walk-refund: staff ask for a refund, and another person decides it', (
     expect(mine).toMatchObject({ status: 'REQUESTED', amountCents: 2500, requestedByPersonId: q.data.me })
   })
 
-  it('the one who asked cannot refuse or approve it; another person’s approval is refused until the books rule is made', async () => {
+  it('the one who asked cannot refuse or approve it; another person’s approval issues a credit note against the original invoice (Pax, Dec 12)', async () => {
     const refund = await prisma.paymentRefund.findFirstOrThrow({ where: { etymeInvoiceId: s.paid!.id } })
     const self = await json(await staffPost(staffCall(STAFF, 'POST', { act: 'REFUSE_REFUND', refundId: refund.id })))
     expect(self.status).toBe(409)
+    const selfApprove = await json(await staffPost(staffCall(STAFF, 'POST', { act: 'APPROVE_REFUND', refundId: refund.id })))
+    expect(selfApprove.status).toBe(409)
     const other = await json(await staffPost(staffCall(SECOND, 'POST', { act: 'APPROVE_REFUND', refundId: refund.id })))
-    expect(other.status).toBe(409)
-    expect(JSON.stringify(other.body)).toContain('not ruled yet')
-    expect((await prisma.paymentRefund.findUniqueOrThrow({ where: { id: refund.id } })).status).toBe('REQUESTED')
+    expect(other.status).toBe(200)
+    expect((await prisma.paymentRefund.findUniqueOrThrow({ where: { id: refund.id } })).status).toBe('APPROVED')
+    expect(await prisma.etymeCreditNote.findFirst({ where: { invoiceId: s.paid!.id, sourceKey: `refund:${refund.id}` } })).toMatchObject({ amountCents: 2500 })
+    expect((await prisma.etymeInvoice.findUniqueOrThrow({ where: { id: s.paid!.id } })).totalCents).toBe(50000)
   })
 })

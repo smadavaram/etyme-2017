@@ -73,7 +73,7 @@ export function CutTable() {
     { key: 'label', label: CUT_WORD[cut], render: (l) => (
       <span>
         {l.label}
-        {l.blankedBecause && <span className="block text-[11.5px] text-etyme-muted">{l.blankedBecause}</span>}
+        {l.blankedBecause && <span className="block text-[12px] text-etyme-muted">{l.blankedBecause}</span>}
       </span>
     ), exportValue: (l) => l.label },
     { key: 'billedCents', label: 'Billed', align: 'right', render: (l) => money(l.billedCents, l), exportValue: (l) => l.billedCents == null ? null : l.billedCents / 100 },

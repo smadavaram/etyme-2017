@@ -264,7 +264,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
                   setForm((f) => ({ ...f, personId: m.id }))
                 }} />
               </div>
-              <select
+              <select aria-label="Consultant"
                 required
                 value={form.personId}
                 onChange={(e) => setForm(withAgreed(
@@ -292,7 +292,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
                     setForm((f) => ({ ...f, clientCompanyId: m.id }))
                   }} />
                 </div>
-                <select
+                <select aria-label="Client (bill to)"
                   required
                   value={form.clientCompanyId}
                   onChange={(e) => setForm({ ...form, clientCompanyId: e.target.value })}
@@ -317,7 +317,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
                     setForm((f) => ({ ...f, endClientCompanyId: m.id }))
                   }} />
                 </div>
-                <select
+                <select aria-label="End client"
                   value={form.endClientCompanyId}
                   onChange={(e) => setForm({ ...form, endClientCompanyId: e.target.value })}
                   className={selectClass}
@@ -327,7 +327,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
                 </select>
-                <p className="text-[10px] text-etyme-faint mt-1">Leave empty if same as billing client</p>
+                <p className="text-[12px] text-etyme-faint mt-1">Leave empty if same as billing client</p>
               </div>
             </div>
 
@@ -335,7 +335,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="col-span-2">
                 <label className={labelClass}>Bill rate ($/hr) *</label>
-                <input
+                <input aria-label="Bill rate per hour"
                   type="number"
                   required
                   min="0.01"
@@ -348,7 +348,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
               </div>
               <div>
                 <label className={labelClass}>Currency</label>
-                <select
+                <select aria-label="Currency"
                   value={form.billCurrency}
                   onChange={(e) => setForm({ ...form, billCurrency: e.target.value })}
                   className={selectClass}
@@ -371,7 +371,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
                     setForm((f) => ({ ...f, boughtFromId: m.id, engagementType: '' }))
                   }} />
                 </div>
-                <select
+                <select aria-label="Bought from"
                   value={form.boughtFromId}
                   onChange={(e) => setForm({ ...form, boughtFromId: e.target.value, engagementType: e.target.value ? '' : form.engagementType })}
                   className={selectClass}
@@ -381,7 +381,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
                 </select>
-                <p className="text-[10px] text-etyme-faint mt-1">
+                <p className="text-[12px] text-etyme-faint mt-1">
                   The supplier on your register you buy them from, if any
                 </p>
               </div>
@@ -395,7 +395,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
               ) : (
                 <div>
                   <label className={labelClass}>How they are engaged</label>
-                  <select
+                  <select aria-label="How they are engaged"
                     value={form.engagementType}
                     onChange={(e) => setForm({ ...form, engagementType: e.target.value })}
                     className={selectClass}
@@ -405,7 +405,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
                       <option key={t} value={t}>{ENGAGEMENT_WORDS[t]}</option>
                     ))}
                   </select>
-                  <p className="text-[10px] text-etyme-faint mt-1">
+                  <p className="text-[12px] text-etyme-faint mt-1">
                     Left unsaid, there is no pay line and the placement cannot start until there is
                   </p>
                 </div>
@@ -418,7 +418,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
                 <label className={labelClass}>
                   {form.boughtFromId ? 'What you pay the supplier ($/hr)' : 'Pay rate ($/hr)'}
                 </label>
-                <input
+                <input aria-label={form.boughtFromId ? 'What you pay the supplier per hour' : 'Pay rate per hour'}
                   type="number"
                   min="0.01"
                   step="0.01"
@@ -427,13 +427,13 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
                   className={inputClass}
                   placeholder="95.00"
                 />
-                <p className="text-[10px] text-etyme-faint mt-1">
+                <p className="text-[12px] text-etyme-faint mt-1">
                   Writes the buy line beside it. An empty rate is a missing rate, not a free placement
                 </p>
               </div>
               <div>
                 <label className={labelClass}>Pay currency</label>
-                <select
+                <select aria-label="Pay currency"
                   value={form.payCurrency}
                   onChange={(e) => setForm({ ...form, payCurrency: e.target.value })}
                   className={selectClass}
@@ -459,7 +459,7 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className={labelClass}>Start date *</label>
-                <input
+                <input aria-label="Start date"
                   type="date"
                   required
                   value={form.startDate}
@@ -469,13 +469,13 @@ export function RecordPlacementModal({ onClose, onCreated, layer = 'z-50' }: {
               </div>
               <div>
                 <label className={labelClass}>End date</label>
-                <input
+                <input aria-label="End date"
                   type="date"
                   value={form.endDate}
                   onChange={(e) => setForm({ ...form, endDate: e.target.value })}
                   className={inputClass}
                 />
-                <p className="text-[10px] text-etyme-faint mt-1">Leave empty for open-ended</p>
+                <p className="text-[12px] text-etyme-faint mt-1">Leave empty for open-ended</p>
               </div>
             </div>
 

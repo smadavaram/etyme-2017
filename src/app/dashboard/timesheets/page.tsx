@@ -395,7 +395,7 @@ function CreateTimesheetModal({
           {/* Placement — only the rungs the door takes */}
           <div>
             <label className="block text-xs font-semibold text-etyme-muted mb-1">Placement *</label>
-            <select
+            <select aria-label="Placement"
               required
               value={contractId}
               onChange={(e) => { setContractId(e.target.value); setWeekKey(''); setHours({}); setLeave({}) }}
@@ -418,7 +418,7 @@ function CreateTimesheetModal({
                   Every week on this placement is filed. The next one opens once its first day is over.
                 </p>
               ) : (
-                <select
+                <select aria-label="Week"
                   value={week?.periodStart ?? ''}
                   onChange={(e) => { setWeekKey(e.target.value); setHours({}); setLeave({}) }}
                   className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg
@@ -444,10 +444,10 @@ function CreateTimesheetModal({
                 const isOff = isOffDay(date, daysOff)
                 return (
                   <div key={date} className="text-center">
-                    <div className={`text-[10px] font-semibold mb-1 ${isOff ? 'text-etyme-faint' : 'text-etyme-muted'}`}>
+                    <div className={`text-[12px] font-semibold mb-1 ${isOff ? 'text-etyme-faint' : 'text-etyme-muted'}`}>
                       {head.dow}
                     </div>
-                    <div className={`text-[10px] tabular-nums mb-1.5 ${isOff ? 'text-etyme-faint' : 'text-etyme-muted'}`}>
+                    <div className={`text-[12px] tabular-nums mb-1.5 ${isOff ? 'text-etyme-faint' : 'text-etyme-muted'}`}>
                       {head.date}
                     </div>
                     <input
@@ -475,7 +475,7 @@ function CreateTimesheetModal({
                 <button
                   type="button"
                   onClick={() => setShowLeave(true)}
-                  className="text-[11px] text-etyme-action hover:underline"
+                  className="text-[12px] text-etyme-action hover:underline"
                 >
                   Some of these hours were paid time off
                 </button>
@@ -487,8 +487,8 @@ function CreateTimesheetModal({
                   <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
                     {weekDates.map((date) => (
                       <div key={date} className="text-center">
-                        <div className="text-[10px] text-etyme-faint mb-1">{dayHead(date).dow}</div>
-                        <input
+                        <div className="text-[12px] text-etyme-faint mb-1">{dayHead(date).dow}</div>
+                        <input aria-label={`Paid time off on ${dayHead(date).dow}`}
                           type="number"
                           min="0"
                           max={hours[date] ?? 0}
@@ -507,7 +507,7 @@ function CreateTimesheetModal({
                       </div>
                     ))}
                   </div>
-                  <p className="text-[11px] text-etyme-faint mt-1.5">
+                  <p className="text-[12px] text-etyme-faint mt-1.5">
                     Taken from the time-off bank and paid at the usual rate. Leave never counts
                     toward the weekly overtime hours.
                   </p>
@@ -519,7 +519,7 @@ function CreateTimesheetModal({
               <button
                 type="button"
                 onClick={() => setHours({})}
-                className="text-[11px] text-etyme-muted hover:underline"
+                className="text-[12px] text-etyme-muted hover:underline"
               >
                 Clear all
               </button>
@@ -938,7 +938,7 @@ export default function TimesheetsPage() {
         <div>
           <p className="font-medium text-etyme-ink">{row.person.name}</p>
           {row.sellContract.engagement && (
-            <p className="text-[11px] text-etyme-faint truncate max-w-[160px]">
+            <p className="text-[12px] text-etyme-faint line-clamp-2 max-w-[260px]">
               {row.sellContract.engagement.title}
             </p>
           )}
@@ -989,7 +989,7 @@ export default function TimesheetsPage() {
           )}
           {/* Accepted fewer than were filed: the hours the money is on, and the hours filed under them. */}
           {row.accepted && (
-            <span className="block text-[10px] text-etyme-muted font-normal">
+            <span className="block text-[12px] text-etyme-muted font-normal">
               of {row.accepted.filed.toFixed(1)} filed
             </span>
           )}
@@ -1003,13 +1003,13 @@ export default function TimesheetsPage() {
       label: rateLabel,
       render: (row) =>
         row.rate.cents == null ? (
-          <span className="text-[11px] text-etyme-faint" title={row.rate.says ?? ''}>
+          <span className="text-[12px] text-etyme-faint" title={row.rate.says ?? ''}>
             {row.rate.withheld ? RATE_WITHHELD_CELL : 'not recorded'}
           </span>
         ) : (
           <span className="tabular-nums text-etyme-muted">
             {rateCell(row.rate)}<span className="text-etyme-faint">/hr</span>
-            {ratePerRow && <span className="block text-[10px] text-etyme-faint">{row.rate.label}</span>}
+            {ratePerRow && <span className="block text-[12px] text-etyme-faint">{row.rate.label}</span>}
           </span>
         ),
       sortValue: (row) => row.rate.cents ?? -1,
@@ -1027,7 +1027,7 @@ export default function TimesheetsPage() {
         const waiting = row.overtime?.pendingHours ?? 0
         if (cents == null) {
           return (
-            <span className="text-[11px] text-etyme-faint" title={row.rate.says ?? ''}>
+            <span className="text-[12px] text-etyme-faint" title={row.rate.says ?? ''}>
               {row.rate.withheld ? RATE_WITHHELD_CELL : '—'}
             </span>
           )
@@ -1036,7 +1036,7 @@ export default function TimesheetsPage() {
           <span className="tabular-nums font-medium">
             {valueCell(cents, row.rate.currency)}
             {waiting > 0 && (
-              <span className="block text-[10px] text-etyme-attention font-normal">
+              <span className="block text-[12px] text-etyme-attention font-normal">
                 + {waiting}h to decide
               </span>
             )}
@@ -1058,17 +1058,17 @@ export default function TimesheetsPage() {
             {statusWords(row).chip}
           </span>
           {statusWords(row).waiting && (
-            <span className="text-[11px] text-etyme-muted" title={row.signature?.says ?? ''}>
+            <span className="text-[12px] text-etyme-muted" title={row.signature?.says ?? ''}>
               {statusWords(row).waiting}
             </span>
           )}
           {/* Who approved, where the client approved by email — said the
               same way on every screen, never "you signed". */}
           {row.approvedBy && (
-            <span className="text-[11px] text-etyme-muted">{row.approvedBy}</span>
+            <span className="text-[12px] text-etyme-muted">{row.approvedBy}</span>
           )}
           {row.overtime?.clientDecided && (
-            <span className="text-[11px] text-etyme-muted">{row.overtime.clientDecided}</span>
+            <span className="text-[12px] text-etyme-muted">{row.overtime.clientDecided}</span>
           )}
           {(row.overtime?.weeks?.length ?? 0) > 0 && (
             <button
@@ -1092,7 +1092,7 @@ export default function TimesheetsPage() {
             <button
               onClick={(e) => { e.stopPropagation(); handleSubmitTimesheet(row.id) }}
               disabled={acting === row.id}
-              className="text-[11px] text-etyme-action hover:underline disabled:opacity-50 whitespace-nowrap"
+              className="text-[12px] text-etyme-action hover:underline disabled:opacity-50 whitespace-nowrap"
             >
               {acting === row.id ? '…' : '→ Submit'}
             </button>
@@ -1101,7 +1101,7 @@ export default function TimesheetsPage() {
               commonest case is the person whose week it is: their hours,
               somebody else's signature. */}
           {row.status === 'SUBMITTED' && !row.mayApprove && !row.signature?.youSigned && !row.signature?.waitingOn && row.mayApproveWhyNot && (
-            <span className="text-[11px] text-etyme-faint">{row.mayApproveWhyNot}</span>
+            <span className="text-[12px] text-etyme-faint">{row.mayApproveWhyNot}</span>
           )}
           {row.status === 'SUBMITTED' && row.mayApprove && (
             <>
@@ -1109,7 +1109,7 @@ export default function TimesheetsPage() {
                 onClick={(e) => { e.stopPropagation(); handleApproveTimesheet(row.id) }}
                 disabled={acting === row.id}
                 aria-label={weekButton(row)}
-                className="text-[11px] font-medium text-etyme-verified hover:underline disabled:opacity-50 whitespace-nowrap"
+                className="text-[12px] font-medium text-etyme-verified hover:underline disabled:opacity-50 whitespace-nowrap"
               >
                 {/* The act in words, never a bare tick: a first-time person
                     had to guess at it beside "Accept fewer hours…" (found on
@@ -1120,14 +1120,14 @@ export default function TimesheetsPage() {
               <button
                 onClick={(e) => { e.stopPropagation(); setFewerFor(row) }}
                 disabled={acting === row.id}
-                className="text-[11px] text-etyme-action hover:underline disabled:opacity-50 whitespace-nowrap"
+                className="text-[12px] text-etyme-action hover:underline disabled:opacity-50 whitespace-nowrap"
               >
                 {fewerButton(row.act)}
               </button>
               <button
                 onClick={(e) => { e.stopPropagation(); setRejectTarget(row.id) }}
                 disabled={acting === row.id}
-                className="text-[11px] text-red-500 hover:underline disabled:opacity-50 whitespace-nowrap"
+                className="text-[13px] text-etyme-danger hover:underline disabled:opacity-50 whitespace-nowrap"
               >
                 {rejectButton()}
               </button>
@@ -1185,15 +1185,12 @@ export default function TimesheetsPage() {
       <PageHead
         eyebrow={framing.eyebrow}
         title={framing.title}
-        subtitle={head.says}
+        subtitle={[head.says, filing && !filing.may && filing.says ? filing.says : null].filter(Boolean).join(' ')}
         actions={<>
           {filing?.may && framing.create && (
             <button onClick={() => setShowCreate(true)} className="btn-primary">
               + {framing.create}
             </button>
-          )}
-          {filing && !filing.may && filing.says && (
-            <p className="text-[12px] text-etyme-muted max-w-xs">{filing.says}</p>
           )}
         </>}
       />
@@ -1201,7 +1198,7 @@ export default function TimesheetsPage() {
       {/* Stats row — prototype Stat component pattern. Drawn once the
           reader and the first read are both known, never as zeros. */}
       {company?.kind && readOnce && !error && (
-      <div className="grid grid-cols-1 gap-3 mb-6 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 mb-6 sm:grid-cols-2 lg:grid-cols-5">
         <Stat label="Hours listed" value={totals.hours.toFixed(0)} sub={totals.hoursSays} />
         {/* A tile that counts weeks is a button: pressed, the list shows
             exactly those weeks, and pressed again, every week (./tiles). */}
@@ -1232,7 +1229,10 @@ export default function TimesheetsPage() {
       {/* Filed weeks that wait for the client's approval: how many, and
           each week's own page, where its approval is attached. */}
       {readOnce && !error && clientApproval?.says && waitingClient.length > 0 && (
-        <div className="mb-4 rounded-lg border border-etyme-rule bg-etyme-surface px-4 py-3 text-[13px] text-etyme-ink">
+        // A chip with its count, not a notice above the table (decision 213); the detail opens under it.
+        <details data-waiting-client="" className="mb-4 text-[13px] text-etyme-ink">
+          <summary className="chip chip--attention cursor-pointer w-fit list-none">Waiting for the client · {waitingClient.length}</summary>
+          <div className="mt-2 rounded-lg border border-etyme-rule bg-etyme-surface px-4 py-3">
           <p>{clientApproval.says}</p>
           {/* Contacts first, where nobody at a client off Etyme who approves
               hours is recorded: drawn only for a seat that adds a contact. */}
@@ -1253,7 +1253,8 @@ export default function TimesheetsPage() {
             ))}
             {waitingClient.length > 5 && <li className="text-etyme-muted">and {waitingClient.length - 5} more on the list</li>}
           </ul>
-        </div>
+          </div>
+        </details>
       )}
 
       {/* A tile was pressed: say what the list is narrowed to, with the way back. */}
@@ -1305,7 +1306,7 @@ export default function TimesheetsPage() {
                 type="button"
                 onClick={() => downloadCsv(timesheetCsv(filtered, rateLabel), 'timesheets')}
                 title={`Download these ${filtered.length} weeks as a CSV file`}
-                className="px-3 py-1.5 text-[11px] font-medium rounded-md border border-etyme-rule text-etyme-muted
+                className="px-3 py-1.5 text-[12px] font-medium rounded-md border border-etyme-rule text-etyme-muted
                            hover:bg-etyme-canvas transition-colors"
               >
                 Export CSV
@@ -1338,7 +1339,7 @@ export default function TimesheetsPage() {
             <button
               onClick={() => handleBulkApprove(selected)}
               disabled={approving}
-              className="px-3 py-1.5 text-[11px] font-medium rounded-md
+              className="px-3 py-1.5 text-[12px] font-medium rounded-md
                          bg-etyme-verified text-white hover:bg-etyme-verified/90
                          transition-colors disabled:opacity-50"
             >
@@ -1352,7 +1353,7 @@ export default function TimesheetsPage() {
                 // The one export, so both buttons write the same columns (./cells).
                 downloadCsv(timesheetCsv(rows, rateLabel), `timesheets-export-${new Date().toISOString().slice(0, 10)}`)
               }}
-              className="px-3 py-1.5 text-[11px] font-medium rounded-md
+              className="px-3 py-1.5 text-[12px] font-medium rounded-md
                                border border-etyme-rule text-etyme-muted
                                hover:bg-etyme-canvas transition-colors"
             >
@@ -1524,7 +1525,7 @@ export default function TimesheetsPage() {
             <p className="text-sm text-etyme-muted mb-4">
               This will return the timesheet to the consultant for correction.
             </p>
-            <textarea
+            <textarea aria-label="Reason for rejection"
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="Reason for rejection (required)…"
@@ -1585,7 +1586,7 @@ function TileButton({ tile, on, set, children }: { tile: Tile; on: Tile | null; 
       onClick={() => set(pressed ? null : tile)}
       aria-pressed={pressed}
       title={pressed ? 'Show every week' : `Show only these weeks`}
-      className={`block w-full text-left rounded-panel transition-shadow hover:shadow-lift ${pressed ? 'ring-2 ring-etyme-action' : ''}`}
+      className={`block h-full w-full text-left rounded-panel transition-shadow hover:shadow-lift ${pressed ? 'ring-2 ring-etyme-action' : ''}`}
     >
       {children}
     </button>
@@ -1623,7 +1624,7 @@ function WeekPanel({ row, onClose, onSign, onFewer }: { row: Timesheet; onClose:
         {days.length === 0 ? (
           <p className="text-sm text-etyme-muted">No days are recorded on this week, only its total of {row.totalHours} hours.</p>
         ) : (
-          <table className="w-full text-sm tabular-nums">
+          <div className="overflow-scroll-x"><table className="w-full text-sm tabular-nums">
             <tbody>
               {days.map(([date, hours]) => {
                 const head = dayHead(date)
@@ -1633,7 +1634,7 @@ function WeekPanel({ row, onClose, onSign, onFewer }: { row: Timesheet; onClose:
                     <td className="py-1.5 text-etyme-muted w-12">{head.dow}</td>
                     <td className="py-1.5 text-etyme-ink">{head.date}</td>
                     <td className="py-1.5 text-right text-etyme-ink">{Number(hours).toFixed(1)}h</td>
-                    <td className="py-1.5 pl-3 text-right text-[11px] text-etyme-faint w-28">
+                    <td className="py-1.5 pl-3 text-right text-[12px] text-etyme-faint w-28">
                       {off > 0 ? `${off}h time off` : ''}
                     </td>
                   </tr>
@@ -1642,12 +1643,12 @@ function WeekPanel({ row, onClose, onSign, onFewer }: { row: Timesheet; onClose:
               <tr>
                 <td className="pt-2 font-medium text-etyme-ink" colSpan={2}>Total</td>
                 <td className="pt-2 text-right font-medium text-etyme-ink">{row.totalHours.toFixed(1)}h</td>
-                <td className="pt-2 pl-3 text-right text-[11px] text-etyme-faint">
+                <td className="pt-2 pl-3 text-right text-[12px] text-etyme-faint">
                   {row.hoursPerWeek ? `job runs ${row.hoursPerWeek}h a week` : ''}
                 </td>
               </tr>
             </tbody>
-          </table>
+          </table></div>
         )}
 
         {(row.overtime?.pendingHours ?? 0) > 0 && (

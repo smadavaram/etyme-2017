@@ -100,7 +100,7 @@ describe('a visitor’s own demo keeps its conversations, and a shared seat says
   }, 300_000)
 
   it('the door the advice names leads to a seat that keeps one: a company signed up and confirmed keeps its first question', async () => {
-    expect(KEEP_ONE_AT.href).toBe('/signup')
+    expect(KEEP_ONE_AT.href).toBe('/signup?type=client') // 213 r4 item 3: kind filled from the door
     const r = await json(await signUp(req('POST', '/api/auth/password/signup', {
       as: 'company', email: OWNER, password: PASSWORD, personName: 'Mara Quill', name: 'Quillworks',
       type: 'client', country: 'US', currency: 'USD', address: 'quillworks',

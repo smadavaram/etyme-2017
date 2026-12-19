@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { EmbedStep } from '@/lib/sample-seat'
 import { TryDemo } from '@/components/try-demo'
+import { HelpTip } from '@/components/help-tip'
 import { SiteHeader } from './frame'
 import { DemoLink } from './demo-link'
 import type { DemoTarget, PersonTarget } from './flow'
@@ -61,7 +62,7 @@ export interface SubPageProps {
    * 2026-10-27; built 2026-10-28). Drawn by the caller, so this view stays
    * the same one column for every page.
    */
-  map?: { node: ReactNode; under: string }
+  map?: { node: ReactNode; under: string; why?: string }
 }
 
 function DemoButton({ demo }: { demo: SubPageProps['demo'] }) {
@@ -80,7 +81,7 @@ export function SubPageView({ tabs, question, purpose, step, caption, label, lin
   const mapTone = map ? rest.shift()! : undefined
   const [productTone, bandTone] = rest
   return (
-    <div className="min-h-screen overflow-x-hidden bg-etyme-canvas">
+    <div className="min-h-screen [overflow-x:clip] bg-etyme-canvas">
       <SiteHeader />
 
       <main>
@@ -118,7 +119,7 @@ export function SubPageView({ tabs, question, purpose, step, caption, label, lin
           <PublicSection id="map" tone={mapTone}>
             <div aria-label="One record, read from each role">
               {map.node}
-              <p className="mt-3 text-[15px] leading-snug text-etyme-muted">{map.under}</p>
+              <p className="mt-3 flex items-start gap-1.5 text-[15px] leading-snug text-etyme-muted"><span>{map.under}</span>{map.why && <HelpTip label="How these figures are worked out">{map.why}</HelpTip>}</p>
             </div>
           </PublicSection>
         )}
@@ -136,7 +137,7 @@ export function SubPageView({ tabs, question, purpose, step, caption, label, lin
                 {link && i === shown.length - 1 && (
                   <>
                     {' '}
-                    <a href={link.href} className="font-medium text-etyme-action-press underline-offset-4 hover:underline">{link.t}</a>
+                    <a href={link.href} className="tap font-medium text-etyme-action-press underline-offset-4 hover:underline">{link.t}</a>
                   </>
                 )}
               </li>

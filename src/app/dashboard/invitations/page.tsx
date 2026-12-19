@@ -189,7 +189,7 @@ function AnswerBox({ inv, onSent }: { inv: Invitation; onSent: () => void }) {
       {/* Never read out of a CV. "Visa" in a CV is as likely to be a
           payment card as a permit, and a wrong permit is how a placement
           collapses in week two. */}
-      <p className="text-[11px] text-etyme-faint mt-1.5">
+      <p className="text-[12px] text-etyme-faint mt-1.5">
         The permit is never read from the CV — say what they hold.
       </p>
 
@@ -465,7 +465,7 @@ export default function InvitationsPage() {
       />
 
       {summary && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-8">
           <Stat
             label="Awaiting your answer"
             value={summary.awaitingResponse}

@@ -827,6 +827,12 @@ describe('The maps say what a door may say', () => {
     }
   })
 
+  it('the line under each door map is under 25 words, with the arithmetic behind the "?" (decision 213, audit item 20)', () => {
+    for (const [href, m] of EVERY_MAP) {
+      expect(m.under.split(/\s+/).filter(Boolean).length, href).toBeLessThan(25)
+    }
+  })
+
   it('each map says its company is a demo and not a customer, in the line under it', () => {
     for (const [href, m] of EVERY_MAP) {
       expect(m.under, href).toMatch(/\bdemo (?:company|companies|integrator|supplier)\b/)
@@ -866,7 +872,8 @@ describe('The maps say what a door may say', () => {
     expect(drawn).toContain('min-[340px]:grid-cols-2 lg:grid-cols-5')
     expect(drawn).toMatch(/data-map-scroll="" className="overflow-x-auto/)
     expect(drawn).toContain("const STICKY = 'sticky left-0 z-10 bg-etyme-surface'")
-    expect(read('src/lib/public-site/sub-page.tsx')).toContain('min-h-screen overflow-x-hidden')
+    // Decision 213: clip, not hidden, so the sticky header keeps sticking.
+    expect(read('src/lib/public-site/sub-page.tsx')).toContain('min-h-screen [overflow-x:clip]')
     // The door draws the home page's own view, never a second one.
     expect(read('src/lib/public-site/party-page.tsx')).toContain('<CorvaneMapView map={drawn.map}')
     for (const s of Object.values(DOOR_SEATS)) expect(s.length).toBeGreaterThan(0)

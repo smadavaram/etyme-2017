@@ -1,9 +1,10 @@
 import * as billingModule from '@/lib/money/billing-module'
 import { describe, it, expect } from 'vitest'
+import { firmStatement } from '@/lib/money/etyme-statement'
 import {
   DUNNING_STEPS, proratedSeats, daysInMonth, monthInvoiceLines, dunningDue, lifecycleOf, creditNoteOk, mayPost, closeReport, reconcile,
   TAX_NOT_CALCULATED, SERVICE_RATES, REFUND_RULE, CURRENCY,
-  FLOW_TERMS, flowPaused, monthlyStatement, originOf, taxCollects, recognitionEvents, recognitionCsv,
+  FLOW_TERMS, flowPaused, originOf, taxCollects, recognitionEvents, recognitionCsv,
 } from '@/lib/money/billing-module'
 
 /** Decision 177: the billing module and Etyme's own books. Every figure exact to the cent; every example labeled. */
@@ -29,8 +30,9 @@ describe('proration (decision 177)', () => {
     expect(proratedSeats({ monthStart: dec, startSeats: 4, changes: [{ day: 11, delta: -1 }] })).toMatchObject({ seatDays: 103, amountCents: 6513 })
   })
 
-  it('more than 25 seats on any day is refused: there is no Tier 4 (decision 210)', () => {
-    expect(proratedSeats({ monthStart: dec, startSeats: 25, changes: [{ day: 20, delta: 1 }] }).ok).toBe(false)
+  it('past 25 seats there is no Tier 4: each seat past 25 adds $8 a month, by the day like the tier (decision 220)', () => {
+    // 25 seats for 19 days ($199) + 26 seats for 12 days ($207): (19 × $199 + 12 × $207) ÷ 31 = $202.096… → $202.10.
+    expect(proratedSeats({ monthStart: dec, startSeats: 25, changes: [{ day: 20, delta: 1 }] })).toEqual({ ok: true, seatDays: 787, days: 31, amountCents: 20210 })
   })
 
   it('refuses a change on a day the month does not have, or fewer than no seats', () => {
@@ -139,23 +141,33 @@ describe('credit notes, the close and reconciliation (decision 177)', () => {
     expect(reconcile({ gatewayMicros: 100_000_000, invoiceMicros: 103_000_000 })).toMatchObject({ varianceBp: 291, flagged: true })
   })
 
-  it('the refund rule waits on the Owner’s confirmation', () => {
-    expect(REFUND_RULE).toContain('(Owner to confirm.)')
+  it('the refund rule stands as the Owner confirmed it, with no internal mark (decision 216)', () => {
+    expect(REFUND_RULE).toBe('Credits never expire and are not refunded, except where the law requires it.')
+    expect(REFUND_RULE).not.toContain('Owner to confirm')
   })
 })
 
 describe('the simplified bill (Pax and Sharath, 2026-12-07)', () => {
-  it('one statement a month: seats in one line, a flow line per client, AI as a count of actions, then the balance', () => {
-    // Example: 3 seats $57.00; flow fees $300.00 and $120.00; 412 AI actions; a Starter package $20.00 paid; $377.00 paid.
-    const s = monthlyStatement({ seats: { count: 3, amountCents: 5700 }, flowByClient: [{ client: 'Brightwater Foods', amountCents: 30000 }, { client: 'Kessel Tools', amountCents: 12000 }], aiActions: 412, packagesPaid: [{ name: 'Starter', amountCents: 2000 }], paymentsCents: 37700 })
-    expect(s.lines.map((l) => [l.description, l.amountCents])).toEqual([['Seats: 3', 5700], ['Flow fee: Brightwater Foods', 30000], ['Flow fee: Kessel Tools', 12000], ['AI usage: 412 actions', 0], ['AI package: Starter', 2000]])
-    expect(s).toMatchObject({ chargesCents: 49700, paymentsCents: 37700, balanceCents: 12000 })
-    expect(s.lines.some((l) => /credit/i.test(l.description))).toBe(false)
+  // Duplication sweep #7: one statement reader, firmStatement (lib/money/etyme-statement); the unused second one is retired.
+  it('there is one monthly statement reader: billing-module no longer offers a second one', () => {
+    expect('monthlyStatement' in billingModule).toBe(false)
   })
 
-  it('a partner’s earnings show as a line that lowers the balance', () => {
-    const s = monthlyStatement({ seats: { count: 1, amountCents: 1900 }, flowByClient: [], aiActions: 0, packagesPaid: [], partnerEarningsCents: 1500, paymentsCents: 0 })
-    expect(s.balanceCents).toBe(400)
+  it('one statement a month: seats in one line, a flow line per client, then what is due, in dollars and never credits', () => {
+    // Example: 3 seats $57.00; flow fees $300.00 and $120.00; a Starter package $20.00; nothing paid yet.
+    const s = firmStatement({ number: 'ETY-7', periodStart: '2026-12-01T00:00:00Z', currency: 'USD', subtotalCents: 49700, taxCents: 0, totalCents: 49700, status: 'ISSUED', creditNotes: [],
+      lines: [{ kind: 'SEATS', description: 'Seats: 3', quantity: 3, amountCents: 5700 }, { kind: 'FLOW_BUYER', description: 'Flow fee: Brightwater Foods', quantity: 1, amountCents: 30000 }, { kind: 'FLOW_BUYER', description: 'Flow fee: Kessel Tools', quantity: 1, amountCents: 12000 }, { kind: 'CREDIT_PACKAGE', description: 'AI package: Starter', quantity: 1, amountCents: 2000 }] })
+    if (!s.ok) throw new Error(s.says)
+    expect(s.lines.map((l) => [l.description, l.amountCents])).toEqual([['Seats: 3', 5700], ['Flow fee: Brightwater Foods', 30000], ['Flow fee: Kessel Tools', 12000], ['AI package: Starter', 2000]])
+    expect(s).toMatchObject({ totalCents: 49700, amountDueCents: 49700, badge: 'Due' })
+    expect(s.lines.some((l) => /\bcredits?\b/i.test(l.description))).toBe(false)
+  })
+
+  it('a credit note lowers what is due on the statement, and the invoice itself is never edited', () => {
+    const s = firmStatement({ number: 'ETY-8', periodStart: null, currency: 'USD', subtotalCents: 1900, taxCents: 0, totalCents: 1900, status: 'ISSUED',
+      lines: [{ kind: 'SEATS', description: 'Seats: 1', quantity: 1, amountCents: 1900 }], creditNotes: [{ number: 'CN-1', amountCents: 1500, reason: 'Partner earnings' }] })
+    if (!s.ok) throw new Error(s.says)
+    expect(s).toMatchObject({ totalCents: 1900, creditedCents: 1500, amountDueCents: 400 })
   })
 
   it('owned or originated is read off the record, and unclear is owned', () => {

@@ -78,6 +78,9 @@ export const PLUGIN_REGISTRY: readonly PluginDecl[] = [
       { prefix: '/api/training', by: 'GATE' },
       { prefix: '/api/learn', by: 'GATE' },
       { prefix: '/api/learn/[tenant]', by: 'MICRO_SITE' },
+      // A learner's own reads and joins across every firm's site (Pax, 2026-12-12): no one firm's seat, so no one gate. Each reads only firms whose Trainings are on.
+      { prefix: '/api/learn/search', by: 'OPEN', why: 'Anybody signed in searches published courses; a firm whose Trainings are off shows nothing in any scope.' },
+      { prefix: '/api/learn/enroll', by: 'OPEN', why: 'A signed-in learner joins a course she may see; the course\'s firm must have Trainings on, and nothing is ever charged.' },
     ],
     agents: [], actions: [], actKinds: [],
     whenOff: 'EVERYTHING', onHold: null, grandfathered: false,

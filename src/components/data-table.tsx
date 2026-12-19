@@ -416,6 +416,7 @@ export function DataTable<T extends Record<string, any>>({
               <tr>
                 {selectable && (
                   <th style={{ width: 40 }}>
+                    <label className="inline-flex h-6 w-6 cursor-pointer items-center justify-center">
                     <input
                       type="checkbox"
                       checked={allPageSelected}
@@ -423,6 +424,7 @@ export function DataTable<T extends Record<string, any>>({
                       aria-label={allPageSelected ? 'Clear every row on this page' : 'Select every row on this page'}
                       className="h-4 w-4 rounded-box accent-etyme-action"
                     />
+                    </label>
                   </th>
                 )}
                 {columns.map((col) => {
@@ -444,7 +446,7 @@ export function DataTable<T extends Record<string, any>>({
                         <button
                           type="button"
                           onClick={() => handleSort(col.key)}
-                          className={`group inline-flex items-center gap-1 rounded-box hover:text-etyme-ink ${isSorted ? 'text-etyme-ink' : ''}`}
+                          className={`group inline-flex min-h-[24px] items-center gap-1 rounded-box py-1 hover:text-etyme-ink ${isSorted ? 'text-etyme-ink' : ''}`}
                         >
                           {col.label}
                           <SortMark dir={isSorted ? sort.dir : null} />
@@ -477,6 +479,7 @@ export function DataTable<T extends Record<string, any>>({
                   >
                     {selectable && (
                       <td style={{ width: 40 }} onClick={(e) => e.stopPropagation()}>
+                        <label className="inline-flex h-6 w-6 cursor-pointer items-center justify-center">
                         <input
                           type="checkbox"
                           checked={isSelected}
@@ -484,6 +487,7 @@ export function DataTable<T extends Record<string, any>>({
                           aria-label="Select this row"
                           className="h-4 w-4 rounded-box accent-etyme-action"
                         />
+                        </label>
                       </td>
                     )}
                     {columns.map((col, c) => {
@@ -574,11 +578,13 @@ export function DataTable<T extends Record<string, any>>({
   )
 }
 
-/** Which way a column sorts: faint both ways when it does not, one arrow when it does. */
+/** Which way a column sorts: faint both ways when it does not, one arrow when it does.
+ *  Faint, never the border color: the idle arrows are a cue, and the border
+ *  color read at 1.3:1 on white (UI defect R5, 2026-12-13). */
 function SortMark({ dir }: { dir: SortDir }) {
   return (
     <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"
-      className={dir ? 'text-etyme-ink' : 'text-etyme-rule group-hover:text-etyme-faint'}>
+      className={dir ? 'text-etyme-ink' : 'text-etyme-faint group-hover:text-etyme-ink'}>
       {dir !== 'desc' && <path d={dir ? 'M2 6.5l3-3 3 3' : 'M2.5 4l2.5-2.5L7.5 4'} fill="none" stroke="currentColor" strokeWidth="1.5" />}
       {dir !== 'asc' && <path d={dir ? 'M2 3.5l3 3 3-3' : 'M2.5 6l2.5 2.5L7.5 6'} fill="none" stroke="currentColor" strokeWidth="1.5" />}
     </svg>

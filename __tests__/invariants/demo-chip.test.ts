@@ -127,7 +127,8 @@ describe('the shell says Demo in front of a demo company’s name', () => {
     // Every place the chip is drawn in the header is desktop-only: the lg
     // name block and the account menu, which is hidden below md.
     expect((HEADER.match(/\{demoChip\}/g) ?? []).length).toBe(2)
-    expect(HEADER).toContain('className="hidden md:block md:relative" ref={accountRef}')
+    // Decision 213: the account button shows on a phone; its chip is inside the menu, drawn only when tapped open.
+    expect(HEADER).toContain('className="block md:relative" ref={accountRef}')
   })
 
   it('on a phone the Demo line sits at the top of the menu drawer, only in the demo and only for a company', () => {

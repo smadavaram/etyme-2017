@@ -14,7 +14,7 @@
 /** Etyme's own pages (the `(site)` route group and the platform's legal and demo pages). Never served on a firm's address. */
 export const ETYME_ONLY_PATHS = [
   'about', 'ai-from-zero', 'chain', 'compliance', 'contact', 'contracts', 'docs', 'for', 'get-started',
-  'governance', 'invoices', 'learnai', 'pricing', 'requisitions', 'security', 'submissions', 'timesheets',
+  'governance', 'invoices', 'learnai', 'partners', 'pricing', 'refunds', 'requisitions', 'security', 'submissions', 'timesheets',
   'demo', 'dpa', 'legal', 'map', 'privacy', 'terms',
 ] as const
 

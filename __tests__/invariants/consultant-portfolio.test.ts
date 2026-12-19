@@ -88,7 +88,8 @@ describe('when they are free', () => {
   it('says the date and the countdown, which is what somebody asks', () => {
     const p = availabilityOf(null, [eng({ endedAt: ahead(21) })], NOW)
     expect(p).toMatch(/free in 21 days/i)
-    expect(p).toContain('2026-09-09')
+    // Decision 213: a date a reader reads, never the machine's 2026-09-09.
+    expect(p).toContain('Sep 9, 2026')
   })
 
   it('says available now when nothing is running', () => {
@@ -320,7 +321,8 @@ describe('writing the words when there is no model', () => {
 describe('the sector a past client is said as', () => {
   it('a past client nobody has said the kind of is given no sector, never a guessed one', () => {
     expect(sectorOf('Harrow Plastics', 'UNCLASSIFIED')).toBeNull()
-    expect(sectorOf('Northbend Athletic', 'CLIENT')).toBe('Enterprise')
+    // Decision 213 (round 4 item 13): no invented sector label for a client.
+    expect(sectorOf('Northbend Athletic', 'CLIENT')).toBeNull()
     expect(sectorOf('Brightmoor Staffing', 'VENDOR')).toBe('Staffing firm')
   })
 })

@@ -41,7 +41,7 @@ const env0 = { ...process.env, DATABASE_URL: DB }
 
 // The seats' passwords: made here, held in memory, handed to the world script and the walks
 // through their environment only. Never printed, logged or written to a file.
-const SEATS = ['OWNER', 'AR', 'PAYROLL', 'CONTRACT_MANAGER', 'HR', 'AP', 'PROCUREMENT', 'HIRING_MANAGER', 'WORKER', 'STAFF', 'CLIENT_OWNER']
+const SEATS = ['OWNER', 'AR', 'PAYROLL', 'CONTRACT_MANAGER', 'HR', 'AP', 'PROCUREMENT', 'HIRING_MANAGER', 'WORKER', 'STAFF', 'STAFF2', 'CLIENT_OWNER']
 const passwords = Object.fromEntries(SEATS.map((k) => [`WALK_${k}_PASSWORD`, randomBytes(18).toString('base64url')]))
 
 const world = JSON.parse(execFileSync('node', [join(ROOT, 'scripts/walk-world/local-world.mjs'), ...(argv.fresh ? ['--fresh'] : [])], { cwd: ROOT, env: { ...env0, ...passwords }, stdio: ['ignore', 'pipe', 'inherit'] }).toString().trim().split('\n').pop())
@@ -73,7 +73,7 @@ if (argv.exec) {
   process.exit(code ?? 1)
 }
 
-const ORDER = ['walk-candidate-profile', 'walk-candidate-onboarding', 'walk-i9', 'walk-insurance', 'walk-activate', 'walk-offer', 'walk-award', 'walk-timesheet', 'walk-bill', 'walk-invoice-receipt', 'walk-payment-run', 'walk-payroll-file', 'walk-statement', 'walk-absorb', 'walk-confirm-payment', 'walk-refund', 'walk-hire-to-pay', 'walk-payroll-semimonthly']
+const ORDER = ['walk-candidate-profile', 'walk-candidate-onboarding', 'walk-i9', 'walk-insurance', 'walk-activate', 'walk-offer', 'walk-award', 'walk-timesheet', 'walk-bill', 'walk-invoice-receipt', 'walk-payment-run', 'walk-payroll-file', 'walk-statement', 'walk-absorb', 'walk-confirm-payment', 'walk-refund', 'walk-hire-to-pay', 'walk-payroll-semimonthly', 'walk-expense']
 const only = argv.only ? String(argv.only).split(',') : ORDER
 const verdicts = []
 for (const name of ORDER.filter((n) => only.includes(n))) {

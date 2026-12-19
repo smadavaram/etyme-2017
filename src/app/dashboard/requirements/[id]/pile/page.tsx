@@ -161,7 +161,7 @@ export default function PilePage() {
       />
 
       {pile && !pile.neverRun && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Stat label="Arrived" value={arrived} />
           <Stat label="Worth reading" value={pile.show.length + pile.more.length} tone="verified" />
           <Stat label="Held back" value={pile.heldBack.length} tone={pile.heldBack.length ? 'attention' : 'default'} />
@@ -303,7 +303,7 @@ export default function PilePage() {
               </ul>
 
               {r.heldBackFor.length > 1 && openRow !== r.submissionId && (
-                <p className="mt-1 text-[11px] text-etyme-faint">
+                <p className="mt-1 text-[12px] text-etyme-faint">
                   and {r.heldBackFor.length - 1} more — click to read
                 </p>
               )}

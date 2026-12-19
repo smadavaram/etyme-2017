@@ -288,7 +288,7 @@ export default function TeamStructurePage() {
       {m.for === 'person'
         ? <a href={personLink(m.contextId)} draggable={false} onClick={(e) => e.stopPropagation()} className={`min-w-0 break-words ${tone.link} hover:underline [-webkit-touch-callout:none]`}>{label}</a>
         : <span className={`min-w-0 break-words ${tone.label}`}>{label}</span>}
-      <span className={`max-w-[50%] shrink-0 break-words text-right text-[11px] ${tone.aside}`}>{aside}</span>
+      <span className={`max-w-[50%] shrink-0 break-words text-right text-[12px] ${tone.aside}`}>{aside}</span>
     </div>
     )
   }
@@ -318,7 +318,7 @@ export default function TeamStructurePage() {
             {more > 0 ? `and ${more} more` : 'Show fewer'}
           </button>
         )}
-        {extra > 0 && <span className={`text-[11px] ${tone.aside}`}>{plural(extra, 'more name')} on the full lists</span>}
+        {extra > 0 && <span className={`text-[12px] ${tone.aside}`}>{plural(extra, 'more name')} on the full lists</span>}
       </div>
     )
   }
@@ -363,7 +363,7 @@ export default function TeamStructurePage() {
           hint === 'after' ? (stacked ? 'shadow-[0_3px_0_0_var(--color-action)]' : 'shadow-[3px_0_0_0_var(--color-action)]') : '',
         ].join(' ')}
       >
-        <span className={`flex justify-between gap-1.5 text-[10px] font-semibold uppercase tracking-[0.07em] ${isRoot ? 'opacity-75' : 'text-etyme-muted'}`}>
+        <span className={`flex justify-between gap-1.5 text-[12px] font-semibold uppercase tracking-[0.07em] ${isRoot ? 'opacity-75' : 'text-etyme-muted'}`}>
           <span>{b ? b.kindWord : 'Company'}</span>
           <span className="flex items-center gap-1.5 whitespace-nowrap">
             {tag}
@@ -371,7 +371,7 @@ export default function TeamStructurePage() {
               <button
                 aria-label={`${folded.has(b.id) ? 'Open' : 'Fold'} ${b.name}`}
                 onClick={(e) => { e.stopPropagation(); const s = new Set(folded); s.has(b.id) ? s.delete(b.id) : s.add(b.id); setFolded(s) }}
-                className="h-5 w-5 rounded-full border border-etyme-rule text-[11px] leading-[18px] text-etyme-muted"
+                className="h-5 w-5 rounded-full border border-etyme-rule text-[12px] leading-[18px] text-etyme-muted"
               >
                 {folded.has(b.id) ? kids.length : '−'}
               </button>
@@ -383,7 +383,7 @@ export default function TeamStructurePage() {
           {b ? (b.lead ? `${b.lead.name} · ${roleInWords(b.lead.role)}` : 'No lead yet') : tree.owner ? `${tree.owner.name} · Owner` : 'No Owner seated'}
         </span>
         {b && (
-          <span className="font-mono text-[11px] tabular-nums text-etyme-faint">
+          <span className="font-mono text-[12px] tabular-nums text-etyme-faint">
             {b.line.split(' · ').map((part, i) => (
               <span key={i} className={warn && /limit/.test(part) ? 'text-etyme-attention' : ''}>{i ? ' · ' : ''}{part}</span>
             ))}
@@ -564,7 +564,7 @@ function QuickButton({ root, children, ...props }: { root: boolean; children: Re
     <button
       {...props}
       onClick={(e) => { e.stopPropagation(); props.onClick() }}
-      className={`rounded-nav border px-1.5 py-0.5 text-[11.5px] ${root ? 'border-etyme-canvas/40 bg-transparent text-etyme-canvas' : 'border-etyme-rule bg-etyme-raised text-etyme-ink'}`}
+      className={`rounded-nav border px-1.5 py-0.5 text-[12px] ${root ? 'border-etyme-canvas/40 bg-transparent text-etyme-canvas' : 'border-etyme-rule bg-etyme-raised text-etyme-ink'}`}
     >
       {children}
     </button>
@@ -709,7 +709,7 @@ function Editor(props: {
       </div>
       <p role={said?.no ? 'alert' : 'status'} className={`min-h-[1.3em] text-[12.5px] ${said?.no ? 'text-etyme-danger' : 'text-etyme-muted'}`}>{said?.says ?? ''}</p>
       {tree.lastChange && (
-        <p className="text-[11.5px] text-etyme-faint">
+        <p className="text-[12px] text-etyme-faint">
           Last change: {tree.lastChange.says} {tree.lastChange.by ? `${tree.lastChange.by}, ` : ''}{momentFor(new Date(tree.lastChange.at), readerZone())}.
         </p>
       )}
@@ -764,7 +764,7 @@ function ContextMenu(props: {
   }
   const item = (label: string, on: () => void, opts: { kbd?: string; bad?: boolean } = {}) => (
     <button key={label} role="menuitem" onClick={() => { props.onClose(); on() }} className={`flex justify-between gap-3 rounded-nav px-2.5 py-1.5 text-left text-[13px] hover:bg-etyme-sunk focus:bg-etyme-sunk focus:outline-none ${opts.bad ? 'text-etyme-danger' : ''}`}>
-      <span>{label}</span>{opts.kbd && <kbd className="font-mono text-[11px] text-etyme-faint">{opts.kbd}</kbd>}
+      <span>{label}</span>{opts.kbd && <kbd className="font-mono text-[12px] text-etyme-faint">{opts.kbd}</kbd>}
     </button>
   )
   const hr = (k: string) => <hr key={k} className="my-1 border-etyme-rule" />
@@ -807,7 +807,7 @@ function ContextMenu(props: {
   }
   return (
     <div ref={ref} role="menu" onKeyDown={keys} style={place ? { left: place.left, top: place.top, maxHeight: place.maxHeight } : { left: menu.x, top: menu.y }} className="fixed !m-0 z-50 flex min-w-[220px] flex-col overflow-y-auto overscroll-contain rounded-lg border border-etyme-rule bg-etyme-raised p-1.5 shadow-float">
-      <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-etyme-muted">{head}</p>
+      <p className="px-2.5 pb-1 pt-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-etyme-muted">{head}</p>
       {items}
     </div>
   )

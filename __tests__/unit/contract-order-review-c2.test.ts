@@ -84,8 +84,8 @@ describe('every refusal the order route sends is read on the contract screen', (
       for (const f of fieldsDrawn({ side, form: 'order', hasChoices: true, picking, oneTime })) expect(all.has(f), f).toBe(true)
     }
   })
-  it('the contract screen shows a refusal naming a field it does not draw through this one reader, on both of its forms', () => {
+  it('the contract screen shows a refusal naming a field it does not draw through this one reader, on each of its three forms (order, charge, rate or terms change)', () => {
     const src = readFileSync(join(process.cwd(), 'src/app/dashboard/contracts/order-panel.tsx'), 'utf8')
-    expect(src.match(/saysOnForm\(error\.field/g)?.length).toBe(2)
+    expect(src.match(/saysOnForm\(error\.field/g)?.length).toBe(3)
   })
 })

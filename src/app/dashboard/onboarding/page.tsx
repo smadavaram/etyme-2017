@@ -152,7 +152,7 @@ export default function OnboardingPage() {
               c.items.find((x: any) => x.key === 'start')?.state === 'MISSING' && (
                 <button
                   onClick={() => confirmStart(data.assignmentIds[i])}
-                  className="btn-primary mt-3 text-[13px]"
+                  className={`${i === 0 ? 'btn-primary' : 'btn-secondary'} mt-3 text-[13px]`}
                 >
                   Confirm they started
                 </button>

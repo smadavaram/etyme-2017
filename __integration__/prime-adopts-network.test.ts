@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, herYesAdopted, herYes, acceptNonSolicits } from './harness'
 import { day } from '@/lib/seed-days'
 
 import { POST as raiseRequisition } from '@/app/api/requisitions/route'
@@ -31,10 +31,12 @@ const call = async (fn: (r: any, ctx: any) => Promise<Response>, method: string,
 const co: Record<string, string> = {}
 const it_: Record<string, any> = {}
 
-const put = async (personId: string, extra: Record<string, unknown> = {}) =>
-  json(await submitCandidates(req('POST', '/api/submissions', {
+const put = async (personId: string, extra: Record<string, unknown> = {}) => {
+  await herYesAdopted({ personId, primeId: co['world-computer-systems'], requirementId: it_.requisition })
+  return json(await submitCandidates(req('POST', '/api/submissions', {
     requirementId: it_.requisition, personIds: [personId], rate: 4200, fromCompanyId: co['world-computer-systems'], ...extra,
   })))
+}
 
 describe('a prime puts forward somebody its network offered it', () => {
   beforeAll(async () => {
@@ -91,8 +93,12 @@ describe('a prime puts forward somebody its network offered it', () => {
     as(PRIME)
     const r = await json(await bench(req('GET', '/api/bench?scope=network&limit=100')))
     expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
-    const offered = r.body.data.tiers.MARKETING.map((l: any) => `${l.consultant.person.name} from ${l.company.name}`)
-    expect(offered).toContain('Grace Lindqvist from Tecwyn')
+    // Masked until she says yes to Computer Systems (decision 215): read by
+    // her id, named as a consultant at Tecwyn.
+    const grace = await prisma.person.findFirstOrThrow({ where: { name: 'Grace Lindqvist' }, select: { id: true } })
+    const row = r.body.data.tiers.MARKETING.find((l: any) => l.consultant.personId === grace.id)
+    expect(`${row.consultant.person.name} from ${row.company.name}`).toBe('A consultant at Tecwyn from Tecwyn')
+    expect(row.masked).toBe(true)
   })
 
   it('without the rate it pays Tecwyn, Computer Systems is asked for it and nothing is written', async () => {
@@ -151,6 +157,10 @@ describe('a prime puts forward somebody its network offered it', () => {
 
   it('Northbend’s requisition shows Grace under Computer Systems’ name and never Tecwyn’s', async () => {
     as(NORTHBEND.hiring)
+    // Masked to Northbend until it accepts the non-solicit protecting Computer Systems (decision 215).
+    const before = await call(requisitionDetail, 'GET', `/api/requisitions/${it_.requisition}`, it_.requisition)
+    expect(JSON.stringify(before.body.data.candidates)).not.toContain('Grace')
+    expect(await acceptNonSolicits({ requirementId: it_.requisition, toCompanyId: co['world-northbend'] })).toBeGreaterThan(0)
     const r = await call(requisitionDetail, 'GET', `/api/requisitions/${it_.requisition}`, it_.requisition)
     expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
     const row = r.body.data.candidates.find((c: any) => c.person.name === 'Grace Lindqvist')
@@ -160,6 +170,7 @@ describe('a prime puts forward somebody its network offered it', () => {
 
   it('Tecwyn then submitting Grace straight to Northbend is refused — first in wins', async () => {
     as(SUB)
+    await herYes({ personIds: [it_.grace], fromCompanyId: co['world-tecwyn'], requirementId: it_.requisition })
     const r = await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.requisition, personIds: [it_.grace], rate: 3900, fromCompanyId: co['world-tecwyn'],
     })))
@@ -169,6 +180,7 @@ describe('a prime puts forward somebody its network offered it', () => {
 
   it('Tecwyn can still submit Peter straight to Northbend, and Computer Systems then putting him forward is refused — first in wins', async () => {
     as(SUB)
+    await herYes({ personIds: [it_.peter], fromCompanyId: co['world-tecwyn'], requirementId: it_.requisition })
     const direct = await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.requisition, personIds: [it_.peter], rate: 3900, fromCompanyId: co['world-tecwyn'],
     })))

@@ -12,6 +12,7 @@ import { HatList } from '@/components/shell/hat-list'
 import { LimitedSeatLine, SuperadminLine } from '@/components/shell/superadmin-line'
 import { PasswordLine } from '@/components/shell/password-line'
 import { SecondCheckLine } from '@/components/shell/second-check-line'
+import { PUBLIC_SITE_URL } from '@/lib/public-site/public-site-url'
 
 /**
  * The navigation, on a phone.
@@ -188,8 +189,17 @@ function Account({
   onSettings: () => void
   onSignOut: () => void
 }) {
+  // One row with her initials until tapped, so the whole menu shows without scrolling (decision 213).
+  const [shown, setShown] = useState(false)
+  const initials = (name || email || '?').split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('')
   return (
-    <div className="border-t border-etyme-rule">
+    <div className="border-t border-etyme-rule" data-account-drawer>
+      <button type="button" aria-expanded={shown} aria-controls="mobile-account" onClick={() => setShown((v) => !v)} className="flex min-h-12 w-full items-center gap-3 px-4 text-left hover:bg-etyme-sunk">
+        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-etyme-sunk text-[12px] font-semibold text-etyme-ink">{initials}</span>
+        <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-etyme-ink">{name || 'Signed in'}</span>
+        <span aria-hidden="true" className="text-etyme-muted">{shown ? '▴' : '▾'}</span>
+      </button>
+      {shown && <div id="mobile-account">
       {/* The person's hats, on a phone where the account lives (founder, 2026-11-03). */}
       <HatList roomy />
       {/* Etyme's own platform tools, staff list only (founder, 2026-11-11). */}
@@ -197,6 +207,8 @@ function Account({
       <LimitedSeatLine roomy />
       <PasswordLine roomy />
       <SecondCheckLine roomy />
+      {/* The way back to the public site (decision 213). */}
+      <a href={PUBLIC_SITE_URL} data-public-site-link="" className="flex min-h-11 items-center px-4 text-[13px] text-etyme-ink hover:bg-etyme-sunk">etyme.com</a>
     <div className="px-4 py-3">
       <p className="text-[13px] font-medium text-etyme-ink truncate">{name || 'Signed in'}</p>
       {email && <p className="text-[12px] text-etyme-muted truncate">{email}</p>}
@@ -222,6 +234,7 @@ function Account({
         </button>
       </div>
     </div>
+      </div>}
     </div>
   )
 }

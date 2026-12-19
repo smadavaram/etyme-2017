@@ -99,7 +99,7 @@ export function homeSample(): HomeSample {
   return {
     company: f.company,
     // Decision 210 (§4): the demo figures are shown once, in the proof slot, so the Ask panel names the company only.
-    context: `${f.company}, a demo company, not a customer.`,
+    context: f.company, // decision 213 (item 4): the badge says demo, once per section
     questions,
     cfo: homeCfo(),
     proof: { contractors: plural(onSite.length, 'contractor'), suppliers: plural(suppliers.length, 'supplier'), spend: total === null ? null : usd(total) },

@@ -1,5 +1,12 @@
 import { SAMPLE_PERSON_EMAIL, NOT_THE_SAMPLE_SEAT } from '@/lib/sample-seat'
-import { deskAsked, deskRefusal, whoAsked, whoRefusal, DESK_ROLES, type Desk } from '@/lib/demo-desks'
+import { deskAsked, deskRefusal, whoAsked, whoRefusal, DESK_ROLES, DEMO_NOT_READY, type Desk } from '@/lib/demo-desks'
+import { tellStaff } from '@/lib/alerts'
+
+/** Decision 213: staff hear what is missing; the visitor reads one plain sentence. Never throws. */
+async function demoMissing(forStaff: string): Promise<string> {
+  try { await tellStaff('The demo is missing a seeded company', forStaff) } catch { /* the visitor's sentence stands */ }
+  return DEMO_NOT_READY
+}
 import { REGION_UNIT_KIND } from '@/lib/region-scope'
 import { NextRequest, NextResponse } from 'next/server'
 import { reportError } from '@/lib/alerts'
@@ -318,7 +325,7 @@ export async function POST(request: NextRequest) {
         {
           error: {
             code: 'NOT_SEEDED',
-            message: `${door.name} is not in this deployment's world yet. POST /api/seed-world to build it first.`,
+            message: await demoMissing(`${door.name} is not in this deployment's world yet. POST /api/seed-world to build it first.`),
           },
         },
         { status: 404 }
@@ -566,7 +573,7 @@ export async function POST(request: NextRequest) {
       // Every seat's own role name, not only the fourteen keyed desks:
       // a firm whose people hold Owner or Delivery manager is seated,
       // and saying otherwise was the sentence the browser walk caught.
-      const { message, desks: open } = deskRefusal({
+      const { message, staff, desks: open } = deskRefusal({
         asWorld,
         company: company ? { name: company.name, kind: company.kind } : null,
         desk,
@@ -577,6 +584,7 @@ export async function POST(request: NextRequest) {
       // An unknown desk at a seeded firm is the visitor's word, not a
       // missing seed: same shape, its own code.
       const unknownAtSeeded = !!unknownDesk && !!company && held.length > 0
+      if (staff) await demoMissing(staff)
       return NextResponse.json(
         {
           error: {

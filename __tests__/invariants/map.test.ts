@@ -234,7 +234,7 @@ describe('The delivery matrix page and the login page say what is true now', () 
   it('the login page says the category sentence and the home page\'s four steps, in the frame every door shares', () => {
     const src = read('src/app/(auth)/login/page.tsx')
     const frame = read('src/app/(auth)/door-frame.tsx')
-    expect(src).toContain('<DoorFrame>')
+    expect(src).toMatch(/<DoorFrame( here="\/login")?>/) // decision 213: the site header carries where she is
     // The home page's own category line, read from the one constant.
     expect(frame).toContain(CATEGORY)
     // The steps are the home page's own words, read from the one list.

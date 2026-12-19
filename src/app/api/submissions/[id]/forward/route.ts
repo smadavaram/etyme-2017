@@ -1,4 +1,7 @@
+import { hopGate, hopUsed } from '@/lib/hop-approval'
+import { hopNumber, recordHop, candidateSignoff } from '@/lib/hop-record'
 import { NextRequest, NextResponse } from 'next/server'
+import { nonSolicitOnCreate } from '@/lib/non-solicit'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { emit } from '@/lib/events'
@@ -108,6 +111,46 @@ export async function POST(
     { ...submission, rateCents: submission.rate } as never,
     { via, rateCents: body.rate ?? null }
   )
+  // ── Her yes to this hop (decision 215, release 2) ──
+  // One named next firm, one job, not run out. Without it she is asked
+  // and nothing is sent; her own employer staffing her is the exception,
+  // the employment being that consent. Asked only once the hop would
+  // otherwise go, so she is never asked about a send that is refused
+  // for another reason. `lib/hop-approval`.
+  let hopId: string | null = null
+  let herEmployer = false
+  const herYesToThisHop = async (next: { id: string | null; name: string }): Promise<NextResponse | null> => {
+    const employsHer = await prisma.context.findFirst({
+      where: {
+        personId: submission.personId, companyId: desk!.companyId, type: 'EMPLOYEE', revokedAt: null, suspendedAt: null,
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+      },
+      select: { id: true },
+    })
+    if (employsHer) { herEmployer = true; return null }
+    const gate = await hopGate({
+      personId: submission.personId,
+      fromCompanyId: desk!.companyId,
+      toCompanyId: next.id,
+      toEmail: next.id ? null : String(body.email ?? ''),
+      requirementId: submission.requirementId,
+      askedById: caller.person.id,
+      names: { person: submission.person.name, fromFirm: desk!.companyName, nextFirm: next.name, job: submission.requirement.title },
+    })
+    if (gate.ok) { hopId = gate.id; return null }
+    await recordRefusal([{ personId: submission.personId }], {
+      actorPersonId: caller.person.id,
+      actorCompanyId: desk!.companyId,
+      action: 'SUBMIT',
+      reason: gate.message,
+    })
+    return NextResponse.json({ error: { code: gate.code, message: gate.message } }, { status: 409 })
+  }
+  if (via === 'EMAIL') {
+    const stop = await herYesToThisHop({ id: null, name: String(body.email ?? '') })
+    if (stop) return stop
+  }
+
   const now = new Date()
   let childId: string | null = null
   let toName = body.email as string | null
@@ -300,6 +343,8 @@ export async function POST(
           { status: 409 }
         )
       }
+      const stop = await herYesToThisHop({ id: destination.id, name: destination.name })
+      if (stop) return stop
       role = { id: target.id }
       // Answering a role accepts the invitation, as submitting does.
       await prisma.requirementInvitation.updateMany({
@@ -307,6 +352,8 @@ export async function POST(
         data: { status: 'ACCEPTED' },
       })
     } else {
+      const stop = await herYesToThisHop({ id: destination.id, name: destination.name })
+      if (stop) return stop
       // Nothing on the destination's books was ever sent to us, so the
       // role is written there as a copy of ours — the case the copy was
       // built for. The end client travels with it: it was read and then
@@ -375,6 +422,9 @@ export async function POST(
         contractType: submission.contractType,
         status: 'SUBMITTED',
         parentSubmissionId: submission.id,
+        // The hop up a layer carries the non-solicit unless the firm it goes
+        // to already holds her (decision 215, release 2).
+        ...(await nonSolicitOnCreate(prisma, { fromCompanyId: desk!.companyId, toCompanyId: destination.id, personId: submission.personId })),
         // The seat that sent the person on: the hop is this firm's own
         // put-forward, and its recruiter is who earns its commission.
         submittedById: caller.person.id,
@@ -404,6 +454,23 @@ export async function POST(
         entityId: child.id,
       })
     }
+  }
+
+  // Her yes is written with the hop it let through.
+  if (hopId) await hopUsed([hopId], childId ?? submission.id, now)
+
+  // The hop approves on the record (Pax, 2026-12-14): the seat that sent it,
+  // and her yes or her employer. An email forward is a hop of its own,
+  // written on the submission it went out from. `lib/hop-record`.
+  {
+    const at = childId
+      ? { submissionId: childId, hop: await hopNumber(childId), fromCompanyId: desk!.companyId, toCompanyId: body.toCompanyId as string }
+      : { submissionId: submission.id, hop: (await hopNumber(submission.id)) + 1, fromCompanyId: desk!.companyId, toEmail: via === 'EMAIL' ? String(body.email ?? '') : null }
+    const hers = await candidateSignoff(at, hopId, herEmployer)
+    await recordHop([
+      { ...at, party: 'SENDER', via: 'PERSON', companyId: desk!.companyId, approvedById: caller.person.id, approvedAt: now },
+      ...(hers ? [hers] : []),
+    ])
   }
 
   await prisma.submission.update({

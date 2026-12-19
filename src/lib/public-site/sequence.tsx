@@ -41,7 +41,7 @@ export function PrevNext({
       <div className="min-w-0 sm:order-1">
         {prev && (
           <a href={prev.href} rel="prev" className={SIDE}>
-            <span className="text-[11px] uppercase tracking-[0.08em] text-etyme-faint">{'← Previous'}</span>
+            <span className="text-[12px] uppercase tracking-[0.08em] text-etyme-faint">{'← Previous'}</span>
             <span className="mt-0.5 text-[14px] font-medium leading-snug text-etyme-ink group-hover:text-etyme-action-press">{prev.label}</span>
           </a>
         )}
@@ -49,7 +49,7 @@ export function PrevNext({
       <div className="min-w-0 text-right sm:order-3">
         {next && (
           <a href={next.href} rel="next" className={`${SIDE} items-end`}>
-            <span className="text-[11px] uppercase tracking-[0.08em] text-etyme-faint">{'Next →'}</span>
+            <span className="text-[12px] uppercase tracking-[0.08em] text-etyme-faint">{'Next →'}</span>
             <span className="mt-0.5 max-w-full text-[14px] font-medium leading-snug text-etyme-ink group-hover:text-etyme-action-press">{next.label}</span>
           </a>
         )}
@@ -84,10 +84,10 @@ export function Contents({ title, items, current }: { title: string; items: Cont
                   (here ? 'bg-etyme-action-wash font-semibold text-etyme-action-press' : 'text-etyme-ink hover:bg-etyme-sunk')
                 }
               >
-                <span className="w-5 shrink-0 font-mono text-[11px] tabular-nums text-etyme-faint">{n ?? '·'}</span>
+                <span className="w-5 shrink-0 font-mono text-[12px] tabular-nums text-etyme-faint">{n ?? '·'}</span>
                 <span className="min-w-0 flex-1">{it.label}</span>
                 {here ? (
-                  <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.06em]">{'You are here'}</span>
+                  <span className="shrink-0 text-[12px] font-semibold uppercase tracking-[0.06em]">{'You are here'}</span>
                 ) : (
                   it.note && <span className="hidden shrink-0 text-[12px] text-etyme-muted sm:inline">{it.note}</span>
                 )}

@@ -35,7 +35,7 @@ export function HomeLearnAI({ entry }: { entry: CourseEntry | null }) {
             <a className={LINK} href={SYLLABUS_PATH} download={SYLLABUS_FILE}>{W.syllabusDownload}</a>
           </p>
 
-          <h3 className="mt-8 text-[21px] font-semibold" style={{ fontFamily: 'var(--font-gelasio), Georgia, serif' }}>{W.askHeading}</h3>
+          <h3 className="mt-8 text-[21px] font-semibold" style={{ fontFamily: 'var(--serif)' /* decision 213: the brand kit's one headline stack */ }}>{W.askHeading}</h3>
           <p className="mt-1 text-[15px] text-etyme-muted">{W.askHint}</p>
           <ul className="mt-3 grid gap-3 min-[640px]:grid-cols-2">
             {DOOR_ANSWERS.map((a) => (
@@ -48,7 +48,7 @@ export function HomeLearnAI({ entry }: { entry: CourseEntry | null }) {
             ))}
           </ul>
 
-          <h3 className="mt-8 text-[21px] font-semibold" style={{ fontFamily: 'var(--font-gelasio), Georgia, serif' }}>{W.whyHeading}</h3>
+          <h3 className="mt-8 text-[21px] font-semibold" style={{ fontFamily: 'var(--serif)' /* decision 213: the brand kit's one headline stack */ }}>{W.whyHeading}</h3>
           <p className="mt-1 text-[15px] text-etyme-muted">{W.whyLead}</p>
           <ul className="mt-3 grid gap-3">
             {CITATIONS.map((c) => (

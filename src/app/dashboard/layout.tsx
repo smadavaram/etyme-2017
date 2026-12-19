@@ -4,7 +4,6 @@ import { DashboardShell } from './shell'
 import { SessionProvider, type SessionSeat, type SessionGrants } from '@/components/session-provider'
 import { DemoBanner } from '@/components/demo-banner'
 import { SectionPills } from '@/components/shell/section-pills'
-import { SetupReminder } from '@/components/setup-reminder'
 import { getSessionEmail, getCallerContext, isStaffAddress } from '@/lib/api-context'
 import { deniedFor, type Denied } from '@/lib/denied'
 import { DeniedScreen } from '@/components/denied'
@@ -352,8 +351,8 @@ export default async function DashboardLayout({
               scroll sideways, which is what every phone screenshot showed. */}
           <main className="flex-1 overflow-x-clip px-4 pt-4 pb-10 sm:px-6 sm:pt-6 md:px-10 md:pt-8 focus:outline-none" id="main" tabIndex={-1}>
             <div className="max-w-[1200px] mx-auto">
-              {/* One line while setup has steps owed; silent otherwise. */}
-              <SetupReminder />
+              {/* Decision 213: the setup notice lives in the Ask Etyme
+                  greeting, never as a banner above the page. */}
               {/* The tab row: the other pages of the noun being read, at
                   every width, in the page's own flow so it never covers
                   it (founder, 2026-10-19, "Nine links"). */}

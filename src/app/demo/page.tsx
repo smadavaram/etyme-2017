@@ -1,4 +1,5 @@
 import { SiteHeader, SiteFooter } from '@/lib/public-site/frame'
+import { CONTAINER } from '@/lib/public-site/grid'
 import { ProofVideo } from '@/lib/public-site/proof-video'
 import { DemoChip } from '@/components/shell/demo-chip'
 import { ProgramDoors, DoorRows, OpenOnArrival, WorkerDoorList } from './desk-picker'
@@ -67,7 +68,7 @@ export default async function DemoPage() {
     <div className="min-h-screen bg-etyme-canvas text-etyme-ink">
       <SiteHeader />
 
-      <main className="mx-auto max-w-5xl px-4 pb-24 pt-8 sm:px-6">
+      <main className={`${CONTAINER} pb-24 pt-8`} data-grid-container="">
         <ProofVideo />
         <h1
           className="font-serif text-[32px] leading-[1.1] tracking-[-0.02em] sm:text-[40px]"
@@ -134,3 +135,6 @@ export default async function DemoPage() {
     </div>
   )
 }
+
+/** Decision 213: the tab and the search result name the page. */
+export const metadata = { title: 'Demo' }

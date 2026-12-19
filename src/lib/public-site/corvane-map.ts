@@ -125,6 +125,8 @@ export interface RoleMap<K extends string = string, T extends SeatTarget | Perso
   views: MapView<K, T>[]
   /** The line under the map: what the reader is looking at, and what the figures rest on. */
   under: string
+  /** What the figures rest on, drawn behind the "?" beside the line (decision 213). */
+  why?: string
 }
 
 export type CorvaneMap = RoleMap<SeatKey, SeatTarget>
@@ -415,15 +417,15 @@ export function corvaneMap(): CorvaneMap {
     bar: `${CORVANE_NAME} · a sample company · ${onSite.length} contractors · ${suppliers} suppliers · ${CORVANE_PLANTS.length} sites in ${countries} countries`,
     views: [cfoView, opsView, regionView, hiringView],
     under:
-      `One record, read at four levels. ${CORVANE_NAME} is a demo company, not a customer. ` +
-      `Spend is each bill rate at ${HOURS_PER_MONTH} hours a month; the dollar figures use sample exchange rates.`,
+      `One record, read at four levels. ${CORVANE_NAME} is a demo company, not a customer.`,
+    why: `Spend is each bill rate at ${HOURS_PER_MONTH} hours a month; the dollar figures use sample exchange rates.`,
   }
 }
 
 /** Every word the map can show, for the guards that read a page's copy. */
 export function copyOfCorvaneMap(map: CorvaneMap = corvaneMap()): string[] {
   return [
-    map.bar, map.under,
+    map.bar, map.under, ...(map.why ? [map.why] : []),
     ...map.views.flatMap((v) => [
       v.tab, v.signed, v.headline, v.caption, v.demo.label,
       ...v.stats.flatMap((s) => [s.label, s.value, s.sub ?? '']),
@@ -437,7 +439,7 @@ export function copyOfCorvaneMap(map: CorvaneMap = corvaneMap()): string[] {
 export function defaultCopyOfCorvaneMap(map: CorvaneMap = corvaneMap()): string[] {
   const v = map.views.find((x) => x.key === DEFAULT_SEAT)!
   return [
-    map.bar, ...map.views.map((x) => x.tab), map.under,
+    map.bar, ...map.views.map((x) => x.tab), map.under, ...(map.why ? [map.why] : []),
     v.signed, v.headline, v.caption, v.demo.label,
     ...v.stats.flatMap((s) => [s.label, s.value, s.sub ?? '']),
     ...v.columns.map((c) => c.t),

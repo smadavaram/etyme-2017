@@ -177,6 +177,11 @@ const UNPROMPTED: Record<string, { rung: Rung; basis: Basis; says: string }> = {
     basis: 'RULE',
     says: 'Every night it marks a held certification lapsed the day after its expiry date, so it is never claimed past it. The Owner records it as held again with a new certificate.',
   },
+  NON_SOLICIT_STATE_SUGGESTED: {
+    rung: 'L1',
+    basis: 'RULE',
+    says: 'A firm’s non-solicit covers work in a state where a court may not enforce a promise not to hire, so it suggested the firm check its terms there. It changed nothing; the firm decides whether and when to act.',
+  },
   PROACTIVE_MATCH: {
     rung: 'L1',
     basis: 'RECORDED',
@@ -320,10 +325,10 @@ const UNPROMPTED: Record<string, { rung: Rung; basis: Basis; says: string }> = {
     says:
       'The worker is her own one-person firm, and nobody accepts their own week, so the signature of the firm above her was recorded as her firm\u2019s acceptance instead of asking her. Nobody was asked or told. It can be withdrawn on the ledger with the signature it rests on.',
   },
-  TIMESHEET_AUTO_APPROVED: {
-    rung: 'L4',
+  TIMESHEET_APPROVAL_CHASED: {
+    rung: 'L0',
     basis: 'RULE',
-    says: 'This week was approved because nobody answered it in time and this client had already agreed, in writing, that silence counts as approval.',
+    says: 'Nobody answered this week in time, so the approver named on the contract was reminded. Silence never approves a timesheet (ruled 2026-12-17); nothing was signed or posted.',
   },
   REQUISITION_AUTO_CLEARED: {
     rung: 'L4',
@@ -561,7 +566,7 @@ const RULE_ATTRIBUTED = [
   'CLIENT_LISTED', 'CLIENT_CONTACT_RECORDED', 'CLIENT_CONTACT_REMOVED', 'COLLECTIONS_FACTORED', 'COLLECTIONS_OWNER_ASSIGNED',
   'COLLECTIONS_PROMISE_MADE', 'COLLECTIONS_STOP_WORK_ADVISED', 'COLLECTIONS_WRITTEN_OFF',
   'COMMISSION_RUN', 'COMPANY_CREATED', 'COMPANY_SETTINGS_CHANGED',
-  'CONSULTANT_CREATED', 'CONTRACT_ACTIVATED', 'CONTRACT_CANCELLED',
+  'CONSULTANT_CREATED', 'CONTRACT_ACTIVATED', 'CONTRACT_APPROVER_NAMED', 'CONTRACT_CANCELLED', 'HOP_SAME_FIRM_BOTH_SIDES',
   'CONTRACT_COMPLETED', 'CONTRACT_CREATED', 'CONTRACT_EXTENDED',
   'CONTRACT_PAUSED', 'CONTRACT_RESUMED', 'CONTRACT_VERIFICATION_REQUESTED',
   'CREDIT_LIMIT_CHANGED', 'CREDIT_LIMIT_SET', 'CUSTOM_DOMAIN_ADDED',
@@ -787,6 +792,10 @@ ATTRIBUTED.COURSE_ADOPTED = { basis: 'RECORDED' }
 ATTRIBUTED.COURSE_MADE_FROM_SOURCE = { basis: 'RECORDED' }
 ATTRIBUTED.LEARNER_ASKED_TO_JOIN = { basis: 'RECORDED' }
 ATTRIBUTED.LEARNING_COMPLETED = { basis: 'RECORDED' }
+// Trainings search and adopt-a-course (Pax, 2026-12-12): a learner joining a course she found, or choosing a paid one (her intent; nothing is charged), and a firm assigning its own people to a course it adopted. Each is a person's act.
+ATTRIBUTED.COURSE_ENROLLED = { basis: 'RECORDED' }
+ATTRIBUTED.PAID_COURSE_INTENT = { basis: 'RECORDED' }
+ATTRIBUTED.ADOPTED_COURSE_ASSIGNED = { basis: 'RECORDED' }
 // A learner submitting her own project for a grade (decision 168): her act; a person confirms the grade.
 ATTRIBUTED.LEARNING_PROJECT_SUBMITTED = { basis: 'RECORDED' }
 ATTRIBUTED.CREDENTIAL_SHARED = { basis: 'RECORDED' }
@@ -1468,10 +1477,10 @@ export const JOBS: Record<string, Job> = {
   },
   'auto-approve': {
     job: 'auto-approve',
-    rung: 'L4',
+    rung: 'L0',
     basis: 'RULE',
-    says: 'Approves the weeks nobody answered, but only where the client agreed in a setting that silence counts. Anything it is unsure of it holds for a person instead.',
-    writes: ['TIMESHEET_AUTO_APPROVED', 'TIMESHEET_HELD_FOR_PERSON'],
+    says: 'Reminds the approver named on the contract about weeks nobody answered in time. It never approves one: silence is not acceptance (ruled 2026-12-17).',
+    writes: ['TIMESHEET_APPROVAL_CHASED', 'TIMESHEET_HELD_FOR_PERSON'],
   },
   'agreement-terms': {
     job: 'agreement-terms',

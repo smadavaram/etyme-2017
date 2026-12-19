@@ -15,7 +15,7 @@
  *               over 2% is flagged before close
  */
 
-import { PRICING, CLIENT_FEE, bpOf, PACKAGES, tierForSeats, type PackageKey } from './pricing-flow'
+import { PRICING, CLIENT_FEE, bpOf, PACKAGES, seatMonthPriceCents, type PackageKey } from './pricing-flow'
 
 const DAY_MS = 86_400_000
 const isCents = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0
@@ -27,7 +27,9 @@ export const SERVICE_RATES = { CLIENT_HOURLY_CENTS: 20000, PARTNER_HOURLY_CENTS:
 export const DUNNING_STEPS = [3, 7] as const
 export const VARIANCE_FLAG_BP = 200
 export const REFUND_RULE =
-  'Credits never expire and are not refunded, except where the law requires it. (Owner to confirm.)'
+  'Credits never expire and are not refunded, except where the law requires it.'
+/** The rule a customer reads: held (null) while it still waits on the Owner (decision 213; needs Sharath). */
+export const refundRuleShown = (rule: string = REFUND_RULE): string | null => (rule.includes('(Owner to confirm.)') ? null : rule)
 
 // ── Proration ───────────────────────────────────────────────────────────
 
@@ -53,10 +55,11 @@ export function proratedSeats(i: { monthStart: Date; startSeats: number; changes
   let seatDays = 0
   let tierCentDays = 0
   const span = (n: number): { ok: false; says: string } | null => {
-    const t = tierForSeats(seats)
+    // The tier's price, plus $8 a month for each seat past 25 (decision 220), prorated like the tier.
+    const t = seatMonthPriceCents(seats)
     if (!t.ok) return t
     seatDays += seats * n
-    if (seats > 0) tierCentDays += t.tier.priceCents * n
+    if (seats > 0) tierCentDays += t.cents * n
     return null
   }
   let day = 1
@@ -234,32 +237,6 @@ export const FLOW_TERMS = { netDays: 30, pauseAfterDays: 14 } as const
 /** Is new flow paused for this client: an unpaid flow invoice 14 days or more past due. Work already done is never stopped. */
 export function flowPaused(i: { dueAt: Date; now: Date; paid: boolean }): boolean {
   return !i.paid && i.now.getTime() >= i.dueAt.getTime() + FLOW_TERMS.pauseAfterDays * DAY_MS
-}
-
-export type StatementLine = { kind: 'SEATS' | 'FLOW' | 'AI' | 'AI_PACKAGE' | 'PARTNER'; description: string; amountCents: number; paid?: boolean }
-
-/**
- * One monthly statement per tenant, in dollars and counts, never credits:
- * seats (one line), flow fees (one line per client), AI ("AI usage: N
- * actions", its packages as paid lines), partner earnings where there are
- * any; then charges, payments and the balance.
- */
-export function monthlyStatement(i: {
-  seats: { count: number; amountCents: number }
-  flowByClient: readonly { client: string; amountCents: number }[]
-  aiActions: number
-  packagesPaid: readonly { name: string; amountCents: number }[]
-  partnerEarningsCents?: number
-  paymentsCents: number
-}): { lines: StatementLine[]; chargesCents: number; paymentsCents: number; balanceCents: number } {
-  const lines: StatementLine[] = [{ kind: 'SEATS', description: `Seats: ${i.seats.count}`, amountCents: i.seats.amountCents }]
-  for (const f of i.flowByClient) lines.push({ kind: 'FLOW', description: `Flow fee: ${f.client}`, amountCents: f.amountCents })
-  lines.push({ kind: 'AI', description: `AI usage: ${i.aiActions.toLocaleString('en-US')} actions`, amountCents: 0 })
-  for (const p of i.packagesPaid) lines.push({ kind: 'AI_PACKAGE', description: `AI package: ${p.name}`, amountCents: p.amountCents, paid: true })
-  if (i.partnerEarningsCents) lines.push({ kind: 'PARTNER', description: 'Partner earnings', amountCents: -i.partnerEarningsCents })
-  const chargesCents = lines.filter((l) => l.kind !== 'PARTNER').reduce((n, l) => n + l.amountCents, 0)
-  const credits = i.partnerEarningsCents ?? 0
-  return { lines, chargesCents, paymentsCents: i.paymentsCents, balanceCents: chargesCents - credits - i.paymentsCents }
 }
 
 /**

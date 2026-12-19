@@ -213,7 +213,7 @@ export default function DataPage() {
                 >
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-[14px] text-etyme-ink font-medium">{s.label}</span>
-                    <span className="text-[11px] text-etyme-faint shrink-0">{s.owner}</span>
+                    <span className="text-[12px] text-etyme-faint shrink-0">{s.owner}</span>
                   </div>
                   <p className="text-[12px] text-etyme-muted mt-1">{s.blurb}</p>
                 </button>
@@ -296,7 +296,7 @@ export default function DataPage() {
             <Panel title="What this would do">
               <p className="text-[13px] text-etyme-ink mb-4">{preview.summary}</p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
                 <Stat label="New" value={preview.willCreate} />
                 <Stat label="Updated" value={preview.willUpdate} />
                 <Stat label="Skipped" value={preview.willSkip} tone={preview.willSkip > 0 ? 'attention' : 'default'} />

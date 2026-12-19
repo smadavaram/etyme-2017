@@ -158,8 +158,8 @@ describe('the files are registered', () => {
     expect(mayWrite('etyme-architect', 'src/lib/plugins.ts').mayWrite).toBe(true)
     expect(mayWrite('etyme-architect', 'src/lib/plugin-gate.ts').mayWrite).toBe(true)
   })
-  it('CLAUDE.md says Training sits under Candidates where the plugin is on', () => {
-    expect(read('CLAUDE.md')).toContain('Training → Candidates, where the plugin is on.')
+  it('CLAUDE.md says Trainings sits under Candidates where the plugin is on', () => {
+    expect(read('CLAUDE.md')).toContain('Trainings → Candidates, where the plugin is on.')
   })
 })
 
@@ -199,5 +199,16 @@ describe('the Superadmin list of firms and their plugins', () => {
     expect(page).toMatch(/function PluginListPanel[\s\S]*window\.prompt[\s\S]*method: 'PATCH'[\s\S]*body: JSON\.stringify\(\{ slug: firm\.slug, plugin, on, reason \}\)/)
     expect(page).toMatch(/<PluginListPanel \/>\s*<PluginSwitchPanel \/>/)
     expect(page).not.toContain('No company name, no')
+  })
+})
+
+describe('the Superadmin screen leads with the firms (decision 213)', () => {
+  it('draws the firms table first, under a one-line heading, with the limits note behind a "?"', () => {
+    const page = readFileSync('src/app/dashboard/superadmin/page.tsx', 'utf8')
+    const head = page.indexOf('<PageHead')
+    expect(page.indexOf('<PluginListPanel />')).toBeGreaterThan(head)
+    expect(page.indexOf('<PluginListPanel />')).toBeLessThan(page.indexOf('title="Change the limits"'))
+    expect(page).not.toContain('Set for every company on this deployment')
+    expect(page).toContain('<abbr title={data.note}')
   })
 })

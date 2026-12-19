@@ -124,6 +124,9 @@ export const PUBLIC_PAGES: PublicPage[] = [
   { route: '/about', title: 'About Etyme', kind: 'COMPANY', routeFile: `${SITE_GROUP}/about/page.tsx` },
   { route: '/pricing', title: 'Price', kind: 'COMPANY', routeFile: `${SITE_GROUP}/pricing/page.tsx` },
   { route: '/contact', title: 'Contact', kind: 'COMPANY', routeFile: `${SITE_GROUP}/contact/page.tsx` },
+  // Decision 213 (item 5): refund and cancellation terms, linked from /pricing and the footer.
+  { route: '/refunds', title: 'Refunds and cancellation', kind: 'COMPANY', routeFile: `${SITE_GROUP}/refunds/page.tsx` },
+  { route: '/partners', title: 'Partners', kind: 'COMPANY', routeFile: `${SITE_GROUP}/partners/page.tsx` },
   // Decision 171: the three doors (agency, vendor portal, resume portal).
   { route: '/get-started', title: 'Start where you sit', kind: 'DOOR', routeFile: `${SITE_GROUP}/get-started/page.tsx` },
 
@@ -169,6 +172,7 @@ export const NOT_MARKETING: { prefix: string; why: string }[] = [
   { prefix: 'src/app/reply/', why: 'A private reply link.' },
   { prefix: 'src/app/claim/', why: 'A private claim link.' },
   { prefix: 'src/app/bench-invite/', why: 'A private bench invitation link.' },
+  { prefix: 'src/app/hop-approval/', why: 'A private link where a candidate approves one firm sending her on.' },
   { prefix: 'src/app/map', why: 'The founder’s map of how the system is built, closed to everybody but the Owner or Admin of a real company (lib/map-gate); it describes the code, not the product to a buyer.' },
   { prefix: 'src/app/embed/', why: 'The sample program’s screens, drawn inside the home page’s frame: product screens over the seeded demo world, read-only, held to the dashboard’s words. The home page labels them as a sample above the frame.' },
   ...Object.keys(FOLDED).map((route) => ({

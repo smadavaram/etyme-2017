@@ -61,14 +61,14 @@ export function AssignTraining({ tenant }: { tenant: string }) {
       )}
       {said && <p className="mt-2 text-sm" data-assign-said>{said}</p>}
       {data.assignments.length > 0 && (
-        <table className="mt-4 w-full text-sm tabular-nums" data-assignments>
+        <div className="overflow-scroll-x"><table className="mt-4 w-full text-sm tabular-nums" data-assignments>
           <thead><tr className="text-left" style={{ color: '#6B6862' }}><th className="py-1">Person</th><th>Training</th><th>Assigned</th><th>Finished</th></tr></thead>
           <tbody>
             {data.assignments.map((a) => (
               <tr key={a.id} className="border-t border-etyme-rule"><td className="py-1">{a.name}</td><td>{a.title}</td><td>{a.assignedOn}</td><td style={{ color: a.completedOn ? '#4F6F52' : undefined }}>{a.completedOn ?? 'Not yet'}</td></tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </section>
   )

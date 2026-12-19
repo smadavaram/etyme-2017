@@ -67,5 +67,8 @@ export function hoursFigure(subtitle: string | null | undefined): string | null 
  */
 export function moneyFigure(subtitle: string | null | undefined): string | null {
   const m = (subtitle ?? '').match(/(?:[A-Z]{1,3})?[$€£₹₫]\d[\d,]*(?:\.\d+)?(?!\d|[,.]\d|\/)/)
-  return m ? m[0] : null
+  if (!m) return null
+  // One way to write money (decision 213): "$7600.00" reads "$7,600.00".
+  return m[0].replace(/(\d[\d,]*)(\.\d+)?$/, (_, whole: string, frac?: string) =>
+    whole.replace(/,/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (frac ?? ''))
 }

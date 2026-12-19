@@ -138,8 +138,9 @@ describe('Every figure on the map is the Corvane seed’s', () => {
     expect(stat(view('cfo'), 'Spend this month').value).toBe(usd(byHand))
     expect(stat(view('cfo'), 'Spend this month').sub).toContain('at sample rates')
     expect(stat(view('operations'), 'Spend this month').value).toBe(usd(byHand))
-    expect(MAP.under).toContain('sample exchange rates')
-    expect(MAP.under).toContain(`${HOURS_PER_MONTH} hours a month`)
+    // Decision 213: the arithmetic moved behind the "?" beside the line (map.why).
+    expect(MAP.why).toContain('sample exchange rates')
+    expect(MAP.why).toContain(`${HOURS_PER_MONTH} hours a month`)
     // Each region's dollars are its own people's, and they add to the whole.
     for (const r of CORVANE_REGIONS) {
       const row = view('cfo').rows.find((x) => x[0].t === r.label)!
@@ -434,8 +435,9 @@ describe('The home page’s CFO view is the Corvane seed’s, in short lines', (
     expect(homeCfoCopy().some((l) => / over on one supplier invoice\.$/.test(l))).toBe(true)
   })
 
-  it('says the CFO view’s figures are the demo’s, not a customer’s, under the lines', () => {
-    expect(CFO_LABEL).toContain('Demo figures — not a customer.')
+  it('the CFO view sits under the panel’s one demo badge and does not repeat it', () => {
+    // Decision 213 (item 4): demo is said once per section, on the panel's badge; the CFO view and the panel line do not repeat it.
+    expect(CFO_LABEL).not.toContain('not a customer')
   })
 
   it('names no real company, does not lead with AI, and says neither desk nor program office', () => {

@@ -52,7 +52,8 @@
 .tsite .font-serif{font-family:var(--t-head)}
 .tsite [data-grid-heading]{font-family:var(--t-head)!important;color:var(--k-ink)}
 .tsite button[type=submit]{background:var(--t-primary)!important;color:#fff!important;border-radius:999px!important;box-shadow:none!important;font-weight:650;min-height:46px;padding-inline:22px}
-.tsite input,.tsite textarea,.tsite select{border-color:var(--k-line)!important;border-radius:12px!important}
+/* Decision 213: a field's edge is drawn in the muted ink, 3:1 on the page (WCAG 1.4.11), never the divider. */
+.tsite input,.tsite textarea,.tsite select{border-color:var(--k-muted)!important;border-radius:12px!important}
 
 /* Buttons */
 .tsite .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;border:1.5px solid transparent;font:650 15px/1 var(--t-body);text-decoration:none;white-space:nowrap;transition:transform .15s,background .15s}
@@ -65,17 +66,26 @@
 .tsite .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
 
 /* Nav */
-.tsite .nav{position:relative;z-index:5;border-bottom:1px solid var(--k-line);background:var(--k-bg)}
+.tsite .nav{position:relative;z-index:5;}
+.tsite .nav.sticky{position:sticky;top:0;z-index:30}
+.tsite .nav{border-bottom:1px solid var(--k-line);background:var(--k-bg)}
 .tsite .nav.over{background:transparent;border-color:#ffffff26;color:#fff}
 .tsite .nav .in{display:flex;align-items:center;gap:20px;min-height:68px}
 .tsite .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:750 18px/1.1 var(--t-head);min-width:0;letter-spacing:-.01em}
 .tsite .nav.over .brand{color:#fff}
 .tsite .brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tsite .menu{display:flex;gap:22px;font-size:14.5px;margin-left:auto}
-.tsite .menu a{text-decoration:none;opacity:.75}
+.tsite .menu a{text-decoration:none;opacity:.75;display:inline-flex;align-items:center;min-height:24px}
 .tsite .menu a:hover{opacity:1}
 .tsite .nav .btn{margin-left:8px}
 @media (max-width:860px){.tsite .menu{display:none}.tsite .nav .btn{margin-left:auto}}
+/* Decision 213: the phone menu holds the header links below 860; the firm's name wraps rather than cuts. */
+.tsite .phone-menu{display:none;position:relative}
+.tsite .phone-menu summary{list-style:none;cursor:pointer;font-size:14.5px;padding:10px 4px;min-height:44px;display:flex;align-items:center}
+.tsite .phone-menu summary::-webkit-details-marker{display:none}
+.tsite .phone-menu-list{position:absolute;right:0;top:100%;z-index:20;display:flex;flex-direction:column;min-width:180px;padding:6px;border:1px solid var(--k-line);border-radius:12px;background:var(--k-bg);color:var(--k-ink,#1F1E1D);box-shadow:0 8px 24px #0002}
+.tsite .phone-menu-list a{text-decoration:none;padding:10px 12px;min-height:44px;display:flex;align-items:center}
+@media (max-width:860px){.tsite .phone-menu{display:block;margin-left:auto}.tsite .nav .phone-menu+.btn{margin-left:0}.tsite .brand span{white-space:normal;overflow:visible;line-height:1.15}.tsite .nav .btn.sm{white-space:nowrap}}
 
 /* Mark */
 .tsite .mark{display:inline-grid;place-items:center;flex-shrink:0;border-radius:14px;background:linear-gradient(135deg,var(--t-primary),var(--t-accent));color:#fff;font:800 1em/1 var(--t-head);object-fit:contain}

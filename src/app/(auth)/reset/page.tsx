@@ -23,3 +23,6 @@ export default function ResetPage() {
   }
   return <ResetForm />
 }
+
+/** Decision 213: the tab and the search result name the page. */
+export const metadata = { title: 'Reset your password' }

@@ -1,5 +1,6 @@
 'use client'
 
+import { HelpTip } from '@/components/help-tip'
 import { IconAction } from '@/components/ui/icon-action'
 import Link from 'next/link'
 import type { Route } from 'next'
@@ -157,7 +158,7 @@ export default function AgentControlPage() {
               </label>
             )}
             {saying && <p className="mt-2 text-[13px] text-etyme-muted">{saying}</p>}
-            <p className="mt-3 text-[13px] text-etyme-muted">Off stops the next run and any send at once. Drafts only prepares and sends nothing. Only the Owner changes a switch.</p>
+            <div className="mt-3"><HelpTip label="About the switches">Off stops the next run and any send at once. Drafts only prepares and sends nothing. Only the Owner changes a switch.</HelpTip></div>
           </Panel>
           <PerformancePanel canSet={data.canSwitch} entityId={entity || (data.entities.length === 1 ? data.entities[0].id : '')} />
           <div className="mt-6">

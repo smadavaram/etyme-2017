@@ -77,7 +77,7 @@ function Block({ section, number }: { section: Section; number: number }) {
       )}
 
       {section.provenBy && (
-        <p className={`font-mono text-[10.5px] leading-relaxed text-etyme-faint ${WRAP}`}>
+        <p className={`font-mono text-[12px] leading-relaxed text-etyme-faint ${WRAP}`}>
           Checked against {section.provenBy}
         </p>
       )}
@@ -128,7 +128,7 @@ export function CensusAgreementDocument({
             <p className="mt-2 max-w-[64ch] text-[13px] leading-relaxed text-etyme-muted">
               {DRAFT_BANNER.body}
             </p>
-            <p className="mt-2 font-mono text-[11px] text-etyme-faint tabular-nums">
+            <p className="mt-2 font-mono text-[12px] text-etyme-faint tabular-nums">
               Code last read end to end on {LAST_VERIFIED}. Open questions:{' '}
               <a href="#for-counsel" className="text-etyme-action underline underline-offset-2">
                 {COUNSEL_QUESTIONS.length}, listed in full
@@ -265,7 +265,7 @@ export function CensusAgreementDocument({
           </div>
 
           <footer className="mt-8 border-t border-etyme-rule pt-6">
-            <p className={`max-w-[68ch] font-mono text-[11px] leading-relaxed text-etyme-faint ${WRAP}`}>
+            <p className={`max-w-[68ch] font-mono text-[12px] leading-relaxed text-etyme-faint ${WRAP}`}>
               Census agreement — a draft, last read against the code on {LAST_VERIFIED}. Etyme is the
               system of record for contingent workers: the layer between a company and every
               staffing supplier it uses.

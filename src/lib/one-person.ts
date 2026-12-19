@@ -243,10 +243,15 @@ export function merge(p: Person, now: Date): Merged {
   const headroom =
     p.capMonths == null ? null : pastCap ? 0 : monthsOf(daysFor(p.capMonths) - daysHere)
 
-  const furthest = p.offers.reduce<Offer['state']>(
-    (best, o) => (RANK[o.state] > RANK[best] ? o.state : best),
-    'REJECTED'
-  )
+  // A person placed here whom no supplier put forward (an imported or
+  // directly awarded contract) has no offer to rank; their contract is the
+  // record, so they read as placed, never as rejected.
+  const furthest = p.offers.length === 0
+    ? 'PLACED'
+    : p.offers.reduce<Offer['state']>(
+        (best, o) => (RANK[o.state] > RANK[best] ? o.state : best),
+        'REJECTED'
+      )
 
   const state: Merged['state'] = p.barred ? 'BARRED' : furthest
   // Awarded, papers in progress, first day next week. The row said "On
@@ -373,11 +378,12 @@ function sentence(
     if (state === 'PLACED' && p.placement?.status === 'ENDED') return 'Their placement here has ended.'
     if (state === 'PLACED') return 'On site here. Nothing needs you.'
     return vendorNames.length === 1
-      ? `Put forward by ${vendorNames[0]}.`
+      ? `Put forward by ${vendorNames[0].replace(/\.$/, '')}.`
       : 'Nothing unusual on this one.'
   }
 
-  return bits.join('. ') + '.'
+  // A name that ends in a period ("Tecwyn Inc.") never gets a second one (decision 213).
+  return bits.map((b) => b.replace(/\.$/, '')).join('. ') + '.'
 }
 
 /**
@@ -478,4 +484,9 @@ export function summarize(rows: RegisterRow[]): string {
 function money(cents: number): string {
   const d = cents / 100
   return `$${Number.isInteger(d) ? d : d.toFixed(2)}`
+}
+
+/** One job a person was put forward to, and "+N more" for the rest, never every job as one line (decision 213). */
+export function rolesShort(roles: string[]): string {
+  return roles.length <= 1 ? (roles[0] ?? '') : `${roles[0]} +${roles.length - 1} more`
 }
