@@ -17,6 +17,7 @@ import { refusalOf, refusedRead } from '@/lib/money/refused-read'
 import { sidebarPropsFrom } from '@/components/shell/sidebar-props'
 import { payDesk, payDeskPermissions, waiveDesk } from '@/lib/money/pay-desk'
 import { booksFrom, booksHref, withBooks, BOOKS_PARAM } from '@/lib/money/books-view'
+import { mayPrintBill } from '@/lib/money/bill-print'
 import { offersSendAgain } from '@/lib/money/bill-resend'
 import { offersSend, offersSubmit, sentInPlace } from '@/lib/money/bill-sent-view'
 import { sendWaitsSays } from '@/lib/money/send-waits'
@@ -498,6 +499,18 @@ export default function InvoiceDetail() {
             <Lbl>Total</Lbl>
             <div className="font-serif text-3xl text-etyme-ink tabular-nums">{amountFromUnits(inv.total)}</div>
             {inv.paid > 0 && <div className="text-xs text-etyme-muted tabular-nums">{amountFromUnits(inv.paid)} paid</div>}
+            {/* The bill as a PDF (item 150), for a client not on Etyme: the firm that
+                issued it always, the firm that pays it once it was sent, as the route allows. */}
+            {mayPrintBill(inv.direction, inv.status) && (
+              <a
+                data-bill-pdf
+                href={withBooks(`/api/invoices/${id}/pdf`, books)}
+                download
+                className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-etyme-ink underline underline-offset-4"
+              >
+                Download PDF
+              </a>
+            )}
           </div>
         }
       >

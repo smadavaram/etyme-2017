@@ -5,9 +5,10 @@ import { booksFor, noteMoneyRead } from '@/lib/money/seated-books'
 import { readBillToPrint } from '@/lib/notify/bill-delivery'
 import { billPdf, billPdfFileName } from '@/lib/notify/bill-pdf'
 import { reportError } from '@/lib/alerts'
+import { UNSENT_TO_PAYER } from '@/lib/money/bill-print'
 
-/** Not sent yet: the payer has never been handed it, so it is not the payer's to print. */
-const UNSENT = new Set(['DRAFT', 'ISSUED'])
+/** Not sent yet: the payer has never been handed it, so it is not the payer's to print (one set with the screen's button). */
+const UNSENT = UNSENT_TO_PAYER
 
 /**
  * GET /api/invoices/:id/pdf
