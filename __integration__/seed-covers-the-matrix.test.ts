@@ -63,6 +63,8 @@ import { standsAsAcceptanceSays } from '@/app/api/timesheets/chain-turn'
 const RUNTIME: Record<string, string> = {
   appSumoCode: 'Written when Etyme staff load a batch of AppSumo codes (AppSumo redemption, Pax 2026-12-13); a seeded row would claim a sale nobody made.',
   lifetimeGrant: 'Written when a firm\'s Owner redeems an AppSumo code (AppSumo redemption, Pax 2026-12-13); a seeded row would claim a lifetime plan nobody bought.',
+  hopSignoff: 'Written when each hop of a submission approves it on the record (decision 215 release 2, Pax 2026-12-14); a seeded row would claim an approval nobody gave.',
+  personHomeAddress: 'Written when a worker records her home address (duet package 4, decision 220); a seeded row would claim an address nobody gave.',
   contractOrderLink: 'Written when a contract moves to a new order on a rate or terms change (contracts and orders, Pax 2026-12-13); a seeded row would claim a change nobody made.',
   onboardingAsk: 'Written when a firm asks for a candidate\'s onboarding from her record, and her Accept (decision 211 addition 2); a seeded row would claim an ask nobody made.',
   hopApproval: 'Written when a firm sends a candidate on and she is asked to approve that one hop, and by her answer (decision 215 release 2); a seeded row would claim a yes she never gave.',
