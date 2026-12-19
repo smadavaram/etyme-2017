@@ -80,7 +80,7 @@ export function EtymePaymentsQueue({ embedded = false }: { embedded?: boolean })
       {failed && <p role="alert" className="text-[13px] text-etyme-danger" data-refused>{failed}</p>}
 
       <Panel title={`Reported payments · ${q.reported.length}`}>
-        <table className="w-full text-[14px] tabular-nums" data-reported>
+        <div className="overflow-scroll-x"><table className="w-full text-[14px] tabular-nums" data-reported>
           <thead><tr className="text-left text-[12px] text-etyme-muted"><th className="px-3 py-1 font-medium">Invoice</th><th className="px-3 py-1 font-medium">Firm</th><th className="px-3 py-1 text-right font-medium">Amount</th><th className="px-3 py-1 font-medium">Their reference</th><th className="px-3 py-1 font-medium">Bank proof</th><th className="px-3 py-1 font-medium">Reason to refuse</th><th className="px-3 py-1" /></tr></thead>
           <tbody>{q.reported.length === 0 && none(7, 'No payment reported')}{q.reported.map((x) => {
             const mine = x.reportedByPersonId === q.me
@@ -100,27 +100,27 @@ export function EtymePaymentsQueue({ embedded = false }: { embedded?: boolean })
               </tr>
             )
           })}</tbody>
-        </table>
+        </table></div>
       </Panel>
 
       <Panel title={`Refunds waiting · ${waiting.length}`}>
-        <table className="w-full text-[14px] tabular-nums" data-refunds>
+        <div className="overflow-scroll-x"><table className="w-full text-[14px] tabular-nums" data-refunds>
           <thead><tr className="text-left text-[12px] text-etyme-muted"><th className="px-3 py-1 font-medium">Invoice</th><th className="px-3 py-1 font-medium">Firm</th><th className="px-3 py-1 text-right font-medium">Refund</th><th className="px-3 py-1 font-medium">Reason</th><th className="px-3 py-1 font-medium">Status</th><th className="px-3 py-1" /></tr></thead>
           <tbody>{waiting.length === 0 && none(6, 'No refund waiting')}{waiting.map((r) => refundRow(r, true))}</tbody>
-        </table>
+        </table></div>
       </Panel>
 
       {decided.length > 0 && (
         <Panel title={`Refunds decided · ${decided.length}`}>
-          <table className="w-full text-[14px] tabular-nums" data-refunds-decided>
+          <div className="overflow-scroll-x"><table className="w-full text-[14px] tabular-nums" data-refunds-decided>
             <thead><tr className="text-left text-[12px] text-etyme-muted"><th className="px-3 py-1 font-medium">Invoice</th><th className="px-3 py-1 font-medium">Firm</th><th className="px-3 py-1 text-right font-medium">Refund</th><th className="px-3 py-1 font-medium">Reason</th><th className="px-3 py-1 font-medium">Status</th><th className="px-3 py-1" /></tr></thead>
             <tbody>{decided.map((r) => refundRow(r, false))}</tbody>
-          </table>
+          </table></div>
         </Panel>
       )}
 
       <Panel title={`Paid invoices · ${q.paid.length}`}>
-        <table className="w-full text-[14px] tabular-nums" data-paid>
+        <div className="overflow-scroll-x"><table className="w-full text-[14px] tabular-nums" data-paid>
           <thead><tr className="text-left text-[12px] text-etyme-muted"><th className="px-3 py-1 font-medium">Invoice</th><th className="px-3 py-1 font-medium">Firm</th><th className="px-3 py-1 text-right font-medium">Paid</th><th className="px-3 py-1 font-medium">Refund ($)</th><th className="px-3 py-1 font-medium">Reason</th><th className="px-3 py-1" /></tr></thead>
           <tbody>{q.paid.length === 0 && none(6, 'No paid invoice')}{q.paid.map((x) => (
             <tr key={x.id} className="border-t border-etyme-rule" data-paid-row={x.number}>
@@ -134,7 +134,7 @@ export function EtymePaymentsQueue({ embedded = false }: { embedded?: boolean })
               }} /></td>
             </tr>
           ))}</tbody>
-        </table>
+        </table></div>
       </Panel>
     </div>
   )

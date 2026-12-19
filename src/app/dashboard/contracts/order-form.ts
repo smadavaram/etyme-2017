@@ -24,6 +24,20 @@ export const ORDER_FORM_FIELDS = [
 ] as const
 
 /**
+ * What the "rate or terms changed" form adds to an order's own fields
+ * (POST /api/contracts/:id/order with replace; lib/money/order-replace).
+ */
+export const REPLACE_FORM_FIELDS = ['change', 'rate', 'reason'] as const
+
+/** The fields the replace form draws, so a refusal naming one shows under it. */
+export function replaceDrawn(side: 'sell' | 'buy', picking = false, hasChoices = false): readonly string[] {
+  return [
+    ...REPLACE_FORM_FIELDS, ...(hasChoices ? ['workOrderId'] : []), 'startDate',
+    ...(picking ? [] : ['number', ...(side === 'sell' ? ['sellerNumber'] : []), 'amount', 'endDate', ...TERMS_FIELDS, 'termsDifferReason']),
+  ]
+}
+
+/**
  * The fields a form on the order panel draws right now. The order form
  * draws the picker only where there is an order to pick, and the order's
  * own fields only while none is picked; the charge form draws the charge.

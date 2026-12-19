@@ -129,9 +129,9 @@ export function PaperSet({
                       <li key={i.key} className="flex items-baseline justify-between gap-3">
                         <span className="text-[13px] text-etyme-ink">
                           {i.label.charAt(0).toUpperCase() + i.label.slice(1)}
-                          {owed && <span className="text-[11px] text-etyme-muted ml-2">owed by {owed}</span>}
+                          {owed && <span className="text-[12px] text-etyme-muted ml-2">owed by {owed}</span>}
                           {i.waived && i.waivedSays && (
-                            <span className="block text-[11px] text-etyme-muted">{i.waivedSays}</span>
+                            <span className="block text-[12px] text-etyme-muted">{i.waivedSays}</span>
                           )}
                         </span>
                         <Chip tone={chip.tone}>{chip.word}</Chip>

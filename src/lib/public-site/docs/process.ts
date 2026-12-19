@@ -173,7 +173,7 @@ export const STEP_PAGES: StepPage[] = [
     ],
     rules: [
       'Only the worker files the week. Nobody else may.',
-      'Nobody approves their own hours.',
+      'Nobody accepts work they submitted themselves, whichever company they sign in as.',
       'Hours over the contract, or past its last day, are flagged before anyone approves.',
       'An approved expense goes on the next bill as a line of its own.',
     ],
@@ -183,8 +183,8 @@ export const STEP_PAGES: StepPage[] = [
     ],
     stops: [
       {
-        says: 'Nobody approves their own hours.',
-        kind: 'BLOCK', source: 'src/app/api/timesheets/[id]/approve/route.ts', phrase: 'Nobody approves their own hours.',
+        says: 'Nobody accepts work they submitted themselves, whichever company they are signed in as. Someone else has to accept it.',
+        kind: 'BLOCK', source: 'src/lib/timesheet-authority.ts', phrase: 'Nobody accepts work they submitted themselves',
       },
       {
         says: '44h claimed on a 40h-a-week job.',

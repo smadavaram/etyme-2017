@@ -100,7 +100,7 @@ export function WhereItStands({
             if (done) { setSending(false); setReason('') }
           }}
         >
-          <label className="block text-[11px] font-semibold text-etyme-muted" htmlFor="send-back-reason">
+          <label className="block text-[12px] font-semibold text-etyme-muted" htmlFor="send-back-reason">
             Why it goes back
           </label>
           <input
@@ -115,7 +115,7 @@ export function WhereItStands({
           />
           {/* The route refuses a reason under five characters; the page says so first. */}
           {reason.trim().length < 5 && (
-            <p className="text-[11px] text-etyme-faint">Say why in a few words, at least five characters. Somebody has already spent this money.</p>
+            <p className="text-[12px] text-etyme-faint">Say why in a few words, at least five characters. Somebody has already spent this money.</p>
           )}
           <div className="flex flex-wrap gap-2">
             <button type="submit" disabled={busy || reason.trim().length < 5} className="btn-secondary px-3 py-1 text-[12px] disabled:opacity-50">

@@ -251,7 +251,10 @@ describe('an ask is made once and said once', () => {
   it('after asking a supplier for a matched person, the match says when it was asked and offers no second ask', async () => {
     as(HIRING)
     const before = await json(await readMatches(req('GET', `/api/requirements/${s.job}/matches`), withId(s.job)))
-    const tamsin = before.body.data.matches.find((m: any) => m.consultant.name === 'Tamsin Okoro')
+    // Masked to the client until her yes (decision 215): found by her match.
+    const hers = await prisma.match.findFirstOrThrow({ where: { requirementId: s.job, consultant: { person: { name: 'Tamsin Okoro' } } }, select: { id: true } })
+    const tamsin = before.body.data.matches.find((m: any) => m.id === hers.id)
+    expect(tamsin.consultant.name).toBeNull()
     expect(tamsin.action.kind).toBe('ASK')
     expect(tamsin.askedFor).toBeNull()
     s.tamsin = tamsin.id
@@ -274,7 +277,7 @@ describe('an ask is made once and said once', () => {
     const again = await json(await askForThem(req('POST', `/api/requirements/${s.job}/matches/ask`, { matchId: s.tamsin }), withId(s.job)))
     expect(again.status).toBe(409)
     expect(again.body.error.code).toBe('ASKED_ALREADY')
-    expect(again.body.error.message).toMatch(/^You asked Pinnacle Resourcing for Tamsin Okoro on .+ you can ask again from /)
+    expect(again.body.error.message).toMatch(/^You asked Pinnacle Resourcing for A consultant at Pinnacle Resourcing on .+ you can ask again from /)
     expect(await prisma.message.count({ where: { type: 'ASK', conversation: { companyId: s.northbend, topicId: s.job } } })).toBe(sent)
   })
 
@@ -296,7 +299,7 @@ describe('an ask is made once and said once', () => {
     as(HIRING)
     const r = await json(await readProgram(req('GET', '/api/program')))
     expect(r.status, JSON.stringify(r.body)).toBe(200)
-    const asks = (r.body.data.today as any[]).filter((t) => t.what === 'Asked for' && t.who.startsWith('Tamsin Okoro'))
+    const asks = (r.body.data.today as any[]).filter((t) => t.what === 'Asked for' && t.who.startsWith('A consultant at Pinnacle Resourcing'))
     expect(asks).toHaveLength(1)
   })
 

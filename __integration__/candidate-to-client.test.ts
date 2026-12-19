@@ -1,3 +1,4 @@
+import { chainRecord } from '@/lib/hop-record'
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest'
 
 const mail = vi.hoisted(() => ({ sent: [] as { to: unknown; text: string }[], outcome: 'SENT' as 'SENT' | 'DEMO_SKIPPED' }))
@@ -140,6 +141,13 @@ describe('a candidate emailed to a client off Etyme', () => {
     expect(days).toBeLessThanOrEqual(7)
     const row = await prisma.submission.findUniqueOrThrow({ where: { id: s.sub.id }, select: { forwardedVia: true, forwardedToEmail: true } })
     expect(row).toEqual({ forwardedVia: 'EMAIL', forwardedToEmail: 'hiring@harrowgate.example' })
+    // The email to the client is a hop of its own, on the record: the seat
+    // that sent it and her yes to being put forward there (Pax, 2026-12-14).
+    const hop = (await chainRecord(s.sub.id))!.hops.find((h) => h.to === 'hiring@harrowgate.example')!
+    const seat = await prisma.person.findUniqueOrThrow({ where: { primaryEmail: s.sender.person.primaryEmail } })
+    expect(hop.sender).toMatchObject({ via: 'PERSON', byId: seat.id })
+    expect(hop.candidate).toMatchObject({ via: 'REPRESENTATION', byId: s.sub.personId })
+    expect(hop.missing).toEqual([])
 
     const opens = await prisma.accessLog.count({ where: { subjectId: s.sub.personId, action: 'SHARED_DOCUMENTS_OPENED' } })
     const opened = await sharedGet(req('GET', `/api/shared/${token}`), { params: Promise.resolve({ token: token! }) })

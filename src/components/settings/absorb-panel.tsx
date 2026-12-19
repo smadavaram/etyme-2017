@@ -54,7 +54,7 @@ export function AbsorbPanel() {
         {!rows ? <p className="text-[13px] text-etyme-muted">Reading your clients…</p>
           : rows.length === 0 ? <p className="text-[13px] text-etyme-muted" data-no-clients>No client you bill on a contract yet</p>
           : (
-            <table className="w-full text-[14px]" data-absorb-clients>
+            <div className="overflow-scroll-x"><table className="w-full text-[14px]" data-absorb-clients>
               <thead><tr className="text-left text-[12px] text-etyme-muted"><th className="py-1 pr-3 font-medium">Client</th><th className="py-1 pr-3 font-medium">Who pays</th><th className="hidden py-1 pr-3 font-medium sm:table-cell">Last change</th></tr></thead>
               <tbody>{rows.map((r) => (
                 <tr key={r.clientCompanyId} className="border-t border-etyme-rule align-top" data-absorb-row={r.name}>
@@ -63,7 +63,7 @@ export function AbsorbPanel() {
                   <td className="hidden py-2 pr-3 text-[13px] text-etyme-muted sm:table-cell">{r.changedAt ? `${formatDay(r.changedAt)} · ${r.reason ?? ''}` : '—'}</td>
                 </tr>
               ))}</tbody>
-            </table>
+            </table></div>
           )}
         {rows && rows.length > 0 && (
           <form onSubmit={save} className="mt-3 grid gap-3 sm:grid-cols-3" data-absorb-form>

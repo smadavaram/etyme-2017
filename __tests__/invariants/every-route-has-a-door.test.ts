@@ -47,6 +47,7 @@ const NO_SEAT_NEEDED: Readonly<Record<string, string>> = {
   'reply/[token]': 'A reply link mailed to a person; the token names the thread and the person.',
   'supplier-apply/[token]': 'A recommended supplier sending its own details before it has an account.',
   'bench-invite/[token]': 'A person answering a firm’s invitation to its bench, before they have a seat.',
+  'hop-approval/[token]': 'A candidate approving or declining one firm sending her on to one next firm for one job, without an account (decision 215); the signed token names one ask, GET changes nothing.',
   'contractor-welcome/[token]': 'A contractor’s first visit from the welcome link, before they have a seat.',
   'shared/[token]': 'A consented share of a document; the token is the credential and expires.',
   'shared/[token]/document/[id]': 'One file on a consented share; the token is the credential and expires (decision 206).',

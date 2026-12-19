@@ -47,7 +47,7 @@ function Rail({ at, done, kind }: { at: 'SIGN_IN' | SetupStep; done: (k: 'SIGN_I
           <li key={s.key}
             aria-current={on ? 'step' : undefined}
             className={`flex items-center gap-2 px-3 py-1 rounded-full text-[12.5px] ${on ? 'bg-etyme-ink text-etyme-canvas font-semibold' : isDone ? 'text-etyme-muted' : 'text-etyme-faint'}`}>
-            <span className={`w-[17px] h-[17px] rounded-full grid place-items-center text-[11px] font-bold ${
+            <span className={`w-[17px] h-[17px] rounded-full grid place-items-center text-[12px] font-bold ${
               isDone ? 'bg-etyme-verified text-white' : on ? 'bg-etyme-canvas text-etyme-ink' : 'border border-etyme-rule'}`}>
               {isDone ? '✓' : i + 1}
             </span>

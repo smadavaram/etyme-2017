@@ -78,7 +78,21 @@ export async function GET(request: NextRequest) {
     take: 2000,
   })
 
-  const personIds = [...new Set(subs.map((s) => s.personId))]
+  // Everybody placed here, put forward or not. A contract loaded straight
+  // onto the program (an import, a direct award) has no submission, and a
+  // register built from submissions alone left that person off: Northbend's
+  // program page counted eight on site and this register seven (UI defect
+  // R5, "on-site counts disagree", Pax 2026-12-13). The program page, the
+  // region page and the tenure ledger read contracts; so does this now.
+  const placed = await prisma.sellContract.findMany({
+    where: { ...endClientFilter(companyId), state: { not: 'CANCELLED' } },
+    select: { personId: true, person: { select: { name: true } } },
+    distinct: ['personId'],
+    take: 5000,
+  })
+  const placedName = new Map(placed.map((c) => [c.personId, c.person.name]))
+
+  const personIds = [...new Set([...subs.map((s) => s.personId), ...placed.map((c) => c.personId)])]
 
   // Every read of another person's data leaves a row, and this list is
   // nothing but other people's data: everybody any supplier has ever put
@@ -301,6 +315,28 @@ export async function GET(request: NextRequest) {
 
     row.offers.push(offer)
     byPerson.set(s.personId, row)
+  }
+
+  // The people placed here whom no supplier put forward: a row each, with
+  // no offer on it, so they count wherever on site is counted.
+  for (const [personId, name] of placedName) {
+    if (byPerson.has(personId)) continue
+    byPerson.set(personId, {
+      personId,
+      name,
+      offers: [],
+      stints: servedBy(personId).map((c) => ({
+        startedAt: c.startDate,
+        endedAt: c.endDate,
+        vendorName: supplierOn(c.companyId),
+      })),
+      startingOn: startingOn(personId),
+      placement: placementOf(personId),
+      barred: barredBy.has(personId)
+        ? { at: barredBy.get(personId)!.blockedAt, reason: barredBy.get(personId)!.reason }
+        : null,
+      capMonths,
+    } satisfies Person)
   }
 
   const rows = order([...byPerson.values()].map((p) => merge(p, now)))

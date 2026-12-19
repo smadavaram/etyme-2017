@@ -776,7 +776,10 @@ async function joinAsMember(
   if (shut && !shut.ok) {
     return { ok: true, personId: person.id, email: person.primaryEmail, landing: '/setup', says: `Your email is confirmed. ${shut.says}` }
   }
-  await seatAsMember(person.id, company.id)
+  const seated = await seatAsMember(person.id, company.id)
+  if (!seated.ok) {
+    return { ok: true, personId: person.id, email: person.primaryEmail, landing: '/setup', says: `Your email is confirmed. ${seated.says}` }
+  }
   await prisma.automationLog.create({
     data: {
       companyId: company.id, action: 'COLLEAGUE_JOINED',

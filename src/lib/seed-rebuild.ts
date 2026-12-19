@@ -166,13 +166,13 @@ export const DELETE_ORDER = [
   'Credential', 'EmailToken', 'SignInFailure', 'Context', 'ProgramSeat', 'ProgramSeatRequest', 'TradeLinkRequest', 'AccessLog', 'Interview', 'IdentityMatch', 'SupplierInvite',
   'Counterparty', 'CompanyContact', 'OnboardingAsk', 'CandidateGroupMember', 'CandidateGroup', 'BenchListing', 'BenchWant', 'BenchHolidaySwitch', 'VisaDocument', 'VisaEvent', 'MasterAgreementVersion',
   'AgreementSignature', 'EarlyPaymentDiscount', 'HeadcountPlan', 'ApprovalRuleVersion', 'RequirementApproval',
-  'RequirementInvitation', 'Match', 'Lead', 'Representation', 'DoNotSubmit', 'BuyContractCandidate',
+  'RequirementInvitation', 'Match', 'Lead', 'HopSignoff', 'HopApproval', 'Representation', 'DoNotSubmit', 'BuyContractCandidate',
   // A commission row (2026-11-08) names a sell or buy line and the people
   // who earn and set it, so it goes before them.
   'ContractCommission',
   'ContractLink', 'Cycle', 'TimeOffEntry', 'Payment', 'CustomerCreditLimit', 'DunningSend', 'FxRate',
   'JournalLine', 'ErpAccountMap', 'OrderPosting', 'ContractCostAllocation', 'InvoiceLine',
-  'InvoiceMatchOverride', 'VendorBillLine', 'VendorBillMatchOverride', 'IntercompanyPosition', 'RateHistory', 'Blacklist', 'SupplierRequest',
+  'InvoiceMatchOverride', 'VendorBillLine', 'VendorBillMatchOverride', 'IntercompanyPosition', 'RateHistory', 'ContractOrderLink', 'Blacklist', 'SupplierRequest',
   'ContractorInvitation', 'Favorite', 'Message', 'MailRetry', 'Notification', 'RolloffEvent', 'JobRun', 'AutomationLog',
   // The twin (2026-10-12). The two point at each other: a question names
   // the entry that asked it, and a person's answer names the question. The
@@ -219,6 +219,8 @@ export const DELETE_ORDER = [
   // answer came from, the addresses and the people in charge, all before
   // the company they belong to.
   'SetupItem', 'SetupAnswer', 'CompanyAddress', 'CompanyInCharge',
+  // A worker's dated home addresses (package 4, 2026-12-14), before the person.
+  'PersonHomeAddress',
   // Identity (2026-11-11): a seat names the directory identity it came
   // from, so the identities go after the seats and before their provider;
   // the provider, the SCIM tokens, the directory read and the sign-in
@@ -539,6 +541,8 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'Import.companyId': { as: 'OWNED', to: ['Company'] },
   'SourcedContact.heldByCompanyId': { as: 'OWNED', to: ['Company'] },
   'RateHistory.contractId': { as: 'OWNED', to: ['SellContract', 'BuyContract'] },
+  'ContractOrderLink.contractId': { as: 'OWNED', to: ['SellContract', 'BuyContract'] },
+  'ContractOrderLink.workOrderId': { as: 'OWNED', to: ['WorkOrder'] },
   'IntercompanyPosition.fromEntityId': { as: 'OWNED', to: ['LegalEntity'] },
   'IntercompanyPosition.toEntityId': { as: 'OWNED', to: ['LegalEntity'] },
 
@@ -594,6 +598,7 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'SetupItem.answeredById': { as: 'RECORD' },
   'SetupAnswer.answeredById': { as: 'RECORD' },
   'CompanyAddress.recordedById': { as: 'RECORD' },
+  'PersonHomeAddress.recordedById': { as: 'RECORD' },
   'CompanyInCharge.recordedById': { as: 'RECORD' },
   'RemitTo.enteredById': { as: 'RECORD' },
   // Layer 7 (record 86): who checked, called back, entered, disowned or
@@ -619,6 +624,17 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'RemitTo.verifiedById': { as: 'RECORD' },
   'RemitTo.verifiedByCompanyId': { as: 'RECORD' },
   'Interview.requestedById': { as: 'RECORD' },
+  // Decision 215: the seat that asked her to approve a hop: history, kept.
+  'HopApproval.askedById': { as: 'RECORD' },
+  // Who approved each hop, and her yes it rests on (Pax, 2026-12-14): history, kept.
+  'HopSignoff.approvedById': { as: 'RECORD' },
+  'HopSignoff.hopApprovalId': { as: 'RECORD' },
+  'HopSignoff.companyId': { as: 'RECORD' },
+  'HopSignoff.toCompanyId': { as: 'RECORD' },
+  // Who took a résumé link back: her or someone at the firm that sent her (decision 215).
+  'Submission.resumeLinkRevokedById': { as: 'RECORD' },
+  // Who clicked the non-solicit at the receiving firm (decision 215).
+  'Submission.nonSolicitAcceptedById': { as: 'RECORD' },
   'Interview.noShowBy': { as: 'RECORD' },
   'Interview.decidedById': { as: 'RECORD' },
   'OrderCharge.createdById': { as: 'RECORD' },
@@ -645,6 +661,7 @@ export const LOOSE: Record<string, { as: LooseRole; to?: string[] }> = {
   'Expense.approvedById': { as: 'RECORD' },
   'RateHistory.changedById': { as: 'RECORD' },
   'RateHistory.approvedById': { as: 'RECORD' },
+  'ContractOrderLink.createdById': { as: 'RECORD' },
   'Blacklist.blockedById': { as: 'RECORD' },
   'Blacklist.liftedById': { as: 'RECORD' },
   'SupplierRequest.recommendedById': { as: 'RECORD' },

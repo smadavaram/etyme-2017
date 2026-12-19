@@ -158,7 +158,7 @@ function GroupedTabRow({ label, groups, current }: { label: string; groups: read
             {row.head ? (
               <Pill item={row.head} on={row.head.href === current} strong />
             ) : (
-              <span className="shrink-0 text-[11px] uppercase tracking-wider text-etyme-faint">{row.name}</span>
+              <span className="shrink-0 text-[12px] uppercase tracking-wider text-etyme-faint">{row.name}</span>
             )}
             {row.pages.map((p) => <Pill key={p.href} item={p} on={p.href === current} />)}
           </div>

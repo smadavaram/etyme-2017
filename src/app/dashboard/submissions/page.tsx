@@ -6,6 +6,8 @@ import { OfferDialog } from './offer-dialog'
 import { offerLine, mayRecordHerAnswer, rowStatusWord, type RowOffer } from './offer-words'
 import { ConfirmationDialog } from './confirmation-dialog'
 import { ClientEmailDialog } from './client-email-dialog'
+import { NonSolicitAccept } from './non-solicit-accept'
+import { ResumeLinkControls, type LinkView } from './resume-link-controls'
 import { EMAIL_TO_CLIENT } from './client-email-words'
 import { sendOnRefusalSays } from './send-on-words'
 import { centsTyped, typedFromCents } from '@/app/dashboard/requisitions/facts'
@@ -62,6 +64,11 @@ interface RoundBrief {
 interface Submission {
   id: string
   person: { id: string; name: string }
+  /** The non-solicit on a hop across layers, to the firm it went to (decision 215). */
+  nonSolicit?: { open: boolean; terms: string } | null
+  nonSolicitSuggestion?: string | null
+  /** The private résumé link this firm sent, with its Take back / Send again buttons. */
+  resumeLink?: LinkView | null
   /** The panel is the client's own; a supplier's copy of this row has null. */
   requirement: { id: string; title: string; skills: string[]; interviewers?: string[] | null; site?: string | null }
   fromCompany: { id: string; name: string }
@@ -625,12 +632,12 @@ function SubmitToRequirementModal({
             {/* Match preview — shown when both are selected */}
             {selectedReq && selectedConsultant && (
               <div className="rounded-lg border border-etyme-rule bg-etyme-canvas px-4 py-3">
-                <p className="text-[11px] font-semibold text-etyme-muted mb-2 uppercase tracking-wider">
+                <p className="text-[12px] font-semibold text-etyme-muted mb-2 uppercase tracking-wider">
                   Skill match
                 </p>
                 <div className="space-y-2">
                   <div>
-                    <p className="text-[11px] text-etyme-faint mb-1">Skills the job asks for</p>
+                    <p className="text-[12px] text-etyme-faint mb-1">Skills the job asks for</p>
                     <div className="flex flex-wrap gap-1">
                       {reqSkills.length > 0 ? reqSkills.map((skill) => (
                         <span
@@ -644,12 +651,12 @@ function SubmitToRequirementModal({
                           {skill}
                         </span>
                       )) : (
-                        <span className="text-[11px] text-etyme-faint">No skills listed</span>
+                        <span className="text-[12px] text-etyme-faint">No skills listed</span>
                       )}
                     </div>
                   </div>
                   <div>
-                    <p className="text-[11px] text-etyme-faint mb-1">Their skills</p>
+                    <p className="text-[12px] text-etyme-faint mb-1">Their skills</p>
                     <div className="flex flex-wrap gap-1">
                       {conSkills.length > 0 ? conSkills.map((skill) => (
                         <span
@@ -663,12 +670,12 @@ function SubmitToRequirementModal({
                           {skill}
                         </span>
                       )) : (
-                        <span className="text-[11px] text-etyme-faint">No skills listed</span>
+                        <span className="text-[12px] text-etyme-faint">No skills listed</span>
                       )}
                     </div>
                   </div>
                   {reqSkills.length > 0 && conSkills.length > 0 && (
-                    <p className="text-[11px] text-etyme-muted mt-1">
+                    <p className="text-[12px] text-etyme-muted mt-1">
                       {overlapSkills.length} of {reqSkills.length} required skill{reqSkills.length !== 1 ? 's' : ''} matched
                     </p>
                   )}
@@ -696,7 +703,7 @@ function SubmitToRequirementModal({
               <div>
                 <span className="block text-xs font-semibold text-etyme-muted mb-1">Currency</span>
                 <p className="px-3 py-2 text-sm text-etyme-ink">USD</p>
-                <p className="text-[11px] text-etyme-faint">{CURRENCY_SAYS}</p>
+                <p className="text-[12px] text-etyme-faint">{CURRENCY_SAYS}</p>
               </div>
             </div>
 
@@ -883,7 +890,7 @@ function SendOnModal({
           {via === 'ONWARD' ? (
             <div>
               <label className="eyebrow mb-1 block">Send to</label>
-              <select
+              <select aria-label="Send to"
                 value={toCompanyId}
                 onChange={(e) => { setToCompanyId(e.target.value); setRoles([]); setRoleId('') }}
                 className="w-full rounded-md border border-etyme-rule px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-etyme-action/20"
@@ -896,14 +903,14 @@ function SendOnModal({
                 ))}
               </select>
               {companiesSay ? (
-                <p className="mt-1 text-[11px] text-etyme-attention" role="alert">{companiesSay}</p>
+                <p className="mt-1 text-[12px] text-etyme-attention" role="alert">{companiesSay}</p>
               ) : companies.length === 0 ? (
-                <p className="mt-1 text-[11px] text-etyme-faint">No other company on Etyme to send this to yet. Send it by email instead.</p>
+                <p className="mt-1 text-[12px] text-etyme-faint">No other company on Etyme to send this to yet. Send it by email instead.</p>
               ) : null}
               {roles.length > 0 && (
                 <>
                   <label className="eyebrow mb-1 mt-3 block">For which of their jobs</label>
-                  <select
+                  <select aria-label="For which of their jobs"
                     value={roleId}
                     onChange={(e) => setRoleId(e.target.value)}
                     className="w-full rounded-md border border-etyme-rule px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-etyme-action/20"
@@ -919,14 +926,14 @@ function SendOnModal({
           ) : (
             <div>
               <label className="eyebrow mb-1 block">Their email</label>
-              <input
+              <input aria-label="Their email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="hiring.manager@company.example"
                 className="w-full rounded-md border border-etyme-rule px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-etyme-action/20"
               />
-              <p className="mt-1 text-[11px] text-etyme-faint">
+              <p className="mt-1 text-[12px] text-etyme-faint">
                 Recorded as sent, to whom and when — so the consultant can be
                 told, and so it is not your word against theirs later.
               </p>
@@ -935,7 +942,7 @@ function SendOnModal({
 
           <div>
             <label className="eyebrow mb-1 block">Rate you send it on at ($/hr)</label>
-            <input
+            <input aria-label="Rate you send it on, per hour"
               inputMode="decimal"
               value={rate}
               onChange={(e) => setRate(e.target.value)}
@@ -944,7 +951,7 @@ function SendOnModal({
             {/* Said out loud, because the onward rate never travels back
                 down the chain and the person who sent it to you will never
                 see this number. */}
-            <p className="mt-1 text-[11px] text-etyme-faint">
+            <p className="mt-1 text-[12px] text-etyme-faint">
               {marginCents == null
                 ? 'Type the rate you send it on at, in dollars an hour.'
                 : marginCents > 0
@@ -1216,7 +1223,7 @@ export default function SubmissionsPage() {
           >
             {row.person.name}
           </Link>
-          <p className="text-[11px] text-etyme-faint">
+          <p className="text-[12px] text-etyme-faint">
             {row.kind === 'INTERNAL' && direction === 'sent' ? 'Our own employee' : row.fromCompany.name}
             {row.requirement.site ? ` · ${row.requirement.site}` : ''}
           </p>
@@ -1224,10 +1231,19 @@ export default function SubmissionsPage() {
           <Link
             href={`/dashboard/submissions/${row.id}` as Route}
             onClick={(e) => e.stopPropagation()}
-            className="text-[11px] text-etyme-action-text underline"
+            className="text-[12px] text-etyme-action-text underline"
           >
             Profile
           </Link>
+          {row.nonSolicit?.open ? (
+            <NonSolicitAccept submissionId={row.id} terms={row.nonSolicit.terms} onAccepted={fetchSubmissions} />
+          ) : null}
+          {row.nonSolicitSuggestion ? (
+            <p className="text-[12px] text-etyme-muted max-w-[260px]">{row.nonSolicitSuggestion}</p>
+          ) : null}
+          {direction === 'sent' && row.resumeLink ? (
+            <ResumeLinkControls submissionId={row.id} link={row.resumeLink} onMoved={fetchSubmissions} />
+          ) : null}
         </div>
       ),
       sortValue: (row) => row.person.name,
@@ -1299,13 +1315,13 @@ export default function SubmissionsPage() {
                 setOfferSubmission(row)
               }}
               title="Make an offer, or record the answer"
-              className="text-[11px] font-medium text-etyme-action border border-etyme-action/40 rounded px-2 py-0.5 whitespace-nowrap"
+              className="text-[12px] font-medium text-etyme-action border border-etyme-action/40 rounded px-2 py-0.5 whitespace-nowrap"
             >
               Offer
             </button>
           )}
           {offerLine(row.offer) && (
-            <span className="text-[11px] text-etyme-muted whitespace-nowrap">{offerLine(row.offer)}</span>
+            <span className="text-[12px] text-etyme-muted whitespace-nowrap">{offerLine(row.offer)}</span>
           )}
           {mayRecordHerAnswer(row.offer) && !row.award?.open && (
             <button
@@ -1314,7 +1330,7 @@ export default function SubmissionsPage() {
                 setOfferSubmission(row)
               }}
               title="Record what she answered to the offer"
-              className="text-[11px] font-medium text-etyme-action border border-etyme-action/40 rounded px-2 py-0.5 whitespace-nowrap"
+              className="text-[12px] font-medium text-etyme-action border border-etyme-action/40 rounded px-2 py-0.5 whitespace-nowrap"
             >
               Record her answer
             </button>
@@ -1326,7 +1342,7 @@ export default function SubmissionsPage() {
                 setConfirmSubmission(row)
               }}
               title="Record that the other side confirmed this submission"
-              className="text-[11px] font-medium text-etyme-action border border-etyme-action/40 rounded px-2 py-0.5 whitespace-nowrap"
+              className="text-[12px] font-medium text-etyme-action border border-etyme-action/40 rounded px-2 py-0.5 whitespace-nowrap"
             >
               Record confirmation
             </button>
@@ -1338,7 +1354,7 @@ export default function SubmissionsPage() {
                 setPlaceSubmission(row)
               }}
               title={row.award.says}
-              className="text-[11px] font-medium text-etyme-action-press border border-etyme-action bg-etyme-raised hover:bg-etyme-canvas
+              className="text-[12px] font-medium text-etyme-action-press border border-etyme-action bg-etyme-raised hover:bg-etyme-canvas
                          rounded px-2 py-0.5 transition-colors whitespace-nowrap"
             >
               Place
@@ -1348,7 +1364,7 @@ export default function SubmissionsPage() {
             <Link
               href={`/dashboard/placements/${row.contractId}` as any}
               onClick={(e) => e.stopPropagation()}
-              className="text-[11px] text-etyme-action hover:underline whitespace-nowrap"
+              className="text-[12px] text-etyme-action hover:underline whitespace-nowrap"
             >
               Placement →
             </Link>
@@ -1365,7 +1381,7 @@ export default function SubmissionsPage() {
                   e.stopPropagation()
                   setSendOn(row)
                 }}
-                className="text-[11px] font-medium text-etyme-action hover:text-etyme-action/80
+                className="text-[12px] font-medium text-etyme-action hover:text-etyme-action/80
                            border border-etyme-action/30 rounded px-2 py-0.5 hover:bg-etyme-action/5
                            transition-colors whitespace-nowrap"
               >
@@ -1381,7 +1397,7 @@ export default function SubmissionsPage() {
                 e.stopPropagation()
                 setClientEmail(row)
               }}
-              className="text-[11px] font-medium text-etyme-action hover:text-etyme-action/80
+              className="text-[12px] font-medium text-etyme-action hover:text-etyme-action/80
                          border border-etyme-action/30 rounded px-2 py-0.5 hover:bg-etyme-action/5
                          transition-colors whitespace-nowrap"
             >
@@ -1399,7 +1415,7 @@ export default function SubmissionsPage() {
                 e.stopPropagation()
                 setTalk(row)
               }}
-              className="text-[11px] font-medium text-etyme-muted hover:text-etyme-ink
+              className="text-[12px] font-medium text-etyme-muted hover:text-etyme-ink
                          border border-etyme-rule rounded px-2 py-0.5 hover:bg-etyme-canvas
                          transition-colors whitespace-nowrap"
             >
@@ -1421,7 +1437,7 @@ export default function SubmissionsPage() {
                     e.stopPropagation()
                     setPropose({ row, round: move.round })
                   }}
-                  className="text-[11px] font-medium text-etyme-action hover:text-etyme-action/80
+                  className="text-[12px] font-medium text-etyme-action hover:text-etyme-action/80
                              border border-etyme-action/30 rounded px-2 py-0.5 hover:bg-etyme-action/5
                              transition-colors whitespace-nowrap"
                 >
@@ -1434,7 +1450,7 @@ export default function SubmissionsPage() {
                 <Link
                   href={`/dashboard/interviews?submission=${row.id}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="text-[11px] text-etyme-muted hover:text-etyme-ink whitespace-nowrap"
+                  className="text-[12px] text-etyme-muted hover:text-etyme-ink whitespace-nowrap"
                 >
                   Round {move.round} · {move.words}
                 </Link>
@@ -1655,7 +1671,7 @@ export default function SubmissionsPage() {
             <button
               onClick={() => handleBulkStatus(selected, 'SHORTLISTED')}
               disabled={acting}
-              className="px-3 py-1.5 text-[11px] font-medium rounded-md
+              className="px-3 py-1.5 text-[12px] font-medium rounded-md
                          bg-etyme-attention text-white hover:bg-etyme-attention/90
                          transition-colors disabled:opacity-50"
             >
@@ -1664,7 +1680,7 @@ export default function SubmissionsPage() {
             <button
               onClick={() => handleBulkStatus(selected, 'REJECTED')}
               disabled={acting}
-              className="px-3 py-1.5 text-[11px] font-medium rounded-md
+              className="px-3 py-1.5 text-[12px] font-medium rounded-md
                          border border-red-300 text-red-600
                          hover:bg-red-50 transition-colors disabled:opacity-50"
             >

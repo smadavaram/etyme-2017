@@ -214,7 +214,7 @@ export default function DataPage() {
                 >
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-[14px] text-etyme-ink font-medium">{s.label}</span>
-                    <span className="text-[11px] text-etyme-faint shrink-0">{s.owner}</span>
+                    <span className="text-[12px] text-etyme-faint shrink-0">{s.owner}</span>
                   </div>
                   <p className="text-[12px] text-etyme-muted mt-1">{s.blurb}</p>
                 </button>

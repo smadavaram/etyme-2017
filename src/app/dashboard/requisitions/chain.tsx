@@ -369,7 +369,7 @@ export function PanelField({ names, onChange }: {
 
   return (
     <div>
-      <label htmlFor="panel-name" className="block text-[11px] uppercase tracking-wider text-etyme-muted mb-1">
+      <label htmlFor="panel-name" className="block text-[12px] uppercase tracking-wider text-etyme-muted mb-1">
         Who is interviewing
       </label>
       <div className="flex gap-2">
@@ -389,7 +389,7 @@ export function PanelField({ names, onChange }: {
       {names.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {names.map(n => (
-            <span key={n} className="inline-flex items-center rounded bg-etyme-rule/50 px-2 py-1 text-[11px] text-etyme-muted">
+            <span key={n} className="inline-flex items-center rounded bg-etyme-rule/50 px-2 py-1 text-[12px] text-etyme-muted">
               {n}
               <button type="button" aria-label={`Remove ${n}`}
                 onClick={() => onChange(names.filter(x => x !== n))}
@@ -400,7 +400,7 @@ export function PanelField({ names, onChange }: {
           ))}
         </div>
       )}
-      <p className="mt-1.5 text-[11px] text-etyme-faint">
+      <p className="mt-1.5 text-[12px] text-etyme-faint">
         Names are fine — they need no account here. Every interview round starts with them.
       </p>
     </div>
@@ -560,7 +560,7 @@ export function DecideModal({ req, action, sourcing, suppliers, onClose, onDone 
 
         <div className="mt-5">
           <Lbl>{asking ? 'What you want to say' : 'Note for the record (optional)'}</Lbl>
-          <textarea
+          <textarea aria-label={asking ? 'What you want to say' : 'Note for the record'}
             autoFocus rows={3} value={reason} onChange={e => setReason(e.target.value)}
             className={`${field} mt-1`}
             placeholder={
@@ -770,7 +770,7 @@ export function EditRequisition({
   }
 
   const field = 'w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-white'
-  const label = 'block text-[11px] uppercase tracking-wider text-etyme-muted mb-1'
+  const label = 'block text-[12px] uppercase tracking-wider text-etyme-muted mb-1'
 
   return (
     <div
@@ -816,20 +816,20 @@ export function EditRequisition({
         <div className="mt-4 space-y-3">
           <div>
             <label className={label}>Job</label>
-            <input className={field} value={title} onChange={e => setTitle(e.target.value)} />
+            <input aria-label="Job" className={field} value={title} onChange={e => setTitle(e.target.value)} />
           </div>
           <div>
             <label className={label}>Skills it needs, comma separated</label>
-            <input className={field} value={skills} onChange={e => setSkills(e.target.value)} />
+            <input aria-label="Skills it needs" className={field} value={skills} onChange={e => setSkills(e.target.value)} />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={label}>Where</label>
-              <input className={field} value={location} onChange={e => setLocation(e.target.value)} />
+              <input aria-label="Where" className={field} value={location} onChange={e => setLocation(e.target.value)} />
             </div>
             <div>
               <label className={label}>Positions</label>
-              <input className={field} type="number" min="1" value={headcount}
+              <input aria-label="Positions" className={field} type="number" min="1" value={headcount}
                 onChange={e => setHeadcount(e.target.value)} />
             </div>
           </div>
@@ -919,41 +919,41 @@ export function EditRequisition({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={label}>Rate from ($/hr)</label>
-              <input className={field} type="number" value={billMin}
+              <input aria-label="Rate from, per hour" className={field} type="number" value={billMin}
                 onChange={e => setBillMin(e.target.value)} placeholder="none" />
             </div>
             <div>
               <label className={label}>Rate to ($/hr)</label>
-              <input className={field} type="number" value={billMax}
+              <input aria-label="Rate to, per hour" className={field} type="number" value={billMax}
                 onChange={e => setBillMax(e.target.value)} placeholder="none" />
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={label}>Months</label>
-              <input className={field} type="number" value={months}
+              <input aria-label="Months" className={field} type="number" value={months}
                 onChange={e => setMonths(e.target.value)} placeholder="none" />
             </div>
             <div>
               <label className={label}>Hours a week</label>
-              <input className={field} type="number" value={hoursPerWeek}
+              <input aria-label="Hours a week" className={field} type="number" value={hoursPerWeek}
                 onChange={e => setHoursPerWeek(e.target.value)} placeholder="40" />
             </div>
             <div>
               <label className={label}>Needed by</label>
-              <input className={field} type="date" value={neededBy}
+              <input aria-label="Needed by" className={field} type="date" value={neededBy}
                 onChange={e => setNeededBy(e.target.value)} />
             </div>
           </div>
           <div>
             <label className={label}>What the work is, day to day</label>
-            <textarea className={field} rows={6} value={description}
+            <textarea aria-label="What the work is, day to day" className={field} rows={6} value={description}
               onChange={e => setDescription(e.target.value)}
               placeholder="What the team does, what the person will actually work on, and what somebody who has done it before would recognize." />
           </div>
           <div>
             <label className={label}>Why it is needed — a new project, a backfill, or extra hands</label>
-            <textarea className={field} rows={3} value={justification}
+            <textarea aria-label="Why it is needed" className={field} rows={3} value={justification}
               onChange={e => setJustification(e.target.value)} />
           </div>
           {/* The hiring panel. Names, on the requirement, so every round

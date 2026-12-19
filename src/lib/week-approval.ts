@@ -25,6 +25,7 @@
  * exactly as before. Nothing here accepts for a lower rung.
  */
 import { createHash, randomBytes } from 'node:crypto'
+import { NO_SELF_ACCEPTANCE } from '@/lib/timesheet-authority'
 import { prisma } from '@/lib/db'
 import { rateInForce, ratePeriods } from '@/lib/contract-rate'
 import { notify } from '@/lib/notify'
@@ -811,6 +812,24 @@ export function offPlatformRecord(i: {
  * client was off the platform when it was asked; where not, the refusal,
  * logged like any other.
  */
+/**
+ * Every address the week's own person signs in with or is known by. An
+ * approval by email to one of these would be the submitter accepting
+ * their own week (no self-acceptance, ruled 2026-12-17).
+ */
+async function addressesOf(personId: string): Promise<Set<string>> {
+  const p = await prisma.person.findUnique({
+    where: { id: personId },
+    select: { primaryEmail: true, credentials: { select: { email: true } }, linkedSignInAddresses: { select: { email: true } } },
+  })
+  const all = [p?.primaryEmail, ...(p?.credentials ?? []).map((x) => x.email), ...(p?.linkedSignInAddresses ?? []).map((x) => x.email)]
+  return new Set(all.filter((e): e is string => !!e).map((e) => e.trim().toLowerCase()))
+}
+
+async function approverIsTheSubmitter(c: WeekChain, approverEmail: string): Promise<boolean> {
+  return (await addressesOf(c.week.personId)).has(approverEmail.trim().toLowerCase())
+}
+
 async function approverAtClient(
   r: Reader,
   c: WeekChain,
@@ -831,6 +850,13 @@ async function approverAtClient(
   const v = approverIsKnownAtClient({ approverEmail, client, asks })
   // The flag is whether the yes rests on the supplier's record of the
   // client rather than the client's own: demand's reasons say which.
+  // Known at the client is not enough: where the week's own person also
+  // holds a seat there, their address is still the submitter's (no
+  // self-acceptance, ruled 2026-12-17).
+  if (v.ok && (await approverIsTheSubmitter(c, approverEmail))) {
+    await logRefusal(r, c, action, NO_SELF_ACCEPTANCE)
+    return refuse(422, 'SELF_ACCEPTANCE', NO_SELF_ACCEPTANCE, 'approverEmail')
+  }
   if (v.ok) return { ok: true, offPlatform: restsOnSupplierRecord(v.how) }
   await logRefusal(r, c, action, v.says)
   return refuse(422, v.code, v.says, 'approverEmail')
@@ -1524,6 +1550,8 @@ export async function answerLink(
 
   if (answer.answer === 'APPROVE') {
     if (opened.view.approveRefused) return refuse(409, 'SIGN_IN_ETYME', opened.view.approveRefused)
+    // A link sent before the rule to the week's own person never signs it.
+    if (await approverIsTheSubmitter(c, row.approverEmail)) return refuse(403, 'SELF_ACCEPTANCE', NO_SELF_ACCEPTANCE)
     // Read when the answer lands, not when the link was sent: a client
     // that claimed its record in between approved as a client on Etyme.
     const told = senderAsTheClientSees(c, { personId: row.sentById, name: row.sentBy.name, companyId: row.sentByCompanyId })

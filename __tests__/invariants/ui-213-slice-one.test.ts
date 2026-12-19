@@ -119,7 +119,7 @@ describe('the bench says what it counts and links her public page (decision 213)
     expect(availableShort('Available now')).toBe('Available now')
   })
   it('a row links her public page only where she switched it on and said yes to the listing', () => {
-    expect(read('src/app/api/bench/route.ts')).toContain("publicPage: !typed && l.state === 'GRANTED'")
+    expect(read('src/app/api/bench/route.ts')).toContain("publicPage: !typed && !masked && l.state === 'GRANTED'")
     expect(read('src/app/dashboard/bench/page.tsx')).toContain('Public page</a>')
   })
 })

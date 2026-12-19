@@ -13,7 +13,10 @@
  *           draws Quick 1, Work 4 or Deep 16; the trial grants TRIAL_CREDITS once; the
  *           firm's own key draws nothing
  *
- * Workers, clients and viewers are never seats and are never charged.
+ * A seat is a person on the firm's own email domain with an internal role,
+ * or a worker the firm placed on that domain (owner ruling, 2026-12-14).
+ * People on personal email or a client's domain, clients and viewers are
+ * never seats. Workers are never charged themselves.
  *
  * Kept free of imports so a public page and a browser screen may read it.
  */
@@ -50,9 +53,10 @@ export const PUBLIC_WORDS_PENDING = {
 
 /**
  * One tier system, by team seats. Monthly and lifetime buyers get the same
- * bands, names and gates; only the payment shape differs. No per-seat charge
- * and no Tier 4: a firm past 25 seats is refused in a sentence, never priced
- * by guess. Workers, clients and viewers are never seats (`isBillableSeat`).
+ * bands, names and gates; only the payment shape differs. No Tier 4: past 25
+ * seats a monthly firm stays on Tier 3, whose $199 covers the first 25, and
+ * pays $8 a month for each seat past 25 (decision 220). A lifetime plan stays
+ * capped at 25 (`appsumo`). Who is a seat is `isBillableSeat`.
  */
 export const SEAT_TIERS = [
   { key: 'TIER_1', name: 'Tier 1', maxSeats: 3, priceCents: 4900 },
@@ -65,8 +69,20 @@ export type PaymentShape = 'MONTHLY' | 'LIFETIME'
 /** The tier a seat count sits in: the smallest whose limit holds it. Tier 1 is the entry price. */
 export function tierForSeats(seats: number): { ok: true; tier: SeatTier } | { ok: false; says: string } {
   if (!Number.isInteger(seats) || seats < 0) return { ok: false, says: 'A seat count is a whole number.' }
-  const tier = SEAT_TIERS.find((t) => seats <= t.maxSeats)
-  return tier ? { ok: true, tier } : { ok: false, says: `Tier 3 holds up to 25 team seats; ${seats} is more, and there is no larger tier yet. Ask Etyme.` }
+  // Past 25 the firm stays on the top tier and pays for each seat past it (decision 220).
+  const tier = SEAT_TIERS.find((t) => seats <= t.maxSeats) ?? SEAT_TIERS[SEAT_TIERS.length - 1]
+  return { ok: true, tier }
+}
+
+/** Decision 220 (Sharath via Pax, 2026-12-13): on a monthly plan, each team seat past 25 is $8 a month. */
+export const SEATS_PAST_TOP = { from: 25, centsEach: 800 } as const
+
+/** The month's seat price for a count: the tier's price, plus $8 for each seat past 25. */
+export function seatMonthPriceCents(seats: number): { ok: true; tier: SeatTier; extraSeats: number; cents: number } | { ok: false; says: string } {
+  const t = tierForSeats(seats)
+  if (!t.ok) return t
+  const extraSeats = Math.max(0, seats - SEATS_PAST_TOP.from)
+  return { ok: true, tier: t.tier, extraSeats, cents: t.tier.priceCents + extraSeats * SEATS_PAST_TOP.centsEach }
 }
 
 /** What a lifetime purchase covers (decision 210): seats and access, at the buyer's tier. Never AI, never implementation. */
@@ -76,8 +92,10 @@ export function lifetimeCovers(item: 'SEATS' | 'ACCESS' | 'AI' | 'IMPLEMENTATION
 
 /** The tier a seat count reads as, in words: "Tier 1, $49 a month (up to 3 seats)". */
 export function seatTierWords(seats: number): string {
-  const t = tierForSeats(seats)
-  return t.ok ? `${t.tier.name}, $${t.tier.priceCents / 100} a month (up to ${t.tier.maxSeats} seats)` : t.says
+  const p = seatMonthPriceCents(seats)
+  if (!p.ok) return p.says
+  if (p.extraSeats === 0) return `${p.tier.name}, $${p.tier.priceCents / 100} a month (up to ${p.tier.maxSeats} seats)`
+  return `${p.tier.name}, $${p.cents / 100} a month ($${p.tier.priceCents / 100} for the first ${SEATS_PAST_TOP.from} seats, and $${SEATS_PAST_TOP.centsEach / 100} for each of the ${p.extraSeats} past ${SEATS_PAST_TOP.from})`
 }
 
 /** Implementation is extra (decision 210); its shape and price are not ruled, so it holds no number. */
@@ -96,17 +114,43 @@ export interface SeatRow {
   holdsWork: boolean
   /** The role's name: a Viewer reads and is never a seat (Pax, 2026-12-07). */
   roleName?: string | null
+  /** The person's email is on one of the firm's own proved domains (`seat-rows`); no seat without it. */
+  onCompanyEmail?: boolean
+  /** The role holds only the reads of the person's own work: a placed worker's seat. */
+  workerOnly?: boolean
+  /** The firm has at least one proved own domain (`seat-rows`). False when it has none yet. */
+  firmHasOwnDomain?: boolean
 }
 
 /** The read-only role that is never a seat, on a firm's side and a client's. */
 export const VIEWER_ROLE = 'Viewer'
 
-/** A seat is a team member (an admin or a user) at work today. Workers and consultants never are. */
+/**
+ * A seat is a person on the firm's own email domain who works at the firm.
+ *
+ * Owner ruling, 2026-12-14 (Sharath, through Pax), replacing the employee
+ * email test of 2026-12-13: a seat needs BOTH an address on the tenant
+ * firm's own proved domain AND an internal role (owner, recruiter, admin,
+ * staff: any role beyond the reads of one's own work). A worker the firm
+ * placed is a billed seat when they are on the firm's own domain too.
+ * Anyone on a personal address, on a client's domain or on another firm's
+ * domain is free and in the network; clients and viewers are never seats.
+ *
+ * Pax, 2026-12-14: a firm that has proved no domain yet still pays for its
+ * staff. An internal role is the firm's own act of making someone staff, so
+ * it is a seat whatever the address; the domain test only decides which
+ * email is the company's own, and never un-makes a staff member. With no
+ * own domain, no address is the company's, so a placed worker stays free.
+ */
 export function isBillableSeat(r: SeatRow, on: Date): boolean {
-  if (r.type === 'CONSULTANT' || r.type === 'CLIENT_CONTACT') return false
+  if (r.type === 'CLIENT_CONTACT') return false
   if (r.roleName === VIEWER_ROLE) return false
   if (r.revokedAt && r.revokedAt.getTime() <= on.getTime()) return false
-  return r.holdsWork
+  if (r.onCompanyEmail !== true) {
+    return r.firmHasOwnDomain === false && r.holdsWork && r.workerOnly !== true && r.type !== 'CONSULTANT'
+  }
+  // Internal role, or a worker this firm placed: both bill on the own domain.
+  return r.holdsWork || r.workerOnly === true || r.type === 'CONSULTANT'
 }
 
 export const countSeats = (rows: readonly SeatRow[], on: Date): number => rows.filter((r) => isBillableSeat(r, on)).length
@@ -127,11 +171,11 @@ export function seatMonthCharge(i: { startedAt: Date; monthStart: Date; seats: n
   { owed: false; why: string } | { owed: true; amountCents: number; seats: number; tier: SeatTier } {
   // First: a lifetime buyer's seats and access are bought, so the free days (a direct-sale term) are never their reason.
   if (i.shape === 'LIFETIME') return { owed: false, why: 'Seats and access are covered by the lifetime purchase.' }
-  const t = tierForSeats(i.seats)
+  const t = seatMonthPriceCents(i.seats)
   if (!t.ok) return { owed: false, why: t.says }
   if (i.monthStart.getTime() < freeUntil(i.startedAt).getTime()) return { owed: false, why: 'Inside the 60 free days.' }
   if (i.seats === 0) return { owed: false, why: 'No team seats this month.' }
-  return { owed: true, amountCents: t.tier.priceCents, seats: i.seats, tier: t.tier }
+  return { owed: true, amountCents: t.cents, seats: i.seats, tier: t.tier }
 }
 
 // ── Flow charge ────────────────────────────────────────────────────────

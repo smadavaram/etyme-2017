@@ -165,7 +165,7 @@ export function TryDemo({
   if (asks && asking && !busy) {
     return (
       <span className="inline-flex flex-col items-start gap-2 rounded-lg border border-white/20 bg-black/20 p-3">
-        <span className="text-[11px] uppercase tracking-[0.08em] text-white/55">
+        <span className="text-[12px] uppercase tracking-[0.08em] text-white/55">
           Which one are you?
         </span>
         {GROUPS.map((g) => (
@@ -173,7 +173,7 @@ export function TryDemo({
             {/* The demand/supply line, demoted from a door to a heading.
                 It is still true of a seat on one deal; it was never true
                 of a firm, which is why it no longer forks the front. */}
-            <span className="mt-1 text-[11px] uppercase tracking-[0.1em] text-white/35">
+            <span className="mt-1 text-[12px] uppercase tracking-[0.1em] text-white/35">
               {g.heading}
             </span>
             {g.seats.map((s) => (

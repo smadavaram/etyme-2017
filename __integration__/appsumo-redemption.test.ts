@@ -127,16 +127,21 @@ describe('an AppSumo buyer redeems a code for a lifetime plan', () => {
 })
 
 describe('the 25-seat limit on a lifetime plan', () => {
+  // A seat needs the firm's own proved domain AND an internal role (owner
+  // ruling, 2026-12-14). The seeded world sits on Etyme's own demo domain,
+  // which is never a firm's, so the firm proves a domain of its own here.
+  const OWN = 'brightmoor-seats.example'
   it('fills the firm to 24 team seats, leaving one Member waiting for a role', async () => {
+    await prisma.companyDomain.create({ data: { companyId: it_.firm, domain: OWN, verifiedAt: new Date(), verifiedVia: 'seat limit test' } })
     const now = await readSeatCount(it_.firm, new Date(), { db: prisma })
     expect(now).toBeLessThan(24)
     for (let i = now; i < 24; i++) {
-      const p = await prisma.person.create({ data: { primaryEmail: `seat${i}@brightmoor.demo.etyme.local`, name: `Seat ${i}` }, select: { id: true } })
+      const p = await prisma.person.create({ data: { primaryEmail: `seat${i}@${OWN}`, name: `Seat ${i}` }, select: { id: true } })
       await prisma.context.create({ data: { personId: p.id, companyId: it_.firm, type: 'EMPLOYEE', roleId: it_.roles['Recruiter'], grantReason: 'Seat for the limit test' } })
     }
     expect(await readSeatCount(it_.firm, new Date(), { db: prisma })).toBe(24)
     for (const who of ['ana', 'ben']) {
-      const p = await prisma.person.create({ data: { primaryEmail: `${who}@brightmoor.demo.etyme.local`, name: who }, select: { id: true } })
+      const p = await prisma.person.create({ data: { primaryEmail: `${who}@${OWN}`, name: who }, select: { id: true } })
       it_[who] = (await prisma.context.create({ data: { personId: p.id, companyId: it_.firm, type: 'EMPLOYEE', roleId: it_.roles['Member'], grantReason: 'Joined on the domain' }, select: { id: true } })).id
     }
     expect(await readSeatCount(it_.firm, new Date(), { db: prisma })).toBe(24)
@@ -154,7 +159,7 @@ describe('the 25-seat limit on a lifetime plan', () => {
     const r = await json(await grant(req('POST', '/api/access', { contextId: it_.ben, roleId: it_.roles['Recruiter'], days: null, reason: 'Takes the Harlow roles' })))
     expect(r.status).toBe(422)
     expect(r.body.error.code).toBe('LIFETIME_SEATS_FULL')
-    expect(r.body.error.message).toBe('Your lifetime plan covers up to 25 team seats, and all 25 are in use. To add more, your firm moves to a monthly subscription. Ask Etyme to set it up.')
+    expect(r.body.error.message).toBe('Your lifetime plan covers up to 25 team seats, and all 25 are in use. To add more, your firm moves to a monthly subscription, where each team seat past 25 is $8 a month. Ask Etyme to set it up.')
     expect((await prisma.context.findUniqueOrThrow({ where: { id: it_.ben }, select: { role: { select: { name: true } } } })).role?.name).toBe('Member')
     expect(await readSeatCount(it_.firm, new Date(), { db: prisma })).toBe(25)
     expect(await prisma.accessLog.count({ where: { action: 'DESK_CHANGE', allowed: false, reason: { contains: 'monthly subscription' } } })).toBeGreaterThan(0)
@@ -162,10 +167,10 @@ describe('the 25-seat limit on a lifetime plan', () => {
 
   it('an invitation with a desk is refused the same way, before anybody is created', async () => {
     as(OWNER)
-    const r = await json(await invite(req('POST', '/api/access/invite', { name: 'Cora Vale', email: 'cora@elsewhere.example', roleId: it_.roles['Recruiter'] })))
+    const r = await json(await invite(req('POST', '/api/access/invite', { name: 'Cora Vale', email: `cora@${OWN}`, roleId: it_.roles['Recruiter'] })))
     expect(r.status).toBe(422)
     expect(JSON.stringify(r.body)).toMatch(/monthly subscription/)
-    expect(await prisma.person.count({ where: { primaryEmail: 'cora@elsewhere.example' } })).toBe(0)
+    expect(await prisma.person.count({ where: { primaryEmail: `cora@${OWN}` } })).toBe(0)
   })
 
   it('a seat already counted can still change role at the limit: it adds no seat', async () => {

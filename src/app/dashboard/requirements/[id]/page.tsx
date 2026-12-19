@@ -594,7 +594,7 @@ function DistributeModal({
         <div className="px-6 py-4 space-y-5">
           {/* Requirement being distributed */}
           <div className="panel bg-etyme-canvas">
-            <p className="text-[11px] text-etyme-faint mb-0.5">Sending</p>
+            <p className="text-[12px] text-etyme-faint mb-0.5">Sending</p>
             <p className="text-[13px] font-medium text-etyme-ink">{requirementTitle}</p>
           </div>
 
@@ -617,7 +617,7 @@ function DistributeModal({
               )}
               <button
                 onClick={selectAll}
-                className="text-[11px] text-etyme-action hover:underline"
+                className="text-[12px] text-etyme-action hover:underline"
               >
                 Select all ({offered.length})
               </button>
@@ -646,10 +646,10 @@ function DistributeModal({
                 ))}
               </div>
             )}
-            <p className="text-[11px] text-etyme-faint mt-1">
+            <p className="text-[12px] text-etyme-faint mt-1">
               {selectedVendors.size} of {offered.length} selected
             </p>
-            {site && <p className="text-[11px] text-etyme-muted mt-1">{site.says}</p>}
+            {site && <p className="text-[12px] text-etyme-muted mt-1">{site.says}</p>}
           </div>
 
           {/* Rate band — per CLAUDE.md: "Rate bands live on RequirementInvitation, never on Requirement" */}

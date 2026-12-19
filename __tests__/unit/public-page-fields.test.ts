@@ -30,7 +30,7 @@ const full = {
   completions: [{ title: 'Spring basics' }],
   shown: ALL,
   education: ['BSc in Computing, Example University, 2015'],
-  certifications: [{ name: 'Cloud Practitioner', standing: 'Verified' as const }],
+  certifications: [{ name: 'Cloud Practitioner', standing: 'Proven' as const }],
   rate: 9_700, phone: '+1 555 010 7788', email: 'avery@example.invalid', workAuth: 'H-1B', notes: 'Prefers remote',
 }
 const out = publicPageOf(full as unknown as PublicPageInput)
@@ -45,7 +45,7 @@ describe('the six safe fields, one by one', () => {
     expect(out.experience).toEqual({ totalYears: 6, engagements: [{ role: 'Backend engineer', lasted: '2 years', current: false, sector: 'Healthcare', skills: ['java'] }] })
   })
   it('education', () => expect(out.education).toEqual(['BSc in Computing, Example University, 2015']))
-  it('certifications, each with its standing', () => expect(out.certifications).toEqual([{ name: 'Cloud Practitioner', standing: 'Verified' }]))
+  it('certifications, each with its standing', () => expect(out.certifications).toEqual([{ name: 'Cloud Practitioner', standing: 'Proven' }]))
   it('nothing else: exactly the six keys', () => expect(Object.keys(out).sort()).toEqual([...PUBLIC_PAGE_FIELDS].sort()))
 })
 

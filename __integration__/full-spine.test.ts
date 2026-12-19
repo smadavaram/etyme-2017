@@ -1,5 +1,6 @@
+import { NO_SELF_ACCEPTANCE } from '@/lib/timesheet-authority'
 import { describe, it, expect, beforeAll, vi } from 'vitest'
-import { as, req, json, resetDatabase, prisma } from './harness'
+import { as, req, json, resetDatabase, prisma, herYes, herYesOnward } from './harness'
 import { verifiedExperience } from './start-rule-fixture'
 import { daysOnSite, monthsOf } from '@/lib/tenure-days'
 
@@ -444,6 +445,7 @@ describe('Step 6 — Tecwyn puts Priya forward', () => {
       req('POST', `/api/invitations/${it_.subInvite}/respond`, { action: 'accept' }),
       { params: Promise.resolve({ id: it_.subInvite }) }
     ))
+    await herYes({ personIds: [who.priya], fromCompanyId: co.sub, requirementId: it_.primeRole })
     const r = await json(await submitCandidate(req('POST', '/api/submissions', {
       requirementId: it_.primeRole,
       personIds: [who.priya],
@@ -490,6 +492,7 @@ describe('Step 7 — the package is checked before it goes anywhere', () => {
 describe('Step 8 — Computer Systems forwards her to Auralis at $135', () => {
   it('creates a second submission with its own rate, linked to the first', async () => {
     as(PRIME)
+    await herYesOnward({ submissionId: it_.subSubmission, fromCompanyId: co.prime, toCompanyId: co.adobe })
     const r = await json(await forwardSubmission(
       req('POST', `/api/submissions/${it_.subSubmission}/forward`, {
         via: 'ONWARD', toCompanyId: co.adobe, rate: 13_500,
@@ -1338,7 +1341,7 @@ describe('Step 15 — Priya files one week, once', () => {
       { params: Promise.resolve({ id: it_.timesheet }) }
     ))
     expect(r.status).toBe(403)
-    expect(r.body.error.message).toBe('Nobody approves their own hours.')
+    expect(r.body.error.message).toBe(NO_SELF_ACCEPTANCE)
   })
 })
 

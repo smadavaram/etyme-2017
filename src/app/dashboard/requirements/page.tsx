@@ -376,6 +376,9 @@ export default function RequirementsPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [requirements, setRequirements] = useState<Requirement[]>([])
+  // How many rows this tab holds in all, where the list fetched fewer.
+  const [listed, setListed] = useState<number | null>(null)
+  const [counts, setCounts] = useState<{ total: number; open: number; archived: number; matches: number } | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   // Whether the first read has come back. Until it has, the counts would
@@ -441,6 +444,8 @@ export default function RequirementsPage() {
         matches: r.counts?.matches ?? r.matches ?? 0,
       }))
       setRequirements(reqs)
+      setCounts(body.data?.counts ?? null)
+      setListed(body.data?.pagination?.total ?? null)
       setAtDesk(body.data?.desk?.seated ? body.data.desk : null)
     } catch (err: any) {
       setError(err.message)
@@ -456,11 +461,14 @@ export default function RequirementsPage() {
   }, [fetchRequirements])
 
   // ── Stats ──────────────────────────────────────────
-  const openCount = requirements.filter((r) => stageOf(r) === 'OPEN').length
-  const totalMatches = requirements.reduce((sum, r) => sum + r.matches, 0)
+  // Counted by the route over every job this reader may see, so the tiles
+  // hold on every tab. Counting the fetched rows read one tab of at most
+  // twenty, and Published and Archived changed with the tab (Pax, 2026-12-13).
+  const openCount = counts?.open ?? 0
+  const totalMatches = counts?.matches ?? 0
   // Settled requests, in the request's own word. A filled seat is a
   // placement and is counted in Submissions, not here.
-  const archivedCount = requirements.filter((r) => stageOf(r) === 'ARCHIVED').length
+  const archivedCount = counts?.archived ?? 0
 
   // ── Filtered ───────────────────────────────────────
   // By stage, so a request put away while still open sits under
@@ -480,7 +488,7 @@ export default function RequirementsPage() {
         <div>
           <p className="font-medium text-etyme-ink">{row.title}</p>
           {row.location && (
-            <p className="text-[11px] text-etyme-faint truncate max-w-[200px]">{row.location}</p>
+            <p className="text-[12px] text-etyme-faint truncate max-w-[200px]">{row.location}</p>
           )}
         </div>
       ),
@@ -541,7 +549,7 @@ export default function RequirementsPage() {
         return (
           <div className="flex flex-col gap-0.5 items-start">
             <span className={`chip ${cls}`}>{word}</span>
-            {why && <span className="text-etyme-faint text-[11px] leading-tight">{why}</span>}
+            {why && <span className="text-etyme-faint text-[12px] leading-tight">{why}</span>}
           </div>
         )
       },
@@ -553,19 +561,19 @@ export default function RequirementsPage() {
       render: (row) => (
         <div className="flex items-center gap-1.5">
           {row.marginClass && (
-            <span className={`chip text-[11px] ${row.marginClass === 'EXPERTISE' ? 'chip--verified' : 'chip--attention'}`}>
+            <span className={`chip text-[12px] ${row.marginClass === 'EXPERTISE' ? 'chip--verified' : 'chip--attention'}`}>
               {row.marginClass === 'EXPERTISE' ? 'Expertise' : 'Arbitrage'}
             </span>
           )}
           {row.rateVisible && (
-            <span className="text-etyme-verified text-[11px]" title="Rate visible to vendors">
+            <span className="text-etyme-verified text-[12px]" title="Rate visible to vendors">
               <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
                 <path d="M8 3C4.5 3 1.5 6 0 8c1.5 2 4.5 5 8 5s6.5-3 8-5c-1.5-2-4.5-5-8-5zm0 8a3 3 0 110-6 3 3 0 010 6z"/>
               </svg>
             </span>
           )}
           {!row.marginClass && !row.rateVisible && (
-            <span className="text-etyme-faint text-[11px]">—</span>
+            <span className="text-etyme-faint text-[12px]">—</span>
           )}
         </div>
       ),
@@ -683,7 +691,10 @@ export default function RequirementsPage() {
       {/* Footer count */}
       {!loading && filtered.length > 0 && (
         <p className="text-xs text-etyme-faint mt-3 tabular-nums">
-          {filtered.length} job request{filtered.length !== 1 ? 's' : ''}
+          {/* Where the tab holds more than the list fetched, say so, never a short count as the whole. */}
+          {listed != null && listed > filtered.length
+            ? `Showing ${filtered.length} of ${listed} job requests`
+            : `${filtered.length} job request${filtered.length !== 1 ? 's' : ''}`}
           {statusFilter !== 'ALL' && ` · ${filterWordLower(statusFilter)}`}
         </p>
       )}

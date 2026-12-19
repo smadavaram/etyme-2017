@@ -86,6 +86,8 @@ export type AccessAction =
   // seat a later read was made from is the first thing an audit of that
   // read needs.
   | 'RESUME_READ'         // opened the file behind somebody's CV, or was refused it
+  | 'RESUME_LINK_MOVED'   // took back, or sent again, the private link a CV went out by (decision 215)
+  | 'NON_SOLICIT_ACCEPTED' // the receiving firm's click-accept of the non-solicit on a hop across layers, or its refusal (decision 215)
   | 'CONTEXT_SWITCH'      // a person moved their own session to another seat they hold
   | 'WEEK_APPROVAL_WORDS_VIEW'    // read who approved a week by email, on the timesheet list
   // ── A week approved at the top without the client signing in ───────

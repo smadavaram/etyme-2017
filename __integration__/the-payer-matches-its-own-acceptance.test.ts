@@ -902,9 +902,17 @@ describe('a supplier’s bill sent on the platform closes the payer’s receipt 
     const plus = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000)
     const days: Record<string, number> = {}
     // A week before the earliest on the record that lies wholly inside one
-    // month, so the bill is for that week alone.
+    // month, so the bill is for that week alone, and whose receipt date on
+    // the payer's buy line is still open (the seeded world keeps the day it
+    // was born, so an earlier story may already have closed a nearer one).
+    const stillOpen = (end: Date) => prisma.cycle.count({
+      where: { buyContractId: s.buy, kind: 'VENDOR_BILL_GENERATE', completedAt: null, periodStart: { lte: end }, periodEnd: { gte: end } },
+    })
     let back = -14
-    while (plus(first.periodStart, back).getUTCMonth() !== plus(first.periodEnd, back).getUTCMonth()) back -= 7
+    while (
+      plus(first.periodStart, back).getUTCMonth() !== plus(first.periodEnd, back).getUTCMonth() ||
+      (await stillOpen(plus(first.periodEnd, back))) === 0
+    ) back -= 7
     for (let i = 1; i <= 5; i++) days[plus(first.periodStart, back + i).toISOString().slice(0, 10)] = 8
     const sheet = await prisma.timesheet.create({
       data: {

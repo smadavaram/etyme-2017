@@ -33,7 +33,7 @@ describe('her public page shows nothing she did not say yes to', () => {
 describe('her public certifications are hers, never the name of a paper on file', () => {
   it('a certification Etyme issued her and one she typed both show, each once', () => {
     expect(publicCertifications({ issued: ['Data Engineering'], typedByHer: [{ name: 'AWS Solutions Architect' }, { name: ' Data Engineering ' }] }))
-      .toEqual([{ name: 'Data Engineering', standing: 'Verified' }, { name: 'AWS Solutions Architect', standing: 'Self-reported' }])
+      .toEqual([{ name: 'Data Engineering', standing: 'Proven' }, { name: 'AWS Solutions Architect', standing: 'Claimed' }])
   })
   it('a list she never typed adds nothing', () => {
     expect(publicCertifications({ issued: [], typedByHer: null })).toEqual([])
@@ -184,7 +184,7 @@ describe('the public link carries the interview profile only (decision 211 addit
  * The independent review of Pax's rulings 2 to 5 (2026-12-11). Each
  * sentence is a defect the review confirmed, written to fail before its fix.
  */
-describe('ruling 2: a certificate that has expired never reads Verified', () => {
+describe('ruling 2: a certificate that has expired never reads Proven', () => {
   const issued = [
     { title: 'AI from Zero', expiresAt: null },
     { title: 'Forklift Safety', expiresAt: new Date('2026-12-01T00:00:00Z') },
@@ -193,9 +193,9 @@ describe('ruling 2: a certificate that has expired never reads Verified', () => 
   it('an issued certificate past its expiry date is not counted as issued', () => {
     expect(link.issuedInForce(issued, day)).toEqual(['AI from Zero', 'Data Engineering'])
   })
-  it('an expired certificate she also typed herself reads Self-reported, never Verified', () => {
+  it('an expired certificate she also typed herself reads Claimed, never Proven', () => {
     expect(publicCertifications({ issued: link.issuedInForce(issued, day), typedByHer: [{ name: 'Forklift Safety' }] }))
-      .toContainEqual({ name: 'Forklift Safety', standing: 'Self-reported' })
+      .toContainEqual({ name: 'Forklift Safety', standing: 'Claimed' })
   })
   it('the public page reads each issued certificate with its expiry date', () => {
     const db = src('src/lib/public-site/three-doors-db.ts')

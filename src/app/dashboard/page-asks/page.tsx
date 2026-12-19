@@ -135,7 +135,7 @@ export default function PageAsksPage() {
                   {a.name || a.replyTo}
                   {a.companyName ? <span className="font-normal text-etyme-muted"> · {a.companyName}</span> : null}
                 </p>
-                <p className="text-[11px] tabular-nums text-etyme-faint">{when(a.createdAt)}</p>
+                <p className="text-[12px] tabular-nums text-etyme-faint">{when(a.createdAt)}</p>
               </div>
               <p className="mt-2 whitespace-pre-wrap text-[14px] leading-relaxed text-etyme-ink">{a.asked}</p>
               {appliedLines(a).length > 0 && (

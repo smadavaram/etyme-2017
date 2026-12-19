@@ -124,7 +124,10 @@ describe('Add to bench asks only somebody the firm knows', () => {
     as(NW_OWNER)
     const r = await ask(id.pia)
     expect(r.status, JSON.stringify(r.body)).toBe(201)
-    expect(r.body.data.message).toMatch(/^Asked Pia Brandt to agree to be on your bench\./)
+    // The partner shows her masked until her yes to this firm (decision
+    // 215), so the ask names her as it was shown, never by her name.
+    expect(r.body.data.message).toMatch(/^Asked A consultant at .+ to agree to be on your bench\./)
+    expect(JSON.stringify(r.body)).not.toContain('Pia')
   })
 })
 

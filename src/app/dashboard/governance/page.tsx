@@ -82,11 +82,11 @@ function ItemRow({ item }: { item: HorizonItem }) {
         <p className="text-sm text-etyme-muted mt-1">{item.action}</p>
       )}
       <div className="flex items-center gap-2 mt-1.5">
-        <span className="text-[11px] uppercase tracking-[0.1em] text-etyme-faint">
+        <span className="text-[12px] uppercase tracking-[0.1em] text-etyme-faint">
           {item.owner === 'HIRING_MANAGER' ? 'hiring manager' : item.owner.toLowerCase()}
         </span>
         {blocking && (
-          <span className="text-[11px] uppercase tracking-[0.1em] text-etyme-attention">
+          <span className="text-[12px] uppercase tracking-[0.1em] text-etyme-attention">
             blocks when it lands
           </span>
         )}

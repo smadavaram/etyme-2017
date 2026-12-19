@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { hasPermission } from '@/lib/permissions'
+import { saidYesTo, maskedName } from '@/lib/masked-profile'
 import { poolFor, actionFor } from '@/lib/match-pool'
 import { tellThread } from '@/lib/thread-notices'
 import type { Participant } from '@/lib/threads'
@@ -100,6 +101,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const now = new Date()
 
+  // Masked until her yes to this buyer (decision 215): the ask, the
+  // thread and the answer name her as the match row does, never by name.
+  const masked = entry.reach !== 'OWN' && !(await saidYesTo(viewer.companyId, [entry.personId], now)).has(entry.personId)
+  const herName = masked ? maskedName(entry.firmName) : entry.name
+  const herSkills = masked && entry.consultant.skills.length ? ` (${entry.consultant.skills.slice(0, 4).join(', ')})` : ''
+
   // Asked once, said once. The same person asked of this job inside the
   // last three days is refused in a sentence rather than sent again
   // (`../asked`); the match row says when it was asked instead of
@@ -111,7 +118,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       {
         error: {
           code: 'ASKED_ALREADY',
-          message: askedAlreadySays({ firm: action.toName, person: entry.name, at: last }),
+          message: askedAlreadySays({ firm: action.toName, person: herName, at: last }),
           askedAt: last.toISOString(),
         },
       },
@@ -124,7 +131,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const opener: Participant = { personId: caller.person.id, name: caller.person.name, companyId: me.id, joinedAt: now.toISOString() }
   const through = firm.id !== entry.firmId ? ` They are with ${entry.firmName}, who works for us under you, so the ask comes to you.` : ''
   const text =
-    `${me.name} would like to see ${entry.name} for ${requirement.title}. They came up when we matched this job against ` +
+    `${me.name} would like to see ${herName}${herSkills} for ${requirement.title}. They came up when we matched this job against ` +
     `the bench offered to us. Please submit them if they are available.${through}${note ? ` ${note}` : ''}`
 
   let thread = await prisma.conversation.findFirst({
@@ -144,7 +151,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     data: {
       conversationId: thread.id, authorId: caller.person.id, body: text, type: 'ASK',
       metadata: {
-        personId: entry.personId, personName: entry.name, requirementId: requirement.id, roleTitle: requirement.title,
+        personId: entry.personId, personName: herName, requirementId: requirement.id, roleTitle: requirement.title,
         supplierId: firm.id, supplierName: firm.name, via: 'MATCH', matchId,
       },
     },
@@ -161,7 +168,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       data: {
         asked: firm.name,
         threadId: thread.id,
-        says: `${firm.name} has been asked to put ${entry.name} forward for ${requirement.title}. You will see the submission when it lands.`,
+        says: `${firm.name} has been asked to put ${herName} forward for ${requirement.title}. You will see the submission when it lands.`,
         // What the row says from now on, in place of the button.
         askedFor: askState(now, now),
       },

@@ -277,7 +277,7 @@ export default function PeoplePage() {
       render: (r) => (
         <div>
           <p className="text-etyme-ink">{r.name}</p>
-          <p className="text-[11px] text-etyme-faint">{r.roles.slice(0, 2).join(', ')}</p>
+          <p className="text-[12px] text-etyme-faint">{r.roles.slice(0, 2).join(', ')}</p>
         </div>
       ),
       sortValue: (r) => r.name,
@@ -385,7 +385,7 @@ export default function PeoplePage() {
                 {p.steps.map((st) => (
                   <span
                     key={st.label}
-                    className={`rounded-full px-2 py-0.5 text-[11px] ${
+                    className={`rounded-full px-2 py-0.5 text-[12px] ${
                       st.status === 'done' ? 'bg-etyme-verified/10 text-etyme-verified'
                       : st.status === 'now' ? 'bg-etyme-ink text-white'
                       : 'bg-etyme-canvas text-etyme-faint'
@@ -579,7 +579,7 @@ export default function PeoplePage() {
               {r.unknowns.length > 0 && (
                 <ul className="space-y-1">
                   {r.unknowns.map((u, i) => (
-                    <li key={i} className="text-[11px] text-etyme-faint">{u}</li>
+                    <li key={i} className="text-[12px] text-etyme-faint">{u}</li>
                   ))}
                 </ul>
               )}

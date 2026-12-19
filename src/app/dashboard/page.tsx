@@ -265,6 +265,7 @@ export default function DashboardPage() {
   const rolling = new Map((t.rollingOff ?? []).map((r) => [r.contractId, { ...r }]))
   const rows = queue.rows.map((r) => queueRowView(r, rolling, { terminate: hasPermission(permissions ?? [], 'assignments.terminate') }))
   const ledger = mayOpen('/dashboard/twin', permissions)
+  const trainings = (session.company?.pluginsOn ?? []).includes('TRAIN_TO_BENCH') && mayOpen('/dashboard/training', permissions)
 
   // A program office places nobody, so with no book of its own it reads
   // that it has no program yet (sign-up walk, round three, item 15).
@@ -280,12 +281,14 @@ export default function DashboardPage() {
         <div className="eyebrow mb-2">Today · {formatDayLong(t.asOf, { weekday: true, year: false })}</div>
         <div className="flex items-center gap-2 mb-2">
           <h1 className="headline-serif text-heading text-etyme-ink max-w-3xl">{queue.says}</h1>
-          {/* Decision 213: the picture of the day is behind the "?", so the queue starts the page. */}
-          {t.picture && <HelpTip label="About Today">{t.picture}</HelpTip>}
+          {/* Decision 213: the picture of the day is behind the "?", so the queue starts the page.
+              Pax, 2026-12-15: the welcome line goes there too; no explainer paragraph on the page. */}
+          {(t.picture || (queue.welcome && queue.total === 0)) && (
+            <HelpTip label="About Today">
+              {[t.picture, queue.welcome && queue.total === 0 ? queue.welcome : null].filter(Boolean).join(' ')}
+            </HelpTip>
+          )}
         </div>
-        {queue.welcome && queue.total === 0 && (
-          <p className="text-body text-etyme-ink max-w-xl mb-1">{queue.welcome}</p>
-        )}
       </div>
 
       {/* The queue as rows, each with Yes and Not now, and "Yes to all N"
@@ -347,8 +350,17 @@ export default function DashboardPage() {
         <Bills t={t} busy={busy} said={said} onAct={act} />
       </div>
 
+      {/* Pax, 2026-12-15: Trainings has a door on Today, where the firm has it on and this seat may open it. */}
+      {trainings && (
+        <p data-door="trainings" className="mt-8 text-[13px]">
+          <Link href="/dashboard/training" className="text-etyme-action hover:underline">
+            Trainings: skill gaps against your open jobs
+          </Link>
+        </p>
+      )}
+
       {ledger && (
-        <p className="mt-8 text-[13px]">
+        <p className={`${trainings ? 'mt-2' : 'mt-8'} text-[13px]`}>
           <Link href="/dashboard/twin" className="text-etyme-action hover:underline">
             Everything Etyme did, in the ledger
           </Link>
@@ -535,7 +547,7 @@ function Figure({ label, values, lines, note = null, empty = null, denied = null
           {values.map((v, i) => (
             <div key={i}>
               <div className="stat-value text-etyme-ink tabular-nums">{v.value}</div>
-              {v.note && <p className="text-[11px] text-etyme-muted mt-1">{v.note}</p>}
+              {v.note && <p className="text-[12px] text-etyme-muted mt-1">{v.note}</p>}
             </div>
           ))}
           <div className="mt-1 space-y-0.5">

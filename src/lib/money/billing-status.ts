@@ -10,3 +10,5 @@ export const chargeIsSettledOrClosed = (status: string): boolean => CLOSED_CHARG
 export const invoiceStillUnpaid = (status: string): boolean => UNPAID_INVOICE.has(status)
 export const UNPAID_INVOICE_STATUSES = [...UNPAID_INVOICE] as ('ISSUED' | 'REPORTED')[]
 export const payLinkShown = invoiceStillUnpaid
+/** What a firm still has to pay: unpaid, with something still due after its credit notes. An amount that cannot be read (null) still counts. */
+export const invoiceToPay = (status: string, amountDueCents: number | null): boolean => invoiceStillUnpaid(status) && amountDueCents !== 0

@@ -222,12 +222,12 @@ export function ManagePage({ tenant }: { tenant: string }) {
         <div className="panel">
           <p className="stat-label">Open job requests</p>
           <p className="stat-value text-etyme-ink">{figure(totalReqs)}</p>
-          <p className="text-[11px] text-etyme-faint mt-0.5">asking for a skill</p>
+          <p className="text-[12px] text-etyme-faint mt-0.5">asking for a skill</p>
         </div>
         <div className="panel">
           <p className="stat-label">People you could field</p>
           <p className="stat-value text-etyme-ink">{figure(gap?.people ?? null)}</p>
-          <p className="text-[11px] text-etyme-faint mt-0.5">
+          <p className="text-[12px] text-etyme-faint mt-0.5">
             {gap?.people == null
               ? 'not readable'
               : gap.peopleWithSkills === gap.people
@@ -238,7 +238,7 @@ export function ManagePage({ tenant }: { tenant: string }) {
         <div className="panel">
           <p className="stat-label">Skills tracked</p>
           <p className="stat-value text-etyme-action">{figure(gap?.skillsTracked ?? null)}</p>
-          <p className="text-[11px] text-etyme-faint mt-0.5">
+          <p className="text-[12px] text-etyme-faint mt-0.5">
             {gap?.skillsTracked == null ? 'both sides, or neither' : 'across jobs and people'}
           </p>
         </div>
@@ -247,7 +247,7 @@ export function ManagePage({ tenant }: { tenant: string }) {
           <p className={`stat-value ${(gap?.inDeficit ?? 0) > 0 ? 'text-etyme-attention' : 'text-etyme-verified'}`}>
             {figure(gap?.inDeficit ?? null)}
           </p>
-          <p className="text-[11px] text-etyme-faint mt-0.5">
+          <p className="text-[12px] text-etyme-faint mt-0.5">
             {gap?.inDeficit == null ? 'not comparable' : 'more jobs than people'}
           </p>
         </div>
@@ -289,11 +289,11 @@ export function ManagePage({ tenant }: { tenant: string }) {
         <div className="flex items-center justify-between mb-4">
           <div>
             <p className="stat-label">Skill gap</p>
-            <p className="text-[11px] text-etyme-faint mt-0.5">
+            <p className="text-[12px] text-etyme-faint mt-0.5">
               What open jobs ask for, against the people you could field — your bench and your own payroll
             </p>
           </div>
-          <div className="flex items-center gap-4 text-[11px]">
+          <div className="flex items-center gap-4 text-[12px]">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-etyme-attention" />
               Jobs asking
@@ -329,7 +329,7 @@ export function ManagePage({ tenant }: { tenant: string }) {
                     title={`${row.supply} ${row.supply === 1 ? 'person has' : 'people have'} it on record`}
                   />
                 </div>
-                <span className={`text-[11px] tabular-nums w-24 text-right shrink-0 ${
+                <span className={`text-[12px] tabular-nums w-24 text-right shrink-0 ${
                   row.gap == null ? 'text-etyme-faint' :
                   row.gap > 0 ? 'text-etyme-attention font-medium' :
                   row.gap < 0 ? 'text-etyme-verified' :
@@ -340,7 +340,7 @@ export function ManagePage({ tenant }: { tenant: string }) {
               </div>
             ))}
             {rows.length > top.length && (
-              <p className="text-[11px] text-etyme-faint pt-1 tabular-nums">
+              <p className="text-[12px] text-etyme-faint pt-1 tabular-nums">
                 Showing the 15 with the widest gap, of {rows.length} skills tracked.
               </p>
             )}
@@ -502,7 +502,7 @@ export function Courses() {
     <div className="panel mb-6">
       <div className="flex items-baseline justify-between gap-3 mb-3">
         <p className="stat-label">Courses</p>
-        <span className="text-[11px] text-etyme-faint tabular-nums">{courses.length}</span>
+        <span className="text-[12px] text-etyme-faint tabular-nums">{courses.length}</span>
       </div>
       {said && <p className="mb-3 text-sm text-etyme-verified">{said}</p>}
       {err && <p className="mb-3 text-sm text-etyme-attention">{err}</p>}
@@ -525,7 +525,7 @@ export function Courses() {
                 {c.enrollments.map((en) => (
                   <div key={en.id} className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="text-etyme-ink">{en.person.name}</span>
-                    <span className={`chip text-[11px] ${tone(en.status)}`}>{en.word}{en.score != null ? ` · ${en.score}` : ''}</span>
+                    <span className={`chip text-[12px] ${tone(en.status)}`}>{en.word}{en.score != null ? ` · ${en.score}` : ''}</span>
                     {en.moves.map((m) => (
                       <button key={m.move} onClick={() => setAsk({ id: en.id, move: m.move, word: m.word, score: '', certificateUrl: '', reason: '' })} className="text-xs text-etyme-action hover:underline">
                         {m.word}
@@ -541,28 +541,28 @@ export function Courses() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <form onSubmit={addCourse} className="border border-etyme-rule rounded-lg p-3 flex flex-wrap gap-2 items-end">
-          <p className="w-full text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium">Add a course</p>
+          <p className="w-full text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium">Add a course</p>
           {/* Every box has its label above it, not a sample in place of one. */}
           <label className="flex-1 min-w-[140px]">
-            <span className="block text-[11px] text-etyme-muted mb-1">Course name</span>
+            <span className="block text-[12px] text-etyme-muted mb-1">Course name</span>
             <input value={newCourse.title} onChange={(e) => setNewCourse({ ...newCourse, title: e.target.value })} required placeholder="e.g. Equipment qualification (IQ, OQ, PQ)" className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
           </label>
           <label>
-            <span className="block text-[11px] text-etyme-muted mb-1">Kind</span>
+            <span className="block text-[12px] text-etyme-muted mb-1">Kind</span>
             <select value={newCourse.category} onChange={(e) => setNewCourse({ ...newCourse, category: e.target.value })} className="border border-etyme-rule rounded px-2 py-2 text-sm bg-etyme-raised">
               {[['TECH', 'Skills'], ['COMPLIANCE', 'Compliance'], ['SOFT_SKILLS', 'Working with people'], ['CERTIFICATION', 'Certification'], ['AI_UPSKILLING', 'AI tools']].map(([c, w]) => <option key={c} value={c}>{w}</option>)}
             </select>
           </label>
           <label>
-            <span className="block text-[11px] text-etyme-muted mb-1">Hours</span>
+            <span className="block text-[12px] text-etyme-muted mb-1">Hours</span>
             <input value={newCourse.duration} onChange={(e) => setNewCourse({ ...newCourse, duration: e.target.value })} inputMode="numeric" className="w-20 border border-etyme-rule rounded px-2 py-2 text-sm bg-etyme-raised" />
           </label>
           <button type="submit" className="px-3 py-2 border border-etyme-rule rounded text-sm text-etyme-ink hover:bg-etyme-canvas">Add</button>
         </form>
         <form onSubmit={enrollSomebody} className="border border-etyme-rule rounded-lg p-3 flex flex-wrap gap-2 items-end">
           <label className="flex-1 min-w-[140px]">
-            <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Put somebody on a course</span>
-            <span className="block text-[11px] text-etyme-muted mb-1">Who</span>
+            <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Put somebody on a course</span>
+            <span className="block text-[12px] text-etyme-muted mb-1">Who</span>
             <select value={enroll.personId} onChange={(e) => setEnroll({ ...enroll, personId: e.target.value })} required className="w-full border border-etyme-rule rounded px-2 py-2 text-sm bg-etyme-raised">
               <option value="">Choose a person</option>
               {people.some((p) => p.kind === 'BENCH') && (
@@ -580,7 +580,7 @@ export function Courses() {
             <InlineAdd field="CONSULTANT" permissions={perms} onAdded={async (m) => { await load(); setEnroll((e) => ({ ...e, personId: m.id })) }} />
           </label>
           <label>
-            <span className="block text-[11px] text-etyme-muted mb-1">Which course</span>
+            <span className="block text-[12px] text-etyme-muted mb-1">Which course</span>
             <select value={enroll.courseId} onChange={(e) => setEnroll({ ...enroll, courseId: e.target.value })} required className="border border-etyme-rule rounded px-2 py-2 text-sm bg-etyme-raised">
               <option value="">Choose a course</option>
               {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
@@ -597,18 +597,18 @@ export function Courses() {
             {ask.move === 'complete' && (
               <>
                 <label className="block">
-                  <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Score, if there was one</span>
+                  <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Score, if there was one</span>
                   <input value={ask.score} onChange={(e) => setAsk({ ...ask, score: e.target.value })} className="w-24 border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
                 </label>
                 <label className="block">
-                  <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Certificate, if there is one</span>
+                  <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Certificate, if there is one</span>
                   <input value={ask.certificateUrl} onChange={(e) => setAsk({ ...ask, certificateUrl: e.target.value })} placeholder="https://…" className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
                 </label>
               </>
             )}
             {ask.move === 'drop' && (
               <label className="block">
-                <span className="block text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Why</span>
+                <span className="block text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">Why</span>
                 <input value={ask.reason} onChange={(e) => setAsk({ ...ask, reason: e.target.value })} required className="w-full border border-etyme-rule rounded px-3 py-2 text-sm bg-etyme-raised" />
               </label>
             )}

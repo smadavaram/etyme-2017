@@ -88,7 +88,8 @@ export async function planClockFor(reader: { companyId: string; roleName: string
     select: { edition: true, activatedAt: true, paidThrough: true, billingExempt: true },
   })
   if (!c) return NO_PLAN_CLOCK
-  const trial = trialOf({ ...c, edition: c.edition as PricedEdition, now })
+  const lifetime = !!(await prisma.lifetimeGrant.findUnique({ where: { tenantCompanyId: reader.companyId }, select: { id: true } }))
+  const trial = trialOf({ ...c, edition: c.edition as PricedEdition, lifetime, now })
   // Paid ahead inside the free days: nothing is left to choose.
   if (c.paidThrough && c.paidThrough.getTime() > now.getTime()) return NO_PLAN_CLOCK
   return { line: planLineFor(trial), card: planCardFor(trial, reader.companyId, readOnlyRuleOn(env)) }

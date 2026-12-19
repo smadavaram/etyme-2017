@@ -54,7 +54,7 @@ export function CourseSearch({ mode, tenant }: { mode: 'learner' | 'firm'; tenan
       </form>
       {err && <p role="status" className="mt-2 text-sm text-etyme-danger">{err}</p>}
       {found && found.length > 0 && (
-        <table className="mt-3 w-full text-sm">
+        <div className="overflow-scroll-x"><table className="mt-3 w-full text-sm">
           <tbody>
             {found.map((f) => {
               const ours = f.scope === 'OWN' && f.firmSlug === tenant
@@ -62,7 +62,7 @@ export function CourseSearch({ mode, tenant }: { mode: 'learner' | 'firm'; tenan
               return (
                 <tr key={f.id} className="border-t border-etyme-rule" data-found={f.scope}>
                   <td className="py-1.5 pr-2">{f.title}<span className="text-etyme-muted"> · {f.firm}</span></td>
-                  <td className="py-1.5 pr-2"><span className={`chip ${f.free ? 'chip--verified' : 'chip--attention'} text-[11px]`}>{f.free ? 'Free' : 'Paid'}</span></td>
+                  <td className="py-1.5 pr-2"><span className={`chip ${f.free ? 'chip--verified' : 'chip--attention'} text-[12px]`}>{f.free ? 'Free' : 'Paid'}</span></td>
                   <td className="py-1.5 pr-2 text-etyme-muted">{SCOPE_WORD[f.scope]}</td>
                   <td className="py-1.5 text-right">
                     {button === 'Continue' && f.startPath ? <a href={f.startPath} className="text-etyme-action-text underline">Continue</a>
@@ -73,7 +73,7 @@ export function CourseSearch({ mode, tenant }: { mode: 'learner' | 'firm'; tenan
               )
             })}
           </tbody>
-        </table>
+        </table></div>
       )}
       {found && found.length === 0 && <p className="mt-2 text-sm text-etyme-muted">No training matches.</p>}
     </section>

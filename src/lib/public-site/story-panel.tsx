@@ -62,7 +62,7 @@ const PILL: Record<Pill, string> = {
 function PillView({ c, pressed }: { c: PillCell; pressed: boolean }) {
   const p = pressed && c.then ? c.then : c
   return (
-    <span data-pill={p.pill} className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-px text-[11px] font-semibold transition-colors ${PILL[p.pill]}`}>
+    <span data-pill={p.pill} className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-px text-[12px] font-semibold transition-colors ${PILL[p.pill]}`}>
       <PillIcon tone={p.pill} />
       {p.t}
     </span>
@@ -88,7 +88,7 @@ function StepBody({ s, book, played, lit, today }: { s: StoryStep; book: string;
     <div className="grid md:min-h-[300px] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       {/* The conversation. */}
       <div aria-live="polite" className="flex flex-col gap-2.5 border-b border-etyme-rule bg-etyme-surface p-3.5 md:border-b-0 md:border-r">
-        <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.06em] text-etyme-faint">
+        <p className="flex items-center gap-1.5 text-[12px] uppercase tracking-[0.06em] text-etyme-faint">
           <EtymeMark size={14} />
           {ASK_ETYME}
         </p>
@@ -132,11 +132,11 @@ function StepBody({ s, book, played, lit, today }: { s: StoryStep; book: string;
 
       {/* The table the answer changes. */}
       <div className="min-w-0 bg-etyme-surface p-3.5">
-        <p className="mb-1.5 flex justify-between gap-2 text-[11px] uppercase tracking-[0.06em] text-etyme-faint">
+        <p className="mb-1.5 flex justify-between gap-2 text-[12px] uppercase tracking-[0.06em] text-etyme-faint">
           <span>{s.table.title}</span>
           <span className="hidden sm:inline">{book}</span>
         </p>
-        <table className="w-full border-collapse text-[12.5px] tabular-nums sm:text-[13px]">
+        <div className="overflow-scroll-x"><table className="w-full border-collapse text-[12.5px] tabular-nums sm:text-[13px]">
           <thead>
             <tr>
               {s.table.head.map((h) => (
@@ -171,7 +171,7 @@ function StepBody({ s, book, played, lit, today }: { s: StoryStep; book: string;
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </div>
     </div>
   )

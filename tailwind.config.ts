@@ -122,10 +122,10 @@ const config: Config = {
         // The kit's scale. `label` is not the kit's and is kept because names stay.
         // Uppercasing is left to the .eyebrow / th CSS rules — Tailwind's
         // fontSize options carry lineHeight, letterSpacing and fontWeight only.
-        'eyebrow': ['10px',   { letterSpacing: '0.14em',  fontWeight: '600', lineHeight: '1.4' }],
-        'colhead': ['9.5px',  { letterSpacing: '0.12em',  fontWeight: '600', lineHeight: '1.4' }],
-        'chip':    ['10px',   { letterSpacing: '0.04em',  fontWeight: '600', lineHeight: '1.5' }],
-        'label':   ['11px',   { letterSpacing: '0.06em',  fontWeight: '600', lineHeight: '1.4' }],
+        'eyebrow': ['12px',   { letterSpacing: '0.14em',  fontWeight: '600', lineHeight: '1.4' }],
+        'colhead': ['12px',   { letterSpacing: '0.12em',  fontWeight: '600', lineHeight: '1.4' }],
+        'chip':    ['12px',   { letterSpacing: '0.04em',  fontWeight: '600', lineHeight: '1.5' }],
+        'label':   ['12px',   { letterSpacing: '0.06em',  fontWeight: '600', lineHeight: '1.4' }],
         'meta':    ['12.5px', { lineHeight: '1.6' }],    // mono: dates, ids, footnotes
         'body-sm': ['13.5px', { lineHeight: '1.6' }],    // tables, navigation, hints
         'body':    ['14.5px', { lineHeight: '1.65' }],

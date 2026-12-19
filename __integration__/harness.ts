@@ -156,3 +156,71 @@ export async function projectsPassedByAPerson(tenantId: string, personId: string
     })
   }
 }
+
+/**
+ * Her yes to one hop, already given (decision 215, release 2): an APPROVED
+ * HopApproval for this sender, this next firm and this job, as if she had
+ * pressed Approve on her page. A fixture for tests whose subject is
+ * something after the submission; the ask and her answer themselves are
+ * walked in hop-approval.test.ts. The next firm defaults to whom a
+ * submission on that job goes (the payer, else the job's firm).
+ */
+export async function herYes(input: {
+  personIds: string | string[]
+  fromCompanyId: string
+  requirementId: string
+  toCompanyId?: string | null
+  toEmail?: string | null
+}) {
+  const r = await prisma.requirement.findUniqueOrThrow({ where: { id: input.requirementId }, select: { companyId: true, payerCompanyId: true } })
+  const to = input.toEmail ? null : input.toCompanyId ?? r.payerCompanyId ?? r.companyId
+  const now = new Date()
+  for (const personId of Array.isArray(input.personIds) ? input.personIds : [input.personIds]) {
+    await prisma.hopApproval.create({
+      data: {
+        personId, fromCompanyId: input.fromCompanyId, toCompanyId: to, toEmail: input.toEmail?.toLowerCase() ?? null,
+        requirementId: input.requirementId, state: 'APPROVED', askedAt: now, decidedAt: now,
+        expiresAt: new Date(now.getTime() + 14 * 86_400_000),
+      },
+    })
+  }
+}
+
+/** Her yes to being sent on from a submission she is already on. */
+export async function herYesOnward(input: { submissionId: string; fromCompanyId: string; toCompanyId?: string | null; toEmail?: string | null }) {
+  const s = await prisma.submission.findUniqueOrThrow({ where: { id: input.submissionId }, select: { personId: true, requirementId: true } })
+  await herYes({ personIds: s.personId, fromCompanyId: input.fromCompanyId, requirementId: s.requirementId, toCompanyId: input.toCompanyId ?? null, toEmail: input.toEmail ?? null })
+}
+
+/**
+ * Her yes to both hops of an adoption: from every firm whose bench she is
+ * granted on up to the prime, and from the prime on to the job's buyer.
+ */
+export async function herYesAdopted(input: { personId: string; primeId: string; requirementId: string }) {
+  const listings = await prisma.benchListing.findMany({
+    where: { consultant: { personId: input.personId }, state: 'GRANTED', companyId: { not: input.primeId } },
+    select: { companyId: true },
+  })
+  for (const l of listings) {
+    await herYes({ personIds: [input.personId], fromCompanyId: l.companyId, toCompanyId: input.primeId, requirementId: input.requirementId })
+  }
+  await herYes({ personIds: [input.personId], fromCompanyId: input.primeId, requirementId: input.requirementId })
+}
+
+/**
+ * The receiving firm's click-accept of the non-solicit (decision 215,
+ * release 2), pressed through its route as whoever is signed in, on every
+ * open one sent to `toCompanyId` for this job. Returns how many it accepted.
+ */
+export async function acceptNonSolicits(input: { requirementId: string; toCompanyId: string }) {
+  const { POST } = await import('@/app/api/submissions/[id]/non-solicit/route')
+  const open = await prisma.submission.findMany({
+    where: { requirementId: input.requirementId, toCompanyId: input.toCompanyId, nonSolicitRequired: true, nonSolicitAcceptedAt: null },
+    select: { id: true },
+  })
+  for (const s of open) {
+    const r = await POST(req('POST', `/api/submissions/${s.id}/non-solicit`, { accept: true }), { params: Promise.resolve({ id: s.id }) })
+    if (r.status !== 200) throw new Error(`Non-solicit accept on ${s.id} answered ${r.status}`)
+  }
+  return open.length
+}

@@ -146,8 +146,8 @@ export default function SitesPage() {
       // The name, then the address as it is kept, ZIP included (walk, 2026-11-15).
       render: (s) => (
         <div>
-          <p className="text-etyme-ink">{s.name}{s.isPrimary && <span className="ml-2 text-[11px] text-etyme-faint">primary</span>}</p>
-          {addressOf(s) && <p className="text-[11px] text-etyme-faint">{addressOf(s)}</p>}
+          <p className="text-etyme-ink">{s.name}{s.isPrimary && <span className="ml-2 text-[12px] text-etyme-faint">primary</span>}</p>
+          {addressOf(s) && <p className="text-[12px] text-etyme-faint">{addressOf(s)}</p>}
         </div>
       ),
       sortValue: (s) => s.name,
@@ -412,7 +412,7 @@ function OneSite({ site, read, onBack, onSaved, onNext, eyebrow }: {
             ))}
           </div>
         )}
-        <p className="text-[11.5px] text-etyme-faint">
+        <p className="text-[12px] text-etyme-faint">
           {sourceWords(site.source)}.{f.region && read.regionalManagers[f.region] ? ` ${read.regionalManagers[f.region]} reads this site.` : ''}
         </p>
       </section>
@@ -430,7 +430,7 @@ function OneSite({ site, read, onBack, onSaved, onNext, eyebrow }: {
         {site.managers.map((m) => (
           <div key={m.personId} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-etyme-rule py-2">
             <p className="text-[14px] text-etyme-ink">{m.name} <span className="text-[12.5px] text-etyme-muted">· {managerLoadWords(m)}</span></p>
-            <p className="text-[11.5px] text-etyme-faint">{managerFromWords(m.from)}</p>
+            <p className="text-[12px] text-etyme-faint">{managerFromWords(m.from)}</p>
           </div>
         ))}
         {read.mayEdit && <a className="text-[13px] text-etyme-action-press" href="/dashboard/access">+ Add a hiring manager, or invite one</a>}

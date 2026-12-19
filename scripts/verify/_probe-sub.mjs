@@ -1,0 +1,18 @@
+import { startWalk } from './walk-lib.mjs'
+const w = await startWalk('_probe')
+const p = w.p
+p.on('response', async (r) => { if (r.url().includes('/api/submissions') && r.request().method() !== 'GET') console.log('RESP', r.status(), (await r.text().catch(()=>'')).slice(0, 600)) })
+await w.signIn('OWNER')
+await p.goto(`${w.a.base}/dashboard/requirements`)
+await p.getByText('Data engineer, walk 90').first().click({ timeout: 15000 })
+await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {})
+await p.getByRole('link', { name: /^Put forward$/ }).first().click()
+const sel = p.getByLabel('Consultant *').first()
+await sel.waitFor({ timeout: 30000 })
+const opt = await sel.locator('option', { hasText: process.env.WALK_WORKER_NAME }).first().getAttribute('value')
+await sel.selectOption(opt)
+await p.getByLabel('Rate *').fill('110')
+await p.getByRole('button', { name: /^Submit (consultant|with this reason)$/ }).first().click()
+await p.waitForTimeout(25000)
+console.log('TEXT', (await p.locator('[role=dialog], .fixed').first().innerText().catch(()=>'')).slice(0, 800))
+await w.done()

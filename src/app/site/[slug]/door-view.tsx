@@ -119,8 +119,9 @@ function Process({ m }: { m: DoorModel }) {
 function Reach({ site, m, nodes }: { site: PublicSite; m: DoorModel; nodes: Nodes }) {
   return (
     <>
-      {/* Decision 213: no heading without a control under it. With an Ask box the section points at it; without one it is not drawn. */}
-      {nodes.contact ?? (site.askBox
+      {/* Decision 213: no heading without a control under it. With an Ask box the section points at it; without one it is not drawn.
+          The link stands only where the page draws the box: a suppliers' door has none (UI defect R5, "two dead anchors"). */}
+      {nodes.contact ?? (site.askBox && nodes.ask
         ? <><h2>Talk to {m.name}</h2><p className="d-line"><a href="#ask">Ask {m.name} a question</a></p></>
         : null)}
     </>
@@ -166,7 +167,7 @@ export function DoorView({ site, nodes }: { site: PublicSite; nodes: Nodes }) {
       </main>
       <footer className="d-foot">
         <div className="d-in">
-          <p>{m.name} · on the record since {formatDayLong(site.liveSince)}.</p>
+          <p>{m.name} · on the record since {formatDayLong(site.recordSince ?? site.liveSince)}.</p>
           <p>Every count on this page is read from work recorded here. Nothing on it is a recommendation.</p>
           <p><a href="https://etyme.com" data-powered-by="">Powered by Etyme</a></p>
         </div>

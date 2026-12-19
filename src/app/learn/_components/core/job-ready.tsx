@@ -26,7 +26,7 @@ export function JobReady({ personId, job }: { personId: string; job: { id: strin
       <h2 className="text-sm font-medium text-etyme-ink">{job.title} · missing {job.gaps.length}</h2>
       {job.gaps.length === 0 ? <p className="mt-1 text-[13px] text-etyme-muted">She lists every skill this job asks for.</p> : (
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          {job.gaps.map((g) => <span key={g} className="chip chip--attention text-[11px]">{g}</span>)}
+          {job.gaps.map((g) => <span key={g} className="chip chip--attention text-[12px]">{g}</span>)}
           <button type="button" className="btn-secondary text-[12px] px-3 py-1.5 disabled:opacity-50" disabled={busy || !!said?.ok} onClick={() => void propose()}>Get job-ready</button>
           <HelpTip label="About job-ready paths">A path of lessons that teach the skills this job lists and she does not. You are named its mentor; it starts once you approve it in your mentor queue.</HelpTip>
           {said && <span role="status" className={`text-[12px] ${said.ok ? 'text-etyme-verified' : 'text-etyme-danger'}`}>{said.text}</span>}

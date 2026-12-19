@@ -175,7 +175,7 @@ export default function IdentityPage() {
         />
       )}
 
-      {matches.map((m) => (
+      {matches.map((m, i) => (
         <article
           key={`${m.aId}:${m.bId}`}
           className="panel"
@@ -213,7 +213,7 @@ export default function IdentityPage() {
               <button
                 onClick={() => decide(m, true)}
                 disabled={busy}
-                className="btn-primary disabled:opacity-40"
+                className={`${i === 0 ? 'btn-primary' : 'btn-secondary'} disabled:opacity-40`}
               >
                 Yes, one person
               </button>

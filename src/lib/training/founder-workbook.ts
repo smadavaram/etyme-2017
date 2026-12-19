@@ -1,4 +1,4 @@
-import { PRICING, bpOf, tierForSeats, type FlowOrigin } from '@/lib/money/pricing-flow'
+import { PRICING, bpOf, seatMonthPriceCents, type FlowOrigin } from '@/lib/money/pricing-flow'
 
 /**
  * Decision 171: "Start Your AI Agency Tonight", the founder course's workbook.
@@ -202,10 +202,10 @@ export function profitMath(i: { billRate: unknown; payRate: unknown; hoursPerMon
   }
   const revenue = bill * hours * n
   const payCost = pay * hours * n
-  // Decision 210: one tier price by seat count, never per seat.
-  const tier = tierForSeats(seats)
+  // Decision 210: one tier price by seat count; decision 220: $8 a month for each seat past 25.
+  const tier = seatMonthPriceCents(seats)
   if (!tier.ok) return { refused: tier.says }
-  const seatCost = seats === 0 ? 0 : tier.tier.priceCents / 100
+  const seatCost = seats === 0 ? 0 : tier.cents / 100
   const origin: FlowOrigin = i.flowOrigin ?? 'OWNED'
   const sellerBp = PRICING.flowBp[origin].seller
   const flow = i.paidThroughEtyme === false ? 0 : bpOf(Math.round(revenue * 100), sellerBp) / 100

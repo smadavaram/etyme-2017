@@ -58,7 +58,7 @@ const CARD = 'rounded-[18px] border border-etyme-rule bg-etyme-raised'
 // Decision 213 (item 1): the violet fill is the primary buy button's alone, so the hero is ink and its Start free is the one filled violet button.
 const HERO_PRIMARY = PRIMARY
 const HERO_SECONDARY = 'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-white/70 px-6 py-3 text-[16px] font-semibold text-white hover:bg-white/10'
-const LINK = 'inline-flex min-h-11 items-center font-semibold text-etyme-action-press underline underline-offset-4'
+const LINK = 'inline-flex min-h-11 items-center font-semibold text-etyme-ink underline underline-offset-4'
 
 const ROLE_ICONS = [
   <path key="a" d="M20 6 9 17l-5-5" />,
@@ -106,12 +106,12 @@ export default function LandingPage() {
             <div aria-label={PREVIEW.tag} className="min-w-0 overflow-hidden rounded-2xl bg-etyme-raised text-etyme-ink shadow-[0_30px_80px_rgba(31,30,29,.35)] min-[960px]:-rotate-1">
               <div className="flex items-center gap-1.5 border-b border-etyme-rule bg-etyme-surface px-4 py-2.5">
                 <i aria-hidden="true" className="h-2 w-2 rounded-full bg-etyme-sunk" /><i aria-hidden="true" className="h-2 w-2 rounded-full bg-etyme-sunk" /><i aria-hidden="true" className="h-2 w-2 rounded-full bg-etyme-sunk" />
-                <span className="ml-2 min-w-0 break-words font-mono text-[11.5px] text-etyme-muted">{SAMPLE.company} · {PREVIEW.bar}</span>
+                <span className="ml-2 min-w-0 break-words font-mono text-[12px] text-etyme-muted">{SAMPLE.company} · {PREVIEW.bar}</span>
               </div>
               <div className="grid gap-3 p-4">
                 {/* Decision 213 (item 4): a demo supplier's name is never cut; it wraps, and the figures keep their own width. */}
                 <table className="w-full overflow-hidden rounded-[10px] border border-etyme-rule text-[12.5px]">
-                  <thead className="bg-etyme-surface font-mono text-[11px] uppercase tracking-wide text-etyme-muted">
+                  <thead className="bg-etyme-surface font-mono text-[12px] uppercase tracking-wide text-etyme-muted">
                     <tr>{SAMPLE.questions[0].head.map((h, i) => <th key={h} className={`px-2.5 py-2 font-semibold ${i > 0 ? 'text-right' : 'text-left'}`}>{h}</th>)}</tr>
                   </thead>
                   <tbody className="tabular-nums">
@@ -121,7 +121,7 @@ export default function LandingPage() {
                   </tbody>
                 </table>
                 <p className="rounded-[10px] bg-etyme-sunk px-3 py-2 text-[13px] text-etyme-ink"><b className="font-semibold">{ASK.kicker}:</b> {SAMPLE.questions[2].question}</p>
-                <p className="text-right font-mono text-[11px] text-etyme-muted">{PREVIEW.tag}</p>
+                <p className="text-right font-mono text-[12px] text-etyme-muted">{PREVIEW.tag}</p>
               </div>
             </div>
           </div>
@@ -130,7 +130,7 @@ export default function LandingPage() {
         {/* The in-page links (decision 162), restyled by decision 213 as section navigation: a labeled row of chips in the page, not a second bar */}
         <nav aria-label="On this page" data-section-nav="" className="bg-etyme-canvas">
           <div className={`${WRAP} flex flex-wrap items-center gap-x-4 gap-y-1 py-3`}>
-            <span className="mr-1 whitespace-nowrap font-mono text-[11px] uppercase tracking-wide text-etyme-muted">On this page</span>
+            <span className="mr-1 whitespace-nowrap font-mono text-[12px] uppercase tracking-wide text-etyme-muted">On this page</span>
             {PAGE_BAR.map((l) => <a key={l.href} href={l.href} className="inline-flex min-h-11 items-center whitespace-nowrap text-[14px] font-medium text-etyme-ink underline decoration-etyme-rule underline-offset-4 hover:decoration-etyme-ink">{l.t}</a>)}
           </div>
         </nav>
@@ -285,7 +285,7 @@ export default function LandingPage() {
           note={SAMPLE_NOTE}>
           <ul className="mt-6 max-w-[720px]">
             {START.points.map((p) => (
-              <li key={p} className="flex items-start gap-3 py-2 text-[16px] text-etyme-ink/85"><b aria-hidden="true" className="flex-none text-etyme-action-press">✓</b><span>{p}</span></li>
+              <li key={p} className="flex items-start gap-3 py-2 text-[16px] text-etyme-ink/85"><b aria-hidden="true" className="flex-none text-etyme-verified">✓</b><span>{p}</span></li>
             ))}
           </ul>
         </PublicSection>

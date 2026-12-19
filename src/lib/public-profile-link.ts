@@ -123,24 +123,51 @@ export function publicProfileOf(i: PublicProfileInput): PublicProfile {
  * name such as a naturalization certificate or a driver's license would put
  * her work authorization or her identity on a public page.
  *
- * Pax's ruling 2 (2026-12-11): a certification reads "Verified" on the
- * public page only after a person examined the paper; before that it
- * reads "Self-reported". A certificate Etyme issued was confirmed by a
- * person before it was issued (decisions 168, 181: a person confirms every
- * certificate), so it is Verified. A name she typed has no paper a person
- * examined behind it, so it is Self-reported. One name is listed once,
- * the Verified reading winning. Pure.
+Pax's paperwork rulings (2026-12-15, closing the Dec 11 hold), on the
+ * converged design's three fact grades:
+ *
+ * - Proven: a certificate Etyme issued (a person graded it before it was
+ *   issued, decisions 168 and 181), or a typed one whose uploaded paper a
+ *   person has examined.
+ * - Evidenced: she typed it and uploaded the paper; nobody has examined it yet.
+ * - Claimed: she typed it and sent no paper.
+ *
+ * A typed line names its paper by `documentId`; only her own papers are
+ * passed in, so a line cannot point at somebody else's. One name is listed
+ * once, the higher grade winning. Pure.
  */
-export type CertStanding = 'Verified' | 'Self-reported'
+export type CertStanding = 'Proven' | 'Evidenced' | 'Claimed'
 export type PublicCertification = { name: string; standing: CertStanding }
 
-export function publicCertifications(i: { issued: string[]; typedByHer: unknown }): PublicCertification[] {
+/** Her own uploaded paper, as the record holds it: sent, and whether a person examined it. */
+export type CertPaper = { status: string; examinedAt: Date | string | null }
+
+/** One certification's grade. Etyme's own issue is proven; a typed one is graded by its paper. */
+export function certificationGrade(i: { issuedByEtyme: boolean; paper?: CertPaper | null }): CertStanding {
+  if (i.issuedByEtyme) return 'Proven'
+  const p = i.paper
+  if (!p || !['UPLOADED', 'SIGNED'].includes(p.status)) return 'Claimed'
+  return p.examinedAt ? 'Proven' : 'Evidenced'
+}
+
+const RANK: Record<CertStanding, number> = { Claimed: 0, Evidenced: 1, Proven: 2 }
+
+export function publicCertifications(i: { issued: string[]; typedByHer: unknown; papers?: Readonly<Record<string, CertPaper>> }): PublicCertification[] {
   const typed = (Array.isArray(i.typedByHer) ? i.typedByHer : [])
-    .map((r) => (r && typeof r === 'object' ? (r as Record<string, unknown>).name : null))
-    .filter((v): v is string => typeof v === 'string')
+    .map((r) => (r && typeof r === 'object' ? r as Record<string, unknown> : null))
+    .filter((r): r is Record<string, unknown> => !!r && typeof r.name === 'string')
   const out = new Map<string, PublicCertification>()
-  for (const n of i.issued.map((c) => c.trim()).filter(Boolean)) out.set(n, { name: n, standing: 'Verified' })
-  for (const n of typed.map((c) => c.trim()).filter(Boolean)) if (!out.has(n)) out.set(n, { name: n, standing: 'Self-reported' })
+  const put = (name: string, standing: CertStanding) => {
+    const had = out.get(name)
+    if (!had || RANK[standing] > RANK[had.standing]) out.set(name, { name, standing })
+  }
+  for (const n of i.issued.map((c) => c.trim()).filter(Boolean)) put(n, certificationGrade({ issuedByEtyme: true }))
+  for (const r of typed) {
+    const n = (r.name as string).trim()
+    if (!n) continue
+    const paper = typeof r.documentId === 'string' ? i.papers?.[r.documentId] ?? null : null
+    put(n, certificationGrade({ issuedByEtyme: false, paper }))
+  }
   return [...out.values()]
 }
 

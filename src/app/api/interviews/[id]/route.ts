@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { namesFor } from '@/lib/non-solicit'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { staffOnly } from '@/lib/seat'
@@ -41,7 +42,7 @@ export async function POST(
     include: {
       submission: {
         select: {
-          id: true, personId: true,
+          id: true, personId: true, toCompanyId: true, nonSolicitRequired: true, nonSolicitAcceptedAt: true,
           person: { select: { name: true } },
           fromCompany: { select: { name: true } },
           toCompany: { select: { name: true } },
@@ -77,7 +78,9 @@ export async function POST(
   const names = {
     vendor: row.submission.fromCompany.name,
     client: row.submission.toCompany?.name ?? 'the client',
-    consultant: row.submission.person.name,
+    // Masked to the firm she was sent up to across a layer until it
+    // accepts the non-solicit, and again once the chain ends (decision 215).
+    consultant: (await namesFor(companyId, [row.submission]))(row.submission, row.submission.person.name, row.submission.fromCompany.name),
   }
 
   const body = await request.json().catch(() => ({}))

@@ -188,6 +188,10 @@ export async function GET(request: NextRequest) {
     linesBilled(sellIds),
   ])
 
+  // The contracts this firm moved off an order on a rate or terms change
+  // (decision 213): the order keeps its parent contract, read Closed on it.
+  const pastOn = await contractsMovedOff(pos.map((po) => po.id), companyId)
+
   const rows = pos.map((po) => {
     const ledger = ledgers.get(po.id)!
     // Minor units per whole unit of the order's currency: 100 for dollars, 1 for the dong.
@@ -252,6 +256,8 @@ export async function GET(request: NextRequest) {
       startDate: po.startDate.toISOString().slice(0, 10),
       endDate: po.endDate?.toISOString().slice(0, 10) ?? null,
       contractsAgainst: po._count.sellContracts,
+      /** This firm's contracts that were on this order before a rate or terms change moved them. */
+      pastContracts: pastOn.get(po.id) ?? [],
       // Each line on this document, with what it has billed. A line is
       // a person at a site, never a row id. Read from this reader's own
       // end, so a person the prime pays and the sub bills is one line to
@@ -985,4 +991,42 @@ function onOrderWords(po: {
   const t = termsFor('SELL', { workOrder: po })
   const from = t.anchor === 'CONTRACT' ? 'from the day each one started' : 'from the 1st'
   return `${t.frequency.toLowerCase()}, ${from}, net ${t.paymentTermsDays ?? po.paymentTerms}`
+}
+
+/**
+ * This firm's own contracts that were moved off each order (decision 213),
+ * with the order each one is on now. Only the reader's own lines: a
+ * contract at the other end of the order is that firm's to read.
+ */
+async function contractsMovedOff(orderIds: string[], companyId: string) {
+  const out = new Map<string, { id: string; side: 'SELL' | 'BUY'; personName: string; nowOn: string | null }[]>()
+  if (orderIds.length === 0) return out
+  const links = await prisma.contractOrderLink.findMany({
+    where: { workOrderId: { in: orderIds }, toDate: { not: null } },
+    select: { contractType: true, contractId: true, workOrderId: true },
+  })
+  if (links.length === 0) return out
+  const sellIds = links.filter((l) => l.contractType === 'SELL').map((l) => l.contractId)
+  const buyIds = links.filter((l) => l.contractType === 'BUY').map((l) => l.contractId)
+  const [sells, buys] = await Promise.all([
+    sellIds.length ? prisma.sellContract.findMany({
+      where: { id: { in: sellIds }, companyId },
+      select: { id: true, person: { select: { name: true } }, workOrder: { select: { number: true, sellerNumber: true } } },
+    }) : [],
+    buyIds.length ? prisma.buyContract.findMany({
+      where: { id: { in: buyIds }, companyId },
+      select: { id: true, candidates: { select: { person: { select: { name: true } } }, take: 1 }, workOrder: { select: { number: true } } },
+    }) : [],
+  ])
+  const named = new Map<string, { personName: string; nowOn: string | null }>()
+  for (const s of sells) named.set(`SELL:${s.id}`, { personName: s.person.name, nowOn: s.workOrder ? s.workOrder.sellerNumber ?? s.workOrder.number : null })
+  for (const b of buys) named.set(`BUY:${b.id}`, { personName: b.candidates[0]?.person.name ?? 'Contract', nowOn: b.workOrder?.number ?? null })
+  for (const l of links) {
+    const n = named.get(`${l.contractType}:${l.contractId}`)
+    if (!n) continue
+    const list = out.get(l.workOrderId) ?? []
+    list.push({ id: l.contractId, side: l.contractType as 'SELL' | 'BUY', ...n })
+    out.set(l.workOrderId, list)
+  }
+  return out
 }

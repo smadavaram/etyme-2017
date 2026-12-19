@@ -14,6 +14,7 @@ import { formatDay } from '@/lib/format-date'
 import { momentFor, readerZone } from '@/lib/when'
 import { askedWeek, openingWeek, allFiledSays } from './asked-week'
 import { YourTrainings } from './your-trainings'
+import { YourHomeAddress } from './your-home-address'
 
 /**
  * A consultant's own page.
@@ -1341,9 +1342,9 @@ export default function MyWorkPage() {
                 {t.approvedBy && <div className="text-xs text-etyme-muted">{t.approvedBy}</div>}
                 {t.door && (
                   <div className="flex flex-col items-start gap-0.5">
-                    <a href={t.door.href} className="text-xs text-etyme-action hover:underline break-words max-w-full">{t.door.says}</a>
+                    <a href={t.door.href} className="inline-flex min-h-[24px] items-center text-xs text-etyme-action hover:underline break-words max-w-full">{t.door.says}</a>
                     {t.door.also && (
-                      <a href={t.door.also.href} className="text-xs text-etyme-action hover:underline break-words max-w-full">{t.door.also.says}</a>
+                      <a href={t.door.also.href} className="inline-flex min-h-[24px] items-center text-xs text-etyme-action hover:underline break-words max-w-full">{t.door.also.says}</a>
                     )}
                   </div>
                 )}
@@ -1365,6 +1366,8 @@ export default function MyWorkPage() {
           page expires. */}
       <YourInterviews />
       <YourTrainings />
+
+      <YourHomeAddress />
 
       <section className="mb-8">
         <h2 className="font-serif text-lg text-etyme-ink mb-3">Where you work</h2>
@@ -1429,7 +1432,7 @@ export default function MyWorkPage() {
               <div key={i} className="p-4">
                 <div className="text-etyme-ink">{m.title}</div>
                 <p className="text-sm text-etyme-muted mt-1">{m.body}</p>
-                {m.cityChange && <span className="chip chip--attention text-[11px] mt-2 inline-block">New city</span>}
+                {m.cityChange && <span className="chip chip--attention text-[12px] mt-2 inline-block">New city</span>}
               </div>
             ))}
           </div>

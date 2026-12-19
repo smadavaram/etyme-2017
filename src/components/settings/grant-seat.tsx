@@ -147,20 +147,20 @@ export function GrantSeat({ onGranted }: { onGranted?: () => void }) {
       <form onSubmit={grant} className="space-y-3 max-w-xl">
         <div>
           <Lbl>The MSP</Lbl>
-          <input value={word} onChange={(e) => { setWord(e.target.value); setOffice(null) }} onBlur={find}
+          <input aria-label="The MSP" value={word} onChange={(e) => { setWord(e.target.value); setOffice(null) }} onBlur={find}
             placeholder="Its name, or its Etyme address" className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg" />
           {office && <p className="text-xs text-etyme-muted mt-1">{office.name} is on Etyme.</p>}
         </div>
         <div>
           <Lbl>The role it holds here</Lbl>
-          <select value={roleId} onChange={(e) => setRoleId(e.target.value)} className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg bg-etyme-raised">
+          <select aria-label="The role it holds here" value={roleId} onChange={(e) => setRoleId(e.target.value)} className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg bg-etyme-raised">
             <option value="" disabled>Choose one of your roles</option>
             {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select>
         </div>
         <div>
           <Lbl>Why</Lbl>
-          <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="They run our contractor program from January"
+          <input aria-label="Why" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="They run our contractor program from January"
             className="w-full px-3 py-2 text-sm border border-etyme-rule rounded-lg" />
         </div>
         {error && <FormMessage tone="error">{error}</FormMessage>}

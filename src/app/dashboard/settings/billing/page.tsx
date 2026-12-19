@@ -10,11 +10,12 @@ import { AbsorbPanel } from '@/components/settings/absorb-panel'
 import { LifetimePanel } from '@/components/settings/lifetime-panel'
 import { centsWords, type BillingView } from '@/lib/money/pricing-flow'
 import { formatDay } from '@/lib/format-date'
+import { invoiceToPay } from '@/lib/money/billing-status'
 import type { FirmStatement, StatementBadge } from '@/lib/money/etyme-statement'
 
 type Line = { id: string; description: string; amountCents: number }
 type Note = { id: string; number: string; reason: string; amountCents: number; issuedAt: string }
-type Inv = { id: string; number: string; periodStart: string; status: 'ISSUED' | 'PAID'; totalCents: number; dueAt: string; paidAt: string | null; payLinkUrl?: string | null; lines: Line[]; creditNotes: Note[] }
+type Inv = { id: string; number: string; periodStart: string; status: 'ISSUED' | 'REPORTED' | 'PAID'; totalCents: number; dueAt: string; paidAt: string | null; payLinkUrl?: string | null; lines: Line[]; creditNotes: Note[] }
 type Stmt = FirmStatement
 type Data = { billing: BillingView; invoices: Inv[]; statements: Stmt[]; mayBuy: boolean; taxNote: string; refundRule: string | null }
 
@@ -49,7 +50,8 @@ export default function PlanAndBillingPage() {
   }, [tick])
 
   if (refused) return <RefusedState says={refused} />
-  const open = d?.invoices.filter((i) => i.status === 'ISSUED') ?? []
+  const amountDueOf = (st?: Stmt) => (st?.ok ? st.amountDueCents : null)
+  const open = d?.invoices.filter((i, n) => invoiceToPay(i.status, amountDueOf(d.statements?.[n]))) ?? []
   return (
     <div className="space-y-4" data-plan-billing>
       <PageHead eyebrow={eyebrow} title={<>Plan &amp; billing{d ? ` · ${d.invoices.length} invoices` : ''}</>}

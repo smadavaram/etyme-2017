@@ -1,0 +1,108 @@
+{
+  "run": "43",
+  "figures": null,
+  "steps": [
+    {
+      "name": "01-job-request",
+      "seat": "Hiring manager (client)",
+      "result": "done on screen",
+      "detail": ""
+    },
+    {
+      "name": "02-send-to-supplier",
+      "seat": "Hiring manager (client)",
+      "result": "done on screen",
+      "detail": "sent from the job request form"
+    },
+    {
+      "name": "03-submission",
+      "seat": "Supplier owner",
+      "result": "done on screen",
+      "detail": "John Martinez at $110/h"
+    },
+    {
+      "name": "04-award",
+      "seat": "Hiring manager (client)",
+      "result": "DEFECT",
+      "detail": "the client does not see John Martinez on Data engineer, walk 43"
+    },
+    {
+      "name": "05-contract-so-po",
+      "seat": "Owner, HR, then contract manager (supplier)",
+      "result": "not reached",
+      "detail": "stopped at 04-award"
+    },
+    {
+      "name": "06-worker-files-week",
+      "seat": "Worker",
+      "result": "not reached",
+      "detail": "stopped at 04-award"
+    },
+    {
+      "name": "07-client-approves",
+      "seat": "Hiring manager (client)",
+      "result": "not reached",
+      "detail": "stopped at 04-award"
+    },
+    {
+      "name": "08-supplier-accepts",
+      "seat": "AP & Payroll (supplier)",
+      "result": "not reached",
+      "detail": "stopped at 04-award"
+    },
+    {
+      "name": "09-bill-drawn",
+      "seat": "Accounts receivable (supplier)",
+      "result": "not reached",
+      "detail": "stopped at 04-award"
+    },
+    {
+      "name": "10-bill-sent",
+      "seat": "Accounts receivable (supplier)",
+      "result": "not reached",
+      "detail": "stopped at 04-award"
+    },
+    {
+      "name": "11-invoice-receipt",
+      "seat": "AP clerk (client)",
+      "result": "not reached",
+      "detail": "stopped at 04-award"
+    },
+    {
+      "name": "12-three-way-check",
+      "seat": "AP clerk (client)",
+      "result": "not reached",
+      "detail": "stopped at 04-award"
+    },
+    {
+      "name": "13-payment-run-draft",
+      "seat": "AP clerk (client)",
+      "result": "not reached",
+      "detail": "stopped at 04-award"
+    },
+    {
+      "name": "14-payment-run-approved",
+      "seat": "Second person (client)",
+      "result": "not reached",
+      "detail": "stopped at 04-award"
+    },
+    {
+      "name": "15-payment-recorded",
+      "seat": "AP clerk (client)",
+      "result": "not reached",
+      "detail": "stopped at 04-award"
+    },
+    {
+      "name": "16-etyme-fee",
+      "seat": "Owner (supplier)",
+      "result": "not reached",
+      "detail": "stopped at 04-award"
+    },
+    {
+      "name": "17-monthly-statement",
+      "seat": "Owner (supplier)",
+      "result": "not reached",
+      "detail": "stopped at 04-award"
+    }
+  ]
+}

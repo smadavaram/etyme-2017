@@ -1,4 +1,5 @@
 import { jobBandReadable } from '../band-readable'
+import { namesFor } from '@/lib/non-solicit'
 import { jobWorkCountry } from '@/lib/work-country'
 import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext, realPersonId } from '@/lib/api-context'
@@ -170,6 +171,9 @@ export async function POST(
   )
 
   const results: Screened[] = []
+  // How this firm names each arrival: masked across a layer until it
+  // accepts the non-solicit, and again once the chain ends (decision 215).
+  const nameOf = await namesFor(companyId, arrivals)
 
   /**
    * The score, computing one where nobody has.
@@ -278,7 +282,7 @@ export async function POST(
     })
 
     const arriving: Arriving = {
-      personName: s.person.name,
+      personName: nameOf(s, s.person.name, s.fromCompany.name),
       vendorName: s.fromCompany.name,
       rateCents: s.rate,
       bandMaxCents: invite?.payMax ?? null,
@@ -367,7 +371,7 @@ export async function POST(
 
     results.push({
       submissionId: s.id,
-      personName: s.person.name,
+      personName: nameOf(s, s.person.name, s.fromCompany.name),
       vendorName: s.fromCompany.name,
       rateCents: s.rate,
       submittedAt: s.submittedAt,
@@ -458,6 +462,9 @@ export async function GET(
   const scoreFor = new Map(matches.map((m) => [m.consultant.personId, m.score]))
 
   const results: Screened[] = []
+  // How this firm names each arrival: masked across a layer until it
+  // accepts the non-solicit, and again once the chain ends (decision 215).
+  const nameOf = await namesFor(companyId, arrivals)
   for (const s of arrivals) {
     const outcome = await lastVerdict(
       { recordType: 'SUBMISSION', maxAttempts: MAX_ATTEMPTS },
@@ -467,7 +474,7 @@ export async function GET(
     )
     results.push({
       submissionId: s.id,
-      personName: s.person.name,
+      personName: nameOf(s, s.person.name, s.fromCompany.name),
       vendorName: s.fromCompany.name,
       rateCents: s.rate,
       submittedAt: s.submittedAt,

@@ -1,16 +1,22 @@
+import { reportingErrors } from '@/lib/alerts'
 import { NextRequest, NextResponse } from 'next/server'
 import { cronAuthorized } from '@/lib/cron-auth'
 import { prisma } from '@/lib/db'
-import { decide, signature, summarize, DEFAULT_WINDOW_DAYS } from '@/lib/auto-approval'
+import { decide, summarize, DEFAULT_WINDOW_DAYS } from '@/lib/auto-approval'
+import { notifyBulk, type NotifyParams } from '@/lib/notify'
 import { payerRung } from '@/lib/chain-top'
 import { weekFlag } from '@/lib/timesheet-flag'
-import { postAssertion } from '@/lib/order-postings'
-import { reportError } from '@/lib/alerts'
 
 /**
  * GET /api/cron/auto-approve
  *
- * Approve the timesheets nobody responded to, where the client agreed
+ * Since Dec 17 2026 this approves nothing. Silence never approves a
+ * timesheet (Sharath's ruling): a week past its window is chased, the
+ * approver named on the contract is told, and the run is written down.
+ * The path keeps its old name so the daily fan-out still reaches it.
+ *
+ * What follows is the history of the term it used to apply:
+ * approve the timesheets nobody responded to, where the client agreed
  * that silence counts.
  *
  * A contractor works a week, submits, and the manager who approves it is
@@ -39,7 +45,7 @@ import { reportError } from '@/lib/alerts'
  * the week cover the same days there is no single order to read, and
  * silence approves nothing.
  */
-export async function GET(request: NextRequest) {
+export const GET = reportingErrors('Nightly approval chase', async (request: NextRequest) => {
   if (!cronAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
@@ -59,6 +65,7 @@ export async function GET(request: NextRequest) {
           id: true,
           personId: true,
           companyId: true,
+          approverPersonId: true,
           clientCompanyId: true,
           endClientCompanyId: true,
           clientCompany: { select: { name: true } },
@@ -132,107 +139,46 @@ export async function GET(request: NextRequest) {
     )
   )
 
-  const approving = decisions.filter((d) => d.verdict === 'APPROVE')
-
-  for (const d of approving) {
+  // Silence never approves a timesheet (Sharath, Dec 17 2026). A week past
+  // its window ages into an alert: the approver named on the contract, or
+  // the client's placement desk where nobody is named, is chased, and the
+  // supplier is told the week is waiting. Nothing is signed here.
+  const chasing = decisions.filter((d) => d.verdict === 'CHASE')
+  const notes: NotifyParams[] = []
+  for (const d of chasing) {
     const sheet = waiting.find((t) => t.id === d.sheetId)!
     const { client: clientCompanyId, top } = terms.get(d.sheetId)!
-    // Only a week whose client issued the term is ever approved here.
-    if (!top) continue
-
-    // Idempotency guard: check if already approved before writing.
-    // If this cron runs twice, the timesheet's clientApprovedAt will be
-    // set from the first run, so it won't be in the waiting list on the
-    // second run. But if two runs happen concurrently before either
-    // updates, both could try to approve the same timesheet.
-    const existing = await prisma.workAssertion.findFirst({
-      where: {
-        timesheetId: d.sheetId,
+    const week = sheet.periodEnd.toISOString().slice(0, 10)
+    const approvers = sheet.sellContract.approverPersonId
+      ? [sheet.sellContract.approverPersonId]
+      : (await prisma.context.findMany({
+          where: { companyId: clientCompanyId, revokedAt: null, role: { permissions: { hasSome: ['timesheets.approve'] } } },
+          select: { personId: true },
+          take: 3,
+        })).map((x) => x.personId)
+    for (const personId of approvers) {
+      notes.push({
+        personId,
         companyId: clientCompanyId,
-        role: 'CLIENT_APPROVAL',
-        state: 'LIVE',
-      },
-    })
-
-    if (existing) continue
-
-    // Named nobody, in the ledger as well as the column. An automatic
-    // approval carrying a manager's id is a forged signature wherever it
-    // is written down.
-    const written = await prisma.workAssertion.create({
+        type: 'TIMESHEET',
+        title: `Waiting ${d.waitedDays} days: ${sheet.person.name}'s week ending ${week}`,
+        body: `${sheet.person.name}'s hours for the week ending ${week} are waiting for your approval. Nothing is approved until you approve it.`,
+        entityId: d.sheetId,
+      })
+    }
+    await prisma.automationLog.create({
       data: {
-        timesheetId: d.sheetId,
-        // The end client, not the vendor. A client approval asserted by
-        // the company that raised the invoice is the vendor approving
-        // its own bill, which is the whole thing two signatures exist to
-        // prevent.
-        companyId: clientCompanyId,
-        role: 'CLIENT_APPROVAL',
-        hours: Number(sheet.totalHours),
-        // The client's own rate on its own leg — the rung it pays — never
-        // the rate of the rung the hours are filed on, which in a chain
-        // is a supplier's price to its prime.
-        rateCents: top.billRate,
-        state: 'LIVE',
-        byId: null,
-        auto: true,
-        note: d.says,
+        companyId: top?.companyId ?? sheet.sellContract.companyId,
+        action: 'TIMESHEET_APPROVAL_CHASED',
+        summary: `${sheet.person.name}: week ending ${week} waiting ${d.waitedDays} days, approver chased`,
+        reason: d.says,
+        payload: { timesheetId: d.sheetId, waitedDays: d.waitedDays, chased: approvers },
+        reversible: false,
       },
-      select: { id: true },
-    }).catch(() => null)
-
-    // To the books, the same way the approve button and /assert post:
-    // revenue on the client's approval, to the month the work was done
-    // (`postAssertion`, lib/order-postings). Only the row this run wrote —
-    // a run that lost the race wrote none — and a posting is keyed on its
-    // assertion, so the same signature is never on the books twice. A
-    // posting that cannot be made (no exchange rate, a settled order) is
-    // reported and does not stop the other weeks being signed tonight.
-    // Named nobody, like the signature.
-    if (written) {
-      await postAssertion(written.id, null).catch((err) =>
-        reportError('cron/auto-approve: posting a week approved by silence', err),
-      )
-    }
-
-    // Idempotency guard: re-verify the timesheet status before updating.
-    // Another concurrent run may have already approved it.
-    const current = await prisma.timesheet.findUnique({
-      where: { id: d.sheetId },
-      select: { status: true, clientApprovedAt: true },
-    })
-
-    if (!current || current.status !== 'SUBMITTED' || current.clientApprovedAt) {
-      continue
-    }
-
-    await prisma.$transaction([
-      prisma.timesheet.update({
-        where: { id: d.sheetId },
-        // Names nobody, on purpose. An auto-approved sheet carrying a
-        // manager's id is a forged signature, and somebody disputing the
-        // invoice in four months needs to be able to tell them apart.
-        data: signature(now),
-      }),
-      prisma.automationLog.create({
-        data: {
-          // The supplier the client's order is to — on a direct placement
-          // the firm the hours are filed under, as before.
-          companyId: top.companyId,
-          action: 'TIMESHEET_AUTO_APPROVED',
-          summary: `${sheet.person.name}: ${Number(sheet.totalHours)} hours approved automatically`,
-          reason: d.says,
-          payload: { timesheetId: d.sheetId, waitedDays: d.waitedDays },
-          // Reversible: somebody can withdraw approval and the invoice
-          // has not gone yet.
-          reversible: true,
-        },
-      }),
-    ])
+    }).catch(() => {})
   }
+  if (notes.length > 0) notifyBulk(notes)
 
-  // The held ones are logged too, because a sheet sitting on an anomaly
-  // for three weeks is the thing nobody notices until a contractor rings.
   for (const d of decisions.filter((x) => x.verdict === 'HELD')) {
     const sheet = waiting.find((t) => t.id === d.sheetId)!
     await prisma.automationLog.create({
@@ -259,4 +205,5 @@ export async function GET(request: NextRequest) {
       says: summary.says,
     },
   })
-}
+})
+

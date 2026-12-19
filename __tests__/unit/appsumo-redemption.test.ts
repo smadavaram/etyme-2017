@@ -55,7 +55,7 @@ describe('the lifetime seat limit', () => {
     expect(seatRoom({ tierKey: 'TIER_3', maxSeats: 25, seatsNow: 24, adds: true })).toEqual({ ok: true })
     const r = seatRoom({ tierKey: 'TIER_3', maxSeats: 25, seatsNow: 25, adds: true })
     expect(r.ok).toBe(false)
-    if (!r.ok) expect(r.says).toBe('Your lifetime plan covers up to 25 team seats, and all 25 are in use. To add more, your firm moves to a monthly subscription. Ask Etyme to set it up.')
+    if (!r.ok) expect(r.says).toBe('Your lifetime plan covers up to 25 team seats, and all 25 are in use. To add more, your firm moves to a monthly subscription, where each team seat past 25 is $8 a month. Ask Etyme to set it up.')
   })
   it('a smaller tier stops at its own limit and names itself', () => {
     const r = seatRoom({ tierKey: 'TIER_1', maxSeats: 3, seatsNow: 3, adds: true })

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { verifiedExperience } from './start-rule-fixture'
 import { join } from 'node:path'
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, herYes } from './harness'
 import { day } from '@/lib/seed-days'
 
 import { POST as raiseRequisition } from '@/app/api/requisitions/route'
@@ -196,6 +196,7 @@ describe('2 · the program office sends it to suppliers, and a supplier answers'
 
   it('Pinnacle puts Tariq forward', async () => {
     as(PINNACLE)
+    await herYes({ personIds: [it_.worker], fromCompanyId: co['world-pinnacle'], requirementId: it_.requisition })
     const r = await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.requisition, personIds: [it_.worker], rate: 3800, fromCompanyId: co['world-pinnacle'],
     })))

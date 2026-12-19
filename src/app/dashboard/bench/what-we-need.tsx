@@ -135,7 +135,7 @@ export function WhatWeNeed({ onSaid }: { onSaid: (said: { ok: boolean; text: str
             <li key={w.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-[13px] text-etyme-ink">
                 {w.says}
-                <span className="block text-[11px] text-etyme-faint">Asked by {w.writtenBy} on {formatDay(w.createdAt)}</span>
+                <span className="block text-[12px] text-etyme-faint">Asked by {w.writtenBy} on {formatDay(w.createdAt)}</span>
               </span>
               {data.mayWrite && (
                 <button onClick={() => close(w.id)} className="text-[12px] text-etyme-action hover:underline">Stop asking</button>

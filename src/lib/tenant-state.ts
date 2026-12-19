@@ -63,7 +63,9 @@ export async function tenantIsReadOnly(companyId: string, now: Date = new Date()
     select: { edition: true, activatedAt: true, paidThrough: true, billingExempt: true },
   })
   if (!c) return false
-  return isReadOnly(trialOf({ ...c, edition: c.edition as PricedEdition, now }))
+  // A lifetime buyer's seats and access are bought (Pax, 2026-12-13): day 61 never turns it read-only.
+  const lifetime = !!(await prisma.lifetimeGrant.findUnique({ where: { tenantCompanyId: companyId }, select: { id: true } }))
+  return isReadOnly(trialOf({ ...c, edition: c.edition as PricedEdition, lifetime, now }))
 }
 
 type Refusable = {

@@ -568,7 +568,7 @@ export default function PayrollPage() {
       render: (row) => (
         <div>
           <p className="font-medium text-etyme-ink">{row.person.name}</p>
-          <p className="text-[11px] text-etyme-faint">
+          <p className="text-[12px] text-etyme-faint">
             {stateLabel(row.state)}
             {row.entity ? ` · ${row.entity.name}` : ''}
           </p>
@@ -620,7 +620,7 @@ export default function PayrollPage() {
           {/* A period paid at two rates says both, the way the payroll
               file splits it — never one rate over the whole period. */}
           {ratesSay(row.rates, row.payCurrency) && (
-            <span className="block text-[11px] text-etyme-muted">{ratesSay(row.rates, row.payCurrency)}</span>
+            <span className="block text-[12px] text-etyme-muted">{ratesSay(row.rates, row.payCurrency)}</span>
           )}
         </span>
       ),
@@ -636,14 +636,14 @@ export default function PayrollPage() {
           {row.totalApprovedHours > 0 ? row.totalApprovedHours.toFixed(1) : '—'}
           {/* The hours accepted, not the hours filed — and why they differ. */}
           {row.accepted && (
-            <span className="block text-[11px] text-etyme-muted" title={row.accepted}>
+            <span className="block text-[12px] text-etyme-muted" title={row.accepted}>
               Accepted hours, not the hours filed
             </span>
           )}
           {/* A week accepted at or under the line, said plainly: it is
               paid at straight time, and why. */}
           {row.straightTime && (
-            <span className="block max-w-[260px] text-left text-[11px] text-etyme-muted ml-auto">
+            <span className="block max-w-[260px] text-left text-[12px] text-etyme-muted ml-auto">
               {row.straightTime}
             </span>
           )}
@@ -663,7 +663,7 @@ export default function PayrollPage() {
           {row.grossPay > 0 ? formatCents(row.grossPay, row.payCurrency) : '—'}
           {row.overtime && (
             <span
-              className={`block text-[11px] font-normal ${
+              className={`block text-[12px] font-normal ${
                 (row.premiumCents ?? 0) > 0 ? 'text-etyme-muted' : 'text-etyme-attention'
               }`}
               title={row.overtime}
@@ -676,20 +676,20 @@ export default function PayrollPage() {
           {/* Overtime still owed on a week paid at straight time before
               "not exempt" was recorded: said first, never paid silently. */}
           {row.owedSinceRecorded && (
-            <span className="block max-w-[260px] text-left text-[11px] font-normal text-etyme-attention ml-auto">
+            <span className="block max-w-[260px] text-left text-[12px] font-normal text-etyme-attention ml-auto">
               {row.owedSinceRecorded}
             </span>
           )}
           {/* Part of the period paid already: what, and what is left. */}
           {row.partPaid && (
-            <span className="block max-w-[260px] text-left text-[11px] font-normal text-etyme-attention ml-auto">
+            <span className="block max-w-[260px] text-left text-[12px] font-normal text-etyme-attention ml-auto">
               {row.partPaid}
             </span>
           )}
           {/* The law's forty where no contract drew a line, or why it
               does not reach this worker — the sentence is the product. */}
           {row.payLine && (
-            <span className="block text-[11px] font-normal text-etyme-muted" title={row.payLine}>
+            <span className="block text-[12px] font-normal text-etyme-muted" title={row.payLine}>
               {row.payLine}
             </span>
           )}
@@ -789,7 +789,7 @@ export default function PayrollPage() {
             <span className="text-etyme-faint">—</span>
           )}
           {(row.payDatesOverdue?.count ?? 0) > 0 && row.payDatesOverdue!.earliest && (
-            <span className="block text-[11px] text-etyme-attention">
+            <span className="block text-[12px] text-etyme-attention">
               {row.payDatesOverdue!.count} overdue, from {utcDay(row.payDatesOverdue!.earliest)}
             </span>
           )}
@@ -898,7 +898,8 @@ export default function PayrollPage() {
             <button
               onClick={() => handleRunPayroll('process')}
               disabled={processing}
-              className="btn-primary disabled:opacity-50"
+              // One filled button: while Calculate is drawn beside it, it is the next step (UI defect R5, 2026-12-13).
+              className={`${runsHere && stats.pending > 0 ? 'btn-secondary' : 'btn-primary'} disabled:opacity-50`}
             >
               {processing ? 'Running…' : `Process (${stats.calculated})`}
             </button>
@@ -1010,7 +1011,7 @@ export default function PayrollPage() {
             {Object.entries(summary.byContractType)
               .filter(([, v]) => v.count > 0)
               .map(([type, v]) => (
-                <div key={type} className="flex items-center gap-1.5 text-[11px] text-etyme-muted">
+                <div key={type} className="flex items-center gap-1.5 text-[12px] text-etyme-muted">
                   <div className={`w-2 h-2 rounded-full ${
                     type === 'W2' ? 'bg-etyme-action' :
                     type === 'C2C' ? 'bg-etyme-attention' : 'bg-etyme-faint'
@@ -1173,7 +1174,7 @@ function BenchReserves() {
             <div>
               <p className="stat-label">Held for people</p>
               <p className="stat-value tabular-nums">{data.heldSays ?? formatCents(data.totalHeldCents ?? 0, data.heldCurrency)}</p>
-              <p className="mt-0.5 text-[11px] text-etyme-faint">
+              <p className="mt-0.5 text-[12px] text-etyme-faint">
                 Their money on our balance sheet, not ours.
               </p>
             </div>
@@ -1203,7 +1204,7 @@ function BenchReserves() {
                 </span>
               </div>
               <p className="mt-2 text-[13px] text-etyme-ink">{p.says}</p>
-              <p className="mt-2 text-[11px] text-etyme-faint tabular-nums">
+              <p className="mt-2 text-[12px] text-etyme-faint tabular-nums">
                 {p.movements} movement{p.movements === 1 ? '' : 's'}
               </p>
             </article>
@@ -1265,7 +1266,7 @@ function Statutory() {
               : '—'}
           </p>
           {!data.pack.currency && postedInMoreThanOneCurrency(summaries) && (
-            <p className="mt-0.5 max-w-[30ch] text-[11px] text-etyme-faint">
+            <p className="mt-0.5 max-w-[30ch] text-[12px] text-etyme-faint">
               More than one currency in the year, so there is no single total to give.
             </p>
           )}
@@ -1284,22 +1285,22 @@ function Statutory() {
       <p className="mt-3 max-w-[70ch] text-[13px] text-etyme-ink">{data.pack.says}</p>
       <p className="mt-1 max-w-[70ch] text-[13px] text-etyme-ink">{data.pack.yearPaidSays}</p>
       {data.pack.unpaidSays && (
-        <p className="mt-1 max-w-[70ch] text-[11px] text-etyme-muted">{data.pack.unpaidSays}</p>
+        <p className="mt-1 max-w-[70ch] text-[12px] text-etyme-muted">{data.pack.unpaidSays}</p>
       )}
       {(data.pack.wagesShort ?? []).map((w: any) => (
-        <p key={w.personId} className="mt-1 max-w-[70ch] text-[11px] text-etyme-attention">{w.says}</p>
+        <p key={w.personId} className="mt-1 max-w-[70ch] text-[12px] text-etyme-attention">{w.says}</p>
       ))}
       {data.pack.undatedSays && (
-        <p className="mt-1 max-w-[70ch] text-[11px] text-etyme-attention">{data.pack.undatedSays}</p>
+        <p className="mt-1 max-w-[70ch] text-[12px] text-etyme-attention">{data.pack.undatedSays}</p>
       )}
       {data.pack.receiptsWaitingSays && (
-        <p className="mt-1 max-w-[70ch] text-[11px] text-etyme-muted">{data.pack.receiptsWaitingSays}</p>
+        <p className="mt-1 max-w-[70ch] text-[12px] text-etyme-muted">{data.pack.receiptsWaitingSays}</p>
       )}
       {data.pack.receiptsUndatedSays && (
-        <p className="mt-1 max-w-[70ch] text-[11px] text-etyme-attention">{data.pack.receiptsUndatedSays}</p>
+        <p className="mt-1 max-w-[70ch] text-[12px] text-etyme-attention">{data.pack.receiptsUndatedSays}</p>
       )}
-      <p className="mt-2 max-w-[70ch] text-[11px] text-etyme-faint">{data.taxIdNote}</p>
-      <p className="mt-2 max-w-[70ch] text-[11px] text-etyme-faint">{data.deposits.proxySays}</p>
+      <p className="mt-2 max-w-[70ch] text-[12px] text-etyme-faint">{data.taxIdNote}</p>
+      <p className="mt-2 max-w-[70ch] text-[12px] text-etyme-faint">{data.deposits.proxySays}</p>
 
       {summaries.length > 0 && (
         <div className="mt-4 space-y-2">
@@ -1327,10 +1328,10 @@ function Statutory() {
       {data.deposits.deadlines?.length > 0 && (
         <div className="panel mt-4">
           <p className="stat-label">Deposit deadlines</p>
-          <p className="mt-1 max-w-[70ch] text-[11px] text-etyme-faint">{data.deposits.payDaysSay}</p>
+          <p className="mt-1 max-w-[70ch] text-[12px] text-etyme-faint">{data.deposits.payDaysSay}</p>
           <ul className="mt-2 space-y-1">
             {data.deposits.deadlines.map((d: any) => (
-              <li key={`${String(d.payDay)}-${d.paid}`} className="text-[11px] text-etyme-muted tabular-nums">
+              <li key={`${String(d.payDay)}-${d.paid}`} className="text-[12px] text-etyme-muted tabular-nums">
                 {d.paid === false ? 'due to be paid' : 'paid'} {plainDate(String(d.payDay))} → deposit by {plainDate(String(d.dueOn))}
                 {d.shifted && ' (moved off a non-business day)'}
               </li>
@@ -1382,30 +1383,30 @@ function ExemptAnswer({ row, onSaved }: { row: PayItem; onSaved: () => void }) {
   return (
     <span className="mt-1 block">
       <span className="flex flex-wrap gap-2">
-        <button type="button" className="btn-secondary !px-2 !py-1 !text-[11.5px]" disabled={saving} onClick={() => save('NONEXEMPT')}>
+        <button type="button" className="btn-secondary !px-2 !py-1 !text-[12px]" disabled={saving} onClick={() => save('NONEXEMPT')}>
           Not exempt
         </button>
-        <button type="button" className="btn-secondary !px-2 !py-1 !text-[11.5px]" disabled={saving} onClick={() => setOpen((o) => !o)}>
+        <button type="button" className="btn-secondary !px-2 !py-1 !text-[12px]" disabled={saving} onClick={() => setOpen((o) => !o)}>
           Exempt…
         </button>
       </span>
       {open && (
         <span className="mt-2 block space-y-1 text-etyme-ink">
           <label className="block">
-            <span className="block text-[11px] text-etyme-muted">Which exemption</span>
+            <span className="block text-[12px] text-etyme-muted">Which exemption</span>
             <select aria-label="Which exemption" className="input !py-1 !text-[12px]" value={basis} onChange={(e) => setBasis(e.target.value)}>
               <option value="">Pick one</option>
               {EXEMPTION_CHOICES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
             </select>
           </label>
           <label className="block">
-            <span className="block text-[11px] text-etyme-muted">Why, in a sentence</span>
+            <span className="block text-[12px] text-etyme-muted">Why, in a sentence</span>
             <textarea aria-label="Why, in a sentence" className="input !py-1 !text-[12px]" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
           </label>
-          <button type="button" className="btn-primary !px-2 !py-1 !text-[11.5px]" disabled={saving || !basis} onClick={() => save('EXEMPT')}>
+          <button type="button" className="btn-primary !px-2 !py-1 !text-[12px]" disabled={saving || !basis} onClick={() => save('EXEMPT')}>
             Record as exempt
           </button>
-          {!basis && <span className="block text-[11px] text-etyme-muted">Pick an exemption to record it.</span>}
+          {!basis && <span className="block text-[12px] text-etyme-muted">Pick an exemption to record it.</span>}
         </span>
       )}
       {refused && <span className="mt-1 block text-etyme-danger">{refused}</span>}

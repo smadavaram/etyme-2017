@@ -1,3 +1,4 @@
+import { appliedCreditsMinor, owedAfterCredits } from '@/lib/money/whole-cents'
 import { reportError } from '@/lib/alerts'
 import { DRAWS_NOTHING, BILL_NOT_SENT } from '@/lib/money/bill-state'
 import { NextRequest, NextResponse } from 'next/server'
@@ -390,6 +391,9 @@ export async function GET(request: NextRequest) {
       paid: true,
       dueAt: true,
       status: true,
+      // A credit note applied to a bill clears it as a payment does: one
+      // test of open for the tile and the line (Pax, 2026-12-18).
+      creditNotes: { select: { amount: true, appliedAt: true } },
       engagement: { select: { msa: { select: { vendorId: true, clientId: true } } } },
       workOrder: { select: { issuedById: true, issuedToId: true } },
     },
@@ -415,7 +419,7 @@ export async function GET(request: NextRequest) {
       id: i.id,
       number: i.number,
       currency: i.currency,
-      totalMinor: fromPrismaDecimal(i.total, i.currency).minor,
+      totalMinor: owedAfterCredits({ totalMinor: fromPrismaDecimal(i.total, i.currency).minor, paidMinor: 0, creditedMinor: appliedCreditsMinor(i.creditNotes, i.currency) }).netMinor,
       paidMinor: fromPrismaDecimal(i.paid, i.currency).minor,
       dueAt: i.dueAt,
       // The summary aggregates by direction and currency, not by

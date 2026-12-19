@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, prisma, freshWorld } from './harness'
+import { as, req, json, prisma, freshWorld, herYes } from './harness'
 import { day } from '@/lib/seed-days'
 
 import { POST as addConsultant } from '@/app/api/consultants/route'
@@ -45,11 +45,14 @@ const it_: Record<string, any> = {}
 const withId = async (fn: (r: any, ctx: any) => Promise<Response>, method: string, url: string, id: string, body?: unknown) =>
   json(await fn(req(method, url, body), { params: Promise.resolve({ id }) }))
 
-async function networkNames(email: string): Promise<string[]> {
+// Who a firm reads on its network, by person id: before her yes to it, a
+// partner's person reads masked, so her name is never what finds her row
+// (decision 215).
+async function networkIds(email: string): Promise<string[]> {
   as(email)
   const r = await json(await bench(req('GET', '/api/bench?scope=network')))
   expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
-  return [...r.body.data.tiers.RETAINED, ...r.body.data.tiers.MARKETING].map((l: any) => l.consultant.person.name)
+  return [...r.body.data.tiers.RETAINED, ...r.body.data.tiers.MARKETING].map((l: any) => l.consultant.personId)
 }
 
 describe('a new consultant reaches the prime their bench vendor sells through', () => {
@@ -75,7 +78,7 @@ describe('a new consultant reaches the prime their bench vendor sells through', 
   })
 
   it('the prime cannot see somebody who has not yet answered', async () => {
-    expect(await networkNames(PRIME)).not.toContain('Lena Ostrova')
+    expect(await networkIds(PRIME)).not.toContain(it_.personId)
   })
 
   it('her own page asks her, and does not yet count Tecwyn as marketing her', async () => {
@@ -92,17 +95,24 @@ describe('a new consultant reaches the prime their bench vendor sells through', 
     expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
     expect(r.body.data.state).toBe('GRANTED')
 
-    expect(await networkNames(PRIME)).toContain('Lena Ostrova')
+    expect(await networkIds(PRIME)).toContain(it_.personId)
 
     as(PRIME)
     const n = await json(await bench(req('GET', '/api/bench?scope=network')))
-    const row = n.body.data.tiers.MARKETING.find((l: any) => l.consultant.person.name === 'Lena Ostrova')
+    const row = n.body.data.tiers.MARKETING.find((l: any) => l.consultant.personId === it_.personId)
     expect(row.reach).toBe('NETWORK')
     expect(row.company.name).toBe('Tecwyn')
+    // Masked until she says yes to the prime: no name, place or page.
+    expect(row.masked).toBe(true)
+    expect(row.consultant.person.name).toBe('A consultant at Tecwyn')
+    expect(JSON.stringify(row)).not.toContain('Lena Ostrova')
+    expect(row.consultant.location).toBeNull()
+    expect(row.consultant.workAuth).toBeNull()
+    expect(row.publicPage).toBeNull()
   })
 
   it('a firm that does not trade with Tecwyn still does not see her', async () => {
-    expect(await networkNames(STRANGER)).not.toContain('Lena Ostrova')
+    expect(await networkIds(STRANGER)).not.toContain(it_.personId)
   })
 
   it('Tecwyn may keep her to itself, and the prime stops seeing her', async () => {
@@ -110,7 +120,7 @@ describe('a new consultant reaches the prime their bench vendor sells through', 
     const r = await withId(changeListing, 'PATCH', `/api/bench/listings/${it_.listing}`, it_.listing, { tier: 'RETAINED' })
     expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
     expect(r.body.data.listing.tier).toBe('RETAINED')
-    expect(await networkNames(PRIME)).not.toContain('Lena Ostrova')
+    expect(await networkIds(PRIME)).not.toContain(it_.personId)
 
     // On her trail: who moved her, and what that did.
     const trail = await prisma.accessLog.findFirst({
@@ -124,7 +134,7 @@ describe('a new consultant reaches the prime their bench vendor sells through', 
     as(SUB)
     const r = await withId(changeListing, 'PATCH', `/api/bench/listings/${it_.listing}`, it_.listing, { tier: 'MARKETING' })
     expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
-    expect(await networkNames(PRIME)).toContain('Lena Ostrova')
+    expect(await networkIds(PRIME)).toContain(it_.personId)
   })
 
   it('the prime cannot change a listing that lives on Tecwyn’s bench, and is not told it exists', async () => {
@@ -186,6 +196,49 @@ describe('a new consultant reaches the prime their bench vendor sells through', 
     expect(sent.body?.error, JSON.stringify(sent.body)).toBeUndefined()
   })
 
+  it('masked to the prime until she approves a hop to it, then her name and details are hers to show', async () => {
+    const prime = async () => {
+      as(PRIME)
+      const n = await json(await bench(req('GET', '/api/bench?scope=network')))
+      expect(n.body?.error, JSON.stringify(n.body)).toBeUndefined()
+      return n.body.data.tiers.MARKETING.find((l: any) => l.consultant.personId === it_.personId)
+    }
+    const before = await prime()
+    expect(before.masked).toBe(true)
+    expect(before.consultant.person.name).toBe('A consultant at Tecwyn')
+    expect(before.consultant.skills).toEqual(expect.arrayContaining(['Supply planning']))
+    expect(JSON.stringify(before)).not.toContain('Portland')
+
+    // A yes she gave Tecwyn to send her to the prime, for this one job.
+    await herYes({ personIds: [it_.personId], fromCompanyId: co['world-tecwyn'], toCompanyId: co['world-computer-systems'], requirementId: it_.requisition })
+    const after = await prime()
+    expect(after.masked).toBe(false)
+    expect(after.consultant.person.name).toBe('Lena Ostrova')
+    expect(after.consultant.location).toBe('Portland, OR')
+    await prisma.hopApproval.deleteMany({ where: { personId: it_.personId, fromCompanyId: co['world-tecwyn'] } })
+  })
+
+  it('a yes that ran out masks her again', async () => {
+    await herYes({ personIds: [it_.personId], fromCompanyId: co['world-tecwyn'], toCompanyId: co['world-computer-systems'], requirementId: it_.requisition })
+    await prisma.hopApproval.updateMany({ where: { personId: it_.personId, fromCompanyId: co['world-tecwyn'] }, data: { expiresAt: new Date(Date.now() - 1000) } })
+    as(PRIME)
+    const n = await json(await bench(req('GET', '/api/bench?scope=network')))
+    const row = n.body.data.tiers.MARKETING.find((l: any) => l.consultant.personId === it_.personId)
+    expect(row.masked).toBe(true)
+    expect(JSON.stringify(row)).not.toContain('Lena')
+    await prisma.hopApproval.deleteMany({ where: { personId: it_.personId, fromCompanyId: co['world-tecwyn'] } })
+  })
+
+  it('the prime asking her onto its own bench off Tecwyn’s asks under the masked name, never hers', async () => {
+    as(PRIME)
+    const asked = await json(await askForListing(req('POST', '/api/bench/listings', { consultantId: it_.consultantId, tier: 'MARKETING' })))
+    expect(asked.body?.error, JSON.stringify(asked.body)).toBeUndefined()
+    expect(JSON.stringify(asked.body)).not.toContain('Lena')
+    const l = await prisma.benchListing.findUniqueOrThrow({ where: { id: asked.body.data.listing.id }, select: { firmName: true } })
+    expect(l.firmName).toBe('A consultant at Tecwyn')
+    await prisma.benchListing.delete({ where: { id: asked.body.data.listing.id } })
+  })
+
   it('the prime asks to represent her, she agrees, and the prime submits her to Northbend', async () => {
     as(PRIME)
     const asked = await json(await askForListing(req('POST', '/api/bench/listings', { consultantId: it_.consultantId, tier: 'MARKETING' })))
@@ -193,6 +246,7 @@ describe('a new consultant reaches the prime their bench vendor sells through', 
     it_.primeListing = asked.body.data.listing.id
 
     // Asked is not agreed: the gate still refuses on an unanswered ask.
+    await herYes({ personIds: [it_.personId], fromCompanyId: co['world-computer-systems'], requirementId: it_.requisition })
     const early = await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.requisition, personIds: [it_.personId], rate: 3900, fromCompanyId: co['world-computer-systems'],
     })))
@@ -203,6 +257,7 @@ describe('a new consultant reaches the prime their bench vendor sells through', 
     expect(yes.body?.error, JSON.stringify(yes.body)).toBeUndefined()
 
     as(PRIME)
+    await herYes({ personIds: [it_.personId], fromCompanyId: co['world-computer-systems'], requirementId: it_.requisition })
     const r = await json(await submitCandidates(req('POST', '/api/submissions', {
       requirementId: it_.requisition, personIds: [it_.personId], rate: 3900, fromCompanyId: co['world-computer-systems'],
     })))
@@ -218,7 +273,7 @@ describe('a new consultant reaches the prime their bench vendor sells through', 
     expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
     expect(r.body.data.message).toContain('no firm it works with sees you')
 
-    expect(await networkNames(PRIME)).not.toContain('Lena Ostrova')
+    expect(await networkIds(PRIME)).not.toContain(it_.personId)
 
     // The firm is told why she left its bench.
     const logged = await prisma.automationLog.findFirst({
@@ -253,6 +308,14 @@ describe('a new consultant reaches the prime their bench vendor sells through', 
       where: { consultantId_companyId: { consultantId: seeded.consultantId, companyId: co['world-computer-systems'] } },
     })
     expect(at.state).toBe('INVITED')
+    // Masked until her yes (decision 215): the prime holds her title and
+    // skills under "A consultant at Tecwyn", never her name.
+    const person = await prisma.consultantProfile.findUniqueOrThrow({ where: { id: seeded.consultantId }, select: { skills: true, person: { select: { name: true } } } })
+    expect(at.firmName).toBe('A consultant at Tecwyn')
+    expect(at.firmSkills).toEqual(person.skills)
+    as(PRIME)
+    const own = await json(await bench(req('GET', '/api/bench?scope=company')))
+    expect(JSON.stringify(own.body)).not.toContain(person.person.name)
   })
 
   it('Tecwyn cannot share its bench with Vertex Global, a firm it does not trade with, and nobody is listed there', async () => {

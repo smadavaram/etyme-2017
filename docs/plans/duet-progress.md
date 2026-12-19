@@ -7,10 +7,12 @@
 | 1 Bill as a PDF | **Built, ready for the lead session's review.** `GET /api/invoices/[id]/pdf` | 12 unit + 8 integration pass; the two bill-link integration files (13) still pass; 15 route-wide rule files (446) pass | Not run: no test browser on this machine | None from a browser. A rendered sample of the PDF itself was checked with a PDF reader |
 | 2 Candidate to an off-Etyme client | **Built, ready for the lead session's review.** `POST /api/submissions/[id]/client-email` and the page `/shared/[token]`. No schema change | 8 unit + 7 integration pass; the whole unit and rule suite (1281 files, 23430 tests) passes | Not run: no test browser here; Forge runs them | None from a browser |
 | 3 Three staff screens | **Built, ready for the lead session's review.** The Owner's absorb panel on Plan & billing; the staff payments queue drawn on Superadmin. The three walks now press the screens | 6 unit + 7 integration (the walks' saves through the real routes) pass; the walk world was built three times on a scratch local database | Not run: no test browser here; Forge runs them twice | None from a browser |
-| 4 Worker home address | Taken by Forge into its own run (Pax, 2026-12-13); not built on this branch | — | — | — |
+| 4 Worker home address | **Built, local schema only** (decision 220 hand-off, 2026-12-14). New table PersonHomeAddress with dated history (a move adds a row, nothing is edited); `lib/home-address`; `GET/POST /api/me/home-address` (only the person, for themselves); "Your home address" section on My work with an "I moved" form. The payroll file carries `workState` and `homeState` on each line (home = the address in force on the period's last day; a remote site's work state is home); the GENERIC file adds `work_state,home_state`; ADP adds `Worked In State,Lived In State` and Paychex adds `Work State,Resident State` on every record (Pax, 2026-12-14: "withholding breaks without the pair"; neither file is limited to one state column, so nothing is dropped). A wage line with no home state, or working in one state and living in another, gets a note; no figure changes and nothing is skipped. Schema row in STATE.md; db push held | `worker-home-address` invariants (21), integration (5); payroll invariants 11 files / 242; seat and payroll integration 4 files / 30 | Screen walk and 1440/390 pairs parked (needs a browser) | Column names are from each provider's own vocabulary, not checked against a firm's live import template: confirm on the first real run. Strongest-model review owed before cut |
 | 5 Search terms and NAICS | **Built, ready for the lead session's review.** Schema change applied locally only, row in STATE.md's schema queue, push held | 25 unit (search-terms-and-naics) + 18 (link-and-reading-211, its exact field list updated to six) + 7 integration pass; 19 route, schema and matcher rule files (316) pass | Not run: no test browser here; Forge runs them | None from a browser |
 | 6 Trainings integration and the learner loop | **Built, ready for the lead session's review.** No schema change applied; one row queued in STATE.md | 13 unit (training profile, search and job gaps) + 271 integration (28 training files) pass; whole unit suite 23,583 pass | The learner loop walk (`__integration__/learner-loop.test.ts`) runs twice on fresh data through the real routes: 20 of 20 | None from a browser |
 | 7 AppSumo redemption | **Built, ready for the lead session's review.** Owner redeems on Plan & billing; staff load codes; 25-seat cap on the role and invite doors. Schema change applied locally only, row in STATE.md's schema queue, push held | 9 unit + 16 integration (appsumo-redemption) pass; 30 integration files touching billing, seats, access and partners (321) pass; whole unit and rule suite 1313 files / 23725 tests pass; type check clean | Not run: no test browser on this machine | Lifetime panel on Plan & billing |
+| 8 Contracts and their orders | **Built, ready for the lead session's review.** A rate or terms change moves the line to a new order under the same contract; the old order shows closed and "replaced by"; the orders list names each order's contracts, past ones as "(now on X)"; All orders stays the flat filter. Schema change (ContractOrderLink) applied locally only, row in STATE.md's schema queue, push held | 8 unit (order-replace) + 10 (lineage) + 9 integration (contract-order-replace); contract-order, review-c2 and one-time-charge files pass | Not run: no test browser on this machine | Order panel: "Rate or terms changed: new order" |
+| 9 Three-rule check | **Rules 1 and 2 built; rule 3's check built, its cap value open for the owner.** | 5 unit (resume-next-current) + 14 (commission-cap-check) + 6 integration (three-rule-check); 25 integration files near the change (381) pass; whole unit and rule suite passes except one guide test that came with the lead branch | n/a | CV delete message names the new current CV |
 
 ## Package 1: what was built
 
@@ -388,3 +390,159 @@ Checks: `__integration__/two-records-the-persons-yes.test.ts` (24) and `__tests_
 8. **The question is on the password page.** It is the only account page every signed-in person has. If there is a better home, the panel is one component (`components/shell/join-ask`).
 9. **No screenshot pair.** No test browser on this machine. The new panel, the menu line and the "Waiting on the person" section are parked with the other browser-only checks.
 10. **Files of other owners that I edited:** `prisma/schema.prisma` (one table appended), `src/lib/seed-rebuild.ts` and `__integration__/seed-covers-the-matrix.test.ts` (the new table declared, as their checks demand), `src/lib/domains.ts` (one route registered), `__tests__/invariants/every-route-has-a-door.test.ts` (the new door listed with its reason), `src/app/api/identity/route.ts` and `src/app/dashboard/identity/page.tsx` (the ask and the waiting list), `src/app/dashboard/settings/password/page.tsx` (one panel placed), `src/components/shell/header.tsx` and `mobile-nav.tsx` (one menu line each), `docs/security-posture.md` (the route-file total moved from 570 to 571, as its check demands; the count of routes that log a read is unchanged at 156).
+## The candidate loop, piece 1: onboarding papers land on her record (Pax, 2026-12-13)
+
+Decision 215, release 2, "Document upload in onboarding fixed".
+
+- **Found:** a paper she filed on her own page during onboarding (license, certification, degree, education evaluation) stayed on her own page only. It went to a firm only when a contract line asked for it, and a candidate being onboarded has no line, so the firm that asked her to onboard never saw it. Her résumé, I-9 Section 1 and background consent already landed.
+- **Fixed:** the paper now also goes to each firm whose onboarding she accepted and that still holds her bench yes (`firmsOnboardingHer`), as a paper about her that arrived and nobody examined: on that firm's Paperwork, its examiners told, and its open request for it answered. The same file twice is one paper. Once she takes back her bench yes, nothing new goes.
+- **On her card at the firm:** after her yes, each paper shows beside the I-9 and consent chips, as a link to the firm's existing paperwork door (`/api/documents/:id/file`), which already allows only the paperwork seat and logs every read.
+- **Checks:** `__integration__/onboarding-papers-land.test.ts` (5, red without the fix), `__tests__/unit/onboarding-papers.test.ts` (13).
+- **Not done:** no screen walk (no test browser here). Papers she filed before accepting stay with her; she files them again after her yes.
+
+## The candidate loop, piece 2: each hop approved by her, on the record (Pax, 2026-12-13)
+
+Decision 215, release 2, "She approves each upward hop, for one named next firm and one job, with an expiry; the bench recruiter can ask, never approve for her."
+
+- **Rule:** a new table `HopApproval` (her, the firm sending, the next firm or address, the job, ASKED / APPROVED / DECLINED, who asked, when she answered, when it runs out, the submission it let through). `lib/hop-approval`.
+- **Where it holds:** `POST /api/submissions` (a bench firm to the job's buyer; for a supplier's person a prime adopts, both hops) and `POST /api/submissions/:id/forward` (every onward and emailed hop). No live yes: nothing is sent, she is asked once, the firm reads "has been asked… Send again once they say yes." Her no holds and is not asked again.
+- **Her answer:** her own page (panel "Where firms ask to send you", `GET/POST /api/me/hop-approvals`) or, with no sign-in, the mailed link `/hop-approval/:token` (signed, one ask; opening it changes nothing, the buttons answer). One door for both (`answerHop`). No firm seat can answer: another person's ask reads as not there.
+- **Expiry:** a yes lasts 14 days, then the firm asks again. A yes already used cannot be changed.
+- **Exception:** her own employer (a live EMPLOYEE seat at the firm sending) staffs her without an ask: the employment is that consent. For Pax to confirm.
+- **Checks:** `__integration__/hop-approval.test.ts` (12), `__integration__/prime-to-client.test.ts` (forward held), `__tests__/unit/hop-approval.test.ts` (19). 23 older walk files now give her yes first (`herYes`, `herYesOnward`, `herYesAdopted` in the harness); no assertion loosened.
+- **Schema:** STATE.md schema queue. Applied locally only.
+- **Not done:** no screen walk (no test browser here).
+## The candidate loop, piece 3: her profile masked until her yes (Pax, 2026-12-13)
+
+Decision 215, release 2, "Her profile stays masked until her yes."
+
+- **Rule:** a firm reading another firm's person (its supplier's or trading partner's bench, a match on its job, a listing a partner shared to it) reads a masked profile until she approves a hop to it or has already been sent to it: "A consultant at <firm>", her title (dropped where it carries her name), her skills and when she is free. Not her name, place, work authorization, public page or a handle to reach her. `lib/masked-profile` (`maskedProfile`, `saidYesTo`).
+- **Where it holds:** matches (`GET /api/requirements/:id/matches`, rows from a supplier or trading partner; a buyer also gets no person id), the client's ask to a supplier (`.../matches/ask`: the answer, the thread message and the dashboard line), the partner bench (`GET /api/bench?scope=network`), Share to a partner's bench (the listing holds the masked name, title and skills), and Add to bench off a partner's bench (asks under the masked name).
+- **Unmasked by:** an approved hop to that firm still live, or used; any submission of her that firm received; on the partner bench, somebody already the reader's own. A no or a yes that ran out masks her again.
+- **Checks:** `__tests__/unit/masked-profile.test.ts` (8); new walks in `bench-reach` (3) and `bench-matching` (1). Six older walk files now find her by id or match, not by name, and assert the masked row; two source checks updated to the masked writes. No assertion loosened.
+- **Not covered:** the scorer's own sentences on `POST .../matches` (a rerun) are returned to a buyer as written; the screen reads GET. A prime that holds her id still reads her name in one submission refusal (a missing pay rate). No screen walk.
+
+## The candidate loop, piece 4: a résumé leaves only as a private link (Pax, 2026-12-13)
+
+Built. The firm a submission went to opens her résumé at `/api/resumes/:id/file`, signed in, for seven days from the send (`Submission.resumeLinkUntil`, `lib/resume-link`). After that, or once taken back, it is refused with a sentence naming the firm to ask. She, or the firm that sent her, takes it back at `POST /api/submissions/:id/resume-link` (REVOKE); only the firm that sent her sends it again for seven more days (RENEW), and not after she took it back herself. Every open, refusal and move is on her record (RESUME_READ, RESUME_LINK_MOVED). A firm it was sent to never gets a stored file address: the bytes come through the door. A bench ask she has not answered no longer reads her résumé (it did: any listing, in any state). No mail attaches a résumé (checked: none did).
+
+Checks: `__tests__/unit/resume-link.test.ts`, `__integration__/resume-private-link.test.ts` (7). 37 integration files that create submissions pass.
+
+Not covered: no screen button yet for Take back / Send again; the route exists. A send from before the rule closes seven days after it was made, so an old submission's client loses the file once this deploys.
+
+## The candidate loop, piece 5: the non-solicit on a hop across business layers (Pax, 2026-12-13)
+
+Built, on the owner's trigger. A submission carries the non-solicit (`Submission.nonSolicitRequired`, `lib/non-solicit`) when it goes from one firm to another that has no relationship of its own with her: not on its bench by her yes, not her employer. It never fires inside one firm or where that relationship exists. Set on every hop: POST /api/submissions (both rungs of an adoption), the forward route, and the two invitation answers. Until the receiving firm accepts, it reads her as "A consultant at <sender>" on its submissions list, the submission, the requisition and the Place sentence, and her résumé does not open. One tick and one press on the submissions screen (POST /api/submissions/:id/non-solicit) accepts it; who and when are on the submission, and the terms are on her record (NON_SOLICIT_ACCEPTED). Matching keeps her masked to that firm until then.
+
+How long it lasts (Sharath, 2026-12-13: "Let firms decide with default to 12 months"): each firm sets it on its settings page (`Company.nonSolicitMonths`, /api/settings/non-solicit), 12 months by default, any whole number of months with no upper limit, or no end date (null; Sharath: "Remove the cap"). Past 24 months, or with no end date, the firm gets a note, for information only, that some states limit how long they enforce a non-solicit; the setting saves as set, and nothing nudges a firm to shorten it (Sharath: Etyme protects recruiters and their firms for as long as they want). The length is copied onto each submission when it is sent, so terms already sent or accepted never change.
+
+Where the work is in a state that may not enforce a no-hire promise (California, North Dakota, Oklahoma for now), the firm that sent her gets a suggestion on its submissions list and its settings page to check the terms there (the state is the job's site, else its location, else, for a remote job, the candidate's home state from her profile; with none, nothing shows); nothing is blocked or changed, and the first showing per firm and state is in the automation log (Sharath, 2026-12-13: "Let ai suggest to employers and they can fix when they want").
+
+Checks: `__tests__/unit/non-solicit.test.ts`, `__integration__/non-solicit.test.ts`; three older walks now accept first (`acceptNonSolicits` in the harness).
+
+Not covered: the interviews list still names her to the receiving firm (a round comes after a shortlist, so the firm has normally accepted by then); placing her is not blocked before the accept, since the award pays through the firm that sent her. "Pod submissions" are read as hops where the firm already holds her; the Pods plugin is parked and sends no submissions.
+
+### The reveal lasts for the life of the submission chain (owner's ruling, Pax 2026-12-13 15:17 UTC)
+
+- Once the firm she was sent up to across a layer has accepted the non-solicit, it reads her name and opens her résumé link only while that submission chain runs. When the hop, a hop before it, or every hop after it ends (rejected, withdrawn, not selected), she reads masked again and the résumé link closes ("This submission has ended…"). Placed is not an end: she works there.
+- Her yes is the only thing that opens a reveal. An approved hop she has not been sent on yet reveals until it runs out; once used, the submission chain decides.
+- One reader of the name for the receiving firm (`namesFor` in lib/non-solicit, `chainsOpen` in lib/masked-profile), now used by the submissions list and detail, the job's candidates, the interviews list and one round, a submission's rounds, and the screen.
+- Not covered: a hop where the receiving firm already held her (no non-solicit) keeps her name, as before; so do sends made before piece 5 that carry no non-solicit.
+
+## Package 8: contracts and their orders (Pax, 2026-12-13)
+
+- A sell line's order panel lists its sales orders, a buy line's its purchase orders, oldest first, each with its dates; every order on the orders list names the contract it serves (decision 213 had the panel and the column; this adds the move).
+- "Rate or terms changed: new order" on a line's panel: say what changed (rate or terms), why, and when the new order starts; raise a new order or pick an open one between the same two firms. The line moves to it in one step; the old order ends the day before and shows "replaced by X · rate change".
+- A rate change also goes through the rate door, with its approval, from the new order's start date.
+- The old order closes only when no other contract is still on it (decision 47: one order can serve many contracts). Otherwise it stays open and the move is still recorded.
+- All orders stays the flat cross-contract list for billing runs.
+
+## Package 9: the three-rule check (Pax, 2026-12-13)
+
+- Rule 1, CV current: deleting the current CV makes the newest one left current, and the message says which. Deleting the last one still says the person now has no CV on file.
+- Rule 2, no rate change after the candidate accepts: the candidate's own door already refused it; the thread's message door did not, so a rate offer posted on the thread reopened an agreed rate. Both doors now ask the same question and refuse with 409.
+- Rule 3, commission cap: the cap was already applied on both commission runs. The new check runs many periods with several caps and proves the total never passes the cap, never goes negative, and never claws back when a cap is lowered.
+
+## For Pax (packages 8 and 9)
+
+1. Cap value: ruled by the owner (2026-12-13): each firm sets its own commission terms and cap in its settings (Payroll → Commissions defaults: per hour, or a share such as 4% or 8%, and an optional cap). Etyme sets no platform figure; no cap set means uncapped.
+2. Rule 1 wording: built as "the newest CV becomes current when the current one is deleted". If you meant a check on deleting a submission, say so.
+3. The rate record still reopens if somebody counters after an accept; both doors now refuse that counter, so it can't be written.
+4. The past-25 seats message names only the $8 per extra seat a month, because whether a lifetime firm also pays $199 is still open.
+5. One guide test fails on the lead branch: docs/guides/etyme-statement-and-fees.md changed in 499fcc4 but the published guide text was not refreshed.
+
+## Round-5 screen defects, one at a time (Pax queue item 4, 2026-12-13)
+
+| Defect | Commit | What changed | Checks |
+|---|---|---|---|
+| On-site counts disagree | 5630904 | People register counts people on live sell lines with no submission; one person with no offers reads Placed | `__integration__/on-site-count-agrees.test.ts` (6) |
+| '/' hint contrast | e31c7d8 | Crumb slash and idle sort marks use the 5.4:1 faint ink; `text-etyme-rule` never used for text | `ui-213-contrast.test.ts` |
+| Ask Etyme queue drawn twice | 5cf3e82 | With the strip showing, the reply says the items are on the card above | `ui-213-r5-queue-once.test.ts` |
+| "token" on sign-in settings | cf8e603 | Panel says "directory key" | `sign-in-settings-says.test.ts` |
+| Two dead anchors | d71a58d | Hero and empty states point only at sections the page draws | `ui-213-r5-anchors-land.test.ts` (every template × audience) |
+| Portal 401 and empty "Your book" | a7812f5 | Signed out: no fetch, one line and a sign-in link | `ui-213-signin-tenant.test.ts` |
+| Extra filled buttons | 816067e | Row and repeated-card actions are outlined; one fill per screen | `ui-213-r5-one-filled-button.test.ts` |
+| 26 tap targets under 24px | 087737a | Every button min 24×24 in the shared styles; 12 standalone small links min-h 24px | `ui-213-r5-labels.test.ts` |
+| Placeholder-only inputs, missing h1 | 043778f | 97 fields named (aria-label from the words beside them); Training, Proposals, Project teams head their refusal | `ui-213-r5-fields-named.test.ts` (parser over every screen) |
+| 10–11px labels | 485e0d9 | Every text-[11px]/[11.5px] is 12px; eyebrow, lbl, stat-label, pill, th 12px; Tailwind small sizes 12px | `small-text-floor.test.ts` (floor now 12px) |
+| Phone tables cut | 973d378 | 20 tables on 14 screens sit in the shared sideways-scroll box | `ui-213-r5-phone-tables.test.ts` (parser over every table) |
+| Tenant door dates, repeat rows | ec7755a | "On the record since" is the earlier of the page going live and the first placement; neighbouring identical rows fold into "6 placements started" with the span | `ui-213-r5-tenant-door-dates.test.ts` (8) |
+| Explainers above tables | b8d8022 | Alumni, supplier invoices, bench to bill, our bench, your commissions, program queue, approvers: each explainer kept word for word behind the "?" beside its heading. Bench and Timesheets were already fixed on this branch | `ui-213-r5-explainers-behind-tip.test.ts` (7) |
+| Compliance notes, spec number on screen | a448758 | Compliance's two section notes behind the "?"; supplier trust signals no longer print "Addendum D §D.3.3", a plain sentence sits behind the "?" | same check (11), plus no spec section number in screen text |
+| Jobs count changes with the tab | 61384ee | Route returns counts over every job the reader may see; Published, Archived and Matches tiles read them; footer says "Showing 20 of N" where the tab holds more | `__integration__/jobs-count-every-tab.test.ts` (3); 14 jobs integration files (310) and 19 unit files (439) still pass |
+| Menu says Training, decision 181 says Trainings | c0cd243 | Menu label, refusal heading and could-not-open line say Trainings; route unchanged; CLAUDE.md Supplier row updated | sidebar-nav, refusal-names-the-page, fields-named, plugin-switch, deskless-one-door |
+| Jammed login button at 390 | not changed | No browser on this seat and Pax's report is not in the repo, so I could not reproduce it. By the code at 390: logo 79px, Menu, Sign in and the outlined Start free fit with about 35px to spare, with no wrap set. Needs a seat with a browser | — |
+| Candidate public link | 827411f | Card and bench already drew it on this branch (if Pax saw it missing, production may predate 7aa8beb/a4c5cd9). The Candidates list's Public chip now opens her page | `candidate-public-link-opens.test.ts` (3); `public-profile-reachable` now 13 (bench row before, with and after her yes) |
+| Notices above the table (clarity pass) | this batch | Candidates: "N people are on your payroll, not here" was a panel above the table; now an "On your payroll" tile in the stats row that opens the bench. Payables: the note on why no days-to-pay figure shows sits behind the "?" beside the owed line | `ui-213-r5-explainers-behind-tip.test.ts` (13) |
+| Client Payables: tile and line disagree on "open" (R5-6, Sharath's yes 2026-12-13) | this commit | Each line now carries the tile's own test of open and its word from it (`payableLine` in lib/money/supplier-invoices). A line cleared by a credit note reads "Settled by credit", one paid to the cent "Paid", one stored as paid with money still owed "Part paid" and counted; open lines show as attention chips | `payables-tile-and-line-agree.test.ts` (5); payables integration 11 files / 142 |
+| Seat ruling: company-email employees billed like staff (Sharath, 2026-12-13) | 7ecb51d | One rule (`lib/money/seat-rows` + `isBillableSeat`) feeds the seat charge, the Plan & billing seat count, the lifetime plan's seats in use and the AppSumo 25-seat cap. An employee on one of the firm's own claimed domains (or a subdomain) is a seat even with no desk; free mail and Etyme's own domain never count. Placed workers (own-work reads only), viewers, consultants and client contacts stay free. Before, only a seat holding a desk counted, so a deskless company-email employee was free in the charge and the cap. Open for Pax: a placed W2 worker on a company email stays free | `company-email-seats` unit (10) and integration (3); related seat tests 8 files / 377, 4 integration files green |
+| Seat ruling refined: own domain AND internal role (Sharath, 2026-12-14) | this batch | `isBillableSeat` now needs both: an address on the firm's own **proved** (verified) domain, and an internal role (any role beyond own-work reads, Viewer excepted); a worker the firm placed (EMPLOYEE or CONSULTANT, own-work reads) on the own domain is a seat too. Personal email, a client's domain, another firm's domain, an unproved claim, clients and viewers: free. Same rule in the seat charge, Plan & billing count, lifetime seats in use and AppSumo cap. Changed from before: staff with a role on personal email were seats, now free; own-domain employees with no role (Member) were seats, now free, so the join door no longer refuses on a full lifetime plan and the cap bites when a role is given; placed workers on the own domain were free, now seats. Guide line updated. Public pages still say "workers are never seats": left for the homepage work | `company-email-seats` unit (11) and integration (3), `lifetime-plan-holds` and `appsumo-redemption` integration updated; full rule and unit suite 1327 files green |
+| Client 1% only when Etyme is the client's MSP (decision 220, money lane 2) | this batch | Already in the code: the client statement writer keeps a payment's fee only where Etyme's own record runs the client's whole program on the day it settled, and clips the $199 minimum to those days (`client-cycle-db` with `fee-rules`). Nothing proved it, so a new integration test does: the same paid bill carries the fee with Etyme as MSP, and none with no MSP, with another firm as MSP, or for a cycle after Etyme's seat ended. Noted, not changed: months before a cycle that were never written are billed late on it, at that month's own MSP | `client-fee-msp-only` integration (4), `client-cycle-writer` (7) green |
+| Seats past 25 at $8 a seat a month (decision 220, money lane 3) | this batch | No Tier 4 still: a monthly firm past 25 seats stays on Tier 3, and its month is $199 plus $8 for each seat past 25 (`seatMonthPriceCents` in `pricing-flow`). It used to refuse the whole client cycle at 26 seats. Changed in one place and read by the client statement (its seat line names the seats past 25), the day-prorated statement, the tenant statement, the founder workbook and the billing panel's words. Lifetime plans are unchanged: no seat line, capped at 25 where a seat is given. Charging: the seat count is read when the cycle is written, so a seat taken during the month is charged that whole month; the day-prorated statement prices the extra seats by the day like the tier. Flagged: the public pricing and home pages still say up to 25 seats (pinned to decision 210 by rule tests) | rule and unit suite 1327 files green; money and seat integration 9 files (76) green |
+
+Rule set after the last: 1174 files, 21179 tests green; unit 2611 green but the known guide test; integration over the public pages 104 green.
+
+## For Pax (round-5 defects)
+
+1. No old/new screenshot pairs: this seat has no browser (the Playwright download stays refused, and the cloud browser cannot open a local build). Every fix above is held by a test that reads the code; the pairs for decision 219 need a seat with a browser.
+2. Left to the lead's decision-219 work (ce48ea8): door pages' hero ask and free line, the lead form timing refusal, the homepage sample table.
+3. Tables below the fold and prose paragraphs: the explainers and notices that sat between a main screen's heading and its table are moved (b8d8022, a448758, this batch). Checked by reading the code on Candidates, Companies, Jobs, Submissions, Contracts, Timesheets, Expenses, Receivables, Payables and Bench; whether each table now starts above the fold needs a browser (parked).
+4. Completion item 26 (decision 208), checked by reading, nothing built: a sent bill is the customer's open item and a payment row clears it without editing the bill (walk: `a-client-fourteen-days-late-pauses-new-work`); dunning 3/7/14 is built; a supplier receipt books its ledger entry at receipt (`ap/bills` via `bookEvent`); the payment run proposes, needs a second approver and writes a payment row per receipt (`recordKeyedPayment`), and the receipt's own Pay goes through the same write. No door marks a bill paid without a payment row. The screen walk needs a browser.
+
+## Parked (needs a browser)
+
+Per the owner's usage cuts (2026-12-13): not attempted on this seat.
+
+- Old/new screenshot pairs at 1440 and 390 (decision 219 gate) for every screen change above.
+- Jammed login button at 390.
+- LearnAI look (track and lesson pages): a visual pass that needs to be seen.
+
+## Take back and Send again for a sent résumé link (Dec 14)
+
+- The firm that sent a résumé link now sees, on its sent submissions list, whether the link is open, taken back or ran out, with a Take back or Send again button when it may press one (needs the right to send submissions).
+- The candidate sees the same on her own page under "Where your résumé is open", and may take any open link back. Only the firm can send it again, and not after she took it back.
+- The receiving firm never sees these buttons.
+- Tests: 4 unit tests on how the link reads, 1 integration walk (firm takes back, she reads it, firm sends again, she reads it open).
+
+## Completion list, Dec 14 pass: stood down on B8, B11, B12
+
+Items #29 (B8 apply fields), #30 (B11 contract timeline) and #31 (B12 job feed) were built on this branch on Dec 14, then reverted here: `duet/candidate-job-pieces-2026-12-13` already holds fuller versions (a68b15e B8 to B10 and B15, 0f650cd B11, ac5d3a2 B12, plus 0fe76e6 B13 and 43a5004 B14) that touch the same files. Two versions would only give Forge a conflict to settle. Forge's gate takes those from that branch. Still on this branch from Dec 14: seats past 25 at $8 a seat (8e5b9f3), the MSP-only client fee proof (2b29265), ADP and Paychex with both states, and the two-part seat test.
+
+## Each hop in the submission chain approves on the record (Dec 14, Pax)
+
+- New record, `HopSignoff`, one row per approval per hop: who approved, when, at which hop (1 = the first firm sending her). Rows are only ever added.
+- Three parties can approve a hop: the sending firm (the seat that pressed send; a supplier's standing network offer; a key), the candidate (her yes to that one hop; her employer where her employer sent her; her yes to being put forward, for an email to a client off Etyme) and the receiving firm (its non-solicit click-accept, where the hop carries one).
+- Written on all six ways a hop is made: put forward, send on, email to a client off Etyme, non-solicit accept, answering a job signed in, answering a job from its emailed link.
+- `GET /api/submissions/:id/chain` reads the chain back from that record alone, hop by hop, in plain words, naming any approval that is not on the record and any non-solicit still to be accepted. She reads her whole chain; each firm reads only the hops it sent or received.
+- Fixed on the way: when a prime adopted a supplier's person, her yes to the lower hop was written on the upper hop. Each yes now sits on its own hop.
+- Flag for Pax: answering a job (signed in, or from its emailed link) sends her without asking her own yes to that hop; the firm asserts her consent. The record shows those hops with "the candidate's yes" as not on the record. Pax ruled 2026-12-15: ask her first (below).
+
+### Answering a job asks her first (Dec 15, Pax)
+- Pax: "Nothing goes out under a candidate's name without their yes; it's the same consent rule as the masked profile. If they say no, the answer doesn't go."
+- Both doors (signed in, and the emailed link) now ask her for this firm, this client and this job before the submission is made: 409 HOP_ASKED until she says yes, 409 HOP_DECLINED on her no. Her own employer is the exception, as on every other hop.
+- Her email is now required on an answer (422 NEED_HER_EMAIL), because it is how she is asked.
+- On her yes the submission goes, her yes is tied to it, and hop 1 records HER_YES beside the sender (PERSON signed in, SIGNED_LINK by link).
+- Known gap: her person, profile and resume made on the first, asked attempt stay on the firm's side while she decides.
+- Tests: __integration__/answer-asks-her-first.test.ts (7), unit NEED_HER_EMAIL_SAYS.
+- Submissions made before this read with their approvals named as not on the record; no backfill.
+- Tests: 8 unit, 7 new integration checks across hop-approval, prime-to-client and candidate-to-client.

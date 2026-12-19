@@ -24,7 +24,7 @@ import { OwnPapers } from '../../documents/own-papers'
 export default function PaperworkPage() {
   return (
     <div className="max-w-4xl">
-      <div className="text-[11px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">You</div>
+      <div className="text-[12px] uppercase tracking-[0.12em] text-etyme-faint font-medium mb-1">You</div>
       <h1 className="font-serif text-[28px] text-etyme-ink tracking-[-0.02em] mb-1">Your paperwork</h1>
       {/* The sentence under the heading is the section's own, so the
           page and the work page cannot describe the same list two

@@ -39,6 +39,16 @@ export interface Parties {
   clientCompanyId: string
   /** Where the work happens, when that differs. */
   endClientCompanyId: string | null
+  /**
+   * The approver named on the contract (`SellContract.approverPersonId`).
+   * Ruled Dec 17: the approved timesheet is the acceptance event, and only
+   * the approver named on the contract accepts it. Where a contract names
+   * one, nobody else at the firm receiving the work signs. Where it names none, the
+   * buyer's side signs as before, until the contract is given a name.
+   */
+  namedApproverPersonId?: string | null
+  /** Their name, for the refusal. */
+  namedApproverName?: string | null
 }
 
 export interface Actor {
@@ -65,6 +75,12 @@ export interface Actor {
 export interface Verdict {
   ok: boolean
   reason: string
+  /**
+   * Refused because the contract names someone else as its approver. No
+   * other door (a turn down the chain, a desk signing for the client)
+   * may lift this: only the named approver accepts the week.
+   */
+  notTheNamedApprover?: boolean
 }
 
 function holds(a: Actor, p: string): boolean {
@@ -114,7 +130,20 @@ export function mayApprove(a: Actor, t: Parties): Verdict {
     a.companyId === t.clientCompanyId ||
     (t.endClientCompanyId !== null && a.companyId === t.endClientCompanyId)
 
-  if (buyerSide) return { ok: true, reason: 'The buyer approving work done for them.' }
+  if (buyerSide) {
+    // The name binds the firm that receives the work (the end client where
+    // there is one). A firm in the middle of the chain is billed on this
+    // leg too, and still signs its own turn as before.
+    const receiver = t.endClientCompanyId ?? t.clientCompanyId
+    if (t.namedApproverPersonId && a.companyId === receiver && a.personId !== t.namedApproverPersonId) {
+      return {
+        ok: false,
+        reason: `Only ${t.namedApproverName ?? 'the approver named on the contract'} can approve this week, because the contract names them as its approver.`,
+        notTheNamedApprover: true,
+      }
+    }
+    return { ok: true, reason: 'The buyer approving work done for them.' }
+  }
 
   // A vendor with no client on the platform still has to be able to close
   // their own week, and refusing would stop billing altogether. Allowed,
@@ -131,5 +160,33 @@ export function mayApprove(a: Actor, t: Parties): Verdict {
 
 /** Nobody may approve their own hours, whatever else they hold. */
 export function approvingOwnHours(a: Actor, t: Parties): boolean {
-  return a.personId === t.personId
+  return acceptingOwnSubmission(a.personId, t.personId)
 }
+
+/**
+ * No self-acceptance (ruled 2026-12-17). The person who submits work (a
+ * week, a milestone deliverable, a pod submission) never accepts it, in
+ * any hat, in any company, on any hop. The check is on the person, never
+ * the seat: switching company in the switcher changes the seat and never
+ * the person, so it never makes a submitter their own acceptor. Extends
+ * the Dec 13 no-self-confirmation rule on payments to the acceptance
+ * hinge, and is the one test every acceptance door calls.
+ */
+export function acceptingOwnSubmission(acceptorPersonId: string | null | undefined, submitterPersonId: string | null | undefined): boolean {
+  return !!acceptorPersonId && !!submitterPersonId && acceptorPersonId === submitterPersonId
+}
+
+export const NO_SELF_ACCEPTANCE =
+  'Nobody accepts work they submitted themselves, whichever company they are signed in as. Someone else has to accept it.'
+
+/**
+ * The same firm on both sides of one hop: the seller and the buyer of that
+ * leg are one company. Allowed, but a different named person accepts
+ * (`acceptingOwnSubmission`), and the acceptance is flagged on the ledger.
+ */
+export function sameFirmBothSides(sellerCompanyId: string | null | undefined, buyerCompanyId: string | null | undefined): boolean {
+  return !!sellerCompanyId && sellerCompanyId === buyerCompanyId
+}
+
+export const SAME_FIRM_BOTH_SIDES =
+  'One firm sits on both sides of this hop, so the work was accepted by a named person other than the one who submitted it.'

@@ -62,6 +62,8 @@ interface POLine {
 interface PO {
   id: string
   number: string
+  /** This firm's contracts moved off this order on a rate or terms change (decision 213). */
+  pastContracts?: { id: string; side: 'SELL' | 'BUY'; personName: string; nowOn: string | null }[]
   /** What this reader calls it: "purchase order" or "sales order". */
   noun: string
   /** PO · SO. One row, read from whichever end you stand at. */
@@ -492,7 +494,8 @@ function orderShown(po: PO, f: OrderFilter): boolean {
 
 /** The contracts an order sits under: each line is one contract, opened on its own page. */
 function ParentContracts({ po }: { po: PO }) {
-  if (po.lines.length === 0) return <span className="text-etyme-faint">No contract yet</span>
+  const past = po.pastContracts ?? []
+  if (po.lines.length === 0 && past.length === 0) return <span className="text-etyme-faint">No contract yet</span>
   return (
     <span className="text-etyme-muted">
       {po.lines.map((l, i) => (
@@ -504,6 +507,19 @@ function ParentContracts({ po }: { po: PO }) {
           >
             {l.personName}
           </a>
+        </span>
+      ))}
+      {/* A contract moved to a new order on a rate or terms change still names this one as its old order. */}
+      {past.map((l, i) => (
+        <span key={`past-${l.id}`}>
+          {(po.lines.length > 0 || i > 0) && ', '}
+          <a
+            className="text-etyme-action underline"
+            href={`/dashboard/contracts?side=${l.side === 'SELL' ? 'sell' : 'buy'}&open=${l.id}`}
+          >
+            {l.personName}
+          </a>
+          <span className="text-etyme-faint"> (now on {l.nowOn ?? 'another order'})</span>
         </span>
       ))}
     </span>
@@ -526,7 +542,7 @@ const PO_COLUMNS: Column<PO>[] = [
     <span className="tabular-nums">
       {money(po.invoiced, po.currency)}
       {/* A bill not sent draws nothing; said apart, never added in. */}
-      {(po.notSent ?? 0) > 0 && <span className="block text-[11px] text-etyme-faint">{money(po.notSent!, po.currency)} not sent</span>}
+      {(po.notSent ?? 0) > 0 && <span className="block text-[12px] text-etyme-faint">{money(po.notSent!, po.currency)} not sent</span>}
     </span>
   ), hideOnMobile: true },
   { key: 'remaining', label: 'Left', align: 'right', render: (po) => <span className={`tabular-nums ${po.overdrawn ? 'text-etyme-attention' : ''}`}>{money(po.remaining, po.currency)}</span> },
@@ -568,9 +584,9 @@ function Lines({ po }: { po: PO }) {
         {po.lines.map((l, i) => (
           <li key={l.id} className="flex items-baseline justify-between gap-3">
             <span className="text-[13px] text-etyme-ink">
-              <span className="text-etyme-faint text-[11px] mr-1.5 tabular-nums">{i + 1}</span>
+              <span className="text-etyme-faint text-[12px] mr-1.5 tabular-nums">{i + 1}</span>
               {lineName({ side: l.side, personName: l.personName, siteName: l.siteName })}
-              <span className="text-[11px] text-etyme-muted ml-2">
+              <span className="text-[12px] text-etyme-muted ml-2">
                 {lineDoesForReader(
                   { side: l.side, personName: l.personName, paidToName: l.paidToName },
                   po.side,

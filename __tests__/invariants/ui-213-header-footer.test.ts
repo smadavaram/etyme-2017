@@ -93,7 +93,7 @@ describe('the hire-to-pay proof video (decision 213, item 6)', () => {
   })
 
   it('with a source set, the slot is a lazy video that never preloads, headed "Watch the 3-minute walk"', () => {
-    const html = renderToStaticMarkup(ProofVideo({ src: '/walk.mp4' })!)
+    const html = renderToStaticMarkup(ProofVideo({ src: '/walk.mp4', poster: '/walk.png' })!)
     expect(html).toContain('preload="none"')
     expect(html).toContain('Watch the 3-minute walk')
   })

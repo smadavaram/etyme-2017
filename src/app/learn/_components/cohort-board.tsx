@@ -14,10 +14,10 @@ export function CohortBoard() {
       {boards.map((b) => (
         <div key={b.cohortId} className="learn-card" style={{ minHeight: 0 }}>
           <p className="font-semibold">{b.name}</p>
-          <table className="w-full text-sm mt-2 tabular-nums">
+          <div className="overflow-scroll-x"><table className="w-full text-sm mt-2 tabular-nums">
             <thead><tr style={{ textAlign: 'left', color: '#6B6862' }}><th>Learner</th><th>Points</th><th>Weeks in a row</th><th>Badges</th><th>Done</th></tr></thead>
             <tbody>{b.rows.map((r) => <tr key={r.personId}><td>{r.name}</td><td>{r.points}</td><td>{r.weeks}</td><td>{r.badges}</td><td>{r.percent}%</td></tr>)}</tbody>
-          </table>
+          </table></div>
         </div>
       ))}
     </section>

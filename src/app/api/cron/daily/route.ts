@@ -32,7 +32,7 @@ import { startRun, finishRun } from '@/lib/alerts'
  * does not go out. Housekeeping last.
  */
 const JOBS = [
-  { path: 'auto-approve', does: 'approves the timesheets nobody responded to' },
+  { path: 'auto-approve', does: 'chases the approver on timesheets nobody has answered; silence never approves' },
   { path: 'due-cycles', does: 'generates the billing and pay cycles that fell due' },
   { path: 'flow-statements', does: 'issues each firm and each client its monthly statement for every cycle that has ended and has none yet' },
   { path: 'etyme-dunning', does: 'sends one reminder on each Etyme invoice that fell due, and lists the firms whose new flow is paused fifteen days past due' },

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { as, req, json, resetDatabase, prisma } from './harness'
+import { as, req, json, resetDatabase, prisma, herYes } from './harness'
 
 import { POST as submitCandidate } from '@/app/api/submissions/route'
 import { POST as awardSubmission } from '@/app/api/submissions/[id]/award/route'
@@ -176,6 +176,7 @@ beforeAll(async () => {
 describe('the submission names the seat that put the person forward', () => {
   it('a recruiter who puts her firm’s employee forward is written on the submission as who put him forward', async () => {
     as(ARDENT_RECRUITER)
+    await herYes({ personIds: [who.arun], fromCompanyId: co.ardent, requirementId: it_.requirement })
     const r = await json(await submitCandidate(req('POST', '/api/submissions', {
       requirementId: it_.requirement, personIds: [who.arun], rate: 11_500, fromCompanyId: co.ardent,
     })))
@@ -189,6 +190,7 @@ describe('the submission names the seat that put the person forward', () => {
 
   it('a vendor’s owner who puts a bench consultant forward is written as who put her forward', async () => {
     as(VERTEX)
+    await herYes({ personIds: [who.lena], fromCompanyId: co.vertex, requirementId: it_.requirement })
     const r = await json(await submitCandidate(req('POST', '/api/submissions', {
       requirementId: it_.requirement, personIds: [who.lena], rate: 10_500, fromCompanyId: co.vertex,
     })))

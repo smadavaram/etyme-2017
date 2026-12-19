@@ -63,7 +63,13 @@ import { standsAsAcceptanceSays } from '@/app/api/timesheets/chain-turn'
 const RUNTIME: Record<string, string> = {
   candidateGroup: 'Written when a firm names a list of its own candidates on the candidates screen (legacy parity B14); a seeded group would be a list nobody made.',
   candidateGroupMember: 'Written when a firm adds candidates to one of its groups, one or many at once (legacy parity B14); it follows a group, and no group is seeded.',
+  appSumoCode: 'Written when Etyme staff load a batch of AppSumo codes (AppSumo redemption, Pax 2026-12-13); a seeded row would claim a sale nobody made.',
+  lifetimeGrant: 'Written when a firm\'s Owner redeems an AppSumo code (AppSumo redemption, Pax 2026-12-13); a seeded row would claim a lifetime plan nobody bought.',
+  hopSignoff: 'Written when each hop of a submission approves it on the record (decision 215 release 2, Pax 2026-12-14); a seeded row would claim an approval nobody gave.',
+  personHomeAddress: 'Written when a worker records her home address (duet package 4, decision 220); a seeded row would claim an address nobody gave.',
+  contractOrderLink: 'Written when a contract moves to a new order on a rate or terms change (contracts and orders, Pax 2026-12-13); a seeded row would claim a change nobody made.',
   onboardingAsk: 'Written when a firm asks for a candidate\'s onboarding from her record, and her Accept (decision 211 addition 2); a seeded row would claim an ask nobody made.',
+  hopApproval: 'Written when a firm sends a candidate on and she is asked to approve that one hop, and by her answer (decision 215 release 2); a seeded row would claim a yes she never gave.',
   postingPeriodEvent: 'Written when Finance or the Owner closes or reopens a month (decision 205 item 4); a seeded row would claim a close nobody made.',
   expenseType: 'Written when a company adds its own expense type (decision 205); with no row the default types apply.',
   billingCharge: 'Written when a seat month, a credit purchase or a settlement is charged (decision 169); a seeded row would claim a charge nobody owed.',

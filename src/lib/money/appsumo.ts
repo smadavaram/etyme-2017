@@ -20,7 +20,7 @@
  *
  * Kept free of imports beyond the tiers, so a screen may read it.
  */
-import { SEAT_TIERS, type SeatTier } from './pricing-flow'
+import { SEAT_TIERS, SEATS_PAST_TOP, type SeatTier } from './pricing-flow'
 
 /** Where a lifetime plan came from. AppSumo is the only way one is bought today. */
 export const LIFETIME_SOURCE = 'APPSUMO' as const
@@ -76,13 +76,23 @@ export function lifetimePlanWords(i: { tierKey: string; maxSeats: number; seatsI
 export function seatCapSays(i: { tierKey: string; maxSeats: number }): string {
   const tier = tierOfKey(i.tierKey)
   const plan = tier && tier.key !== 'TIER_3' ? `Your lifetime plan, ${tier.name},` : 'Your lifetime plan'
-  return `${plan} covers up to ${i.maxSeats} team seats, and all ${i.maxSeats} are in use. To add more, your firm moves to a monthly subscription. Ask Etyme to set it up.`
+  // The monthly price past 25 (owner, 2026-12-13): $8 a month for each seat
+  // a person takes past 25. Whether a lifetime firm also pays the $199 for
+  // the 25 it already owns is still open, so the screen names only the $8.
+  const price = i.maxSeats >= SEATS_PAST_TOP.from ? `, where each team seat past ${SEATS_PAST_TOP.from} is $${SEATS_PAST_TOP.centsEach / 100} a month` : ''
+  return `${plan} covers up to ${i.maxSeats} team seats, and all ${i.maxSeats} are in use. To add more, your firm moves to a monthly subscription${price}. Ask Etyme to set it up.`
+}
+
+/** What a colleague reads when joining on the firm's own email domain would pass its lifetime limit. The plan's own words go to the Owner's record. */
+export function joinCapSays(firmName: string): string {
+  return `${firmName} has no team seat free on its plan, so you have not joined yet. Ask its Owner to add you.`
 }
 
 /**
  * Whether one more team seat fits. `seatsNow` counts the firm's team seats
- * today (`isBillableSeat`): workers, clients and viewers are never seats,
- * so they never meet the limit. `adds` is false when the change gives no new
+ * today (`isBillableSeat`): only own-domain people with a role, or placed
+ * on the own domain, are seats (and, while the firm has proved no domain,
+ * staff with a role on any address); everyone else never meets the limit. `adds` is false when the change gives no new
  * team seat (a seat already counted, or a role that is not a seat).
  */
 export function seatRoom(i: { maxSeats: number; tierKey: string; seatsNow: number; adds: boolean }): { ok: true } | { ok: false; says: string } {
