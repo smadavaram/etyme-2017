@@ -309,9 +309,9 @@ describe('the file each provider will actually take', () => {
       row({ assertion: nonexempt, weeks: [week({ overHours: 5, client: { treatment: 'SAME_RATE', appliedBps: 10_000 } })] }),
     ]))
     expect(csv.split('\n')[0]).toBe(
-      'Co Code,File #,Name,Reg Hours,O/T Hours,Rate,Period Start,Period End,Dept'
+      'Co Code,File #,Name,Reg Hours,O/T Hours,Rate,Period Start,Period End,Dept,Worked In State,Lived In State'
     )
-    expect(csv.split('\n')[1]).toBe(',E10041,Rohan Menon,40,5,78.00,2026-08-01,2026-08-15,')
+    expect(csv.split('\n')[1]).toBe(',E10041,Rohan Menon,40,5,78.00,2026-08-01,2026-08-15,,,')
   })
 
   it('writes Paychex a row per earnings code, which is how they price it', () => {
@@ -320,7 +320,7 @@ describe('the file each provider will actually take', () => {
     ]))
     const rows = csv.split('\n')
     expect(rows[0]).toBe(
-      'Employee ID,Employee Name,Earnings Code,Hours,Rate,Amount,Pay Period End,Cost Center'
+      'Employee ID,Employee Name,Earnings Code,Hours,Rate,Amount,Pay Period End,Cost Center,Work State,Resident State'
     )
     expect(rows[1]).toContain('REG')
     expect(rows[2]).toContain('OT')

@@ -24,19 +24,19 @@ function filesUnder(dir: string): string[] {
   })
 }
 
-// ── Ruling 2: Verified only after a person examined the paper ─────────
-describe('ruling 2: a certification reads Verified only when a person examined the paper', () => {
-  it('a certification she typed herself reads Self-reported', () => {
+// ── Ruling 2: Proven only after a person examined the paper ─────────
+describe('ruling 2: a certification reads Proven only when a person examined the paper', () => {
+  it('a certification she typed herself reads Claimed', () => {
     expect(publicCertifications({ issued: [], typedByHer: [{ name: 'AWS Solutions Architect' }] }))
-      .toEqual([{ name: 'AWS Solutions Architect', standing: 'Self-reported' }])
+      .toEqual([{ name: 'AWS Solutions Architect', standing: 'Claimed' }])
   })
-  it('a certificate a person confirmed and issued reads Verified', () => {
+  it('a certificate a person confirmed and issued reads Proven', () => {
     expect(publicCertifications({ issued: ['AI from Zero'], typedByHer: [] }))
-      .toEqual([{ name: 'AI from Zero', standing: 'Verified' }])
+      .toEqual([{ name: 'AI from Zero', standing: 'Proven' }])
   })
-  it('a typed certification with the same name as an issued one is listed once, as Verified', () => {
+  it('a typed certification with the same name as an issued one is listed once, as Proven', () => {
     expect(publicCertifications({ issued: ['AI from Zero'], typedByHer: [{ name: ' AI from Zero ' }] }))
-      .toEqual([{ name: 'AI from Zero', standing: 'Verified' }])
+      .toEqual([{ name: 'AI from Zero', standing: 'Proven' }])
   })
   it('nothing typed and nothing issued is an empty list', () => {
     expect(publicCertifications({ issued: [], typedByHer: null })).toEqual([])

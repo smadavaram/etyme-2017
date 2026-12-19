@@ -25,6 +25,7 @@ const SEED = 'seed, demo or simulation data, never a request'
 
 /** [one file, the reason it is not a client reader]. A whole folder is never named: a new file in it must say which side it reads. */
 const NOT_A_CLIENT_READER: [string, string][] = [
+  ['src/app/api/contracts/[id]/approver/route.ts', 'who approves a contract\u2019s weeks (ruled 2026-12-17): reads the contract\u2019s parties and the approver\u2019s name, never a line\u2019s contents'],
   ['src/lib/money/cut-fallback-flag.ts', 'the payer-cut fallback flag (decision 209, answer 12): reads a sell line’s company id to file the flag on the supplier’s own log; no client reads it, and no line’s contents leave'],
   ['src/lib/money/billing-db.ts', 'Etyme’s own fee: a person marks a sell line owned or originated (decision 175); it reads the line’s id and origin, never its contents, for no client'],
   ['src/lib/watch/i9-section2.ts', 'the nightly I-9 Section 2 watch (decision 207): reads a started line’s id, start date and person to nudge the employer’s HR; no client reads it, and no line’s contents leave'],

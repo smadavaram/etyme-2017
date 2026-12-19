@@ -13,6 +13,7 @@ import { WhereItStands } from './where-it-stands'
 import { RecordPlacementModal } from '../contracts/record-placement-modal'
 import { RECORDED_NOT_STARTED, mayRecordPlacementInline } from '@/lib/money/inline-placement'
 import { formatDay } from '@/lib/format-date'
+import { offersExpense, PICKER_PAGE_SIZE, PICKER_MAX_PAGES } from '@/lib/money/expense-on-draft'
 
 /**
  * Expenses working surface — reimbursable and company expenses.
@@ -197,19 +198,29 @@ function AddExpenseModal({ onClose, onCreated }: { onClose: () => void; onCreate
   useEffect(() => {
     async function load() {
       try {
-        const res = await fetch('/api/contracts?side=sell&state=IN_PROGRESS&limit=100&books=own')
-        if (res.ok) {
-          const body = await res.json()
-          const raw = body.data?.contracts ?? []
-          setContracts(
-            raw.map((c: any) => ({
-              id: c.id,
-              personId: c.person?.id ?? c.personId,
-              personName: c.person?.name ?? 'Unknown',
-              clientName: c.clientCompany?.name ?? c.clientName ?? 'Unknown',
-            }))
-          )
+        // Every page, live and recently ended (2026-12-15): the list caps a
+        // page at 50, so asking for 100 silently dropped every placement
+        // past the 50th, and an ended placement's last expense had no line.
+        const today = new Date().toISOString().slice(0, 10)
+        const raw: any[] = []
+        for (const state of ['IN_PROGRESS', 'ENDED']) {
+          for (let page = 1; page <= PICKER_MAX_PAGES; page++) {
+            const res = await fetch(`/api/contracts?side=sell&state=${state}&limit=${PICKER_PAGE_SIZE}&page=${page}&books=own`)
+            if (!res.ok) break
+            const body = await res.json()
+            const rows: any[] = body.data?.contracts ?? []
+            raw.push(...rows.filter((c) => offersExpense({ state: c.state ?? state, endDate: c.endDate ?? null }, today)))
+            if (page >= (body.data?.pagination?.totalPages ?? 1)) break
+          }
         }
+        setContracts(
+          raw.map((c: any) => ({
+            id: c.id,
+            personId: c.person?.id ?? c.personId,
+            personName: c.person?.name ?? 'Unknown',
+            clientName: c.clientCompany?.name ?? c.clientName ?? 'Unknown',
+          }))
+        )
       } catch {
         // Non-fatal — the dropdown will just be empty
       } finally {

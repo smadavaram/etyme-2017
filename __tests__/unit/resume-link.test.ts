@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  RESUME_LINK_DAYS, resumeLinkEnds, resumeLinkUntilFrom, resumeLinkLive, resumeLinkClosedSays, mayMoveLink,
+  RESUME_LINK_DAYS, resumeLinkEnds, resumeLinkUntilFrom, resumeLinkLive, resumeLinkClosedSays, mayMoveLink, resumeLinkView,
 } from '@/lib/resume-link'
 
 const DAY = 86_400_000
@@ -39,5 +39,37 @@ describe('a résumé leaves only as a private link (decision 215)', () => {
     expect(mayMoveLink({ move: 'REVOKE', ...none, isSender: true })).toEqual({ ok: true })
     expect(mayMoveLink({ move: 'RENEW', ...none, isSender: true })).toEqual({ ok: true })
     expect(mayMoveLink({ move: 'RENEW', ...none, isSender: true, revokedByHer: true })).toMatchObject({ ok: false, code: 'SHE_TOOK_IT_BACK' })
+  })
+})
+
+describe('how a sent résumé link reads, and which buttons it draws', () => {
+  const now = new Date('2026-12-14T12:00:00Z')
+  const base = { personId: 'her', submittedAt: new Date('2026-12-12T12:00:00Z'), resumeLinkUntil: new Date('2026-12-19T12:00:00Z'), resumeLinkRevokedAt: null, resumeLinkRevokedById: null }
+  const names = { to: 'Northbend', sender: 'Pinnacle' }
+
+  it('open: she and the sender may take it back; nobody sends it again', () => {
+    const her = resumeLinkView(base, now, 'HER', names)
+    expect(her).toMatchObject({ state: 'OPEN', mayTakeBack: true, maySendAgain: false })
+    expect(her.says).toContain('Northbend can open your résumé until')
+    expect(resumeLinkView(base, now, 'SENDER', names)).toMatchObject({ state: 'OPEN', mayTakeBack: true, maySendAgain: false })
+  })
+
+  it('ran out: only the sender may send it again', () => {
+    const out = { ...base, resumeLinkUntil: new Date('2026-12-13T12:00:00Z') }
+    expect(resumeLinkView(out, now, 'HER', names)).toMatchObject({ state: 'RAN_OUT', mayTakeBack: false, maySendAgain: false })
+    expect(resumeLinkView(out, now, 'SENDER', names)).toMatchObject({ state: 'RAN_OUT', maySendAgain: true })
+  })
+
+  it('taken back by her: nobody sends it again', () => {
+    const back = { ...base, resumeLinkRevokedAt: now, resumeLinkRevokedById: 'her' }
+    expect(resumeLinkView(back, now, 'SENDER', names)).toMatchObject({ state: 'TAKEN_BACK', maySendAgain: false })
+    expect(resumeLinkView(back, now, 'HER', names).says).toContain('You took the résumé link back')
+  })
+
+  it('taken back by the sender: the sender may send it again; a role that cannot put candidates forward draws no button', () => {
+    const back = { ...base, resumeLinkRevokedAt: now, resumeLinkRevokedById: 'recruiter' }
+    expect(resumeLinkView(back, now, 'SENDER', names).maySendAgain).toBe(true)
+    expect(resumeLinkView(back, now, 'SENDER', names, false).maySendAgain).toBe(false)
+    expect(resumeLinkView(base, now, 'SENDER', names, false).mayTakeBack).toBe(false)
   })
 })

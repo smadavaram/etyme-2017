@@ -115,6 +115,10 @@ export interface Line {
   // employer's payroll provider. A supplier never reads a client's codes.
   /** The order this bills under, for reconciliation. */
   orderNumber: string | null
+  /** The state the work is done in, two letters, where known (the site; a remote job's is home). */
+  workState: string | null
+  /** The state of home on the period's last day, from the worker's dated address (package 4). Never the street. */
+  homeState: string | null
   /** Things true of these figures that the figures cannot say themselves. */
   notes: string[]
 }
@@ -259,6 +263,10 @@ export interface SheetToPay {
   orderNumber: string | null
   employerName?: string | null
   clientName?: string | null
+  /** The state of work, two letters, where known. */
+  workState?: string | null
+  /** The state of home on the period's last day, where the worker gave one. */
+  homeState?: string | null
 }
 
 /**
@@ -429,6 +437,8 @@ export function buildExport(provider: Provider, sheets: SheetToPay[]): Export {
       })
 
     const notes = [...new Set(verdicts.flatMap((v) => v.caveats))]
+    const stateNote = taxStateNote(s)
+    if (stateNote) notes.push(stateNote)
     if (s.lineSays) notes.push(s.lineSays)
     for (const w of weeks) if (w.straightTime) notes.push(w.straightTime)
     if (contractGoverns) {
@@ -521,6 +531,8 @@ export function buildExport(provider: Provider, sheets: SheetToPay[]): Export {
         uncoveredPremiumCents: b.uncovered,
         currency: s.currency,
         orderNumber: s.orderNumber,
+        workState: s.workState ?? null,
+        homeState: s.homeState ?? null,
         notes,
       })
     }
@@ -660,6 +672,21 @@ function exportSays(
 }
 
 /**
+ * The state note on a wage line (package 4). A W-2 is taxed by the state of
+ * work and, in many states, the state of home; the provider withholds, so
+ * the file only says what it knows. Nothing is skipped for a missing state:
+ * the hours are still owed. Pure.
+ */
+export function taxStateNote(s: { personName: string; contractType: string; workState?: string | null; homeState?: string | null }): string | null {
+  if (!(WAGE_CONTRACT_TYPES as readonly string[]).includes(s.contractType)) return null
+  const work = s.workState ?? null
+  const home = s.homeState ?? null
+  if (!home) return `${s.personName} has no home address on file. The payroll provider needs the state of home for state tax.`
+  if (work && work !== home) return `${s.personName} works in ${work} and lives in ${home}. Both states may tax this pay; the payroll provider decides the withholding.`
+  return null
+}
+
+/**
  * The file itself.
  *
  * CSV, because every provider takes it and because a human can open it
@@ -680,38 +707,47 @@ export function toCsv(e: Export): string {
   // department, which Etyme does not keep. They never carry the client's
   // cost center or internal order. Those are the client's, and this file
   // is the employer's. The generic file has no cost column at all.
+  //
+  // Every file carries both states on every record: the state the work is
+  // done in and the state the person lives in (Pax, 2026-12-14: "withholding
+  // breaks without the pair"). Each takes its own column; if a provider's
+  // template ever allows only one, the work state goes in and the dropped
+  // home state is flagged to the owner, never left out silently.
   const rows: string[][] =
     e.provider === 'ADP'
       ? [
-          ['Co Code', 'File #', 'Name', 'Reg Hours', 'O/T Hours', 'Rate', 'Period Start', 'Period End', 'Dept'],
+          ['Co Code', 'File #', 'Name', 'Reg Hours', 'O/T Hours', 'Rate', 'Period Start', 'Period End', 'Dept', 'Worked In State', 'Lived In State'],
           ...e.lines.map((l) => [
             '', l.payrollId ?? '', l.personName, String(l.hours), String(l.overtimeHours),
             fileAmount(l.rateCents, l.currency), iso(l.periodStart), iso(l.periodEnd), '',
+            l.workState ?? '', l.homeState ?? '',
           ]),
         ]
       : e.provider === 'PAYCHEX'
         ? [
-            ['Employee ID', 'Employee Name', 'Earnings Code', 'Hours', 'Rate', 'Amount', 'Pay Period End', 'Cost Center'],
+            ['Employee ID', 'Employee Name', 'Earnings Code', 'Hours', 'Rate', 'Amount', 'Pay Period End', 'Cost Center', 'Work State', 'Resident State'],
             ...e.lines.flatMap((l) => [
               [
                 l.payrollId ?? '', l.personName, 'REG', String(l.hours),
                 fileAmount(l.rateCents, l.currency), fileAmount(l.regularCents, l.currency), iso(l.periodEnd), '',
+                l.workState ?? '', l.homeState ?? '',
               ],
               ...(l.overtimeHours > 0
                 ? [[
                     l.payrollId ?? '', l.personName, 'OT', String(l.overtimeHours),
                     fileAmount(l.rateCents, l.currency), fileAmount(l.overtimeCents, l.currency), iso(l.periodEnd), '',
+                    l.workState ?? '', l.homeState ?? '',
                   ]]
                 : []),
             ]),
           ]
         : [
-            ['payroll_id', 'name', 'contract_type', 'period_start', 'period_end', 'hours', 'overtime_hours', 'rate', 'regular_amount', 'overtime_amount', 'currency', 'order'],
+            ['payroll_id', 'name', 'contract_type', 'period_start', 'period_end', 'hours', 'overtime_hours', 'rate', 'regular_amount', 'overtime_amount', 'currency', 'order', 'work_state', 'home_state'],
             ...e.lines.map((l) => [
               l.payrollId ?? '', l.personName, l.contractType, iso(l.periodStart), iso(l.periodEnd),
               String(l.hours), String(l.overtimeHours), fileAmount(l.rateCents, l.currency),
               fileAmount(l.regularCents, l.currency), fileAmount(l.overtimeCents, l.currency),
-              l.currency, l.orderNumber ?? '',
+              l.currency, l.orderNumber ?? '', l.workState ?? '', l.homeState ?? '',
             ]),
           ]
 

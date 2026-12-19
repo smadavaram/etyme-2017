@@ -90,7 +90,7 @@ export const DOMAINS: Domain[] = [
       'app/shared', 'lib/candidate-to-client',
       'lib/document-stages', 'lib/contract-clearance', 'lib/packets', 'lib/packet-derivation', 'lib/attestation',
       'lib/worker-classification', 'lib/holds', 'lib/representation',
-      'lib/work-authorisation', 'lib/visa-worksite', 'lib/sourcing-exit', 'lib/sourcing-approach', 'lib/candidate-fixture', 'lib/profile-readiness', 'lib/rate-negotiation', 'lib/rate-move-door', 'lib/bench-consent', 'lib/bench-invite', 'lib/signed-link', 'lib/hop-approval', 'lib/masked-profile',
+      'lib/work-authorisation', 'lib/visa-worksite', 'lib/sourcing-exit', 'lib/sourcing-approach', 'lib/candidate-fixture', 'lib/profile-readiness', 'lib/rate-negotiation', 'lib/rate-move-door', 'lib/bench-consent', 'lib/bench-invite', 'lib/signed-link', 'lib/hop-approval', 'lib/hop-record', 'lib/masked-profile',
     'lib/resume-link', 'lib/non-solicit',
       'lib/governance', 'lib/governance-authorship', 'lib/governance-horizon', 'lib/tenure-days',
       // A supplier's standing with a client, and what a rule makes of it.
@@ -179,7 +179,7 @@ export const DOMAINS: Domain[] = [
       'lib/seed-scale/rates',
       'lib/periods', 'lib/recurring', 'lib/cycle-generator', 'lib/cycle-kinds', 'lib/contract-cycles', 'lib/cycle-complete', 'lib/expense-billing', 'lib/commission', 'app/dashboard/payroll/commissions', 'lib/holidays',
       'lib/invoice-loop', 'lib/invoice-match', 'lib/billing-cascade', 'lib/billing-plan',
-      'lib/payroll-export', 'lib/three-way-match', 'lib/purchase-order',
+      'lib/payroll-export', 'lib/home-address', 'lib/three-way-match', 'lib/purchase-order',
       'lib/cost-allocation', 'lib/contract-rate', 'lib/rate-line', 'lib/payroll-paid', 'lib/expense-approval',
       'lib/loose-ends', 'lib/erp-profiles', 'lib/ar-ageing', 'lib/credit',
       'lib/ap-delay', 'app/api/ap', 'app/dashboard/ap',
@@ -332,7 +332,7 @@ export const DOMAINS: Domain[] = [
       // Project teams (record 120, pods): a plugin, off by default.
       'lib/pods', 'app/api/pods', 'app/dashboard/pods', 'app/pods',
       'app/api/alumni', 'app/api/releasing-soon', 'app/api/benchmark',
-      'lib/match-engine', 'lib/candidate-fit', 'lib/bench-filter', 'lib/why',
+      'lib/match-engine', 'lib/end-date-watch', 'lib/candidate-fit', 'lib/bench-filter', 'lib/why',
       // Who a job request is matched against and what each viewer sees
       // (2026-09-30), and how long a person chose to stay on a bench.
       'lib/match-pool', 'lib/bench-stay', 'lib/bench-stay-record',

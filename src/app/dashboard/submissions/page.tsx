@@ -7,6 +7,7 @@ import { offerLine, mayRecordHerAnswer, rowStatusWord, type RowOffer } from './o
 import { ConfirmationDialog } from './confirmation-dialog'
 import { ClientEmailDialog } from './client-email-dialog'
 import { NonSolicitAccept } from './non-solicit-accept'
+import { ResumeLinkControls, type LinkView } from './resume-link-controls'
 import { EMAIL_TO_CLIENT } from './client-email-words'
 import { sendOnRefusalSays } from './send-on-words'
 import { centsTyped, typedFromCents } from '@/app/dashboard/requisitions/facts'
@@ -66,6 +67,8 @@ interface Submission {
   /** The non-solicit on a hop across layers, to the firm it went to (decision 215). */
   nonSolicit?: { open: boolean; terms: string } | null
   nonSolicitSuggestion?: string | null
+  /** The private résumé link this firm sent, with its Take back / Send again buttons. */
+  resumeLink?: LinkView | null
   /** The panel is the client's own; a supplier's copy of this row has null. */
   requirement: { id: string; title: string; skills: string[]; interviewers?: string[] | null; site?: string | null }
   fromCompany: { id: string; name: string }
@@ -1237,6 +1240,9 @@ export default function SubmissionsPage() {
           ) : null}
           {row.nonSolicitSuggestion ? (
             <p className="text-[12px] text-etyme-muted max-w-[260px]">{row.nonSolicitSuggestion}</p>
+          ) : null}
+          {direction === 'sent' && row.resumeLink ? (
+            <ResumeLinkControls submissionId={row.id} link={row.resumeLink} onMoved={fetchSubmissions} />
           ) : null}
         </div>
       ),

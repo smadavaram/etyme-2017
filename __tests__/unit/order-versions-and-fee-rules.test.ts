@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { supersede, versionOn, priceDays, splitByHours, retroLine, retroLines, sideFor, type OrderVersion } from '@/lib/money/order-versions'
 import { feeRulesForFlow, ETYME_MSP_FEE_RULES, invalidRules, capUnder, backPayCountsTowardMinimum, type FeeRules } from '@/lib/money/fee-rules'
-import { SEAT_TIERS, tierForSeats, seatMonthCharge, lifetimeCovers, IMPLEMENTATION_PRICING, isBillableSeat, PRICING } from '@/lib/money/pricing-flow'
+import { SEAT_TIERS, tierForSeats, seatMonthCharge, seatMonthPriceCents, seatTierWords, lifetimeCovers, IMPLEMENTATION_PRICING, isBillableSeat, PRICING } from '@/lib/money/pricing-flow'
 import { proratedSeats } from '@/lib/money/billing-module'
 
 // Decision 210: the requirements pack of 2026-12-10, §1 (tiers) and §2 (billing layers).
@@ -172,8 +172,18 @@ describe('tiers by team seats, no per-seat charge (decision 210, §1)', () => {
     expect(tierForSeats(25)).toMatchObject({ ok: true, tier: { name: 'Tier 3' } })
   })
 
-  it('there is no Tier 4: 26 seats is refused in a sentence, never priced by guess', () => {
-    expect(tierForSeats(26)).toEqual({ ok: false, says: expect.stringContaining('no larger tier') })
+  // Decision 220 (Sharath via Pax, 2026-12-13): no Tier 4; past 25 a monthly firm stays on Tier 3 and pays $8 a seat past 25.
+  it('there is no Tier 4: 26 seats stays on Tier 3, and the month is $199 plus $8 for the one seat past 25', () => {
+    expect(tierForSeats(26)).toMatchObject({ ok: true, tier: { name: 'Tier 3' } })
+    expect(seatMonthPriceCents(25)).toMatchObject({ ok: true, extraSeats: 0, cents: 19900 })
+    expect(seatMonthPriceCents(26)).toMatchObject({ ok: true, extraSeats: 1, cents: 20700 })
+    expect(seatMonthPriceCents(40)).toMatchObject({ ok: true, extraSeats: 15, cents: 31900 })
+    expect(seatMonthCharge({ startedAt: D('2026-01-01'), monthStart: D('2026-04-01'), seats: 30 })).toMatchObject({ owed: true, amountCents: 23900 })
+    expect(seatTierWords(30)).toBe('Tier 3, $239 a month ($199 for the first 25 seats, and $8 for each of the 5 past 25)')
+  })
+
+  it('a lifetime plan owes no seat month past 25 here: its cap is held where a seat is given', () => {
+    expect(seatMonthCharge({ startedAt: D('2026-01-01'), monthStart: D('2026-04-01'), seats: 30, shape: 'LIFETIME' }).owed).toBe(false)
   })
 
   it('there is no per-seat price in the price book', () => {

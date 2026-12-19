@@ -3,6 +3,7 @@ import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { hasPermission } from '@/lib/permissions'
 import { recordAccess, recordRefusal } from '@/lib/access-log'
+import { hopNumber, recordHop } from '@/lib/hop-record'
 import { reportingErrors } from '@/lib/alerts'
 import { appUrl } from '@/lib/app-url'
 import { clientOf } from '@/lib/holds'
@@ -171,6 +172,14 @@ export const POST = reportingErrors('Candidate to a client off Etyme', async fun
     where: { id: sub.id },
     data: { forwardedAt: now, forwardedVia: 'EMAIL', forwardedToEmail: to, forwardedById: caller.person.id },
   })
+
+  // The hop to the client approves on the record (Pax, 2026-12-14): the
+  // seat that sent it and her yes to being put forward there. `lib/hop-record`.
+  const at = { submissionId: sub.id, hop: (await hopNumber(sub.id)) + 1, toEmail: to }
+  await recordHop([
+    { ...at, party: 'SENDER', via: 'PERSON', companyId: caller.company.id, approvedById: caller.person.id, approvedAt: now },
+    { ...at, party: 'CANDIDATE', via: 'REPRESENTATION', approvedById: sub.personId, approvedAt: rep!.consentedAt ?? now },
+  ])
 
   return NextResponse.json({
     data: {

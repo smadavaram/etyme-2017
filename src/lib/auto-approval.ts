@@ -1,5 +1,15 @@
 /**
- * Approving a timesheet because nobody said no.
+ * A timesheet nobody has answered: chased, never approved by silence.
+ *
+ * Sharath's ruling, Dec 17 2026: in staffing the approved timesheet is the
+ * acceptance event, and the hiring manager named on the contract owns it.
+ * Unlike a pod milestone there is no deemed acceptance: silence never
+ * approves a timesheet. A week waiting past its window ages into an alert
+ * and the approver is chased. The history below explains the old term,
+ * which this file no longer applies: `decide` never returns an approval,
+ * and the nightly job chases where it used to sign.
+ *
+ * ── Before Dec 17 2026: approving a timesheet because nobody said no ──
  *
  * A contractor works a week, submits, and the manager who has to approve
  * it is on holiday. Two weeks later the vendor still cannot invoice, the
@@ -60,7 +70,8 @@ export interface Sheet {
 }
 
 export type Verdict =
-  | 'APPROVE'
+  /** Past its window and still unanswered: the approver is chased. Never approved. */
+  | 'CHASE'
   /** Still inside the window. */
   | 'WAITING'
   /** Held on an anomaly, whatever the window says. */
@@ -94,14 +105,6 @@ export function decide(s: Sheet, now: Date): Decision {
 
   if (s.clientApprovedAt) {
     return { ...base, verdict: 'ALREADY', says: 'Already approved.' }
-  }
-
-  if (!s.autoApproves) {
-    return {
-      ...base,
-      verdict: 'NOT_ALLOWED',
-      says: `${s.clientName} has not agreed to automatic approval. This waits for a person.`,
-    }
   }
 
   // A flagged week waits for a person, whatever the window says. The
@@ -140,13 +143,15 @@ export function decide(s: Sheet, now: Date): Decision {
 
   return {
     ...base,
-    verdict: 'APPROVE',
+    verdict: 'CHASE',
     says:
-      `Approved automatically. ${s.personName} submitted ${s.totalHours} hours ` +
-      `${waitedDays} days ago and ${s.clientName} agreed to a ${window} day window. ` +
-      `Nobody looked at it.`,
+      `${s.personName} sent ${s.totalHours} hours ${waitedDays} days ago and ${s.clientName} has not answered. ` +
+      `Silence never approves a timesheet, so the approver is being chased.`,
   }
 }
+
+/** The ruling, said once, for screens and tests. */
+export const SILENCE_NEVER_APPROVES = 'Silence never approves a timesheet. A week waiting past its window is chased.'
 
 /**
  * When a week started waiting for its signature, on a desk's queue.
@@ -193,7 +198,7 @@ export function signature(at: Date): {
 }
 
 export interface RunSummary {
-  approved: number
+  chased: number
   waiting: number
   held: number
   notAllowed: number
@@ -208,22 +213,22 @@ export interface RunSummary {
  */
 export function summarize(decisions: Decision[]): RunSummary {
   const n = (v: Verdict) => decisions.filter((d) => d.verdict === v).length
-  const approved = n('APPROVE')
+  const chased = n('CHASE')
   const waiting = n('WAITING')
   const held = n('HELD')
   const notAllowed = n('NOT_ALLOWED')
 
   if (decisions.length === 0) {
-    return { approved, waiting, held, notAllowed, says: 'No timesheets waiting on a client.' }
+    return { chased, waiting, held, notAllowed, says: 'No timesheets waiting on a client.' }
   }
 
   const bits: string[] = []
   if (held) bits.push(`${held} held for a person`)
-  if (approved) bits.push(`${approved} approved automatically`)
+  if (chased) bits.push(`${chased} past their window, approver chased`)
   if (waiting) bits.push(`${waiting} still inside the window`)
   if (notAllowed) bits.push(`${notAllowed} waiting on a client who has not agreed to this`)
 
-  return { approved, waiting, held, notAllowed, says: bits.join(', ') + '.' }
+  return { chased, waiting, held, notAllowed, says: bits.join(', ') + '.' }
 }
 
 /**
@@ -232,13 +237,10 @@ export function summarize(decisions: Decision[]): RunSummary {
  * Written out because a number in a settings field means nothing, and
  * somebody has to be able to check it says what they signed.
  */
-export function termSentence(windowDays: number | null, autoApproves: boolean): string {
-  if (!autoApproves) {
-    return 'Timesheets wait for a person however long that takes. Nothing is ever approved automatically.'
-  }
+export function termSentence(windowDays: number | null, _autoApproves?: boolean): string {
   const d = windowDays ?? DEFAULT_WINDOW_DAYS
   return (
-    `Timesheets are approved automatically if nobody has responded within ` +
-    `${d} working day${d === 1 ? '' : 's'}. Anything that looks unusual is held for a person regardless.`
+    `Timesheets wait for the approver named on the contract. Nothing is ever approved automatically: ` +
+    `a week not answered within ${d} working day${d === 1 ? '' : 's'} is chased.`
   )
 }

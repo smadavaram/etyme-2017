@@ -31,10 +31,11 @@ describe('the client’s cycle on its statement', () => {
     expect(r.absorbed).toEqual([])
   })
 
-  // Decision 210, found by the review: there is no Tier 4, and no tier is never a free month.
-  it('a client with 26 team seats is not billed its seats at $0.00 by silence: the cycle is refused in a sentence until a person decides it', () => {
+  // Decision 220: past 25 the client stays on Tier 3 and pays $8 a month for each seat past 25; never $0.00 by silence.
+  it('a client with 26 team seats is billed Tier 3 plus $8 for the one seat past 25', () => {
     const r = clientCycleStatement(base({ seats: { count: 26 } }))
-    expect(r).toEqual({ ok: false, says: 'Tier 3 holds up to 25 team seats; 26 is more, and there is no larger tier yet. Ask Etyme.' })
+    if (!r.ok) throw new Error(r.says)
+    expect(r.clientLines.find((l) => l.kind === 'SEATS')).toMatchObject({ amountCents: 20700, description: 'Tier 3, 26 team seats (1 past 25 at $8 each)' })
   })
 
   it('with its one agency absorbing, the agency’s statement carries the whole client fee and the client’s carries only its seats', () => {

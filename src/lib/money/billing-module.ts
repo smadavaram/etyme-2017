@@ -15,7 +15,7 @@
  *               over 2% is flagged before close
  */
 
-import { PRICING, CLIENT_FEE, bpOf, PACKAGES, tierForSeats, type PackageKey } from './pricing-flow'
+import { PRICING, CLIENT_FEE, bpOf, PACKAGES, seatMonthPriceCents, type PackageKey } from './pricing-flow'
 
 const DAY_MS = 86_400_000
 const isCents = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0
@@ -55,10 +55,11 @@ export function proratedSeats(i: { monthStart: Date; startSeats: number; changes
   let seatDays = 0
   let tierCentDays = 0
   const span = (n: number): { ok: false; says: string } | null => {
-    const t = tierForSeats(seats)
+    // The tier's price, plus $8 a month for each seat past 25 (decision 220), prorated like the tier.
+    const t = seatMonthPriceCents(seats)
     if (!t.ok) return t
     seatDays += seats * n
-    if (seats > 0) tierCentDays += t.tier.priceCents * n
+    if (seats > 0) tierCentDays += t.cents * n
     return null
   }
   let day = 1

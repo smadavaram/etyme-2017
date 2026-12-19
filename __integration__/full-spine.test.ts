@@ -1,3 +1,4 @@
+import { NO_SELF_ACCEPTANCE } from '@/lib/timesheet-authority'
 import { describe, it, expect, beforeAll, vi } from 'vitest'
 import { as, req, json, resetDatabase, prisma, herYes, herYesOnward } from './harness'
 import { verifiedExperience } from './start-rule-fixture'
@@ -1340,7 +1341,7 @@ describe('Step 15 — Priya files one week, once', () => {
       { params: Promise.resolve({ id: it_.timesheet }) }
     ))
     expect(r.status).toBe(403)
-    expect(r.body.error.message).toBe('Nobody approves their own hours.')
+    expect(r.body.error.message).toBe(NO_SELF_ACCEPTANCE)
   })
 })
 

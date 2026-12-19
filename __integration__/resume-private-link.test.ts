@@ -12,6 +12,8 @@ vi.mock('next-auth/next', () => ({ getServerSession: async () => null }))
 import { as, req, json, freshWorld, prisma } from './harness'
 import { GET as resumeFile } from '@/app/api/resumes/[id]/file/route'
 import { POST as moveLink } from '@/app/api/submissions/[id]/resume-link/route'
+import { GET as listSubmissions } from '@/app/api/submissions/route'
+import { GET as myPipeline } from '@/app/api/me/pipeline/route'
 
 const FIRM = 'world-brightmoor@demo.etyme.local'
 let firmId = ''
@@ -120,6 +122,30 @@ describe('a résumé leaves only as a private link', () => {
     // Her own firm still holds her CV: the link governs the client only.
     as(FIRM)
     expect((await open()).status).toBe(200)
+  })
+
+  it('the firm and she each read the link on their own screen, with only the buttons they may press', async () => {
+    as(FIRM)
+    const sent = await json(await listSubmissions(req('GET', '/api/submissions?direction=sent&limit=100')))
+    const row = (sent.body.data.submissions as any[]).find((x) => x.id === submissionId)
+    expect(row.resumeLink).toMatchObject({ state: 'TAKEN_BACK', mayTakeBack: false, maySendAgain: true })
+    expect(row.resumeLink.says).toContain('Your firm took the résumé link back')
+    as(herEmail)
+    const mine = await json(await myPipeline(req('GET', '/api/me/pipeline')))
+    const hers = (mine.body.data.submissions as any[]).find((x) => x.id === submissionId)
+    expect(hers.resumeLink).toMatchObject({ state: 'TAKEN_BACK', mayTakeBack: false, maySendAgain: false })
+    // Sent again by the firm: she sees it open and may take it back; the firm may not send it twice.
+    as(FIRM)
+    expect((await json(await move('RENEW'))).status).toBe(200)
+    as(herEmail)
+    const again = await json(await myPipeline(req('GET', '/api/me/pipeline')))
+    const open_ = (again.body.data.submissions as any[]).find((x) => x.id === submissionId)
+    expect(open_.resumeLink).toMatchObject({ state: 'OPEN', mayTakeBack: true, maySendAgain: false })
+    expect(open_.resumeLink.says).toContain(`${clientName} can open your résumé until`)
+    as(clientEmail)
+    const theirs = await json(await listSubmissions(req('GET', '/api/submissions?direction=received&limit=100')))
+    const seen = (theirs.body.data.submissions as any[]).find((x) => x.id === submissionId)
+    if (seen) expect(seen.resumeLink).toBeNull()
   })
 
   it('a firm whose ask she has not answered reads no file', async () => {

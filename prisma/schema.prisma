@@ -337,6 +337,7 @@ model Person {
   vendorBillOverridesSeconded  VendorBillMatchOverride[] @relation("vendorBillOverrideSecond")
   invoiceOverridesSeconded     InvoiceMatchOverride[]    @relation("invoiceOverrideSecond")
   payStubs                     PayStub[]                 @relation("payStubPerson")
+  homeAddresses                PersonHomeAddress[]
 
   @@index([name])
   @@index([createdAt])
@@ -4281,6 +4282,7 @@ model Match {
 // One record, two views. Sent for the origin, received for the destination.
 model Submission {
   hopApprovals  HopApproval[]            @relation("hopApprovals")
+  hopSignoffs   HopSignoff[]             @relation("hopSignoffs")
   confirmations SubmissionConfirmation[]
   offers        Offer[]
   id            String                   @id @default(cuid())
@@ -4624,6 +4626,36 @@ model HopApproval {
   @@index([requirementId])
   @@index([submissionId])
   @@index([toCompanyId])
+}
+
+/// Each hop in a submission chain approves on the record (decision 215,
+/// release 2; Pax 2026-12-14): who approved, when, at which hop. Rows are
+/// only ever added, one per party per hop; the chain's history is read
+/// from them alone (`lib/hop-record`). An email forward to a client off
+/// Etyme is a hop of its own, written on the submission it went out from.
+model HopSignoff {
+  id            String     @id @default(cuid())
+  /// The submission the hop is (or, for an email forward, went out from).
+  submissionId  String
+  submission    Submission @relation("hopSignoffs", fields: [submissionId], references: [id], onDelete: Cascade)
+  /// 1 for the first firm sending her, counting up the chain.
+  hop           Int
+  /// SENDER · CANDIDATE · RECEIVER
+  party         String
+  /// PERSON · SERVICE · NETWORK_OFFER · HER_YES · EMPLOYMENT · REPRESENTATION · CLICK_ACCEPT
+  via           String
+  /// The firm acting, where a firm approved.
+  companyId     String?
+  /// The person who approved (record, no key).
+  approvedById  String?
+  /// Her yes to this hop, where it was her yes (record, no key).
+  hopApprovalId String?
+  toCompanyId   String?
+  toEmail       String?
+  approvedAt    DateTime   @default(now())
+
+  @@unique([submissionId, hop, party])
+  @@index([approvedById])
 }
 
 /// One vendor representing one person at one client.
@@ -9434,6 +9466,30 @@ model SetupAnswer {
   answeredAt   DateTime    @default(now())
 
   @@unique([companyId, field])
+}
+
+/// A worker's home address with its dated history (duet package 4, parity
+/// A1; decision 220 hand-off). Rows are never edited: a move adds a new row
+/// from the day it takes effect, and the address in force on a day is the
+/// latest row that took effect on or before it. The payroll file reads only
+/// the state, never the street. Written by the person on their own page.
+model PersonHomeAddress {
+  id            String   @id @default(cuid())
+  personId      String
+  person        Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  street        String?
+  street2       String?
+  city          String?
+  /// For the US, the two-letter state code.
+  state         String?
+  postalCode    String?
+  country       String   @default("US")
+  /// The day this became home.
+  effectiveFrom DateTime
+  recordedById  String?
+  recordedAt    DateTime @default(now())
+
+  @@index([personId, effectiveFrom])
 }
 
 /// The company's legal and billing address. Every bill names them; no bill

@@ -112,6 +112,18 @@ describe('a client’s job request is matched with bench, suppliers first', () =
     }
   })
 
+  it('a client who reruns the match reads the same people masked: no name in any sentence the scorer wrote', async () => {
+    const data = await rematch(HIRING, s.job)
+    expect(data.matches.length).toBeGreaterThan(0)
+    const said = JSON.stringify(data)
+    expect(said).not.toContain('Tamsin')
+    expect(said).not.toContain('Okoro')
+    for (const m of data.matches) {
+      expect(m.personId).toBeNull()
+      expect(m.basis.length).toBeGreaterThan(0)
+    }
+  })
+
   it('once she approves being sent from her supplier to the client, the client reads her name on the match', async () => {
     const pinnacle = (await prisma.company.findFirstOrThrow({ where: { name: 'Pinnacle Resourcing' }, select: { id: true } })).id
     const tamsin = await prisma.person.findFirstOrThrow({ where: { name: 'Tamsin Okoro' }, select: { id: true } })

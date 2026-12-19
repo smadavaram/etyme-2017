@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getCallerContext } from '@/lib/api-context'
 import { prisma } from '@/lib/db'
 import { recordAccess, recordRefusal } from '@/lib/access-log'
+import { hopNumber, recordHop } from '@/lib/hop-record'
 import { reportingErrors } from '@/lib/alerts'
 import { nonSolicitTerms } from '@/lib/non-solicit'
 
@@ -75,6 +76,13 @@ export const POST = reportingErrors('Non-solicit accepted', async function post(
     where: { id: sub.id, nonSolicitAcceptedAt: null },
     data: { nonSolicitAcceptedAt: now, nonSolicitAcceptedById: caller.person.id },
   })
+  // The receiving firm's approval of this hop, on the record (Pax, 2026-12-14).
+  if (done.count > 0) {
+    await recordHop([{
+      submissionId: sub.id, hop: await hopNumber(sub.id), party: 'RECEIVER', via: 'CLICK_ACCEPT',
+      companyId: caller.company.id, approvedById: caller.person.id, toCompanyId: sub.toCompanyId, approvedAt: now,
+    }])
+  }
   if (done.count === 0) {
     const again = await load(id)
     return NextResponse.json({ ok: true, acceptedAt: again?.nonSolicitAcceptedAt ?? now, already: true })

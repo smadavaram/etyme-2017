@@ -325,10 +325,10 @@ const UNPROMPTED: Record<string, { rung: Rung; basis: Basis; says: string }> = {
     says:
       'The worker is her own one-person firm, and nobody accepts their own week, so the signature of the firm above her was recorded as her firm\u2019s acceptance instead of asking her. Nobody was asked or told. It can be withdrawn on the ledger with the signature it rests on.',
   },
-  TIMESHEET_AUTO_APPROVED: {
-    rung: 'L4',
+  TIMESHEET_APPROVAL_CHASED: {
+    rung: 'L0',
     basis: 'RULE',
-    says: 'This week was approved because nobody answered it in time and this client had already agreed, in writing, that silence counts as approval.',
+    says: 'Nobody answered this week in time, so the approver named on the contract was reminded. Silence never approves a timesheet (ruled 2026-12-17); nothing was signed or posted.',
   },
   REQUISITION_AUTO_CLEARED: {
     rung: 'L4',
@@ -566,7 +566,7 @@ const RULE_ATTRIBUTED = [
   'CLIENT_LISTED', 'CLIENT_CONTACT_RECORDED', 'CLIENT_CONTACT_REMOVED', 'COLLECTIONS_FACTORED', 'COLLECTIONS_OWNER_ASSIGNED',
   'COLLECTIONS_PROMISE_MADE', 'COLLECTIONS_STOP_WORK_ADVISED', 'COLLECTIONS_WRITTEN_OFF',
   'COMMISSION_RUN', 'COMPANY_CREATED', 'COMPANY_SETTINGS_CHANGED',
-  'CONSULTANT_CREATED', 'CONTRACT_ACTIVATED', 'CONTRACT_CANCELLED',
+  'CONSULTANT_CREATED', 'CONTRACT_ACTIVATED', 'CONTRACT_APPROVER_NAMED', 'CONTRACT_CANCELLED', 'HOP_SAME_FIRM_BOTH_SIDES',
   'CONTRACT_COMPLETED', 'CONTRACT_CREATED', 'CONTRACT_EXTENDED',
   'CONTRACT_PAUSED', 'CONTRACT_RESUMED', 'CONTRACT_VERIFICATION_REQUESTED',
   'CREDIT_LIMIT_CHANGED', 'CREDIT_LIMIT_SET', 'CUSTOM_DOMAIN_ADDED',
@@ -1477,10 +1477,10 @@ export const JOBS: Record<string, Job> = {
   },
   'auto-approve': {
     job: 'auto-approve',
-    rung: 'L4',
+    rung: 'L0',
     basis: 'RULE',
-    says: 'Approves the weeks nobody answered, but only where the client agreed in a setting that silence counts. Anything it is unsure of it holds for a person instead.',
-    writes: ['TIMESHEET_AUTO_APPROVED', 'TIMESHEET_HELD_FOR_PERSON'],
+    says: 'Reminds the approver named on the contract about weeks nobody answered in time. It never approves one: silence is not acceptance (ruled 2026-12-17).',
+    writes: ['TIMESHEET_APPROVAL_CHASED', 'TIMESHEET_HELD_FOR_PERSON'],
   },
   'agreement-terms': {
     job: 'agreement-terms',
