@@ -65,3 +65,17 @@ describe('client Payables: the tile and the line agree on open', () => {
     expect(fn).not.toMatch(/r\.status\.charAt\(0\)/)
   })
 })
+
+// Pax, 2026-12-18: "'Open' means issued until a payment or a credit note
+// clears it — one definition for the tile and for the line." The Payables
+// page and the dashboard's money summary both take an applied credit note
+// off what is owed before they count a bill as open.
+describe('one definition of open, wherever the bills are counted', () => {
+  for (const file of ['src/app/api/ap/route.ts', 'src/app/api/invoices/route.ts']) {
+    it(`${file} nets applied credit notes before it counts a bill`, () => {
+      const src = readFileSync(join(process.cwd(), file), 'utf8')
+      expect(src).toMatch(/creditNotes:\s*\{\s*select:\s*\{\s*amount:\s*true,\s*appliedAt:\s*true/)
+      expect(src).toContain('owedAfterCredits({ totalMinor: fromPrismaDecimal(i.total, i.currency).minor, paidMinor: 0, creditedMinor: appliedCreditsMinor(i.creditNotes, i.currency) }).netMinor')
+    })
+  }
+})
