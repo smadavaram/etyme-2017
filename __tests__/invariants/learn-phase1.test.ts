@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'fs'
 import { join } from 'path'
 import { isCalendarDate, cleanDues, dueLine, dayWords } from '@/lib/training/due'
 import { cleanVideo, cleanLink, readVideo, framesOf, nextFrame, playsInPage, clock, FRAME_FADE_MS, FRAME_HOLD_MS, LESSON_STEPS } from '@/lib/training/video'
-import { mayShowCredential, newVerificationCode, credentialPath, credentialCourseTitle, sharePostUrl, SHARE_POST_PARAMS, entryPath } from '@/lib/training/credential'
+import { mayShowCredential, newVerificationCode, credentialPath, credentialCourseTitle, sharePostUrl, SHARE_POST_PARAMS, entryPath, completionIssuer, ETYME_ISSUER, RECORDED_ON_ETYME } from '@/lib/training/credential'
 
 const root = process.cwd()
 const walk = (dir: string, out: string[] = []): string[] => {
@@ -220,6 +220,19 @@ describe('the credential page and the footer on a firm’s learning site', () =>
   })
   it('a title that is only the creator’s name is kept rather than printed empty', () => {
     expect(credentialCourseTitle('Tapin', ['Tapin'], 'Acme')).toBe('Tapin')
+  })
+  // 181 fix for 180 #1: Etyme's own courses read "Issued by Etyme"; any other
+  // course reads its publisher, with "Recorded on Etyme" under the name.
+  it('Etyme’s own course is issued by Etyme, wherever a firm runs it', () => {
+    expect(completionIssuer({ trackKey: 'operator', publisherName: 'Acme Staffing' })).toBe(ETYME_ISSUER)
+  })
+  it('a firm’s own course is issued by that firm, not by Etyme', () => {
+    expect(completionIssuer({ trackKey: null, publisherName: 'Acme Staffing' })).toBe('Acme Staffing')
+  })
+  it('the page says Recorded on Etyme under a publisher’s name, and only there', () => {
+    expect(page()).toContain('{v.issuer !== ETYME_ISSUER && <span className="block text-etyme-muted" data-recorded-on>{RECORDED_ON_ETYME}</span>}')
+    expect(RECORDED_ON_ETYME).toBe('Recorded on Etyme')
+    expect(page()).not.toContain('the completion {v.issuer} holds')
   })
   it('the credential page title is the course and the track, and the issuer is on its own line', () => {
     expect(page()).toContain('{v.courseTitle}{v.trackTitle && !v.courseTitle.endsWith(` — ${v.trackTitle}`)')

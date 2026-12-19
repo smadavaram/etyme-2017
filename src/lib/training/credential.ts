@@ -85,3 +85,20 @@ export function sharePostUrl(credentialUrl: string): string {
   const q = new URLSearchParams({ url: credentialUrl })
   return `https://www.linkedin.com/sharing/share-offsite/?${q.toString()}`
 }
+
+/** Etyme's own name on the completion page of one of its own courses (180 #1). */
+export const ETYME_ISSUER = 'Etyme'
+
+/**
+ * Who issues a course completion (181, fix for 180 #1). Etyme's own
+ * courses (the LearnAI tracks, wherever a firm runs them) read "Issued by
+ * Etyme". Every other course reads its publisher, the firm that owns the
+ * course, and the page adds "Recorded on Etyme": Etyme keeps the record
+ * and never signs a stranger's rubric as its own.
+ */
+export function completionIssuer(o: { trackKey: string | null | undefined; publisherName: string }): string {
+  return o.trackKey ? ETYME_ISSUER : o.publisherName
+}
+
+/** The line under a publisher's name: Etyme holds the record, the publisher issues. */
+export const RECORDED_ON_ETYME = 'Recorded on Etyme'

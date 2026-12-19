@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { THREE_HOUR_LABEL, ADVANCED_LABEL } from '@/lib/training/courses/duration'
 import { viewCredential } from '@/lib/training/learn-read'
-import { COMPLETION_PAGE_TITLE, entryPath } from '@/lib/training/credential'
+import { COMPLETION_PAGE_TITLE, ETYME_ISSUER, RECORDED_ON_ETYME, entryPath } from '@/lib/training/credential'
 import { formatMonth } from '@/lib/format-date'
 import { TYPE, SERIF, CTA_ROW } from '@/lib/public-site/grid'
 
@@ -39,13 +39,13 @@ export default async function CredentialPage({ params }: { params: Promise<{ ten
       <p><strong>{v.learnerName}</strong> finished this course.</p>
       {v.trackTitle !== 'Start Your AI Agency Tonight' && <p className="mt-1 text-sm text-etyme-muted" data-completion-scope>{THREE_HOUR_LABEL} (Beginner and Intermediate), and {ADVANCED_LABEL}.</p>}
       <dl className="mt-4 grid grid-cols-1 sm:grid-cols-[120px_1fr] gap-y-1 text-sm">
-        <dt className="text-etyme-muted">Issued by</dt><dd className="mb-2 sm:mb-0">{v.issuer}</dd>
+        <dt className="text-etyme-muted">Issued by</dt><dd className="mb-2 sm:mb-0" data-issuer>{v.issuer}{v.issuer !== ETYME_ISSUER && <span className="block text-etyme-muted" data-recorded-on>{RECORDED_ON_ETYME}</span>}</dd>
         <dt className="text-etyme-muted">Completed</dt><dd className="mb-2 sm:mb-0">{formatMonth(v.completedAt)}</dd>
       </dl>
       {v.skills.length > 0 && (
         <div className="mt-4"><h2 className="text-lg font-semibold">What {v.learnerName} is now good at</h2><ul className="list-disc pl-5">{v.skills.map((g) => <li key={g}>{g}</li>)}</ul></div>
       )}
-      <p className="mt-4 text-sm text-etyme-muted">This page is the record. It matches the completion {v.issuer} holds, and {v.learnerName} chose to show it. {v.learnerName} can take it down at any time.</p>
+      <p className="mt-4 text-sm text-etyme-muted">This page is the record. It matches the completion recorded on Etyme, and {v.learnerName} chose to show it. {v.learnerName} can take it down at any time.</p>
       </div>
       <div data-grid-cta="" className={CTA_ROW}><a className="learn-run inline-block" href={entryPath(r.tenantSlug)}>What are you? Start the course</a></div>
     </article>

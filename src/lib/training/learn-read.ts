@@ -5,7 +5,7 @@ import { lookFor, type SiteLook } from '@/lib/public-site/site-look'
 import { trackOf } from './courses/index'
 import { learnOpen } from './learn-gate'
 import { readVideo, type LessonVideoView } from './video'
-import { credentialCourseTitle, mayShowCredential, type CredentialRefusal } from './credential'
+import { completionIssuer, credentialCourseTitle, mayShowCredential, type CredentialRefusal } from './credential'
 
 export interface LearnTenant { id: string; name: string; slug: string; look: SiteLook }
 
@@ -65,7 +65,7 @@ export async function readCredential(slug: string, code: string): Promise<{ ok: 
 export async function viewCredential(slug: string, code: string): Promise<{ ok: true; view: CredentialView; tenantSlug: string } | { ok: false; reason: CredentialRefusal }> {
   const r = await readCredentialWithSubject(slug, code)
   if (r.ok) {
-    logAccess({ subjectId: r.personId, action: 'PROFILE_VIEW', reason: `Somebody with the link opened ${r.view.learnerName}'s course completion page for ${r.view.courseTitle} at ${r.view.issuer}. She chose to show it.` })
+    logAccess({ subjectId: r.personId, action: 'PROFILE_VIEW', reason: `Somebody with the link opened ${r.view.learnerName}'s course completion page for ${r.view.courseTitle} (issued by ${r.view.issuer}). She chose to show it.` })
     return { ok: true, view: r.view, tenantSlug: r.tenantSlug }
   }
   const subject = r.personId ? { personId: r.personId } : r.companyId ? { companyId: r.companyId } : null
@@ -87,7 +87,7 @@ async function readCredentialWithSubject(slug: string, code: string): Promise<{ 
   const source = course.sourceCompanyId ? await prisma.company.findUnique({ where: { id: course.sourceCompanyId }, select: { name: true } }) : null
   return {
     ok: true, tenantSlug: c.slug, personId: row.enrollment.person.id,
-    view: { courseTitle: credentialCourseTitle(course.title, [course.company.name, source?.name, COURSE_CONTENT_AUTHOR], c.name), trackTitle: (course.trackKey && trackOf(course.trackKey)?.title) || null, issuer: c.name, learnerName: row.enrollment.person.name, completedAt: row.enrollment.completedAt ?? row.shownAt!, code: row.verificationCode,
+    view: { courseTitle: credentialCourseTitle(course.title, [course.company.name, source?.name, COURSE_CONTENT_AUTHOR], c.name), trackTitle: (course.trackKey && trackOf(course.trackKey)?.title) || null, issuer: completionIssuer({ trackKey: course.trackKey, publisherName: course.company.name }), learnerName: row.enrollment.person.name, completedAt: row.enrollment.completedAt ?? row.shownAt!, code: row.verificationCode,
       skills: [...((course.trackKey && trackOf(course.trackKey)?.goodAt) || [])] },
   }
 }
