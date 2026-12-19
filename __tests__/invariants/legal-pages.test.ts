@@ -150,10 +150,12 @@ describe('The three legal pages are the text the founder approved, published who
   })
 
   it('each legal page is in force from November 22, 2026, and says it was last updated that day', () => {
+    // The Privacy Notice was changed once since, on the owner's word (2026-12-19: the Google Fonts row).
+    const updated: Record<string, string> = { '/privacy': 'December 19, 2026' }
     for (const page of LEGAL_PAGES) {
       expect(page.dates.map((d) => [d.label, d.value.map((r) => r.text).join('')]), page.href).toEqual([
         ['Effective date', 'November 22, 2026'],
-        ['Last updated', 'November 22, 2026'],
+        ['Last updated', updated[page.href] ?? 'November 22, 2026'],
       ])
     }
     expect(DOCUMENT).toContain('doc.dates.map((d) => (')
@@ -287,7 +289,11 @@ describe('What the three documents say is what the code does', () => {
   it('every service named as receiving personal data is one the code calls, and every outside service the code calls is named', () => {
     const privacy = namesIn(tableIn(PRIVACY_NOTICE, '6.'), 'Service provider')
     const annex = namesIn(tableIn(DATA_PROCESSING_ADDENDUM, 'Annex A'), 'Sub-processor')
-    expect(annex, 'the DPA and the notice must list the same services').toEqual(privacy)
+    // Google Fonts is named in the notice on the owner's word (2026-12-19). The DPA's
+    // sub-processor list is a contract with customers and is the owner's to amend; until he
+    // does, it is the one service the notice names that the annex does not.
+    const NOTICE_ONLY = ['Google Fonts (where a firm picks one)']
+    expect(annex, 'the DPA and the notice must list the same services').toEqual(privacy.filter((n) => !NOTICE_ONLY.includes(n)))
 
     const evidence: Record<string, () => void> = {
       'Managed database host': () => expect(read('prisma/schema.prisma')).toContain('env("DATABASE_URL")'),
@@ -308,6 +314,8 @@ describe('What the three documents say is what the code does', () => {
         expect(auth).toContain('AzureADProvider')
         expect(auth).toContain('GoogleProvider')
       },
+      'Google Fonts (where a firm picks one)': () =>
+        expect(read('src/lib/site-settings.ts')).toContain('https://fonts.googleapis.com/css2'),
       'Microsoft Teams (where set up)': () => {
         expect(read('prisma/schema.prisma')).toMatch(/teamsWebhookUrl\s+String\?/)
         expect(read('src/lib/teams/connector.ts')).toContain('botframework')

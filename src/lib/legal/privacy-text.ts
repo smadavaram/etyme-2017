@@ -21,11 +21,16 @@
  * every bracketed point counsel had not decided came off the page: a
  * fact inside one stays as a plain sentence, and a clause nobody has
  * decided is not on the page at all. No answer was written for counsel.
+ *
+ * Changed 2026-12-19, on the owner's word ("Add the row"): a firm's public
+ * page that uses a Google font has the visitor's browser fetch it from
+ * Google, so Google Fonts is a row in section 6's service providers. The
+ * change is that row and the "Last updated" date, and nothing else.
  */
 export const PRIVACY_SOURCE = `# Privacy Notice
 
 **Effective date:** November 22, 2026
-**Last updated:** November 22, 2026
+**Last updated:** December 19, 2026
 
 Etyme Inc. ("Etyme", "we", "us") provides software that companies use to manage contract workers and the staffing suppliers who provide them. Our address is 3201 Yorktown Ave, Ste. 110B, Durham, NC 27713, and you can reach us at support@etyme.com.
 
@@ -121,6 +126,7 @@ Most automated actions are simple date checks, thresholds or counts.
 | Mail server for sign-in links (where set up) | Sends one-time sign-in links | Email address and the link |
 | Microsoft and Google (where set up) | Sign-in only | Email address and the sign-in provider's account identifier |
 | Microsoft Teams (where set up) | Delivers notices and approval requests to a Customer's Teams channel or chat | The text of the notice or request, which may include a person's name and the item to approve |
+| Google Fonts (where a firm picks one) | Draws the typeface on that firm's public page | The visitor's internet address and browser details, as any page request does |
 
 The question feature is off for each company until someone at that company with authority turns it on. Each question sent and each answer received is logged, with placeholders in place of names and figures, and the company can read that log.
 
