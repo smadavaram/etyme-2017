@@ -248,7 +248,7 @@ describe('a team sold as outcome work is never the client’s to read, and a tea
     await prisma.context.updateMany({ where: { personId: member.id, companyId: s.seller }, data: { roleId: ownerRole.id } })
     const r = await idRoute(approvePost, 'bram.self@seller.example', s.sheets[s.outcomeIds[1]])
     expect(r.status).toBe(403)
-    expect(JSON.stringify(r.body)).toContain('own')
+    expect(r.body?.error?.code).toBe('SELF_ACCEPTANCE')
   })
 
   it('the client approves the hours of a member on site, as for any contractor on its site', async () => {

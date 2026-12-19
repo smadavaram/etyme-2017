@@ -37,6 +37,7 @@ import { GET as readProfitability } from '@/app/api/profitability/route'
 
 const SHARATH = 'sharath.solo@gmail.com'
 const DANA = 'dana@talvern-client.example'
+const BOOKKEEPER = 'mira.books@madavaram-consulting.example'
 
 // The story's shared state, chapter to chapter.
 let soloCompanyId = ''
@@ -271,8 +272,24 @@ describe('Chapter 4 — a week is worked and approved by both parties', () => {
     expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
   })
 
-  it('the employer accepts the basis for pay — for a company of one, that is Sharath', async () => {
+  // No self-acceptance (ruled 2026-12-17): Sharath filed this week, so he
+  // never accepts it, in any hat. A different named person at his firm
+  // (here his bookkeeper) accepts the basis for pay.
+  it('the employer accepts the basis for pay, never the person who filed the week', async () => {
     as(SHARATH)
+    const own = await json(
+      await assertHours(
+        req('POST', `/api/timesheets/${timesheetId}/assert`, {}),
+        { params: Promise.resolve({ id: timesheetId }) }
+      )
+    )
+    expect(own.status).toBe(403)
+    expect(own.body?.error?.code).toBe('SELF_ACCEPTANCE')
+
+    const seat = await prisma.context.findFirstOrThrow({ where: { personId: sharathPersonId, companyId: soloCompanyId, revokedAt: null } })
+    const keeper = await prisma.person.create({ data: { name: 'Mira Bookkeeper', primaryEmail: BOOKKEEPER } })
+    await prisma.context.create({ data: { personId: keeper.id, companyId: soloCompanyId, type: seat.type, roleId: seat.roleId, side: seat.side, persona: seat.persona } })
+    as(BOOKKEEPER)
     const r = await json(
       await assertHours(
         req('POST', `/api/timesheets/${timesheetId}/assert`, {}),

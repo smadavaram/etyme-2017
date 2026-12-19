@@ -493,7 +493,10 @@ describe('the term that had nowhere to live', () => {
     })
   })
 
-  it('a timesheet nobody answered is approved when the order says silence counts, and is not when it does not', async () => {
+  // Sharath, Dec 17 2026: silence never approves a timesheet, even where the
+  // order says it does. The week past its window is chased instead, and
+  // nothing is signed for anyone.
+  it('a timesheet nobody answered is not approved, even when the order says silence counts', async () => {
     const r = await json(
       await autoApprove(
         req('GET', '/api/cron/auto-approve', undefined, { authorization: 'Bearer work-order-test' })
@@ -501,47 +504,36 @@ describe('the term that had nowhere to live', () => {
     )
     expect(r.body?.error, JSON.stringify(r.body)).toBeUndefined()
 
-    const approved = await prisma.timesheet.findUniqueOrThrow({ where: { id: it_.quietSheet } })
-    expect(approved.clientApprovedAt).not.toBeNull()
-    expect(approved.autoApproved).toBe(true)
-    // Names nobody, on purpose. An auto-approved sheet carrying a
-    // manager's id is a forged signature.
-    expect(approved.clientApprovedById).toBeNull()
+    const quiet = await prisma.timesheet.findUniqueOrThrow({ where: { id: it_.quietSheet } })
+    expect(quiet.clientApprovedAt).toBeNull()
+    expect(quiet.autoApproved).toBe(false)
+    expect(quiet.status).toBe('SUBMITTED')
 
     const untouched = await prisma.timesheet.findUniqueOrThrow({ where: { id: it_.answeredSheet } })
     expect(untouched.clientApprovedAt).toBeNull()
     expect(untouched.status).toBe('SUBMITTED')
   })
 
-  it('the approval is asserted by the client, not by the firm that will bill for it', async () => {
-    const assertion = await prisma.workAssertion.findFirstOrThrow({
-      where: { timesheetId: it_.quietSheet, role: 'CLIENT_APPROVAL' },
-    })
-    // Halvard's, even though Halvard is not on Etyme. A client approval
-    // asserted by the company raising the invoice is the vendor approving
-    // its own bill.
-    expect(assertion.companyId).toBe(co.halvard)
-    expect(assertion.byId).toBeNull()
-    expect(assertion.auto).toBe(true)
+  it('no approval is written for the client by its silence, by either firm', async () => {
+    expect(await prisma.workAssertion.count({ where: { timesheetId: it_.quietSheet, role: 'CLIENT_APPROVAL' } })).toBe(0)
   })
 
-  it('the approval nobody made is written down as something the system did, with a reason in plain English', async () => {
+  it('the week nobody answered is chased and written down, with a reason in plain English', async () => {
     const log = await prisma.automationLog.findFirstOrThrow({
-      where: { action: 'TIMESHEET_AUTO_APPROVED', companyId: co.veritan },
+      where: { action: 'TIMESHEET_APPROVAL_CHASED', payload: { path: ['timesheetId'], equals: it_.quietSheet } },
     })
     expect(log.summary).toContain('Rosa Amadi')
-    expect(log.reason.length).toBeGreaterThan(20)
-    // Somebody can withdraw it; the invoice has not gone yet.
-    expect(log.reversible).toBe(true)
+    expect(log.reason).toContain('Silence never approves a timesheet')
+    expect(await prisma.automationLog.count({ where: { action: 'TIMESHEET_AUTO_APPROVED', companyId: co.veritan } })).toBe(0)
   })
 
-  it('running the nightly job twice does not approve the same week twice', async () => {
+  it('running the nightly job twice still approves nothing', async () => {
     await autoApprove(
       req('GET', '/api/cron/auto-approve', undefined, { authorization: 'Bearer work-order-test' })
     )
     const assertions = await prisma.workAssertion.count({
       where: { timesheetId: it_.quietSheet, role: 'CLIENT_APPROVAL', state: 'LIVE' },
     })
-    expect(assertions).toBe(1)
+    expect(assertions).toBe(0)
   })
 })
